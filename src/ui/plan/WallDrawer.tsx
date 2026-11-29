@@ -396,6 +396,7 @@ export function WallDrawer(p: Props) {
         onEdit={p.onEdit}
         onCheckpoint={p.onCheckpoint}
         onToast={p.onToast}
+        wallGrip={ui.panel === 'wall-decor' || ui.panel === 'wall-extras'}
       />
       {/* With the shelf brush out the hint keeps two lines, so the drawing never moves under the pointer as it changes */}
       <div className={brushOn ? 'wd-hint steady' : 'wd-hint'}>{hint}</div>

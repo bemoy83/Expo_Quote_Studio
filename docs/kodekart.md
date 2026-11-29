@@ -186,7 +186,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   `calc/textile/production.ts` (lager også folierader)
 - Plan, 3D: `plan/layers/TextileLayer.tsx`, pensel `plan/pointer/run.ts` (det tekstilen lagrer: `plan/pointer/textile.ts`), flytte frittstående `pointer/freeMove.ts` · `scene3d/build/textile.ts`, dra i 3D `scene3d/pointer/drag.ts`
 - Skuff: `WallDrawer.tsx` med `plan/wallDrawer/panels.tsx` (`TextilePanel`) og `drag.ts` (InFrame), `FreeTextileDrawer.tsx` (frittstående)
-- Grep i skuffens tegning og i 3D (X12, X14): `plan/heightGrips.ts` (høydegrepet for alt som tegnes, tekstilvegg og diskseksjon: hvor det står, hva det endrer, stegene, `dragHeight`), `plan/textileGrips.tsx` (`useTextileGrips`: høydegrep og endegrep for en valgt tekstilvegg, endene er planens `dragGrip`), `ElevationGrip` i `plan/drawerParts.tsx` (ett grep for alle skuffer, også diskskuffen), i 3D `scene3d/grips.ts` (`SceneGrip` kind `height`) og draget `height` i `scene3d/pointer/drag.ts`; stegene `textileHeightStep` i `domain/textile/limits.ts`
+- Grep i skuffens tegning og i 3D (X12, X14): `plan/heightGrips.ts` (høydegrepet for alt som tegnes, tekstilvegg, diskseksjon og systemvegg (V19): hvor det står, hva det endrer, stegene, `dragHeight`), `plan/textileGrips.tsx` (`useTextileGrips`: høydegrep og endegrep for en valgt tekstilvegg, endene er planens `dragGrip`; `heightGrip` alene for veggen i veggrisset), `ElevationGrip` i `plan/drawerParts.tsx` (ett grep for alle skuffer, også diskskuffen), i 3D `scene3d/grips.ts` (`SceneGrip` kind `height`) og draget `height` i `scene3d/pointer/drag.ts`; stegene `textileHeightStep` i `domain/textile/limits.ts`
 
 ### Print, dekal og farge
 
