@@ -80,7 +80,7 @@ export interface TextileFrameRecipe {
     /** End cap under and over the corner post (876 900 92), mm thick: the post is cut this much shorter at each end.
      *  The caps are not picked (Bjørn 6.11.2026). */
     cornerPostCap: number;
-    /** Foot plate under the frame, one per support. `smallFoot` on a frame shorter than `support.minFrom`. */
+    /** Foot plate under the frame, one per support. `smallFoot` on a frame shorter than `minLength(support)` (970). */
     foot: FootPlate;
     smallFoot: FootPlate;
     /** Feet: evenly spread, at least `min` supports (corner posts count) from `minFrom` mm and up, else one; the outer
@@ -96,7 +96,13 @@ export interface SupportRule {
   minFrom: number;
   maxEnd: number;
   maxGap: number;
+  /** Byggeregel X8: a run free at both ends this much shorter than `minFrom` still counts as `minFrom` for `min` (a
+   *  standard 1 m frame is 970), mm. Out from a corner (S4) `minFrom` stands as it is. */
+  slack?: number;
 }
+
+/** From what length a run free at both ends gets `min` supports, mm (Byggeregel S3, X8). */
+export const minLength = (s: SupportRule) => s.minFrom - (s.slack ?? 0);
 
 export interface BeamRecipe {
   /** Takdrager profile; one piece per beam length (max 6 m, see rules.beam.max), cut between the posts. */
@@ -234,6 +240,9 @@ export interface Recipes {
 /** Same rule for a free-standing textile wall and a system wall that stands free (Bjørn 1.11.2026). */
 const SUPPORT: SupportRule = { min: 2, minFrom: 1000, maxEnd: 1000, maxGap: 3000 };
 
+/** Byggeregel X9: a 43TX frame for whole metres c/c stands this much shorter (970 is 1 m, 1970 is 2 m …). */
+const METRE_GAP = 30;
+
 export const RECIPES: Recipes = {
   wall: {
     post: '94',
@@ -258,7 +267,7 @@ export const RECIPES: Recipes = {
     // Bjørn 27.11.2026: cc − 30 on the wall grid, 470, and gross lengths for a frame outside one wall; 2540 full height.
     // Bjørn 28.11.2026: tall frames follow Foga's CC without the adjusting foot: 3040, 3540, 4040, 4540 (X14)
     standard: [470, 970, 1040, 1970, 2040, 2540, 2970, 3040, 3540, 3970, 4040, 4540, 4970],
-    metreGap: 30,
+    metreGap: METRE_GAP,
     minSplice: 50,
     brace: '90',
     spliceBrace: 150,
@@ -270,7 +279,8 @@ export const RECIPES: Recipes = {
       cornerPostCap: 7,
       foot: { code: '740', along: 400, across: 400 },
       smallFoot: { code: '730', along: 250, across: 300 },
-      support: SUPPORT,
+      // Byggeregel X8 (Bjørn 29.11.2026): «1 m» is the standard 1 m frame, 970 (1000 − 30 in the building system)
+      support: { ...SUPPORT, slack: METRE_GAP },
     },
   },
   beam: { profile: '292', coupling: { code: '600', perEnd: 2 }, hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' }, lift: { profile: '94', length: 80, post: '609', hook: '600' }, half: { profile: '92', length: 80 } },

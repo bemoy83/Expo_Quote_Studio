@@ -3,7 +3,7 @@
 // Bjørn 1.11.2026: at least `min` supports from `minFrom`, at most `maxGap` apart, one at each free end, pulled in (at
 // most `maxEnd`) only as far as the gaps need, the rest evenly spread. docs/foga-system.md
 // Byggeregler S3, S4, X8 (docs/byggeregler.md).
-import type { SupportRule } from '../foga/recipes';
+import { minLength, type SupportRule } from '../foga/recipes';
 
 /** Whether each end of a run is held already: a corner, T or cross, or a takdrager. */
 export type Ends = { from: boolean; to: boolean };
@@ -14,7 +14,7 @@ export function minSupports(len: number, s: SupportRule, corners: Ends): number 
   // Bjørn 3.11.2026: out from a corner or T it stands by itself up to `minFrom` (a 1 × 1 corner needs nothing); the
   // `min` supports are for a straight run free at both ends
   if (nCorners === 1 && len <= s.minFrom + 1e-6) return 0;
-  const total = len >= s.minFrom ? s.min : 1;
+  const total = len >= minLength(s) - 1e-6 ? s.min : 1;
   const ceil = (x: number) => Math.max(0, Math.ceil(x - 1e-9));
   if (nCorners === 2) return Math.max(total - 2, ceil(len / s.maxGap) - 1);
   if (nCorners === 1) return Math.max(total - 1, ceil((len - s.maxEnd) / s.maxGap));

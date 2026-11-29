@@ -20,7 +20,7 @@ import { onSpan, wallDirection } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
 
 export { cornerEnds, type CornerEnds };
-import { RECIPES } from '../../foga/recipes';
+import { minLength, RECIPES } from '../../foga/recipes';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
@@ -57,7 +57,7 @@ export function frameRect(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules): { 
  */
 export function wallClearance(t: Pick<FreeTextile, 'from' | 'to'>): number {
   const f = RECIPES.textileFrame.feet;
-  const foot = runLength(t) * 1000 < f.support.minFrom - EPS ? f.smallFoot : f.foot;
+  const foot = runLength(t) * 1000 < minLength(f.support) - EPS ? f.smallFoot : f.foot;
   return (foot.across + RECIPES.wall.footprint.across) / 2000;
 }
 

@@ -469,9 +469,11 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
 - **X8 Føtter og stag.** Fotplate 740 under bunnskinnen etter S3 og S4; en 92LTX teller som støtte. Stagene er rammens
   egne (som X2) og står uavhengig av føttene: en fotplate har ikke stag.
   En fot i en fri ende står i flukt med rammeenden (200 mm inn for 740), resten jevnt fordelt. Under 1 m: én 730 midt på.
+  «1 m» er standard 1 m-rammen, 970 (1000 − 30 i byggesystemet, X9): den får to 740 (Bjørn 29.11.2026). Ut fra en 92LTX
+  gjelder S4 som før, målt til hjørnets senter.
   Ett stag 150 mm (100–200) fra hver side av en skinneskjøt, så det virker som rammeside når lange motiver monteres i
   seksjoner. Ellers jevnt fordelt etter fotplateregelen, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
-  *Bjørn 1.11.2026, 3.11.2026 og 7.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` · kode `src/calc/textile/free.ts`, `src/calc/supports.ts` · test `src/calc/freeFrames.test.ts`*
+  *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/calc/supports.ts` · test `src/calc/freeFrames.test.ts`*
 
 - **X9 Standardlengder.** Fordi systemveggene på messer er standardisert, har 43TX standardlengder som passer på
   veggene: cc − 30, det vil si 970, 1970, 2970, 3970 og 4970 (X2). I tillegg 470, bruttomålene 1040, 2040 og 3040 for
