@@ -610,8 +610,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   så hjørnet holder (X7: bare like høyder kobles). Endringen vises mens det dras, og tegningen holder målestokken så
   grepet blir under pekeren; i 3D står høyden ved grepet mens det dras. Endegrepene i skuffens tegning er planens
   (X12), så tegningen stopper der planen gjør (X19). Grepene vises bare på det som er valgt, så å trykke og dra i selve
-  tingen er alltid et flytt. Ett grepssystem for alt som tegnes (`ui/plan/heightGrips.ts`); disker, podier og
-  systemvegg kommer over på det samme grepet.
+  tingen er alltid et flytt. Ett grepssystem for alt som tegnes (`ui/plan/heightGrips.ts`), også disker og podier
+  (K18); systemvegg kommer over på det samme grepet.
   Når over veggens topp (2540, eller toppen til en hevet vegg), holder ikke stolpene den der oppe: den henger i vaier
   fra taket, fordelt langs rammen etter fotplateregelen (S3), festet med en
   gjennomgående øyebolt i rammens toppskinne (plassholder uten art.nr). Vaierne står på samme linje 4300 som vaierne
@@ -1021,12 +1021,14 @@ K22 standardvarene og K23 disker over en fotplate.
   del på 250». Lås er ikke bygget. Tid, plassholder: 2 min opp og 1 ned per skyvedør (Bjørn 13.11.2026). Tilbudet sier
   «1 skyvedør», én per lysåpning med dør.
   *Bjørn 13.11.2026 · kode `src/foga/counter.ts` (`doorLeaves`), `src/domain/podiumFaces.ts` (`takesDoor`) · test `src/domain/podiumFaces.test.ts`, `src/calc/podium.test.ts`*
-- **K18 Høyde per seksjon.** Høyden på en seksjon som står, endres i skuffen eller ved å dra toppen av seksjonen i
-  risset (grepet «75 cm») eller i 3D (de øverste 80 mm av seksjonen, pekeren viser ↕); draget snapper til de fire
-  høydene i K12, vises mens det dras og settes når det slippes. I 3D regnes draget fra skissen ved trykket, så hyller en
-  lavere høyde tok bort, kommer tilbake om toppen dras opp igjen før slipp. Valget på delene (K16, K17) står. Hyller i
-  eller over den nye høyden fjernes, og hintet i skuffen sier hvor mange.
-  *Bjørn 13.11.2026 · kode `src/domain/podiums.ts` (`setSectionHeight`), `src/ui/plan/podiumDrawer/PodiumElevation.tsx`, `src/ui/scene3d/pointer/drag.ts` (`podiumTopAt`) · test `src/domain/podiumFaces.test.ts`, `src/ui/scene3d/pointer/drag.test.ts`*
+- **K18 Høyde per seksjon.** Høyden på en seksjon som står, endres i skuffen eller med høydegrepet (X14, ett grep for
+  alt som tegnes, Bjørn 29.11.2026): i risset grepet «75 cm» på toppen av seksjonen, i 3D et grep på midten av toppen
+  av hver seksjon når disken er valgt. Draget snapper til de fire høydene i K12 (Fin og Fri endrer ingenting), vises
+  mens det dras, i 3D med høyden ved grepet, og settes når det slippes. Å dra i selve disken, også toppen, flytter den
+  alltid. Draget regnes fra skissen ved trykket, så hyller en lavere høyde tok bort, kommer tilbake om toppen dras opp
+  igjen før slipp. Valget på delene (K16, K17) står. Hyller i eller over den nye høyden fjernes, og hintet i skuffen
+  sier hvor mange.
+  *Bjørn 13.11.2026 og 29.11.2026 · kode `src/domain/podiums.ts` (`setSectionHeight`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/podiumDrawer/PodiumElevation.tsx`, `src/ui/scene3d/grips.ts`, `src/ui/scene3d/pointer/drag.ts` · test `src/domain/podiumFaces.test.ts`, `src/ui/plan/heightGrips.test.ts`, `src/ui/scene3d/pointer/drag.test.ts`*
 - **K19 Hylle i disk.** En hylle hører til en seksjon og står i CC 250, 500 eller 750, lavere enn seksjonens høyde;
   det er ingen fri høyde. Bygget som midtskinnen i 6560 (K3, K5): fire skinner rundt seksjonen med underkant i
   CC-høyden, 93 på utvendige kanter og 94 mot en naboseksjon, og MDF 6 mm i falsen med overkant 36 over skinnens
@@ -1153,7 +1155,7 @@ i regelen og strykes her.
 - X7: hjørne mellom rammer med ulik høyde (bare like høyder kobles, foreløpig), og tekstil i T (hoppet over for nå).
 - X14, X18: hurtigvalg for standardhøydene (2540, 3040, 3540, 4040, 4540) i pillen, og at pennen husker siste høyde
   (Bjørn 29.11.2026). I dag tegnes den i 2540; høyden dras med høydegrepet eller skrives i skuffen.
-- Høydegrepet (X14) på disker og podier (i 3D dras toppen i dag uten grep) og på hevet systemvegg (V18, V19).
+- Høydegrepet (X14) på hevet systemvegg (V18, V19).
 - X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme her
   (X14).
 - X19: kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står

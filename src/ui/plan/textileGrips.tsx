@@ -64,8 +64,8 @@ export function useTextileGrips({ v, px, onEdit, onToast }: Deps): { grips: (t: 
     const fin = e.shiftKey || (fine && !e.altKey)
     const fri = e.altKey || (!e.shiftKey && free)
     if (g.drag.kind === 'height') {
-      const r = dragHeight(g.v0, g.drag.on, g.drag.h0 + (g.y0 - e.clientY) / g.scale, fin, fri)
-      if (g.moved || r.v !== g.v0) edit(r.v)
+      const next = dragHeight(g.v0, g.drag.on, g.drag.h0 + (g.y0 - e.clientY) / g.scale, fin, fri)
+      if (g.moved || next !== g.v0) edit(next)
       return
     }
     const along = (e.clientX - g.x0) / g.scale
@@ -107,7 +107,7 @@ export function useTextileGrips({ v, px, onEdit, onToast }: Deps): { grips: (t: 
         <ElevationGrip
           cx={t.cx}
           cy={t.top}
-          label={heightLabel(heightOf(v, on))}
+          label={heightLabel(v, on)}
           live={live === 'height'}
           px={px}
           onStart={(ev) => start(ev, { kind: 'height', on, h0: heightOf(v, on) })}

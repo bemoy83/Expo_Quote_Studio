@@ -24,7 +24,7 @@ import { CLICK_PX, endDrag, hoverCursor, moveDrag, startDrag, type Drag, type Po
 import { sceneHits, type Hit } from './pointer/hits'
 import { dropGrips, gripAtScreen, gripSprites, sceneGrips, type SceneGrip } from './grips'
 import { gripHint } from '../plan/grips'
-import { heightHint, heightLabel, heightOf } from '../plan/heightGrips'
+import { heightHint, heightLabel } from '../plan/heightGrips'
 import { fitToElement, newRenderer, swapContent } from './view'
 import { pillPlace3d } from './pill'
 import { SelectionPill } from '../plan/pill/SelectionPill'
@@ -104,7 +104,7 @@ export function Scene3D(p: Props) {
       const P = props.current
       const list = drag?.kind === 'grip' && drag.moved ? [] : sceneGrips(P.v, P.res.built, P.selection)
       // While a height grip is dragged, its height beside it (Bjørn 29.11.2026)
-      const label = drag?.kind === 'height' && drag.moved ? heightLabel(heightOf(P.v, drag.on)) : undefined
+      const label = drag?.kind === 'height' && drag.moved ? { on: drag.on, text: heightLabel(P.v, drag.on) } : undefined
       if (list.length) {
         gripGroup = gripSprites(P.v, list, camera, renderer.domElement.clientHeight, hot, label)
         scene.add(gripGroup)
@@ -138,7 +138,7 @@ export function Scene3D(p: Props) {
         }
         if (g) {
           renderer.domElement.style.cursor = 'grab'
-          renderer.domElement.title = g.kind === 'height' ? heightHint() : gripHint(g.on, props.current.v)
+          renderer.domElement.title = g.kind === 'height' ? heightHint(g.height) : gripHint(g.on, props.current.v)
           return
         }
         renderer.domElement.title = ''

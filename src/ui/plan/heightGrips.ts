@@ -1,44 +1,78 @@
 // The height grip of what is chosen, one system for all drawn things (Bjørn 29.11.2026, Disker og podier as the model):
-// each kind of thing says here what its grip changes, the heights it may take and what a drag stores. The wall drawer's
-// drawing, the textile drawer's drawing and the 3D view all go through this file; a grip shows only on what is chosen,
-// so a press and drag on a thing is always a move. To give a new kind of thing a height grip: add it to HeightOn,
-// heightGripOf, heightOf and dragHeight.
-import type { Variant } from '../../domain/types'
+// each kind of thing says here what its grip changes, where it stands, the heights it may take and what a drag stores.
+// The drawers' drawings and the 3D view go through this file; a grip shows only on what is chosen, so a press and drag on
+// a thing is always a move. To give a new kind of thing a height grip: add it to HeightOn, heightGripsOf, heightOf,
+// heightLabel, heightHint and dragHeight.
+import type { Point, Variant } from '../../domain/types'
 import type { PlanSelection } from './selection'
+import { toPlan } from '../../domain/counterShape'
+import { HEIGHTS, heightName, outerHeight, setSectionHeight } from '../../domain/podiums'
 import { cornerGroup } from '../../domain/textile/corners'
 import { setTextileSize } from '../../domain/textile/edit'
 import { textileHeight } from '../../domain/textile/inFrame'
 import { textileHeightStep, textileStepOf } from '../../domain/textile/limits'
 import { rules } from '../env'
 
-/** What a height grip belongs to. */
-export type HeightOn = { what: 'textile'; id: string }
+/** What a height grip belongs to: a textile wall (X14), or a section of a counter or podium of Disker og podier (K18). */
+export type HeightOn = { what: 'textile'; id: string } | { what: 'podium'; id: string; section: number }
 
-/** The height grip of what is chosen, if it has one: a textile wall, on a wall or on foot plates (Byggeregel X14). */
-export function heightGripOf(v: Variant, s: PlanSelection): HeightOn | null {
-  if (s.textileId && v.textiles.some((t) => t.id === s.textileId)) return { what: 'textile', id: s.textileId }
-  return null
+/** A height grip and where it stands: on the middle of the top, plan m, `top` m from the floor. */
+export interface HeightGrip {
+  on: HeightOn
+  at: Point
+  top: number
+}
+
+/** The height grips of what is chosen: a textile wall, on a wall or on foot plates, has one; a counter or podium one on
+ *  each section. */
+export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
+  const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined
+  if (t) return [{ on: { what: 'textile', id: t.id }, at: [(t.from[0] + t.to[0]) / 2, (t.from[1] + t.to[1]) / 2], top: textileHeight(t, rules) }]
+  const o = s.objectId ? v.objects.find((x) => x.id === s.objectId) : undefined
+  if (!o?.sections) return []
+  return o.sections.map((sec, i) => ({
+    on: { what: 'podium', id: o.id, section: i },
+    at: toPlan(o, [(sec.x[0] + sec.x[1]) / 2, (sec.z[0] + sec.z[1]) / 2]),
+    top: outerHeight(sec.h) / 1000,
+  }))
 }
 
 /** The height of what the grip is on, m from the floor to its top. */
 export function heightOf(v: Variant, on: HeightOn): number {
+  if (on.what === 'podium') {
+    const s = v.objects.find((x) => x.id === on.id)?.sections?.[on.section]
+    return s ? outerHeight(s.h) / 1000 : 0
+  }
   const t = v.textiles.find((x) => x.id === on.id)
   return t ? textileHeight(t, rules) : 0
 }
 
-/**
- * The grip dragged to height `h` m (wanted), from the sketch `v0` at the press: the height it takes in its steps
- * (Byggeregel X14: whole metres, 500 with Fin or Shift, 10 mm with Fri or Alt) and the sketch with it. A textile wall in
- * 92LTX corners takes the frames joined to it along (X7: only frames of the same height are joined).
- */
-export function dragHeight(v0: Variant, on: HeightOn, h: number, fine: boolean, free: boolean): { v: Variant; h: number } {
-  const to = textileHeightStep(rules, h, textileStepOf(fine, free))
-  if (to === heightOf(v0, on)) return { v: v0, h: to }
-  return { v: cornerGroup(v0, on.id).reduce((v, id) => setTextileSize(v, rules, id, { height: to }), v0), h: to }
+/** The height as the grip says it: a textile wall in mm from the floor, a counter's section by its height (K12). */
+export function heightLabel(v: Variant, on: HeightOn): string {
+  if (on.what === 'podium') {
+    const s = v.objects.find((x) => x.id === on.id)?.sections?.[on.section]
+    return s ? heightName(s.h) : ''
+  }
+  return String(Math.round(heightOf(v, on) * 1000))
 }
 
 /** What a height grip says on hover. */
-export const heightHint = () => 'Dra opp eller ned for høyden · hele meter, Fin eller Shift 500, Fri eller Alt 10 mm'
+export const heightHint = (on: HeightOn) =>
+  on.what === 'podium' ? `Dra opp eller ned for høyden · ${HEIGHTS.map((h) => h / 10).join(', ')} cm` : 'Dra opp eller ned for høyden · hele meter, Fin eller Shift 500, Fri eller Alt 10 mm'
 
-/** A height as the grip says it, mm. */
-export const heightLabel = (h: number) => String(Math.round(h * 1000))
+/**
+ * The grip dragged to height `h` m (wanted, from the floor), from the sketch `v0` at the press: the sketch at the height
+ * it takes in its steps. A textile wall (X14): whole metres, 500 with Fin or Shift, 10 mm with Fri or Alt; in 92LTX corners
+ * it takes the frames joined to it along (X7: only frames of the same height are joined). A section of a counter (K18):
+ * the nearest of its heights, Fin and Fri change nothing; the shelves a lower height takes away come back when it goes up
+ * again before the release, as the drag is from `v0`.
+ */
+export function dragHeight(v0: Variant, on: HeightOn, h: number, fine: boolean, free: boolean): Variant {
+  if (on.what === 'podium') {
+    const cc = HEIGHTS.reduce((a, b) => (Math.abs(outerHeight(b) - h * 1000) < Math.abs(outerHeight(a) - h * 1000) ? b : a))
+    return outerHeight(cc) / 1000 === heightOf(v0, on) ? v0 : setSectionHeight(v0, on.id, [on.section], cc)
+  }
+  const to = textileHeightStep(rules, h, textileStepOf(fine, free))
+  if (to === heightOf(v0, on)) return v0
+  return cornerGroup(v0, on.id).reduce((v, id) => setTextileSize(v, rules, id, { height: to }), v0)
+}
