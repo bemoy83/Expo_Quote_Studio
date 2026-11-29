@@ -19,7 +19,9 @@ const frames = (v: Variant) => freeFrames(v, RECIPES.textileFrame, RULES.textile
 
 describe('feet and braces', () => {
   // Bjørn 1.11.2026: a foot right at each free end, pulled in (at most 1 m) only where the gaps would be over 3 m
-  it('at least two from 1 m, at the ends', () => {
+  // Bjørn 29.11.2026: 1 m is the standard 1 m frame, 970 (1000 − 30 in the building system)
+  it('at least two from 1 m (970), at the ends', () => {
+    expect(supportPoints(970, S)).toEqual([0, 970]);
     expect(supportPoints(1000, S)).toEqual([0, 1000]);
     expect(supportPoints(3000, S)).toEqual([0, 3000]);
   });
@@ -162,6 +164,10 @@ describe('free-standing frame', () => {
     expect(f2.braces).toEqual([]);
     // 617 into the post top and bottom, plus at the free end; no brace under 3 m
     expect(f2.parts.couplings).toBe(2 + 2);
+  });
+  it('X8: a standard 1 m frame (970) is 1 m and stands on two 740, flush with its ends', () => {
+    const [f] = frames(draw(island(), [1, 2], [1.97, 2]));
+    expect(f).toMatchObject({ supports: [200, 770], foot: { code: '740' } });
   });
   it('a short wall stands on one small foot plate', () => {
     const [f] = frames(draw(island(), [1, 2], [1.5, 2]));

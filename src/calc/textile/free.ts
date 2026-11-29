@@ -16,7 +16,7 @@
 import { cornerEnds, runDirection, runLength, runNormal, type CornerEnds, type FaceKey } from '../../domain/textile/free';
 import type { FreeTextile, Point, TextileFill, Variant } from '../../domain/types';
 import { fogaPart } from '../../foga/parts';
-import type { FootPlate, SupportRule, TextileFrameRecipe } from '../../foga/recipes';
+import { minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, splitRail, type FrameParts } from './common';
@@ -276,7 +276,7 @@ export function freeFrames(
     const pos = textilePos(v, t.id);
     const trim = trims.get(t.id);
     const length = mm(runLength(t) - (trim ? trim.from + trim.to : 0));
-    const foot = length < f.support.minFrom ? f.smallFoot : f.foot;
+    const foot = length < minLength(f.support) - 1e-6 ? f.smallFoot : f.foot;
     const faces = (['a', 'b'] as const).map((key) => ({ key, pos: `${pos}${key.toUpperCase()}` }));
     // A foot at a free end stands flush with the frame end, not past it (Bjørn 1.11.2026)
     const mount: RunMount = { kind: 'fotplater', faces, support: f.support, supportCode: foot.code, inset: foot.along / 2, H };
