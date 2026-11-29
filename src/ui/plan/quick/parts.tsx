@@ -1,6 +1,6 @@
 // The building blocks of every quick pill and selection pill (Bjørn 14.11.2026: one pattern for every tool): name
 // first, then what the pen draws, its look, its sizes and «…». A setting that does not apply is grey where it always is.
-import { Ellipsis, PaintBucket, Ruler } from 'lucide-react'
+import { Ellipsis, PaintBucket, Ruler, Scissors } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useFine } from '../../fine'
 import type { Motif } from '../../../domain/types'
@@ -84,16 +84,41 @@ export function QBtn({
   )
 }
 
-/** «Fin»: Shift held, for touch (Bjørn 14.11.2026). `off`: what is in hand has no finer step, the button stays grey. */
-/** «Fin», the one switch for the whole app (ui/fine.tsx). `title`: what it does on and off here; `off`: why it does
- *  nothing here (greyed). */
-export function FinBtn({ off, title, children }: { off?: string; title: { on: string; off: string }; children?: ReactNode }) {
+/** «Fin», the one switch for the whole app (ui/fine.tsx), Shift held for touch (Bjørn 14.11.2026). `title`: what it
+ *  does on and off here; `off`: what is in hand has no finer step, so it is not shown (Bjørn 29.11.2026: what does
+ *  not apply is hidden, as a rule). */
+export function FinBtn({ off, title, children }: { off?: boolean; title: { on: string; off: string }; children?: ReactNode }) {
   const { fine, setFine } = useFine()
+  if (off) return null
   return (
-    <QBtn on={fine && !off} setting disabled={!!off} title={off ?? (fine ? title.on : title.off)} label="Fin" onClick={() => setFine(!fine)}>
+    <QBtn on={fine} setting title={fine ? title.on : title.off} label="Fin" onClick={() => setFine(!fine)}>
       {children ?? <Ruler size={15} />}
       Fin
     </QBtn>
+  )
+}
+
+/** «Fri» (ui/fine.tsx), Alt (Option) held for touch: any length in 10 mm, a cut; Fin goes off with it. Only beside
+ *  what is cut to the length wanted (Bjørn 29.11.2026: a textile wall). */
+export function FriBtn({ title }: { title: { on: string; off: string } }) {
+  const { free, setFree } = useFine()
+  return (
+    <QBtn on={free} setting title={free ? title.on : title.off} label="Fri" onClick={() => setFree(!free)}>
+      <Scissors size={15} />
+      Fri
+    </QBtn>
+  )
+}
+
+/** How a textile wall is drawn or stretched (Byggeregel X9, Bjørn 29.11.2026): whole metres, «Fin» on the standard
+ *  lengths, «Fri» any length as a cut. `what`: the pen draws, or the chosen one's ends are dragged. */
+export function TextileSteps({ what }: { what: 'draw' | 'drag' }) {
+  const verb = what === 'draw' ? 'tegn tekstilvegg' : 'dra endene'
+  return (
+    <>
+      <FinBtn title={{ on: 'Fin · standardlengder, ikke kapp · trykk for hele meter igjen', off: `Fin · ${verb} i standardlengder (470, 540, 970, 1040 …), ikke kapp · på desktop også Shift` }} />
+      <FriBtn title={{ on: 'Fri · fri lengde i 10 mm, blir kapp · trykk for hele meter igjen', off: `Fri · ${verb} i fri lengde, 10 mm, blir kapp · på desktop også Alt (Option)` }} />
+    </>
   )
 }
 

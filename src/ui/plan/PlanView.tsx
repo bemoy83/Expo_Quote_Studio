@@ -127,7 +127,7 @@ export function PlanView(p: Props) {
   const { wallTool, floorTool, textileTool, beamTool } = pen
   // The scale is worked out further down, from the svg the pointer hook gives; the hit tests read it when called
   let scaleNow: PlanScale | undefined
-  const { fine } = useFine()
+  const { fine, free } = useFine()
   const hits = planHits(v, mods, selection, () => scaleNow)
   const { moduleAt, beamAt, roomEdgeAt, objectAt } = hits
   const fb = floorBrush(v, { tool, brush, floorSize: p.floorSize })
@@ -137,6 +137,7 @@ export function PlanView(p: Props) {
     tool,
     brush,
     fine,
+    free,
     selection,
     pens: pen,
     hits,

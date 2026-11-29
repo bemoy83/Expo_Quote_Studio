@@ -33,12 +33,13 @@ import type { PlanScale } from './planScale'
 import { beamBody, PHANTOM, printBand, textileWidth, wallWidth } from './planStyle'
 import { feltDecor, ratioOf, TEXTILE_NOT, textileUnder } from './pointer/decor'
 import { textileClick, textileRun, type TextileClick } from './pointer/textile'
+import { textileStepOf } from '../../domain/textile/limits'
 import type { FloorBrush } from './pointer/floorBrush'
 import type { PlanHits } from './pointer/hits'
 import { isDoor, openingEdge } from './pointer/opening'
 import type { Pens } from './pointer/pens'
 import { counterUnder, drawPodiumAt, podiumStart } from './pointer/podium'
-import { runOf, runStep } from './pointer/run'
+import { runOf, runStep, runTextileStep } from './pointer/run'
 import { gripDrawAt } from './pointer/grip'
 import { gripHint, gripWith, sameGrip, type GripDraw } from './grips'
 import { placeHolds, placeKey } from './pointer/place'
@@ -105,6 +106,8 @@ export interface NextInput {
   dropHover: { h: FaceHit; d: DecorDrag } | null
   /** A drawing pen with Shift held or «Fin» on: it shows and draws in 250 (usePlanPointer, pointer/draw.ts). */
   fine?: boolean
+  /** The textile pen with «Fri» on or Alt held: any length, a cut (X9). */
+  free?: boolean
 }
 
 const pt = (p: Point) => `${p[0]},${p[1]}`
@@ -191,10 +194,10 @@ function targetOf(p: NextInput): NextTarget | null {
   if (running) {
     const [a, b] = runOf(running, hover ?? running.last)
     if (!pens.textileTool) return strokeTarget(a, b, true)
-    // Without Fin a free-standing frame is the standard length for its metres (X9), as run.ts stores it
-    const standard = !running.run.fine
-    if (!running.moved) return target(`held:${textileClickKey(p, running.at, running.run.shown)}:${motif ?? ''}:${standard}`, () => textileOutcome(textileClick(v, hits, running.at, motif, running.run.shown, standard), null))
-    return target(`tline:${pt(a)}:${pt(b)}:${motif ?? ''}:${standard}`, () => textileOutcome(textileRun(v, a, b, running.p0, motif, standard), [a, b]))
+    // Whole metres, Fin's standard lengths or Fri's free length (X9), as run.ts stores it
+    const step = runTextileStep(running)
+    if (!running.moved) return target(`held:${textileClickKey(p, running.at, running.run.shown)}:${motif ?? ''}:${step}`, () => textileOutcome(textileClick(v, hits, running.at, motif, running.run.shown, step), null))
+    return target(`tline:${pt(a)}:${pt(b)}:${motif ?? ''}:${step}`, () => textileOutcome(textileRun(v, a, b, running.p0, motif, step), [a, b]))
   }
 
   // Door, motif and furniture pressed: what a release over the same target stores; dragged off it, nothing
@@ -272,7 +275,8 @@ function targetOf(p: NextInput): NextTarget | null {
   if (pens.textileTool) {
     // The same as a click (pointer/textile.ts); a drag starts from the module shown, also by a system wall
     if (!hits.onStand(at) && !hits.faceHit(at)) return null
-    return target(`${textileClickKey(p, at, shown)}:${motif ?? ''}:${!p.fine}`, () => textileOutcome(textileClick(v, hits, at, motif, shown, !p.fine), null))
+    const step = textileStepOf(!!p.fine, !!p.free)
+    return target(`${textileClickKey(p, at, shown)}:${motif ?? ''}:${step}`, () => textileOutcome(textileClick(v, hits, at, motif, shown, step), null))
   }
   if (pens.decorTool) return decorTarget(p, hover)
   if (pens.openingTool && brush?.kind === 'opening') {

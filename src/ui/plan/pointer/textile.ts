@@ -12,6 +12,7 @@ import type { PlanHits } from './hits'
 import type { P } from './types'
 import type { TextileResult } from '../../../domain/textile/brush'
 import { freeTextiles, wallTextiles } from '../../../domain/textile/mounts'
+import type { TextileStep } from '../../../domain/textile/limits'
 
 /** The textile laid, with the pen's motif on it (both faces of a free-standing one). */
 export function withPenMotif(r: TextileResult, motif: string | undefined): TextileResult {
@@ -23,17 +24,17 @@ export function withPenMotif(r: TextileResult, motif: string | undefined): Texti
  *  pen's motif; next to a system wall the free part of that face fills; on free floor the module the pen shows (`m`,
  *  runDraw.shownModule) stands free on foot plates, as a click with Vegg lays one module. */
 export type TextileClick = { print: (v: Variant) => Variant } | TextileResult
-export function textileClick(v: Variant, hits: PlanHits, q: P, motif: string | undefined, m: Module, standard = false): TextileClick {
+export function textileClick(v: Variant, hits: PlanHits, q: P, motif: string | undefined, m: Module, step: TextileStep = 'free'): TextileClick {
   const u = motif ? textileUnder(v, hits, q) : null
   if (u && motif) return { print: (x) => printTextile(x, u, motif) }
   const h = hits.faceHit(q)
   if (h) return withPenMotif(fillFace(v, rules, h.w.id, h.s, h.t), motif)
-  return withPenMotif(drawTextile(v, rules, m.a, m.b, q, standard), motif)
+  return withPenMotif(drawTextile(v, rules, m.a, m.b, q, step), motif)
 }
 
 /** A run drawn with the textile pen from a to b: on a system wall's line mounted on the face `at` is on, else free.
- *  `standard`: drawn without Fin, a free-standing one the standard length for its metres (X9). */
-export const textileRun = (v: Variant, a: Point, b: Point, at: P, motif: string | undefined, standard = false): TextileResult => withPenMotif(drawTextile(v, rules, a, b, at, standard), motif)
+ *  `step`: whole metres, Fin's standard lengths or Fri's free length (X9, domain/textile/limits.ts). */
+export const textileRun = (v: Variant, a: Point, b: Point, at: P, motif: string | undefined, step: TextileStep = 'free'): TextileResult => withPenMotif(drawTextile(v, rules, a, b, at, step), motif)
 
 /** What the plan says once a textile wall is laid. */
 export function textileToast(r: Exclude<TextileResult, { error: string }>): string {

@@ -11,8 +11,9 @@ import type { Point, Variant, Wall } from '../types';
 import { MAGNET } from '../joints';
 import { cornerEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
-import { endReach, grossPast } from './fixings';
+import { endReach, grossPast, standardEnd } from './fixings';
 import { metreGap } from '../../foga/recipes';
+import { nearestStandard, standardFrames, type TextileStep } from './limits';
 
 /** b moved `d` m toward a. */
 const shorter = (a: Point, b: Point, d: number): Point => {
@@ -54,41 +55,66 @@ export function planTextile(v: Variant, a: Point, b: Point, at: { x: number; y: 
 export type TextileResult = { v: Variant; mounted: { id: string } } | { v: Variant; free: { id: string } } | { error: string };
 
 /**
- * Byggeregel X19, X9: a stroke along a wall that goes on past a free end of it. Drawn in whole metres (no Fin) that end
- * stands gross, flush with the end post's outer face (c/c + 40, the Flex wall's own size); with Fin as drawn, as far
- * as the frame may reach there. Ends on the wall are as drawn. Span offsets along the wall, m.
+ * Byggeregel X19, X9: a stroke along a wall that goes on past a free end of it. Drawn in whole metres (`gross`) that end
+ * stands gross, flush with the end post's outer face (c/c + 40, the Flex wall's own size); else as drawn, as far as
+ * the frame may reach there (with Fin standardSpan then puts it on a standard length). Ends on the wall are as drawn. Span offsets along the wall, m.
  */
-function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, standard: boolean): [number, number] {
+function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, gross: boolean): [number, number] {
   const L = wallLength(plan.wall);
-  const gross = grossPast(rules);
+  const g = grossPast(rules);
   const end = (u: number, at: 'from' | 'to', edge: number, out: 1 | -1) => {
     const past = (u - edge) * out;
     if (past <= EPS) return null;
     const reach = endReach(v, rules, plan.wall, plan.s, at);
     if (reach <= EPS) return null;
-    return edge + out * (Math.min(standard ? gross : past, reach) + MOUNT_INSET);
+    return edge + out * (Math.min(gross ? g : past, reach) + MOUNT_INSET);
   };
   return [end(plan.u0, 'from', 0, -1) ?? plan.t0, end(plan.u1, 'to', L, 1) ?? plan.t1];
 }
 
-/** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, or free-standing. `standard`: drawn
- *  in whole metres (no Fin), a free-standing one stands `metreGap` shorter at b, the end drawn to, so it is the standard
- *  length for its metres c/c, as a frame filling 1 m of a wall is (Byggeregel X9, Bjørn 28.11.2026). */
-export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { x: number; y: number }, standard = false): TextileResult {
-  const plan = planTextile(v, a, b, at);
-  if (plan.kind === 'mount') {
-    const [t0, t1] = pastEnds(v, rules, plan, standard);
-    const r = addTextileSpan(v, rules, plan.wall.id, plan.s, t0, t1);
+/** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, or free-standing. `step` (Bjørn
+ *  29.11.2026, limits.ts): `metre`, drawn in whole metres, a free-standing one stands `metreGap` shorter at b, the end
+ *  drawn to, so it is the standard length for its metres c/c, as a frame filling 1 m of a wall is; `standard` (Fin),
+ *  on a wall its ends on the 500 grid from the wall's start, free-standing the standard length nearest the stroke;
+ *  `free` (Fri), as drawn (Byggeregel X9). */
+export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { x: number; y: number }, step: TextileStep = 'free'): TextileResult {
+  const found = planTextile(v, a, b, at);
+  if (found.kind === 'mount') {
+    let [t0, t1] = pastEnds(v, rules, found, step === 'metre');
+    if (step === 'standard') [t0, t1] = standardSpan(v, rules, found, t0, t1);
+    const r = addTextileSpan(v, rules, found.wall.id, found.s, t0, t1);
     return 'error' in r ? r : { v: r.v, mounted: { id: r.id } };
   }
-  if (standard) b = shorter(a, b, metreGap(rules.textile.inFrame) / 1000);
+  if (step === 'metre') b = shorter(a, b, metreGap(rules.textile.inFrame) / 1000);
+  if (step === 'standard') b = alongTo(a, b, nearestStandard(rules, runLength(a, b)));
   [a, b] = toFrameEnd(v, a, b);
   const r = addFreeTextile(v, rules, a, b);
   if (!('error' in r)) return { v: r.v, free: { id: r.id } };
   // Stopped by a system wall or another textile wall: as far as it can stand from where the stroke started
-  const s = longestFree(v, rules, a, b);
+  const s = longestFree(v, rules, a, b, step === 'standard');
   return s ?? r;
 }
+
+/** Byggeregel X9 with Fin: the span drawn [t0, t1] with its ends where Fin puts them (fixings.standardEnd): an end on
+ *  the wall on the 500 grid first, then the other from it. */
+function standardSpan(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, t0: number, t1: number): [number, number] {
+  const L = wallLength(plan.wall);
+  if (t0 > -EPS) {
+    const lo = standardEnd(v, rules, plan.wall, plan.s, t1, t0, -1);
+    return [lo, standardEnd(v, rules, plan.wall, plan.s, lo, t1, 1)];
+  }
+  const hi = t1 < L + EPS ? standardEnd(v, rules, plan.wall, plan.s, t0, t1, 1) : t1;
+  return [standardEnd(v, rules, plan.wall, plan.s, hi, t0, -1), hi];
+}
+
+const runLength = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+/** The point `L` m from a toward b. */
+const alongTo = (a: Point, b: Point, L: number): Point => {
+  const d = runLength(a, b);
+  const [ux, uy] = d > EPS ? [(b[0] - a[0]) / d, (b[1] - a[1]) / d] : [1, 0];
+  return [r3(a[0] + ux * L), r3(a[1] + uy * L)];
+};
 
 /**
  * Byggeregler X11, M4: a free-standing stroke with an end within the magnet of the free end of a frame on a system
@@ -122,15 +148,17 @@ export function toFrameEnd(v: Variant, a: Point, b: Point): [Point, Point] {
 
 /**
  * The longest free-standing run from a toward b that can stand, in steps of the textile grid (Bjørn 6.11.2026: the
- * brush shows and lays only what is free). Null when no part of it can.
+ * brush shows and lays only what is free); with Fin (`standard`) the longest standard length (X9). Null when no part
+ * of it can.
  */
-function longestFree(v: Variant, rules: Rules, a: Point, b: Point): TextileResult | null {
-  const L = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+function longestFree(v: Variant, rules: Rules, a: Point, b: Point, standard: boolean): TextileResult | null {
+  const L = runLength(a, b);
   const step = rules.textile.grid;
-  const ux = (b[0] - a[0]) / L;
-  const uy = (b[1] - a[1]) / L;
-  for (let d = Math.round((L - step) / step) * step; d >= rules.textile.minLength - EPS; d -= step) {
-    const r = addFreeTextile(v, rules, a, [r3(a[0] + ux * d), r3(a[1] + uy * d)]);
+  const tries: number[] = [];
+  if (standard) tries.push(...standardFrames(rules).filter((x) => x < L - EPS).reverse());
+  else for (let d = Math.round((L - step) / step) * step; d >= rules.textile.minLength - EPS; d -= step) tries.push(d);
+  for (const d of tries) {
+    const r = addFreeTextile(v, rules, a, alongTo(a, b, d));
     if (!('error' in r)) return { v: r.v, free: { id: r.id } };
   }
   return null;

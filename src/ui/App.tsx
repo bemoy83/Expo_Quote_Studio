@@ -97,9 +97,9 @@ export default function App() {
   }, [layout])
   const [highlight, setHighlight] = useState<Highlight>(null)
   const [selection, setSelectionRaw] = useState<PlanSelection>({})
-  /** «Fin», one switch for all pens and drags (ui/fine.tsx). */
-  const [fine, setFine] = useState(false)
-  const fineCtx = useMemo(() => ({ fine, setFine }), [fine])
+  /** «Fin», one switch for all pens and drags, and «Fri», never on with it (ui/fine.tsx). */
+  const [steps, setSteps] = useState({ fine: false, free: false })
+  const fineCtx = useMemo(() => ({ ...steps, setFine: (fine: boolean) => setSteps({ fine, free: false }), setFree: (free: boolean) => setSteps({ fine: false, free }) }), [steps])
   /** The drawer has its own state: a plain click only selects; Detaljer in the pill opens it (docs/pille-og-skuff.md). */
   const [drawer, setDrawer] = useState<DrawerState>('closed')
   /** Select; the drawer stays open while the selection has one (another wall, a frame on it), else it closes. */

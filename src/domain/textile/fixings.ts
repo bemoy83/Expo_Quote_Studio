@@ -9,6 +9,8 @@ import { faceNormal, type FaceSide } from '../faces';
 import { wallDirection, wallLength } from '../grid';
 import type { Point, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
+import { STANDARD_STEP, standardFrames } from './limits';
+import { MOUNT_INSET } from './mounts';
 
 const EPS = 1e-6;
 
@@ -223,3 +225,30 @@ export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number
   if (all.some((x, i) => i > 0 && (x - all[i - 1]) * 1000 > rule.maxGap + EPS)) return 'For langt mellom stolpene tekstilveggen kan festes til';
   return null;
 }
+
+/**
+ * Byggeregel X9 with Fin (Bjørn 29.11.2026: «fin» steps in standard lengths, so the stock is reused without a cut): where
+ * the end of a frame span on face s of wall w lands, drawn to `moving` with the other end at `fixed`; `out` 1 when it is
+ * the high end. On the wall on the 500 grid from the wall's start (inside a span a c/c − 30 standard), at least one step
+ * from the other end. Past a free end of the wall (X19) where the frame is the standard length nearest (c/c − 30 or
+ * gross, c/c + 40), as far as it may reach there. Span offsets along the wall, m (a span is the frame plus the inset at
+ * each end, MOUNT_INSET).
+ */
+export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixed: number, moving: number, out: 1 | -1): number {
+  const L = wallLength(w);
+  const step = STANDARD_STEP;
+  if (moving > -EPS && moving < L + EPS) {
+    const g = Math.min(L, Math.max(0, Math.round(moving / step) * step));
+    return (g - fixed) * out >= step - EPS ? r3(g) : r3(Math.min(L, Math.max(0, fixed + out * step)));
+  }
+  const gap = 2 * MOUNT_INSET;
+  const edge = out > 0 ? L : 0;
+  const most = (edge - fixed) * out + endReach(v, rules, w, s, out > 0 ? 'to' : 'from') + MOUNT_INSET;
+  const fit = standardFrames(rules).filter((x) => x + gap <= most + EPS);
+  if (!fit.length) return moving;
+  const want = (moving - fixed) * out - gap;
+  const best = fit.reduce((b, x) => (Math.abs(x - want) < Math.abs(b - want) ? x : b));
+  return r3(fixed + out * (best + gap));
+}
+
+const r3 = (x: number) => Math.round(x * 1000) / 1000;

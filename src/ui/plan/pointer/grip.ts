@@ -36,12 +36,12 @@ export function startGrip(c: PointerCtx, q: P): Drag | null {
 }
 
 /** A press that takes hold of `on` at q; `select`: what a click there (no drag) selects instead. */
-export function gripPress(c: Pick<PointerCtx, 'fine'>, on: GripOn, q: P, select?: PlanSelection): GripDrag {
-  return { kind: 'grip', on, p0: q, moved: false, fine: c.fine, ...(select && { select }) }
+export function gripPress(c: Pick<PointerCtx, 'fine' | 'free'>, on: GripOn, q: P, select?: PlanSelection): GripDrag {
+  return { kind: 'grip', on, p0: q, moved: false, fine: c.fine, free: c.free, ...(select && { select }) }
 }
 
 /** What the drag stores with the pointer at q. */
-export const gripDrawAt = (c: Pick<PointerCtx, 'v'>, d: GripDrag, q: P) => dragGrip(c.v, d.on, [d.p0.x, d.p0.y], [q.x, q.y], d.fine)
+export const gripDrawAt = (c: Pick<PointerCtx, 'v'>, d: GripDrag, q: P) => dragGrip(c.v, d.on, [d.p0.x, d.p0.y], [q.x, q.y], d.fine, !!d.free)
 
 export const grip: DragHandlers<'grip'> = {
   move(_c, d, q) {

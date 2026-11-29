@@ -3,7 +3,7 @@
 // `rules.textile.minLength` (X17, limits.ts). Where they may sit, and the edits that place them. fitDecor (domain/decor.ts) keeps them
 // valid after other edits.
 // Byggeregel X4 (docs/byggeregler.md).
-import { minSpan, tooShort } from './limits';
+import { minSpan, tooShort, type TextileStep } from './limits';
 import type { Rules } from '../../rules/rules';
 import { wallHeight } from '../../rules/rules';
 import { blockedModules, faceNormal, faces, sideOf, type FaceSide } from '../faces';
@@ -11,7 +11,7 @@ import { moduleEnd, moduleStart, wallDirection, wallLength } from '../grid';
 import { nextId } from '../ids';
 import type { Point, TextileFill, TextileWall, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
-import { endReach, frameHold, grossPast } from './fixings';
+import { endReach, frameHold, grossPast, standardEnd } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
@@ -276,9 +276,10 @@ const NO_FRAME_STRETCH = 'Tekstilveggen kan ikke gå dit: en åpning, en vegg so
 /**
  * Byggeregel X12: the end `end` of frame `id` on a system wall moved `d` m along its wall (out when d > 0), its other
  * end kept; or why not. Dragged into a corner where a frame stands on the other wall it meets it at a 92LTX (X7),
- * dragged out it is a free end again (X2): both read from where the ends stand.
+ * dragged out it is a free end again (X2): both read from where the ends stand. `step` as the textile pen draws
+ * (limits.ts): whole metres stand gross past a free end, Fin on standard lengths, Fri as dragged.
  */
-export function stretchFrame(v: Variant, rules: Rules, id: string, end: 'from' | 'to', d: number, standard = true): { v: Variant } | { error: string } {
+export function stretchFrame(v: Variant, rules: Rules, id: string, end: 'from' | 'to', d: number, step: TextileStep = 'metre'): { v: Variant } | { error: string } {
   const t = wallTextiles(v).find((x) => x.id === id);
   const e = spanEnd(v, id, end);
   const w = v.walls.find((x) => x.id === t?.wallId);
@@ -288,8 +289,12 @@ export function stretchFrame(v: Variant, rules: Rules, id: string, end: 'from' |
   // Byggeregel X19, X9: dragged past a free wall end, in whole metres it stands gross (flush with the end post)
   const L = wallLength(w);
   const gross = grossPast(rules);
+  const standard = step === 'metre';
   if (standard && e === 'hi' && want[1] > L + EPS && endReach(v, rules, w, sideOf(v, t), 'to') >= gross - EPS) want[1] = L + gross + MOUNT_INSET;
   if (standard && e === 'lo' && want[0] < -EPS && endReach(v, rules, w, sideOf(v, t), 'from') >= gross - EPS) want[0] = -(gross + MOUNT_INSET);
+  // With Fin the end moved lands where Fin draws it: on the 500 grid, or past a free end a standard length (X9)
+  if (step === 'standard' && e === 'hi') want[1] = standardEnd(v, rules, w, sideOf(v, t), want[0], want[1], 1);
+  if (step === 'standard' && e === 'lo') want[0] = standardEnd(v, rules, w, sideOf(v, t), want[1], want[0], -1);
   if (want[1] - want[0] < minSpan(rules) - EPS) return { error: tooShort(rules) };
   const why = faceProblem(v, rules, { ...t, from: want[0], width: want[1] - want[0] });
   if (why) return { error: why === NO_ROOM ? NO_FRAME_STRETCH : why };

@@ -1,5 +1,6 @@
 // The pill on a textile wall, one for every textile wall whatever it stands on (Byggeregel X18, Bjørn 28.11.2026): its
-// position and visible size, the motif on the face seen, the standard lengths of a cut frame (X9). Only what the
+// position and visible size, the motif on the face seen, the standard lengths of a cut frame and how its ends are
+// dragged, «Fin» on standard lengths or «Fri» any length (X9). Only what the
 // mounting needs is added: on a wall the switch to the wall, Fyll ledig vegg, its corners, Hev veggen and Løsne from
 // the wall; on foot plates turning it and Løsne from its group.
 import { MoveHorizontal, Unlink } from 'lucide-react'
@@ -19,7 +20,7 @@ import type { Variant } from '../../../domain/types'
 import { DEFAULT_STAND_WALLS } from '../../../domain/variant'
 import { catalog, pricing, rules } from '../../env'
 import { fmt, mm, signed } from '../../format'
-import { QBtn, Sep } from '../quick/parts'
+import { QBtn, Sep, TextileSteps } from '../quick/parts'
 import type { Chosen } from '../selection'
 import { CornerButton, Motifs, MoveTools, type Content, type PillActions } from './parts'
 import { RaiseOffer } from './RaiseOffer'
@@ -52,6 +53,8 @@ export function textilePill(p: PillActions, c: Of<'textile'> | Of<'free'>, remov
         <Motifs motifs={p.motifs} value={motif} onPick={(m) => onEdit((x) => updateFace(x, id, face, { motif: m }))} />
         {c.kind === 'textile' ? <OnWall p={p} id={id} /> : <MoveTools p={p} part={{ kind: 'textile', id }} />}
         <StandardLengths p={p} frame={f} />
+        <Sep />
+        <TextileSteps what="drag" />
         {c.kind === 'textile' && <OffWall p={p} id={id} />}
       </>
     ),

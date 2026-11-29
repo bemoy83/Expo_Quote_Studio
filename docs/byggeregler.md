@@ -498,10 +498,20 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   skjøtebit annenhver. Skjøten og stagene ved den (X8) følger. Rammer på
   systemvegg bruker standardlengdene (X2). Tekstilpennen tegner i standardlengder (Bjørn 28.11.2026): uten Fin i hele
   meter c/c, og en frittstående ramme står da `metreGap` (30 mm) kortere i enden det ble tegnet mot, så 1 m blir 970
-  og 2 m 1970, som en ramme som fyller 1 m av en vegg. «Fin» er det fineste steget produktet bygges i: for
-  systemveggen 250, for tekstil, som kappes til ønsket lengde, 10 mm fra 250 (den korteste rammen) på 250-nettet,
-  på vegg og på fotplater; grepene i endene det samme (`runStep`, `TEXTILE_UNIT`). Andre lengder enn standard tas
-  altså bevisst med Fin og blir kapp.
+  og 2 m 1970, som en ramme som fyller 1 m av en vegg. Pennen har tre trinn (Bjørn 29.11.2026), og grepene i endene
+  følger de samme (`TextileStep` i `domain/textile/limits.ts`):
+  - **Uten noe:** hele meter, som over.
+  - **Fin** (Shift): standardlengdene, både c/c − 30 og c/c + 40 (470, 540, 970, 1040 …), så lageret gjenbrukes uten
+    kapp, på samme måte som 250-modulene på systemveggen. Frittstående blir rammen standardlengden nærmest streken. På
+    vegg går endene i 500-steg fra veggens start, så en ende kan stå midt i et felt (inne i et felt c/c − 30). Forbi en
+    fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En ramme
+    over én stolpe holdes fortsatt bare med en fotplate forbi en veggende (X19).
+  - **Fri** (Alt/Option): fri lengde i 10 mm fra 250 (den korteste rammen, så en lukket ramme med fire sider går) på
+    250-nettet, på vegg og på fotplater, og den blir kapp. Andre lengder enn standard tas altså bevisst med Fri.
+  Fin og Fri er aldri på samtidig. En tast som holdes, vinner over knappene. Fri vises bare på tekstilpennen og i
+  pillen til en tekstilvegg, for bare tekstil kappes fritt. Det som ikke gjelder, skjules (Bjørn 29.11.2026), også Fin.
+  Standardlengdene gjelder både bredde og høyde (Bjørn 29.11.2026). Høyden skrives fortsatt i skuffen, så Fin og Fri
+  på høyden er ikke bygget.
   Derfor sier appen fra (Bjørn 27.11.2026): målet under tegning og draging av en frittstående ramme sier «standard»
   eller «kapp», og pillen på en kappet ramme sier «kapp» og tilbyr nærmeste standardlengde på hver side, med hva det
   gjør med tilbudet. Ett trykk flytter den frie enden; enden som stopper mot en ramme på vegg (X11), står. Bare der
@@ -534,10 +544,10 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   hjørnet der rammens strek ender.
   *Bjørn 6.11.2026 og 21.11.2026 · kode `src/calc/textile/placement.ts`, `src/calc/textile/free.ts`, `src/domain/textile/brush.ts` (`toFrameEnd`), `src/domain/joints.ts` (`magnet`), `src/domain/textile/free.ts` (`joinFreeToFrames`), `src/ui/plan/layers/TextileLayer.tsx` · test `src/calc/textile/placement.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X12 Endegrep på tekstilvegg.** En valgt frittstående tekstilvegg har grep på hver ende som ikke står i
-  et 92LTX-hjørne, også en ende inntil en systemvegg (den står bare der, M1), i Velg og med Tekstil-pennen, som innervegger (V13): hele meter, 250 med Shift eller Fin, kontrollert som når den tegnes, og
+  et 92LTX-hjørne, også en ende inntil en systemvegg (den står bare der, M1), i Velg og med Tekstil-pennen, som innervegger (V13): hele meter, standardlengder med Shift eller Fin, fri lengde med Alt eller Fri (X9), kontrollert som når den tegnes, og
   grunnen vises når det ikke går. En ramme på systemvegg har grep på begge ender, også en ende i et 92LTX-hjørne, i Velg
-  og med Tekstil-pennen: den dras langs veggen i hele meter, 250 med Shift eller Fin, og stopper der X19 sier nei: ved åpninger, vegger som
-  møter flaten, andre rammer og gangen. Forbi en fri ende står den brutto i hele meter, med Fin så langt den har plass. Dras enden inn i hjørnet der det står en ramme på den andre veggen, møtes de
+  og med Tekstil-pennen: den dras langs veggen i hele meter, med Shift eller Fin i 500-steg og standardlengder, med Alt eller Fri i 10 mm (X9), og stopper der X19 sier nei: ved åpninger, vegger som
+  møter flaten, andre rammer og gangen. Forbi en fri ende står den brutto i hele meter, med Fin på nærmeste standardlengde og med Fri så langt den har plass. Dras enden inn i hjørnet der det står en ramme på den andre veggen, møtes de
   i 92LTX (X7); dras den ut, er enden fri igjen (X2). Begge leses av hvor endene står. «Fyll ledig vegg» fyller på samme
   måte helt inn i et slikt hjørne.
   *Bjørn 14.11.2026, 15.11.2026 og 21.11.2026 · kode `src/domain/textile/free.ts`, `src/domain/textile/inFrame.ts` (`stretchFrame`), `src/ui/plan/grips.ts` · test `src/domain/wallEnds.test.ts`, `src/calc/textile/corners.test.ts`*

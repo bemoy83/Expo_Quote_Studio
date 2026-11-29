@@ -29,7 +29,7 @@ import { pillPlace3d } from './pill'
 import { SelectionPill } from '../plan/pill/SelectionPill'
 import type { PillPlace } from '../plan/pill/pillAnchor'
 
-interface Props extends Omit<PointerProps, 'fine'> {
+interface Props extends Omit<PointerProps, 'fine' | 'free'> {
   res: CalcResult
   highlight: Highlight
   selection: PlanSelection
@@ -53,8 +53,8 @@ export function Scene3D(p: Props) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<View | null>(null)
   // «Fin» (ui/fine.tsx) for the drags, as Shift
-  const { fine } = useFine()
-  const props = useRef<PointerProps & { res: CalcResult }>({ ...p, fine })
+  const { fine, free } = useFine()
+  const props = useRef<PointerProps & { res: CalcResult }>({ ...p, fine, free })
   /** Draws the grips of what is chosen again (set up with the view). */
   const redrawGrips = useRef(() => {})
   /** The pill is placed again when the camera has come to rest, the scene is rebuilt or the view changes size. */
@@ -63,7 +63,7 @@ export function Scene3D(p: Props) {
   /** Something is dragged or the camera turned: no pill until it is let go (docs/pille-og-skuff.md). */
   const [busy, setBusy] = useState(false)
   useLayoutEffect(() => {
-    props.current = { ...p, fine }
+    props.current = { ...p, fine, free }
   })
   const { width: W, depth: D } = p.v.stand
 

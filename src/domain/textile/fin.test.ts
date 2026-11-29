@@ -1,0 +1,87 @@
+// Checks Byggeregel X9 with Fin and Fri (Bjørn 29.11.2026): «Fin» draws and drags a textile wall in standard lengths
+// (c/c − 30 and c/c + 40), so the stock is reused without a cut; «Fri» any length, a cut.
+import { describe, expect, it } from 'vitest';
+import { RULES } from '../../rules/rules';
+import { paintWalls } from '../edit';
+import { createVariant } from '../variant';
+import type { Variant } from '../types';
+import { drawTextile } from './brush';
+import { stretchFreeTextile } from './free';
+import { stretchFrame } from './inFrame';
+import { nearestStandard, standardFrames } from './limits';
+import { freeTextiles, wallTextiles } from './mounts';
+
+/** An 8 × 6 island with one free inner wall of 1 m, (2, 2)–(3, 2). */
+const lone = (): Variant => paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2, 2], [3, 2]);
+const row = () => createVariant('A', { width: 6, depth: 4, type: 'row' });
+const span = (v: Variant) => {
+  const t = wallTextiles(v)[0];
+  return [t.from, Math.round((t.from + t.width) * 1000) / 1000];
+};
+/** The frame on the wall, mm: the span less the side and air at each end (X2). */
+const frame = (v: Variant) => Math.round(wallTextiles(v)[0].width * 1000) - 30;
+
+describe('Byggeregel X9: the standard lengths Fin steps through', () => {
+  it('c/c − 30 and c/c + 40 in 500 steps, from the shortest frame up', () => {
+    expect(standardFrames(RULES).slice(0, 6)).toEqual([0.47, 0.54, 0.97, 1.04, 1.47, 1.54]);
+    expect(nearestStandard(RULES, 1.03)).toBe(1.04);
+    expect(nearestStandard(RULES, 1.48)).toBe(1.47);
+    expect(nearestStandard(RULES, 0.25)).toBe(0.47);
+  });
+});
+
+describe('Byggeregel X9: the textile pen with Fin', () => {
+  it('free-standing: the standard length nearest the stroke, from where it started', () => {
+    const r = drawTextile(row(), RULES, [1, 2], [2.03, 2], { x: 1, y: 2 }, 'standard');
+    if (!('free' in r)) throw new Error('expected free');
+    expect(freeTextiles(r.v)[0]).toMatchObject({ from: [1, 2], to: [2.04, 2] });
+    const s = drawTextile(row(), RULES, [1, 2], [2.48, 2], { x: 1, y: 2 }, 'standard');
+    if (!('free' in s)) throw new Error('expected free');
+    expect(freeTextiles(s.v)[0]).toMatchObject({ to: [2.47, 2] });
+  });
+
+  it('with Fri as drawn, a cut', () => {
+    const r = drawTextile(row(), RULES, [1, 2], [2.03, 2], { x: 1, y: 2 }, 'free');
+    if (!('free' in r)) throw new Error('expected free');
+    expect(freeTextiles(r.v)[0]).toMatchObject({ to: [2.03, 2] });
+  });
+
+  it('on a wall: ends on the 500 grid from the wall start, so inside a span the frame is c/c − 30', () => {
+    const r = drawTextile(row(), RULES, [1, 0], [2.6, 0], { x: 1.1, y: 0.1 }, 'standard');
+    if (!('mounted' in r)) throw new Error('expected mounted');
+    expect(span(r.v)).toEqual([1, 2.5]);
+    expect(frame(r.v)).toBe(1470);
+    const s = drawTextile(row(), RULES, [1.2, 0], [2.3, 0], { x: 1.2, y: 0.1 }, 'standard');
+    if (!('mounted' in s)) throw new Error('expected mounted');
+    expect(span(s.v)).toEqual([1, 2.5]);
+    // Never shorter than one step: half a span, 470 over one post, which X19 holds only with a foot plate past a wall end
+    expect(drawTextile(row(), RULES, [1.1, 0], [1.3, 0], { x: 1.1, y: 0.1 }, 'standard')).toEqual({ error: expect.stringMatching(/nok stolper/) });
+  });
+
+  it('past a free wall end: the standard length nearest, c/c − 30 or gross c/c + 40 (X19)', () => {
+    const r = drawTextile(lone(), RULES, [2, 2], [4, 2], { x: 2.5, y: 2.2 }, 'standard');
+    if (!('mounted' in r)) throw new Error('expected mounted');
+    expect(frame(r.v)).toBe(1970);
+    const g = drawTextile(lone(), RULES, [2, 2], [3.06, 2], { x: 2.5, y: 2.2 }, 'standard');
+    if (!('mounted' in g)) throw new Error('expected mounted');
+    expect(frame(g.v)).toBe(1040);
+  });
+});
+
+describe('Byggeregel X9: a textile wall end dragged with Fin', () => {
+  it('free-standing: to the standard length nearest', () => {
+    const r = drawTextile(row(), RULES, [1, 2], [1.97, 2], { x: 1, y: 2 }, 'free');
+    if (!('free' in r)) throw new Error('expected free');
+    const s = stretchFreeTextile(r.v, RULES, r.free.id, 'to', 0.45, 'standard');
+    if ('error' in s) throw new Error(s.error);
+    expect(freeTextiles(s.v)[0].to).toEqual([2.47, 2]);
+  });
+
+  it('on a wall past its free end: a standard length', () => {
+    const r = drawTextile(lone(), RULES, [2, 2], [3, 2], { x: 2.5, y: 2.2 }, 'metre');
+    if (!('mounted' in r)) throw new Error('expected mounted');
+    const s = stretchFrame(r.v, RULES, r.mounted.id, 'to', 0.6, 'standard');
+    if ('error' in s) throw new Error(s.error);
+    expect(frame(s.v)).toBe(1540);
+  });
+});

@@ -75,7 +75,7 @@ export function PodiumPicks({ p, head, more, brush }: Omit<QuickCtx, 'is'> & { b
       </QBtn>
       {/* «Fin»: as Shift held, for touch; Fri only, a function places its item whole */}
       <FinBtn
-        off={fineOn ? undefined : 'Fin · gjelder bare Fri'}
+        off={!fineOn}
         title={{ on: 'Fin · 250-steg, dra fra en kant flytter den · trykk for 500-steg igjen', off: 'Fin · 250-steg, og dra fra en kant for å flytte den · på desktop også Shift' }}
       />
       <Sep />

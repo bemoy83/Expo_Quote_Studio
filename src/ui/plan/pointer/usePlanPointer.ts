@@ -67,14 +67,21 @@ export function usePlanPointer(input: PlanPointerInput) {
    *  draw.ts), Takdrager in 500 (Byggeregel T8); the snap dots show that grid while Shift is held. */
   const drawsFine = pens.wallTool || pens.textileTool || pens.podiumTool || pens.openingTool || pens.beamTool
   const fineOf = (shift: boolean) => drawsFine && (shift || penFine(brush, input.fine))
+  /** «Fri» on or Alt (Option) held, with the textile pen or on a grip (Bjørn 29.11.2026): any length in 10 mm, a cut.
+   *  A key held wins over the switches: Shift is Fin even with Fri on. */
+  const freeOf = (shift: boolean, alt: boolean) => alt || (!shift && input.free)
   const [shiftHeld, setShiftHeld] = useState(false)
+  const [altHeld, setAltHeld] = useState(false)
   useEffect(() => {
     if (!drawsFine) return
     const on = (e: KeyboardEvent) => {
-      if (e.key !== 'Shift') return
-      setShiftHeld(e.type === 'keydown')
+      if (e.key === 'Shift') setShiftHeld(e.type === 'keydown')
+      if (e.key === 'Alt') setAltHeld(e.type === 'keydown')
     }
-    const off = () => setShiftHeld(false)
+    const off = () => {
+      setShiftHeld(false)
+      setAltHeld(false)
+    }
     window.addEventListener('keydown', on)
     window.addEventListener('keyup', on)
     window.addEventListener('blur', off)
@@ -124,7 +131,7 @@ export function usePlanPointer(input: PlanPointerInput) {
   const c: PointerCtx = { ...input, clickSelect: (s) => input.onSelect(clickSelection(input.selection, s, input.drawerOpen)), setStroke, setFillRect, setErasing }
 
   /** The drag a press starts, or nothing for a pen that acts on the click alone. */
-  const press = (q: P, shift = false): Drag | undefined => {
+  const press = (q: P, shift = false, alt = false): Drag | undefined => {
     if (tool === 'erase') return startErase(c, q)
     if (fb.carpetFill) return startCarpetFill(c, q)
     if (pens.floorTool) return startFloor(c, q)
@@ -136,7 +143,8 @@ export function usePlanPointer(input: PlanPointerInput) {
       const m = plateAt(input.mods, q)
       if (m) return startPlates(m, q, fineOf(shift))
     }
-    if (pens.wallTool || pens.beamTool || pens.textileTool) return startRunDrag(c, q, fineOf(shift))
+    if (pens.textileTool) return startRunDrag(c, q, fineOf(shift), freeOf(shift, alt))
+    if (pens.wallTool || pens.beamTool) return startRunDrag(c, q, fineOf(shift))
     if (pens.openingTool) return startPlace({ ...c, fine: fineOf(shift) }, 'opening', q)
     if (pens.decorTool) return startPlace(c, 'decor', q)
     if (pens.podiumTool) return startPodiumLink(c, q) ?? startGrip(c, q) ?? startPodium(c, q, fineOf(shift))
@@ -153,15 +161,16 @@ export function usePlanPointer(input: PlanPointerInput) {
   }
   /** Shift held or «Fin» on, read again on every move: a drawn takdrager across in 50 mm steps off the 1 m grid
    *  (Byggeregel T15), a room (R5), an inner wall (V7) and a grip in 250. The drawing pens read it in their own way below. */
-  const moveKeys = (d: Drag, e: { shiftKey: boolean }) => {
-    if (d.kind === 'beam' || d.kind === 'room' || d.kind === 'wall' || d.kind === 'grip') d.fine = e.shiftKey || input.fine
+  const moveKeys = (d: Drag, e: { shiftKey: boolean; altKey: boolean }) => {
+    if (d.kind === 'beam' || d.kind === 'room' || d.kind === 'wall' || d.kind === 'grip') d.fine = e.shiftKey || (input.fine && !e.altKey)
+    if (d.kind === 'grip') d.free = freeOf(e.shiftKey, e.altKey)
   }
 
   const onPointerDown = (e: RPointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return
     const q = toModel(e)
     svg.current!.setPointerCapture(e.pointerId)
-    const d = press(q, e.shiftKey)
+    const d = press(q, e.shiftKey, e.altKey)
     if (d) {
       pressKeys(d, e)
       moveKeys(d, e)
@@ -179,7 +188,7 @@ export function usePlanPointer(input: PlanPointerInput) {
     if (!d) return
     moveKeys(d, e)
     if (d.kind === 'podium') podiumShift(d, fineOf(e.shiftKey))
-    if (d.kind === 'run') runShift(d, fineOf(e.shiftKey))
+    if (d.kind === 'run') runShift(d, fineOf(e.shiftKey), pens.textileTool && freeOf(e.shiftKey, e.altKey))
     if (d.kind === 'plates' && d.as) runShift(d.as, fineOf(e.shiftKey))
     handlersOf(d).move?.(c, d, q)
   }
@@ -249,8 +258,10 @@ export function usePlanPointer(input: PlanPointerInput) {
     stroke: strokeLine,
     dropHover,
     erasing,
-    /** 250 steps now: Shift held or «Fin» on, with a drawing pen. */
-    fine: fineOf(shiftHeld),
+    /** 250 steps now: Shift held or «Fin» on, with a drawing pen; the textile pen also with Fri. */
+    fine: fineOf(shiftHeld) || (pens.textileTool && freeOf(shiftHeld, altHeld)),
+    /** The textile pen in 10 mm now: «Fri» on or Alt held (Bjørn 29.11.2026). */
+    free: pens.textileTool && freeOf(shiftHeld, altHeld),
     handlers: {
       onPointerDown,
       onPointerMove,

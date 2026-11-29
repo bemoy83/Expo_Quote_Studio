@@ -40,6 +40,8 @@ export interface PointerProps {
   motifs: Motif[]
   /** «Fin» on (ui/fine.tsx): a room moves and stretches in 250, as with Shift. */
   fine: boolean
+  /** «Fri» on (ui/fine.tsx): a textile wall's end grip in 10 mm, a cut, as with Alt. */
+  free: boolean
   /** The drawer is open: a click on what is chosen keeps it (clickSelection). */
   drawerOpen?: boolean
 }
@@ -188,7 +190,7 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
   if (drag.kind === 'grip') {
     const q = hits.onFloor(e, drag.y)
     if (!q) return
-    const r = dragGrip(drag.v0, drag.on, drag.p0, [q.x, q.y], e.shiftKey || P.fine)
+    const r = dragGrip(drag.v0, drag.on, drag.p0, [q.x, q.y], e.shiftKey || (P.fine && !e.altKey), e.altKey || (!e.shiftKey && P.free))
     if (!r) return
     started(P, drag)
     const d = drag

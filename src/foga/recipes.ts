@@ -246,7 +246,7 @@ const SUPPORT: SupportRule = { min: 2, minFrom: 1000, maxEnd: 1000, maxGap: 3000
 export const metreGap = (s: Pick<InFrameParams, 'side' | 'air'>) => s.side + s.air;
 
 /** Byggeregel X9: Flex c/c steps the 43TX standard lengths follow, mm (Bjørn 29.11.2026). */
-const STANDARD_CC = { step: 500, max: 5000 };
+export const STANDARD_CC = { step: 500, max: 5000 };
 const MAX_RAIL = 5000;
 const FRAME_PROFILE = '43TX';
 

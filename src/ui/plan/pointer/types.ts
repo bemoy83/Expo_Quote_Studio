@@ -56,7 +56,7 @@ export type Drag =
   | ({ kind: 'podium'; click: PodiumDraw | null; drag: PodiumDrag | null } & DrawPress)
   /** A grip of what is chosen pressed (grip.ts, plan/grips.ts), in Velg or with its pen: its side or corner follows the
    *  pointer from the press `p0` in coarse steps, 250 with `fine` (Shift, or «Fin»). `select`: what a click selects. */
-  | { kind: 'grip'; on: GripOn; p0: P; moved: boolean; fine: boolean; select?: PlanSelection }
+  | { kind: 'grip'; on: GripOn; p0: P; moved: boolean; fine: boolean; /** «Fri» or Alt: a textile wall's end in 10 mm, a cut (X9). */ free?: boolean; select?: PlanSelection }
   /** A link of the chosen counter pressed (podiumLink.ts, K15): a click breaks a joint or links a counter against it. */
   | { kind: 'podiumLink'; id: string; link: PodiumLink; p0: P; moved: boolean }
   /** A free-standing textile wall moved with its group (freeMove.ts, M2), or onto a system wall (X13). */
@@ -88,6 +88,8 @@ export interface PointerCtx {
   pens: Pens
   /** «Fin» on (ui/fine.tsx): pens draw and drags of what is chosen move in their fine steps, as with Shift. */
   fine: boolean
+  /** «Fri» on (ui/fine.tsx): the textile pen and a textile wall's end grips go in 10 mm, a cut, as with Alt. */
+  free: boolean
   hits: PlanHits
   /** The wall modules as built. */
   mods: BuiltModule[]
