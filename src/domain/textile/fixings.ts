@@ -2,7 +2,8 @@
 // never because it fits a slot between two posts (Bjørn 29.11.2026). This file holds the two parts of that rule read
 // from the wall's own geometry: how far along a face a frame may reach (room), and where it can be fastened. Inside a
 // span and gross over a free wall end are two outcomes of the same rule, never two types. Pure.
-import { RECIPES } from '../../foga/recipes';
+import { minLength, RECIPES, type FootPlate } from '../../foga/recipes';
+import { minSupports, spreadSupports } from '../../calc/supports';
 import type { Rules } from '../../rules/rules';
 import { faceNormal, type FaceSide } from '../faces';
 import { wallDirection, wallLength } from '../grid';
@@ -63,8 +64,9 @@ export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: 'from' | 'to'):
 /**
  * Byggeregel X19, room: how far past the end `end` of wall w a frame on face s may reach, m (0 when the end blocks).
  * The frame may pass a free end (Bjørn 29.11.2026). What stops it is the aisle: no farther out than the stand's edge
- * plus the tolerance Flex already builds with (half a post, 20 mm: the end post's outer face), a wall standing across
- * its way, and how far it may reach past the post it is fastened to (the foot plate rule's `maxEnd`).
+ * plus the tolerance Flex already builds with (half a post, 20 mm: the end post's outer face), a wall or a frame
+ * standing across its way. How far it reaches past the post decides its support, not whether it may stand (Bjørn
+ * 29.11.2026: past 1 m it gets a foot plate, as a free end does).
  */
 export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: 'from' | 'to'): number {
   if (endBlocks(v, w, s, end)) return 0;
@@ -72,7 +74,7 @@ export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: 'f
   const out = end === 'to' ? 1 : -1;
   const p = w[end];
   const tol = rules.wall.post / 2;
-  let reach = RECIPES.textileFrame.wall.fixing.support.maxEnd / 1000;
+  let reach = Infinity;
   // The stand's edge, along the wall's direction
   const lim = (x: number, d: number, size: number) => (d > EPS ? size + tol - x : d < -EPS ? x + tol : Infinity);
   reach = Math.min(reach, lim(p[0], dx * out, v.stand.width), lim(p[1], dy * out, v.stand.depth));
@@ -139,6 +141,69 @@ export function fixingPosts(posts: readonly number[], f0: number, f1: number, ru
   }
   return out;
 }
+
+/** How a frame on a wall is held: the posts it can be fastened to, the foot plates past the wall's ends, and why it
+ *  cannot stand there, or null. */
+export interface FrameHold {
+  fixings: Fixing[];
+  /** Foot plates, m along the wall, under the part past a wall end. */
+  feet: number[];
+  foot: FootPlate;
+  /** The outermost post holding the part past each wall end, so it is always fastened; absent where none is past. */
+  forced: { from?: number; to?: number };
+  problem: string | null;
+}
+
+/**
+ * Byggeregel X19, X8 (Bjørn 29.11.2026): one support rule along the whole frame, whatever it stands on. Each support is
+ * what is there: a post the frame reaches over (520, or the placeholder), a 92LTX corner, else a foot plate. A foot plate
+ * goes only past the wall's end, clear of the end post's adjustable foot (F2): against the wall it would stand on it. A
+ * part past the end stands as a free end out from its outermost post does (S4, X8: up to 1 m by itself, then feet by
+ * the foot plate rule, flush with the frame's end). At least two supports in all, a 92LTX counting as one.
+ */
+export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: number, held: { from: boolean; to: boolean } = { from: false, to: false }): FrameHold {
+  const posts = wallPosts(v, w);
+  const fixings = fixingPosts(posts, f0, f1, rules, held);
+  const f = RECIPES.textileFrame.feet;
+  const foot = (f1 - f0) * 1000 < minLength(f.support) - EPS ? f.smallFoot : f.foot;
+  const L = wallLength(w);
+  const clear = (foot.along + RECIPES.wall.footprint.along) / 2000;
+  const flush = foot.along / 2000;
+  const feet: number[] = [];
+  const forced: { from?: number; to?: number } = {};
+  let problem: string | null = null;
+  if (!fixings.length) return { fixings, feet, foot, forced, problem: 'Tekstilveggen når ikke over noen stolpe på veggen' };
+  // Past each end of the wall: out from the outermost post, as a free end out from a corner
+  const past = (end: 'from' | 'to') => {
+    const p = end === 'to' ? fixings[fixings.length - 1].at : fixings[0].at;
+    const len = (end === 'to' ? f1 - p : p - f0) * 1000;
+    const beyond = end === 'to' ? f1 > L + EPS : f0 < -EPS;
+    if (held[end] || !beyond) return;
+    forced[end] = p;
+    const n = minSupports(len, f.support, { from: true, to: false });
+    const at = spreadSupports(len, n, f.support, { from: true, to: false }, (need) => [Math.max(flush * 1000, need)]);
+    for (const x of at) {
+      const u = end === 'to' ? p + x / 1000 : p - x / 1000;
+      if (Math.abs(u - p) < clear - EPS) problem = FOOT_ON_FOOT;
+      feet.push(u);
+    }
+  };
+  past('from');
+  past('to');
+  // At least two supports: one post alone holds it only with a foot past the end, flush with the frame's end
+  const count = () => fixings.length + feet.length + (held.from ? 1 : 0) + (held.to ? 1 : 0);
+  if (count() < RECIPES.textileFrame.wall.fixing.support.min) {
+    const ends = (['to', 'from'] as const).filter((e) => !held[e] && (e === 'to' ? f1 > L + EPS : f0 < -EPS));
+    const e = ends.find((x) => Math.abs((x === 'to' ? f1 - flush : f0 + flush) - fixings[x === 'to' ? fixings.length - 1 : 0].at) >= clear - EPS);
+    if (e) feet.push(e === 'to' ? f1 - flush : f0 + flush);
+    else problem ??= 'Tekstilveggen når ikke over nok stolper til å festes, og det er ikke plass til en fotplate';
+  }
+  feet.sort((a, b) => a - b);
+  problem ??= fixingProblem([...fixings, ...feet.map((at) => ({ at, code: foot.code }))], f0, f1, held);
+  return { fixings, feet, foot, forced, problem };
+}
+
+const FOOT_ON_FOOT = 'Fotplaten treffer justeringsfoten på veggens endestolpe';
 
 /**
  * Byggeregel X19, fastening: why frame f0–f1 cannot be fastened there, or null. The fastenings follow the foot plate

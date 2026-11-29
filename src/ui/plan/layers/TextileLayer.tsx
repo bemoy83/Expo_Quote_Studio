@@ -82,6 +82,21 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
             </g>
           )
         })}
+        {/* Byggeregel X19: foot plates under a frame on a wall where it goes on past the wall's end, as the calc puts them */}
+        {res.production.pieces.map((p) => {
+          const t = v.textiles.find((x) => x.id === p.textileId)
+          if (!t || !p.foot || !p.feetAt?.length) return null
+          const foot = p.foot
+          const L = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1])
+          const h = t.from[1] === t.to[1]
+          const w = (h ? foot.along : foot.across) / 1000
+          const d = (h ? foot.across : foot.along) / 1000
+          return p.feetAt.map((at) => {
+            const k = at / 1000 / L
+            const [x, y] = [t.from[0] + (t.to[0] - t.from[0]) * k, t.from[1] + (t.to[1] - t.from[1]) * k]
+            return <rect key={`${t.id}-${at}`} x={x - w / 2} y={y - d / 2} width={w} height={d} fill="none" stroke={INK_MUTED} strokeWidth={footStroke(sc)} strokeDasharray={footDash(sc)} />
+          })
+        })}
         {/* A chosen corner between frames on walls (X7, M5): the soft halo, round the post or where it was */}
         {selection.corner && (
           <circle cx={selection.corner[0]} cy={selection.corner[1]} r={postSize(sc) * 1.2} fill={HALO} fillOpacity={HALO_OPACITY} />

@@ -49,6 +49,15 @@ export function buildTextile(c: BuildContext) {
     textile(g, -L / 2 + p.faceStart / 1000, W, h, bottom, print, outFace(t, on.wall, on.side) === 'a' ? 1 : -1, tag)
     // Upright braces (90) where the calc puts them, as on foot plates: by a splice and at most 2 m apart
     for (const at of p.braceAt) brace(g, -L / 2 + at / 1000, h, bottom, alu, tag)
+    // Byggeregel X19: foot plates under the part past the wall's end, where the calc puts them
+    if (p.foot) {
+      const [rx, ry] = runDirection(t)
+      const half = p.foot.along / 2000
+      for (const a of p.feetAt ?? []) {
+        const [x, y] = moved([t.from[0] + (rx * a) / 1000, t.from[1] + (ry * a) / 1000])
+        along([x - rx * half, y - ry * half], [x + rx * half, y + ry * half], 2 * half, rules.wall.feet / 10, p.foot.across / 1000, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
+      }
+    }
   }
 
   // Frittstående tekstilvegger: a frame with textile on both faces (face A toward side 1), on foot plates

@@ -23,12 +23,12 @@ describe('mounted by where it stands (X13)', () => {
     expect(mountOf([wall], run)).toMatchObject({ side: 1 });
     expect(mountOf([wall], runOnWall({ stand, walls: [wall] }, { ...view, side: -1 })!)).toMatchObject({ side: -1 });
     expect(mountOf([wall], onFeet)).toBeNull();
-    // Across the wall, or past its end farther than a frame may reach (X19), it is not on it
+    // Across the wall, or wholly past its end, it is not on it
     expect(mountOf([wall], { from: [1, 0.04], to: [1, 1] })).toBeNull();
-    expect(mountOf([wall], { from: [3, MOUNT_OFFSET], to: [5.5, MOUNT_OFFSET] })).toBeNull();
     expect(mountOf([wall], { from: [4.5, MOUNT_OFFSET], to: [6, MOUNT_OFFSET] })).toBeNull();
-    // X19: past a free end as far as it may be fastened, it is on it
+    // X19: on it as long as some of it is, however far past a free end (past 1 m it gets a foot plate)
     expect(mountOf([wall], { from: [3, MOUNT_OFFSET], to: [5, MOUNT_OFFSET] })).toMatchObject({ t0: 3, t1: 5 });
+    expect(mountOf([wall], { from: [3, MOUNT_OFFSET], to: [5.5, MOUNT_OFFSET] })).toMatchObject({ t0: 3, t1: 5.5 });
   });
 
   it('read back as a span along the wall, the same as written', () => {

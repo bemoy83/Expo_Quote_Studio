@@ -4,7 +4,6 @@
 // is mounted on that face (InFrame); any other run stands on foot plates. A free-standing run cannot stand that close
 // to a wall (its foot plates, F2), so the two never mix. Code that works with one way of mounting reads its share here
 // (on a wall as the span along the wall, `TextileWall`) and writes it back without touching the other. Pure.
-import { RECIPES } from '../../foga/recipes';
 import { RULES } from '../../rules/rules';
 import { pointAlong, wallDirection, wallLength } from '../grid';
 import { OUTSIDE } from '../roomKeys';
@@ -24,10 +23,9 @@ export const MOUNT_INSET = (RULES.textile.inFrame.side + RULES.textile.inFrame.a
 export const MOUNT_REACH = MOUNT_OFFSET + RULES.textile.depth / 2;
 /** The same for the span the frame is drawn in. */
 export const SPAN_REACH = MOUNT_REACH + MOUNT_INSET;
-/** Byggeregel X19: how far past a free wall end a frame may reach at most, m: as far past the post it is fastened to
- *  as the foot plate rule lets a free end (`maxEnd`). Where it may stand is checked by `faceProblem`; this only bounds
- *  what is still read as mounted on the wall. */
-export const PAST_REACH = Math.max(MOUNT_REACH, RECIPES.textileFrame.wall.fixing.support.maxEnd / 1000);
+/** Byggeregel X19: a frame past a free wall end is still on the wall as long as some of it is (past 1 m it gets a foot
+ *  plate, Bjørn 29.11.2026). Where it may stand is checked by `faceProblem`; this does not bound it. */
+export const PAST_REACH = Infinity;
 
 /** Where a run stands on a wall: the wall, the face, and the frame's ends along the wall, m. */
 export interface MountedOn {
@@ -52,7 +50,7 @@ export function mountOf(walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>)
     const t1 = Math.max(a, b);
     // Over the wall: a frame stands on a wall's own posts, reaching past a free end at most as far as it may be
     // fastened (X19), or to a frame round the corner
-    if (t0 < -PAST_REACH - EPS || t1 > wallLength(w) + PAST_REACH + EPS || t1 - t0 <= EPS) continue;
+    if (t1 <= EPS || t0 >= wallLength(w) - EPS || t1 - t0 <= EPS) continue;
     if (!best || t1 - t0 > best.t1 - best.t0) best = { wall: w, side: off > 0 ? 1 : -1, t0, t1 };
   }
   return best;

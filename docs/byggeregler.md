@@ -425,8 +425,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   står 20–60 mm ut fra veggens linje). Antall 520 følger fotplateregelen (S3, S4, X8): ingen mer enn 3 m fra hverandre,
   og en 92LTX teller som én (Bjørn 21.11.2026). Forskjellen fra fotplater: på vegg har rammen alltid minst to 520, også
   under 1 m, for én brakett holder den ikke oppreist slik én bred fotplate holder en kort ramme; i et koblet hjørne
-  faller én bort. 520 sitter på stolpene rammen når over, og der en stående 43TX ligger over stolpen, er det en plassholderkobling (X19). Stående stag i 90 fordelt etter fotplateregelen (S3), maks 3000 fra hverandre
-  (rammesidene teller), lengde H − 80, med 600 i hver ende: duken trekker mest på midten. Rammen regnes med samme
+  faller én bort. 520 sitter på stolpene rammen når over, og der en stående 43TX ligger over stolpen, er det en plassholderkobling (X19). Stående stag i 90 hindrer at et fritt spenn i rammen kollapser innover, og har
+  ingenting med fotplatene å gjøre: maks 3000 fritt spenn mellom stående (rammesidene teller), lengde H − 80, med 600 i hver ende: duken trekker mest på midten. Rammen regnes med samme
   funksjon som på fotplater (X1, `runFrame`); bare duk på én side og 520 i stedet for fotplater skiller.
   *Bjørn 31.10.2026 (fabric.js er fasit), stag 7.11.2026, stag etter fotplateregelen i stedet for hver 2 m 28.11.2026, ingen luft mot stolpen og 520 etter fotplateregelen 21.11.2026 · `rules.textile.inFrame`, `RECIPES.textileFrame` · kode `src/calc/textile/inFrame.ts`, `src/calc/textile/free.ts` · test `src/calc/fabric.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X3 Trykkfil.** Ramme + 2 × bleed (20), levert i 10 %. Tilbudet lister trykkfilene kunden leverer, med filmål og
@@ -472,7 +472,9 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   «1 m» er standard 1 m-rammen, 970 (1000 − 30 i byggesystemet, X9): den får to 740 (Bjørn 29.11.2026). Ut fra en 92LTX
   gjelder S4 som før, målt til hjørnets senter.
   Ett stag 150 mm (100–200) fra hver side av en skinneskjøt, så det virker som rammeside når lange motiver monteres i
-  seksjoner. Ellers jevnt fordelt etter fotplateregelen, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
+  seksjoner. Ellers jevnt fordelt, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
+  En fotplate hindrer at veggen velter (lengdene til hver side gir støtte sideveis); et stag hindrer at rammens frie
+  spenn kollapser innover. De to er urelatert, så en fot midt under rammen får ikke stag (Bjørn 29.11.2026).
   *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/calc/supports.ts` · test `src/calc/freeFrames.test.ts`*
 
 - **X9 Standardlengder.** Standard tekstilvegger på Flex følger Flex-systemets standarder (Bjørn 29.11.2026): 43TX er
@@ -640,8 +642,14 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
      92LTX-hjørnet (X7): står det en ramme rett rundt hjørnet, kobles de der. En ramme kan gå forbi en fri veggende; det
      som stopper den, er gangsonen og standgrensen, med samme toleranse som Flex-veggen selv (en halv stolpe, 20 mm
      utenfor standarealet).
-  3. *Kan festes.* Festepunktene følger fotplateregelen (X2: minst to på vegg, en 92LTX teller som én, ingen mer enn
-     3 m fra hverandre, og en fri ende høyst 1 m forbi stolpen den er festet til). 520 er et vinkelbeslag fra undersiden
+  3. *Kan festes.* Rammen holdes av det som finnes langs den, etter én støtteregel (fotplateregelen, S3, S4, X8):
+     en stolpe den når over (520 eller plassholder), en 92LTX, og ellers en fotplate. Minst to støtter, ingen mer enn
+     3 m fra hverandre. Når rammen går forbi en fri veggende, regnes den delen som en fri ende ut fra den ytterste
+     stolpen: opp til 1 m står den selv (S4), lenger ut får den fotplate i flukt med rammeenden og ellers jevnt fordelt,
+     740/730 etter X8 (Bjørn 29.11.2026: det skal gi fot, ikke stoppe streken). Fotplaten må stå klar av
+     justeringsfoten på veggens endestolpe (F2); er det ikke plass, kan rammen ikke stå der. Når rammen bare når over
+     én stolpe, får den en fotplate i den frie enden der det er plass. Bak rammen forbi veggen er det ingen duk;
+     baksiden er rammen. Vaier over 2540 følger samme regel (X14). 520 er et vinkelbeslag fra undersiden
      av en liggende 43TX til en stående 94 rammen når over, og brukes der ingen stående 43TX dekker stolpens midtkanal.
      Der en stående 43TX ligger utenpå en 94 (brutto), blokkeres 520, og der står en uspesifisert plassholderkobling
      uten pris til en løsning er valgt. Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.
@@ -650,7 +658,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   med Fin så langt rammen har plass. Alle mål regnes av profilene og reglene, aldri som faste tall. Ikke bygget ennå:
   side- og luftfradraget endret under Regler på Kostgrunnlag flytter ikke rammene i planen (de leses fra
   standardreglene).
-  *Bjørn 29.11.2026 · `RECIPES.textileFrame.wall` (`placeholder`), `ITEM.wallFixingTbd` · kode `src/domain/textile/fixings.ts`, `src/domain/textile/inFrame.ts`, `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts` · test `src/domain/textile/fixings.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/mounts.test.ts`*
+  *Bjørn 29.11.2026 · `RECIPES.textileFrame.wall` (`placeholder`), `ITEM.wallFixingTbd`, `RECIPES.textileFrame.feet` · kode `src/domain/textile/fixings.ts` (`frameHold`), `src/domain/textile/inFrame.ts`, `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx` · test `src/domain/textile/fixings.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/mounts.test.ts`*
 
 ## M · Magnet og kobling
 
