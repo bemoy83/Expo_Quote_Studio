@@ -10,13 +10,14 @@ import type { Variant } from '../types';
 import { createVariant } from '../variant';
 import { asBuilt } from './asBuilt';
 import { drawTextile } from './brush';
+import type { TextileStep } from './limits';
 import { freeTextiles } from './mounts';
 
 const withAir = (air: number): Rules => ({ ...RULES, textile: { ...RULES.textile, inFrame: { ...RULES.textile.inFrame, air } } });
 const AIR15 = withAir(15);
 const lone = (): Variant => paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2, 2], [3, 2]);
-const draw = (v: Variant, a: [number, number], b: [number, number], standard = true) => {
-  const r = drawTextile(v, RULES, a, b, { x: 2.5, y: 2.2 }, standard);
+const draw = (v: Variant, a: [number, number], b: [number, number], step: TextileStep = 'metre') => {
+  const r = drawTextile(v, RULES, a, b, { x: 2.5, y: 2.2 }, step);
   if ('error' in r) throw new Error(r.error);
   return r.v;
 };
@@ -35,7 +36,7 @@ describe('a changed air moves every frame end that stops at a post, and nothing 
   });
 
   it('a frame past a free end moves only at its post; the end past the wall stays where it is drawn', () => {
-    const v = draw(lone(), [2, 2], [4.5, 2], false);
+    const v = draw(lone(), [2, 2], [4.5, 2], 'free');
     expect(W(v, RULES)).toEqual([2485]);
     // 2,5 mm shorter at the post, in whole mm
     expect(W(v, AIR15)).toEqual([2483]);
@@ -64,7 +65,7 @@ describe('the standard sizes follow the same rules', () => {
 
   it('the pen draws a free-standing 1 m frame 1000 − side − air long', () => {
     const v = createVariant('A', { width: 8, depth: 6, type: 'island' });
-    const r = drawTextile(v, AIR15, [2, 3], [3, 3], { x: 2.5, y: 3 }, true);
+    const r = drawTextile(v, AIR15, [2, 3], [3, 3], { x: 2.5, y: 3 }, 'metre');
     if ('error' in r) throw new Error(r.error);
     const t = freeTextiles(r.v)[0];
     expect(Math.round(Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) * 1000)).toBe(965);

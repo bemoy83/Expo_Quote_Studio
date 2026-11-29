@@ -6,8 +6,9 @@
 // the nearest line of the 250 grid (Byggeregel V9), and a drag grows that in 250 steps; the takdrager pen in 500, as
 // takdragere are built in whole and half metres (T8). Shift pressed or let go during a drag goes on from what is drawn
 // (drawAxis.ts). One grid for every pen: the metre grid, the fine step (`unit`) with Shift or Fin. «Fin» is the finest
-// step the product is built in (Bjørn 28.11.2026): a system wall in 250, a takdrager in 500, a textile wall, cut to any
-// length, in 10 mm, starting from 250 (its shortest frame) on the 250 grid. Pure, plan in m.
+// step the product is built in (Bjørn 28.11.2026): a system wall in 250, a takdrager in 500. The textile pen follows the
+// pointer in 10 mm from the 250 grid with Fin and «Fri» alike (Bjørn 29.11.2026); what it stores differs: Fin the
+// standard lengths, Fri any length, a cut (domain/textile/brush.ts). Pure, plan in m.
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
 import { nearestEdge, toEdge, type Module } from './grid';
 import type { Point, Stand } from './types';
@@ -16,7 +17,8 @@ import type { Point, Stand } from './types';
 export const RUN_UNIT = 0.25;
 /** The fine step of the takdrager pen, m: inner takdragere are built in whole and half metres (Byggeregel T8). */
 export const BEAM_UNIT = 0.5;
-/** The fine step of the textile pen, m: a frame is cut to the length wanted (Byggeregel X9, Bjørn 28.11.2026). */
+/** The fine step of the textile pen, m: with Fri a frame is cut to the length wanted, with Fin it snaps to a standard
+ *  length (Byggeregel X9, Bjørn 29.11.2026). */
 export const TEXTILE_UNIT = 0.01;
 
 /** The module a pen shows at q, and what a click there stores: the 1 m edge nearest, inside the stand; with Shift or
@@ -42,6 +44,9 @@ export interface RunDrag {
   locked?: { line: RunLine; axis: DrawAxis };
   /** The shortest run with Shift or Fin, grid units: one, or for the textile pen its shortest frame. */
   min: number;
+  /** «Fri» or Alt (Bjørn 29.11.2026): the textile pen draws any length in its fine step, a cut; without it Fin is
+   *  the standard lengths (Byggeregel X9). `fine` is on with it. */
+  free?: boolean;
 }
 
 const lineOf = (m: Module): RunLine => (m.orientation === 'h' ? { h: true, c: m.a[1] } : { h: false, c: m.a[0] });

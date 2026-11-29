@@ -8,6 +8,7 @@ import { paintWalls } from '../edit';
 import type { Variant } from '../types';
 import { createVariant } from '../variant';
 import { drawTextile } from './brush';
+import type { TextileStep } from './limits';
 import { endBlocks, endReach, fixingPosts, fixingProblem, frameHold } from './fixings';
 import { faceProblem } from './inFrame';
 import { wallTextiles } from './mounts';
@@ -16,8 +17,8 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
 // An island 8 × 6 with one 1 m inner wall (2,2)–(3,2), free at both ends
 const lone = (): Variant => paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2, 2], [3, 2]);
 const wallOf = (v: Variant) => v.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
-const draw = (v: Variant, a: [number, number], b: [number, number], standard = true) => {
-  const r = drawTextile(v, RULES, a, b, { x: 2.5, y: 2.2 }, standard);
+const draw = (v: Variant, a: [number, number], b: [number, number], step: TextileStep = 'metre') => {
+  const r = drawTextile(v, RULES, a, b, { x: 2.5, y: 2.2 }, step);
   if ('error' in r) throw new Error(r.error);
   if (!('mounted' in r)) throw new Error('not mounted');
   return { v: r.v, piece: production(r.v, RULES, '').pieces.find((p) => p.textileId === r.mounted.id)! };
@@ -40,8 +41,8 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     expect(loose(piece, 'kobling-tbd')).toBe(2);
   });
 
-  it('with Fin it goes on past a free end as drawn; up to 1 m past its post it stands by itself (S4, X8)', () => {
-    const { v, piece } = draw(lone(), [2, 2], [3.3, 2], false);
+  it('with Fri it goes on past a free end as drawn; up to 1 m past its post it stands by itself (S4, X8)', () => {
+    const { v, piece } = draw(lone(), [2, 2], [3.3, 2], 'free');
     const t = wallTextiles(v)[0];
     // Along the wall from its start: 1 m wall, 0.3 m past it, plus half the side deduction and air
     expect(r3(t.from + t.width)).toBe(1.315);
@@ -50,7 +51,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
   });
 
   it('more than 1 m past its post it gets a foot plate flush with its end, as a free end (Bjørn 29.11.2026)', () => {
-    const { piece } = draw(lone(), [2, 2], [4.5, 2], false);
+    const { piece } = draw(lone(), [2, 2], [4.5, 2], 'free');
     expect(piece.W).toBe(2485);
     expect(piece.feetAt).toEqual([2285]);
     expect(piece.foot?.code).toBe('740');
@@ -74,7 +75,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
 
 describe('X19: a frame past a free end stays as drawn', () => {
   it('another edit on the stand keeps it (fitDecor reads the room, not only the span)', () => {
-    const { v } = draw(lone(), [2, 2], [3.3, 2], false);
+    const { v } = draw(lone(), [2, 2], [3.3, 2], 'free');
     const next = fitDecor(paintWalls(v, [5, 3], [6, 3]), RULES);
     expect(wallTextiles(next).map((t) => r3(t.from + t.width))).toEqual([1.315]);
   });

@@ -70,7 +70,7 @@ export function WallPicks({ p, head, more }: QuickCtx) {
         <FinBtn title={{ on: 'Fin · halve meter fra en 500-node · trykk for hele meter igjen', off: 'Fin · tegn takdrager i halve meter · på desktop også Shift' }} />
       ) : (
         <FinBtn
-          off={brush.kind === 'wall' ? undefined : 'Fin · gjelder bare Vegg og Takdrager'}
+          off={brush.kind !== 'wall'}
           title={{ on: 'Fin · 250-steg fra en 250-node · trykk for hele meter igjen', off: 'Fin · tegn vegg i 250-steg fra en 250-node · på desktop også Shift' }}
         />
       )}

@@ -1,6 +1,6 @@
 // Byggeregel X2, X19: where a frame on a wall really ends, from the project's rules. A frame end that stops against a
 // post stands half the side deduction and the air in from the post's centre (X2); an end that does not (gross past a
-// free wall end, a cut end, Fin) stands where it is drawn. The sketch stores the frame with the app's default inset
+// free wall end, a cut end, Fin or Fri) stands where it is drawn. The sketch stores the frame with the app's default inset
 // (`MOUNT_INSET`, the span it fills is the stored frame and that much), so a changed side or air on Kostgrunnlag ›
 // Regler moves every end at a post and nothing else (Bjørn 29.11.2026: the rules never say two things). The calc
 // reads the stand through this, so the plan, 3D, the picking list and the quote see the same frame. Pure.

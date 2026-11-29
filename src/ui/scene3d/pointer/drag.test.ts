@@ -20,7 +20,7 @@ const v = addShelfRow(createVariant('A', { width: 6, depth: 3, type: 'row' }), r
 const wall = v.walls.find((x) => x.id === 'side-back')!
 const props = (selection: PlanSelection = {}) => {
   const onSelect = vi.fn()
-  const P: PointerProps = { v, selection, onSelect, onEdit: vi.fn(), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false }
+  const P: PointerProps = { v, selection, onSelect, onEdit: vi.fn(), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false, free: false }
   return { P, onSelect }
 }
 const hits = { toModel: (p: THREE.Vector3) => p, faceOf: () => null } as unknown as SceneHits
@@ -116,7 +116,7 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
 
   it('a grip dragged stores the plan grip live, and the toast on release', () => {
     let after = free
-    const P: PointerProps = { v: free, selection: { wallId: id }, onSelect: vi.fn(), onEdit: (fn) => (after = fn(after)), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false }
+    const P: PointerProps = { v: free, selection: { wallId: id }, onSelect: vi.fn(), onEdit: (fn) => (after = fn(after)), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false, free: false }
     const floor = (x: number, y: number) => ({ onFloor: () => ({ x, y }) }) as unknown as SceneHits
     const grip = sceneGrips(free, calc(free, rules, catalog).built, { wallId: id })[1]
     const d = startDrag(P, floor(3, 3), null, {} as PointerEvent, grip)
@@ -150,7 +150,7 @@ describe('a free-standing textile wall dragged in 3D, as in the plan (Bjørn 21.
   const floor = (x: number, y: number) => ({ onFloor: () => ({ x, y }), toModel: (p: THREE.Vector3) => p, faceOf: () => null }) as unknown as SceneHits
   it('moves it on the floor, 250 with Fin, and a drag selects nothing', () => {
     let out = r.v
-    const P: PointerProps = { v: r.v, selection: {}, onSelect: vi.fn(), onEdit: (fn) => (out = fn(out)), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: true }
+    const P: PointerProps = { v: r.v, selection: {}, onSelect: vi.fn(), onEdit: (fn) => (out = fn(out)), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: true, free: false }
     const d = startDrag(P, floor(2, 2), at({ textileId: r.id }), { altKey: false } as PointerEvent)
     expect(d.kind).toBe('free')
     moveDrag(P, floor(2, 2.25), d as Exclude<Drag, { kind: 'orbit' }>, { shiftKey: false } as PointerEvent)
