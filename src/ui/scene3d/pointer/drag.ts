@@ -6,10 +6,7 @@ import { moduleMovedBy } from '../../../domain/grid'
 import { moveFoilBy } from '../../../domain/decor'
 import { canMoveWall } from '../../../domain/edit'
 import { sideOf, type FaceSide } from '../../../domain/faces'
-import { toLocal } from '../../../domain/counterShape'
 import { moveObject } from '../../../domain/objects'
-import { HEIGHTS, outerHeight, setSectionHeight } from '../../../domain/podiums'
-import { RECIPES } from '../../../foga/recipes'
 import type * as THREE from 'three'
 import { faceOfPoint } from '../../../domain/textile/free'
 import { moveTextileBy } from '../../../domain/textile/inFrame'
@@ -62,28 +59,13 @@ export type Drag =
   /** A shelf dragged on its face: up and down in 50 mm steps, sideways felt by felt (as in the wall drawer). `follow`: the
    *  shelves were chosen at the press, so the choice goes over to the copies. */
   | { kind: 'shelf'; shelf: Shelf; ids: string[]; w: Wall; s: FaceSide; t0: number; h0: number; moved: boolean; copy: Variant | null; follow: boolean }
-  /** The top of a section of Disker og podier dragged up or down (K18), snapping to CC 250–1000, from the sketch at the
-   *  press (shelves a lower height takes away come back when it goes up again before the release). */
-  | { kind: 'podiumTop'; id: string; section: number; h0: number; y0: number; at: THREE.Vector3; v0: Variant; moved: boolean }
   /** A grip of what is chosen (scene3d/grips.ts), on a level plane at its height, from the sketch at the press: what the
    *  plan's grip stores, shown live; `error`/`toast` told on release. */
   | { kind: 'grip'; on: GripOn; p0: Point; y: number; v0: Variant; moved: boolean; error?: string; toast?: string }
-  /** The height grip of what is chosen (plan/heightGrips.ts) dragged up and down on an upright plane through it, from
-   *  the sketch at the press, in its steps (whole metres, Fin or Shift 500, Fri or Alt 10 mm), shown live. */
+  /** The height grip of what is chosen (plan/heightGrips.ts: a textile wall, a section of Disker og podier) dragged up
+   *  and down on an upright plane through it, from the sketch at the press, in its steps, shown live. Dragging the
+   *  thing itself always moves it (Bjørn 29.11.2026). */
   | { kind: 'height'; on: HeightOn; h0: number; y0: number; at: THREE.Vector3; v0: Variant; moved: boolean }
-
-/** How far down from the top of a section a press grabs it to change its height, m. */
-const TOP_GRIP = 0.08
-
-/** The section of a counter of Disker og podier whose top is under a hit (world point), if any. */
-export function podiumTopAt(v: Variant, hit: Hit | null): { id: string; section: number; h: number } | undefined {
-  const o = hit?.objectId ? v.objects.find((x) => x.id === hit.objectId) : undefined
-  if (!o?.sections || !hit) return undefined
-  const [x, z] = toLocal(o, [hit.point.x + v.stand.width / 2, hit.point.z + v.stand.depth / 2])
-  const f = RECIPES.counter.face
-  const i = o.sections.findIndex((s) => x > s.x[0] - f && x < s.x[1] + f && z > s.z[0] - f && z < s.z[1] + f && hit.point.y > outerHeight(s.h) / 1000 - TOP_GRIP)
-  return i < 0 ? undefined : { id: o.id, section: i, h: o.sections[i].h }
-}
 
 /** Pointer moves under this many px are a click. */
 export const CLICK_PX = 4
@@ -116,9 +98,6 @@ export function startDrag(P: PointerProps, hits: SceneHits, hit: Hit | null, e: 
     const s = sideOf(P.v, deco)
     const q = hits.onFace(e, w, s)
     if (q) return { kind: 'decor', item: 'from' in deco ? { textile: deco } : { foil: deco }, w, s, t0: q.t, h0: q.h, moved: false }
-  } else if (podiumTopAt(P.v, hit)) {
-    const t = podiumTopAt(P.v, hit)!
-    return { kind: 'podiumTop', id: t.id, section: t.section, h0: t.h, y0: hit!.point.y, at: hit!.point.clone(), v0: P.v, moved: false }
   } else if (hit?.objectId) {
     const o = P.v.objects.find((x) => x.id === hit.objectId)
     const q = hits.onFloor(e)
@@ -185,23 +164,13 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
     if (drag.follow) P.onSelect({ wallId: shelf.wallId, side: drag.s, shelfId: r.ids[drag.ids.indexOf(shelf.id)], shelfOnly: P.selection.shelfOnly })
     return
   }
-  if (drag.kind === 'podiumTop') {
-    const y = hits.onUpright(e, drag.at)
-    if (y === null) return
-    const mm = drag.h0 + (y - drag.y0) * 1000
-    const h = HEIGHTS.reduce((a, b) => (Math.abs(b - mm) < Math.abs(a - mm) ? b : a))
-    started(P, drag)
-    const { v0, id, section } = drag
-    P.onEdit(() => setSectionHeight(v0, id, [section], h), false)
-    return
-  }
   if (drag.kind === 'height') {
     const y = hits.onUpright(e, drag.at)
     if (y === null) return
-    const r = dragHeight(drag.v0, drag.on, drag.h0 + y - drag.y0, e.shiftKey || (P.fine && !e.altKey), e.altKey || (!e.shiftKey && P.free))
-    if (!drag.moved && r.v === drag.v0) return
+    const next = dragHeight(drag.v0, drag.on, drag.h0 + y - drag.y0, e.shiftKey || (P.fine && !e.altKey), e.altKey || (!e.shiftKey && P.free))
+    if (!drag.moved && next === drag.v0) return
     started(P, drag)
-    P.onEdit(() => r.v, false)
+    P.onEdit(() => next, false)
     return
   }
   if (drag.kind === 'grip') {
@@ -298,7 +267,6 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
 /** The cursor over what is under the pointer while nothing is pressed. */
 export function hoverCursor(v: Variant, hit: Hit | null) {
   const w = hit?.wallId ? v.walls.find((x) => x.id === hit.wallId) : undefined
-  if (podiumTopAt(v, hit)) return 'ns-resize'
   const movable = hit?.beamId || hit?.objectId || hit?.textileId || hit?.foilId || hit?.shelfId || hit?.roomId || (w && (w.room || canMoveWall(w)))
   return movable ? 'move' : hit ? 'pointer' : 'grab'
 }

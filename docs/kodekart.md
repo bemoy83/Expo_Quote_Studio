@@ -186,7 +186,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   `calc/textile/production.ts` (lager også folierader)
 - Plan, 3D: `plan/layers/TextileLayer.tsx`, pensel `plan/pointer/run.ts` (det tekstilen lagrer: `plan/pointer/textile.ts`), flytte frittstående `pointer/freeMove.ts` · `scene3d/build/textile.ts`, dra i 3D `scene3d/pointer/drag.ts`
 - Skuff: `WallDrawer.tsx` med `plan/wallDrawer/panels.tsx` (`TextilePanel`) og `drag.ts` (InFrame), `FreeTextileDrawer.tsx` (frittstående)
-- Grep i skuffens tegning og i 3D (X12, X14): `plan/heightGrips.ts` (høydegrepet for alt som tegnes: hva det endrer, stegene, `dragHeight`), `plan/textileGrips.tsx` (`useTextileGrips`: høydegrep og endegrep for en valgt tekstilvegg, endene er planens `dragGrip`), `ElevationGrip` i `plan/drawerParts.tsx` (ett grep for alle skuffer, også diskskuffen), i 3D `scene3d/grips.ts` (`SceneGrip` kind `height`) og draget `height` i `scene3d/pointer/drag.ts`; stegene `textileHeightStep` i `domain/textile/limits.ts`
+- Grep i skuffens tegning og i 3D (X12, X14): `plan/heightGrips.ts` (høydegrepet for alt som tegnes, tekstilvegg og diskseksjon: hvor det står, hva det endrer, stegene, `dragHeight`), `plan/textileGrips.tsx` (`useTextileGrips`: høydegrep og endegrep for en valgt tekstilvegg, endene er planens `dragGrip`), `ElevationGrip` i `plan/drawerParts.tsx` (ett grep for alle skuffer, også diskskuffen), i 3D `scene3d/grips.ts` (`SceneGrip` kind `height`) og draget `height` i `scene3d/pointer/drag.ts`; stegene `textileHeightStep` i `domain/textile/limits.ts`
 
 ### Print, dekal og farge
 
@@ -353,7 +353,7 @@ og kalkyle med 6560, som er et ferdig oppsett i det (K22).
   `footPlateRect` i `calc/wallSupports.ts` og `textileFootRects` i `calc/textile/free.ts`, `CalcContext.inserts` og
   `CalcResult.inserts` (stolpene, for 3D: `buildInserts` i `scene3d/build/counter.ts`), `ITEM.counterInsert` på disklinjen og
   `FogaStructure.counterInserts` (linjen under Disker i `foga/engine.ts`).
-- Høyde i 3D (K18): `podiumTopAt` og draget `podiumTop` i `scene3d/pointer/drag.ts`, `onUpright` i `pointer/hits.ts`.
+- Høyde i 3D (K18): høydegrepet per seksjon (`heightGripsOf` i `plan/heightGrips.ts`), draget `height` i `scene3d/pointer/drag.ts`, `onUpright` i `pointer/hits.ts`. Å dra i toppen flytter disken.
   Arbeidsordren: `workorder/PodiumSides.tsx` («Disker sett utenfra», `PodiumElevation` uten håndtak) og
   `workorder/podiumSideList.ts` (hvilke sider som tegnes).
 - Skuffen: `plan/podiumDrawer/` (`PodiumDrawer.tsx`, risset `PodiumElevation.tsx`, miniplanen `PodiumMap.tsx`, og

@@ -13,7 +13,7 @@ import type { Part } from '../../domain/joints'
 import { wallHeight } from '../../rules/rules'
 import { place, rules } from '../env'
 import { gripsOf, gripWith, type GripOn, type PlanGrip } from '../plan/grips'
-import { heightGripOf, type HeightOn } from '../plan/heightGrips'
+import { heightGripsOf, type HeightOn } from '../plan/heightGrips'
 import type { Point } from '../../domain/types'
 import type { PlanSelection } from '../plan/selection'
 
@@ -31,11 +31,7 @@ export function sceneGrips(v: Variant, built: Built, selection: PlanSelection): 
   const plan: SceneGrip[] = gripsOf(v, selection)
     .filter((g) => gripWith(g.on, 'select', null))
     .map((g) => ({ ...g, y: gripHeight(v, built, g.on) }))
-  const h = heightGripOf(v, selection)
-  const t = h && v.textiles.find((x) => x.id === h.id)
-  if (!h || !t) return plan
-  const at: Point = [(t.from[0] + t.to[0]) / 2, (t.from[1] + t.to[1]) / 2]
-  return [...plan, { kind: 'height', height: h, at, y: built.textileTop.get(t.id) ?? wallHeight(rules) }]
+  return [...plan, ...heightGripsOf(v, selection).map((h): SceneGrip => ({ kind: 'height', height: h.on, at: h.at, y: h.top }))]
 }
 
 /** On top of what the grip moves, as built: a room or a wall at the top of its walls (raised too), a textile frame on
@@ -95,8 +91,8 @@ export function gripAtScreen(v: Variant, grips: SceneGrip[], camera: THREE.Camer
 }
 
 /** The grips drawn as round (side, end), square (corner) or arrowed (turn, height) markers on top of everything; `hot`
- *  filled with ink. `label`: said beside the height grip (its height while it is dragged). */
-export function gripSprites(v: Variant, grips: SceneGrip[], camera: THREE.PerspectiveCamera, heightPx: number, hot: SceneGrip | null, label?: string): THREE.Group {
+ *  filled with ink. `label`: said beside the height grip it is `on` (its height while it is dragged). */
+export function gripSprites(v: Variant, grips: SceneGrip[], camera: THREE.PerspectiveCamera, heightPx: number, hot: SceneGrip | null, label?: { on: HeightOn; text: string }): THREE.Group {
   const g = new THREE.Group()
   // With sizeAttenuation off a sprite's scale is in view units per unit of distance: this many px on screen
   const scale = (GRIP_PX * 2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, heightPx)
@@ -107,7 +103,7 @@ export function gripSprites(v: Variant, grips: SceneGrip[], camera: THREE.Perspe
     s.scale.setScalar(scale * (on ? 1.25 : 1) * (x.kind === 'rotate' ? 1.35 : 1))
     s.renderOrder = 20
     g.add(s)
-    if (x.kind === 'height' && label) g.add(labelSprite(label, world(v, x), scale))
+    if (x.kind === 'height' && label && JSON.stringify(x.height) === JSON.stringify(label.on)) g.add(labelSprite(label.text, world(v, x), scale))
   }
   return g
 }

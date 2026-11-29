@@ -13,7 +13,7 @@ import { sceneGrips } from '../grips'
 import { createVariant } from '../../../domain/variant'
 import { catalog, rules } from '../../env'
 import type { PlanSelection } from '../../plan/selection'
-import { endDrag, moveDrag, podiumTopAt, startDrag, type Drag, type PointerProps } from './drag'
+import { endDrag, hoverCursor, moveDrag, startDrag, type Drag, type PointerProps } from './drag'
 import type { Hit, SceneHits } from './hits'
 
 const v = addShelfRow(createVariant('A', { width: 6, depth: 3, type: 'row' }), rules, 'side-back', 1, 2, 1).v
@@ -75,25 +75,28 @@ describe('release in 3D', () => {
   })
 })
 
-describe('the top of a section of Disker og podier (K18)', () => {
+describe('Disker og podier in 3D (K18)', () => {
   // A podium 1000 × 1000 at CC 500 in the middle of the stand: world origin is the stand's middle
   const pv = { ...createVariant('A', { width: 6, depth: 3, type: 'row' }), walls: [], objects: [{ id: 'p', product: '6571', x: 3, y: 1.5, rot: 0, sections: [{ x: [-500, 500] as [number, number], z: [-500, 500] as [number, number], h: 500, shelves: [250] }] }] }
   const hit = (y: number): Hit => ({ objectId: 'p', point: new THREE.Vector3(0.2, y, 0.1) }) as Hit
-  it('is grabbed within 80 mm of the top, else the podium moves', () => {
-    expect(podiumTopAt(pv, hit(0.52))).toEqual({ id: 'p', section: 0, h: 500 })
-    expect(podiumTopAt(pv, hit(0.3))).toBeUndefined()
+  const P = { v: pv, selection: { objectId: 'p' }, onSelect: vi.fn(), onEdit: vi.fn(), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false, free: false } as unknown as PointerProps
+  it('pressed on its top it moves, as anywhere on it (Bjørn 29.11.2026: grips only on what is chosen)', () => {
+    const h = { onFloor: () => ({ x: 3, y: 1.5 }) } as unknown as SceneHits
+    expect(startDrag(P, h, hit(0.52), {} as PointerEvent).kind).toBe('object')
+    expect(hoverCursor(pv, hit(0.52))).toBe('move')
   })
-  it('dragged up and down it snaps to the grid, from the sketch at the press', () => {
+  it('its height grip dragged up and down snaps to the grid, from the sketch at the press', () => {
     const edits: ((v: typeof pv) => typeof pv)[] = []
-    const P = { v: pv, selection: {}, onSelect: vi.fn(), onEdit: (fn: (v: typeof pv) => typeof pv) => edits.push(fn), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [] } as unknown as PointerProps
-    let y = 0.52
+    const Q = { ...P, onEdit: (fn: (v: typeof pv) => typeof pv) => edits.push(fn) } as unknown as PointerProps
+    const grip = sceneGrips(pv, calc(pv, rules, catalog).built, { objectId: 'p' }).find((g) => g.kind === 'height')!
+    let y = grip.y
     const h = { onUpright: () => y } as unknown as SceneHits
-    const d = startDrag(P, h, hit(0.52), {} as PointerEvent)
-    expect(d.kind).toBe('podiumTop')
-    y = 0.52 - 0.3
-    moveDrag(P, h, d as Exclude<Drag, { kind: 'orbit' }>, {} as PointerEvent)
-    y = 0.52 + 0.2
-    moveDrag(P, h, d as Exclude<Drag, { kind: 'orbit' }>, {} as PointerEvent)
+    const d = startDrag(Q, h, hit(0.52), {} as PointerEvent, grip)
+    expect(d.kind).toBe('height')
+    y = grip.y - 0.3
+    moveDrag(Q, h, d as Exclude<Drag, { kind: 'orbit' }>, {} as PointerEvent)
+    y = grip.y + 0.2
+    moveDrag(Q, h, d as Exclude<Drag, { kind: 'orbit' }>, {} as PointerEvent)
     const [low, high] = edits.map((f) => f(pv).objects[0].sections![0])
     expect(low.h).toBe(250)
     expect(low.shelves).toBeUndefined()

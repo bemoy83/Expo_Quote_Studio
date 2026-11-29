@@ -6,7 +6,7 @@ import { createVariant } from '../../domain/variant'
 import { addFreeTextile } from '../../domain/textile/free'
 import { addTextileSpan } from '../../domain/textile/inFrame'
 import { textileHeightStep } from '../../domain/textile/limits'
-import { dragHeight, heightGripOf, heightOf } from './heightGrips'
+import { dragHeight, heightGripsOf, heightLabel, heightOf } from './heightGrips'
 
 describe('X14 textile height steps', () => {
   it('whole metres from the full frame, 500 with Fin, 10 mm with Fri', () => {
@@ -34,13 +34,13 @@ describe('the height grip', () => {
     const f = addFreeTextile(w.v, RULES, [1, 4], [3, 4])
     if ('error' in f) throw new Error(f.error)
     for (const id of [w.id, f.id]) {
-      const on = heightGripOf(f.v, { textileId: id })!
-      expect(on).toEqual({ what: 'textile', id })
-      const r = dragHeight(f.v, on, 3.1, true, false)
-      expect(r.h).toBe(3.04)
-      expect(heightOf(r.v, on)).toBe(3.04)
+      const [g] = heightGripsOf(f.v, { textileId: id })
+      expect(g).toMatchObject({ on: { what: 'textile', id }, top: 2.54 })
+      const next = dragHeight(f.v, g.on, 3.1, true, false)
+      expect(heightOf(next, g.on)).toBe(3.04)
+      expect(heightLabel(next, g.on)).toBe('3040')
       // Back where it was: the sketch as it was
-      expect(dragHeight(f.v, on, 2.6, false, false).v).toBe(f.v)
+      expect(dragHeight(f.v, g.on, 2.6, false, false)).toBe(f.v)
     }
   })
   it('frames joined in a 92LTX corner change height together (X7: only the same height is joined)', () => {
@@ -48,10 +48,38 @@ describe('the height grip', () => {
     if ('error' in a) throw new Error(a.error)
     const b = addFreeTextile(a.v, RULES, [3, 4], [3, 5.5])
     if ('error' in b) throw new Error(b.error)
-    const r = dragHeight(b.v, { what: 'textile', id: a.id }, 3.6, false, false)
-    expect(heightOf(r.v, { what: 'textile', id: b.id })).toBe(3.54)
+    const next = dragHeight(b.v, { what: 'textile', id: a.id }, 3.6, false, false)
+    expect(heightOf(next, { what: 'textile', id: b.id })).toBe(3.54)
   })
   it('only on what is chosen', () => {
-    expect(heightGripOf(v0, {})).toBeNull()
+    expect(heightGripsOf(v0, {})).toEqual([])
+  })
+})
+
+describe('K18: the height grips of a counter or podium', () => {
+  // A podium of two sections, 1000 × 500 each, at CC 500 and 750, turned a quarter
+  const v = {
+    ...createVariant('A', { width: 6, depth: 3, type: 'row' }),
+    objects: [{ id: 'p', product: '6571', x: 3, y: 1.5, rot: 90, sections: [
+      { x: [-500, 500] as [number, number], z: [-500, 0] as [number, number], h: 500, shelves: [250] },
+      { x: [-500, 500] as [number, number], z: [0, 500] as [number, number], h: 750 },
+    ] }],
+  }
+  it('one on the middle of each section, on its top (CC and the rail)', () => {
+    const gs = heightGripsOf(v, { objectId: 'p' })
+    expect(gs.map((g) => g.on)).toEqual([{ what: 'podium', id: 'p', section: 0 }, { what: 'podium', id: 'p', section: 1 }])
+    expect(gs[0].at[0]).toBeCloseTo(3.25)
+    expect(gs[0].at[1]).toBeCloseTo(1.5)
+    expect(gs.map((g) => heightLabel(v, g.on))).toEqual(['50 cm', '75 cm'])
+    expect(gs[1].top).toBeGreaterThan(gs[0].top)
+  })
+  it('dragged to the nearest of its heights, Fin and Fri changing nothing; a shelf a lower height took comes back', () => {
+    const on = { what: 'podium' as const, id: 'p', section: 0 }
+    const low = dragHeight(v, on, 0.2, true, true)
+    expect(low.objects[0].sections![0]).toMatchObject({ h: 250 })
+    expect(low.objects[0].sections![0].shelves).toBeUndefined()
+    // From the sketch at the press: up again, the shelf is there
+    expect(dragHeight(v, on, 0.8, false, false).objects[0].sections![0]).toMatchObject({ h: 750, shelves: [250] })
+    expect(dragHeight(v, on, heightOf(v, on), false, false)).toBe(v)
   })
 })
