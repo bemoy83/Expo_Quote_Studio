@@ -36,6 +36,15 @@ describe('release in 3D', () => {
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ wallId: 'side-back', shelfId: 'h1' }))
   })
 
+  it('a click on a textile wall on foot plates selects it, with the face pressed', () => {
+    const f = addFreeTextile(v, rules, [1, 2], [3, 2])
+    if ('error' in f) throw new Error(f.error)
+    const onSelect = vi.fn()
+    const P: PointerProps = { ...props().P, v: f.v, onSelect }
+    endDrag(P, hits, { kind: 'free', id: f.id, p0: { x: 0, y: 0 }, v0: f.v, moved: false, loose: false } as Drag, at({ textileId: f.id }), true)
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ textileId: f.id }))
+  })
+
   it('a shelf dragged (moved or copied) selects nothing', () => {
     for (const copy of [false, true]) {
       const { P, onSelect } = props()
