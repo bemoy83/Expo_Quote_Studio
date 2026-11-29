@@ -155,9 +155,9 @@ export function PlanView(p: Props) {
     drawerOpen: p.drawerOpen,
   })
   const { svg, svgRef, svgEl, hover, dragging, stroke, erasing, handlers } = pointer
-  /** Snap points show only while a brush snaps to them: the metre grid, 250 with Shift or «Fin» (wall and textile),
-   *  500 for Takdrager (Byggeregel T8). */
-  const dotStep = textileTool || wallTool || beamTool ? (pointer.fine ? (beamTool ? BEAM_UNIT : RUN_UNIT) : rules.wall.cc) : null
+  /** Snap points show only while a brush snaps to them, the grid the pen draws in (Bjørn 29.11.2026): the metre grid,
+   *  250 with Shift or «Fin» (Vegg) or «Fri» (Tekstil), 500 for Takdrager (Byggeregel T8) and Tekstil with Fin (X9). */
+  const dotStep = textileTool || wallTool || beamTool ? (pointer.fine ? (beamTool || (textileTool && !pointer.free) ? BEAM_UNIT : RUN_UNIT) : rules.wall.cc) : null
 
   // What the pen would store at the pointer (docs/forhandsvisning.md): worked out again only when the target changes,
   // then drawn through the layers below, dimmed, where the plan changes (nextArea.ts)

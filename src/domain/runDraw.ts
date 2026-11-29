@@ -6,9 +6,10 @@
 // the nearest line of the 250 grid (Byggeregel V9), and a drag grows that in 250 steps; the takdrager pen in 500, as
 // takdragere are built in whole and half metres (T8). Shift pressed or let go during a drag goes on from what is drawn
 // (drawAxis.ts). One grid for every pen: the metre grid, the fine step (`unit`) with Shift or Fin. «Fin» is the finest
-// step the product is built in (Bjørn 28.11.2026): a system wall in 250, a takdrager in 500. The textile pen follows the
-// pointer in 10 mm from the 250 grid with Fin and «Fri» alike (Bjørn 29.11.2026); what it stores differs: Fin the
-// standard lengths, Fri any length, a cut (domain/textile/brush.ts). Pure, plan in m.
+// step the product is built in (Bjørn 28.11.2026): a system wall in 250, a takdrager in 500. The pen draws what it
+// shows (Bjørn 29.11.2026): its grid and its step are the same. The textile pen with Fin shows and draws in 500 on the
+// 500 grid, the standard lengths (X9); with «Fri» it follows the pointer in 10 mm from the 250 node nearest the press,
+// a cut (domain/textile/brush.ts). Pure, plan in m.
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
 import { nearestEdge, toEdge, type Module } from './grid';
 import type { Point, Stand } from './types';
@@ -44,6 +45,8 @@ export interface RunDrag {
   locked?: { line: RunLine; axis: DrawAxis };
   /** The shortest run with Shift or Fin, grid units: one, or for the textile pen its shortest frame. */
   min: number;
+  /** The fine step in units, when coarser than `unit` (the textile pen with Fin: 500 in units of 10 mm). */
+  step?: number;
   /** «Fri» or Alt (Bjørn 29.11.2026): the textile pen draws any length in its fine step, a cut; without it Fin is
    *  the standard lengths (Byggeregel X9). `fine` is on with it. */
   free?: boolean;
@@ -57,11 +60,18 @@ const lengthOf = (stand: Stand, l: RunLine, u: number) => (l.h ? stand.width : s
 const coarseOf = (u: number) => Math.round(1 / u);
 
 /** A press at q on the module the pen shows: a drag grows it past its ends, in whole metres or with Shift in 250. */
-export function startRun(stand: Stand, shown: Module, q: Point, fine: boolean, unit = RUN_UNIT, min = 1): RunDrag {
+export function startRun(stand: Stand, shown: Module, q: Point, fine: boolean, unit = RUN_UNIT, min = 1, step = 1): RunDrag {
   const l = lineOf(shown);
   const [u] = coords(l, q, unit);
   const [lo, hi] = [Math.min(...(l.h ? [shown.a[0], shown.b[0]] : [shown.a[1], shown.b[1]])), Math.max(...(l.h ? [shown.a[0], shown.b[0]] : [shown.a[1], shown.b[1]]))].map((x) => Math.round(x / unit));
-  return { stand, unit, shown, p0: q, fine, along: { lo, hi, v0: u, g: 0 }, min };
+  return { stand, unit, shown, p0: q, fine, along: { lo, hi, v0: u, g: 0 }, min, ...(step !== 1 && { step }) };
+}
+
+/** The run starts from the end of the module shown nearest the press, not from the module (the textile pen with Fri,
+ *  which follows the pointer: a drag toward a corner and one from it start on the node aimed at). */
+export function fromNode(d: RunDrag): RunDrag {
+  const n = Math.abs(d.along.v0 - d.along.lo) <= Math.abs(d.along.v0 - d.along.hi) ? d.along.lo : d.along.hi;
+  return { ...d, along: { ...d.along, lo: n, hi: n } };
 }
 
 /** Dragged mostly across the module shown: the run turns at its end nearest the press, toward the pointer, starting at
@@ -91,7 +101,7 @@ export function runTo(d: RunDrag, q: Point): [Point, Point] {
   const { line, axis } = way;
   const [v] = coords(line, q, u);
   const max = lengthOf(d.stand, line, u);
-  let [lo, hi] = axisSpan(axis, v, d.fine, coarseOf(u));
+  let [lo, hi] = axisSpan(axis, v, d.fine, coarseOf(u), d.step ?? 1);
   lo = Math.max(0, lo);
   hi = Math.min(max, hi);
   // In whole metres the half metre at the stand's edge is the last step (Byggeregel V14)
@@ -109,14 +119,16 @@ export function runTo(d: RunDrag, q: Point): [Point, Point] {
 }
 
 /** Shift pressed or let go during a drag, the pointer at q: what is drawn now is where it goes on from, with Shift the
- *  end nearest the pointer taken hold of. The key alone never changes the length. */
-export function rebaseRun(d: RunDrag, q: Point, fine: boolean): RunDrag {
-  if (d.fine === fine) return d;
+ *  end nearest the pointer taken hold of. The key alone never changes the length. `to`: the fine step and shortest run
+ *  from now on (the textile pen between Fin and Fri). */
+export function rebaseRun(d: RunDrag, q: Point, fine: boolean, to?: { step: number; min: number }): RunDrag {
+  const step = to?.step ?? d.step ?? 1;
+  if (d.fine === fine && step === (d.step ?? 1)) return d;
   const [a, b] = runTo(d, q);
   const line: RunLine = a[1] === b[1] && a[0] !== b[0] ? { h: true, c: a[1] } : { h: false, c: a[0] };
   const ua = coords(line, a, d.unit)[0];
   const ub = coords(line, b, d.unit)[0];
   const [v] = coords(line, q, d.unit);
   const axis = rebaseAxis([Math.round(Math.min(ua, ub)), Math.round(Math.max(ua, ub))], v, { lo: 0, hi: 0, v0: 0, g: 0 }, fine);
-  return { ...d, fine, locked: { line, axis } };
+  return { ...d, fine, locked: { line, axis }, step, min: to?.min ?? d.min };
 }
