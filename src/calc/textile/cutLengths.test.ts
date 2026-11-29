@@ -1,6 +1,6 @@
 // Byggeregel X9: 43TX in a standard length is rented per metre; any other length is cut for the job (cost rule 2).
 import { describe, expect, it } from 'vitest';
-import { RECIPES } from '../../foga/recipes';
+import { RECIPES, standardLengths } from '../../foga/recipes';
 import { ITEM } from '../../pricing/data';
 import { DEFAULT_PRICING } from '../../pricing/data';
 import { EXAMPLE_BASIS } from '../../cost/basis';
@@ -15,9 +15,19 @@ const R = RECIPES.textileFrame;
 const qty = (uses: { id: string; qty: number }[], id: string) => uses.find((u) => u.id === id)?.qty ?? 0;
 
 describe('Byggeregel X9: standard lengths and cuts', () => {
-  it('the standard lengths are data', () => {
-    for (const l of [470, 970, 1040, 1970, 2040, 2540, 2970, 3040, 3970, 4970]) expect(isStandardLength(l)).toBe(true);
-    for (const l of [1000, 1030, 2500, 3000]) expect(isStandardLength(l)).toBe(false);
+  // Bjørn 29.11.2026: standard textile walls on Flex follow Flex's c/c: c/c − 30 inside a span, c/c + 40 gross
+  it('the standard lengths follow Flex c/c: inside a span and gross, every 500', () => {
+    expect(R.standard).toEqual([
+      470, 540, 970, 1040, 1470, 1540, 1970, 2040, 2470, 2540, 2970, 3040, 3470, 3540, 3970, 4040, 4470, 4540, 4970,
+    ]);
+    for (const l of [1000, 1030, 2500, 3000, 5040]) expect(isStandardLength(l)).toBe(false);
+  });
+  it('the lengths are derived: a wider profile or a coarser step gives others', () => {
+    expect(standardLengths({ step: 1000, max: 3000 }, 30, 40, 5000)).toEqual([970, 1040, 1970, 2040, 2970, 3040]);
+    expect(standardLengths({ step: 1000, max: 2000 }, 30, 50, 5000)).toEqual([970, 1050, 1970, 2050]);
+  });
+  it('a frame filling a span of whole Flex modules is standard', () => {
+    for (const cc of [500, 1000, 1500, 2000, 3000, 5000]) expect(isStandardLength(framePiece(cc, RULES.textile.inFrame).W)).toBe(true);
   });
 
   it('a frame on standard lengths has no cut', () => {
@@ -78,7 +88,7 @@ describe('Byggeregel X9: suggesting a standard length', () => {
   const f = (railCuts: number[], nCorners = 0) => ({ length: railCuts.reduce((a, x) => a + x, 0), nCorners, railCuts });
   it('a cut frame gets the nearest standard length on each side', () => {
     expect(lengthKind(f([2500]))).toBe('kapp');
-    expect(standardChoices(f([2500]), 250)).toEqual([2040, 2540]);
+    expect(standardChoices(f([2500]), 250)).toEqual([2470, 2540]);
     expect(standardChoices(f([3000]), 250)).toEqual([2970, 3040]);
     expect(standardChoices(f([250]), 250)).toEqual([470]);
   });

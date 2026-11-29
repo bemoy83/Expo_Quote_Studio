@@ -475,11 +475,12 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   seksjoner. Ellers jevnt fordelt etter fotplateregelen, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
   *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/calc/supports.ts` · test `src/calc/freeFrames.test.ts`*
 
-- **X9 Standardlengder.** Fordi systemveggene på messer er standardisert, har 43TX standardlengder som passer på
-  veggene: cc − 30, det vil si 970, 1970, 2970, 3970 og 4970 (X2). I tillegg 470, bruttomålene 1040, 2040 og 3040 for
-  rammer som henger utenpå én enkelt vegg, full høyde 2540 for stendere, og stenderne til høye rammer 3540, 4040 og
-  4540 (X14). Alle er 43TX på lager og brukes også som skinnestykker. Lengdene ligger som data
-  (`RECIPES.textileFrame.standard`). Standardlengder ligger på lager, plukkes bare og er leid ut per løpemeter som i dag
+- **X9 Standardlengder.** Standard tekstilvegger på Flex følger Flex-systemets standarder (Bjørn 29.11.2026): 43TX er
+  40 mm som 94 og 92, så hvert c/c-trinn på 500 gir to lengder. **Inne i et spenn**: c/c − 30 (sentrert i spennet, X2).
+  **Bruttomål**: c/c + én profil, som en Flex-vegg (1000 c/c er 1040 utvendig); det gjelder høyden (2540 for stendere,
+  3040–4540 for høye rammer, X14) og en enkeltramme utenpå én enkelt vegg. Med dagens mål blir det 470, 970 … 4970 og
+  540, 1040 … 4540, høyst `maxRail`. Lengdene avledes av c/c, profilen og fratrekket (`standardLengths`), skrives aldri
+  inn som liste, og brukes også som skinnestykker. Enkeltrammen utenpå én vegg kan ikke tegnes ennå (ikke bygget). Standardlengder ligger på lager, plukkes bare og er leid ut per løpemeter som i dag
   (kostregel 1, ingen egen pris for en hel lengde). Alle andre lengder kappes til jobben og koster mer (kostregel 2):
   materialet per meter med svinn og gjenbruk, i DG-gruppen for salg fordi biten stort sett brukes opp, kappetiden per
   kapp, og et fast kapptillegg per kappet ramme for å bestille, kappe, gjære og merke den (Bjørn 27.11.2026: gir
@@ -503,7 +504,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   rammen kan bli standard: én skinne, uten 92LTX-hjørne.
   Mot en 92LTX kappes skinnen fortsatt (X7), også på systemvegg, til den kanskje får egen standard (Bjørn 21.11.2026);
   hjørnet sparer samtidig to stendere. Standard høyde er 2540; rammer kan skjøtes til om lag 5 m høyde.
-  *Bjørn 6.11.2026 og 27.11.2026 · `RECIPES.textileFrame.standard`, `ITEM.frameCutM`, `ITEM.frameCut`, `ITEM.frameCutSetup` · kode `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/standard.ts`, `src/cost/items.ts`, `src/ui/plan/pill/objects.tsx`, `src/domain/runDraw.ts`, `src/domain/textile/brush.ts`, `src/ui/plan/pointer/run.ts`, `src/ui/plan/grips.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/cutLengths.test.ts`, `src/domain/runDraw.test.ts`, `src/domain/textile/brush.test.ts`*
+  *Bjørn 6.11.2026, 27.11.2026 og 29.11.2026 · `RECIPES.textileFrame.standard` (`standardLengths`), `ITEM.frameCutM`, `ITEM.frameCut`, `ITEM.frameCutSetup` · kode `src/foga/recipes.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/standard.ts`, `src/cost/items.ts`, `src/ui/plan/pill/objects.tsx`, `src/domain/runDraw.ts`, `src/domain/textile/brush.ts`, `src/ui/plan/pointer/run.ts`, `src/ui/plan/grips.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/cutLengths.test.ts`, `src/domain/runDraw.test.ts`, `src/domain/textile/brush.test.ts`*
 
 - **X10 Rammer overlapper aldri.** Det regelen hindrer, er at to rammer tar samme plass (F1). Hver ramme har et
   volum i plan: langs veggen rammens egen bredde (X2), ut fra veggen rammedybden fra stolpens flate (inntil stolpen,
