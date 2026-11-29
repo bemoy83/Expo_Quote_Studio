@@ -61,6 +61,17 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     expect(frame(h.v)).toBe(470);
   });
 
+  it('where the span drawn cannot stand, the end drawn to comes back until it can, so a drag always shows something', () => {
+    // 0.5–1.5 is 970 over one post, which needs two (X19); back one step it is 470 over the post at 1
+    const r = drawTextile(row(), RULES, [0.5, 0], [1.3, 0], { x: 0.6, y: 0.1 }, 'standard');
+    if (!('mounted' in r)) throw new Error('expected mounted');
+    expect(span(r.v)).toEqual([0.5, 1]);
+    // Drawn toward the wall's start it is the low end that comes back
+    const l = drawTextile(row(), RULES, [1.5, 0], [0.7, 0], { x: 1.4, y: 0.1 }, 'standard');
+    if (!('mounted' in l)) throw new Error('expected mounted');
+    expect(span(l.v)).toEqual([1, 1.5]);
+  });
+
   it('past a free wall end: the standard length nearest, c/c − 30 or gross c/c + 40 (X19)', () => {
     const r = drawTextile(lone(), RULES, [2, 2], [4, 2], { x: 2.5, y: 2.2 }, 'standard');
     if (!('mounted' in r)) throw new Error('expected mounted');

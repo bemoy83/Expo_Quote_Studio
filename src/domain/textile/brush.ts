@@ -13,7 +13,7 @@ import { cornerEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
 import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { metreGap } from '../../foga/recipes';
-import { nearestStandard, standardFrames, type TextileStep } from './limits';
+import { minSpan, nearestStandard, STANDARD_STEP, standardFrames, type TextileStep } from './limits';
 
 /** b moved `d` m toward a. */
 const shorter = (a: Point, b: Point, d: number): Point => {
@@ -83,7 +83,9 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
     let [t0, t1] = pastEnds(v, rules, found, step === 'metre');
     if (step === 'standard') [t0, t1] = standardSpan(v, rules, found, t0, t1);
     const r = addTextileSpan(v, rules, found.wall.id, found.s, t0, t1);
-    return 'error' in r ? r : { v: r.v, mounted: { id: r.id } };
+    if (!('error' in r)) return { v: r.v, mounted: { id: r.id } };
+    // Where it cannot stand, as far as it can from where the stroke started, as free-standing (longestFree)
+    return longestMounted(v, rules, found, a, b, t0, t1, step) ?? r;
   }
   if (step === 'metre') b = shorter(a, b, metreGap(rules.textile.inFrame) / 1000);
   if (step === 'standard') b = alongTo(a, b, nearestStandard(rules, runLength(a, b)));
@@ -93,6 +95,29 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
   // Stopped by a system wall or another textile wall: as far as it can stand from where the stroke started
   const s = longestFree(v, rules, a, b, step === 'standard');
   return s ?? r;
+}
+
+/**
+ * A stroke along a wall whose span cannot stand there (X19: too few posts, no room): the end drawn to comes back toward
+ * the start in the pen's own steps (whole metres, Fin's 500 grid and standard lengths, Fri's 50 mm) until the frame can,
+ * so the pen keeps showing what a release lays during a drag (Bjørn 29.11.2026). Null when no part of it can.
+ */
+function longestMounted(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, a: Point, b: Point, t0: number, t1: number, step: TextileStep): TextileResult | null {
+  const [dx, dy] = wallDirection(plan.wall);
+  const along = (p: Point) => (p[0] - plan.wall.from[0]) * dx + (p[1] - plan.wall.from[1]) * dy;
+  const out: 1 | -1 = along(b) >= along(a) ? 1 : -1;
+  const [fixed, moving] = out > 0 ? [t0, t1] : [t1, t0];
+  const back = step === 'metre' ? 1 : step === 'standard' ? STANDARD_STEP : 0.05;
+  const at = (m: number) => (step === 'standard' ? standardEnd(v, rules, plan.wall, plan.s, fixed, m, out) : step === 'metre' ? fixed + out * Math.floor((m - fixed) * out + EPS) : r3(m));
+  let last = moving;
+  for (let k = 1; ; k++) {
+    const m = at(moving - out * k * back);
+    if ((m - fixed) * out < minSpan(rules) - EPS) return null;
+    if (Math.abs(m - last) < EPS) continue;
+    last = m;
+    const r = addTextileSpan(v, rules, plan.wall.id, plan.s, Math.min(fixed, m), Math.max(fixed, m));
+    if (!('error' in r)) return { v: r.v, mounted: { id: r.id } };
+  }
 }
 
 /** Byggeregel X9 with Fin: the span drawn [t0, t1] with its ends where Fin puts them (fixings.standardEnd): an end on
