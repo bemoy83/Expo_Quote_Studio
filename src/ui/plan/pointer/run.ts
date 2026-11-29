@@ -1,14 +1,15 @@
 // The drawing tool of the pens that draw a straight run (Bjørn 14.11.2026: one drawing tool, one thing to learn): Vegg,
 // Tekstil and Takdrager, as Disker og podier (domain/runDraw.ts, draw.ts); only what is stored differs. The pen shows
-// what a click stores; a press and drag grows the module shown from there. With Shift (or «Fin») the pen shows 250 and
-// draws in 250 steps; Shift pressed or let go during a drag goes on from what is drawn. The plan shows what a release
+// what a click stores; a press and drag grows the module shown from there. With Shift (or «Fin») the pen shows and draws
+// in its fine step (`runStep`): the grid it shows is the step it draws in; Shift pressed or let go during a drag goes on
+// from what is drawn. The plan shows what a release
 // stores from the drag itself (plan/next.ts).
 import { paintWalls } from '../../../domain/edit'
 import { drawInnerBeam } from '../../../domain/innerBeams'
 import { BEAM_UNIT, RUN_UNIT, TEXTILE_UNIT, fromNode, rebaseRun, runTo, shownModule, startRun } from '../../../domain/runDraw'
 import { rules } from '../../env'
 import { STANDARD_STEP, textileStepOf } from '../../../domain/textile/limits'
-import type { Point } from '../../../domain/types'
+import type { Point, Stand } from '../../../domain/types'
 import { pressMove, startPress } from './draw'
 import { textileClick, textileRun, textileToast } from './textile'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
@@ -31,12 +32,16 @@ const textileFine = (free: boolean) => {
 export const runStep = (pens: { beamTool: boolean; textileTool?: boolean }, free = false): { unit: number; grid: number; step: number; min: number } =>
   pens.beamTool ? { unit: BEAM_UNIT, grid: BEAM_UNIT, step: 1, min: 1 } : pens.textileTool ? textileFine(free) : { unit: RUN_UNIT, grid: RUN_UNIT, step: 1, min: 1 }
 
+/** The run a press at q starts, with the pen's step `s`: Fri from the node nearest the press. */
+function pressRun(stand: Stand, q: Point, on: boolean, free: boolean, s: ReturnType<typeof runStep>) {
+  const r = startRun(stand, shownModule(stand, { x: q[0], y: q[1] }, on, s.grid), q, on, s.unit, s.min, s.step)
+  return free ? { ...fromNode(r), free } : r
+}
+
 /** A press at q. `fine`: Shift or Fin; `free`: the textile pen with Fri or Alt, which draws in 10 mm from the node
  *  nearest the press. */
 export function startRunDrag(c: PointerCtx, q: P, fine: boolean, free = false): RunPress {
-  const { unit, grid, step, min } = runStep(c.pens, free)
-  const r = startRun(c.v.stand, shownModule(c.v.stand, q, fine || free, grid), pt(q), fine || free, unit, min, step)
-  return { kind: 'run', ...startPress(q), run: free ? { ...fromNode(r), free } : r }
+  return { kind: 'run', ...startPress(q), run: pressRun(c.v.stand, pt(q), fine || free, free, runStep(c.pens, free)) }
 }
 
 /** Shift or Alt pressed or let go since the last move (or Fin, Fri): goes on from what is drawn, at the pointer before
@@ -46,10 +51,8 @@ export function runShift(d: RunPress, fine: boolean, free = false, textile = fal
   const on = fine || free
   const to = textile ? textileFine(free) : undefined
   const same = d.run.fine === on && (!to || !on || to.step === (d.run.step ?? 1))
-  if (!same && !d.moved && to) {
-    const r = startRun(d.run.stand, shownModule(d.run.stand, { x: d.run.p0[0], y: d.run.p0[1] }, on, to.grid), d.run.p0, on, to.unit, to.min, to.step)
-    d.run = free ? fromNode(r) : r
-  } else if (!same) d.run = d.moved ? rebaseRun(d.run, pt(d.last), on, to) : { ...d.run, fine: on }
+  if (!same && !d.moved && to) d.run = pressRun(d.run.stand, d.run.p0, on, free, to)
+  else if (!same) d.run = d.moved ? rebaseRun(d.run, pt(d.last), on, to) : { ...d.run, fine: on }
   if (!!d.run.free !== free) d.run = { ...d.run, free }
 }
 

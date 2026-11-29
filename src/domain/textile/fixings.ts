@@ -238,7 +238,7 @@ export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number
 /**
  * Byggeregel X9 with Fin (Bjørn 29.11.2026: «fin» steps in standard lengths, so the stock is reused without a cut): where
  * the end of a frame span on face s of wall w lands, drawn to `moving` with the other end at `fixed`; `out` 1 when it is
- * the high end. On the wall on the 500 grid from the wall's start (inside a span a c/c − 30 standard), at least one step
+ * the high end. On the wall on the stand's 500 grid (onGrid; inside a span a c/c − 30 standard), at least one step
  * from the other end. Past a free end of the wall (X19) where the frame is the standard length nearest (c/c − 30 or
  * gross, c/c + 40), as far as it may reach there. Span offsets along the wall, m (a span is the frame plus the inset at
  * each end, MOUNT_INSET).
