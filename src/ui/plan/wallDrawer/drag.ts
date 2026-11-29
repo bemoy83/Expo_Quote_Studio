@@ -1,5 +1,5 @@
 // Dragging in the wall drawer's drawing: move a textile frame or a decal, or drag the edge or corner of a decal; move a
-// shelf. A frame's ends and height have their grips (textileGrips.tsx).
+// shelf. A frame's ends and height have their grips (elevationGrips.tsx).
 import { moduleMovedBy } from '../../../domain/grid'
 import type { PointerEvent as RPointerEvent, RefObject } from 'react'
 import { moveFoilBy, updateFoil } from '../../../domain/decor'
@@ -56,7 +56,7 @@ export function useDecorDrag({ svg, s, select, ratioOf, onEdit, onCheckpoint }: 
 
   const applyDrag = (x: Variant, kind: DragKind, item: TextileWall | Foil, du: number, dz: number): Variant => {
     if ('from' in item) {
-      // Its ends and height have grips of their own (textileGrips.tsx)
+      // Its ends and height have grips of their own (elevationGrips.tsx)
       return kind === 'tmove' ? moveTextileBy(x, rules, item, du * dir) : x
     }
     const r = ratioOf(item.motif)

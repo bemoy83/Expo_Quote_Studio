@@ -38,7 +38,7 @@ import { ElevationDims } from './ElevationDims'
 import { elevationItems, frame, shelfChains, textileDrawing, type FrameFacts } from './elevationMeasure'
 import { planScale, sizePx } from '../planScale'
 import { heightOf } from '../heightGrips'
-import { useTextileGrips, type TextileInDrawing } from '../textileGrips'
+import { useElevationGrips, type TextileInDrawing } from '../elevationGrips'
 import { useElementSize } from '../../useElementSize'
 import { useSweep, type PaintTool } from '../paintTools'
 import { BrushPreview } from './BrushPreview'
@@ -126,7 +126,7 @@ export function WallElevation(p: Props) {
   const layout = useMemo(() => cornerLayout(v, rules), [v])
   const drag = useDecorDrag({ svg, s, select, ratioOf, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
   const shelfDrag = useShelfDrag({ svg, s, select, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
-  const { grips, heightGrip, heightDrag } = useTextileGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
+  const { grips, heightGrip, heightDrag } = useElevationGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
   const brush = useShelfBrush({ svg, v, w, s, L, H, on: !!p.shelfBrush, onEdit: p.onEdit, onDone: () => p.onBrushDone?.() })
   const { onBrushHint } = p
   useEffect(() => onBrushHint?.(brush.hint ?? null), [brush.hint, onBrushHint])

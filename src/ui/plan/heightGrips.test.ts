@@ -8,7 +8,7 @@ import { addTextileSpan } from '../../domain/textile/inFrame'
 import { quickHeights, textileHeightStep } from '../../domain/textile/limits'
 import { textileHeight } from '../../domain/textile/inFrame'
 import { textileRun } from './pointer/textile'
-import { dragHeight, heightGripsOf, heightLabel, heightOf } from './heightGrips'
+import { dragHeight, heightGripsOf, heightLabel, heightOf, sameHeightOn } from './heightGrips'
 
 describe('X14 textile height steps', () => {
   it('whole metres from the full frame, 500 with Fin, 10 mm with Fri', () => {
@@ -117,5 +117,14 @@ describe('X14, X18: quick heights and the pen in its height', () => {
     const plain = textileRun(v0, [1, 3], [3, 3], { x: 2, y: 3 }, {})
     if ('error' in plain) throw new Error(plain.error)
     expect(plain.v.textiles.at(-1)!.height).toBeUndefined()
+  })
+})
+
+describe('the same height grip', () => {
+  it('by what and id, and a section of a counter by its section', () => {
+    expect(sameHeightOn({ what: 'wall', id: 'a' }, { what: 'wall', id: 'a' })).toBe(true)
+    expect(sameHeightOn({ what: 'wall', id: 'a' }, { what: 'textile', id: 'a' })).toBe(false)
+    expect(sameHeightOn({ what: 'podium', id: 'a', section: 0 }, { what: 'podium', id: 'a', section: 1 })).toBe(false)
+    expect(sameHeightOn({ what: 'podium', id: 'a', section: 1 }, { what: 'podium', id: 'a', section: 1 })).toBe(true)
   })
 })

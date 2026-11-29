@@ -36,7 +36,7 @@ kalkylen trenger hver løs del en prisartikkel i `cost/itemDefs.ts` (`ITEM`, `IT
 pris for, får ingen kost og merkes i kalkylen. Kjøpt til jobben (Samba-duk) legges i egne innkjøp (`cost/own-list.ts`, ekte priser bare i
 kostgrunnlaget). Regel og kilde føres i `docs/byggeregler.md`.
 
-**«Fin» (én bryter for alt, Bjørn 15.11.2026):** `ui/fine.tsx` (`FineContext`, `useFine`), eid av `App.tsx`. `FinBtn`
+**«Fin» (én bryter for alt, Bjørn 15.11.2026):** `ui/fine.tsx` (`FineContext`, `useFine`), eid av `App.tsx`. Hvordan et trykk leser Fin og Fri (bryteren, eller Shift og Alt holdt): `fineKeys` i `ui/fineKeys.ts`, for plan, skuff og 3D. `FinBtn`
 (`plan/quick/parts.tsx`) er bryteren i pennenes hurtigvalg og i pillene til rom og takdrager; planen gir den til pekeren
 som `PointerCtx.fine`, 3D som `PointerProps.fine`. Den gjelder som Shift.
 
@@ -186,7 +186,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   `calc/textile/production.ts` (lager også folierader)
 - Plan, 3D: `plan/layers/TextileLayer.tsx`, pensel `plan/pointer/run.ts` (det tekstilen lagrer: `plan/pointer/textile.ts`), flytte frittstående `pointer/freeMove.ts` · `scene3d/build/textile.ts`, dra i 3D `scene3d/pointer/drag.ts`
 - Skuff: `WallDrawer.tsx` med `plan/wallDrawer/panels.tsx` (`TextilePanel`) og `drag.ts` (InFrame), `FreeTextileDrawer.tsx` (frittstående)
-- Grep i skuffens tegning og i 3D (X12, X14): `plan/heightGrips.ts` (høydegrepet for alt som tegnes, tekstilvegg, diskseksjon og systemvegg (V19): hvor det står, hva det endrer, stegene, `dragHeight`), `plan/textileGrips.tsx` (`useTextileGrips`: høydegrep og endegrep for en valgt tekstilvegg, endene er planens `dragGrip`; `heightGrip` alene for veggen i veggrisset), `ElevationGrip` i `plan/drawerParts.tsx` (ett grep for alle skuffer, også diskskuffen), i 3D `scene3d/grips.ts` (`SceneGrip` kind `height`) og draget `height` i `scene3d/pointer/drag.ts`; stegene `textileHeightStep` i `domain/textile/limits.ts`
+- Grep i skuffens tegning og i 3D (X12, X14): `plan/heightGrips.ts` (høydegrepet for alt som tegnes, tekstilvegg, diskseksjon og systemvegg (V19): hvor det står, hva det endrer, stegene, `dragHeight`), `plan/elevationGrips.tsx` (`useElevationGrips`: høydegrep og endegrep for en valgt tekstilvegg, endene er planens `dragGrip`; `heightGrip` alene for veggen i veggrisset), `ElevationGrip` i `plan/drawerParts.tsx` (ett grep for alle skuffer, også diskskuffen), i 3D `scene3d/grips.ts` (`SceneGrip` kind `height`) og draget `height` i `scene3d/pointer/drag.ts`; stegene `textileHeightStep` i `domain/textile/limits.ts`
 
 ### Print, dekal og farge
 
