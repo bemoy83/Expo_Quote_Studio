@@ -262,5 +262,16 @@ export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixe
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
-/** Byggeregel X9 with Fin: the point of the 500 grid from wall w's start nearest `u`, on the wall. */
-export const onGrid = (w: Wall, u: number) => r3(Math.min(wallLength(w), Math.max(0, Math.round(u / STANDARD_STEP) * STANDARD_STEP)));
+/** Byggeregel X9 with Fin: the point of the stand's 500 grid nearest `u` on wall w, the grid the pen shows (Bjørn
+ *  29.11.2026: the pen draws what it shows), inside the wall: on a wall that starts on 250 a step in from its end. */
+export function onGrid(w: Wall, u: number): number {
+  const [dx, dy] = wallDirection(w);
+  const h = Math.abs(dx) > Math.abs(dy);
+  const a0 = h ? w.from[0] : w.from[1];
+  const d = h ? Math.sign(dx) : Math.sign(dy);
+  const L = wallLength(w);
+  let t = (Math.round((a0 + d * u) / STANDARD_STEP) * STANDARD_STEP - a0) * d;
+  if (t < -EPS) t += STANDARD_STEP;
+  if (t > L + EPS) t -= STANDARD_STEP;
+  return r3(Math.min(L, Math.max(0, t)));
+}
