@@ -4,7 +4,7 @@ import { moduleMovedBy } from '../../../domain/grid'
 import type { PointerEvent as RPointerEvent, RefObject } from 'react'
 import { moveFoilBy, updateFoil } from '../../../domain/decor'
 import type { FaceSide } from '../../../domain/faces'
-import { freeSpans, moveTextileBy, textileBox, textilesOn, updateTextile } from '../../../domain/textile/inFrame'
+import { freeSpans, moveTextileBy, textileHeight, textilesOn, updateTextile } from '../../../domain/textile/inFrame'
 import { dragShelves, placeShelves } from '../../../domain/shelves/edit'
 import { shelfHeight } from '../../../domain/shelves/model'
 import type { Foil, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
@@ -60,7 +60,7 @@ export function useDecorDrag({ svg, w, s, L, select, ratioOf, onEdit, onCheckpoi
 
   const applyDrag = (x: Variant, kind: DragKind, item: TextileWall | Foil, du: number, dz: number): Variant => {
     if ('from' in item) {
-      if (kind === 'tmove') return moveTextileBy(x, rules, item, du * dir, dz)
+      if (kind === 'tmove') return moveTextileBy(x, rules, item, du * dir)
       return kind === 'fmove' ? x : resizeTextile(x, item, kind.edge, du, dz)
     }
     const r = ratioOf(item.motif)
@@ -70,7 +70,7 @@ export function useDecorDrag({ svg, w, s, L, select, ratioOf, onEdit, onCheckpoi
     return updateFoil(x, rules, item.id, { width: item.width + 2 * (kind.edge.includes('l') ? -du : du) }, r)
   }
 
-  /** Drag one edge or corner of a frame; the opposite edges stay put. Kept within the free stretch of wall it stands on. */
+  /** Drag one edge or corner of a frame; the opposite edges stay put, the bottom on the floor. Kept within the free stretch of wall it stands on. */
   const resizeTextile = (x: Variant, t: TextileWall, edge: Edge, du: number, dz: number): Variant => {
     let a = t.from
     let b = t.from + t.width
@@ -87,12 +87,9 @@ export function useDecorDrag({ svg, w, s, L, select, ratioOf, onEdit, onCheckpoi
     const min = minSpan(rules)
     if (a !== t.from) a = Math.min(b - min, Math.max(sp?.[0] ?? 0, a))
     if (b !== t.from + t.width) b = Math.max(a + min, Math.min(sp?.[1] ?? L, b))
-    const box = textileBox(t, rules)
-    let bottom = box.bottom
-    let top = box.bottom + box.height
-    if (edge.includes('t')) top += dz
-    if (edge.includes('b')) bottom = Math.max(0, Math.min(top - min, bottom + dz))
-    return updateTextile(x, rules, t.id, { from: a, width: b - a, bottom, height: top - bottom })
+    // It stands on the floor (X14): only the top edge changes the height
+    const height = textileHeight(t, rules) + (edge.includes('t') ? dz : 0)
+    return updateTextile(x, rules, t.id, { from: a, width: b - a, height })
   }
 
   return drag

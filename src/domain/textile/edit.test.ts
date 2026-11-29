@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { RULES } from '../../rules/rules';
 import type { Point, Variant } from '../types';
 import { createVariant } from '../variant';
-import { frameLength, removeTextile, resizeTextile, seenFaces, setTextileSize, textileSize, updateFace } from './edit';
+import { frameLength, removeTextile, resizeTextile, seenFaces, setTextileSize, updateFace } from './edit';
 import { addFreeTextile } from './free';
-import { addTextileSpan } from './inFrame';
+import { addTextileSpan, textileHeight } from './inFrame';
 import { freeTextiles, wallTextiles } from './mounts';
 
 const row = () => createVariant('A', { width: 8, depth: 6, type: 'row' });
@@ -42,10 +42,11 @@ describe('X18 one set of edits', () => {
   });
   it('the height is free on foot plates as on a wall, within the same limits; on foot plates it stands on the floor', () => {
     const { v, wall, feet } = both();
-    const tall = setTextileSize(setTextileSize(v, RULES, feet, { height: 3.54, bottom: 1 }), RULES, wall, { height: 3.54 });
-    expect(textileSize(tall, RULES, feet)).toEqual({ bottom: 0, height: 3.54 });
-    expect(textileSize(tall, RULES, wall)).toEqual({ bottom: 0, height: 3.54 });
-    expect(textileSize(setTextileSize(v, RULES, feet, { height: 9 }), RULES, feet).height).toBe(RULES.textile.maxHeight);
+    const tall = setTextileSize(setTextileSize(v, RULES, feet, { height: 3.54 }), RULES, wall, { height: 3.54 });
+    const height = (x: typeof v, id: string) => textileHeight(x.textiles.find((t) => t.id === id)!, RULES);
+    expect(height(tall, feet)).toBe(3.54);
+    expect(height(tall, wall)).toBe(3.54);
+    expect(height(setTextileSize(v, RULES, feet, { height: 9 }), feet)).toBe(RULES.textile.maxHeight);
     // Back to full height: nothing stored
     expect(freeTextiles(setTextileSize(tall, RULES, feet, { height: 2.54 }))[0].height).toBeUndefined();
   });

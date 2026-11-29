@@ -45,7 +45,7 @@ export function cornerEnds(v: Pick<Variant, 'textiles'>): Map<string, CornerEnds
   const out = new Map<string, CornerEnds>();
   cache.set(v.textiles, out);
   // Frames meet in a corner only at the same height, for now (Bjørn 21.11.2026)
-  const height = (t: FreeTextile) => `${t.height ?? ''}|${t.bottom ?? 0}`;
+  const height = (t: FreeTextile) => t.height ?? null;
   for (const t of v.textiles) {
     const ends: CornerEnds = {};
     for (const o of v.textiles) {

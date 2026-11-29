@@ -11,7 +11,7 @@ import { conflicts } from './objects';
 import type { Point, Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
-import { addTextile, freeSpans, moveTextileBy, textileBox, updateTextile } from './textile/inFrame';
+import { addTextile, freeSpans, moveTextileBy, textileHeight, updateTextile } from './textile/inFrame';
 import { faces } from './faces';
 import { wallTextiles } from './textile/mounts';
 import { withTextiles } from '../test/textiles';
@@ -86,15 +86,14 @@ describe('textile walls', () => {
     expect(wallTextiles(v)[0].width).toBe(0.3);
   });
 
-  it('X14: height and distance from the floor stay under the tallest textile, also over the wall top', () => {
+  it('X14: the height stays under the tallest textile, also over the wall top, standing on the floor', () => {
     let v = ok(addTextile(row(), RULES, 'side-back', 1, 1)).v;
-    expect(textileBox(wallTextiles(v)[0], RULES)).toEqual({ bottom: 0, height: 2.54 });
+    expect(textileHeight(wallTextiles(v)[0], RULES)).toBe(2.54);
     v = updateTextile(v, RULES, 't1', { height: 1.5 });
-    v = updateTextile(v, RULES, 't1', { bottom: 1.5 });
+    expect(textileHeight(wallTextiles(v)[0], RULES)).toBe(1.5);
     // Over the 2540 wall top is allowed: the textile is its own unit
-    expect(textileBox(wallTextiles(v)[0], RULES)).toEqual({ bottom: 1.5, height: 1.5 });
-    v = updateTextile(v, RULES, 't1', { bottom: 0, height: 3.04 });
-    expect(textileBox(wallTextiles(v)[0], RULES)).toEqual({ bottom: 0, height: 3.04 });
+    v = updateTextile(v, RULES, 't1', { height: 3.04 });
+    expect(textileHeight(wallTextiles(v)[0], RULES)).toBe(3.04);
     v = updateTextile(v, RULES, 't1', { height: 9 });
     expect(wallTextiles(v)[0].height).toBe(RULES.textile.maxHeight);
     v = updateTextile(v, RULES, 't1', { height: 2.54 });
@@ -220,9 +219,8 @@ describe('drag and drop on a wall (3D)', () => {
     let v = ok(addTextile(row(), RULES, 'side-back', 1, 1)).v;
     v = updateTextile(v, RULES, 't1', { width: 2, height: 1.5 });
     const start = wallTextiles(v)[0];
-    expect(wallTextiles(moveTextileBy(v, RULES, start, 1.04, 0.5))[0]).toMatchObject({ from: 1, width: 2, bottom: 0.5 });
-    // Up to the tallest textile, over the wall top (X14)
-    expect(wallTextiles(moveTextileBy(v, RULES, start, 9, 9))[0]).toMatchObject({ from: 4, width: 2, bottom: 3.5 });
+    expect(wallTextiles(moveTextileBy(v, RULES, start, 1.04))[0]).toMatchObject({ from: 1, width: 2, height: 1.5 });
+    expect(wallTextiles(moveTextileBy(v, RULES, start, 9))[0]).toMatchObject({ from: 4, width: 2, height: 1.5 });
   });
 
   it('dragging a decal moves it to the felt under it, never onto an opening', () => {

@@ -108,7 +108,6 @@ function asWall(walls: readonly Wall[], t: Textile, m: MountedOn): TextileWall {
     from: r6(lo),
     width: r6(hi - lo),
     ...(t.height !== undefined ? { height: t.height } : {}),
-    ...(t.bottom !== undefined ? { bottom: t.bottom } : {}),
     ...(face?.motif ? { motif: face.motif } : {}),
     ...(face?.fill ? { fill: face.fill } : {}),
     ...(t.fit ? { fit: true } : {}),
@@ -137,7 +136,6 @@ export function runOnWall(v: Pick<Variant, 'walls' | 'stand'>, t: TextileWall): 
     ...(hasFace(face) ? { [out]: face } : {}),
     ...(hasFace(t.back) ? { [back]: t.back } : {}),
     ...(t.height !== undefined ? { height: t.height } : {}),
-    ...(t.bottom !== undefined ? { bottom: t.bottom } : {}),
     ...(t.fit ? { fit: true } : {}),
   };
 }
@@ -216,7 +214,7 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
     if (!r || !w) continue;
     const i = runs.push(r) - 1;
     const side = t.side ?? (w.room ? OUTSIDE : defaultSwing(v.stand, w));
-    const height = `${t.height ?? ''}|${t.bottom ?? 0}`;
+    const height = `${t.height ?? ''}`;
     const lo = Math.max(-SPAN_REACH, t.from);
     const hi = Math.min(wallLength(w) + SPAN_REACH, t.from + t.width);
     // The run goes the wall's way (runOnWall): its from end is the span's low end

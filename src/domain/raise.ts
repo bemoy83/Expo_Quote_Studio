@@ -5,7 +5,7 @@
 // (BuiltModule.raise), so a step inside a wall can come later.
 import { raiseTop, type Rules } from '../rules/rules';
 import { syncRooms } from './rooms';
-import { textileBox, updateTextile } from './textile/inFrame';
+import { textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
 import type { Variant, Wall } from './types';
 
@@ -40,8 +40,7 @@ export function raiseFor(v: Variant, rules: Rules, textileId: string): number | 
   const t = wallTextiles(v).find((x) => x.id === textileId);
   const m = mountedOn(v, textileId);
   if (!t || !m) return null;
-  const box = textileBox(t, rules);
-  const top = Math.round((box.bottom + box.height) * 1000);
+  const top = Math.round(textileHeight(t, rules) * 1000);
   const now = m.wall.raise ? raiseTop(m.wall.raise, rules) : Math.round((rules.wall.height + rules.wall.feet) * 1000);
   if (top <= now) return null;
   return rules.wall.raise.lengths.find((len) => raiseTop(len, rules) >= top) ?? null;
@@ -53,8 +52,8 @@ export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant
   const m = mountedOn(v, textileId);
   if (!len || !m) return v;
   const t = wallTextiles(v).find((x) => x.id === textileId)!;
-  const box = textileBox(t, rules);
+  const height = textileHeight(t, rules);
   const up = setWallRaise(v, m.wall.id, len);
   // The frame keeps its size and place: a raise changes nothing on it
-  return updateTextile(up, rules, textileId, { height: box.height, bottom: box.bottom });
+  return updateTextile(up, rules, textileId, { height });
 }

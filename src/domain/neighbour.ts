@@ -5,7 +5,7 @@
 // colour, with no other colour, print or decal unless agreed with the neighbour. A textile's back behind a raised
 // wall is hidden and needs nothing.
 import { inward, openSides, SIDES } from './grid';
-import { textileBox } from './textile/inFrame';
+import { textileHeight } from './textile/inFrame';
 import { freeTextiles, mountedOn, outFace, wallTextiles } from './textile/mounts';
 import { updateFace } from './textile/edit';
 import type { FaceKey } from './textile/free';
@@ -71,8 +71,7 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
     }
   }
   for (const t of wallTextiles(v)) {
-    const box = textileBox(t, rules);
-    const top = Math.round((box.bottom + box.height) * 1000);
+    const top = Math.round(textileHeight(t, rules) * 1000);
     if (top <= std) continue;
     const m = mountedOn(v, t.id);
     const run = v.textiles.find((x) => x.id === t.id);

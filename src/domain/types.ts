@@ -204,10 +204,8 @@ export interface Textile {
   /** Face A: left normal of from → to (as door swing, side 1). Face B: the other (side −1). */
   a?: TextileFace;
   b?: TextileFace;
-  /** Height in metres. Omitted means full wall height (less `bottom`). Only on a wall for now (X13). */
+  /** Height in metres, from the floor: every textile wall stands on the floor (X14). Omitted means full wall height. */
   height?: number;
-  /** Distance from the floor to the frame, metres. Omitted means on the floor. Only on a wall for now (X13). */
-  bottom?: number;
   /** On a wall: fills the free span it sits in and grows or shrinks with it ("Fyll veggen"). */
   fit?: boolean;
 }
@@ -221,10 +219,8 @@ export interface TextileWall {
   from: number;
   /** Span along the wall, metres. */
   width: number;
-  /** Height in metres. Omitted means full wall height (less `bottom`). */
+  /** Height in metres, from the floor. Omitted means full wall height. */
   height?: number;
-  /** Distance from the floor to the frame, metres. Omitted means on the floor. */
-  bottom?: number;
   /** Wall face, as for door swing: 1 = left normal of from → to, −1 = the other. Omitted: into the stand (see faces.ts). */
   side?: 1 | -1;
   motif?: string;

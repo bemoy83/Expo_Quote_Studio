@@ -156,7 +156,7 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
     const { item, t0, h0 } = drag
     const dt = f.t - t0
     const dh = f.h - h0
-    if ('textile' in item) P.onEdit((x) => moveTextileBy(x, rules, item.textile, dt, dh), false)
+    if ('textile' in item) P.onEdit((x) => moveTextileBy(x, rules, item.textile, dt), false)
     else P.onEdit((x) => moveFoilBy(x, rules, item.foil, dt, dh, findMotif(P.motifs, item.foil.motif)?.ratio ?? 0), false)
     return
   }

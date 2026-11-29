@@ -84,7 +84,7 @@ export function textileFootprints(v: Variant, rules: Rules): Footprint[] {
   const { frames, trims } = placement(v, rules);
   const out: Footprint[] = frames.filter((f) => f.top > underside + EPS).map((f) => ({ box: f.box, id: f.t.id, top: f.top }));
   for (const t of freeTextiles(v)) {
-    const top = (t.bottom ?? 0) + (t.height ?? wallHeight(rules) - (t.bottom ?? 0));
+    const top = t.height ?? wallHeight(rules);
     if (top <= underside + EPS) continue;
     const [dx, dy] = runDirection(t);
     const trim = trims.get(t.id);

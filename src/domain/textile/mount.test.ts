@@ -44,7 +44,6 @@ describe('on and off a system wall (X13)', () => {
     const back = freeTextiles(off.v).find((x) => x.id === off.id)!;
     expect([back.from, back.to]).toEqual([[2, 4.5], [4, 4.5]]);
     expect(back).toMatchObject({ a: { motif: 'm-out' }, b: { motif: 'm-back' } });
-    expect(off.heightKept).toBe(true);
     expect(wallTextiles(off.v)).toHaveLength(0);
   });
 

@@ -8,7 +8,7 @@ import { faceNormal, faces, feltCc, wallFelt, wallUpperFelt, feltWall, sideOf, t
 import { pointAlong, moduleAt, moduleCount, moduleStart, wallLength } from './grid';
 import { nextId } from './ids';
 import { roomAt } from './rooms';
-import { faceRoom, freeSpans, spanFor, textileAt, textileBox, textilesOn, updateTextile, type Span } from './textile/inFrame';
+import { faceRoom, freeSpans, spanFor, textileAt, textileHeight, textilesOn, updateTextile, type Span } from './textile/inFrame';
 import type { Foil, TextileWall, Variant, Wall } from './types';
 import { SPAN_REACH, wallTextiles, withOnWall } from './textile/mounts';
 import { facesNeighbour, neighbourPrint } from './neighbour';
@@ -231,14 +231,11 @@ export function fitDecor(v: Variant, rules: Rules, ratio: (motif: string | undef
         from = r1(clamp(from, sp[0], sp[1] - width));
       }
     }
-    const { bottom, height } = textileBox(t, rules);
-    const okH = bottom >= -EPS && height >= min - EPS && bottom + height <= full + EPS;
+    const height = textileHeight(t, rules);
+    const okH = height >= min - EPS && height <= full + EPS;
     let next: TextileWall = t;
     if (from !== t.from || width !== t.width || s !== s0 || t.side === undefined) next = { ...t, side: s, from, width };
-    if (!okH) {
-      const b = clamp(bottom, 0, full - min);
-      next = { ...next, bottom: b, height: clamp(height, min, full - b) };
-    }
+    if (!okH) next = { ...next, height: clamp(height, min, full) };
     if (next !== t) changed = true;
     kept.push(next);
   });

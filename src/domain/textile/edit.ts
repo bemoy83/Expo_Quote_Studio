@@ -4,7 +4,7 @@
 import type { Rules } from '../../rules/rules';
 import type { FreeTextile, TextileFace, Variant } from '../types';
 import { resizeFreeTextile, runLength, type FaceKey } from './free';
-import { fullTextileHeight, textileBox, updateTextile } from './inFrame';
+import { fullTextileHeight, updateTextile } from './inFrame';
 import { mountedOn, outFace, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
@@ -64,9 +64,9 @@ export function resizeTextile(v: Variant, rules: Rules, id: string, length: numb
   return next === v ? null : next;
 }
 
-/** Byggeregel X14, X18: textile wall `id` `height` m tall, and on a wall `bottom` m up from the floor. The same limits
- *  whatever it stands on (X14, X17); on foot plates it always stands on the floor. */
-export function setTextileSize(v: Variant, rules: Rules, id: string, patch: { height?: number; bottom?: number }): Variant {
+/** Byggeregel X14, X18: textile wall `id` `height` m tall, standing on the floor. The same limits whatever it stands on
+ *  (X14, X17). */
+export function setTextileSize(v: Variant, rules: Rules, id: string, patch: { height?: number }): Variant {
   if (mountedOn(v, id)) return updateTextile(v, rules, id, patch);
   const full = fullTextileHeight(rules);
   return {
@@ -74,16 +74,9 @@ export function setTextileSize(v: Variant, rules: Rules, id: string, patch: { he
     textiles: v.textiles.map((t) => {
       if (t.id !== id || patch.height === undefined) return t;
       const height = r3(Math.min(rules.textile.maxHeight, Math.max(rules.textile.minHeight, patch.height)));
-      const { height: _h, bottom: _b, ...rest } = t;
+      const { height: _h, ...rest } = t;
       return Math.abs(height - full) > EPS ? { ...rest, height } : rest;
     }),
   };
 }
 
-/** Height and bottom of textile wall `id`, m, whatever it stands on. */
-export function textileSize(v: Variant, rules: Rules, id: string): { bottom: number; height: number } {
-  const view = wallTextiles(v).find((x) => x.id === id);
-  if (view) return textileBox(view, rules);
-  const t = v.textiles.find((x) => x.id === id);
-  return { bottom: 0, height: t?.height ?? fullTextileHeight(rules) };
-}

@@ -24,11 +24,8 @@ export const fullTextileHeight = (rules: Rules) => wallHeight(rules);
 /** Distance from the wall centre line to the middle of a textile frame standing in front of a face. */
 export const textileOffset = (rules: Rules) => rules.wall.post / 2 + rules.textile.depth / 2;
 
-/** Height and bottom of a textile, metres. */
-export function textileBox(t: TextileWall, rules: Rules): { bottom: number; height: number } {
-  const bottom = t.bottom ?? 0;
-  return { bottom, height: t.height ?? fullTextileHeight(rules) - bottom };
-}
+/** Height of a textile, metres: it stands on the floor, so this is also its top (X14). */
+export const textileHeight = (t: Pick<TextileWall, 'height'>, rules: Rules): number => t.height ?? fullTextileHeight(rules);
 
 export type Span = [number, number];
 
@@ -168,7 +165,6 @@ export interface TextilePatch {
   from?: number;
   width?: number;
   height?: number;
-  bottom?: number;
   motif?: string | null;
   side?: FaceSide;
   fill?: TextileFill;
@@ -176,7 +172,7 @@ export interface TextilePatch {
 
 /**
  * Change a textile. `mode` decides how a move past a limit is handled: 'move' keeps the width and stops at the edge,
- * 'size' keeps the start and clips the width. Height and bottom are kept under the tallest textile (Byggeregel X14):
+ * 'size' keeps the start and clips the width. The height is kept under the tallest textile (Byggeregel X14):
  * a textile on a wall is its own unit and may stand over the wall's top.
  */
 export function updateTextile(v: Variant, rules: Rules, id: string, patch: TextilePatch, mode: 'move' | 'size' = 'size'): Variant {
@@ -193,10 +189,8 @@ export function updateTextile(v: Variant, rules: Rules, id: string, patch: Texti
   const full = fullTextileHeight(rules);
   const max = rules.textile.maxHeight;
   const minH = rules.textile.minHeight;
-  const cur = textileBox(t, rules);
-  const bottom = r1(clamp(patch.bottom ?? cur.bottom, 0, max - minH));
-  const height = r3(clamp(patch.height ?? cur.height, minH, max - bottom));
-  const { motif: _m, height: _h, bottom: _b, fill: _fl, ...rest } = t;
+  const height = r3(clamp(patch.height ?? textileHeight(t, rules), minH, max));
+  const { motif: _m, height: _h, fill: _fl, ...rest } = t;
   const motif = patch.motif === undefined ? t.motif : patch.motif ?? undefined;
   // A motif is a print: setting one makes the textile printed again
   const fill = patch.motif ? 'print' : (patch.fill ?? t.fill ?? 'print');
@@ -209,8 +203,7 @@ export function updateTextile(v: Variant, rules: Rules, id: string, patch: Texti
     side: s,
     from: placed[0],
     width: placed[1],
-    ...(bottom > EPS ? { bottom } : {}),
-    ...(bottom > EPS || Math.abs(height - full) > EPS ? { height } : {}),
+    ...(Math.abs(height - full) > EPS ? { height } : {}),
     ...(motif ? { motif } : {}),
     ...(fill !== 'print' ? { fill } : {}),
   };
@@ -248,15 +241,11 @@ export function textileAt(v: Variant, wallId: string, s: FaceSide, t: number): T
 }
 
 /**
- * Drag a textile along its face: `dt` metres along the wall, `dh` metres up, both from `start` (the textile when the
- * drag began). Width and height are kept; it stops at openings, junctions, other frames, the floor and the tallest a
- * textile may reach (X14).
+ * Drag a textile along its face: `dt` metres along the wall from `start` (the textile when the drag began). Width and
+ * height are kept; it stands on the floor and stops at openings, junctions and other frames.
  */
-export function moveTextileBy(v: Variant, rules: Rules, start: TextileWall, dt: number, dh: number): Variant {
-  const moved = updateTextile(v, rules, start.id, { from: start.from + dt }, 'move');
-  const { bottom, height } = textileBox(start, rules);
-  const top = Math.floor((rules.textile.maxHeight - height + EPS) * 10) / 10;
-  return updateTextile(moved, rules, start.id, { bottom: clamp(bottom + dh, 0, Math.max(0, top)) });
+export function moveTextileBy(v: Variant, rules: Rules, start: TextileWall, dt: number): Variant {
+  return updateTextile(v, rules, start.id, { from: start.from + dt }, 'move');
 }
 
 /** Which end of its span along the wall the run end `end` of frame `id` is: the low one (at `from`) or the high one. */

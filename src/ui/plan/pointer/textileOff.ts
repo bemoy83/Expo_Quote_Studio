@@ -1,7 +1,7 @@
 // Velg on a textile wall mounted on a system wall (Byggeregel X13): a drag out from the wall takes it off, standing
 // free on foot plates where it is let go; a drag along the wall moves it along its face. A click selects it.
 import { moveTextileBy } from '../../../domain/textile/inFrame'
-import { onFeetHeight, unmountDrag } from '../../../domain/textile/mount'
+import { unmountDrag } from '../../../domain/textile/mount'
 import { wallDirection } from '../../../domain/grid'
 import { rules } from '../../env'
 import type { DragHandlers } from './types'
@@ -16,7 +16,6 @@ export const textileOff: DragHandlers<'textileOff'> = {
     const r = unmountDrag(d.v0, rules, d.id, dx, dy)
     if (r && !('error' in r)) {
       d.freeId = r.id
-      d.heightKept = r.heightKept
       c.onEdit(() => r.v, false)
       return
     }
@@ -28,12 +27,11 @@ export const textileOff: DragHandlers<'textileOff'> = {
     const [ux, uy] = wallDirection(w)
     const g = rules.textile.grid
     const dt = Math.round((dx * ux + dy * uy) / g) * g
-    c.onEdit(() => moveTextileBy(d.v0, rules, t, dt, 0), false)
+    c.onEdit(() => moveTextileBy(d.v0, rules, t, dt), false)
   },
   up(c, d) {
     if (!d.moved) return c.clickSelect(d.select)
     if (!d.freeId) return c.onSelect(d.select)
     c.onSelect({ textileId: d.freeId })
-    if (!d.heightKept) c.onToast(onFeetHeight())
   },
 }
