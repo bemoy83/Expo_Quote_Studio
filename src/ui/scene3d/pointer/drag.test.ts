@@ -117,13 +117,15 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
       [[3, 3], wallHeight(rules)],
       // The turn grip of a wall standing free (Byggeregel M6); the move grip is the wall itself
       [[3.25, 3.25], wallHeight(rules)],
+      // Its height grip on the middle of its top (V19)
+      [[3, 2], wallHeight(rules)],
     ])
   })
 
   it('on a raised wall the grips stand on its top as built, not at the wall height', () => {
     const raised = setWallRaise(free, id, 500)
     const g = sceneGrips(raised, calc(raised, rules, catalog).built, { wallId: id })
-    expect(g.map((x) => x.y)).toEqual([0, 0, 0].map(() => wallHeight(rules) + 0.5))
+    expect(g.map((x) => x.y)).toEqual([0, 0, 0, 0].map(() => wallHeight(rules) + 0.5))
   })
 
   it('a grip dragged stores the plan grip live, and the toast on release', () => {

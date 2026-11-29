@@ -83,3 +83,22 @@ describe('K18: the height grips of a counter or podium', () => {
     expect(dragHeight(v, on, heightOf(v, on), false, false)).toBe(v)
   })
 })
+
+describe('V19: the height grip of a system wall', () => {
+  const v0 = createVariant('A', { width: 8, depth: 6, type: 'row' })
+  const w = v0.walls[0]
+  it('one on the whole wall, none on a felt of it', () => {
+    expect(heightGripsOf(v0, { wallId: w.id })).toEqual([{ on: { what: 'wall', id: w.id }, at: [(w.from[0] + w.to[0]) / 2, (w.from[1] + w.to[1]) / 2], top: 2.54 }])
+    expect(heightGripsOf(v0, { wallId: w.id, felt: 0 })).toEqual([])
+  })
+  it('the nearest of the standard height and the raises, and back', () => {
+    const on = { what: 'wall', id: w.id } as const
+    const up = dragHeight(v0, on, 3.7, true, true)
+    expect(up.walls[0].raise).toBe(1040)
+    expect(heightOf(up, on)).toBe(3.58)
+    expect(heightLabel(up, on)).toBe('3580')
+    expect(dragHeight(up, on, 9, false, false).walls[0].raise).toBe(2490)
+    expect(dragHeight(up, on, 2, false, false).walls[0].raise).toBeUndefined()
+    expect(dragHeight(v0, on, 2.6, false, false)).toBe(v0)
+  })
+})

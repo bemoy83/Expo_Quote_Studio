@@ -3,7 +3,7 @@
 // top, labelled with the height (heightGrips.ts), and a round grip on each end that moves, dragged along. An end grip
 // is the plan's end grip (plan/grips.ts `dragGrip`), so the drawing stops where the plan does (X12, X19). Both follow
 // the pointer from where it was pressed, in the steps of Fin and Fri (Shift and Alt held), live, and say why on release
-// when a step could not be taken.
+// when a step could not be taken. A system wall's height grip (V19) is the same grip, alone (`heightGrip`).
 import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import type { RunEnd } from '../../domain/grips'
 import type { Point, Variant } from '../../domain/types'
@@ -42,7 +42,12 @@ interface Deps {
 
 /** The grips of the chosen textile wall `t`, and whether its height is being dragged (the drawing then keeps its
  *  scale, room for the tallest textile over it, so it does not move under the pointer). */
-export function useTextileGrips({ v, px, onEdit, onToast }: Deps): { grips: (t: TextileInDrawing) => ReactNode; heightDrag: boolean } {
+export function useTextileGrips({ v, px, onEdit, onToast }: Deps): {
+  grips: (t: TextileInDrawing) => ReactNode
+  /** The height grip of `on` alone, at `cx` on its top `top` in the drawing (a system wall, V19). */
+  heightGrip: (on: HeightOn, cx: number, top: number) => ReactNode
+  heightDrag: boolean
+} {
   const { fine, free } = useFine()
   const [live, setLive] = useState<'height' | RunEnd | null>(null)
   const d = useRef<{ drag: Drag; x0: number; y0: number; scale: number; v0: Variant; moved: boolean } | null>(null)
@@ -58,7 +63,7 @@ export function useTextileGrips({ v, px, onEdit, onToast }: Deps): { grips: (t: 
     onEdit(() => next, !g.moved)
     g.moved = true
   }
-  const move = (e: RPointerEvent, t: TextileInDrawing) => {
+  const move = (e: RPointerEvent, t?: TextileInDrawing) => {
     const g = d.current
     if (!g) return
     const fin = e.shiftKey || (fine && !e.altKey)
@@ -68,6 +73,7 @@ export function useTextileGrips({ v, px, onEdit, onToast }: Deps): { grips: (t: 
       if (g.moved || next !== g.v0) edit(next)
       return
     }
+    if (!t) return
     const along = (e.clientX - g.x0) / g.scale
     const q: Point = [g.drag.p0[0] + along * t.ax[0], g.drag.p0[1] + along * t.ax[1]]
     const r = dragGrip(g.v0, { type: 'end', what: t.what, id: t.id, end: g.drag.end }, g.drag.p0, q, fin, fri)
@@ -87,8 +93,20 @@ export function useTextileGrips({ v, px, onEdit, onToast }: Deps): { grips: (t: 
     }
   }
 
+  const heightGrip = (on: HeightOn, cx: number, top: number, t?: TextileInDrawing) => (
+    <ElevationGrip
+      cx={cx}
+      cy={top}
+      label={heightLabel(v, on)}
+      live={live === 'height'}
+      px={px}
+      onStart={(ev) => start(ev, { kind: 'height', on, h0: heightOf(v, on) })}
+      onDrag={(ev) => move(ev, t)}
+      onEnd={end}
+    />
+  )
+
   const grips = (t: TextileInDrawing) => {
-    const on: HeightOn = { what: 'textile', id: t.id }
     return (
       <g>
         {t.ends.map(({ x, end: e }) => (
@@ -104,18 +122,9 @@ export function useTextileGrips({ v, px, onEdit, onToast }: Deps): { grips: (t: 
             onEnd={end}
           />
         ))}
-        <ElevationGrip
-          cx={t.cx}
-          cy={t.top}
-          label={heightLabel(v, on)}
-          live={live === 'height'}
-          px={px}
-          onStart={(ev) => start(ev, { kind: 'height', on, h0: heightOf(v, on) })}
-          onDrag={(ev) => move(ev, t)}
-          onEnd={end}
-        />
+        {heightGrip({ what: 'textile', id: t.id }, t.cx, t.top, t)}
       </g>
     )
   }
-  return { grips, heightDrag: live === 'height' }
+  return { grips, heightGrip: (on, cx, top) => heightGrip(on, cx, top), heightDrag: live === 'height' }
 }

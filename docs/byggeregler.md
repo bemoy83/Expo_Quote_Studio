@@ -141,8 +141,11 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   *Bjørn 27.11.2026 · `rules.wall.raise`, `RECIPES.wall.raise` · kode `src/domain/raise.ts`, `src/domain/rooms.ts`, `src/domain/walls.ts`, `src/foga/fromVariant.ts`, `src/foga/engine.ts`, `src/ui/plan/elevation.tsx`, `src/ui/scene3d/build/walls.ts`, `src/ui/scene3d/build/frame.ts`, `src/ui/names.ts` · test `src/domain/raise.test.ts`, `src/calc/raisedWall.test.ts`, `src/ui/names.test.ts`*
 - **V19 Høyder.** Toppen er 2540 pluss lagerlengden på stykket som skjøtes på: 540 → 3080, 1040 → 3580, 1540 → 4080,
   2040 → 4580 og 2490 → 5030 (salgstrinnene 3–5 m). Lengdene ligger som data. Lagerlengdene
-  går i CC 250 (290, 540, 790 …), så flere kan legges til uten kode.
-  *Bjørn 27.11.2026 · `rules.wall.raise.lengths`, `raiseTop` · kode `src/rules/rules.ts`, `src/domain/raise.ts` · test `src/calc/raisedWall.test.ts`*
+  går i CC 250 (290, 540, 790 …), så flere kan legges til uten kode. Høyden velges i veggskuffen, eller med
+  høydegrepet på toppen av veggen når hele veggen er valgt, i veggrisset og i 3D (det samme grepet som tekstilvegg og
+  disker, X14): det går til nærmeste av 2540 og disse høydene, og høyden står ved grepet mens det dras. Fin og Fri
+  endrer ingenting her.
+  *Bjørn 27.11.2026, grepet 29.11.2026 · `rules.wall.raise.lengths`, `raiseTop` · kode `src/rules/rules.ts`, `src/domain/raise.ts`, `src/ui/plan/heightGrips.ts` · test `src/calc/raisedWall.test.ts`, `src/ui/plan/heightGrips.test.ts`*
 - **V20 Øvre felt.** Lysåpningen mellom mellomskinnen og 292 er stykket − 80 (CC − 40, som i bredden), og platen er
   10 mm inn i hver skinne, som veggplaten (V5): 976 × (stykket − 60), smalere i en kort modul (V1). Med dagens mål:
   540 gir 976 × 480 og 2490 gir 976 × 2430. Platene i CC 250-størrelser er lagervarer og kostes som sin andel av en hel
@@ -611,7 +614,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   grepet blir under pekeren; i 3D står høyden ved grepet mens det dras. Endegrepene i skuffens tegning er planens
   (X12), så tegningen stopper der planen gjør (X19). Grepene vises bare på det som er valgt, så å trykke og dra i selve
   tingen er alltid et flytt. Ett grepssystem for alt som tegnes (`ui/plan/heightGrips.ts`), også disker og podier
-  (K18); systemvegg kommer over på det samme grepet.
+  (K18) og systemvegg (V19).
   Når over veggens topp (2540, eller toppen til en hevet vegg), holder ikke stolpene den der oppe: den henger i vaier
   fra taket, fordelt langs rammen etter fotplateregelen (S3), festet med en
   gjennomgående øyebolt i rammens toppskinne (plassholder uten art.nr). Vaierne står på samme linje 4300 som vaierne
@@ -1155,7 +1158,6 @@ i regelen og strykes her.
 - X7: hjørne mellom rammer med ulik høyde (bare like høyder kobles, foreløpig), og tekstil i T (hoppet over for nå).
 - X14, X18: hurtigvalg for standardhøydene (2540, 3040, 3540, 4040, 4540) i pillen, og at pennen husker siste høyde
   (Bjørn 29.11.2026). I dag tegnes den i 2540; høyden dras med høydegrepet eller skrives i skuffen.
-- Høydegrepet (X14) på hevet systemvegg (V18, V19).
 - X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme her
   (X14).
 - X19: kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står

@@ -37,6 +37,7 @@ import { faceName, type RoomRun } from './face'
 import { ElevationDims } from './ElevationDims'
 import { elevationItems, frame, shelfChains, textileDrawing, type FrameFacts } from './elevationMeasure'
 import { planScale, sizePx } from '../planScale'
+import { heightOf } from '../heightGrips'
 import { useTextileGrips, type TextileInDrawing } from '../textileGrips'
 import { useElementSize } from '../../useElementSize'
 import { useSweep, type PaintTool } from '../paintTools'
@@ -101,6 +102,8 @@ interface Props {
   onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void
   onCheckpoint: () => void
   onToast: (text: string) => void
+  /** The whole wall is chosen: its height grip (V19) on its top. */
+  wallGrip?: boolean
 }
 
 export function WallElevation(p: Props) {
@@ -123,7 +126,7 @@ export function WallElevation(p: Props) {
   const layout = useMemo(() => cornerLayout(v, rules), [v])
   const drag = useDecorDrag({ svg, s, select, ratioOf, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
   const shelfDrag = useShelfDrag({ svg, s, select, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
-  const { grips, heightDrag } = useTextileGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
+  const { grips, heightGrip, heightDrag } = useTextileGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
   const brush = useShelfBrush({ svg, v, w, s, L, H, on: !!p.shelfBrush, onEdit: p.onEdit, onDone: () => p.onBrushDone?.() })
   const { onBrushHint } = p
   useEffect(() => onBrushHint?.(brush.hint ?? null), [brush.hint, onBrushHint])
@@ -502,6 +505,9 @@ export function WallElevation(p: Props) {
               pointerEvents="none"
             />
           )}
+
+          {/* The whole wall chosen: its height (V18, V19) on the shared height grip */}
+          {p.wallGrip && !tooled && heightGrip({ what: 'wall', id: w.id }, L / 2, z(heightOf(v, { what: 'wall', id: w.id })))}
 
           <ElevationDims above={above} headroom={raise.headroom} w={w} s={s} name={name} L={L} H={H} posts={postsAt} items={items} leaders={fr.leaders} top={fr.top} width={fr.width} right={fr.right} sc={sc} fields={fields} fieldCc={fieldCc} shelves={shelfChains(rules, shelfStacks({ ...v, shelves: brush.shelves ?? shelves }), u, st)} />
         </svg>
