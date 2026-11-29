@@ -9,7 +9,7 @@ import type { Variant } from '../types';
 import { drawTextile } from './brush';
 import { stretchFreeTextile } from './free';
 import { stretchFrame } from './inFrame';
-import { nearestStandard, standardFrames } from './limits';
+import { onSteps, standardFrames } from './limits';
 import { freeTextiles, wallTextiles } from './mounts';
 
 /** An 8 × 6 island with one free inner wall of 1 m, (2, 2)–(3, 2). */
@@ -23,11 +23,11 @@ const span = (v: Variant) => {
 const frame = (v: Variant) => Math.round(wallTextiles(v)[0].width * 1000) - 30;
 
 describe('Byggeregel X9: the standard lengths Fin steps through', () => {
-  it('c/c − 30 and c/c + 40 in 500 steps, from the shortest frame up', () => {
+  it('c/c − 30 and c/c + 40 in 500 steps, from the shortest frame up; a free-standing stroke in 500 steps', () => {
     expect(standardFrames(RULES).slice(0, 6)).toEqual([0.47, 0.54, 0.97, 1.04, 1.47, 1.54]);
-    expect(nearestStandard(RULES, 1.03)).toBe(1.04);
-    expect(nearestStandard(RULES, 1.48)).toBe(1.47);
-    expect(nearestStandard(RULES, 0.25)).toBe(0.47);
+    expect(onSteps(1.03)).toBe(1);
+    expect(onSteps(1.3)).toBe(1.5);
+    expect(onSteps(0.1)).toBe(0.5);
   });
 });
 
