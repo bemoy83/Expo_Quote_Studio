@@ -1,6 +1,7 @@
 // One drawing tool for straight runs (Bjørn 14.11.2026): the module shown stays put; with Shift it is 250 and grows in 250.
 import { describe, expect, it } from 'vitest';
-import { BEAM_UNIT, RUN_UNIT, TEXTILE_UNIT, rebaseRun, runTo, shownModule, startRun } from './runDraw';
+import { BEAM_UNIT, RUN_UNIT, TEXTILE_UNIT, fromNode, rebaseRun, runTo, shownModule, startRun } from './runDraw';
+import { STANDARD_STEP } from './textile/limits';
 import type { Point, Stand } from './types';
 
 const stand: Stand = { width: 6, depth: 3, type: 'row' };
@@ -78,16 +79,26 @@ describe('Takdrager in half metres (Byggeregel T8)', () => {
   });
 });
 
-describe('Byggeregel X9: the textile pen with Fin draws in 10 mm (Bjørn 28.11.2026)', () => {
-  // As pointer/run.ts: the module shown on the 250 grid, its shortest frame 250, the step 10 mm
-  const textile = (q: Point) => startRun(stand, shownModule(stand, { x: q[0], y: q[1] }, true, RUN_UNIT), q, true, TEXTILE_UNIT, 25);
-  it('X9 starts from 250 on the 250 grid and grows in 10 mm', () => {
-    const d = textile([2.6, 1.05]);
-    expect(runTo(d, [2.6, 1.05])).toEqual([[2.5, 1], [2.75, 1]]);
-    expect(runTo(d, [3.734, 1.05])).toEqual([[2.5, 1], [3.73, 1]]);
+describe('Byggeregel X9: the textile pen draws what it shows (Bjørn 29.11.2026)', () => {
+  // As pointer/run.ts: Fri on the 250 grid in 10 mm from the node nearest the press, its shortest frame 250; Fin on the
+  // 500 grid in 500 steps, in units of 10 mm
+  const fri = (q: Point) => fromNode(startRun(stand, shownModule(stand, { x: q[0], y: q[1] }, true, RUN_UNIT), q, true, TEXTILE_UNIT, 25));
+  const fin = (q: Point) => startRun(stand, shownModule(stand, { x: q[0], y: q[1] }, true, STANDARD_STEP), q, true, TEXTILE_UNIT, 50, 50);
+  it('Fri grows in 10 mm from the node nearest the press, either way', () => {
+    expect(runTo(fri([2.6, 1.05]), [3.734, 1.05])).toEqual([[2.5, 1], [3.73, 1]]);
+    expect(runTo(fri([2.6, 1.05]), [1.234, 1.05])).toEqual([[2.5, 1], [1.23, 1]]);
+    expect(runTo(fri([2.7, 1.05]), [1.234, 1.05])).toEqual([[2.75, 1], [1.23, 1]]);
   });
-  it('X9 never shorter than the shortest frame', () => {
-    const d = textile([2.6, 1.05]);
-    expect(runTo(d, [2.55, 1.05])).toEqual([[2.5, 1], [2.75, 1]]);
+  it('Fri never shorter than the shortest frame', () => {
+    expect(runTo(fri([2.6, 1.05]), [2.55, 1.05])).toEqual([[2.5, 1], [2.75, 1]]);
+  });
+  it('Fin shows 500 on the 500 grid and grows in 500, so a drag toward a corner meets it wherever it was pressed', () => {
+    expect(shownModule(stand, { x: 4.1, y: 1.05 }, true, STANDARD_STEP)).toMatchObject({ a: [4, 1], b: [4.5, 1] });
+    for (const x of [4.1, 4.2, 4.4]) expect(runTo(fin([x, 1.05]), [2.1, 1])).toEqual([[4.5, 1], [2, 1]]);
+    expect(runTo(fin([4.1, 1.05]), [5.8, 1])).toEqual([[4, 1], [6, 1]]);
+  });
+  it('Fin taken hold of after Fri lands on the 500 grid', () => {
+    const d = rebaseRun({ ...fri([2.6, 1.05]), fine: false }, [3.734, 1.05], true, { step: 50, min: 50 });
+    expect(runTo(d, [3.9, 1.05])[1][0] * 2 % 1).toBe(0);
   });
 });

@@ -5,9 +5,9 @@
 // stores from the drag itself (plan/next.ts).
 import { paintWalls } from '../../../domain/edit'
 import { drawInnerBeam } from '../../../domain/innerBeams'
-import { BEAM_UNIT, RUN_UNIT, TEXTILE_UNIT, rebaseRun, runTo, shownModule, startRun } from '../../../domain/runDraw'
+import { BEAM_UNIT, RUN_UNIT, TEXTILE_UNIT, fromNode, rebaseRun, runTo, shownModule, startRun } from '../../../domain/runDraw'
 import { rules } from '../../env'
-import { textileStepOf } from '../../../domain/textile/limits'
+import { STANDARD_STEP, textileStepOf } from '../../../domain/textile/limits'
 import type { Point } from '../../../domain/types'
 import { pressMove, startPress } from './draw'
 import { textileClick, textileRun, textileToast } from './textile'
@@ -17,25 +17,39 @@ export type RunPress = Extract<Drag, { kind: 'run' }>
 
 const pt = (q: P): Point => [q.x, q.y]
 
-/** How a pen draws with Shift or Fin, the finest step its product is built in (Bjørn 28.11.2026): `unit` the step, m,
- *  `grid` where the module it shows lies, m, `min` the shortest run, steps. 500 for Takdrager (whole and half metres,
- *  Byggeregel T8); 10 mm for Tekstil with Fin and Fri, from its shortest frame on the 250 grid (X9, X17: Fin stores a standard length, Fri
- *  as drawn); else 250. */
-export const runStep = (pens: { beamTool: boolean; textileTool?: boolean }): { unit: number; grid: number; min: number } =>
-  pens.beamTool ? { unit: BEAM_UNIT, grid: BEAM_UNIT, min: 1 } : pens.textileTool ? { unit: TEXTILE_UNIT, grid: RUN_UNIT, min: Math.round(rules.textile.minLength / TEXTILE_UNIT) } : { unit: RUN_UNIT, grid: RUN_UNIT, min: 1 }
+/** The textile pen's fine step: with Fin 500 on the 500 grid, the standard lengths (X9); with Fri 10 mm from the 250
+ *  grid, from its shortest frame (X17). In units of 10 mm, so the two can change during a drag. */
+const textileFine = (free: boolean) => {
+  const step = free ? 1 : Math.round(STANDARD_STEP / TEXTILE_UNIT)
+  return { unit: TEXTILE_UNIT, grid: free ? RUN_UNIT : STANDARD_STEP, step, min: free ? Math.round(rules.textile.minLength / TEXTILE_UNIT) : step }
+}
 
-/** A press at q. `fine`: Shift or Fin; `free`: the textile pen with Fri or Alt, which draws in 10 mm too. */
+/** How a pen draws with Shift or Fin, the finest step its product is built in (Bjørn 28.11.2026), and the grid it shows
+ *  is the step it draws in (Bjørn 29.11.2026): `unit` the unit, m, `grid` where the module it shows lies, m, `step` the
+ *  fine step in units, `min` the shortest run, units. 500 for Takdrager (whole and half metres, Byggeregel T8); for
+ *  Tekstil textileFine; else 250. */
+export const runStep = (pens: { beamTool: boolean; textileTool?: boolean }, free = false): { unit: number; grid: number; step: number; min: number } =>
+  pens.beamTool ? { unit: BEAM_UNIT, grid: BEAM_UNIT, step: 1, min: 1 } : pens.textileTool ? textileFine(free) : { unit: RUN_UNIT, grid: RUN_UNIT, step: 1, min: 1 }
+
+/** A press at q. `fine`: Shift or Fin; `free`: the textile pen with Fri or Alt, which draws in 10 mm from the node
+ *  nearest the press. */
 export function startRunDrag(c: PointerCtx, q: P, fine: boolean, free = false): RunPress {
-  const { unit, grid, min } = runStep(c.pens)
-  const r = startRun(c.v.stand, shownModule(c.v.stand, q, fine || free, grid), pt(q), fine || free, unit, min)
-  return { kind: 'run', ...startPress(q), run: free ? { ...r, free } : r }
+  const { unit, grid, step, min } = runStep(c.pens, free)
+  const r = startRun(c.v.stand, shownModule(c.v.stand, q, fine || free, grid), pt(q), fine || free, unit, min, step)
+  return { kind: 'run', ...startPress(q), run: free ? { ...fromNode(r), free } : r }
 }
 
 /** Shift or Alt pressed or let go since the last move (or Fin, Fri): goes on from what is drawn, at the pointer before
- *  this move. Between Fin and Fri on the textile pen only what the run stores changes (both draw in 10 mm). */
-export function runShift(d: RunPress, fine: boolean, free = false) {
+ *  this move. Between Fin and Fri on the textile pen (`textile`) the step changes with what the run stores; before a
+ *  move the press starts again, with the module the pen now shows. */
+export function runShift(d: RunPress, fine: boolean, free = false, textile = false) {
   const on = fine || free
-  if (d.run.fine !== on) d.run = d.moved ? rebaseRun(d.run, pt(d.last), on) : { ...d.run, fine: on }
+  const to = textile ? textileFine(free) : undefined
+  const same = d.run.fine === on && (!to || !on || to.step === (d.run.step ?? 1))
+  if (!same && !d.moved && to) {
+    const r = startRun(d.run.stand, shownModule(d.run.stand, { x: d.run.p0[0], y: d.run.p0[1] }, on, to.grid), d.run.p0, on, to.unit, to.min, to.step)
+    d.run = free ? fromNode(r) : r
+  } else if (!same) d.run = d.moved ? rebaseRun(d.run, pt(d.last), on, to) : { ...d.run, fine: on }
   if (!!d.run.free !== free) d.run = { ...d.run, free }
 }
 

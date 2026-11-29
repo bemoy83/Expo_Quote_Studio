@@ -264,9 +264,9 @@ function targetOf(p: NextInput): NextTarget | null {
     const g = hits.gripAt(hover)
     if (g && gripWith(g.on, tool, brush)) return target(`grip:${g.at}`, () => line({ hint: gripHint(g.on, v), hotGrip: g.at }))
   }
-  // The drawing pens: what a click stores, 250 with Shift or Fin (500 for Takdrager)
+  // The drawing pens: what a click stores, 250 with Shift or Fin (500 for Takdrager and Tekstil with Fin)
   const at = hover
-  const shown = shownModule(v.stand, at, !!p.fine, runStep(pens).grid)
+  const shown = shownModule(v.stand, at, !!p.fine, runStep(pens, !!p.free).grid)
   if (pens.wallTool && wallRal) {
     const m = plateAt(p.mods, at)
     if (m) return target(`plate:${m.key}`, () => area({ edit: (x) => paintPlates(x, m.wallId, at, [m.key], wallRal), hint: null }))

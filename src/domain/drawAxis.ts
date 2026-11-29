@@ -24,22 +24,25 @@ export interface DrawAxis {
 /**
  * The span one way of a drag gives with the pointer at `v` (grid units). Without Shift (`fine` false) it grows past an
  * end in steps of `coarse` (2 = 500 for Disker og podier, 4 = 1 m for walls). With Shift, an end taken hold of moves by
- * the pointer's travel in steps of one, out or in down to one, the other end still.
+ * the pointer's travel in steps of one, out or in down to one, the other end still. `step`: the fine step in grid
+ * units when it is coarser than one (the textile pen with Fin draws in 500 from a 10 mm unit): an end taken hold of
+ * lands on its grid.
  */
-export function axisSpan(a: DrawAxis, v: number, fine: boolean, coarse = 2): [number, number] {
-  const [x, y] = freeSpan(a, v, fine, coarse);
+export function axisSpan(a: DrawAxis, v: number, fine: boolean, coarse = 2, step = 1): [number, number] {
+  const [x, y] = freeSpan(a, v, fine, coarse, step);
   return a.fix === -1 ? [a.lo, Math.max(a.lo + 1, y)] : a.fix === 1 ? [Math.min(a.hi - 1, x), a.hi] : [x, y];
 }
 
-function freeSpan(a: DrawAxis, v: number, fine: boolean, coarse: number): [number, number] {
+function freeSpan(a: DrawAxis, v: number, fine: boolean, coarse: number, s: number): [number, number] {
   const { lo, hi, v0, g } = a;
   const r = Math.round;
   const grow = (step: number): [number, number] => (v > hi ? [lo, hi + r((v - hi) / step) * step] : v < lo ? [lo - r((lo - v) / step) * step, hi] : [lo, hi]);
   if (!fine) return grow(coarse);
   const d = r(v - v0);
-  if (g > 0) return [lo, Math.max(lo + 1, hi + d)];
-  if (g < 0) return [Math.min(hi - 1, lo + d), hi];
-  return grow(1);
+  const on = (x: number) => r(x / s) * s;
+  if (g > 0) return [lo, Math.max(lo + s, on(hi + d))];
+  if (g < 0) return [Math.min(hi - s, on(lo + d)), hi];
+  return grow(s);
 }
 
 /** Shift pressed or let go with the pointer at `v`: the span drawn now is where the drag goes on from, measured from v,

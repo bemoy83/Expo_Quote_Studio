@@ -515,11 +515,15 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
     vegg går endene i 500-steg fra veggens start, så en ende kan stå midt i et felt (inne i et felt c/c − 30). Forbi en
     fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En 470
     midt i et felt holdes av én 520 (X19: under 1 m holder én veltesikring).
+  Pennen tegner det den viser (Bjørn 29.11.2026): med Fin viser den en 500-modul og 500-prikkene og drar i 500-steg
+  fra modulen, som Takdrager, så hver prikk den viser kan nås, og et drag mot et hjørne treffer det uansett hvor i
+  modulen det ble trykket.
   Der streken langs en vegg ikke kan stå (X19: for få stolper, ikke plass), trekkes enden det tegnes mot tilbake i
   pennens egne steg til rammen kan stå, så forhåndsvisningen aldri forsvinner under et drag (Bjørn 29.11.2026,
   `longestMounted`), som frittstående (`longestFree`). Kan ingen del stå, vises grunnen.
   - **Fri** (Alt/Option): fri lengde i 10 mm fra 250 (den korteste rammen, så en lukket ramme med fire sider går) på
-    250-nettet, på vegg og på fotplater, og den blir kapp. Frittstående bygges den med samme regel, 15 mm inn i hver
+    250-nettet, på vegg og på fotplater, og den blir kapp. Draget starter på prikken nærmest trykket (ikke i ruten
+    det ble trykket i), så det treffer hjørnet det siktes mot fra begge retninger. Frittstående bygges den med samme regel, 15 mm inn i hver
     fri ende. Andre lengder enn standard tas altså bevisst med Fri.
   Fin og Fri er aldri på samtidig. En tast som holdes, vinner over knappene. Fri vises bare på tekstilpennen og i
   pillen til en tekstilvegg, for bare tekstil kappes fritt. Det som ikke gjelder, skjules (Bjørn 29.11.2026), også Fin.

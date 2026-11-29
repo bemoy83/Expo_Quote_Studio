@@ -189,7 +189,7 @@ export function usePlanPointer(input: PlanPointerInput) {
     if (!d) return
     moveKeys(d, e)
     if (d.kind === 'podium') podiumShift(d, fineOf(e.shiftKey))
-    if (d.kind === 'run') runShift(d, fineOf(e.shiftKey), pens.textileTool && freeOf(e.shiftKey, e.altKey))
+    if (d.kind === 'run') runShift(d, fineOf(e.shiftKey), pens.textileTool && freeOf(e.shiftKey, e.altKey), pens.textileTool)
     if (d.kind === 'plates' && d.as) runShift(d.as, fineOf(e.shiftKey))
     handlersOf(d).move?.(c, d, q)
   }
