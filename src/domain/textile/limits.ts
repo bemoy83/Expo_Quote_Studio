@@ -38,13 +38,6 @@ export function standardFrames(rules: Rules): number[] {
   return shelf.lengths.filter((x) => x >= rules.textile.minLength - 1e-9);
 }
 
-/** Byggeregel X9: the standard length nearest `L` m, at least the shortest standard. */
-export function nearestStandard(rules: Rules, L: number): number {
-  let best = standardFrames(rules)[0];
-  for (const x of standardFrames(rules)) if (Math.abs(x - L) < Math.abs(best - L)) best = x;
-  return best;
-}
-
 /**
  * Byggeregler X14, X9: the height a drag gives a textile wall, m, from the height `h` wanted (Bjørn 29.11.2026). As the
  * length (`TextileStep`): without Fin whole metres from the standard frame height (2540, 3540, 4540 …), with Fin 500 steps
