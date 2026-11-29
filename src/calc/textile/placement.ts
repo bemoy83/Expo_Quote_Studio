@@ -12,7 +12,7 @@ import { textileBox, textileOffset } from '../../domain/textile/inFrame';
 import type { Point, TextileWall, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import { asBuilt } from '../../domain/textile/asBuilt';
-import { MOUNT_INSET, frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts';
+import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { cornerEnds } from '../../domain/textile/corners';
 import { cornerLeg } from './common';
 
@@ -81,9 +81,8 @@ const centre = (b: Box): Point => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
  * move with it as far as they would otherwise clash. Past a wall's end or an opening that is within tolerance (X10).
  */
 export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
-  // Byggeregel X2, X19: the frames where the project's rules put them; then each frame is the stored one
+  // Byggeregel X2, X19: the frames where the project's rules put them
   const v = asBuilt(sketch, rules);
-  const inset = MOUNT_INSET;
   // At a 92LTX the frame itself starts at the post's leg; the post is between the two frames, so they never meet (X7)
   const leg = cornerLeg() / 1000;
   const frames: PlacedFrame[] = [];
@@ -94,8 +93,8 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
     const side = sideOf(v, t);
     const { bottom, height } = textileBox(t, rules);
     const c = frameCorners(v, t.id);
-    const lo = c.lo ? m.t0 + leg : t.from + inset;
-    const hi = c.hi ? m.t1 - leg : t.from + t.width - inset;
+    const lo = c.lo ? m.t0 + leg : m.t0;
+    const hi = c.hi ? m.t1 - leg : m.t1;
     frames.push({ t, w, side, shift: 0, lo, hi, bottom, top: bottom + height, box: frameBox(rules, w, side, lo, hi), corner: !!(c.lo || c.hi) });
   }
   const move = (f: PlacedFrame, by: number) => {

@@ -11,7 +11,7 @@ import { moduleEnd, moduleStart, wallDirection, wallLength } from '../grid';
 import { nextId } from '../ids';
 import type { Point, TextileFill, TextileWall, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
-import { endReach, frameHold } from './fixings';
+import { endReach, frameHold, grossPast } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
@@ -287,9 +287,9 @@ export function stretchFrame(v: Variant, rules: Rules, id: string, end: 'from' |
   const want: Span = e === 'hi' ? [t.from, t.from + t.width + d] : [t.from - d, t.from + t.width];
   // Byggeregel X19, X9: dragged past a free wall end, in whole metres it stands gross (flush with the end post)
   const L = wallLength(w);
-  const gross = rules.wall.post / 2 + MOUNT_INSET;
-  if (standard && e === 'hi' && want[1] > L + EPS && endReach(v, rules, w, sideOf(v, t), 'to') >= rules.wall.post / 2 - EPS) want[1] = L + gross;
-  if (standard && e === 'lo' && want[0] < -EPS && endReach(v, rules, w, sideOf(v, t), 'from') >= rules.wall.post / 2 - EPS) want[0] = -gross;
+  const gross = grossPast(rules);
+  if (standard && e === 'hi' && want[1] > L + EPS && endReach(v, rules, w, sideOf(v, t), 'to') >= gross - EPS) want[1] = L + gross + MOUNT_INSET;
+  if (standard && e === 'lo' && want[0] < -EPS && endReach(v, rules, w, sideOf(v, t), 'from') >= gross - EPS) want[0] = -(gross + MOUNT_INSET);
   if (want[1] - want[0] < minSpan(rules) - EPS) return { error: tooShort(rules) };
   const why = faceProblem(v, rules, { ...t, from: want[0], width: want[1] - want[0] });
   if (why) return { error: why === NO_ROOM ? NO_FRAME_STRETCH : why };

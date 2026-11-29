@@ -8,13 +8,13 @@ import { DEFAULT_IN_FRAME, rules, setInFrame } from '../env'
 import { fmt } from '../format'
 
 const FIELDS: { k: keyof InFrameParams; name: string; id: string; use: string; unit?: string }[] = [
-  { k: 'side', name: 'Fradrag for vegg eller drager, begge sider', id: 'X2', use: 'Rammens bredde i spennet' },
-  { k: 'air', name: 'Monteringsluft i bredden', id: 'X2', use: 'Rammens bredde i spennet' },
+  { k: 'side', name: 'Fradrag for vegg eller drager, begge sider', id: 'X2', use: 'Rammens bredde i spennet, standardlengdene (X9) og 1 m-rammen (X8)' },
+  { k: 'air', name: 'Monteringsluft i bredden', id: 'X2', use: 'Rammens bredde i spennet, standardlengdene (X9) og 1 m-rammen (X8)' },
   { k: 'wallH', name: 'Systemvegg uten føtter', id: 'X2', use: 'Rammens høyde' },
   { k: 'feet', name: 'Justerbare føtter', id: 'X2', use: 'Rammens høyde' },
   { k: 'bleed', name: 'Bleed per side på trykkfilen', id: 'X3', use: 'Trykkfilens mål, m² trykk' },
   { k: 'scale', name: 'Filskala kunden leverer i', id: 'X3', use: 'Filmålet på tilbudet', unit: '%' },
-  { k: 'prof', name: 'Rammeprofil, bredde', id: 'X8', use: 'Staglengde' },
+  { k: 'prof', name: 'Rammeprofil, bredde', id: 'X8', use: 'Staglengde og bruttomålene (X9)' },
   { k: 'stag', name: 'Største avstand mellom stag', id: 'X8', use: 'Antall stag i rammen' },
 ]
 

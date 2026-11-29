@@ -54,7 +54,6 @@ describe('the standard sizes follow the same rules', () => {
     const s = AIR15.textile.inFrame;
     const r = textileFrameOf(s);
     expect(metreGap(s)).toBe(35);
-    expect(r.metreGap).toBe(35);
     expect(r.feet.support.slack).toBe(35);
     expect(r.standard).toContain(965);
     expect(r.standard).not.toContain(970);

@@ -114,6 +114,10 @@ export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: 'f
   return Math.max(0, reach);
 }
 
+/** Byggeregel X9, X19: how far past its end post's centre a gross frame end stands, m: flush with the post's outer
+ *  face, so the frame is c/c + one profile, the Flex wall's own size. */
+export const grossPast = (rules: Rules) => rules.wall.post / 2;
+
 /** A point a frame on a wall is fastened at: m along the wall, and with what. */
 export interface Fixing {
   at: number;

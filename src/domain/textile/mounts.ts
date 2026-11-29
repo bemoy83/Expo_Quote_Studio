@@ -16,16 +16,14 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** From the wall line to the centre line of a frame mounted on it, m: half a post plus half a frame (Byggeregel X2). */
 export const MOUNT_OFFSET = RULES.wall.post / 2 + RULES.textile.depth / 2;
-/** From each end of a mounted frame's span to the frame's end, m: half the side deduction and air (X2). */
+/** From each end of a mounted frame's span to the frame's end, m: half the side deduction and air (X2) of the app's
+ *  default rules. The sketch stores frames with this; the project's own side and air are put on by `asBuilt`. */
 export const MOUNT_INSET = (RULES.textile.inFrame.side + RULES.textile.inFrame.air) / 2000;
-/** How far past its wall's end a mounted frame may reach, m: to the outer face of a frame on the other wall (a 92LTX
- *  round the outside, or a corner let go, X7, X10). */
-export const MOUNT_REACH = MOUNT_OFFSET + RULES.textile.depth / 2;
+/** How far past its wall's end a frame reaches when it only goes round a corner, m: to the outer face of a frame on the
+ *  other wall (a 92LTX round the outside, or a corner let go, X7, X10). Farther out it is drawn past a free end (X19). */
+const MOUNT_REACH = MOUNT_OFFSET + RULES.textile.depth / 2;
 /** The same for the span the frame is drawn in. */
 export const SPAN_REACH = MOUNT_REACH + MOUNT_INSET;
-/** Byggeregel X19: a frame past a free wall end is still on the wall as long as some of it is (past 1 m it gets a foot
- *  plate, Bjørn 29.11.2026). Where it may stand is checked by `faceProblem`; this does not bound it. */
-export const PAST_REACH = Infinity;
 
 /** Where a run stands on a wall: the wall, the face, and the frame's ends along the wall, m. */
 export interface MountedOn {
@@ -120,12 +118,12 @@ function asWall(walls: readonly Wall[], t: Textile, m: MountedOn): TextileWall {
 
 /** Byggeregel X13: the run of a textile wall on a wall face, as `t` says, its faces on the run (out from the wall, and
  *  the one toward it). The run goes the wall's way, so face A is the wall's side 1. A frame past an end of the wall
- *  keeps the part still on it, out to SPAN_REACH; null when the wall is gone or none of it is left. */
+ *  keeps its length; null when the wall is gone or the run is too short to be a frame. */
 export function runOnWall(v: Pick<Variant, 'walls' | 'stand'>, t: TextileWall): Textile | null {
   const w = v.walls.find((x) => x.id === t.wallId);
   if (!w) return null;
-  const lo = Math.max(-(PAST_REACH + MOUNT_INSET), t.from);
-  const hi = Math.min(wallLength(w) + PAST_REACH + MOUNT_INSET, t.from + t.width);
+  // Byggeregel X19: past a free end the frame stays as long as it is; where it may stand is `faceProblem`'s to say
+  const [lo, hi] = [t.from, t.from + t.width];
   if (hi - lo <= 2 * MOUNT_INSET + EPS) return null;
   // Without a face it goes on the default one: into the stand, outside a room (as faces.ts defaultFace)
   const s = t.side ?? (w.room ? OUTSIDE : defaultSwing(v.stand, w));
@@ -206,7 +204,8 @@ interface SpanEnd {
  * Byggeregel X7: the runs of the frames in `list`, two frames that meet at a right angle in a corner of system walls
  * (inside or outside, both sides of a T) joined there with a 92LTX: each runs to where the two centre lines cross.
  * They meet when each one's span ends at the other's wall line, on faces that make one corner, at the same height.
- * Every other end stops half the side deduction and air short of its span (X2).
+ * Every other end stops `MOUNT_INSET` short of its span, the default rules' half side deduction and air; the project's
+ * own are put on by `asBuilt` (X2).
  */
 function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[]): Textile[] {
   const runs: Textile[] = [];

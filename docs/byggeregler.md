@@ -1130,6 +1130,8 @@ i regelen og strykes her.
 - X14, X18: velge høyde når tekstilveggen tegnes, og hurtigvalg for standardhøydene (3040, 3540, 4040, 4540) i pillen.
   I dag tegnes den i 2540, og høyden settes i skuffen.
 - X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026).
+- X19: kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
+  plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
 - Tekstildør med overstykke, «Kun ramme» (ramme uten duk), og LED med Samba-duk foran (appen tegner ikke LED ennå).
 
 **Disk og podie**

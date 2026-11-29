@@ -1,20 +1,18 @@
 import type { Foil, Point, Textile, TextileFill, TextileWall, Variant, Wall } from '../../domain/types';
 import { wallLabel } from '../../domain/walls';
 import { wallDirection } from '../../domain/grid';
-import { RECIPES, textileFrameOf } from '../../foga/recipes';
+import { RECIPES, textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
 import { railHeight } from '../../foga/plates';
 import { raiseTop, wallHeight, type InFrameParams, type Rules } from '../../rules/rules';
 import { freeTrims, placeFrames } from './placement';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { alongRun, cornerPosts, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
-import { cornerEnds, runDirection } from '../../domain/textile/free';
+import { cornerEnds, runDirection, type CornerEnds } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { freeTextiles, mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
-import { frameHold } from '../../domain/textile/fixings';
-import type { FootPlate } from '../../foga/recipes';
+import { frameHold, type Fixing } from '../../domain/textile/fixings';
 import { bestPosts } from '../wallSupports';
-import type { CornerEnds } from '../../domain/textile/free';
 
 export interface ProductionPiece extends FramePiece {
   pos: string;
@@ -87,11 +85,12 @@ export function textileHeightMm(t: TextileWall, s: InFrameParams): number | unde
 }
 
 /**
- * Byggeregel X19, X2: where a frame on a wall is fastened, mm from its run's `from`: the wall's posts it can be
- * fastened to (520, or the placeholder where a standing 43TX covers the post), the fewest that keep the foot plate rule,
- * a 92LTX corner counting as one.
+ * Byggeregel X19, X2, X8: how a frame on a wall is held, mm from its run's `from` (`frameHold`): the fewest of the
+ * posts it can be fastened to that keep the foot plate rule (520, or the placeholder where a standing 43TX covers the
+ * post; a 92LTX corner counting as one), the post holding a part past the wall's end always among them, and the foot
+ * plates under that part. `fixings` lists both, as the supports of the frame.
  */
-function wallFixings(v: Variant, rules: Rules, run: Textile, m: MountedOn, ends: CornerEnds | undefined): { fixings: { at: number; code: string }[]; feetAt: number[]; foot: FootPlate } {
+function wallFixings(v: Variant, rules: Rules, r: TextileFrameRecipe, run: Textile, m: MountedOn, ends: CornerEnds | undefined): { fixings: Fixing[]; feetAt: number[]; foot: FootPlate } {
   const [dx, dy] = wallDirection(m.wall);
   const fwd = (run.to[0] - run.from[0]) * dx + (run.to[1] - run.from[1]) * dy >= 0;
   const held = fwd ? { from: !!ends?.from, to: !!ends?.to } : { from: !!ends?.to, to: !!ends?.from };
@@ -101,12 +100,12 @@ function wallFixings(v: Variant, rules: Rules, run: Textile, m: MountedOn, ends:
   const b = hold.forced.to ?? m.t1;
   const stops = { from: held.from || hold.forced.from !== undefined, to: held.to || hold.forced.to !== undefined };
   const between = hold.fixings.map((f) => f.at).filter((x) => (hold.forced.from === undefined || x >= a - 1e-9) && (hold.forced.to === undefined || x <= b + 1e-9));
-  const chosen = new Set([...bestPosts(a, b, between, stops, RECIPES.textileFrame.wall.fixing.support), ...Object.values(hold.forced)]);
+  const chosen = new Set([...bestPosts(a, b, between, stops, r.wall.fixing.support), ...Object.values(hold.forced)]);
   const start = alongWall(m.wall, run.from);
-  const mm = (u: number) => Math.round(Math.abs(u - start) * 1000);
-  const feetAt = hold.feet.map(mm).sort((x, y) => x - y);
+  const fromRun = (u: number) => mm(Math.abs(u - start));
+  const feetAt = hold.feet.map(fromRun).sort((x, y) => x - y);
   return {
-    fixings: [...hold.fixings.filter((f) => chosen.has(f.at)).map((f) => ({ at: mm(f.at), code: f.code })), ...feetAt.map((at) => ({ at, code: hold.foot.code }))],
+    fixings: [...hold.fixings.filter((f) => chosen.has(f.at)).map((f) => ({ at: fromRun(f.at), code: f.code })), ...feetAt.map((at) => ({ at, code: hold.foot.code }))],
     feetAt,
     foot: hold.foot,
   };
@@ -116,7 +115,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   // Byggeregel X2, X19: the frames where the project's rules put them
   const v = asBuilt(sketch, rules);
   const s = rules.textile.inFrame;
-  const r = textileFrameOf(rules.textile.inFrame);
+  const r = textileFrameOf(s);
   const pieces: ProductionPiece[] = [];
   const wiresAt: Production['textileWires'] = [];
   const cornerAt = new Map<string, Production['textileWires'][number]>();
@@ -139,7 +138,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     if (!m || !run) continue;
     const pos = textilePos(v, t.id);
     const H = textileHeightMm(t, s) ?? fullHeight(s);
-    const hold = wallFixings(v, rules, run, m, corners.get(t.id));
+    const hold = wallFixings(v, rules, r, run, m, corners.get(t.id));
     const x = runFrame(run, { ...onWallMount(r, outFace(run, m.wall, m.side), pos, H), fixings: hold.fixings }, r, s, customer, corners.get(t.id));
     const f = x.faces[0];
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot

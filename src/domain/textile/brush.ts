@@ -11,7 +11,7 @@ import type { Point, Variant, Wall } from '../types';
 import { MAGNET } from '../joints';
 import { cornerEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
-import { endReach } from './fixings';
+import { endReach, grossPast } from './fixings';
 import { metreGap } from '../../foga/recipes';
 
 /** b moved `d` m toward a. */
@@ -58,9 +58,9 @@ export type TextileResult = { v: Variant; mounted: { id: string } } | { v: Varia
  * stands gross, flush with the end post's outer face (c/c + 40, the Flex wall's own size); with Fin as drawn, as far
  * as the frame may reach there. Ends on the wall are as drawn. Span offsets along the wall, m.
  */
-export function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, standard: boolean): [number, number] {
+function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, standard: boolean): [number, number] {
   const L = wallLength(plan.wall);
-  const gross = rules.wall.post / 2;
+  const gross = grossPast(rules);
   const end = (u: number, at: 'from' | 'to', edge: number, out: 1 | -1) => {
     const past = (u - edge) * out;
     if (past <= EPS) return null;
