@@ -19,7 +19,7 @@ import { fogaPart } from '../../foga/parts';
 import { minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
-import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, splitRail, type FrameParts } from './common';
+import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
 import { freeTextiles } from '../../domain/textile/mounts';
 import { RULES } from '../../rules/rules';
 
@@ -188,7 +188,7 @@ export function runFrame(
   const nCorners = (ends.from ? 1 : 0) + (ends.to ? 1 : 0);
   // Rails stop where the corner post's leg ends
   const rail = length - nCorners * leg;
-  const railCuts = splitRail(rail, r.maxRail);
+  const railCuts = splitRail(rail, r.maxRail, r.standard, shortestSplice(r));
   const corner = { from: !!ends.from, to: !!ends.to };
   const railStart = ends.from ? leg : 0;
   const splices = railCuts.slice(0, -1).map((_, j) => railStart + railCuts.slice(0, j + 1).reduce((a, x) => a + x, 0));
@@ -231,7 +231,7 @@ export function runFrame(
   const braceLength = Math.max(0, H - 2 * s.prof);
   // Byggeregel X14: an upright taller than the longest piece is spliced like a rail, with 609 threaded inside
   // (Bjørn 28.11.2026: nothing more; the brace at a rail splice is for the rails)
-  const uprightCuts = splitRail(H, r.maxRail);
+  const uprightCuts = splitRail(H, r.maxRail, r.standard, shortestSplice(r));
   const uprightSplices = freeEnds * (uprightCuts.length - 1);
   const loose: [string, number][] = [
     [r.corner, 2 * (freeEnds + nCorners)],

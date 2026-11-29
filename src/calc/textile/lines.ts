@@ -6,7 +6,7 @@ import { needsLift } from '../../cost/model';
 import { atHeight } from '../height';
 import { displayName } from '../../catalog/lookup';
 import type { TextileFill } from '../../domain/types';
-import { RECIPES } from '../../foga/recipes';
+import { RECIPES, textileFrameOf, type TextileFrameRecipe } from '../../foga/recipes';
 import type { FrameParts } from '../../foga/structure';
 import { ITEM } from '../../pricing/data';
 import type { Use } from '../../pricing/model';
@@ -76,10 +76,10 @@ interface FrameBuild {
 
 /** A frame's parts as price items: the frame profile per metre (standard lengths rented, other lengths cut, X9), the loose parts, braces per metre and per piece, a
  *  mounting per coupling and the handling of the frame. */
-export function frameUses(p: FrameParts): Use[] {
+export function frameUses(p: FrameParts, r: TextileFrameRecipe = RECIPES.textileFrame): Use[] {
   // Byggeregel X9: standard lengths are rented as metres of 43TX, any other length is cut for the job (cost rule 2)
   // and a splice piece is always cut
-  const cutAt = new Map(cutPieces(p));
+  const cutAt = new Map(cutPieces(p, r));
   const cut = p.cuts.map(([l]) => [l, cutAt.get(l) ?? 0] as const);
   const std = p.cuts.map(([l, q], i) => [l, q - cut[i][1]] as const);
   const lm = (xs: readonly (readonly [number, number])[]) => xs.reduce((a, [l, q]) => a + l * q, 0) / 1000;
@@ -109,14 +109,15 @@ const bottomOf = (c: CalcContext, id: string) => Math.round((c.v.textiles.find((
 
 export function frameLines(c: CalcContext): CalcLine[] {
   const { prod, sys, idx } = c;
+  const r = textileFrameOf(c.rules.textile.inFrame);
   const builds: FrameBuild[] = [
-    ...prod.pieces.map((p) => ({ size: sizeOf([p]), H: p.H, mount: p.mount, textileId: p.textileId, uses: [...frameUses(p.parts), postShare(nCorners(p.corners), p.H)] })),
+    ...prod.pieces.map((p) => ({ size: sizeOf([p]), H: p.H, mount: p.mount, textileId: p.textileId, uses: [...frameUses(p.parts, r), postShare(nCorners(p.corners), p.H)] })),
     ...prod.free.map((f) => ({
       size: sizeOf(f.faces),
       H: f.H,
       mount: f.mount,
       textileId: f.textileId,
-      uses: [...frameUses(f.parts), postShare(f.nCorners, f.H)],
+      uses: [...frameUses(f.parts, r), postShare(f.nCorners, f.H)],
     })),
   ];
   const groups = new Map<string, FrameBuild[]>();

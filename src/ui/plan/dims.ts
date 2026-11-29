@@ -12,6 +12,7 @@ import { shelvesOf } from '../../domain/shelves/model'
 import { sizePx, type PlanScale } from './planScale'
 import { PLAN_MARGIN } from './planStyle'
 import { freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts'
+import { asBuilt } from '../../domain/textile/asBuilt'
 
 const EPS = 1e-6
 
@@ -151,7 +152,7 @@ export function planDims(v: Variant, selection: PlanSelection, compact: boolean)
     const along = (t: number) => pointAlong(on, t)[k]
     // The physical frame, as in calc and production (970 in a 1 000 span), not the span it fills: its run, to the
     // 92LTX's centre in a corner (X7)
-    const m = mountedOn(v, mounted.id)
+    const m = mountedOn(asBuilt(v, rules), mounted.id)
     const inset = frameInset(rules.textile.inFrame) / 1000
     const [lo, hi] = m ? [m.t0, m.t1] : [mounted.from + inset, mounted.from + mounted.width - inset]
     // From the outside of the end posts, as on the wall drawing

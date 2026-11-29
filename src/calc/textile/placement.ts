@@ -11,8 +11,8 @@ import { runDirection, runLength } from '../../domain/textile/free';
 import { textileBox, textileOffset } from '../../domain/textile/inFrame';
 import type { Point, TextileWall, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
-import { frameInset } from './inFrame';
-import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts';
+import { asBuilt } from '../../domain/textile/asBuilt';
+import { MOUNT_INSET, frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { cornerEnds } from '../../domain/textile/corners';
 import { cornerLeg } from './common';
 
@@ -80,8 +80,10 @@ const centre = (b: Box): Point => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
  * standard length and moves along its wall, away from the corner, until it stands right against the other's face. The frames after it on the same face
  * move with it as far as they would otherwise clash. Past a wall's end or an opening that is within tolerance (X10).
  */
-export function placeFrames(v: Variant, rules: Rules): PlacedFrame[] {
-  const inset = frameInset(rules.textile.inFrame) / 1000;
+export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
+  // Byggeregel X2, X19: the frames where the project's rules put them; then each frame is the stored one
+  const v = asBuilt(sketch, rules);
+  const inset = MOUNT_INSET;
   // At a 92LTX the frame itself starts at the post's leg; the post is between the two frames, so they never meet (X7)
   const leg = cornerLeg() / 1000;
   const frames: PlacedFrame[] = [];

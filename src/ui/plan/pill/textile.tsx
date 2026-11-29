@@ -8,6 +8,7 @@ import { beamGone } from '../../../calc/beams/beamLift'
 import { calc } from '../../../calc/calc'
 import { builtFrame, type BuiltFrame } from '../../../calc/textile/production'
 import { lengthKind, standardChoices } from '../../../calc/textile/standard'
+import { textileFrameOf } from '../../../foga/recipes'
 import { joinCorner, letGoCorner, wallCorners } from '../../../domain/textile/cornerJoin'
 import { resizeTextile, seenFaces, updateFace } from '../../../domain/textile/edit'
 import { stretchFreeTextile } from '../../../domain/textile/free'
@@ -41,7 +42,7 @@ export function textilePill(p: PillActions, c: Of<'textile'> | Of<'free'>, remov
   const face = onWall ? seenFaces(v, id)[0] : c.face
   const W = onWall ? f.faces[0].W : f.faces[face === 'a' ? 0 : 1].W
   const motif = t[face]?.fill ? undefined : (t[face]?.motif ?? null)
-  const meta = [f.pos, `${fmt(W, 0)} × ${fmt(f.H, 0)}`, lengthKind(f) === 'kapp' ? 'kapp' : '', onWall ? '' : `side ${face.toUpperCase()}`].filter(Boolean).join(' · ')
+  const meta = [f.pos, `${fmt(W, 0)} × ${fmt(f.H, 0)}`, lengthKind(f, textileFrameOf(rules.textile.inFrame)) === 'kapp' ? 'kapp' : '', onWall ? '' : `side ${face.toUpperCase()}`].filter(Boolean).join(' · ')
   return {
     name: 'Tekstilvegg',
     meta: withBeams(v, id, withNeighbour(v, id, meta)),
@@ -121,8 +122,8 @@ function StandardLengths({ p, frame }: { p: PillActions; frame: BuiltFrame }) {
   const choices = useMemo(() => {
     const min = rules.textile.minLength * 1000
     const sum = (x: Variant) => calc(x, rules, catalog, DEFAULT_STAND_WALLS, pricing).sum
-    const now = standardChoices(frame, min).length ? sum(v) : 0
-    return standardChoices(frame, min).flatMap((L) => {
+    const now = standardChoices(frame, min, textileFrameOf(rules.textile.inFrame)).length ? sum(v) : 0
+    return standardChoices(frame, min, textileFrameOf(rules.textile.inFrame)).flatMap((L) => {
       const next = toLength(v, frame, L)
       return next ? [{ L, next, diff: sum(next) - now }] : []
     })

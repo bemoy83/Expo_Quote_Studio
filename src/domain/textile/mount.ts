@@ -189,7 +189,7 @@ export function loosenMounted(v: Variant, rules: Rules, id: string): Unmounted |
   const w = t && v.walls.find((x) => x.id === t.wallId);
   if (!t || !w) return { error: 'Tekstilveggen finnes ikke' };
   const n = faceNormal(w, sideOf(v, t));
-  const out = wallClearance({ from: pointAlong(w, t.from), to: pointAlong(w, t.from + t.width) });
+  const out = wallClearance({ from: pointAlong(w, t.from), to: pointAlong(w, t.from + t.width) }, rules);
   return takeOff(v, rules, id, n[0] * out, n[1] * out);
 }
 

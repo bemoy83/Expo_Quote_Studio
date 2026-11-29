@@ -34,6 +34,7 @@ import { Seg } from './Seg'
 import { WireMark } from './BeamLayer'
 import { GONE, useErasing } from './erasing'
 import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../../domain/textile/mounts'
+import { asBuilt } from '../../../domain/textile/asBuilt'
 
 /** Frittstående tekstilvegger, textile walls on a wall face, and the print and decal bands. */
 export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: CalcResult; selection: PlanSelection; dim: (...layers: Layer[]) => number }) {
@@ -44,7 +45,8 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
   const raster = `raster${useId().replace(/:/g, '')}`
   // The ends of frames on walls: a 92LTX there is drawn with the frame, at the plan's offset from the wall
   const onWallEnds = new Set(v.textiles.filter((t) => mountedOn(v, t.id)).flatMap((t) => [`${t.from[0]},${t.from[1]}`, `${t.to[0]},${t.to[1]}`]))
-  const frames = drawnFrames(v, res, sc)
+  // Byggeregel X2, X19: frames on walls where the project's rules put them, as the calc has them
+  const frames = drawnFrames(asBuilt(v, rules), res, sc)
   // A free-standing run's end in a 92LTX with a frame on a wall is drawn where that frame's stroke ends (X7)
   const drawnEnd = new Map(frames.flatMap((f) => f.joined))
   const toDrawn = (p: Point) => drawnEnd.get(`${p[0]},${p[1]}`) ?? p
