@@ -4,7 +4,7 @@ import { wallDirection } from '../../domain/grid';
 import { RECIPES, textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
 import { railHeight } from '../../foga/plates';
 import { raiseTop, wallHeight, type InFrameParams, type Rules } from '../../rules/rules';
-import { freeTrims, placeFrames } from './placement';
+import { freeTrims, placeFrames, type FreeTrim } from './placement';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { alongRun, cornerPosts, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
@@ -275,12 +275,12 @@ function onWallLine(w: Wall, p: readonly [number, number]): boolean {
 }
 
 /** Ends of free-standing runs that stand against a wall or a frame on it: a splice there has no room to be threaded. */
-function heldEnds(v: Variant, trims: ReadonlyMap<string, { from: number; to: number }>): HeldEnds {
+function heldEnds(v: Variant, trims: ReadonlyMap<string, FreeTrim>): HeldEnds {
   const out = new Map<string, { from: boolean; to: boolean }>();
   for (const t of freeTextiles(v)) {
-    const trim = trims.get(t.id);
-    const at = (p: readonly [number, number], cut = 0) => cut > 0 || v.walls.some((w) => onWallLine(w, p));
-    out.set(t.id, { from: at(t.from, trim?.from), to: at(t.to, trim?.to) });
+    const held = trims.get(t.id)?.held;
+    const at = (p: readonly [number, number], stop = false) => stop || v.walls.some((w) => onWallLine(w, p));
+    out.set(t.id, { from: at(t.from, held?.from), to: at(t.to, held?.to) });
   }
   return out;
 }
@@ -298,8 +298,10 @@ export interface BuiltFrame {
   railCuts: number[];
   /** Run length, mm (the rails of a frame without corners). */
   length: number;
-  /** Where the frame starts, mm from the drawn run's from end, when it stops short at a frame on a wall (X11). */
+  /** Where the frame starts, mm from the drawn run's from end, when it stands in from there (X8, X11). */
   start?: number;
+  /** Ends that stop against a system wall or a frame on it (X11). */
+  stopped?: { from: boolean; to: boolean };
   faces: { pos: string; W: number }[];
   wires: number;
 }
@@ -322,6 +324,7 @@ export function builtFrame(P: Production, id: string): BuiltFrame | undefined {
     railCuts: f.railCuts,
     length: f.length,
     ...(f.start ? { start: f.start } : {}),
+    ...(f.stopped ? { stopped: f.stopped } : {}),
     faces: f.faces.map((x) => ({ pos: x.pos, W: x.W })),
     wires: f.wires ?? 0,
   };

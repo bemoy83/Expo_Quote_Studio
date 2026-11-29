@@ -35,9 +35,10 @@ describe('X16 names and sizes', () => {
     let v = draw(island(), [1, 2], [4, 2]);
     v = draw(v, [4, 2], [4, 5]);
     const lines = quoted(v);
-    // Both arms are the same: one line, 2 stk, the two sides named under it
-    expect(lines.map((l) => [l.name, l.qty, l.unit])).toEqual([['Tekstilvegg 2980/3020 × 2540 mm', 2, 'stk']]);
-    expect(lines[0].quote?.sides).toEqual(['side A 2980 × 2540 mm', 'side B 3020 × 2540 mm']);
+    // Both arms are the same: one line, 2 stk, the two sides named under it. Each arm is drawn 3 m to the corner point
+    // and stands 15 mm in at its free end (X8): 2985, a face 20 shorter inside the corner and 20 longer outside
+    expect(lines.map((l) => [l.name, l.qty, l.unit])).toEqual([['Tekstilvegg 2965/3005 × 2540 mm', 2, 'stk']]);
+    expect(lines[0].quote?.sides).toEqual(['side A 2965 × 2540 mm', 'side B 3005 × 2540 mm']);
   });
   it('one T series whatever the mounting, the free-standing faces T…A and T…B', () => {
     const v0 = createVariant('A', { width: 6, depth: 3, type: 'row' });
@@ -49,7 +50,8 @@ describe('X16 names and sizes', () => {
     expect(r.production.free.map((f) => [f.pos, ...f.faces.map((x) => x.pos)])).toEqual([['T2', 'T2A', 'T2B']]);
     expect(frameSizes(r.production).map((x) => [x.size.name, x.mount, x.qty])).toEqual([
       ['1970 × 2540 mm', 'vegg', 1],
-      ['2000 × 2540 mm', 'fotplater', 1],
+      // A 2 m stroke on foot plates is a 1970 frame, as 2 m on a wall (X8)
+      ['1970 × 2540 mm', 'fotplater', 1],
     ]);
   });
 });

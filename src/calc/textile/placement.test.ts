@@ -81,17 +81,18 @@ describe('frittstående mot ramme (X11)', () => {
   const run = free('f1', [3, 0], [3, 2]);
   const frames = (v: Variant) => freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, '', freeTrims(v, RULES, placeFrames(v, RULES)));
 
-  it('stops at the frame’s face, 60 mm from the wall line, and is that much shorter', () => {
+  it('stops at the frame’s face, 60 mm from the wall line, and is that much shorter; the free end 15 mm in', () => {
     const v = variant(ROW, { textiles: [frame('t1', 'side-back', 2, 2), run] });
     const [f] = frames(v);
-    expect([f.length, f.start]).toEqual([1940, 60]);
+    // The other end is free: half the side deduction and air in (X8)
+    expect([f.length, f.start]).toEqual([1925, 60]);
   });
 
   it('without a frame there it stops at the face of the posts and feet, 20 mm from the wall line (F1)', () => {
     const [f] = frames(variant(ROW, { textiles: [run] }));
-    expect([f.length, f.start]).toEqual([1980, 20]);
+    expect([f.length, f.start]).toEqual([1965, 20]);
     // A frame on the other face of the wall is not in its way
     const [g] = frames(variant(ROW, { textiles: [{ ...frame('t1', 'side-back', 2, 2), side: -1 }, run] }));
-    expect(g.length).toBe(1980);
+    expect(g.length).toBe(1965);
   });
 });

@@ -510,16 +510,16 @@ describe('frittstående tekstilvegg', () => {
   const res = run({ ...v, textiles: [{ id: 'f1', from: [1, 2], to: [7, 2], b: { fill: 'white' } }] });
   it('the same frame as on a wall, per piece by size, on foot plates; textile per face', () => {
     const frame = lines(res).find((x) => x.artnr === S.textile)!;
-    expect(frame).toMatchObject({ name: 'Tekstilramme, leie, 6000 × 2540 mm, på fotplater', qty: 1, unit: 'stk', strategy: 'sum' });
-    // 6 × 2,54 = 15,24 m² each side
+    expect(frame).toMatchObject({ name: 'Tekstilramme, leie, 5970 × 2540 mm, på fotplater', qty: 1, unit: 'stk', strategy: 'sum' });
+    // Drawn 6 m, built 5970 (15 mm in at each free end, X8): 5,97 × 2,54 = 15,16 m² each side
     expect(qty(res, S.textileFill.print)).toBeCloseTo(15.2);
     expect(qty(res, S.textileFill.white)).toBeCloseTo(15.2);
     const [q] = quoteLines(res.groups.find((g) => g.id === 'prof')!.lines);
-    expect(q).toMatchObject({ name: 'Tekstilvegg 6000 × 2540 mm', qty: 1, unit: 'stk' });
+    expect(q).toMatchObject({ name: 'Tekstilvegg 5970 × 2540 mm', qty: 1, unit: 'stk' });
   });
   it('picking list', () => {
     const tx = res.bom.lines.filter((l) => l.group === 'prof.tekstil');
-    expect(tx.find((l) => l.name.startsWith('43TX'))).toMatchObject({ qty: 6, detail: '2 × 4970 · 2 × 2540 · 2 × 1030 mm' });
+    expect(tx.find((l) => l.name.startsWith('43TX'))).toMatchObject({ qty: 6, detail: '2 × 4970 · 2 × 2540 · 2 × 1000 mm' });
     // Braces 150 each side of the splice at 4970 and between, at most 3 m apart; none at the feet
     expect(tx.find((l) => l.name.startsWith('Støttestag'))).toMatchObject({ qty: 3 });
     // 617: top and bottom at both free ends · 609: top and bottom splice (both ends free)
