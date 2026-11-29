@@ -1,7 +1,9 @@
 // The grips of what is chosen, in the 3D view (Bjørn 15.11.2026: grips in 3D too): the same grips as in the plan
 // (plan/grips.ts), drawn on top of the scene at the height of what they move, the same size on screen whatever the
 // distance. A press near one drags it on a level plane at its height; what a drag stores is what the plan's grip stores
-// (dragGrip), shown live and kept or undone on release.
+// (dragGrip), shown live and kept or undone on release. Over them the height grip of what is chosen (plan/heightGrips.ts,
+// Bjørn 29.11.2026), on the middle of its top, dragged up and down on an upright plane; while it is dragged the height
+// stands beside it.
 import * as THREE from 'three'
 import { objectFootprint } from '../../domain/objects'
 import type { Variant } from '../../domain/types'
@@ -11,12 +13,12 @@ import type { Part } from '../../domain/joints'
 import { wallHeight } from '../../rules/rules'
 import { place, rules } from '../env'
 import { gripsOf, gripWith, type GripOn, type PlanGrip } from '../plan/grips'
+import { heightGripOf, type HeightOn } from '../plan/heightGrips'
+import type { Point } from '../../domain/types'
 import type { PlanSelection } from '../plan/selection'
 
-/** A grip as the 3D view shows it: the plan's grip and the height it stands at, m. */
-export interface SceneGrip extends PlanGrip {
-  y: number
-}
+/** A grip as the 3D view shows it: the plan's grip, or a height grip, and the height it stands at, m. */
+export type SceneGrip = (PlanGrip & { y: number }) | { kind: 'height'; height: HeightOn; at: Point; y: number }
 
 /** How near a grip a press takes hold of it, screen px (as the plan, pointer/hits.ts). */
 export const GRIP_HIT_PX = 16
@@ -26,9 +28,14 @@ const GRIP_PX = 14
 /** The grips of what is chosen, as Velg shows them (no move grip: the whole thing is one), each at its height on what
  *  is built (`built`, from the calc). */
 export function sceneGrips(v: Variant, built: Built, selection: PlanSelection): SceneGrip[] {
-  return gripsOf(v, selection)
+  const plan: SceneGrip[] = gripsOf(v, selection)
     .filter((g) => gripWith(g.on, 'select', null))
     .map((g) => ({ ...g, y: gripHeight(v, built, g.on) }))
+  const h = heightGripOf(v, selection)
+  const t = h && v.textiles.find((x) => x.id === h.id)
+  if (!h || !t) return plan
+  const at: Point = [(t.from[0] + t.to[0]) / 2, (t.from[1] + t.to[1]) / 2]
+  return [...plan, { kind: 'height', height: h, at, y: built.textileTop.get(t.id) ?? wallHeight(rules) }]
 }
 
 /** On top of what the grip moves, as built: a room or a wall at the top of its walls (raised too), a textile frame on
@@ -70,7 +77,8 @@ function objectTop(v: Variant, id: string): number {
 }
 
 /** Model point at height y → world. */
-const world = (v: Variant, g: SceneGrip) => new THREE.Vector3(g.at[0] - v.stand.width / 2, g.y, g.at[1] - v.stand.depth / 2)
+export const gripWorld = (v: Variant, g: SceneGrip) => new THREE.Vector3(g.at[0] - v.stand.width / 2, g.y, g.at[1] - v.stand.depth / 2)
+const world = gripWorld
 
 /** The grip nearest the pointer on screen within GRIP_HIT_PX, if any. */
 export function gripAtScreen(v: Variant, grips: SceneGrip[], camera: THREE.Camera, el: HTMLElement, e: { clientX: number; clientY: number }): SceneGrip | null {
@@ -86,9 +94,9 @@ export function gripAtScreen(v: Variant, grips: SceneGrip[], camera: THREE.Camer
   return best
 }
 
-/** The grips drawn as round (side, end), square (corner) or arrowed (turn) markers on top of everything; `hot` filled
- *  with ink. */
-export function gripSprites(v: Variant, grips: SceneGrip[], camera: THREE.PerspectiveCamera, heightPx: number, hot: SceneGrip | null): THREE.Group {
+/** The grips drawn as round (side, end), square (corner) or arrowed (turn, height) markers on top of everything; `hot`
+ *  filled with ink. `label`: said beside the height grip (its height while it is dragged). */
+export function gripSprites(v: Variant, grips: SceneGrip[], camera: THREE.PerspectiveCamera, heightPx: number, hot: SceneGrip | null, label?: string): THREE.Group {
   const g = new THREE.Group()
   // With sizeAttenuation off a sprite's scale is in view units per unit of distance: this many px on screen
   const scale = (GRIP_PX * 2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, heightPx)
@@ -99,8 +107,56 @@ export function gripSprites(v: Variant, grips: SceneGrip[], camera: THREE.Perspe
     s.scale.setScalar(scale * (on ? 1.25 : 1) * (x.kind === 'rotate' ? 1.35 : 1))
     s.renderOrder = 20
     g.add(s)
+    if (x.kind === 'height' && label) g.add(labelSprite(label, world(v, x), scale))
   }
   return g
+}
+
+/** `text` in a pill beside a grip at `at`, `scale` as the grips (GRIP_PX high). */
+function labelSprite(text: string, at: THREE.Vector3, scale: number): THREE.Sprite {
+  const { t, aspect } = labelTexture(text)
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, sizeAttenuation: false, transparent: true }))
+  s.position.copy(at)
+  // Anchored on its left middle, a grip's width to the right of the grip
+  s.center.set(-0.15, 0.5)
+  s.scale.set(scale * 1.4 * aspect, scale * 1.4, 1)
+  s.renderOrder = 21
+  return s
+}
+
+const labels = new Map<string, { t: THREE.Texture; aspect: number }>()
+
+/** A pill with `text`, in the app's ink on its surface, drawn once per text. */
+function labelTexture(text: string): { t: THREE.Texture; aspect: number } {
+  const css = (name: string, or: string) => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+    return v ? `rgb(${v})` : or
+  }
+  const [INK, SURFACE] = [css('--ink', '#1c1c1e'), css('--surface', '#ffffff')]
+  const key = `${text}:${INK}:${SURFACE}`
+  const have = labels.get(key)
+  if (have) return have
+  const h = 64
+  const c = document.createElement('canvas')
+  const x = c.getContext('2d')!
+  const font = '500 34px system-ui, sans-serif'
+  x.font = font
+  c.width = Math.ceil(x.measureText(text).width) + 40
+  c.height = h
+  x.font = font
+  x.fillStyle = INK
+  x.beginPath()
+  x.roundRect(4, 6, c.width - 8, h - 12, (h - 12) / 2)
+  x.fill()
+  x.fillStyle = SURFACE
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  x.fillText(text, c.width / 2, h / 2 + 1)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  const out = { t, aspect: c.width / h }
+  labels.set(key, out)
+  return out
 }
 
 const sameAt = (a: SceneGrip, b: SceneGrip) => a.at[0] === b.at[0] && a.at[1] === b.at[1] && a.y === b.y
@@ -129,6 +185,24 @@ function texture(kind: SceneGrip['kind'], hot: boolean): THREE.Texture {
   if (kind === 'corner') x.roundRect(10, 10, n - 20, n - 20, 8)
   else x.arc(n / 2, n / 2, n / 2 - 10, 0, Math.PI * 2)
   x.fill()
+  if (kind === 'height') {
+    // Up and down
+    x.shadowBlur = 0
+    x.strokeStyle = hot ? SURFACE : INK
+    x.lineWidth = 5
+    x.lineCap = 'round'
+    x.lineJoin = 'round'
+    x.beginPath()
+    x.moveTo(n / 2, 20)
+    x.lineTo(n / 2, n - 20)
+    x.moveTo(n / 2 - 8, 28)
+    x.lineTo(n / 2, 20)
+    x.lineTo(n / 2 + 8, 28)
+    x.moveTo(n / 2 - 8, n - 28)
+    x.lineTo(n / 2, n - 20)
+    x.lineTo(n / 2 + 8, n - 28)
+    x.stroke()
+  }
   if (kind === 'rotate') {
     x.shadowBlur = 0
     x.strokeStyle = hot ? SURFACE : INK

@@ -17,7 +17,8 @@ import { dragShelves, placeShelves } from '../../../domain/shelves/edit'
 import { shelfHeight, shelfRow, shelvesOf } from '../../../domain/shelves/model'
 import type { Foil, Motif, Point, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
 import { dragGrip, type GripOn } from '../../plan/grips'
-import type { SceneGrip } from '../grips'
+import { gripWorld, type SceneGrip } from '../grips'
+import { dragHeight, heightOf, type HeightOn } from '../../plan/heightGrips'
 import { dragBeam, dragFreeTextile, dragRoom, dragWall, dropObject, dropRoom, roomDrag, wallDrag, type FreeDrag, type RoomDrag, type WallDrag } from '../../drag'
 import { standardRuns } from '../../../calc/beams/beams'
 import { place, rules } from '../../env'
@@ -67,6 +68,9 @@ export type Drag =
   /** A grip of what is chosen (scene3d/grips.ts), on a level plane at its height, from the sketch at the press: what the
    *  plan's grip stores, shown live; `error`/`toast` told on release. */
   | { kind: 'grip'; on: GripOn; p0: Point; y: number; v0: Variant; moved: boolean; error?: string; toast?: string }
+  /** The height grip of what is chosen (plan/heightGrips.ts) dragged up and down on an upright plane through it, from
+   *  the sketch at the press, in its steps (whole metres, Fin or Shift 500, Fri or Alt 10 mm), shown live. */
+  | { kind: 'height'; on: HeightOn; h0: number; y0: number; at: THREE.Vector3; v0: Variant; moved: boolean }
 
 /** How far down from the top of a section a press grabs it to change its height, m. */
 const TOP_GRIP = 0.08
@@ -86,6 +90,10 @@ export const CLICK_PX = 4
 
 /** What a press on `hit` starts dragging; orbit when it is nothing that moves. */
 export function startDrag(P: PointerProps, hits: SceneHits, hit: Hit | null, e: PointerEvent, grip?: SceneGrip | null): Drag {
+  if (grip?.kind === 'height') {
+    const at = gripWorld(P.v, grip)
+    return { kind: 'height', on: grip.height, h0: heightOf(P.v, grip.height), y0: hits.onUpright(e, at) ?? grip.y, at, v0: P.v, moved: false }
+  }
   if (grip) {
     const q = hits.onFloor(e, grip.y)
     if (q) return { kind: 'grip', on: grip.on, p0: [q.x, q.y], y: grip.y, v0: P.v, moved: false }
@@ -187,6 +195,15 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
     P.onEdit(() => setSectionHeight(v0, id, [section], h), false)
     return
   }
+  if (drag.kind === 'height') {
+    const y = hits.onUpright(e, drag.at)
+    if (y === null) return
+    const r = dragHeight(drag.v0, drag.on, drag.h0 + y - drag.y0, e.shiftKey || (P.fine && !e.altKey), e.altKey || (!e.shiftKey && P.free))
+    if (!drag.moved && r.v === drag.v0) return
+    started(P, drag)
+    P.onEdit(() => r.v, false)
+    return
+  }
   if (drag.kind === 'grip') {
     const q = hits.onFloor(e, drag.y)
     if (!q) return
@@ -247,6 +264,7 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
     if (t && P0.selection.textileId === d.id) P0.onSelect({ wallId: t.wallId, side: sideOf(P.v, t), textileId: t.id })
     return
   }
+  if (d?.kind === 'height') return
   if (d?.kind === 'grip') {
     const say = d.error ?? d.toast
     if (say) P.onToast(say)

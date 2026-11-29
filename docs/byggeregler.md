@@ -513,8 +513,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
     250-nettet, på vegg og på fotplater, og den blir kapp. Andre lengder enn standard tas altså bevisst med Fri.
   Fin og Fri er aldri på samtidig. En tast som holdes, vinner over knappene. Fri vises bare på tekstilpennen og i
   pillen til en tekstilvegg, for bare tekstil kappes fritt. Det som ikke gjelder, skjules (Bjørn 29.11.2026), også Fin.
-  Standardlengdene gjelder både bredde og høyde (Bjørn 29.11.2026). Høyden skrives fortsatt i skuffen, så Fin og Fri
-  på høyden er ikke bygget.
+  Standardlengdene gjelder både bredde og høyde (Bjørn 29.11.2026). Høyden dras med høydegrepet (X14): hele meter fra
+  2540, Fin i 500 på standardhøydene og Fri i 10 mm.
   Derfor sier appen fra (Bjørn 27.11.2026): målet under tegning og draging av en frittstående ramme sier «standard»
   eller «kapp», og pillen på en kappet ramme sier «kapp» og tilbyr nærmeste standardlengde på hver side, med hva det
   gjør med tilbudet. Ett trykk flytter den frie enden; enden som stopper mot en ramme på vegg (X11), står. Bare der
@@ -603,6 +603,15 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   enn lengste stykke (5000) skjøtes som en skinne (X9), med 609 inni og ikke noe mer (stagene ved en skinneskjøt
   gjelder skinnene). En 92LTX i et høyt hjørne har lengdene til 43TX minus endelokkene og skjøtes butt mot butt (X7).
   Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`).
+  *Høydegrepet* (Bjørn 29.11.2026, med Disker og podier som mønster): en valgt tekstilvegg, på vegg og på fotplater, har
+  et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned i hele meter fra 2540
+  (1540, 2540, 3540, 4540), med Fin eller Shift i 500 på standardhøydene (3040, 4040 …) og med Fri eller Alt i 10 mm,
+  alltid mellom laveste ramme og høyeste tekstil. En ramme i et 92LTX-hjørne tar med seg rammene den er koblet til,
+  så hjørnet holder (X7: bare like høyder kobles). Endringen vises mens det dras, og tegningen holder målestokken så
+  grepet blir under pekeren; i 3D står høyden ved grepet mens det dras. Endegrepene i skuffens tegning er planens
+  (X12), så tegningen stopper der planen gjør (X19). Grepene vises bare på det som er valgt, så å trykke og dra i selve
+  tingen er alltid et flytt. Ett grepssystem for alt som tegnes (`ui/plan/heightGrips.ts`); disker, podier og
+  systemvegg kommer over på det samme grepet.
   Når over veggens topp (2540, eller toppen til en hevet vegg), holder ikke stolpene den der oppe: den henger i vaier
   fra taket, fordelt langs rammen etter fotplateregelen (S3), festet med en
   gjennomgående øyebolt i rammens toppskinne (plassholder uten art.nr). Vaierne står på samme linje 4300 som vaierne
@@ -611,7 +620,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   veggrisset, og som en V i 3D. Det samme gjelder på fotplater (X18): over 2540 henger rammen i vaier fordelt
   etter fotplateregelen, fotplatene står som før. Et 92LTX-hjørne over toppen henger i sin egen vaier, både på vegg
   og på fotplater (Bjørn 28.11.2026), én for hjørnet, ved hjørnestolpen; ingen ende henger i et hjørne alene.
-  *Bjørn 28.11.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/foga/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`*
+  *Bjørn 28.11.2026 og 29.11.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/textileGrips.tsx`, `src/ui/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/foga/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/plan/heightGrips.test.ts`*
 - **X15 Forslag om å heve veggen.** Når en ramme på vegg over veggens topp, tilbyr pillen og skuffen (ved Høyde) å heve veggen til laveste
   høyde i V19 som tar rammen inn («Hev veggen til 3080»), med hva det gjør med tilbudet. Ett trykk hever hele veggen
   (også en romside, V18) og lar rammen stå som den er; angre tar det tilbake. Mot en nabo (N1) skjuler den hevede
@@ -1142,8 +1151,9 @@ i regelen og strykes her.
   stoppe mot rammen, fordi alle profilkanalene for tekstil er tilgjengelige, mens en utenpåliggende ramme sperrer
   kanalene og må monteres etter tekstilen).
 - X7: hjørne mellom rammer med ulik høyde (bare like høyder kobles, foreløpig), og tekstil i T (hoppet over for nå).
-- X14, X18: velge høyde når tekstilveggen tegnes, og hurtigvalg for standardhøydene (3040, 3540, 4040, 4540) i pillen.
-  I dag tegnes den i 2540, og høyden settes i skuffen.
+- X14, X18: hurtigvalg for standardhøydene (2540, 3040, 3540, 4040, 4540) i pillen, og at pennen husker siste høyde
+  (Bjørn 29.11.2026). I dag tegnes den i 2540; høyden dras med høydegrepet eller skrives i skuffen.
+- Høydegrepet (X14) på disker og podier (i 3D dras toppen i dag uten grep) og på hevet systemvegg (V18, V19).
 - X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme her
   (X14).
 - X19: kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står

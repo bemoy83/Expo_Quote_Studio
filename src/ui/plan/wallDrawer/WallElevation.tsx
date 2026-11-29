@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent as RDragEvent } fr
 import { foilCenter, foilsOn } from '../../../domain/decor'
 import { doorLevels, doorRal, doorWindows } from '../../../domain/doors'
 import { felt, type FaceSide } from '../../../domain/faces'
-import { moduleCc, moduleStart } from '../../../domain/grid'
+import { moduleCc, moduleStart, wallDirection } from '../../../domain/grid'
 import { footPlatesAt, platedPosts, raiseDrawing, wiredPosts, WIRE_ROOM } from '../raiseDrawing'
 import type { CalcResult } from '../../../calc/calc'
 import { mountedOn } from '../../../domain/textile/mounts'
@@ -16,7 +16,7 @@ import { cropWindow, onDoorPart, plateCrop } from '../../../domain/print'
 import { textileHeight, textilesOn } from '../../../domain/textile/inFrame'
 import { cornerLayout } from '../../../domain/shelves/corners'
 import { shelfRow, shelfStacks } from '../../../domain/shelves/model'
-import type { DoorSurface, Foil, Motif, Opening, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
+import type { DoorSurface, Foil, Motif, Opening, Point, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
 import { wallRal } from '../../../domain/plateDecor'
 import { postOffsets, splitParts, type BuiltModule, type WallPart } from '../../../domain/walls'
 import { doorInset } from '../../../rules/rules'
@@ -36,7 +36,8 @@ import { useDecorDrag, useShelfDrag } from './drag'
 import { faceName, type RoomRun } from './face'
 import { ElevationDims } from './ElevationDims'
 import { elevationItems, frame, shelfChains, textileDrawing, type FrameFacts } from './elevationMeasure'
-import { planScale } from '../planScale'
+import { planScale, sizePx } from '../planScale'
+import { useTextileGrips, type TextileInDrawing } from '../textileGrips'
 import { useElementSize } from '../../useElementSize'
 import { useSweep, type PaintTool } from '../paintTools'
 import { BrushPreview } from './BrushPreview'
@@ -120,8 +121,9 @@ export function WallElevation(p: Props) {
   const z = (h: number) => H - h
   // Corner shelves: their boards, brackets and the 01 rails on this face (Byggeregler H10–H12)
   const layout = useMemo(() => cornerLayout(v, rules), [v])
-  const drag = useDecorDrag({ svg, w, s, L, select, ratioOf, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
+  const drag = useDecorDrag({ svg, s, select, ratioOf, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
   const shelfDrag = useShelfDrag({ svg, s, select, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
+  const { grips, heightDrag } = useTextileGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
   const brush = useShelfBrush({ svg, v, w, s, L, H, on: !!p.shelfBrush, onEdit: p.onEdit, onDone: () => p.onBrushDone?.() })
   const { onBrushHint } = p
   useEffect(() => onBrushHint?.(brush.hint ?? null), [brush.hint, onBrushHint])
@@ -164,8 +166,32 @@ export function WallElevation(p: Props) {
     [res, v, w.id, H, L, s],
   )
   const wires = [...raise.wires, ...textileWires]
-  const fr = frame(size, L, H, items, { labels, steady, above: Math.max(raise.headroom, overTop + (textileWires.length ? WIRE_ROOM : 0)) })
+  // While a frame's height is dragged, room for the tallest textile, so the drawing keeps its scale under the pointer
+  const tallest = heightDrag ? rules.textile.maxHeight - H + WIRE_ROOM : 0
+  const fr = frame(size, L, H, items, { labels, steady, above: Math.max(raise.headroom, tallest, overTop + (textileWires.length ? WIRE_ROOM : 0)) })
   const sc = planScale(1 / fr.u, {})
+
+  /** The chosen frame `t` as drawn (`d`) for its grips: its ends, top and middle, and how the drawing lies in the plan. */
+  const inDrawing = (t: TextileWall, d: { x0: number; x1: number }, height: number): TextileInDrawing => {
+    const run = v.textiles.find((x) => x.id === t.id)!
+    const [dx, dy] = wallDirection(w)
+    const at = (q: Point) => u((q[0] - w.from[0]) * dx + (q[1] - w.from[1]) * dy)
+    const left = at(run.from) <= at(run.to) ? 'from' : 'to'
+    return {
+      id: t.id,
+      what: 'frame',
+      ends: [
+        { x: d.x0, end: left },
+        { x: d.x1, end: left === 'from' ? 'to' : 'from' },
+      ],
+      cx: (d.x0 + d.x1) / 2,
+      top: z(height),
+      mid: z(Math.min(height, H) / 2),
+      ax: s === 1 ? [dx, dy] : [-dx, -dy],
+      from: run.from,
+      to: run.to,
+    }
+  }
 
   /** Pointer handlers for a plate (or a door) in the drawing while a tool is out: click, or with the brush press and sweep. */
   const paintOn = (i: number, key: string, leaf = false, upper = false) => (painting ? sweep(tool, (first) => paintAt(i, key, first, leaf, upper)) : {})
@@ -429,7 +455,7 @@ export function WallElevation(p: Props) {
               <g key={t.id} onPointerDown={(e) => drag(e, 'tmove', t)} style={{ cursor: 'move' }} pointerEvents={tooled ? 'none' : undefined}>
                 <TextileFace x={x} y={y} w={tw} h={height} m={m} fill={fill} u={fr.u} braces={d.braces} splices={d.splices} />
                 {on && <rect x={x - 0.014} y={y - 0.014} width={tw + 0.028} height={height + 0.028} fill="none" stroke={INK} strokeWidth={0.016} />}
-                {on && <Handles x={x} y={y} w={tw} h={height} onDown={(e, edge) => drag(e, { edge }, t)} />}
+                {on && grips(inDrawing(t, d, height))}
               </g>
             )
           })}

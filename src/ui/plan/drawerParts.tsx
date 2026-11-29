@@ -6,7 +6,7 @@ import type { Motif, TextileFill } from '../../domain/types'
 import { FlatChoice, IconButton, ImageInput, Section } from '../controls'
 import { decorSource } from '../dnd'
 import { plateName } from '../env'
-import { INK } from '../colors'
+import { INK, SURFACE } from '../colors'
 import { CLEAR_LABEL, PRINT, type PaintTool } from './paintTools'
 import { Sw } from './quick/parts'
 import { ralSwatches } from './swatches'
@@ -242,6 +242,40 @@ export function Handles({ x, y, w, h, corners, k = 1, onDown }: { x: number; y: 
       {(corners ? CORNERS : [...SIDES, ...CORNERS]).map((e) => (
         <rect key={e} {...at(e)} rx={0.015 * k} fill={INK} style={{ cursor: `${CURSOR[e]}-resize` }} onPointerDown={(ev) => onDown(ev, e)} />
       ))}
+    </g>
+  )
+}
+
+/**
+ * A grip in a drawer's drawing (Bjørn 29.11.2026: one grip for all, Disker og podier as the model): with `label` a pill
+ * saying what it sets («75 cm», «3040»), dragged up and down; without, a round grip, dragged along. Ink while it is
+ * dragged (`live`). The pointer is captured on the press, so the drag follows it out of the grip. `px`: screen px in
+ * drawing units.
+ */
+export function ElevationGrip({ cx, cy, label, live, px, cursor = 'ns-resize', onStart, onDrag, onEnd, onCancel }: { cx: number; cy: number; label?: string; live: boolean; px: (n: number) => number; cursor?: string; onStart: (e: RPointerEvent) => void; onDrag: (e: RPointerEvent) => void; onEnd: () => void; onCancel?: () => void }) {
+  const gh = px(16)
+  const w = label ? px(label.length * 6 + 12) : gh
+  return (
+    <g
+      style={{ cursor, touchAction: 'none' }}
+      aria-label={label ? `Dra: ${label}` : 'Dra enden'}
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        if (e.button !== 0) return
+        ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+        onStart(e)
+      }}
+      onPointerMove={onDrag}
+      onPointerUp={onEnd}
+      onPointerCancel={onCancel ?? onEnd}
+    >
+      <rect x={cx - w / 2} y={cy - gh / 2} width={w} height={gh} rx={gh / 2} style={{ fill: live ? INK : SURFACE, filter: 'drop-shadow(0 1px 2px rgb(0 0 0 / 0.25))' }} />
+      {label && (
+        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" className="num" style={{ font: `500 ${px(9.5)}px var(--font-ui)`, fill: live ? SURFACE : INK }} pointerEvents="none">
+          {label}
+        </text>
+      )}
     </g>
   )
 }

@@ -1,6 +1,6 @@
 // Byggeregel X17: how short a textile wall may be, one limit whatever it stands on (Bjørn 28.11.2026: it follows the
 // build system, not the placement). Pure.
-import type { Rules } from '../../rules/rules';
+import { wallHeight, type Rules } from '../../rules/rules';
 import { metreGap, STANDARD_CC, standardLengths } from '../../foga/recipes';
 
 /** Byggeregel X17: the shortest span a frame on a wall is drawn in, m: the shortest frame of any textile wall plus the
@@ -43,4 +43,23 @@ export function nearestStandard(rules: Rules, L: number): number {
   let best = standardFrames(rules)[0];
   for (const x of standardFrames(rules)) if (Math.abs(x - L) < Math.abs(best - L)) best = x;
   return best;
+}
+
+/**
+ * Byggeregler X14, X9: the height a drag gives a textile wall, m, from the height `h` wanted (Bjørn 29.11.2026). As the
+ * length (`TextileStep`): without Fin whole metres from the standard frame height (2540, 3540, 4540 …), with Fin 500 steps
+ * on the standard heights (3040, 4040 …), with Fri any height in 10 mm. Always within the lowest frame and the tallest
+ * textile (X17, X14); the heights are read from the rules, never typed.
+ */
+export function textileHeightStep(rules: Rules, h: number, step: TextileStep): number {
+  const min = rules.textile.minHeight;
+  const max = rules.textile.maxHeight;
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  if (step === 'free') return r3(Math.min(max, Math.max(min, Math.round(h * 100) / 100)));
+  // The full frame, as high as a wall (2540): the standard heights step from it (X14)
+  const base = wallHeight(rules);
+  const d = step === 'standard' ? STANDARD_STEP : 2 * STANDARD_STEP;
+  const lo = base - Math.floor((base - min) / d + 1e-9) * d;
+  const hi = base + Math.floor((max - base) / d + 1e-9) * d;
+  return r3(Math.min(hi, Math.max(lo, base + Math.round((h - base) / d) * d)));
 }

@@ -1,27 +1,23 @@
-// Dragging in the wall drawer's drawing: move a textile frame or a decal, or drag the edge or corner of one; move a shelf.
-import { minSpan } from '../../../domain/textile/limits'
+// Dragging in the wall drawer's drawing: move a textile frame or a decal, or drag the edge or corner of a decal; move a
+// shelf. A frame's ends and height have their grips (textileGrips.tsx).
 import { moduleMovedBy } from '../../../domain/grid'
 import type { PointerEvent as RPointerEvent, RefObject } from 'react'
 import { moveFoilBy, updateFoil } from '../../../domain/decor'
 import type { FaceSide } from '../../../domain/faces'
-import { freeSpans, moveTextileBy, textileHeight, textilesOn, updateTextile } from '../../../domain/textile/inFrame'
+import { moveTextileBy } from '../../../domain/textile/inFrame'
 import { dragShelves, placeShelves } from '../../../domain/shelves/edit'
 import { shelfHeight } from '../../../domain/shelves/model'
-import type { Foil, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
+import type { Foil, Shelf, TextileWall, Variant } from '../../../domain/types'
 import { rules } from '../../env'
 import type { Edge } from '../drawerParts'
 import { type PlanSelection } from '../selection'
 
-const EPS = 1e-6
-
-/** What a drag in the drawing changes: move a frame or decal, or the edge or corner of one. */
+/** What a drag in the drawing changes: move a frame or decal, or the edge or corner of a decal. */
 export type DragKind = 'tmove' | 'fmove' | { edge: Edge }
 
 export interface DragDeps {
   svg: RefObject<SVGSVGElement | null>
-  w: Wall
   s: FaceSide
-  L: number
   select: (x: Partial<PlanSelection>) => void
   ratioOf: (id?: string) => number
   onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void
@@ -29,7 +25,7 @@ export interface DragDeps {
 }
 
 /** The pointer-down handler that starts a drag of a frame or decal (as `drag(e, kind, item)`). Holds no React state; named as a hook so it is called once per render of the drawing. */
-export function useDecorDrag({ svg, w, s, L, select, ratioOf, onEdit, onCheckpoint }: DragDeps) {
+export function useDecorDrag({ svg, s, select, ratioOf, onEdit, onCheckpoint }: DragDeps) {
   const dir = s === 1 ? 1 : -1
   const drag = (e: RPointerEvent, kind: DragKind, item: TextileWall | Foil) => {
     e.stopPropagation()
@@ -60,36 +56,14 @@ export function useDecorDrag({ svg, w, s, L, select, ratioOf, onEdit, onCheckpoi
 
   const applyDrag = (x: Variant, kind: DragKind, item: TextileWall | Foil, du: number, dz: number): Variant => {
     if ('from' in item) {
-      if (kind === 'tmove') return moveTextileBy(x, rules, item, du * dir)
-      return kind === 'fmove' ? x : resizeTextile(x, item, kind.edge, du, dz)
+      // Its ends and height have grips of their own (textileGrips.tsx)
+      return kind === 'tmove' ? moveTextileBy(x, rules, item, du * dir) : x
     }
     const r = ratioOf(item.motif)
     if (kind === 'fmove') return moveFoilBy(x, rules, item, du * dir, dz, r)
     // A decal keeps its motif's shape and its centre: a corner on the right grows it dragged right, on the left dragged left
     if (kind === 'tmove') return x
     return updateFoil(x, rules, item.id, { width: item.width + 2 * (kind.edge.includes('l') ? -du : du) }, r)
-  }
-
-  /** Drag one edge or corner of a frame; the opposite edges stay put, the bottom on the floor. Kept within the free stretch of wall it stands on. */
-  const resizeTextile = (x: Variant, t: TextileWall, edge: Edge, du: number, dz: number): Variant => {
-    let a = t.from
-    let b = t.from + t.width
-    // The right edge in the drawing is the wall's end on one face and its start on the other
-    if (edge.includes('r')) {
-      if (dir === 1) b += du
-      else a -= du
-    }
-    if (edge.includes('l')) {
-      if (dir === 1) a += du
-      else b -= du
-    }
-    const sp = freeSpans(x, rules, w.id, s, textilesOn(x, w.id, s, t.id)).find(([p0, p1]) => t.from >= p0 - EPS && t.from + t.width <= p1 + EPS)
-    const min = minSpan(rules)
-    if (a !== t.from) a = Math.min(b - min, Math.max(sp?.[0] ?? 0, a))
-    if (b !== t.from + t.width) b = Math.max(a + min, Math.min(sp?.[1] ?? L, b))
-    // It stands on the floor (X14): only the top edge changes the height
-    const height = textileHeight(t, rules) + (edge.includes('t') ? dz : 0)
-    return updateTextile(x, rules, t.id, { from: a, width: b - a, height })
   }
 
   return drag
