@@ -4,7 +4,7 @@
 // this file only. To give a new kind of thing grips: add it to GripOn, gripsOf, dragGrip and gripHint.
 import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
-import { RECIPES } from '../../foga/recipes'
+import { textileFrameOf } from '../../foga/recipes'
 import { furthest, stepsOf, turnOf, type GripKind, type RunEnd } from '../../domain/grips'
 import { wallGripEnds, stretchWall } from '../../domain/wallEnds'
 import { stretchInnerBeam } from '../../domain/innerBeams'
@@ -296,8 +296,8 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
   const after = runOf(r.value, on)!
   const L = Math.hypot(after.to[0] - after.from[0], after.to[1] - after.from[1])
   // Byggeregel X9: a free-standing frame says whether it is a standard length or cut
-  const f = on.what === 'textile' ? freeFrames(r.value, RECIPES.textileFrame, rules.textile.inFrame, '').find((x) => x.textileId === on.id) : undefined
-  const kind = f && lengthKind(f)
+  const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '').find((x) => x.textileId === on.id) : undefined
+  const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))
   return { v: r.value, key: `${on.id}:${after.from}:${after.to}`, pill: { a: after.from, b: after.to, text: f ? `${mm(f.length / 1000)}${kind ? ` · ${kind}` : ''}` : mm(L) } }
 }
 

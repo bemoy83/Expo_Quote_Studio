@@ -1,10 +1,11 @@
 import type { Foil, Point, Textile, TextileFill, TextileWall, Variant, Wall } from '../../domain/types';
 import { wallLabel } from '../../domain/walls';
 import { wallDirection } from '../../domain/grid';
-import { RECIPES } from '../../foga/recipes';
+import { RECIPES, textileFrameOf } from '../../foga/recipes';
 import { railHeight } from '../../foga/plates';
 import { raiseTop, wallHeight, type InFrameParams, type Rules } from '../../rules/rules';
 import { freeTrims, placeFrames } from './placement';
+import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { alongRun, cornerPosts, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
@@ -111,9 +112,11 @@ function wallFixings(v: Variant, rules: Rules, run: Textile, m: MountedOn, ends:
   };
 }
 
-export function production(v: Variant, rules: Rules, customer: string): Production {
+export function production(sketch: Variant, rules: Rules, customer: string): Production {
+  // Byggeregel X2, X19: the frames where the project's rules put them
+  const v = asBuilt(sketch, rules);
   const s = rules.textile.inFrame;
-  const r = RECIPES.textileFrame;
+  const r = textileFrameOf(rules.textile.inFrame);
   const pieces: ProductionPiece[] = [];
   const wiresAt: Production['textileWires'] = [];
   const cornerAt = new Map<string, Production['textileWires'][number]>();

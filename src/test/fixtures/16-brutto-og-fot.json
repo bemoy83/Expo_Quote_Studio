@@ -1,0 +1,116 @@
+{
+  "format": "standskisse",
+  "versjon": 7,
+  "prosjekt": {
+    "fields": [
+      {
+        "id": "kunde",
+        "name": "Kundenavn",
+        "value": "Brutto og fot AS"
+      },
+      {
+        "id": "prosjekt",
+        "name": "Prosjekt",
+        "value": ""
+      },
+      {
+        "id": "standnr",
+        "name": "Standnr.",
+        "value": ""
+      }
+    ]
+  },
+  "varianter": [
+    {
+      "name": "A",
+      "stand": {
+        "width": 8,
+        "depth": 6,
+        "type": "island"
+      },
+      "defaultPlate": "9010",
+      "walls": [
+        {
+          "id": "w1",
+          "from": [
+            2,
+            2
+          ],
+          "to": [
+            3,
+            2
+          ]
+        },
+        {
+          "id": "w2",
+          "from": [
+            2,
+            4
+          ],
+          "to": [
+            3,
+            4
+          ]
+        },
+        {
+          "id": "w3",
+          "from": [
+            5,
+            2
+          ],
+          "to": [
+            7,
+            2
+          ]
+        }
+      ],
+      "rooms": [],
+      "openings": [],
+      "floor": {
+        "tiles": [],
+        "protection": false
+      },
+      "objects": [],
+      "textiles": [
+        {
+          "id": "t1",
+          "from": [
+            2.015,
+            2.04
+          ],
+          "to": [
+            4.5,
+            2.04
+          ]
+        },
+        {
+          "id": "t2",
+          "from": [
+            1.98,
+            4.04
+          ],
+          "to": [
+            3.02,
+            4.04
+          ]
+        },
+        {
+          "id": "t3",
+          "from": [
+            5.015,
+            2.04
+          ],
+          "to": [
+            6.985,
+            2.04
+          ],
+          "fit": true
+        }
+      ],
+      "foils": [],
+      "counted": [],
+      "loose": []
+    }
+  ],
+  "egneMotiver": []
+}

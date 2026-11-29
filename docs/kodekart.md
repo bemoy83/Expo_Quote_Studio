@@ -151,6 +151,9 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   forbi en veggende (gangen, vegger og rammer på tvers), `fixingPosts`/`fixingProblem` hvor den festes (520 eller
   plassholder `kobling-tbd`). `faceRoom` og `faceProblem` i `domain/textile/inFrame.ts` bruker dem; `freeSpans` er fortsatt
   spennet mellom stolpene som «Fyll» fyller. Kalkylen velger festene i `calc/textile/production.ts` (`wallFixings`).
+  Prosjektets side og luft: `domain/textile/asBuilt.ts` (`asBuilt`) flytter rammeender ved en stolpe; kalkylen
+  (`calcContext`, `production`, `placeFrames`) og planen leser standen gjennom den. Skissen lagrer rammen med standardinnstikket
+  (`MOUNT_INSET`). Standardlengder, 1 m-gapet og X8-slakken etter reglene: `textileFrameOf` i `foga/recipes.ts`.
 - 92LTX-hjørner (X7): `cornerEnds` i `domain/textile/corners.ts` for alle løp; rammer på vegg kobles i `coupleCorners`
   (i `withOnWall`) og leses tilbake i `cornerLine`, `settleCorners` i `ui/edits.ts` `settle`. «Løs opp hjørnet» og
   «Koble hjørnet» (X10, M5): `domain/textile/cornerJoin.ts` (`wallCorners`, `letGoCorner`, `joinCorner`), pillen

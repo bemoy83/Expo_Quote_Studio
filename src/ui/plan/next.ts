@@ -22,7 +22,7 @@ import { addShelf, addShelfRow, penHeight } from '../../domain/shelves/edit'
 import type { TextileResult } from '../../domain/textile/brush'
 import type { Motif, PlacedObject, Point, Variant } from '../../domain/types'
 import { builtModules, doorAllowed, doorBlocked, type BuiltModule } from '../../domain/walls'
-import { RECIPES } from '../../foga/recipes'
+import { RECIPES, textileFrameOf } from '../../foga/recipes'
 import { applyDrop, type DecorDrag } from '../dnd'
 import { floorBoxes, place, pricing, productOf, rules } from '../env'
 import { placedBy, type Brush, type Tool } from '../tools'
@@ -325,9 +325,9 @@ function textilePill(r: Exclude<TextileResult, { error: string }>): Pill {
     return { a, b, width: 'textile', text: `${mm(t.width)} på vegg` }
   }
   const t = freeTextiles(r.v).find((x) => x.id === r.free.id)!
-  const f = freeFrames(r.v, RECIPES.textileFrame, rules.textile.inFrame, '').find((x) => x.textileId === t.id)
+  const f = freeFrames(r.v, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '').find((x) => x.textileId === t.id)
   // Byggeregel X9: whether the frame is a standard length or cut
-  const kind = f && lengthKind(f)
+  const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))
   return { a: t.from, b: t.to, width: 'textile', text: `${mm(f ? f.length / 1000 : 0)}${kind ? ` · ${kind}` : ''}` }
 }
 

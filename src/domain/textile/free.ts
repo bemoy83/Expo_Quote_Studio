@@ -9,7 +9,7 @@
 // textile on that wall instead (brush.ts).
 // Byggeregler X5, X7, F1, F2 (docs/byggeregler.md).
 import { tooShort } from './limits';
-import type { Rules } from '../../rules/rules';
+import { RULES, type Rules } from '../../rules/rules';
 import type { FreeTextile, Point, Variant } from '../types';
 import { nextId } from '../ids';
 import { snapTo } from '../snapGrid';
@@ -20,7 +20,7 @@ import { onSpan, wallDirection } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
 
 export { cornerEnds, type CornerEnds };
-import { minLength, RECIPES } from '../../foga/recipes';
+import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
@@ -55,8 +55,8 @@ export function frameRect(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules): { 
  * foot plates (740, or 730 on a short frame, centred under the frame) lie clear of the wall's adjustable feet
  * (Bjørn 21.11.2026: the frame moves out so the plates lie outside the feet, not between them; closer, it is mounted).
  */
-export function wallClearance(t: Pick<FreeTextile, 'from' | 'to'>): number {
-  const f = RECIPES.textileFrame.feet;
+export function wallClearance(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules = RULES): number {
+  const f = textileFrameOf(rules.textile.inFrame).feet;
   const foot = runLength(t) * 1000 < minLength(f.support) - EPS ? f.smallFoot : f.foot;
   return (foot.across + RECIPES.wall.footprint.across) / 2000;
 }
@@ -92,7 +92,7 @@ function parallelGap(a: Pick<FreeTextile, 'from' | 'to'>, b: Pick<FreeTextile, '
  */
 export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 'to'>, others: FreeTextile[]): string | null {
   if (runLength(t) < rules.textile.minLength - EPS) return tooShort(rules);
-  const clear = wallClearance(t);
+  const clear = wallClearance(t, rules);
   for (const m of builtModules(v)) {
     const seg = { from: m.a, to: m.b };
     const c = contact(t, seg);

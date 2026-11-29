@@ -469,7 +469,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
 - **X8 Føtter og stag.** Fotplate 740 under bunnskinnen etter S3 og S4; en 92LTX teller som støtte. Stagene er rammens
   egne (som X2) og står uavhengig av føttene: en fotplate har ikke stag.
   En fot i en fri ende står i flukt med rammeenden (200 mm inn for 740), resten jevnt fordelt. Under 1 m: én 730 midt på.
-  «1 m» er standard 1 m-rammen, 970 (1000 − 30 i byggesystemet, X9): den får to 740 (Bjørn 29.11.2026). Ut fra en 92LTX
+  «1 m» er standard 1 m-rammen, 970 (1000 − side − luft, X9; følger Regler på Kostgrunnlag): den får to 740 (Bjørn 29.11.2026). Ut fra en 92LTX
   gjelder S4 som før, målt til hjørnets senter.
   Ett stag 150 mm (100–200) fra hver side av en skinneskjøt, så det virker som rammeside når lange motiver monteres i
   seksjoner. Ellers jevnt fordelt, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
@@ -478,10 +478,12 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/calc/supports.ts` · test `src/calc/freeFrames.test.ts`*
 
 - **X9 Standardlengder.** Standard tekstilvegger på Flex følger Flex-systemets standarder (Bjørn 29.11.2026): 43TX er
-  40 mm som 94 og 92, så hvert c/c-trinn på 500 gir to lengder. **Inne i et spenn**: c/c − 30 (sentrert i spennet, X2).
+  40 mm som 94 og 92, så hvert c/c-trinn på 500 gir to lengder. **Inne i et spenn**: c/c − side − luft (sentrert i spennet, X2; 30 med dagens 20 + 10).
   **Bruttomål**: c/c + én profil, som en Flex-vegg (1000 c/c er 1040 utvendig); det gjelder høyden (2540 for stendere,
   3040–4540 for høye rammer, X14) og en enkeltramme utenpå én enkelt vegg. Med dagens mål blir det 470, 970 … 4970 og
-  540, 1040 … 4540, høyst `maxRail`. Lengdene avledes av c/c, profilen og fratrekket (`standardLengths`), skrives aldri
+  540, 1040 … 4540, høyst `maxRail`. Lengdene avledes av c/c, profilen og fratrekket (`standardLengths`,
+  `textileFrameOf` med side, luft og profil fra Regler på Kostgrunnlag: settes luften til 15, blir 1 m-rammen 965, også
+  den frittstående pennen tegner og 1 m-grensen i X8; Bjørn 29.11.2026: reglene skal aldri si to ting), skrives aldri
   inn som liste, og brukes også som skinnestykker. Enkeltrammen utenpå én vegg tegnes etter X19: en strek forbi en fri ende står brutto uten Fin. Standardlengder ligger på lager, plukkes bare og er leid ut per løpemeter som i dag
   (kostregel 1, ingen egen pris for en hel lengde). Alle andre lengder kappes til jobben og koster mer (kostregel 2):
   materialet per meter med svinn og gjenbruk, i DG-gruppen for salg fordi biten stort sett brukes opp, kappetiden per
@@ -655,10 +657,11 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
      uten pris til en løsning er valgt. Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.
   Standardposisjonene for en rammeende utledes av stolpen: *inne i spennet* er rammen c/c − 30, *brutto* er den i flukt
   med stolpens ytterside i en fri ende, c/c + 40 (X9). Uten Fin står en strek eller et grep forbi en fri ende brutto;
-  med Fin så langt rammen har plass. Alle mål regnes av profilene og reglene, aldri som faste tall. Ikke bygget ennå:
-  side- og luftfradraget endret under Regler på Kostgrunnlag flytter ikke rammene i planen (de leses fra
-  standardreglene).
-  *Bjørn 29.11.2026 · `RECIPES.textileFrame.wall` (`placeholder`), `ITEM.wallFixingTbd`, `RECIPES.textileFrame.feet` · kode `src/domain/textile/fixings.ts` (`frameHold`), `src/domain/textile/inFrame.ts`, `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx` · test `src/domain/textile/fixings.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/mounts.test.ts`*
+  med Fin så langt rammen har plass. Alle mål regnes av profilene og reglene, aldri som faste tall. En rammeende som
+  stopper mot en stolpe står side/2 + luft/2 inn fra stolpesenteret etter prosjektets regler; en ende som ikke gjør det
+  (brutto, kapp, forbi veggenden) står der den er tegnet. Endres side eller luft under Regler på Kostgrunnlag, flytter
+  alle endene ved en stolpe seg, i planen, 3D, plukklisten og tilbudet likt (`asBuilt`, Bjørn 29.11.2026).
+  *Bjørn 29.11.2026 · `RECIPES.textileFrame.wall` (`placeholder`), `ITEM.wallFixingTbd`, `RECIPES.textileFrame.feet` · kode `src/domain/textile/fixings.ts` (`frameHold`), `src/domain/textile/inFrame.ts`, `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/domain/textile/asBuilt.ts` · test `src/domain/textile/fixings.test.ts`, `src/domain/textile/asBuilt.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/mounts.test.ts`*
 
 ## M · Magnet og kobling
 

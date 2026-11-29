@@ -1,0 +1,47 @@
+// Byggeregel X2, X19: where a frame on a wall really ends, from the project's rules. A frame end that stops against a
+// post stands half the side deduction and the air in from the post's centre (X2); an end that does not (gross past a
+// free wall end, a cut end, Fin) stands where it is drawn. The sketch stores the frame with the app's default inset
+// (`MOUNT_INSET`, the span it fills is the stored frame and that much), so a changed side or air on Kostgrunnlag ›
+// Regler moves every end at a post and nothing else (Bjørn 29.11.2026: the rules never say two things). The calc
+// reads the stand through this, so the plan, 3D, the picking list and the quote see the same frame. Pure.
+import { frameInset } from '../../calc/textile/inFrame';
+import type { Rules } from '../../rules/rules';
+import { wallDirection } from '../grid';
+import type { Point, Textile, Variant, Wall } from '../types';
+import { cornerEnds } from './corners';
+import { wallPosts } from './fixings';
+import { MOUNT_INSET, mountOf } from './mounts';
+
+const EPS = 1e-6;
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+
+/** The variant with every frame on a wall ending where the rules put it; the same variant when they agree with the
+ *  sketch's default (nothing moves). Running it twice changes nothing more. */
+export function asBuilt<V extends Pick<Variant, 'textiles' | 'walls' | 'stand'>>(v: V, rules: Rules): V {
+  const d = frameInset(rules.textile.inFrame) / 1000 - MOUNT_INSET;
+  if (Math.abs(d) < EPS) return v;
+  const corners = cornerEnds(v);
+  const posts = new Map<string, number[]>();
+  const postsOf = (w: Wall) => posts.get(w.id) ?? posts.set(w.id, wallPosts(v as unknown as Variant, w)).get(w.id)!;
+  let moved = false;
+  const textiles = v.textiles.map((t): Textile => {
+    const m = mountOf(v.walls, t);
+    if (!m) return t;
+    const w = m.wall;
+    const [dx, dy] = wallDirection(w);
+    const along = (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy;
+    const sign = along(t.to) >= along(t.from) ? 1 : -1;
+    const atPost = (u: number) => postsOf(w).some((p) => Math.abs(p - u) < EPS);
+    const c = corners.get(t.id);
+    // From each end, inward along the run: the span it fills ends MOUNT_INSET further out
+    const shift = (p: Point, inward: 1 | -1, corner: unknown): Point => {
+      if (corner || !atPost(along(p) - inward * MOUNT_INSET)) return p;
+      moved = true;
+      return [r6(p[0] + inward * d * dx), r6(p[1] + inward * d * dy)];
+    };
+    const from = shift(t.from, sign as 1 | -1, c?.from);
+    const to = shift(t.to, -sign as 1 | -1, c?.to);
+    return from === t.from && to === t.to ? t : { ...t, from, to };
+  });
+  return moved ? { ...v, textiles } : v;
+}

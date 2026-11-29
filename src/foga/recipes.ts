@@ -1,6 +1,6 @@
 // How each element is built from parts, as confirmed by Bjørn 31.10.2026. Background and sources: docs/foga-system.md.
 // Byggeregler D1, D5, X9 (docs/byggeregler.md).
-import { fogaPart } from './parts';
+import { RULES, type InFrameParams } from '../rules/rules';
 
 export interface WallRecipe {
   /** Post profile for every wall post (end, straight, corner, T, cross). Cut to the wall height without feet. */
@@ -243,8 +243,10 @@ export interface Recipes {
 /** Same rule for a free-standing textile wall and a system wall that stands free (Bjørn 1.11.2026). */
 const SUPPORT: SupportRule = { min: 2, minFrom: 1000, maxEnd: 1000, maxGap: 3000 };
 
-/** Byggeregel X9: a 43TX frame for whole metres c/c stands this much shorter (970 is 1 m, 1970 is 2 m …). */
-const METRE_GAP = 30;
+/** Byggeregel X2, X9: a 43TX frame for whole metres c/c stands the side deduction and the air shorter (970 is 1 m, 1970
+ *  is 2 m … with today's 20 + 10). Read from the rules, so a changed air changes every standard size (Bjørn 29.11.2026:
+ *  the rules never say two things). */
+export const metreGap = (s: Pick<InFrameParams, 'side' | 'air'>) => s.side + s.air;
 
 /** Byggeregel X9: Flex c/c steps the 43TX standard lengths follow, mm (Bjørn 29.11.2026). */
 const STANDARD_CC = { step: 500, max: 5000 };
@@ -283,8 +285,8 @@ export const RECIPES: Recipes = {
     // threadMin: placeholder until Bjørn gives the shortest piece 609 fits
     splice: { thread: '609', slide: { code: '604', perRail: 2 }, threadMin: 300 },
     maxRail: MAX_RAIL,
-    standard: standardLengths(STANDARD_CC, METRE_GAP, fogaPart(FRAME_PROFILE).section![0], MAX_RAIL),
-    metreGap: METRE_GAP,
+    standard: standardLengths(STANDARD_CC, metreGap(RULES.textile.inFrame), RULES.textile.inFrame.prof, MAX_RAIL),
+    metreGap: metreGap(RULES.textile.inFrame),
     minSplice: 50,
     brace: '90',
     spliceBrace: 150,
@@ -298,7 +300,7 @@ export const RECIPES: Recipes = {
       foot: { code: '740', along: 400, across: 400 },
       smallFoot: { code: '730', along: 250, across: 300 },
       // Byggeregel X8 (Bjørn 29.11.2026): «1 m» is the standard 1 m frame, 970 (1000 − 30 in the building system)
-      support: { ...SUPPORT, slack: METRE_GAP },
+      support: { ...SUPPORT, slack: metreGap(RULES.textile.inFrame) },
     },
   },
   beam: { profile: '292', coupling: { code: '600', perEnd: 2 }, hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' }, lift: { profile: '94', length: 80, post: '609', hook: '600' }, half: { profile: '92', length: 80 } },
@@ -354,3 +356,27 @@ export const RECIPES: Recipes = {
     stock: { length: 1020, depth: 520, ral: '9010' },
   },
 };
+
+const ofRules = new WeakMap<InFrameParams, TextileFrameRecipe>();
+/**
+ * Byggeregel X2, X8, X9: the textile frame recipe for these frame rules (Kostgrunnlag › Regler). The standard lengths,
+ * the whole-metre gap and the 1 m slack of the foot plate rule are derived from the side deduction, the air and the
+ * frame profile, so changing one changes all of them (Bjørn 29.11.2026). `RECIPES.textileFrame` is the one for the
+ * app's default rules.
+ */
+export function textileFrameOf(s: InFrameParams): TextileFrameRecipe {
+  const d = RULES.textile.inFrame;
+  if (s === d || (s.side === d.side && s.air === d.air && s.prof === d.prof)) return RECIPES.textileFrame;
+  const hit = ofRules.get(s);
+  if (hit) return hit;
+  const r = RECIPES.textileFrame;
+  const gap = metreGap(s);
+  const own: TextileFrameRecipe = {
+    ...r,
+    standard: standardLengths(STANDARD_CC, gap, s.prof, MAX_RAIL),
+    metreGap: gap,
+    feet: { ...r.feet, support: { ...r.feet.support, slack: gap } },
+  };
+  ofRules.set(s, own);
+  return own;
+}

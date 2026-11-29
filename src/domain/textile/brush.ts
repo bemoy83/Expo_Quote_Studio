@@ -12,7 +12,7 @@ import { MAGNET } from '../joints';
 import { cornerEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
 import { endReach } from './fixings';
-import { RECIPES } from '../../foga/recipes';
+import { metreGap } from '../../foga/recipes';
 
 /** b moved `d` m toward a. */
 const shorter = (a: Point, b: Point, d: number): Point => {
@@ -81,7 +81,7 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
     const r = addTextileSpan(v, rules, plan.wall.id, plan.s, t0, t1);
     return 'error' in r ? r : { v: r.v, mounted: { id: r.id } };
   }
-  if (standard) b = shorter(a, b, RECIPES.textileFrame.metreGap / 1000);
+  if (standard) b = shorter(a, b, metreGap(rules.textile.inFrame) / 1000);
   [a, b] = toFrameEnd(v, a, b);
   const r = addFreeTextile(v, rules, a, b);
   if (!('error' in r)) return { v: r.v, free: { id: r.id } };

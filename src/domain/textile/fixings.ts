@@ -2,7 +2,7 @@
 // never because it fits a slot between two posts (Bjørn 29.11.2026). This file holds the two parts of that rule read
 // from the wall's own geometry: how far along a face a frame may reach (room), and where it can be fastened. Inside a
 // span and gross over a free wall end are two outcomes of the same rule, never two types. Pure.
-import { minLength, RECIPES, type FootPlate } from '../../foga/recipes';
+import { minLength, RECIPES, textileFrameOf, type FootPlate } from '../../foga/recipes';
 import { minSupports, spreadSupports } from '../../calc/supports';
 import type { Rules } from '../../rules/rules';
 import { faceNormal, type FaceSide } from '../faces';
@@ -164,7 +164,7 @@ export interface FrameHold {
 export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: number, held: { from: boolean; to: boolean } = { from: false, to: false }): FrameHold {
   const posts = wallPosts(v, w);
   const fixings = fixingPosts(posts, f0, f1, rules, held);
-  const f = RECIPES.textileFrame.feet;
+  const f = textileFrameOf(rules.textile.inFrame).feet;
   const foot = (f1 - f0) * 1000 < minLength(f.support) - EPS ? f.smallFoot : f.foot;
   const L = wallLength(w);
   const clear = (foot.along + RECIPES.wall.footprint.along) / 2000;
