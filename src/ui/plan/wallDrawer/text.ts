@@ -93,7 +93,7 @@ export function wallHint(x: { O?: Opening; door: boolean; surface?: 'header' | '
   if (felt && x.upper) return 'Fargen gjelder det øvre feltet over mellomskinnen · uten egen farge har det veggens · ← → bytter øvre felt · klikk feltet igjen for hele veggen'
   if (felt) return 'Fargen eller et motiv i Profilering dekker dette feltet · «+ Dekal» legger en dekal på · ← → bytter felt · «Hyller og heng» for tilbehør · klikk feltet igjen for hele veggen'
   if (S) return 'Dra hyllen opp eller ned i steg på 50 mm, eller til et annet felt · en rad flyttes samlet, «Bare denne» tar én hylle ut · Alt + dra kopierer · minst 100 mm lysmål mellom hyller · Delete fjerner'
-  if (T) return 'Dra rammen for å flytte · håndtakene endrer størrelsen · klikk et motiv for trykk · Delete fjerner'
+  if (T) return 'Dra rammen for å flytte langs veggen · grepene endrer lengde og høyde, Fin og Fri gir finere steg · klikk et motiv for trykk · Delete fjerner'
   if (F)
     return F.full
       ? 'Dra for å flytte til en annen plate · klikk et motiv for å bytte · Delete fjerner'

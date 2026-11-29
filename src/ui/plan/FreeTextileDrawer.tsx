@@ -4,7 +4,7 @@
 import { FlipHorizontal2 } from 'lucide-react'
 import { useRef } from 'react'
 import type { FreeFrame } from '../../calc/textile/free'
-import type { FaceKey } from '../../domain/textile/free'
+import { freeGripEnds, type FaceKey } from '../../domain/textile/free'
 import type { Motif, Variant } from '../../domain/types'
 import { ALU_POST, BORDER_STRONG, FEET, LAYER_COLOR } from '../colors'
 import { IconButton, Section } from '../controls'
@@ -17,7 +17,8 @@ import { DrawerHead } from './drawerParts'
 import { Raise, TextileFace } from './elevation'
 import { WIRE_ROOM } from './raiseDrawing'
 import { hintLine, REUSE_NOTE } from './drawerText'
-import { planScale } from './planScale'
+import { planScale, sizePx } from './planScale'
+import { useTextileGrips, type TextileInDrawing } from './textileGrips'
 import { useElementSize } from '../useElementSize'
 import { FreeElevationDims } from './wallDrawer/ElevationDims'
 import { frame } from './wallDrawer/elevationMeasure'
@@ -44,6 +45,8 @@ export function FreeTextileDrawer(p: Props) {
   // Measured on a box the svg fills, as in the wall drawer (WallElevation): the dimension margins are screen px
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)
+  const px = useRef((n: number) => n)
+  const { grips, heightDrag } = useTextileGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
   const t = freeTextiles(v).find((x) => x.id === f.textileId)
   if (!t) return null
   const face: FaceKey = p.selection.face ?? 'a'
@@ -66,8 +69,26 @@ export function FreeTextileDrawer(p: Props) {
   const over = f.wireAt ?? []
   const wires = (over.length ? [...over, ...(f.corners.from ? [0] : []), ...(f.corners.to ? [f.length] : [])] : []).map((a) => ({ x: Math.min(Math.max(x(a), 0), W), len: 0 }))
   const PAD = 0.18
-  const view = frame(size, W, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0 })
+  // While its height is dragged, room for the tallest textile, so the drawing keeps its scale under the pointer
+  const above = Math.max(wires.length ? WIRE_ROOM : 0, heightDrag ? rules.textile.maxHeight - H + WIRE_ROOM : 0)
+  const view = frame(size, W, H, [], { chainOver: true, above })
   const sc = planScale(1 / view.u, {})
+  px.current = (n) => sizePx(sc, n)
+  // Its grips (textileGrips.tsx): the height on top, and each end that is not in a 92LTX corner (X12)
+  const len = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) || 1
+  const sign = face === 'a' ? 1 : -1
+  const clampX = (n: number) => Math.min(Math.max(n, 0), W)
+  const inDrawing: TextileInDrawing = {
+    id: t.id,
+    what: 'textile',
+    ends: freeGripEnds(v, t).map((end) => ({ end, x: clampX(x(end === 'from' ? 0 : f.length)) })),
+    cx: W / 2,
+    top: 0,
+    mid: H / 2,
+    ax: [(sign * (t.to[0] - t.from[0])) / len, (sign * (t.to[1] - t.from[1])) / len],
+    from: t.from,
+    to: t.to,
+  }
   // Where the feet stand along the face, for the chain under it
   const feet = f.supports.map(x).filter((t) => t > 1e-6 && t < W - 1e-6)
   const braces = f.braces.map(x)
@@ -92,7 +113,7 @@ export function FreeTextileDrawer(p: Props) {
             .filter(Boolean)
             .join(' · ')}
         </p>
-        {/* Byggeregel X18: the same settings as a frame on a wall; only «Fra gulv» is left out, it stands on the floor */}
+        {/* Byggeregel X18: the same settings as a frame on a wall */}
         <TextileSettings v={v} id={t.id} face={face} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />
 
         <div className="wd-foot">
@@ -123,10 +144,11 @@ export function FreeTextileDrawer(p: Props) {
             <line x1={-PAD} y1={H + 0.03} x2={W + PAD} y2={H + 0.03} stroke={BORDER_STRONG} strokeWidth={0.01} />
 
             <FreeElevationDims title={`${f.pos} · side ${face.toUpperCase()}`} W={W} H={H} feet={feet} braces={braces} top={view.top} sc={sc} />
+            {grips(inDrawing)}
           </svg>
         </div>
       </div>
-      <div className="wd-hint">{hintLine(near && neighbourText(near), beams, F.fill === 'reuse' && REUSE_NOTE, 'Dra veggen i planen for å flytte den', 'målene under viser hvor føttene står', 'Delete fjerner')}</div>
+      <div className="wd-hint">{hintLine(near && neighbourText(near), beams, F.fill === 'reuse' && REUSE_NOTE, 'Dra veggen i planen for å flytte den', 'grepene endrer lengde og høyde', 'målene under viser hvor føttene står', 'Delete fjerner')}</div>
     </section>
   )
 }

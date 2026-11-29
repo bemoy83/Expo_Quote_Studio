@@ -12,7 +12,7 @@ import { useSweep, type PaintTool } from '../paintTools'
 import { heightName, HEIGHTS, outerHeight } from '../../../domain/podiums'
 import { shelfStop } from '../../../domain/podiumShelves'
 import { RECIPES } from '../../../foga/recipes'
-import { ALU, ALU_POST, BORDER_STRONG, INK, INK_MUTED, SUNKEN, SURFACE } from '../../colors'
+import { ALU, ALU_POST, BORDER_STRONG, INK, INK_MUTED, SUNKEN } from '../../colors'
 import { useElementSize } from '../../useElementSize'
 import { Chain } from '../DimChain'
 import { DIM_NEAR as NEAR, DIM_TOTAL as TOTAL } from '../dims'
@@ -20,7 +20,7 @@ import { planScale, sizePx } from '../planScale'
 import { frame } from '../wallDrawer/elevationMeasure'
 import { findMotif } from '../../motifs'
 import { plateColor } from '../../env'
-import { Handles, Print, type Edge } from '../drawerParts'
+import { ElevationGrip, Handles, Print, type Edge } from '../drawerParts'
 import { lightBands, type ElevationDecal, type ElevationPart, type ElevationPrint } from './podiumView'
 
 const R = RECIPES.counter
@@ -207,39 +207,28 @@ export function PodiumElevation({ parts: given, length, h: hTop, title, fill, ch
   })()
   const pick = (i: number, light: number | undefined) => onPick?.(chosen?.part === i && chosen.light === light ? undefined : { part: i, light })
 
-  /** A grip at (cx, cy) labelled `label`, dragged up and down. */
-  const grip = (key: string, cx: number, cy: number, label: string, live: boolean, start: (y0: number) => Drag, move: (d: Drag, mm: number) => Drag, done: (d: Drag) => void) => {
-    const w = px(label.length * 6 + 12)
-    const gh = px(16)
-    return (
-      <g
-        key={key}
-        style={{ cursor: 'ns-resize', touchAction: 'none' }}
-        aria-label={`Dra: ${label}`}
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => {
-          e.stopPropagation()
-          ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
-          setDrag(start(svgY(e)))
-        }}
-        onPointerMove={(e) => {
-          if (!drag) return
-          const next = move(drag, (drag.y0 - svgY(e)) * 1000)
-          if (JSON.stringify(next) !== JSON.stringify(drag)) setDrag(next)
-        }}
-        onPointerUp={() => {
-          if (drag) done(drag)
-          setDrag(null)
-        }}
-        onPointerCancel={() => setDrag(null)}
-      >
-        <rect x={cx - w / 2} y={cy - gh / 2} width={w} height={gh} rx={gh / 2} style={{ fill: live ? INK : SURFACE, filter: 'drop-shadow(0 1px 2px rgb(0 0 0 / 0.25))' }} />
-        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" className="num" style={{ font: `500 ${px(9.5)}px var(--font-ui)`, fill: live ? SURFACE : INK }} pointerEvents="none">
-          {label}
-        </text>
-      </g>
-    )
-  }
+  /** A grip at (cx, cy) labelled `label`, dragged up and down (the drawers' one grip, ElevationGrip). */
+  const grip = (key: string, cx: number, cy: number, label: string, live: boolean, start: (y0: number) => Drag, move: (d: Drag, mm: number) => Drag, done: (d: Drag) => void) => (
+    <ElevationGrip
+      key={key}
+      cx={cx}
+      cy={cy}
+      label={label}
+      live={live}
+      px={px}
+      onStart={(e) => setDrag(start(svgY(e)))}
+      onDrag={(e) => {
+        if (!drag) return
+        const next = move(drag, (drag.y0 - svgY(e)) * 1000)
+        if (JSON.stringify(next) !== JSON.stringify(drag)) setDrag(next)
+      }}
+      onEnd={() => {
+        if (drag) done(drag)
+        setDrag(null)
+      }}
+      onCancel={() => setDrag(null)}
+    />
+  )
   const topGrip = (t: (typeof sections)[number]) =>
     grip(
       `t${t.section}`,

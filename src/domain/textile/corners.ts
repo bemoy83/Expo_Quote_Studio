@@ -65,3 +65,17 @@ export function cornerEnds(v: Pick<Variant, 'textiles'>): Map<string, CornerEnds
   return out;
 }
 
+
+/** Byggeregel X7: textile wall `id` and every one joined to it through 92LTX corners, one after another (an L, a U). As
+ *  only frames of the same height are joined, they change height together (X14). */
+export function cornerGroup(v: Pick<Variant, 'textiles'>, id: string): string[] {
+  const ends = cornerEnds(v);
+  const out = [id];
+  for (let i = 0; i < out.length; i++) {
+    const t = v.textiles.find((x) => x.id === out[i]);
+    if (!t) continue;
+    const at = [ends.get(t.id)?.from && t.from, ends.get(t.id)?.to && t.to].filter((p): p is Point => !!p);
+    for (const o of v.textiles) if (!out.includes(o.id) && at.some((p) => isEnd(o, p))) out.push(o.id);
+  }
+  return out;
+}
