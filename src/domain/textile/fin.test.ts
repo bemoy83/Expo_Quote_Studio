@@ -42,6 +42,21 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     expect(production(s.v, RULES, '').free.map((f) => f.length)).toEqual([1470]);
   });
 
+  it('on a wall that starts on 250: the ends on the stand\'s 500 grid the pen shows, a step in from the wall\'s end', () => {
+    // An inner wall (2.25, 2)–(5.25, 2): the frame lies where the dots are, not 250 off them (Bjørn 29.11.2026)
+    const v = paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2.25, 2], [5.25, 2]);
+    const r = drawTextile(v, RULES, [3, 2], [4.5, 2], { x: 3.1, y: 2.1 }, 'standard');
+    if (!('mounted' in r)) throw new Error('expected mounted');
+    const t = wallTextiles(r.v)[0];
+    const w = r.v.walls.find((x) => x.id === t.wallId)!;
+    const at = (u: number) => Math.round((w.from[0] + Math.sign(w.to[0] - w.from[0]) * u) * 1000) / 1000;
+    expect([at(t.from), at(t.from + t.width)].sort()).toEqual([3, 4.5]);
+    const e = drawTextile(v, RULES, [2.25, 2], [4.5, 2], { x: 2.3, y: 2.1 }, 'standard');
+    if (!('mounted' in e)) throw new Error('expected mounted');
+    const te = wallTextiles(e.v)[0];
+    expect([at(te.from), at(te.from + te.width)].sort()).toEqual([2.5, 4.5]);
+  });
+
   it('with Fri as drawn, a cut', () => {
     const r = drawTextile(row(), RULES, [1, 2], [2.03, 2], { x: 1, y: 2 }, 'free');
     if (!('free' in r)) throw new Error('expected free');

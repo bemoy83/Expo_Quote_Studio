@@ -512,7 +512,9 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   - **Uten noe:** hele meter, som over.
   - **Fin** (Shift): standardlengdene, både c/c − 30 og c/c + 40 (470, 540, 970, 1040 …), så lageret gjenbrukes uten
     kapp, på samme måte som 250-modulene på systemveggen. Frittstående går streken i 500-steg og bygges i −30-serien (470, 970, 1470 …). På
-    vegg går endene i 500-steg fra veggens start, så en ende kan stå midt i et felt (inne i et felt c/c − 30). Forbi en
+    vegg står endene på standens 500-nett, prikkene pennen viser (Bjørn 29.11.2026), så en ende kan stå midt i et felt
+    (inne i et felt c/c − 30). Står veggen på 250, går Fin ett steg inn fra veggenden, 250 fra stolpen; et klikk på
+    flaten fyller den fortsatt fra stolpe til stolpe. Forbi en
     fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En 470
     midt i et felt holdes av én 520 (X19: under 1 m holder én veltesikring).
   Pennen tegner det den viser (Bjørn 29.11.2026): med Fin viser den en 500-modul og 500-prikkene og drar i 500-steg

@@ -101,7 +101,10 @@ function longestMounted(v: Variant, rules: Rules, plan: Extract<TextilePlan, { k
   const at = (m: number) => (step === 'standard' ? standardEnd(v, rules, plan.wall, plan.s, fixed, m, out) : step === 'metre' ? fixed + out * Math.floor((m - fixed) * out + EPS) : r3(m));
   let last = moving;
   for (let k = 1; ; k++) {
-    const m = at(moving - out * k * back);
+    const raw = moving - out * k * back;
+    // Stops once the pen's step has come back past the shortest span, whatever the end snaps to
+    if ((raw - fixed) * out < minSpan(rules) - EPS) return null;
+    const m = at(raw);
     if ((m - fixed) * out < minSpan(rules) - EPS) return null;
     if (Math.abs(m - last) < EPS) continue;
     last = m;
