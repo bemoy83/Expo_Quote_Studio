@@ -281,8 +281,8 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
   }
   if (hit?.textileId || hit?.foilId) {
     const deco = wallTextiles(P.v).find((x) => x.id === hit.textileId) ?? P.v.foils.find((x) => x.id === hit.foilId)
-    if (deco) P.onSelect({ wallId: deco.wallId, side: sideOf(P.v, deco), ...(hit.textileId ? { textileId: deco.id } : { foilId: deco.id }) })
-    return
+    // A textile wall on foot plates is not on a wall: it is chosen below
+    if (deco) return P.onSelect({ wallId: deco.wallId, side: sideOf(P.v, deco), ...(hit.textileId ? { textileId: deco.id } : { foilId: deco.id }) })
   }
   if (hit?.objectId) P.onSelect({ objectId: hit.objectId })
   else if (hit?.beamId) P.onSelect({ beamId: hit.beamId })
