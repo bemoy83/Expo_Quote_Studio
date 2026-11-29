@@ -54,7 +54,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   *Bjørn 31.10.2026, 1.11.2026 og 15.11.2026 · kode `src/domain/edit.ts`, `src/ui/drag.ts` · test `src/domain/standWalls.test.ts`, `src/ui/drag.test.ts`*
 - **V9 Vegglinje.** En systemvegg eller tekstilvegg kan stå på hvilken som helst linje i 250-rasteret, ikke bare på
   metrelinjene. Uten Shift tegner penselen i hele meter på metrelinjene; med Shift eller «Fin» viser den 250 på den
-  250-linjen som er nærmest pekeren, og draget svinger på 250-noder. Modulene legges i hele meter fra start og resten
+  250-linjen som er nærmest pekeren, og draget svinger på 250-noder. Tekstilpennen med Fin viser og tegner i 500 og med
+  Fri i 10 mm fra 250-noden nærmest trykket (X9). Modulene legges i hele meter fra start og resten
   sist (V1). Rom står også i 250-rasteret (R5, R7).
   *Bjørn 14.11.2026 · kode `src/domain/grid.ts`, `src/domain/runDraw.ts` · test `src/domain/runDraw.test.ts`*
 - **V10 Møte mellom stolper.** Treffer en vegg en annen vegg der den andre ikke har stolpe (en ende mot den, eller to

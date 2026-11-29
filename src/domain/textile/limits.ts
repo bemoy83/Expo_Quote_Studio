@@ -20,7 +20,7 @@ export type TextileStep = 'metre' | 'standard' | 'free';
 /** The step of a drag: Fri wins over Fin, as they never are on together. */
 export const textileStepOf = (fine: boolean, free: boolean): TextileStep => (free ? 'free' : fine ? 'standard' : 'metre');
 
-/** Byggeregel X9: with Fin a frame on a wall ends on the 500 grid from the wall's start (Bjørn 29.11.2026: «500 steg»),
+/** Byggeregel X9: with Fin the textile pen draws in 500 on the stand's 500 grid, on a wall too (Bjørn 29.11.2026: «500 steg»),
  *  so inside a span it is a c/c − 30 standard and past a free end gross. m. */
 export const STANDARD_STEP = STANDARD_CC.step / 1000;
 

@@ -282,7 +282,7 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
   const sign = on.end === 'to' ? 1 : -1
   const along = (sign * ((q[0] - p0[0]) * (run.to[0] - run.from[0]) + (q[1] - p0[1]) * (run.to[1] - run.from[1]))) / len
   // With Fin the finest step it is built in (Bjørn 28.11.2026): a takdrager in 500, a wall in 250; a textile wall's end
-  // follows the pointer in 10 mm with Fin and Fri alike, Fin putting it on a standard length (X9)
+  // follows the pointer in 10 mm, Fin putting it on a standard length on the stand's 500 grid (X9), Fri as dragged
   const textile = on.what === 'textile' || on.what === 'frame'
   const how = textileStepOf(fine, textile && free)
   const step = how !== 'metre' ? (on.what === 'beam' ? BEAM_UNIT : textile ? TEXTILE_UNIT : CELL) : 1

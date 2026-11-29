@@ -64,8 +64,8 @@ function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: '
 }
 
 /** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, or free-standing. `step` (Bjørn
- *  29.11.2026, limits.ts): `metre`, drawn in whole metres; `standard` (Fin), on a wall its ends on the 500 grid from the
- *  wall's start, free-standing in 500 steps; `free` (Fri), as drawn (Byggeregel X9). A free-standing run is stored as
+ *  29.11.2026, limits.ts): `metre`, drawn in whole metres; `standard` (Fin), on a wall its ends on the stand's 500 grid,
+ *  free-standing in 500 steps; `free` (Fri), as drawn (Byggeregel X9). A free-standing run is stored as
  *  the stroke: the calc builds the frame on it, half the side deduction and air in at each free end (a 2 m stroke is a
  *  1970 frame) and out to the corner point at a 92LTX, so strokes drawn on from one another meet in a corner (X7, X8). */
 export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { x: number; y: number }, step: TextileStep = 'free'): TextileResult {
@@ -114,7 +114,7 @@ function longestMounted(v: Variant, rules: Rules, plan: Extract<TextilePlan, { k
 }
 
 /** Byggeregel X9 with Fin: the span drawn [t0, t1] with its ends where Fin puts them (fixings.standardEnd): an end on
- *  the wall on the 500 grid first, then the other from it. */
+ *  the wall on the stand's 500 grid first, then the other from it. */
 function standardSpan(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, t0: number, t1: number): [number, number] {
   const L = wallLength(plan.wall);
   if (t0 > -EPS) {
