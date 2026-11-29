@@ -1,4 +1,4 @@
-// The grips of a chosen textile wall in a drawer's drawing (Bjørn 29.11.2026: one grip for all, Disker og podier as the
+// The grips in a drawer's drawing: of a chosen textile wall (Bjørn 29.11.2026: one grip for all, Disker og podier as the
 // model), the same in the wall drawer (a frame on a wall) and the textile drawer (on foot plates): a height grip on the
 // top, labelled with the height (heightGrips.ts), and a round grip on each end that moves, dragged along. An end grip
 // is the plan's end grip (plan/grips.ts `dragGrip`), so the drawing stops where the plan does (X12, X19). Both follow
@@ -8,6 +8,7 @@ import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } 
 import type { RunEnd } from '../../domain/grips'
 import type { Point, Variant } from '../../domain/types'
 import { useFine } from '../fine'
+import { fineKeys } from '../fineKeys'
 import { ElevationGrip } from './drawerParts'
 import { dragGrip } from './grips'
 import { dragHeight, heightLabel, heightOf, type HeightOn } from './heightGrips'
@@ -42,7 +43,7 @@ interface Deps {
 
 /** The grips of the chosen textile wall `t`, and whether its height is being dragged (the drawing then keeps its
  *  scale, room for the tallest textile over it, so it does not move under the pointer). */
-export function useTextileGrips({ v, px, onEdit, onToast }: Deps): {
+export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
   grips: (t: TextileInDrawing) => ReactNode
   /** The height grip of `on` alone, at `cx` on its top `top` in the drawing (a system wall, V19). */
   heightGrip: (on: HeightOn, cx: number, top: number) => ReactNode
@@ -66,8 +67,7 @@ export function useTextileGrips({ v, px, onEdit, onToast }: Deps): {
   const move = (e: RPointerEvent, t?: TextileInDrawing) => {
     const g = d.current
     if (!g) return
-    const fin = e.shiftKey || (fine && !e.altKey)
-    const fri = e.altKey || (!e.shiftKey && free)
+    const { fine: fin, free: fri } = fineKeys(e, fine, free)
     if (g.drag.kind === 'height') {
       const next = dragHeight(g.v0, g.drag.on, g.drag.h0 + (g.y0 - e.clientY) / g.scale, fin, fri)
       if (g.moved || next !== g.v0) edit(next)

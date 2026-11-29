@@ -1,6 +1,7 @@
 // The plan's pointer handling. A press starts one drag kind (types.ts) chosen by the pen in hand, or for Velg by what
 // lies under the pointer (select.ts); each move and the release go to that kind's own file. Also the hover point,
 // the previews' state and drag and drop from Profilering.
+import { fineKeys } from '../../fineKeys'
 import { useCallback, useEffect, useRef, useState, type DragEvent as RDragEvent, type PointerEvent as RPointerEvent } from 'react'
 import type { Rect } from '../../../domain/floor/tiles'
 import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
@@ -162,7 +163,7 @@ export function usePlanPointer(input: PlanPointerInput) {
   /** Shift held or «Fin» on, read again on every move: a drawn takdrager across in 50 mm steps off the 1 m grid
    *  (Byggeregel T15), a room (R5), an inner wall (V7) and a grip in 250. The drawing pens read it in their own way below. */
   const moveKeys = (d: Drag, e: { shiftKey: boolean; altKey: boolean }) => {
-    if (d.kind === 'beam' || d.kind === 'room' || d.kind === 'wall' || d.kind === 'grip') d.fine = e.shiftKey || (input.fine && !e.altKey)
+    if (d.kind === 'beam' || d.kind === 'room' || d.kind === 'wall' || d.kind === 'grip') d.fine = fineKeys(e, input.fine, false).fine
     if (d.kind === 'grip') d.free = freeOf(e.shiftKey, e.altKey)
   }
 

@@ -13,7 +13,7 @@ import type { Part } from '../../domain/joints'
 import { wallHeight } from '../../rules/rules'
 import { place, rules } from '../env'
 import { gripsOf, gripWith, type GripOn, type PlanGrip } from '../plan/grips'
-import { heightGripsOf, type HeightOn } from '../plan/heightGrips'
+import { heightGripsOf, sameHeightOn, type HeightOn } from '../plan/heightGrips'
 import type { Point } from '../../domain/types'
 import type { PlanSelection } from '../plan/selection'
 
@@ -103,7 +103,7 @@ export function gripSprites(v: Variant, grips: SceneGrip[], camera: THREE.Perspe
     s.scale.setScalar(scale * (on ? 1.25 : 1) * (x.kind === 'rotate' ? 1.35 : 1))
     s.renderOrder = 20
     g.add(s)
-    if (x.kind === 'height' && label && JSON.stringify(x.height) === JSON.stringify(label.on)) g.add(labelSprite(label.text, world(v, x), scale))
+    if (x.kind === 'height' && label && sameHeightOn(x.height, label.on)) g.add(labelSprite(label.text, world(v, x), scale))
   }
   return g
 }

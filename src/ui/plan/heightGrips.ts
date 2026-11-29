@@ -2,7 +2,7 @@
 // each kind of thing says here what its grip changes, where it stands, the heights it may take and what a drag stores.
 // The drawers' drawings and the 3D view go through this file; a grip shows only on what is chosen, so a press and drag on
 // a thing is always a move. To give a new kind of thing a height grip: add it to HeightOn, heightGripsOf, heightOf,
-// heightLabel, heightHint and dragHeight.
+// heightLabel, heightHint and dragHeight. Textile walls, sections of Disker og podier and system walls have one.
 import type { Point, Variant } from '../../domain/types'
 import { kindOf, type PlanSelection } from './selection'
 import { toPlan } from '../../domain/counterShape'
@@ -23,6 +23,9 @@ export type HeightOn = { what: 'textile'; id: string } | { what: 'podium'; id: s
 const wallSteps = () => [0, ...rules.wall.raise.lengths].map((len) => ({ len, top: len ? raiseTop(len, rules) : Math.round(wallHeight(rules) * 1000) }))
 /** A system wall's top, m from the floor. */
 const wallTopOf = (raise: number | undefined) => (raise ? raiseTop(raise, rules) : Math.round(wallHeight(rules) * 1000)) / 1000
+
+/** The same thing's height grip. */
+export const sameHeightOn = (a: HeightOn, b: HeightOn) => a.what === b.what && a.id === b.id && (a.what !== 'podium' || (b.what === 'podium' && a.section === b.section))
 
 /** A height grip and where it stands: on the middle of the top, plan m, `top` m from the floor. */
 export interface HeightGrip {

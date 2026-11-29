@@ -18,7 +18,7 @@ import { Raise, TextileFace } from './elevation'
 import { WIRE_ROOM } from './raiseDrawing'
 import { hintLine, REUSE_NOTE } from './drawerText'
 import { planScale, sizePx } from './planScale'
-import { useTextileGrips, type TextileInDrawing } from './textileGrips'
+import { useElevationGrips, type TextileInDrawing } from './elevationGrips'
 import { useElementSize } from '../useElementSize'
 import { FreeElevationDims } from './wallDrawer/ElevationDims'
 import { frame } from './wallDrawer/elevationMeasure'
@@ -46,7 +46,7 @@ export function FreeTextileDrawer(p: Props) {
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)
   const px = useRef((n: number) => n)
-  const { grips, heightDrag } = useTextileGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
+  const { grips, heightDrag } = useElevationGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
   const t = freeTextiles(v).find((x) => x.id === f.textileId)
   if (!t) return null
   const face: FaceKey = p.selection.face ?? 'a'
@@ -74,7 +74,7 @@ export function FreeTextileDrawer(p: Props) {
   const view = frame(size, W, H, [], { chainOver: true, above })
   const sc = planScale(1 / view.u, {})
   px.current = (n) => sizePx(sc, n)
-  // Its grips (textileGrips.tsx): the height on top, and each end that is not in a 92LTX corner (X12)
+  // Its grips (elevationGrips.tsx): the height on top, and each end that is not in a 92LTX corner (X12)
   const len = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) || 1
   const sign = face === 'a' ? 1 : -1
   const clampX = (n: number) => Math.min(Math.max(n, 0), W)

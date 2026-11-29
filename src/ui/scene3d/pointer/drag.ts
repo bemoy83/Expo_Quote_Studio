@@ -1,5 +1,6 @@
-// Velg in the 3D view, as in the plan: a press picks what to drag (decor or a shelf on its face, furniture, the top of
-// a section of Disker og podier (its height, Byggeregel K18), a room, an inner wall, a free-standing textile wall), a move drags it, a release drops it or, without moving, selects what was pressed. Anything else orbits
+// Velg in the 3D view, as in the plan: a press picks what to drag (a grip of what is chosen, its height grip, decor or a
+// shelf on its face, furniture and counters, a room, an inner wall, a free-standing textile wall), a move drags it, a
+// release drops it or, without moving, selects what was pressed. Anything else orbits
 // the camera. A click is a click, a drag is never one (Bjørn 9.11.2026): letting go after a drag (or an orbit) leaves the
 // selection as it was, so the drawer does not open when something is only moved.
 import { moduleMovedBy } from '../../../domain/grid'
@@ -16,6 +17,7 @@ import type { Foil, Motif, Point, Shelf, TextileWall, Variant, Wall } from '../.
 import { dragGrip, type GripOn } from '../../plan/grips'
 import { gripWorld, type SceneGrip } from '../grips'
 import { dragHeight, heightOf, type HeightOn } from '../../plan/heightGrips'
+import { fineKeys } from '../../fineKeys'
 import { dragBeam, dragFreeTextile, dragRoom, dragWall, dropObject, dropRoom, roomDrag, wallDrag, type FreeDrag, type RoomDrag, type WallDrag } from '../../drag'
 import { standardRuns } from '../../../calc/beams/beams'
 import { place, rules } from '../../env'
@@ -62,7 +64,8 @@ export type Drag =
   /** A grip of what is chosen (scene3d/grips.ts), on a level plane at its height, from the sketch at the press: what the
    *  plan's grip stores, shown live; `error`/`toast` told on release. */
   | { kind: 'grip'; on: GripOn; p0: Point; y: number; v0: Variant; moved: boolean; error?: string; toast?: string }
-  /** The height grip of what is chosen (plan/heightGrips.ts: a textile wall, a section of Disker og podier) dragged up
+  /** The height grip of what is chosen (plan/heightGrips.ts: a textile wall, a section of Disker og podier, a system
+   *  wall) dragged up
    *  and down on an upright plane through it, from the sketch at the press, in its steps, shown live. Dragging the
    *  thing itself always moves it (Bjørn 29.11.2026). */
   | { kind: 'height'; on: HeightOn; h0: number; y0: number; at: THREE.Vector3; v0: Variant; moved: boolean }
@@ -167,7 +170,8 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
   if (drag.kind === 'height') {
     const y = hits.onUpright(e, drag.at)
     if (y === null) return
-    const next = dragHeight(drag.v0, drag.on, drag.h0 + y - drag.y0, e.shiftKey || (P.fine && !e.altKey), e.altKey || (!e.shiftKey && P.free))
+    const k = fineKeys(e, P.fine, P.free)
+    const next = dragHeight(drag.v0, drag.on, drag.h0 + y - drag.y0, k.fine, k.free)
     if (!drag.moved && next === drag.v0) return
     started(P, drag)
     P.onEdit(() => next, false)
@@ -176,7 +180,8 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
   if (drag.kind === 'grip') {
     const q = hits.onFloor(e, drag.y)
     if (!q) return
-    const r = dragGrip(drag.v0, drag.on, drag.p0, [q.x, q.y], e.shiftKey || (P.fine && !e.altKey), e.altKey || (!e.shiftKey && P.free))
+    const k = fineKeys(e, P.fine, P.free)
+    const r = dragGrip(drag.v0, drag.on, drag.p0, [q.x, q.y], k.fine, k.free)
     if (!r) return
     started(P, drag)
     const d = drag
