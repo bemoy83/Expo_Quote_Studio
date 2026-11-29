@@ -54,8 +54,11 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     const s = drawTextile(row(), RULES, [1.2, 0], [2.3, 0], { x: 1.2, y: 0.1 }, 'standard');
     if (!('mounted' in s)) throw new Error('expected mounted');
     expect(span(s.v)).toEqual([1, 2.5]);
-    // Never shorter than one step: half a span, 470 over one post, which X19 holds only with a foot plate past a wall end
-    expect(drawTextile(row(), RULES, [1.1, 0], [1.3, 0], { x: 1.1, y: 0.1 }, 'standard')).toEqual({ error: expect.stringMatching(/nok stolper/) });
+    // Never shorter than one step: half a span, 470, an end in the middle of it; under a metre one 520 holds it (X19)
+    const h = drawTextile(row(), RULES, [1.1, 0], [1.3, 0], { x: 1.1, y: 0.1 }, 'standard');
+    if (!('mounted' in h)) throw new Error('expected mounted');
+    expect(span(h.v)).toEqual([1, 1.5]);
+    expect(frame(h.v)).toBe(470);
   });
 
   it('past a free wall end: the standard length nearest, c/c − 30 or gross c/c + 40 (X19)', () => {

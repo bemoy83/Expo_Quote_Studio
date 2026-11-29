@@ -59,17 +59,25 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     expect(loose(piece, '520')).toBe(2);
   });
 
-  it('over one post only, it stands with a foot plate past the end, where there is room for one', () => {
-    // A 750 frame from the wall's end post and 0.6 m out: one post, a 730 flush with its free end
-    const v = lone();
-    const w = wallOf(v);
-    const r = frameHold(v, RULES, w, 0.85, 1.6);
+  it('under a metre one post holds it, 520 as one foot plate (Bjørn 29.11.2026: one guard against toppling)', () => {
+    // A 750 frame from the wall's end post and 0.6 m out: one post, no foot
+    const r = frameHold(lone(), RULES, wallOf(lone()), 0.85, 1.6);
     expect(r.problem).toBeNull();
     expect(r.fixings.map((f) => f.at)).toEqual([1]);
-    expect(r.feet.map(r3)).toEqual([1.475]);
-    expect(r.foot.code).toBe('730');
+    expect(r.feet).toEqual([]);
+  });
+
+  it('a metre or more over one post only, it stands with a foot plate past the end, where there is room for one', () => {
+    // A 1050 frame from the wall's end post and 0.9 m out: one post, a 740 flush with its free end
+    const v = lone();
+    const w = wallOf(v);
+    const r = frameHold(v, RULES, w, 0.85, 1.9);
+    expect(r.problem).toBeNull();
+    expect(r.fixings.map((f) => f.at)).toEqual([1]);
+    expect(r.feet.map(r3)).toEqual([1.7]);
+    expect(r.foot.code).toBe('740');
     // Too close to the end post's adjustable foot there is no room for the plate
-    expect(frameHold(v, RULES, w, 0.85, 1.2).problem).toMatch(/fotplate/);
+    expect(frameHold(v, RULES, w, 0.2, 1.25).problem).toMatch(/fotplate/);
   });
 });
 
@@ -113,13 +121,16 @@ describe('X19: fastened where the frame reaches over a post', () => {
 
   it('a frame over only one post cannot be fastened, nor one reaching too far past its last post', () => {
     expect(fixingProblem(fixingPosts(posts, 0.015, 0.75, RULES), 0.015, 0.75)).toMatch(/nok stolper/);
+    // Under a metre one is enough (supportsNeeded)
+    expect(fixingProblem(fixingPosts(posts, 0.015, 0.75, RULES), 0.015, 0.75, undefined, 1)).toBeNull();
     expect(fixingProblem(fixingPosts(posts, 0.015, 3.2, RULES), 0.015, 3.2)).toMatch(/for langt ut/);
     expect(fixingProblem(fixingPosts(posts, 0.015, 1.985, RULES), 0.015, 1.985)).toBeNull();
   });
 
-  it('a frame on a wall that cannot be fastened is refused with the reason', () => {
+  it('a frame on a wall that cannot be fastened is refused with the reason; under a metre one post holds it', () => {
     const v = lone();
     const w = wallOf(v);
-    expect(faceProblem(v, RULES, { id: 'x', wallId: w.id, side: 1, from: 0, width: 0.75 })).toMatch(/nok stolper/);
+    expect(faceProblem(v, RULES, { id: 'x', wallId: w.id, side: 1, from: 0, width: 0.75 })).toBeNull();
+    expect(faceProblem(v, RULES, { id: 'x', wallId: w.id, side: 1, from: 0.1, width: 0.7 })).toMatch(/stolpe/);
   });
 });

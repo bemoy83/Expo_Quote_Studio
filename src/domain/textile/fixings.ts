@@ -196,30 +196,39 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
   };
   past('from');
   past('to');
-  // At least two supports: one post alone holds it only with a foot past the end, flush with the frame's end
+  // At least two supports, one under a metre (Bjørn 29.11.2026: under 1 m one guard against toppling is enough, 520 as a
+  // foot plate). One post alone holds a longer one only with a foot past the end, flush with the frame's end
+  const need = supportsNeeded(rules, f1 - f0);
   const count = () => fixings.length + feet.length + (held.from ? 1 : 0) + (held.to ? 1 : 0);
-  if (count() < RECIPES.textileFrame.wall.fixing.support.min) {
+  if (count() < need) {
     const ends = (['to', 'from'] as const).filter((e) => !held[e] && (e === 'to' ? f1 > L + EPS : f0 < -EPS));
     const e = ends.find((x) => Math.abs((x === 'to' ? f1 - flush : f0 + flush) - fixings[x === 'to' ? fixings.length - 1 : 0].at) >= clear - EPS);
     if (e) feet.push(e === 'to' ? f1 - flush : f0 + flush);
     else problem ??= 'Tekstilveggen når ikke over nok stolper til å festes, og det er ikke plass til en fotplate';
   }
   feet.sort((a, b) => a - b);
-  problem ??= fixingProblem([...fixings, ...feet.map((at) => ({ at, code: foot.code }))], f0, f1, held);
+  problem ??= fixingProblem([...fixings, ...feet.map((at) => ({ at, code: foot.code }))], f0, f1, held, need);
   return { fixings, feet, foot, forced, problem };
 }
 
 const FOOT_ON_FOOT = 'Fotplaten treffer justeringsfoten på veggens endestolpe';
 
+/** Byggeregler X8, X19: the supports a frame `len` m long needs, on a wall as on foot plates (one support rule): one
+ *  guard against toppling under a metre (970 counts as one, X9; Bjørn 29.11.2026), else `min`. */
+export function supportsNeeded(rules: Rules, len: number): number {
+  const f = textileFrameOf(rules.textile.inFrame).feet.support;
+  return len * 1000 < minLength(f) - EPS ? 1 : RECIPES.textileFrame.wall.fixing.support.min;
+}
+
 /**
  * Byggeregel X19, fastening: why frame f0–f1 cannot be fastened there, or null. The fastenings follow the foot plate
- * rule (X2): at least `min` with a 92LTX corner counting as one, none more than `maxGap` apart, and a free end no more
- * than `maxEnd` past the outermost one.
+ * rule (X2): at least `min` (supportsNeeded) with a 92LTX corner counting as one, none more than `maxGap` apart, and a
+ * free end no more than `maxEnd` past the outermost one.
  */
-export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: { from: boolean; to: boolean } = { from: false, to: false }): string | null {
+export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: { from: boolean; to: boolean } = { from: false, to: false }, min = RECIPES.textileFrame.wall.fixing.support.min): string | null {
   const rule = RECIPES.textileFrame.wall.fixing.support;
   const all = [...(held.from ? [f0] : []), ...fixings.map((x) => x.at), ...(held.to ? [f1] : [])].sort((a, b) => a - b);
-  if (all.length < rule.min) return 'Tekstilveggen når ikke over nok stolper til å festes';
+  if (all.length < min) return 'Tekstilveggen når ikke over nok stolper til å festes';
   if (!held.from && (all[0] - f0) * 1000 > rule.maxEnd + EPS) return 'Tekstilveggen stikker for langt ut forbi stolpen den er festet til';
   if (!held.to && (f1 - all[all.length - 1]) * 1000 > rule.maxEnd + EPS) return 'Tekstilveggen stikker for langt ut forbi stolpen den er festet til';
   if (all.some((x, i) => i > 0 && (x - all[i - 1]) * 1000 > rule.maxGap + EPS)) return 'For langt mellom stolpene tekstilveggen kan festes til';
@@ -238,8 +247,8 @@ export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixe
   const L = wallLength(w);
   const step = STANDARD_STEP;
   if (moving > -EPS && moving < L + EPS) {
-    const g = Math.min(L, Math.max(0, Math.round(moving / step) * step));
-    return (g - fixed) * out >= step - EPS ? r3(g) : r3(Math.min(L, Math.max(0, fixed + out * step)));
+    const g = onGrid(w, moving);
+    return (g - fixed) * out >= step - EPS ? g : onGrid(w, fixed + out * step);
   }
   const gap = 2 * MOUNT_INSET;
   const edge = out > 0 ? L : 0;
@@ -252,3 +261,6 @@ export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixe
 }
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
+
+/** Byggeregel X9 with Fin: the point of the 500 grid from wall w's start nearest `u`, on the wall. */
+export const onGrid = (w: Wall, u: number) => r3(Math.min(wallLength(w), Math.max(0, Math.round(u / STANDARD_STEP) * STANDARD_STEP)));
