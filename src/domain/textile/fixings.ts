@@ -1,0 +1,156 @@
+// Byggeregel X19: a frame on a system wall stands there because it lies against the face, has room and can be fastened,
+// never because it fits a slot between two posts (Bjørn 29.11.2026). This file holds the two parts of that rule read
+// from the wall's own geometry: how far along a face a frame may reach (room), and where it can be fastened. Inside a
+// span and gross over a free wall end are two outcomes of the same rule, never two types. Pure.
+import { RECIPES } from '../../foga/recipes';
+import type { Rules } from '../../rules/rules';
+import { faceNormal, type FaceSide } from '../faces';
+import { wallDirection, wallLength } from '../grid';
+import type { Point, Variant, Wall } from '../types';
+import { builtModules } from '../walls';
+
+const EPS = 1e-6;
+
+/** Along wall w, m from its start. */
+const alongOf = (w: Wall) => {
+  const [dx, dy] = wallDirection(w);
+  return (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy;
+};
+const acrossOf = (w: Wall) => {
+  const [dx, dy] = wallDirection(w);
+  return (p: Point) => (p[0] - w.from[0]) * -dy + (p[1] - w.from[1]) * dx;
+};
+
+/** Where wall w's posts stand, m along it: every end of its built modules (a T or a short module splits them). */
+export function wallPosts(v: Variant, w: Wall): number[] {
+  const along = alongOf(w);
+  const at = new Set<number>();
+  for (const m of builtModules(v)) {
+    if (m.wallId !== w.id) continue;
+    for (const p of [m.a, m.b]) at.add(Math.round(along(p) * 1e6) / 1e6);
+  }
+  return [...at].sort((a, b) => a - b);
+}
+
+/**
+ * Byggeregel X19, room: whether the end of wall w at `end` stops a frame on face s, or lets it pass. Another wall
+ * standing at that end in line, or leaving it toward the face, is in the way; one leaving it away from the face is not
+ * (the frame passes in front of it), nor is nothing.
+ */
+export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: 'from' | 'to'): boolean {
+  const p = w[end];
+  const n = faceNormal(w, s);
+  const [dx, dy] = wallDirection(w);
+  const out = end === 'to' ? 1 : -1;
+  for (const m of builtModules(v)) {
+    if (m.wallId === w.id) continue;
+    for (const [a, b] of [[m.a, m.b], [m.b, m.a]] as const) {
+      if (Math.abs(a[0] - p[0]) > EPS || Math.abs(a[1] - p[1]) > EPS) continue;
+      const ux = b[0] - a[0];
+      const uy = b[1] - a[1];
+      // In line: it goes on where this wall ends
+      if (Math.abs(ux * -dy + uy * dx) < EPS) {
+        if ((ux * dx + uy * dy) * out > EPS) return true;
+        continue;
+      }
+      // Across: in the way when it leaves toward the face
+      if (ux * n[0] + uy * n[1] > EPS) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Byggeregel X19, room: how far past the end `end` of wall w a frame on face s may reach, m (0 when the end blocks).
+ * The frame may pass a free end (Bjørn 29.11.2026). What stops it is the aisle: no farther out than the stand's edge
+ * plus the tolerance Flex already builds with (half a post, 20 mm: the end post's outer face), a wall standing across
+ * its way, and how far it may reach past the post it is fastened to (the foot plate rule's `maxEnd`).
+ */
+export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: 'from' | 'to'): number {
+  if (endBlocks(v, w, s, end)) return 0;
+  const [dx, dy] = wallDirection(w);
+  const out = end === 'to' ? 1 : -1;
+  const p = w[end];
+  const tol = rules.wall.post / 2;
+  let reach = RECIPES.textileFrame.wall.fixing.support.maxEnd / 1000;
+  // The stand's edge, along the wall's direction
+  const lim = (x: number, d: number, size: number) => (d > EPS ? size + tol - x : d < -EPS ? x + tol : Infinity);
+  reach = Math.min(reach, lim(p[0], dx * out, v.stand.width), lim(p[1], dy * out, v.stand.depth));
+  // A wall across the frame's way: the frame stops at its face
+  const along = alongOf(w);
+  const across = acrossOf(w);
+  const off = s * (rules.wall.post / 2 + rules.textile.depth / 2);
+  const L = wallLength(w);
+  for (const m of builtModules(v)) {
+    if (m.wallId === w.id) continue;
+    const a0 = across(m.a) - off;
+    const a1 = across(m.b) - off;
+    const u0 = along(m.a);
+    const u1 = along(m.b);
+    // Crosses (or touches) the frame's centre line, past the end
+    if (Math.min(a0, a1) > rules.textile.depth / 2 + rules.wall.post / 2 - EPS || Math.max(a0, a1) < -(rules.textile.depth / 2 + rules.wall.post / 2) + EPS) continue;
+    const u = Math.abs(u1 - u0) < EPS ? u0 : null;
+    if (u === null) continue;
+    const past = end === 'to' ? u - L : -u;
+    if (past <= EPS) continue;
+    reach = Math.min(reach, past - rules.wall.post / 2);
+  }
+  // Another frame across its way: it stops at that frame's face; one standing right round the corner meets it in a
+  // 92LTX instead (X7), so the end stays where it couples
+  const half = rules.textile.depth / 2;
+  for (const t of v.textiles) {
+    const a0 = across(t.from) - off;
+    const a1 = across(t.to) - off;
+    if (Math.min(a0, a1) > 2 * half - EPS || Math.max(a0, a1) < -2 * half + EPS) continue;
+    const u0 = along(t.from);
+    if (Math.abs(along(t.to) - u0) > EPS) continue;
+    const past = end === 'to' ? u0 - L : -u0;
+    if (past <= EPS) continue;
+    if (past <= rules.wall.post / 2 + rules.textile.depth + EPS) return 0;
+    reach = Math.min(reach, past - half);
+  }
+  return Math.max(0, reach);
+}
+
+/** A point a frame on a wall is fastened at: m along the wall, and with what. */
+export interface Fixing {
+  at: number;
+  /** `520`, or the placeholder where a standing 43TX lies over the post and blocks 520 (X19). */
+  code: string;
+}
+
+/**
+ * Byggeregel X19, fastening: the posts of a wall a frame from `f0` to `f1` (m along the wall) can be fastened to. 520 is
+ * an angle bracket from the underside of a lying 43TX to a standing 94 in the span (Bjørn 29.11.2026), so it goes on a
+ * post the frame reaches over and whose centre channel no standing 43TX of the frame covers. Where one does (gross,
+ * the upright on the end post) the coupling is a placeholder until a solution is chosen. A 92LTX corner end (`held`)
+ * has no 43TX upright; it counts as a support itself (X2), so its posts are not counted.
+ */
+export function fixingPosts(posts: readonly number[], f0: number, f1: number, rules: Rules, held: { from: boolean; to: boolean } = { from: false, to: false }): Fixing[] {
+  const half = rules.wall.post / 2;
+  const prof = rules.textile.depth;
+  const w = RECIPES.textileFrame.wall;
+  const out: Fixing[] = [];
+  for (const p of posts) {
+    if (p <= f0 - half + EPS || p >= f1 + half - EPS) continue;
+    if ((held.from && p <= f0 + prof + EPS) || (held.to && p >= f1 - prof - EPS)) continue;
+    const covered = (!held.from && p >= f0 - EPS && p <= f0 + prof + EPS) || (!held.to && p >= f1 - prof - EPS && p <= f1 + EPS);
+    out.push({ at: p, code: covered ? w.placeholder : w.fixing.code });
+  }
+  return out;
+}
+
+/**
+ * Byggeregel X19, fastening: why frame f0–f1 cannot be fastened there, or null. The fastenings follow the foot plate
+ * rule (X2): at least `min` with a 92LTX corner counting as one, none more than `maxGap` apart, and a free end no more
+ * than `maxEnd` past the outermost one.
+ */
+export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: { from: boolean; to: boolean } = { from: false, to: false }): string | null {
+  const rule = RECIPES.textileFrame.wall.fixing.support;
+  const all = [...(held.from ? [f0] : []), ...fixings.map((x) => x.at), ...(held.to ? [f1] : [])].sort((a, b) => a - b);
+  if (all.length < rule.min) return 'Tekstilveggen når ikke over nok stolper til å festes';
+  if (!held.from && (all[0] - f0) * 1000 > rule.maxEnd + EPS) return 'Tekstilveggen stikker for langt ut forbi stolpen den er festet til';
+  if (!held.to && (f1 - all[all.length - 1]) * 1000 > rule.maxEnd + EPS) return 'Tekstilveggen stikker for langt ut forbi stolpen den er festet til';
+  if (all.some((x, i) => i > 0 && (x - all[i - 1]) * 1000 > rule.maxGap + EPS)) return 'For langt mellom stolpene tekstilveggen kan festes til';
+  return null;
+}

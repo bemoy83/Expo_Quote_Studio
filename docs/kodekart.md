@@ -147,6 +147,10 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   veggen, aldri lagret), `freeTextiles` de frittstående (`FreeTextile` = `Textile`), og `withOnWall`/`putOnWall`/
   `withOnFeet` skriver dem tilbake. `carryTextiles` (i `ui/edits.ts` `edited`) lar veggendringer ta med rammene sine.
   Av og på systemvegg (X13): `domain/textile/mount.ts`, samme id
+- Ramme på vegg som kobling (X19): `domain/textile/fixings.ts`. `endBlocks`/`endReach` sier hvor langt en ramme har plass
+  forbi en veggende (gangen, vegger og rammer på tvers), `fixingPosts`/`fixingProblem` hvor den festes (520 eller
+  plassholder `kobling-tbd`). `faceRoom` og `faceProblem` i `domain/textile/inFrame.ts` bruker dem; `freeSpans` er fortsatt
+  spennet mellom stolpene som «Fyll» fyller. Kalkylen velger festene i `calc/textile/production.ts` (`wallFixings`).
 - 92LTX-hjørner (X7): `cornerEnds` i `domain/textile/corners.ts` for alle løp; rammer på vegg kobles i `coupleCorners`
   (i `withOnWall`) og leses tilbake i `cornerLine`, `settleCorners` i `ui/edits.ts` `settle`. «Løs opp hjørnet» og
   «Koble hjørnet» (X10, M5): `domain/textile/cornerJoin.ts` (`wallCorners`, `letGoCorner`, `joinCorner`), pillen

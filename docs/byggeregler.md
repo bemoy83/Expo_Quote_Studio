@@ -420,12 +420,12 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   (X13). Slik tegnes, kobles og løses alle tekstilvegger med samme system (Bjørn 21.11.2026: «veggmontert er bare enda
   en kobling»).
   *Bjørn 31.10.2026, 6.11.2026, 7.11.2026 («frittstående er InFrame på fotplater») og 21.11.2026 · kode `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts` · test `src/domain/textile/brush.test.ts`, `src/domain/textile/mounts.test.ts`*
-- **X2 Ramme på systemvegg.** Bredde = spenn − 20 − 10 (sentrert i spennet), høyde 2540 eller tekstilens egen. 43TX gjæret,
+- **X2 Ramme på systemvegg.** Hvor rammen står, avgjør X19. Fyller den et spenn, er bredden spenn − 20 − 10 (sentrert i spennet); brutto over en fri ende er den c/c + 40. Høyde 2540 eller tekstilens egen. 43TX gjæret,
   2B + 2H, 617 i alle fire hjørner, festet med 520 (med 503) til stolpe 94, inntil stolpens flate uten luft (rammen
   står 20–60 mm ut fra veggens linje). Antall 520 følger fotplateregelen (S3, S4, X8): ingen mer enn 3 m fra hverandre,
   og en 92LTX teller som én (Bjørn 21.11.2026). Forskjellen fra fotplater: på vegg har rammen alltid minst to 520, også
   under 1 m, for én brakett holder den ikke oppreist slik én bred fotplate holder en kort ramme; i et koblet hjørne
-  faller én bort. Vi antar at en 520 alltid sitter på en stolpe. Stående stag i 90 fordelt etter fotplateregelen (S3), maks 3000 fra hverandre
+  faller én bort. 520 sitter på stolpene rammen når over, og der en stående 43TX ligger over stolpen, er det en plassholderkobling (X19). Stående stag i 90 fordelt etter fotplateregelen (S3), maks 3000 fra hverandre
   (rammesidene teller), lengde H − 80, med 600 i hver ende: duken trekker mest på midten. Rammen regnes med samme
   funksjon som på fotplater (X1, `runFrame`); bare duk på én side og 520 i stedet for fotplater skiller.
   *Bjørn 31.10.2026 (fabric.js er fasit), stag 7.11.2026, stag etter fotplateregelen i stedet for hver 2 m 28.11.2026, ingen luft mot stolpen og 520 etter fotplateregelen 21.11.2026 · `rules.textile.inFrame`, `RECIPES.textileFrame` · kode `src/calc/textile/inFrame.ts`, `src/calc/textile/free.ts` · test `src/calc/fabric.test.ts`, `src/calc/textile/corners.test.ts`*
@@ -433,9 +433,9 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   filnavn, og trykklisten kan lastes ned som CSV der. Bleed, filskala og de andre målene for rammen endres under Regler på
   Kostgrunnlag og gjelder også kalkylen.
   *Bjørn 31.10.2026 · `rules.textile.inFrame` · kode `src/calc/textile/inFrame.ts` · test `src/calc/fabric.test.ts`*
-- **X4 Plass på veggen.** InFrame står aldri over en åpning og overlapper ikke en annen på samme side. Standvegg har bare
-  innsiden, innervegg og romvegg begge. To rammer på samme flate kobles ikke sammen; to rammer på vegger i rett vinkel
-  møtes i et 92LTX-hjørne (X7).
+- **X4 Plass på veggen.** InFrame står aldri over en åpning og overlapper ikke en annen på samme side; det er
+  kollisjonsdelen av X19, ingen egne forbud. Standvegg har bare innsiden, innervegg og romvegg begge. To rammer på samme
+  flate kobles ikke sammen; to rammer på vegger i rett vinkel møtes i et 92LTX-hjørne (X7).
   *Bjørn 30.10.2026 og 21.11.2026 · kode `src/domain/textile/inFrame.ts` · test `src/domain/decor.test.ts`*
 - **X5 På fotplater (frittstående).** Samme ramme som X2, på fotplater, med tekstil på begge sider (trykt, hvit eller kundens egen), høyde fri som på vegg (X14, X18), minst
   like lang som korteste ramme (X17). Tegnes med samme verktøy som veggen og disken (Bjørn 14.11.2026: ett tegneverktøy, alle pensler på samme
@@ -480,7 +480,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   **Bruttomål**: c/c + én profil, som en Flex-vegg (1000 c/c er 1040 utvendig); det gjelder høyden (2540 for stendere,
   3040–4540 for høye rammer, X14) og en enkeltramme utenpå én enkelt vegg. Med dagens mål blir det 470, 970 … 4970 og
   540, 1040 … 4540, høyst `maxRail`. Lengdene avledes av c/c, profilen og fratrekket (`standardLengths`), skrives aldri
-  inn som liste, og brukes også som skinnestykker. Enkeltrammen utenpå én vegg kan ikke tegnes ennå (ikke bygget). Standardlengder ligger på lager, plukkes bare og er leid ut per løpemeter som i dag
+  inn som liste, og brukes også som skinnestykker. Enkeltrammen utenpå én vegg tegnes etter X19: en strek forbi en fri ende står brutto uten Fin. Standardlengder ligger på lager, plukkes bare og er leid ut per løpemeter som i dag
   (kostregel 1, ingen egen pris for en hel lengde). Alle andre lengder kappes til jobben og koster mer (kostregel 2):
   materialet per meter med svinn og gjenbruk, i DG-gruppen for salg fordi biten stort sett brukes opp, kappetiden per
   kapp, og et fast kapptillegg per kappet ramme for å bestille, kappe, gjære og merke den (Bjørn 27.11.2026: gir
@@ -532,8 +532,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
 - **X12 Endegrep på tekstilvegg.** En valgt frittstående tekstilvegg har grep på hver ende som ikke står i
   et 92LTX-hjørne, også en ende inntil en systemvegg (den står bare der, M1), i Velg og med Tekstil-pennen, som innervegger (V13): hele meter, 250 med Shift eller Fin, kontrollert som når den tegnes, og
   grunnen vises når det ikke går. En ramme på systemvegg har grep på begge ender, også en ende i et 92LTX-hjørne, i Velg
-  og med Tekstil-pennen: den dras langs veggen i hele meter, 250 med Shift eller Fin, og stopper ved åpninger, vegger som
-  møter flaten, andre rammer og veggens ende. Dras enden inn i hjørnet der det står en ramme på den andre veggen, møtes de
+  og med Tekstil-pennen: den dras langs veggen i hele meter, 250 med Shift eller Fin, og stopper der X19 sier nei: ved åpninger, vegger som
+  møter flaten, andre rammer og gangen. Forbi en fri ende står den brutto i hele meter, med Fin så langt den har plass. Dras enden inn i hjørnet der det står en ramme på den andre veggen, møtes de
   i 92LTX (X7); dras den ut, er enden fri igjen (X2). Begge leses av hvor endene står. «Fyll ledig vegg» fyller på samme
   måte helt inn i et slikt hjørne.
   *Bjørn 14.11.2026, 15.11.2026 og 21.11.2026 · kode `src/domain/textile/free.ts`, `src/domain/textile/inFrame.ts` (`stretchFrame`), `src/ui/plan/grips.ts` · test `src/domain/wallEnds.test.ts`, `src/calc/textile/corners.test.ts`*
@@ -632,6 +632,25 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   Høyden følger rammen av og på veggen (X13), og en høy ramme på fotplater bygges som på vegg: skjøtte stendere,
   lift og vaier (X14). Nabogodkjenningen (N1) gjelder den også, med siden mot naboen (hvit duk er nøytral).
   *Bjørn 28.11.2026 · kode `src/domain/textile/edit.ts`, `src/ui/plan/selection.ts`, `src/ui/plan/pointer/decor.ts`, `src/ui/plan/pill/textile.tsx`, `src/ui/plan/TextileSettings.tsx`, `src/ui/plan/TextileActions.tsx`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/domain/textile/mount.ts`, `src/domain/neighbour.ts` · test `src/domain/textile/edit.test.ts`, `src/ui/plan/selection.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/domain/neighbour.test.ts`*
+- **X19 Ramme på vegg er en kobling.** En tekstilramme står på en systemvegg når tre ting holder, og bare da (Bjørn
+  29.11.2026). Ingen posisjon er en egen type: inne i spennet og brutto er to utfall av samme regel.
+  1. *Ligger inntil.* Parallell med flaten, senterlinjen en halv stolpe og en halv ramme fra veggens linje (X2, X13).
+  2. *Har plass.* Rammens volum kolliderer ikke med noe: en åpning (X4), en vegg som møter flaten (dens stolpe står
+     der), en vegg eller ramme på tvers av veien forbi enden, eller en annen ramme på samme flate. Unntaket er
+     92LTX-hjørnet (X7): står det en ramme rett rundt hjørnet, kobles de der. En ramme kan gå forbi en fri veggende; det
+     som stopper den, er gangsonen og standgrensen, med samme toleranse som Flex-veggen selv (en halv stolpe, 20 mm
+     utenfor standarealet).
+  3. *Kan festes.* Festepunktene følger fotplateregelen (X2: minst to på vegg, en 92LTX teller som én, ingen mer enn
+     3 m fra hverandre, og en fri ende høyst 1 m forbi stolpen den er festet til). 520 er et vinkelbeslag fra undersiden
+     av en liggende 43TX til en stående 94 rammen når over, og brukes der ingen stående 43TX dekker stolpens midtkanal.
+     Der en stående 43TX ligger utenpå en 94 (brutto), blokkeres 520, og der står en uspesifisert plassholderkobling
+     uten pris til en løsning er valgt. Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.
+  Standardposisjonene for en rammeende utledes av stolpen: *inne i spennet* er rammen c/c − 30, *brutto* er den i flukt
+  med stolpens ytterside i en fri ende, c/c + 40 (X9). Uten Fin står en strek eller et grep forbi en fri ende brutto;
+  med Fin så langt rammen har plass. Alle mål regnes av profilene og reglene, aldri som faste tall. Ikke bygget ennå:
+  side- og luftfradraget endret under Regler på Kostgrunnlag flytter ikke rammene i planen (de leses fra
+  standardreglene).
+  *Bjørn 29.11.2026 · `RECIPES.textileFrame.wall` (`placeholder`), `ITEM.wallFixingTbd` · kode `src/domain/textile/fixings.ts`, `src/domain/textile/inFrame.ts`, `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts` · test `src/domain/textile/fixings.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/mounts.test.ts`*
 
 ## M · Magnet og kobling
 

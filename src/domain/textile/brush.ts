@@ -10,7 +10,8 @@ import { wallDirection, wallLength } from '../grid';
 import type { Point, Variant, Wall } from '../types';
 import { MAGNET } from '../joints';
 import { cornerEnds } from './corners';
-import { wallTextiles } from './mounts';
+import { MOUNT_INSET, wallTextiles } from './mounts';
+import { endReach } from './fixings';
 import { RECIPES } from '../../foga/recipes';
 
 /** b moved `d` m toward a. */
@@ -24,7 +25,7 @@ const shorter = (a: Point, b: Point, d: number): Point => {
 const EPS = 1e-6;
 
 /** Where a stroke a → b lands: along a wall (offsets t0–t1 on its face s) or free. */
-export type TextilePlan = { kind: 'mount'; wall: Wall; s: FaceSide; t0: number; t1: number } | { kind: 'free' };
+export type TextilePlan = { kind: 'mount'; wall: Wall; s: FaceSide; t0: number; t1: number; u0: number; u1: number } | { kind: 'free' };
 
 /**
  * The wall a stroke lies along: same line, the most overlap. `at` is the pointer where the stroke started, which picks
@@ -44,7 +45,7 @@ export function planTextile(v: Variant, a: Point, b: Point, at: { x: number; y: 
     const t1 = Math.min(wallLength(w), Math.max(along(a), along(b)));
     if (t1 - t0 > ov) {
       ov = t1 - t0;
-      best = { kind: 'mount', wall: w, s: faceAt(v, w, at), t0, t1 };
+      best = { kind: 'mount', wall: w, s: faceAt(v, w, at), t0, t1, u0: Math.min(along(a), along(b)), u1: Math.max(along(a), along(b)) };
     }
   }
   return best;
@@ -52,13 +53,32 @@ export function planTextile(v: Variant, a: Point, b: Point, at: { x: number; y: 
 
 export type TextileResult = { v: Variant; mounted: { id: string } } | { v: Variant; free: { id: string } } | { error: string };
 
+/**
+ * Byggeregel X19, X9: a stroke along a wall that goes on past a free end of it. Drawn in whole metres (no Fin) that end
+ * stands gross, flush with the end post's outer face (c/c + 40, the Flex wall's own size); with Fin as drawn, as far
+ * as the frame may reach there. Ends on the wall are as drawn. Span offsets along the wall, m.
+ */
+export function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, standard: boolean): [number, number] {
+  const L = wallLength(plan.wall);
+  const gross = rules.wall.post / 2;
+  const end = (u: number, at: 'from' | 'to', edge: number, out: 1 | -1) => {
+    const past = (u - edge) * out;
+    if (past <= EPS) return null;
+    const reach = endReach(v, rules, plan.wall, plan.s, at);
+    if (reach <= EPS) return null;
+    return edge + out * (Math.min(standard ? gross : past, reach) + MOUNT_INSET);
+  };
+  return [end(plan.u0, 'from', 0, -1) ?? plan.t0, end(plan.u1, 'to', L, 1) ?? plan.t1];
+}
+
 /** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, or free-standing. `standard`: drawn
  *  in whole metres (no Fin), a free-standing one stands `metreGap` shorter at b, the end drawn to, so it is the standard
  *  length for its metres c/c, as a frame filling 1 m of a wall is (Byggeregel X9, Bjørn 28.11.2026). */
 export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { x: number; y: number }, standard = false): TextileResult {
   const plan = planTextile(v, a, b, at);
   if (plan.kind === 'mount') {
-    const r = addTextileSpan(v, rules, plan.wall.id, plan.s, plan.t0, plan.t1);
+    const [t0, t1] = pastEnds(v, rules, plan, standard);
+    const r = addTextileSpan(v, rules, plan.wall.id, plan.s, t0, t1);
     return 'error' in r ? r : { v: r.v, mounted: { id: r.id } };
   }
   if (standard) b = shorter(a, b, RECIPES.textileFrame.metreGap / 1000);

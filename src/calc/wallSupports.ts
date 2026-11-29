@@ -207,7 +207,7 @@ export function stretchPosts(len: number, ends: Ends, rule: SupportRule): number
 
 /** A stretch from `a` to `b` (metres from the run's first post) with an end on a hook between posts, or with a short
  *  module: the fewest of its posts (`at`, metres) that keep the rule. Returns post positions. */
-function bestPosts(a: number, b: number, at: readonly number[], ends: Ends, rule: SupportRule): number[] {
+export function bestPosts(a: number, b: number, at: readonly number[], ends: Ends, rule: SupportRule): number[] {
   const len = b - a;
   const posts = at.filter((k) => !(Math.abs(k - a) < 1e-6 && ends.from) && !(Math.abs(k - b) < 1e-6 && ends.to));
   const min = minSupports(len * 1000, rule, ends);

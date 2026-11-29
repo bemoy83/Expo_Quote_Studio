@@ -286,7 +286,7 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
   const at = (d: number): Variant | null => {
     if (on.what === 'wall') return stretchWall(v, on.id, on.end, d)
     if (on.what === 'beam') return stretchInnerBeam(v, on.id, on.end, d, standard)
-    const r = on.what === 'frame' ? stretchFrame(v, rules, on.id, on.end, d) : stretchFreeTextile(v, rules, on.id, on.end, d)
+    const r = on.what === 'frame' ? stretchFrame(v, rules, on.id, on.end, d, !fine) : stretchFreeTextile(v, rules, on.id, on.end, d)
     if ('error' in r) why = r.error
     return 'error' in r ? null : r.v
   }

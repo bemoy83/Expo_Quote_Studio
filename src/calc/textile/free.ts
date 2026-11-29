@@ -116,6 +116,14 @@ export function supportPoints(len: number, s: SupportRule, corners: Ends = { fro
   return spreadSupports(len, minSupports(len, s, corners), s, corners, pull).map(Math.round);
 }
 
+/** The parts at the supports: one `supportCode` each, or on a wall what each fastening is (X19). */
+function supportParts(mount: RunMount, n: number): [string, number][] {
+  if (!mount.fixings) return [[mount.supportCode, n]];
+  const by = new Map<string, number>([[mount.supportCode, 0]]);
+  for (const f of mount.fixings) by.set(f.code, (by.get(f.code) ?? 0) + 1);
+  return [...by];
+}
+
 /** Which ends of each run are held (a corner post, a wall or a frame on a wall), so a splice there cannot be threaded. */
 export type HeldEnds = ReadonlyMap<string, { from: boolean; to: boolean }>;
 
@@ -150,6 +158,9 @@ export interface RunMount {
   /** A free end keeps its support this far in, mm (half the foot plate). */
   inset: number;
   H: number;
+  /** Byggeregel X19: on a wall, where it is fastened (mm from the run's `from`) and with what, read from the wall's
+   *  posts; then these are the supports instead of the foot plate rule's spread. */
+  fixings?: { at: number; code: string }[];
 }
 
 /**
@@ -181,7 +192,7 @@ export function runFrame(
   const corner = { from: !!ends.from, to: !!ends.to };
   const railStart = ends.from ? leg : 0;
   const splices = railCuts.slice(0, -1).map((_, j) => railStart + railCuts.slice(0, j + 1).reduce((a, x) => a + x, 0));
-  const supports = supportPoints(length, mount.support, corner, mount.inset);
+  const supports = mount.fixings ? mount.fixings.map((f) => f.at).sort((a, b) => a - b) : supportPoints(length, mount.support, corner, mount.inset);
   const face = (side: FaceKey, fpos: string): FreeFace => {
     const n = runNormal(t, side);
     // The other run leaves the corner toward the inner face: that face is shorter, the outer one longer
@@ -238,7 +249,7 @@ export function runFrame(
     { qty: braces.length, length: braces.length ? braceLength : 0 },
     [
       ...loose,
-      [mount.supportCode, supports.length],
+      ...supportParts(mount, supports.length),
     ],
     buttEnds(railCuts, corner),
   );
