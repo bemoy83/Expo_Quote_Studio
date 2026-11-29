@@ -504,8 +504,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   - **Fin** (Shift): standardlengdene, både c/c − 30 og c/c + 40 (470, 540, 970, 1040 …), så lageret gjenbrukes uten
     kapp, på samme måte som 250-modulene på systemveggen. Frittstående blir rammen standardlengden nærmest streken. På
     vegg går endene i 500-steg fra veggens start, så en ende kan stå midt i et felt (inne i et felt c/c − 30). Forbi en
-    fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En ramme
-    over én stolpe holdes fortsatt bare med en fotplate forbi en veggende (X19).
+    fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En 470
+    midt i et felt holdes av én 520 (X19: under 1 m holder én veltesikring).
   - **Fri** (Alt/Option): fri lengde i 10 mm fra 250 (den korteste rammen, så en lukket ramme med fire sider går) på
     250-nettet, på vegg og på fotplater, og den blir kapp. Andre lengder enn standard tas altså bevisst med Fri.
   Fin og Fri er aldri på samtidig. En tast som holdes, vinner over knappene. Fri vises bare på tekstilpennen og i
@@ -656,11 +656,12 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
      utenfor standarealet).
   3. *Kan festes.* Rammen holdes av det som finnes langs den, etter én støtteregel (fotplateregelen, S3, S4, X8):
      en stolpe den når over (520 eller plassholder), en 92LTX, og ellers en fotplate. Minst to støtter, ingen mer enn
-     3 m fra hverandre. Når rammen går forbi en fri veggende, regnes den delen som en fri ende ut fra den ytterste
+     3 m fra hverandre. Under 1 m (under 970, X9) holder én: rammen står på gulvet, og 520 sikrer mot velt som en
+     fotplate gjør (Bjørn 29.11.2026: «det holder med en veltesikring under 1 m», `supportsNeeded`). Når rammen går forbi en fri veggende, regnes den delen som en fri ende ut fra den ytterste
      stolpen: opp til 1 m står den selv (S4), lenger ut får den fotplate i flukt med rammeenden og ellers jevnt fordelt,
      740/730 etter X8 (Bjørn 29.11.2026: det skal gi fot, ikke stoppe streken). Fotplaten må stå klar av
      justeringsfoten på veggens endestolpe (F2); er det ikke plass, kan rammen ikke stå der. Når rammen bare når over
-     én stolpe, får den en fotplate i den frie enden der det er plass. Bak rammen forbi veggen er det ingen duk;
+     én stolpe og er 1 m eller lengre, får den en fotplate i den frie enden der det er plass. Bak rammen forbi veggen er det ingen duk;
      baksiden er rammen. Vaier over 2540 følger samme regel (X14). 520 er et vinkelbeslag fra undersiden
      av en liggende 43TX til en stående 94 rammen når over, og brukes der ingen stående 43TX dekker stolpens midtkanal.
      Der en stående 43TX ligger utenpå en 94 (brutto), blokkeres 520, og der står en uspesifisert plassholderkobling

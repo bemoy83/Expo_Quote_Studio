@@ -11,7 +11,7 @@ import type { Point, Variant, Wall } from '../types';
 import { MAGNET } from '../joints';
 import { cornerEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
-import { endReach, grossPast, standardEnd } from './fixings';
+import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { metreGap } from '../../foga/recipes';
 import { nearestStandard, standardFrames, type TextileStep } from './limits';
 
@@ -100,10 +100,10 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
 function standardSpan(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, t0: number, t1: number): [number, number] {
   const L = wallLength(plan.wall);
   if (t0 > -EPS) {
-    const lo = standardEnd(v, rules, plan.wall, plan.s, t1, t0, -1);
+    const lo = onGrid(plan.wall, t0);
     return [lo, standardEnd(v, rules, plan.wall, plan.s, lo, t1, 1)];
   }
-  const hi = t1 < L + EPS ? standardEnd(v, rules, plan.wall, plan.s, t0, t1, 1) : t1;
+  const hi = t1 < L + EPS ? onGrid(plan.wall, t1) : t1;
   return [standardEnd(v, rules, plan.wall, plan.s, hi, t0, -1), hi];
 }
 
