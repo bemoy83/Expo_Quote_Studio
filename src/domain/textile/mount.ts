@@ -94,8 +94,7 @@ export function mountFree(v: Variant, rules: Rules, id: string, w: Wall, s: Face
 /**
  * Byggeregel X13: the mounted textile wall `id` taken off its wall and moved by (dx, dy) on the textile grid, standing
  * free on foot plates where it is let go, the same length. It must come out past the magnet (M4, 300 mm) on its own
- * face; closer, the magnet holds it on the wall. It keeps its height (X18); `heightKept` is false when it stood up the
- * wall, as on foot plates it stands on the floor. Null when it does not come out that far.
+ * face; closer, the magnet holds it on the wall. It keeps its height (X18). Null when it does not come out that far.
  */
 export function unmountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number): Unmounted | { error: string } | null {
   const t = wallTextiles(v).find((x) => x.id === id);
@@ -146,7 +145,6 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
   const corners = cornerEnds(v);
   const views = new Map(wallTextiles(v).map((t) => [t.id, t]));
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
-  let heightKept = true;
   const moved = ids.map((tid): FreeTextile => {
     const t = v.textiles.find((x) => x.id === tid)!;
     const m = mountedOn(v, tid);
@@ -163,8 +161,7 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
       if (!corners.get(tid)?.to) to = onLine(m.wall, m.side, out(t.to));
     }
     if (!m || off.has(tid)) {
-      heightKept &&= onFeetFits(t);
-      const { fit: _f, height: _h, bottom: _b, ...free } = t;
+      const { fit: _f, height: _h, ...free } = t;
       rest = { ...free, ...onFeet(t, rules) };
     }
     const shift = (p: Point): Point => [r3(p[0] + mx), r3(p[1] + my)];
@@ -177,7 +174,7 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
     if (why) return { error: why };
   }
   for (const view of wallTextiles(next).filter((x) => ids.includes(x.id))) if (!fitsFace(next, rules, view)) return { error: 'Ikke plass til tekstilveggen langs veggen her' };
-  return { v: next, id, heightKept };
+  return { v: next, id };
 }
 
 /**
@@ -193,24 +190,16 @@ export function loosenMounted(v: Variant, rules: Rules, id: string): Unmounted |
   return takeOff(v, rules, id, n[0] * out, n[1] * out);
 }
 
-/** Said when a textile wall taken off its wall stood up the wall: on foot plates it stands on the floor (X5, X18). */
-export const onFeetHeight = () => 'Tekstilveggen står nå på gulvet, på fotplater, med samme høyde'
-
-/** Byggeregel X18: whether a textile wall stays where it was in height on foot plates: it stood on the floor. Its height
- *  goes with it whatever it is (one product, Bjørn 28.11.2026). */
-const onFeetFits = (t: { bottom?: number }) => !t.bottom;
-
 /** Byggeregel X18: the height a textile wall keeps on foot plates, on the floor: the frame's own, nothing at full height. */
-function onFeet(t: { height?: number; bottom?: number }, rules: Rules): { height?: number } {
+function onFeet(t: { height?: number }, rules: Rules): { height?: number } {
   const full = fullTextileHeight(rules);
-  const h = t.height ?? full - (t.bottom ?? 0);
+  const h = t.height ?? full;
   return Math.abs(h - full) > EPS ? { height: h } : {};
 }
 
 export interface Unmounted {
   v: Variant;
   id: string;
-  heightKept: boolean;
 }
 
 /** The mounted textile wall `id` taken off and stood free on foot plates moved (ox, oy) from its place on the wall. */
@@ -235,9 +224,8 @@ function takeOff(v: Variant, rules: Rules, id: string, ox: number, oy: number): 
   if (hasFace(out)) placed[key] = out;
   if (hasFace(t.back)) placed[other(key)] = t.back;
   Object.assign(placed, onFeet(t, rules));
-  const heightKept = onFeetFits(t);
   const textiles = fresh ? v.textiles.map((x) => (x.id === id ? placed : x)) : r.v.textiles.map((x) => (x.id === r.id ? placed : x));
-  return { v: { ...r.v, textiles }, id: placed.id, heightKept };
+  return { v: { ...r.v, textiles }, id: placed.id };
 }
 
 /**

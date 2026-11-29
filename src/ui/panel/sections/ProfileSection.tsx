@@ -2,7 +2,7 @@
 import { Paintbrush, Upload } from 'lucide-react'
 import { useRef } from 'react'
 import { wallLabel } from '../../../domain/walls'
-import { textileBox } from '../../../domain/textile/inFrame'
+import { textileHeight } from '../../../domain/textile/inFrame'
 import { Button, IconButton, ImageInput } from '../../controls'
 import { decorSource } from '../../dnd'
 import { catalog, productOf, rules } from '../../env'
@@ -58,7 +58,7 @@ export function ProfileSection({ v, res, brush, tool, pick, motifs, onUpload, on
               {t.fill === 'reuse' ? <span className="faint"> · kundens duk</span> : t.fill === 'white' ? <span className="faint"> · hvit</span> : m ? <span className="faint"> · {m}</span> : <span className="warn"> · uten motiv</span>}
             </span>
             <span className="num">
-              {fmt(t.width)} × {fmt(textileBox(t, rules).height, 2)} m
+              {fmt(t.width)} × {fmt(textileHeight(t, rules), 2)} m
             </span>
           </button>
         )

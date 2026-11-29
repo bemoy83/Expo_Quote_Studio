@@ -5,7 +5,7 @@ import { chainPoints, DIM_NEAR as NEAR, DIM_TOTAL as TOTAL, mm } from '../dims'
 import type { ProductionPiece } from '../../../calc/textile/production'
 import { frameInset } from '../../../calc/textile/inFrame'
 import { foilCenter } from '../../../domain/decor'
-import { textileBox } from '../../../domain/textile/inFrame'
+import { textileHeight } from '../../../domain/textile/inFrame'
 import type { Foil, Shelf, TextileWall, Wall } from '../../../domain/types'
 import type { Rules } from '../../../rules/rules'
 import { textPx } from '../planScale'
@@ -100,15 +100,15 @@ export function elevationItems(
   const spanX = (a: number, b: number) => Math.min(x(a), x(b))
   return mergePrints([
     ...tex.map((t): ElevationItem => {
-      const { bottom, height } = textileBox(t, rules)
+      const height = textileHeight(t, rules)
       const p = facts(t.id)
       const d = textileDrawing(rules, t, p, x)
       return {
         kind: 'textile',
         x0: d.x0,
         x1: d.x1,
-        bottom,
-        top: bottom + height,
+        bottom: 0,
+        top: height,
         ...(p ? { uprights: [d.x0, ...d.braces, d.x1].sort((a, b) => a - b), label: textileLabel(p) } : {}),
       }
     }),

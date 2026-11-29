@@ -8,7 +8,7 @@ import { sideOf } from '../../domain/faces';
 import { onSpan, wallDirection, wallLength } from '../../domain/grid';
 import { builtModules } from '../../domain/walls';
 import { runDirection, runLength } from '../../domain/textile/free';
-import { textileBox, textileOffset } from '../../domain/textile/inFrame';
+import { textileHeight, textileOffset } from '../../domain/textile/inFrame';
 import type { Point, TextileWall, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import { asBuilt } from '../../domain/textile/asBuilt';
@@ -48,7 +48,7 @@ export interface PlacedFrame {
   /** The frame's edges along the wall, m from the wall's start, shift included. */
   lo: number;
   hi: number;
-  bottom: number;
+  /** Its top, m: every frame stands on the floor. */
   top: number;
   box: Box;
   /** Joined to another frame at a 92LTX (X7): it stays where it is drawn. */
@@ -91,11 +91,11 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
     if (!m) continue;
     const w = m.wall;
     const side = sideOf(v, t);
-    const { bottom, height } = textileBox(t, rules);
+    const height = textileHeight(t, rules);
     const c = frameCorners(v, t.id);
     const lo = c.lo ? m.t0 + leg : m.t0;
     const hi = c.hi ? m.t1 - leg : m.t1;
-    frames.push({ t, w, side, shift: 0, lo, hi, bottom, top: bottom + height, box: frameBox(rules, w, side, lo, hi), corner: !!(c.lo || c.hi) });
+    frames.push({ t, w, side, shift: 0, lo, hi, top: height, box: frameBox(rules, w, side, lo, hi), corner: !!(c.lo || c.hi) });
   }
   const move = (f: PlacedFrame, by: number) => {
     f.shift += by;
@@ -108,7 +108,8 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
     const lb = wallLength(b.w);
     return la > lb + EPS || (Math.abs(la - lb) < EPS && isHorizontal(a.w));
   };
-  const clash = (a: PlacedFrame, b: PlacedFrame) => Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom) > EPS && overlaps(a.box, b.box);
+  // Every frame stands on the floor (X14), so two frames clash where their boxes overlap
+  const clash = (a: PlacedFrame, b: PlacedFrame) => overlaps(a.box, b.box);
   for (let i = 0; i < frames.length; i++) {
     for (let j = 0; j < frames.length; j++) {
       const [a, b] = [frames[i], frames[j]];

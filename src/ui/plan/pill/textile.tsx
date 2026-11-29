@@ -14,7 +14,7 @@ import { joinCorner, letGoCorner, wallCorners } from '../../../domain/textile/co
 import { resizeTextile, seenFaces, updateFace } from '../../../domain/textile/edit'
 import { stretchFreeTextile } from '../../../domain/textile/free'
 import { fillTextile } from '../../../domain/textile/inFrame'
-import { loosenMounted, onFeetHeight } from '../../../domain/textile/mount'
+import { loosenMounted } from '../../../domain/textile/mount'
 import { wallTextiles } from '../../../domain/textile/mounts'
 import type { Variant } from '../../../domain/types'
 import { DEFAULT_STAND_WALLS } from '../../../domain/variant'
@@ -99,7 +99,6 @@ function OffWall({ p, id }: { p: PillActions; id: string }) {
     if ('error' in r) return p.onToast(r.error)
     p.onEdit(() => r.v)
     p.onSelect({ textileId: r.id })
-    if (!r.heightKept) p.onToast(onFeetHeight())
   }
   return (
     <>

@@ -13,7 +13,7 @@ import { footPlatesAt, platedPosts, raiseDrawing, wiredPosts, WIRE_ROOM } from '
 import type { CalcResult } from '../../../calc/calc'
 import { mountedOn } from '../../../domain/textile/mounts'
 import { cropWindow, onDoorPart, plateCrop } from '../../../domain/print'
-import { textileBox, textilesOn } from '../../../domain/textile/inFrame'
+import { textileHeight, textilesOn } from '../../../domain/textile/inFrame'
 import { cornerLayout } from '../../../domain/shelves/corners'
 import { shelfRow, shelfStacks } from '../../../domain/shelves/model'
 import type { DoorSurface, Foil, Motif, Opening, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
@@ -157,7 +157,7 @@ export function WallElevation(p: Props) {
   const plated = useMemo(() => platedPosts(res), [res])
   const above = raise.above
   // A textile frame may stand over the wall's top (Byggeregel X14): the drawing takes in the tallest on either face
-  const overTop = Math.max(0, ...p.fs.flatMap((f) => textilesOn(v, w.id, f).map((t) => { const b = textileBox(t, rules); return b.bottom + b.height - H })))
+  const overTop = Math.max(0, ...p.fs.flatMap((f) => textilesOn(v, w.id, f).map((t) => textileHeight(t, rules) - H)))
   // ...and the ceiling wires holding a frame over its wall's top (X14), over its top rail
   const textileWires = useMemo(
     () => res.production.pieces.filter((q) => q.wireAlong && mountedOn(v, q.textileId)?.wall.id === w.id).flatMap((q) => q.wireAlong!.map((a) => ({ x: s === 1 ? a / 1000 : L - a / 1000, len: q.top / 1000 - H }))),
@@ -417,11 +417,11 @@ export function WallElevation(p: Props) {
 
           {/* Textile frames, as built: the physical frame with its braces and rail splices, where it stands (X10) */}
           {tex.map((t) => {
-            const { bottom, height } = textileBox(t, rules)
+            const height = textileHeight(t, rules)
             const d = textileDrawing(rules, t, pieceOf(t.id), u)
             const x = d.x0
             const tw = d.x1 - d.x0
-            const y = z(bottom + height)
+            const y = z(height)
             const fill = t.fill ?? 'print'
             const m = fill === 'print' ? findMotif(motifs, t.motif) : undefined
             const on = T?.id === t.id

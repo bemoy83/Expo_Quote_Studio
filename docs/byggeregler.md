@@ -416,7 +416,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   veggen; på fotplater står den fritt og har duk på begge sider. Reglene for selve rammen (mål, stag, skjøt, hjørner i
   rammen, duk og trykkfil) er de samme. En strek på en systemveggs linje monteres på veggen (på siden streken startet
   fra), en strek alle andre steder står på fotplater. I skissen er hver tekstilvegg derfor lagret likt: én strek i
-  planen (fra, til, side A og B, høyde, bunn), uten adresse på en vegg. Hvordan den er montert, leses av hvor den står
+  planen (fra, til, side A og B, høyde), uten adresse på en vegg. Hvordan den er montert, leses av hvor den står
   (X13). Slik tegnes, kobles og løses alle tekstilvegger med samme system (Bjørn 21.11.2026: «veggmontert er bare enda
   en kobling»).
   *Bjørn 31.10.2026, 6.11.2026, 7.11.2026 («frittstående er InFrame på fotplater») og 21.11.2026 · kode `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts` · test `src/domain/textile/brush.test.ts`, `src/domain/textile/mounts.test.ts`*
@@ -596,7 +596,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   *Bjørn 20.11.2026 og 21.11.2026 · kode `src/domain/textile/mount.ts`, `src/domain/textile/mounts.ts`, `src/ui/plan/pointer/freeMove.ts`, `src/ui/plan/pointer/textileOff.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/textile/mount.test.ts`, `src/domain/textile/mounts.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X14 Høy tekstil.** En tekstilvegg på systemvegg er en egen enhet, ikke en del av veggen, og kan ha fri høyde,
   også over veggens topp, opp til høyeste tekstil (`rules.textile.maxHeight`, 5030 for nå, som høyeste hevede vegg).
-  Den hever ikke veggen av seg selv. Rammens deler regnes av høyden, så et annet tak trenger ingen kode. Veggrisset
+  Den hever ikke veggen av seg selv. Alle tekstilvegger står på gulvet, på vegg og på fotplater; høyden er fra gulvet
+  til toppen (Bjørn 29.11.2026: en ramme som ikke står på gulv er aldri levert, «Fra gulv» er fjernet). Rammens deler regnes av høyden, så et annet tak trenger ingen kode. Veggrisset
   tegner rammen der den står, også over toppen. Standardhøydene følger Fogas CC uten justeringsfot: 2540, 3040,
   3540, 4040 og 4540 (X9); en ramme på 3040 mot en vegg hevet til 3080 står 40 under toppen. En stående 43TX lengre
   enn lengste stykke (5000) skjøtes som en skinne (X9), med 609 inni og ikke noe mer (stagene ved en skinneskjøt
@@ -643,7 +644,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   standardlengdene til en kappet ramme (X9), på vegg og på fotplater. Bare det monteringen gir, kommer i tillegg: på
   vegg bytte til veggen, «Fyll ledig vegg», hjørnene (M5), «Hev veggen» (X15) og «Løsne» fra veggen; på fotplater
   Roter og «Løsne» fra gruppen. Skuffen har de samme innstillingene, Lengde, Høyde og duk på siden som vises, og
-  «Fra gulv» bare på vegg, og det pillen gjør (Bjørn 28.11.2026, som prinsipp): «Hev veggen» ved Høyde, og i foten
+  det pillen gjør (Bjørn 28.11.2026, som prinsipp): «Hev veggen» ved Høyde, og i foten
   hjørnene og «Løsne» på vegg, Roter og «Løsne» på fotplater (`TextileActions`). Standardlengdene står bare i pillen,
   for plassens skyld; skuffen har Lengde. En ramme på vegg vises i veggens skuff, sammen med veggen den henger på.
   Høyden følger rammen av og på veggen (X13), og en høy ramme på fotplater bygges som på vegg: skjøtte stendere,
@@ -1143,7 +1144,8 @@ i regelen og strykes her.
 - X7: hjørne mellom rammer med ulik høyde (bare like høyder kobles, foreløpig), og tekstil i T (hoppet over for nå).
 - X14, X18: velge høyde når tekstilveggen tegnes, og hurtigvalg for standardhøydene (3040, 3540, 4040, 4540) i pillen.
   I dag tegnes den i 2540, og høyden settes i skuffen.
-- X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026).
+- X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme her
+  (X14).
 - X19: kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
 - Tekstildør med overstykke, «Kun ramme» (ramme uten duk), og LED med Samba-duk foran (appen tegner ikke LED ennå).

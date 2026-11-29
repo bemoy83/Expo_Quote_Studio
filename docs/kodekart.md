@@ -141,7 +141,7 @@ Tre filer med «support» i navnet, med hver sin jobb:
 
 Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
 
-- Én type: hver tekstilvegg er et løp `Textile` (`from`/`to` i planen, side A og B, høyde, avstand fra gulvet) i
+- Én type: hver tekstilvegg er et løp `Textile` (`from`/`to` i planen, side A og B, høyde; den står alltid på gulvet) i
   `Variant.textiles`. Montert på systemvegg leses av plassen (senterlinjen `MOUNT_OFFSET` fra veggens linje, X1, M1) i
   `domain/textile/mounts.ts`: `wallTextiles` gir rammene på vegg som visningen `TextileWall` (vegg, side, spenn langs
   veggen, aldri lagret), `freeTextiles` de frittstående (`FreeTextile` = `Textile`), og `withOnWall`/`putOnWall`/

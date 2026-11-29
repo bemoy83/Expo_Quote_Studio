@@ -3,7 +3,7 @@
 // on foot plates Roter and «Løsne» from its group. The standard lengths (X9) stay in the pill, the drawer has Lengde.
 import { Link, RotateCw, Unlink } from 'lucide-react'
 import { joinCorner, letGoCorner, wallCorners } from '../../domain/textile/cornerJoin'
-import { loosenMounted, onFeetHeight } from '../../domain/textile/mount'
+import { loosenMounted } from '../../domain/textile/mount'
 import { mountedOn } from '../../domain/textile/mounts'
 import { wallDirection, wallLength } from '../../domain/grid'
 import type { Variant } from '../../domain/types'
@@ -37,7 +37,6 @@ export function TextileActions(p: {
       if ('error' in r) return p.onToast(r.error)
       p.onEdit(() => r.v)
       p.onSelect({ textileId: r.id })
-      if (!r.heightKept) p.onToast(onFeetHeight())
     }
     return (
       <>

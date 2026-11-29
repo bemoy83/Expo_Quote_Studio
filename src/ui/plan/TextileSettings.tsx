@@ -1,9 +1,9 @@
 // The settings of a textile wall in its drawer, one for every textile wall whatever it stands on (Byggeregel X18,
-// Bjørn 28.11.2026): the frame's length and height, and the textile on the face shown. «Fra gulv» only on a wall: on
-// foot plates it always stands on the floor.
-import { frameLength, resizeTextile, setTextileSize, textileSize, updateFace } from '../../domain/textile/edit'
+// Bjørn 28.11.2026): the frame's length and height, and the textile on the face shown. Every textile wall stands on the
+// floor (X14).
+import { frameLength, resizeTextile, setTextileSize, updateFace } from '../../domain/textile/edit'
+import { textileHeight } from '../../domain/textile/inFrame'
 import type { FaceKey } from '../../domain/textile/free'
-import { mountedOn } from '../../domain/textile/mounts'
 import type { Motif, Variant } from '../../domain/types'
 import { Button, Dim, Section } from '../controls'
 import { signed } from '../format'
@@ -26,8 +26,6 @@ export function TextileSettings(p: {
   const raise = useRaiseOffer(v, id)
   const t = v.textiles.find((x) => x.id === id)
   if (!t) return null
-  const size = textileSize(v, rules, id)
-  const onWall = !!mountedOn(v, id)
   const setLength = (n: number) => {
     const next = resizeTextile(v, rules, id, n)
     if (!next) return p.onToast('Tekstilveggen får ikke plass med den lengden')
@@ -39,8 +37,7 @@ export function TextileSettings(p: {
       <Section title="Mål">
         <div className="wd-dims">
           <Dim big label="Lengde" value={frameLength(v, id)} decimals={2} min={rules.textile.minLength} onChange={setLength} />
-          <Dim big label="Høyde" value={size.height} decimals={2} min={rules.textile.minHeight} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { height: n }))} />
-          {onWall && <Dim big label="Fra gulv" value={size.bottom} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { bottom: n }))} />}
+          <Dim big label="Høyde" value={textileHeight(t, rules)} decimals={2} min={rules.textile.minHeight} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { height: n }))} />
         </div>
         {raise && (
           <Button variant="ghost" icon={ArrowUpToLine} title={`${raise.title} · ${signed(raise.diff)} kr på tilbudet`} onClick={() => p.onEdit(() => raise.next)}>

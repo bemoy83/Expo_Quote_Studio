@@ -7,7 +7,7 @@ import { moduleAt } from '../domain/grid'
 import { type PlanSelection } from './plan/selection'
 import { fmt } from './format'
 import { rules } from './env'
-import { addTextile, freeSpans, fullTextileHeight, textileAt, textileBox } from '../domain/textile/inFrame'
+import { addTextile, freeSpans, fullTextileHeight, textileAt, textileHeight } from '../domain/textile/inFrame'
 import { type FaceSide, wallFelt, wallUpperFelt } from '../domain/faces'
 import { wallTextiles } from '../domain/textile/mounts'
 
@@ -73,8 +73,7 @@ export function dropSpot(v: Variant, d: DecorDrag, h: FaceTarget): DropSpot | nu
   if (h.outside) return null
   const tx = textileAt(v, h.wallId, h.s, h.t)
   const onTextile = (error?: string): DropSpot => {
-    const b = textileBox(tx!, rules)
-    return { on: 'textile', from: tx!.from, to: tx!.from + tx!.width, y0: b.bottom, y1: b.bottom + b.height, error }
+    return { on: 'textile', from: tx!.from, to: tx!.from + tx!.width, y0: 0, y1: textileHeight(tx!, rules), error }
   }
   const onFelt = (module: number, error?: string, upper = false): DropSpot => {
     const f = (upper && wallUpperFelt(v, rules, h.wallId, module)) || wallFelt(v, rules, h.wallId, module)

@@ -270,7 +270,7 @@ export function joinFreeToFrames(v: Variant): Variant {
   if (frames.length === 0) return v;
   const corners = cornerEnds(v);
   let changed = false;
-  const height = (t: { height?: number; bottom?: number }) => `${t.height ?? ''}|${t.bottom ?? 0}`;
+  const height = (t: { height?: number }) => t.height ?? null;
   const runs = freeTextiles(v).map((t) => {
     for (const key of ['from', 'to'] as const) {
       if (corners.get(t.id)?.[key]) continue;

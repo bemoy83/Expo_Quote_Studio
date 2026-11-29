@@ -144,7 +144,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot
     // plate rule along the frame (as S3, S9); a 92LTX corner counts as a wire point and has its own wire (Bjørn
     // 28.11.2026), counted once for the two frames (`cornerWires`)
-    const top = mm(t.bottom ?? 0) + H;
+    const top = H;
     const over = top > (m.wall.raise ? raiseTop(m.wall.raise, rules) : mm(wallHeight(rules)));
     const wireAt = over ? supportPoints(x.length, r.feet.support, x.corners) : [];
     const wires = wireAt.length;
