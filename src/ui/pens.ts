@@ -1,6 +1,6 @@
 // What each drawing tool remembers behind its Pensel buttons (Bjørn 14.11.2026): the item last in hand per function
 // (Disker og podier), the opening and its colours (Vegg), the colour per floor type (Gulv), the single piece (Møbel) and
-// the graphics (Profilering). One function, so a new pen (heng on Hyller) adds one line here. Pure.
+// the graphics and the textile height (Profilering). One function, so a new pen (heng on Hyller) adds one line here. Pure.
 import { productWith } from '../catalog/lookup'
 import type { Product } from '../catalog/types'
 import { furniturePicksOf } from './furniturePen'
@@ -22,7 +22,12 @@ export function rememberPick(picks: ToolPicks, b: Brush, products: readonly Prod
     const type = productWith(products, b.product)?.id
     return type ? { ...picks, floor: { ...picks.floor, [type]: b.product } } : picks
   }
-  if (isProfilePen(b)) return b.motif ? { ...picks, profile: { motif: b.motif } } : picks
+  if (isProfilePen(b)) {
+    // The graphics, and the textile pen's height (X14, X18: the pen remembers the last height, Bjørn 29.11.2026)
+    const { height: _h, ...prev } = picks.profile ?? {}
+    const height = b.kind === 'textile' ? (b.height === undefined ? undefined : String(b.height)) : picks.profile?.height
+    return { ...picks, profile: { ...prev, ...(b.motif ? { motif: b.motif } : {}), ...(height ? { height } : {}) } }
+  }
   const single = furniturePicksOf(b, products)
   return single ? { ...picks, object: single } : picks
 }

@@ -24,7 +24,9 @@ export type Brush =
   /** Tekstilvegg: drawn on a system wall it is mounted there (InFrame), anywhere else it stands free on foot plates.
    * Drawn as the wall: 1 m from the metre grid, 250 steps with Shift or «Fin»; a click next to a wall fills its free part. */
   /** `motif`: the graphics the textile drawn gets, or a textile clicked; omitted = drawn without (Bjørn 14.11.2026). */
-  | { kind: 'textile'; motif?: string }
+  /** `height`: the height it is drawn in, m from the floor, one of the standard heights (X14, X18: quick heights on the
+   *  pill, the pen remembers the last, Bjørn 29.11.2026); omitted = the full frame 2540. */
+  | { kind: 'textile'; motif?: string; height?: number }
   /** Print (`print`, the whole felt 960 × 2420 in foil) or Dekal (`decal`, a foil decal) on a wall felt, each its own pen
    *  of Profilering (Bjørn 14.11.2026). Omitted `pen` only as asked for (panel, upload): the tool's pen takes the motif
    *  (profilePen.ts withMotif). */

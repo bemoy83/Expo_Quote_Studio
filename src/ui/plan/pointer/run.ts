@@ -53,7 +53,7 @@ export const run: DragHandlers<'run'> = {
     if (brush?.kind === 'textile') {
       // Without Fin whole metres, with Fin standard lengths, with Fri as drawn (X9)
       const step = runTextileStep(d)
-      const r = d.moved ? textileRun(v, a, b, d.p0, brush.motif, step) : textileClick(v, c.hits, d.at, brush.motif, d.run.shown, step)
+      const r = d.moved ? textileRun(v, a, b, d.p0, brush, step) : textileClick(v, c.hits, d.at, brush, d.run.shown, step)
       if ('print' in r) return c.onEdit(r.print)
       if ('error' in r) return c.onToast(r.error)
       c.onEdit(() => r.v)

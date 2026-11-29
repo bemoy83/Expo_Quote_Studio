@@ -32,7 +32,7 @@ import type { Box } from './nextArea'
 import type { PlanScale } from './planScale'
 import { beamBody, PHANTOM, printBand, textileWidth, wallWidth } from './planStyle'
 import { feltDecor, ratioOf, TEXTILE_NOT, textileUnder } from './pointer/decor'
-import { textileClick, textileRun, type TextileClick } from './pointer/textile'
+import { textileClick, textileRun, type TextileClick, type TextilePen } from './pointer/textile'
 import { textileStepOf } from '../../domain/textile/limits'
 import type { FloorBrush } from './pointer/floorBrush'
 import type { PlanHits } from './pointer/hits'
@@ -187,6 +187,8 @@ function targetOf(p: NextInput): NextTarget | null {
     return null
   }
   const motif = brush?.kind === 'textile' ? brush.motif : undefined
+  const pen: TextilePen = brush?.kind === 'textile' ? brush : {}
+  const penKey = `${motif ?? ''}:${pen.height ?? ''}`
 
   // Vegg, Tekstil or Takdrager pressed (run.ts): what a release stores, from the drag as Disker og podier; the textile
   // pen held without moving, what a click stores
@@ -196,8 +198,8 @@ function targetOf(p: NextInput): NextTarget | null {
     if (!pens.textileTool) return strokeTarget(a, b, true)
     // Whole metres, Fin's standard lengths or Fri's free length (X9), as run.ts stores it
     const step = runTextileStep(running)
-    if (!running.moved) return target(`held:${textileClickKey(p, running.at, running.run.shown)}:${motif ?? ''}:${step}`, () => textileOutcome(textileClick(v, hits, running.at, motif, running.run.shown, step), null))
-    return target(`tline:${pt(a)}:${pt(b)}:${motif ?? ''}:${step}`, () => textileOutcome(textileRun(v, a, b, running.p0, motif, step), [a, b]))
+    if (!running.moved) return target(`held:${textileClickKey(p, running.at, running.run.shown)}:${penKey}:${step}`, () => textileOutcome(textileClick(v, hits, running.at, pen, running.run.shown, step), null))
+    return target(`tline:${pt(a)}:${pt(b)}:${penKey}:${step}`, () => textileOutcome(textileRun(v, a, b, running.p0, pen, step), [a, b]))
   }
 
   // Door, motif and furniture pressed: what a release over the same target stores; dragged off it, nothing
@@ -276,7 +278,7 @@ function targetOf(p: NextInput): NextTarget | null {
     // The same as a click (pointer/textile.ts); a drag starts from the module shown, also by a system wall
     if (!hits.onStand(at) && !hits.faceHit(at)) return null
     const step = textileStepOf(!!p.fine, !!p.free)
-    return target(`${textileClickKey(p, at, shown)}:${motif ?? ''}:${step}`, () => textileOutcome(textileClick(v, hits, at, motif, shown, step), null))
+    return target(`${textileClickKey(p, at, shown)}:${penKey}:${step}`, () => textileOutcome(textileClick(v, hits, at, pen, shown, step), null))
   }
   if (pens.decorTool) return decorTarget(p, hover)
   if (pens.openingTool && brush?.kind === 'opening') {

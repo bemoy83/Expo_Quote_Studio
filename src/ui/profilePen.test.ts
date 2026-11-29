@@ -16,6 +16,11 @@ describe('Profilering: one pen per product, the graphics shared (Bjørn 14.11.20
     expect(withMotif({ kind: 'textile' }, 'm2')).toEqual({ kind: 'textile', motif: 'm2' })
     expect(withMotif(null, 'm2')).toEqual({ kind: 'textile', motif: 'm2' })
   })
+  it('Tekstil keeps its height (X14, X18): the one in hand, else the one last picked; a motif keeps it too', () => {
+    expect(profilePen('textile', { kind: 'motif', motif: 'm1', pen: 'print' }, undefined, 3.54)).toEqual({ kind: 'textile', motif: 'm1', height: 3.54 })
+    expect(profilePen('textile', { kind: 'textile', height: 3.04 }, undefined, 3.54)).toEqual({ kind: 'textile', height: 3.04 })
+    expect(withMotif({ kind: 'textile', height: 4.04 }, 'm2')).toEqual({ kind: 'textile', motif: 'm2', height: 4.04 })
+  })
   it('names the pen and the motif on it', () => {
     expect(profileKind({ kind: 'motif', motif: 'm1' })).toBe('decal')
     expect(motifOn({ kind: 'textile', motif: 'm1' }, 'm1')).toBe(true)
