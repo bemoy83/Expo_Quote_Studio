@@ -4,6 +4,7 @@
 // is mounted on that face (InFrame); any other run stands on foot plates. A free-standing run cannot stand that close
 // to a wall (its foot plates, F2), so the two never mix. Code that works with one way of mounting reads its share here
 // (on a wall as the span along the wall, `TextileWall`) and writes it back without touching the other. Pure.
+import { RECIPES } from '../../foga/recipes';
 import { RULES } from '../../rules/rules';
 import { pointAlong, wallDirection, wallLength } from '../grid';
 import { OUTSIDE } from '../roomKeys';
@@ -23,6 +24,10 @@ export const MOUNT_INSET = (RULES.textile.inFrame.side + RULES.textile.inFrame.a
 export const MOUNT_REACH = MOUNT_OFFSET + RULES.textile.depth / 2;
 /** The same for the span the frame is drawn in. */
 export const SPAN_REACH = MOUNT_REACH + MOUNT_INSET;
+/** Byggeregel X19: how far past a free wall end a frame may reach at most, m: as far past the post it is fastened to
+ *  as the foot plate rule lets a free end (`maxEnd`). Where it may stand is checked by `faceProblem`; this only bounds
+ *  what is still read as mounted on the wall. */
+export const PAST_REACH = Math.max(MOUNT_REACH, RECIPES.textileFrame.wall.fixing.support.maxEnd / 1000);
 
 /** Where a run stands on a wall: the wall, the face, and the frame's ends along the wall, m. */
 export interface MountedOn {
@@ -45,8 +50,9 @@ export function mountOf(walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>)
     const [a, b] = [along(t.from), along(t.to)];
     const t0 = Math.min(a, b);
     const t1 = Math.max(a, b);
-    // Over the wall: a frame stands on a wall's own posts, reaching past its end at most to a frame round the corner
-    if (t0 < -MOUNT_REACH - EPS || t1 > wallLength(w) + MOUNT_REACH + EPS || t1 - t0 <= EPS) continue;
+    // Over the wall: a frame stands on a wall's own posts, reaching past a free end at most as far as it may be
+    // fastened (X19), or to a frame round the corner
+    if (t0 < -PAST_REACH - EPS || t1 > wallLength(w) + PAST_REACH + EPS || t1 - t0 <= EPS) continue;
     if (!best || t1 - t0 > best.t1 - best.t0) best = { wall: w, side: off > 0 ? 1 : -1, t0, t1 };
   }
   return best;
@@ -120,8 +126,8 @@ function asWall(walls: readonly Wall[], t: Textile, m: MountedOn): TextileWall {
 export function runOnWall(v: Pick<Variant, 'walls' | 'stand'>, t: TextileWall): Textile | null {
   const w = v.walls.find((x) => x.id === t.wallId);
   if (!w) return null;
-  const lo = Math.max(-SPAN_REACH, t.from);
-  const hi = Math.min(wallLength(w) + SPAN_REACH, t.from + t.width);
+  const lo = Math.max(-(PAST_REACH + MOUNT_INSET), t.from);
+  const hi = Math.min(wallLength(w) + PAST_REACH + MOUNT_INSET, t.from + t.width);
   if (hi - lo <= 2 * MOUNT_INSET + EPS) return null;
   // Without a face it goes on the default one: into the stand, outside a room (as faces.ts defaultFace)
   const s = t.side ?? (w.room ? OUTSIDE : defaultSwing(v.stand, w));
@@ -300,14 +306,22 @@ export function carryTextiles<V extends Pick<Variant, 'textiles' | 'walls' | 'st
   const old = new Map(before.textiles.map((t) => [t.id, t]));
   let changed = false;
   const textiles = after.textiles.flatMap((t) => {
-    if (!was.on.has(t.id) || old.get(t.id) !== t || mountOf(after.walls, t)) return [t];
+    if (!was.on.has(t.id) || old.get(t.id) !== t) return [t];
+    const view = was.walls.find((x) => x.id === t.id)!;
+    const before = was.on.get(t.id)!.wall;
+    const w = after.walls.find((x) => x.id === view.wallId);
+    // Byggeregel X19: a frame drawn past a free end (more than round a corner) keeps how far it reached past it
+    const end = view.from + view.width;
+    const pastLo = view.from < -SPAN_REACH - EPS ? -view.from : 0;
+    const pastHi = end > wallLength(before) + SPAN_REACH + EPS ? end - wallLength(before) : 0;
+    const m = mountOf(after.walls, t);
+    const grew = !!m && !!w && m.wall.id === w.id && ((!pastLo && m.t0 < -MOUNT_REACH - EPS) || (!pastHi && m.t1 > wallLength(w) + MOUNT_REACH + EPS));
+    if (m && !grew) return [t];
     changed = true;
     // On a wall shorter than the frame, the part still on it
-    const view = was.walls.find((x) => x.id === t.id)!;
-    const w = after.walls.find((x) => x.id === view.wallId);
     if (!w) return [];
-    const lo = Math.max(0, view.from);
-    const hi = Math.min(wallLength(w), view.from + view.width);
+    const lo = Math.max(-pastLo, view.from);
+    const hi = Math.min(wallLength(w) + pastHi, end);
     return runOnWall(after, { ...view, from: lo, width: hi - lo }) ?? [];
   });
   return changed ? { ...after, textiles } : after;

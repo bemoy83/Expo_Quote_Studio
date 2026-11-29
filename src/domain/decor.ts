@@ -8,7 +8,7 @@ import { faceNormal, faces, feltCc, wallFelt, wallUpperFelt, feltWall, sideOf, t
 import { pointAlong, moduleAt, moduleCount, moduleStart, wallLength } from './grid';
 import { nextId } from './ids';
 import { roomAt } from './rooms';
-import { freeSpans, spanFor, textileAt, textileBox, textilesOn, updateTextile, type Span } from './textile/inFrame';
+import { faceRoom, freeSpans, spanFor, textileAt, textileBox, textilesOn, updateTextile, type Span } from './textile/inFrame';
 import type { Foil, TextileWall, Variant, Wall } from './types';
 import { SPAN_REACH, wallTextiles, withOnWall } from './textile/mounts';
 import { facesNeighbour, neighbourPrint } from './neighbour';
@@ -198,10 +198,13 @@ export function fitDecor(v: Variant, rules: Rules, ratio: (motif: string | undef
     // A frame may reach past its wall's end to a frame round the corner (a corner let go, X10)
     const L = wallLength(w);
     const reach = (a: number, b: number): Span => [a <= EPS ? a - SPAN_REACH : a, b >= L - EPS ? b + SPAN_REACH : b];
-    const inside = spans.some(([a, b]) => {
-      const [p, q] = reach(a, b);
-      return from >= p - EPS && from + width <= q + EPS;
-    });
+    // Byggeregel X19: or past a free wall end, as far as it has room there
+    const room = faceRoom(v, rules, t.wallId, s, others);
+    const inside =
+      spans.some(([a, b]) => {
+        const [p, q] = reach(a, b);
+        return from >= p - EPS && from + width <= q + EPS;
+      }) || room.some(([a, b]) => from >= a - EPS && from + width <= b + EPS);
     if (t.fit) {
       // "Fyll veggen": the whole free span it overlaps most (outside a room on a tie), growing and shrinking with it
       const sp = bestSpan(v, w, s, spans, from, width) ?? spanFor(spans, from + width / 2);

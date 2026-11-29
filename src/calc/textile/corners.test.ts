@@ -191,7 +191,12 @@ describe('Grips on frames on system walls (X12, M6)', () => {
 
   it('an end stops at what is in the way and at the minimum width, and says why', () => {
     const v = lone();
-    expect(stretchFrame(v, RULES, 't1', end(v, 't1', 'to'), 5)).toHaveProperty('error');
+    // X19: with Fin past the wall's end into the aisle it cannot go; in whole metres it stands gross, flush with the end
+    // post at the stand's edge (the 20 mm Flex builds with)
+    expect(stretchFrame(v, RULES, 't1', end(v, 't1', 'to'), 5, false)).toHaveProperty('error');
+    const gross = stretchFrame(v, RULES, 't1', end(v, 't1', 'to'), 5);
+    if ('error' in gross) throw new Error(gross.error);
+    expect(r3(wallTextiles(gross.v).find((t) => t.id === 't1')!.from + wallTextiles(gross.v).find((t) => t.id === 't1')!.width)).toBe(6.035);
     expect(stretchFrame(v, RULES, 't2', end(v, 't2', 'to'), -1)).toHaveProperty('error');
   });
 

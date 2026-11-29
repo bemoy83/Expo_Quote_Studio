@@ -9,7 +9,10 @@ import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { alongRun, cornerPosts, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
-import { freeTextiles, mountedOn, onLine, outFace, wallTextiles } from '../../domain/textile/mounts';
+import { freeTextiles, mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
+import { fixingPosts, wallPosts } from '../../domain/textile/fixings';
+import { bestPosts } from '../wallSupports';
+import type { CornerEnds } from '../../domain/textile/free';
 
 export interface ProductionPiece extends FramePiece {
   pos: string;
@@ -78,6 +81,21 @@ export function textileHeightMm(t: TextileWall, s: InFrameParams): number | unde
   return h !== fullHeight(s) ? h : undefined;
 }
 
+/**
+ * Byggeregel X19, X2: where a frame on a wall is fastened, mm from its run's `from`: the wall's posts it can be
+ * fastened to (520, or the placeholder where a standing 43TX covers the post), the fewest that keep the foot plate rule,
+ * a 92LTX corner counting as one.
+ */
+function wallFixings(v: Variant, rules: Rules, run: Textile, m: MountedOn, ends: CornerEnds | undefined): { at: number; code: string }[] {
+  const [dx, dy] = wallDirection(m.wall);
+  const fwd = (run.to[0] - run.from[0]) * dx + (run.to[1] - run.from[1]) * dy >= 0;
+  const held = fwd ? { from: !!ends?.from, to: !!ends?.to } : { from: !!ends?.to, to: !!ends?.from };
+  const all = fixingPosts(wallPosts(v, m.wall), m.t0, m.t1, rules, held);
+  const chosen = new Set(bestPosts(m.t0, m.t1, all.map((f) => f.at), held, RECIPES.textileFrame.wall.fixing.support));
+  const start = alongWall(m.wall, run.from);
+  return all.filter((f) => chosen.has(f.at)).map((f) => ({ at: Math.round(Math.abs(f.at - start) * 1000), code: f.code }));
+}
+
 export function production(v: Variant, rules: Rules, customer: string): Production {
   const s = rules.textile.inFrame;
   const r = RECIPES.textileFrame;
@@ -103,7 +121,7 @@ export function production(v: Variant, rules: Rules, customer: string): Producti
     if (!m || !run) continue;
     const pos = textilePos(v, t.id);
     const H = textileHeightMm(t, s) ?? fullHeight(s);
-    const x = runFrame(run, onWallMount(r, outFace(run, m.wall, m.side), pos, H), r, s, customer, corners.get(t.id));
+    const x = runFrame(run, { ...onWallMount(r, outFace(run, m.wall, m.side), pos, H), fixings: wallFixings(v, rules, run, m, corners.get(t.id)) }, r, s, customer, corners.get(t.id));
     const f = x.faces[0];
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot
     // plate rule along the frame (as S3, S9); a 92LTX corner counts as a wire point and has its own wire (Bjørn

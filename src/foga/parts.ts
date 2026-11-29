@@ -87,6 +87,8 @@ export const FOGA_PARTS: readonly FogaPart[] = [
   part('CK80', '876 778 22', 'Koblingssett 80, skrue 90 mm og 505', 'accessory', 'fabric'),
   part('520', '876 520 22', 'Universalbrakett / hyllebrakett', 'accessory', 'fabric'),
   part('503', '876 503 95', 'Bevel nut M5', 'accessory'),
+  // Byggeregel X19: where a standing 43TX lies over a 94 (gross frame) 520 cannot go on; no part chosen yet (Bjørn 29.11.2026)
+  part('kobling-tbd', '', 'Kobling ramme mot stolpe (ikke bestemt)', 'accessory', 'fabric'),
   // Feet: threaded insert in the post + set screw as adjustable foot
   part('700', '876 700 95', 'Innsats for 90-serien, M10', 'foot'),
   part('M10x65', '896 232 95', 'Settskrue M10 × 65, sort', 'foot'),

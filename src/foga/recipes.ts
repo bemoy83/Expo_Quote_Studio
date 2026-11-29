@@ -73,7 +73,8 @@ export interface TextileFrameRecipe {
    *  screw and 503. As many as foot plates by the same rule (Bjørn 21.11.2026), except that a frame on a wall always
    *  has two of its own: one bracket cannot hold it upright the way one wide foot plate holds a short frame; a 92LTX
    *  corner counts as one (X2). */
-  wall: { fixing: { code: string; support: SupportRule } };
+  /** On a wall: 520 to the posts, by the foot plate rule; `placeholder` where a standing 43TX covers the post (X19). */
+  wall: { fixing: { code: string; support: SupportRule }; placeholder: string };
   /** Free-standing on foot plates, textile on both faces (Bjørn 31.10.2026). */
   feet: {
     /** Shared upright where two runs meet at a right angle. It replaces both runs' uprights there, and is a support
@@ -289,7 +290,8 @@ export const RECIPES: Recipes = {
     spliceBrace: 150,
     wire: { eyebolt: 'Gjennomgående øyebolt' },
     braceCoupling: { code: '600', perEnd: 1 },
-    wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 } } },
+    // Byggeregel X19 (Bjørn 29.11.2026): 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
+    wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 } }, placeholder: 'kobling-tbd' },
     feet: {
       cornerPost: '92LTX',
       cornerPostCap: 7,
