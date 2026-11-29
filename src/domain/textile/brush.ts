@@ -12,16 +12,7 @@ import { MAGNET } from '../joints';
 import { cornerEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
 import { endReach, grossPast, onGrid, standardEnd } from './fixings';
-import { metreGap } from '../../foga/recipes';
-import { minSpan, nearestStandard, STANDARD_STEP, standardFrames, type TextileStep } from './limits';
-
-/** b moved `d` m toward a. */
-const shorter = (a: Point, b: Point, d: number): Point => {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  if (L <= d) return b;
-  const k = (L - d) / L;
-  return [Math.round((a[0] + (b[0] - a[0]) * k) * 1000) / 1000, Math.round((a[1] + (b[1] - a[1]) * k) * 1000) / 1000];
-};
+import { minSpan, onSteps, STANDARD_STEP, type TextileStep } from './limits';
 
 const EPS = 1e-6;
 
@@ -73,10 +64,10 @@ function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: '
 }
 
 /** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, or free-standing. `step` (Bjørn
- *  29.11.2026, limits.ts): `metre`, drawn in whole metres, a free-standing one stands `metreGap` shorter at b, the end
- *  drawn to, so it is the standard length for its metres c/c, as a frame filling 1 m of a wall is; `standard` (Fin),
- *  on a wall its ends on the 500 grid from the wall's start, free-standing the standard length nearest the stroke;
- *  `free` (Fri), as drawn (Byggeregel X9). */
+ *  29.11.2026, limits.ts): `metre`, drawn in whole metres; `standard` (Fin), on a wall its ends on the 500 grid from the
+ *  wall's start, free-standing in 500 steps; `free` (Fri), as drawn (Byggeregel X9). A free-standing run is stored as
+ *  the stroke: the calc builds the frame on it, half the side deduction and air in at each free end (a 2 m stroke is a
+ *  1970 frame) and out to the corner point at a 92LTX, so strokes drawn on from one another meet in a corner (X7, X8). */
 export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { x: number; y: number }, step: TextileStep = 'free'): TextileResult {
   const found = planTextile(v, a, b, at);
   if (found.kind === 'mount') {
@@ -87,8 +78,7 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
     // Where it cannot stand, as far as it can from where the stroke started, as free-standing (longestFree)
     return longestMounted(v, rules, found, a, b, t0, t1, step) ?? r;
   }
-  if (step === 'metre') b = shorter(a, b, metreGap(rules.textile.inFrame) / 1000);
-  if (step === 'standard') b = alongTo(a, b, nearestStandard(rules, runLength(a, b)));
+  if (step === 'standard') b = alongTo(a, b, onSteps(runLength(a, b)));
   [a, b] = toFrameEnd(v, a, b);
   const r = addFreeTextile(v, rules, a, b);
   if (!('error' in r)) return { v: r.v, free: { id: r.id } };
@@ -180,7 +170,7 @@ function longestFree(v: Variant, rules: Rules, a: Point, b: Point, standard: boo
   const L = runLength(a, b);
   const step = rules.textile.grid;
   const tries: number[] = [];
-  if (standard) tries.push(...standardFrames(rules).filter((x) => x < L - EPS).reverse());
+  if (standard) for (let d = onSteps(L) - STANDARD_STEP; d >= STANDARD_STEP - EPS; d -= STANDARD_STEP) tries.push(r3(d));
   else for (let d = Math.round((L - step) / step) * step; d >= rules.textile.minLength - EPS; d -= step) tries.push(d);
   for (const d of tries) {
     const r = addFreeTextile(v, rules, a, alongTo(a, b, d));

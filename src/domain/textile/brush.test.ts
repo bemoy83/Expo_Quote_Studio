@@ -5,6 +5,8 @@ import { drawTextile, planTextile } from './brush';
 import { paintWalls } from '../edit';
 import { createVariant } from '../variant';
 import { freeTextiles, wallTextiles } from './mounts';
+import { production } from '../../calc/textile/production';
+import type { Point } from '../types';
 
 // 6 × 4 row stand: stand walls at the back (y = 0) and on both sides (x = 0, x = 6)
 const base = () => createVariant('A', { width: 6, depth: 4, type: 'row' });
@@ -52,13 +54,27 @@ describe('one textile brush', () => {
 });
 
 describe('Byggeregel X9: drawn in whole metres a free-standing frame is the standard length (Bjørn 28.11.2026)', () => {
-  it('X9 a stroke of 2 m on the floor stands 1970, from where it started; with Fri as drawn', () => {
-    const r = drawTextile(base(), RULES, [1, 2], [3, 2], { x: 1, y: 2 }, 'metre');
-    if (!('free' in r)) throw new Error('expected free');
-    expect(freeTextiles(r.v)[0]).toMatchObject({ from: [1, 2], to: [2.97, 2] });
-    const f = drawTextile(base(), RULES, [1, 2], [3, 2], { x: 1, y: 2 }, 'free');
-    if (!('free' in f)) throw new Error('expected free');
-    expect(freeTextiles(f.v)[0]).toMatchObject({ from: [1, 2], to: [3, 2] });
+  it('X9 a stroke of 2 m on the floor is stored as drawn and built 1970, 15 mm in at each end; Fri the same', () => {
+    for (const step of ['metre', 'free'] as const) {
+      const r = drawTextile(base(), RULES, [1, 2], [3, 2], { x: 1, y: 2 }, step);
+      if (!('free' in r)) throw new Error('expected free');
+      expect(freeTextiles(r.v)[0]).toMatchObject({ from: [1, 2], to: [3, 2] });
+      expect(production(r.v, RULES, '').free.map((f) => [f.length, f.start])).toEqual([[1970, 15]]);
+    }
+  });
+  it('X7 an L drawn on from where the last stroke ended meets in a 92LTX, whichever way and with Fin too', () => {
+    for (const step of ['metre', 'standard', 'free'] as const)
+      for (const [a, b, c, d] of [
+        [[1, 3], [3, 3], [3, 3], [3, 5]],
+        [[3, 3], [1, 3], [3, 3], [3, 5]],
+        [[3, 3], [5, 3], [3, 5], [3, 3]],
+      ] as [Point, Point, Point, Point][]) {
+        const r1 = drawTextile(base(), RULES, a, b, { x: a[0], y: a[1] }, step);
+        if ('error' in r1) throw new Error(r1.error);
+        const r2 = drawTextile(r1.v, RULES, c, d, { x: c[0], y: c[1] }, step);
+        if ('error' in r2) throw new Error(r2.error);
+        expect(production(r2.v, RULES, '').free.map((f) => f.nCorners)).toEqual([1, 1]);
+      }
   });
   it('X9 on a system wall the span decides, as before', () => {
     const a = drawTextile(base(), RULES, [1, 0], [3, 0], { x: 1.1, y: 0.1 }, 'metre');

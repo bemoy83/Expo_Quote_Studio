@@ -8,7 +8,7 @@
 // against a wall (a T, or end to end) is fine, it only stands there, not coupled. A stroke along a wall becomes a
 // textile on that wall instead (brush.ts).
 // Byggeregler X5, X7, F1, F2 (docs/byggeregler.md).
-import { nearestStandard, tooShort, type TextileStep } from './limits';
+import { onSteps, tooShort, type TextileStep } from './limits';
 import { RULES, type Rules } from '../../rules/rules';
 import type { FreeTextile, Point, Variant } from '../types';
 import { nextId } from '../ids';
@@ -244,11 +244,11 @@ export function freeGripEnds(v: Variant, t: FreeTextile): RunEnd[] {
 }
 
 /** The run `id` with its end `end` moved `d` m along it (out when d > 0), checked as when drawn; or why not. With Fin
- *  (`step` standard, Bjørn 29.11.2026) the run is the standard length nearest (Byggeregel X9). */
+ *  (`step` standard, Bjørn 29.11.2026) the run is on the 500 steps, as the pen draws it (Byggeregel X9). */
 export function stretchFreeTextile(v: Variant, rules: Rules, id: string, end: RunEnd, d: number, step: TextileStep = 'free'): { v: Variant } | { error: string } {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Tekstilveggen finnes ikke' };
-  if (step === 'standard') d = r3(nearestStandard(rules, runLength(t) + d) - runLength(t));
+  if (step === 'standard') d = r3(onSteps(runLength(t) + d) - runLength(t));
   if (Math.abs(d) < EPS) return { v };
   const run = { ...t, ...movedEnd(t, end, d) };
   const inside = (p: Point) => p[0] >= -EPS && p[1] >= -EPS && p[0] <= v.stand.width + EPS && p[1] <= v.stand.depth + EPS;

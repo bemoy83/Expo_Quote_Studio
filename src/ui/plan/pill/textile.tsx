@@ -153,7 +153,7 @@ function toLength(v: Variant, frame: BuiltFrame, L: number): Variant | null {
     return next && Math.round((builtLength(next, frame.textileId) ?? 0)) === L ? next : null
   }
   const d = (L - frame.length) / 1000
-  const ends = frame.start ? (['to'] as const) : (['to', 'from'] as const)
+  const ends = frame.stopped?.from ? (['to'] as const) : frame.stopped?.to ? (['from'] as const) : (['to', 'from'] as const)
   for (const end of ends) {
     const r = stretchFreeTextile(v, rules, frame.textileId, end, d)
     if ('v' in r) return r.v

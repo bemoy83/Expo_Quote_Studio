@@ -23,7 +23,8 @@ describe('textileFollows', () => {
     const next = editResult(v, (x) => paintWalls(x, [1, 2], [1, 3]), undefined);
     const fs = textileFollows(state(v), state(next));
     expect(fs.map((f) => f.id)).toEqual(['t1']);
-    expect(fs[0].text).toBe('Tekstilvegg T1 kortes 20 mm');
+    // It stood 15 mm in from its free end (X8), now 20 from the wall line (F1)
+    expect(fs[0].text).toBe('Tekstilvegg T1 kortes 5 mm');
     // The ring at the frame end that now stops at the wall
     expect(fs[0].marks).toHaveLength(1);
     expect(fs[0].marks[0][0]).toBeCloseTo(1.02, 6);

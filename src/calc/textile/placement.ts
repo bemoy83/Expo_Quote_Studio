@@ -15,6 +15,7 @@ import { asBuilt } from '../../domain/textile/asBuilt';
 import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { cornerEnds } from '../../domain/textile/corners';
 import { cornerLeg } from './common';
+import { frameInset } from './inFrame';
 
 export interface Box {
   x0: number;
@@ -57,8 +58,8 @@ export interface PlacedFrame {
 
 export interface Placement {
   frames: PlacedFrame[];
-  /** Free-standing runs stopped short at an end, m (X11). Only runs that are. */
-  trims: Map<string, { from: number; to: number }>;
+  /** Where the ends of free-standing frames stand on their runs (X8, X11). */
+  trims: Map<string, FreeTrim>;
 }
 
 /** The frame's box in plan: `lo`..`hi` along the wall, from the post's face out one frame depth on its face. */
@@ -140,13 +141,25 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
   return frames;
 }
 
+/** How far in from the drawn run each end of a free-standing frame stands, m, and whether it stops against a wall or a
+ *  frame on it (`held`: no room there to thread a splice). */
+export interface FreeTrim {
+  from: number;
+  to: number;
+  held: { from: boolean; to: boolean };
+}
+
 /**
- * Free-standing runs that end up against a system wall stop where its volume begins (Byggeregel F1): at the face of a
- * frame on that face of the wall (X11), else at the face of its posts and adjustable feet, half a post (20 mm) from the
- * wall line. The end only stands there, it is not coupled (M1). The run is that much shorter.
+ * Where each end of a free-standing frame stands on its drawn run (Bjørn 29.11.2026: the pen stores the stroke, the calc
+ * builds the frame). A free end stands half the side deduction and the air in (X8, X9: a 2 m stroke is a 1970 frame,
+ * 15 mm in at each end, whatever way it was drawn), as a frame at a post does (X2). An end at a 92LTX stays on the corner
+ * point (X7). An end up against a system wall stops where its volume begins (Byggeregel F1): at the face of a frame on
+ * that face of the wall (X11), else at the face of its posts and adjustable feet, half a post (20 mm) from the wall
+ * line; it only stands there, it is not coupled (M1). Read from the rules, so a changed side or air moves free ends too.
  */
-export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame[]): Map<string, { from: number; to: number }> {
-  const out = new Map<string, { from: number; to: number }>();
+export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame[]): Map<string, FreeTrim> {
+  const out = new Map<string, FreeTrim>();
+  const gap = frameInset(rules.textile.inFrame) / 1000;
   const reach = textileOffset(rules) + rules.textile.depth / 2;
   // Half a post, as the frame on a wall stands out from (textileOffset)
   const post = rules.wall.post / 2;
@@ -171,9 +184,11 @@ export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame
     const [dx, dy] = runDirection(t);
     // An end at a 92LTX with a frame on a wall is joined there, not stopped (Bjørn 21.11.2026, answer 7)
     const c = corners.get(t.id);
-    const from = c?.from ? 0 : trimAt(t.from, [dx, dy]);
-    const to = c?.to ? 0 : trimAt(t.to, [-dx, -dy]);
-    if ((from || to) && runLength(t) - from - to > EPS) out.set(t.id, { from, to });
+    const stopFrom = c?.from ? 0 : trimAt(t.from, [dx, dy]);
+    const stopTo = c?.to ? 0 : trimAt(t.to, [-dx, -dy]);
+    const from = c?.from ? 0 : stopFrom || gap;
+    const to = c?.to ? 0 : stopTo || gap;
+    if ((from || to) && runLength(t) - from - to > EPS) out.set(t.id, { from, to, held: { from: stopFrom > 0, to: stopTo > 0 } });
   }
   return out;
 }

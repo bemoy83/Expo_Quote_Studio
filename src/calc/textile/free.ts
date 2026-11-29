@@ -56,12 +56,14 @@ export interface FreeFrame {
   /** T1, T2 …: one number series for all textile walls, whatever they stand on (X16). */
   pos: string;
   textileId: string;
-  /** Run length, centre of the frame end or corner to the other, mm. Shorter than the drawn run where it stops at a
-   *  frame on a wall (X11). */
+  /** Frame length, end to end (to the corner point at a 92LTX), mm: the drawn run less half the side deduction and air
+   *  at each free end (X8), or less what it stops short of a frame on a wall (X11). */
   length: number;
-  /** Where the frame starts, mm from the drawn run's `from` end, when it stops short there (X11). Positions below are
-   *  from the frame's start. */
+  /** Where the frame starts, mm from the drawn run's `from` end, when it stands in from there. Positions below are from
+   *  the frame's start. */
   start?: number;
+  /** Ends that stop against a system wall or a frame on it (X11, F1): they only stand there. */
+  stopped?: { from: boolean; to: boolean };
   H: number;
   /** Ends at a 92LTX corner post. */
   corners: { from: boolean; to: boolean };
@@ -275,7 +277,7 @@ export function freeFrames(
   r: TextileFrameRecipe,
   s: InFrameParams,
   customer: string,
-  trims: ReadonlyMap<string, { from: number; to: number }> = new Map(),
+  trims: ReadonlyMap<string, { from: number; to: number; held?: { from: boolean; to: boolean } }> = new Map(),
   held: HeldEnds = new Map(),
 ): FreeFrame[] {
   const corners = cornerEnds(v);
@@ -296,6 +298,7 @@ export function freeFrames(
       ...x,
       pos,
       ...(trim?.from ? { start: mm(trim.from) } : {}),
+      ...(trim?.held && (trim.held.from || trim.held.to) ? { stopped: trim.held } : {}),
       foot,
       uprights: 2 - x.nCorners,
       faces: x.faces as [FreeFace, FreeFace],

@@ -1,6 +1,7 @@
 // Checks Byggeregel X9 with Fin and Fri (Bjørn 29.11.2026): «Fin» draws and drags a textile wall in standard lengths
 // (c/c − 30 and c/c + 40), so the stock is reused without a cut; «Fri» any length, a cut.
 import { describe, expect, it } from 'vitest';
+import { production } from '../../calc/textile/production';
 import { RULES } from '../../rules/rules';
 import { paintWalls } from '../edit';
 import { createVariant } from '../variant';
@@ -31,13 +32,14 @@ describe('Byggeregel X9: the standard lengths Fin steps through', () => {
 });
 
 describe('Byggeregel X9: the textile pen with Fin', () => {
-  it('free-standing: the standard length nearest the stroke, from where it started', () => {
+  it('free-standing: the stroke in 500 steps from where it started, built a standard length (X8)', () => {
     const r = drawTextile(row(), RULES, [1, 2], [2.03, 2], { x: 1, y: 2 }, 'standard');
     if (!('free' in r)) throw new Error('expected free');
-    expect(freeTextiles(r.v)[0]).toMatchObject({ from: [1, 2], to: [2.04, 2] });
+    expect(freeTextiles(r.v)[0]).toMatchObject({ from: [1, 2], to: [2, 2] });
     const s = drawTextile(row(), RULES, [1, 2], [2.48, 2], { x: 1, y: 2 }, 'standard');
     if (!('free' in s)) throw new Error('expected free');
-    expect(freeTextiles(s.v)[0]).toMatchObject({ to: [2.47, 2] });
+    expect(freeTextiles(s.v)[0]).toMatchObject({ to: [2.5, 2] });
+    expect(production(s.v, RULES, '').free.map((f) => f.length)).toEqual([1470]);
   });
 
   it('with Fri as drawn, a cut', () => {
@@ -83,12 +85,12 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
 });
 
 describe('Byggeregel X9: a textile wall end dragged with Fin', () => {
-  it('free-standing: to the standard length nearest', () => {
+  it('free-standing: in 500 steps, as the pen draws', () => {
     const r = drawTextile(row(), RULES, [1, 2], [1.97, 2], { x: 1, y: 2 }, 'free');
     if (!('free' in r)) throw new Error('expected free');
     const s = stretchFreeTextile(r.v, RULES, r.free.id, 'to', 0.45, 'standard');
     if ('error' in s) throw new Error(s.error);
-    expect(freeTextiles(s.v)[0].to).toEqual([2.47, 2]);
+    expect(freeTextiles(s.v)[0].to).toEqual([2.5, 2]);
   });
 
   it('on a wall past its free end: a standard length', () => {

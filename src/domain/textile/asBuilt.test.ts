@@ -63,12 +63,15 @@ describe('the standard sizes follow the same rules', () => {
     expect(textileFrameOf(RULES.textile.inFrame)).toBe(RECIPES.textileFrame);
   });
 
-  it('the pen draws a free-standing 1 m frame 1000 − side − air long', () => {
+  it('a free-standing 1 m stroke is built 1000 − side − air long, whatever the air', () => {
     const v = createVariant('A', { width: 8, depth: 6, type: 'island' });
-    const r = drawTextile(v, AIR15, [2, 3], [3, 3], { x: 2.5, y: 3 }, 'metre');
+    const r = drawTextile(v, RULES, [2, 3], [3, 3], { x: 2.5, y: 3 }, 'metre');
     if ('error' in r) throw new Error(r.error);
+    // The pen stores the stroke; the calc stands each free end half the side deduction and air in (X8)
     const t = freeTextiles(r.v)[0];
-    expect(Math.round(Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) * 1000)).toBe(965);
+    expect(Math.round(Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) * 1000)).toBe(1000);
+    expect(production(r.v, RULES, '').free.map((f) => f.length)).toEqual([970]);
+    expect(production(r.v, AIR15, '').free.map((f) => f.length)).toEqual([965]);
   });
 
   it('the frame profile in the rules is the 43TX the frames are built of', () => {

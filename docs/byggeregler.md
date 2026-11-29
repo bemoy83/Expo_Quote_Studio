@@ -500,12 +500,18 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   utvendige kanalene (`splice.threadMin`, 300 mm er plassholder). Lengre enn ett slikt par: like par, standard og
   skjøtebit annenhver. Skjøten og stagene ved den (X8) følger. Rammer på
   systemvegg bruker standardlengdene (X2). Tekstilpennen tegner i standardlengder (Bjørn 28.11.2026): uten Fin i hele
-  meter c/c, og en frittstående ramme står da `metreGap` (30 mm) kortere i enden det ble tegnet mot, så 1 m blir 970
-  og 2 m 1970, som en ramme som fyller 1 m av en vegg. Pennen har tre trinn (Bjørn 29.11.2026), og grepene i endene
+  meter c/c. En frittstående ramme lagres som streken, og kalkylen bygger rammen på den (Bjørn 29.11.2026: den mest
+  robuste løsningen, så strøk tegnet videre fra hverandre møtes i et 92LTX-hjørne, X7). En fri ende står halve
+  sidetrekket og luften inn (15 mm), så 1 m blir 970 og 2 m 1970 uansett hvilken vei den ble tegnet, som en ramme som
+  fyller 1 m av en vegg. En ende i et 92LTX-hjørne går til hjørnepunktet, butt mot 92LTX, og rammen er da kapp til
+  92LTX får egne standardlengder. En ende mot en systemvegg eller en ramme på den stopper som i X11. Bredden bygges i
+  −30-serien og høyden i +40-serien (Bjørn 29.11.2026: 1970 i bredde og 2040 i høyde er det vanligste), så ingen
+  velger når de tegner. Planen viser målet som er tegnet (2000); det bygde står på arbeidsordren og i pillen. Fradraget
+  leses av Regler på Kostgrunnlag, så en endret side eller luft flytter frie ender også. Pennen har tre trinn (Bjørn 29.11.2026), og grepene i endene
   følger de samme (`TextileStep` i `domain/textile/limits.ts`):
   - **Uten noe:** hele meter, som over.
   - **Fin** (Shift): standardlengdene, både c/c − 30 og c/c + 40 (470, 540, 970, 1040 …), så lageret gjenbrukes uten
-    kapp, på samme måte som 250-modulene på systemveggen. Frittstående blir rammen standardlengden nærmest streken. På
+    kapp, på samme måte som 250-modulene på systemveggen. Frittstående går streken i 500-steg og bygges i −30-serien (470, 970, 1470 …). På
     vegg går endene i 500-steg fra veggens start, så en ende kan stå midt i et felt (inne i et felt c/c − 30). Forbi en
     fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En 470
     midt i et felt holdes av én 520 (X19: under 1 m holder én veltesikring).
@@ -513,7 +519,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   pennens egne steg til rammen kan stå, så forhåndsvisningen aldri forsvinner under et drag (Bjørn 29.11.2026,
   `longestMounted`), som frittstående (`longestFree`). Kan ingen del stå, vises grunnen.
   - **Fri** (Alt/Option): fri lengde i 10 mm fra 250 (den korteste rammen, så en lukket ramme med fire sider går) på
-    250-nettet, på vegg og på fotplater, og den blir kapp. Andre lengder enn standard tas altså bevisst med Fri.
+    250-nettet, på vegg og på fotplater, og den blir kapp. Frittstående bygges den med samme regel, 15 mm inn i hver
+    fri ende. Andre lengder enn standard tas altså bevisst med Fri.
   Fin og Fri er aldri på samtidig. En tast som holdes, vinner over knappene. Fri vises bare på tekstilpennen og i
   pillen til en tekstilvegg, for bare tekstil kappes fritt. Det som ikke gjelder, skjules (Bjørn 29.11.2026), også Fin.
   Standardlengdene gjelder både bredde og høyde (Bjørn 29.11.2026). Høyden dras med høydegrepet (X14): hele meter fra

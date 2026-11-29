@@ -105,7 +105,7 @@ describe('X18 a tall textile wall on foot plates', () => {
     const v = setTextileSize(r.v, RULES, r.id, { height: 5.03 });
     const res = run(v);
     const [f] = res.production.free;
-    expect(f).toMatchObject({ H: 5030, top: 5030, wires: 3, wireAt: [0, 3000, 6000] });
+    expect(f).toMatchObject({ H: 5030, top: 5030, wires: 3, wireAt: [0, 2985, 5970] });
     // Uprights over 5000 are spliced with 609 inside (X14)
     expect(f.parts.cuts).toEqual(expect.arrayContaining([[4540, 2], [490, 2]]));
     expect(res.production.textileWires).toHaveLength(3);

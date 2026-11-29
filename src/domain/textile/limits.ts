@@ -64,6 +64,9 @@ export function textileHeightStep(rules: Rules, h: number, step: TextileStep): n
   return r3(Math.min(hi, Math.max(lo, base + Math.round((h - base) / d) * d)));
 }
 
+/** Byggeregel X9 with Fin, free-standing: a drawn run `L` m long on the 500 steps (500 the shortest), m. */
+export const onSteps = (L: number) => Math.round(Math.max(STANDARD_STEP, Math.round(L / STANDARD_STEP) * STANDARD_STEP) * 1000) / 1000;
+
 /** Byggeregler X14, X18: the quick heights on the pill, m: the full frame (2540) and each standard height over it up to
  *  the tallest textile (3040, 3540, 4040, 4540), read from the rules. */
 export function quickHeights(rules: Rules): number[] {
