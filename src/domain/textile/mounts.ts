@@ -4,6 +4,7 @@
 // is mounted on that face (InFrame); any other run stands on foot plates. A free-standing run cannot stand that close
 // to a wall (its foot plates, F2), so the two never mix. Code that works with one way of mounting reads its share here
 // (on a wall as the span along the wall, `TextileWall`) and writes it back without touching the other. Pure.
+import { RECIPES } from '../../foga/recipes';
 import { RULES } from '../../rules/rules';
 import { pointAlong, wallDirection, wallLength } from '../grid';
 import { OUTSIDE } from '../roomKeys';
