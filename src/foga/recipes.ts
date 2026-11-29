@@ -55,9 +55,6 @@ export interface TextileFrameRecipe {
    *  length is cut for the job (cost rule 2). A rail longer than `maxRail` is one of these and a splice piece, always
    *  cut (`minSplice` at least). */
   standard: readonly number[];
-  /** A frame drawn in whole metres stands this much shorter, mm, so it is the standard length for that many metres c/c
-   *  (970, 1970 …), as a frame filling a 1 m span of a wall is (Byggeregel X9, Bjørn 28.11.2026). */
-  metreGap: number;
   /** Shortest splice piece, mm, not counting its mitres (Bjørn 27.11.2026: about 50). */
   minSplice: number;
   /** Upright brace, length H − 2 × frame profile, and its couplings: at most `rules.textile.inFrame.stag` mm apart (the
@@ -286,7 +283,6 @@ export const RECIPES: Recipes = {
     splice: { thread: '609', slide: { code: '604', perRail: 2 }, threadMin: 300 },
     maxRail: MAX_RAIL,
     standard: standardLengths(STANDARD_CC, metreGap(RULES.textile.inFrame), RULES.textile.inFrame.prof, MAX_RAIL),
-    metreGap: metreGap(RULES.textile.inFrame),
     minSplice: 50,
     brace: '90',
     spliceBrace: 150,
@@ -374,7 +370,6 @@ export function textileFrameOf(s: InFrameParams): TextileFrameRecipe {
   const own: TextileFrameRecipe = {
     ...r,
     standard: standardLengths(STANDARD_CC, gap, s.prof, MAX_RAIL),
-    metreGap: gap,
     feet: { ...r.feet, support: { ...r.feet.support, slack: gap } },
   };
   ofRules.set(s, own);
