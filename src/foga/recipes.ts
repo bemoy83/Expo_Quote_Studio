@@ -1,5 +1,6 @@
 // How each element is built from parts, as confirmed by Bjørn 31.10.2026. Background and sources: docs/foga-system.md.
-// Byggeregler D1, D5 (docs/byggeregler.md).
+// Byggeregler D1, D5, X9 (docs/byggeregler.md).
+import { fogaPart } from './parts';
 
 export interface WallRecipe {
   /** Post profile for every wall post (end, straight, corner, T, cross). Cut to the wall height without feet. */
@@ -50,8 +51,9 @@ export interface TextileFrameRecipe {
   splice: { thread: string; slide: { code: string; perRail: number }; threadMin: number };
   /** Longest top or bottom rail before it is spliced in its length (the frame stays one rectangle), mm. */
   maxRail: number;
-  /** Byggeregel X9: 43TX lengths on the shelf, mm (picked only). Any other length is cut for the job (cost rule 2). A
-   *  rail longer than `maxRail` is one of these and a splice piece, always cut (`minSplice` at least). */
+  /** Byggeregel X9: 43TX lengths on the shelf, mm (picked only), derived from Flex c/c by `standardLengths`. Any other
+   *  length is cut for the job (cost rule 2). A rail longer than `maxRail` is one of these and a splice piece, always
+   *  cut (`minSplice` at least). */
   standard: readonly number[];
   /** A frame drawn in whole metres stands this much shorter, mm, so it is the standard length for that many metres c/c
    *  (970, 1970 …), as a frame filling a 1 m span of a wall is (Byggeregel X9, Bjørn 28.11.2026). */
@@ -243,6 +245,22 @@ const SUPPORT: SupportRule = { min: 2, minFrom: 1000, maxEnd: 1000, maxGap: 3000
 /** Byggeregel X9: a 43TX frame for whole metres c/c stands this much shorter (970 is 1 m, 1970 is 2 m …). */
 const METRE_GAP = 30;
 
+/** Byggeregel X9: Flex c/c steps the 43TX standard lengths follow, mm (Bjørn 29.11.2026). */
+const STANDARD_CC = { step: 500, max: 5000 };
+const MAX_RAIL = 5000;
+const FRAME_PROFILE = '43TX';
+
+/**
+ * Byggeregel X9 (Bjørn 29.11.2026): standard textile walls on Flex follow Flex's standards. Every c/c step gives two
+ * lengths: inside a span, c/c − `gap` (470, 970 …), and the gross size, c/c + one profile (`profile`, 40 like 94 and
+ * 92: 540, 1040 … and the heights 2540, 3040 …), at most `maxRail`. Derived, never a list typed in.
+ */
+export function standardLengths(cc: { step: number; max: number }, gap: number, profile: number, maxRail: number): number[] {
+  const out = new Set<number>();
+  for (let c = cc.step; c <= cc.max; c += cc.step) for (const x of [c - gap, c + profile]) if (x <= maxRail) out.add(x);
+  return [...out].sort((a, b) => a - b);
+}
+
 export const RECIPES: Recipes = {
   wall: {
     post: '94',
@@ -259,14 +277,12 @@ export const RECIPES: Recipes = {
     raise: { joint: '609', topRail: '292', coupling: { code: '600', perEnd: 2 }, wire: { eyebolt: 'Øyebolt M5', nut: '503' } },
   },
   textileFrame: {
-    profile: '43TX',
+    profile: FRAME_PROFILE,
     corner: '617',
     // threadMin: placeholder until Bjørn gives the shortest piece 609 fits
     splice: { thread: '609', slide: { code: '604', perRail: 2 }, threadMin: 300 },
-    maxRail: 5000,
-    // Bjørn 27.11.2026: cc − 30 on the wall grid, 470, and gross lengths for a frame outside one wall; 2540 full height.
-    // Bjørn 28.11.2026: tall frames follow Foga's CC without the adjusting foot: 3040, 3540, 4040, 4540 (X14)
-    standard: [470, 970, 1040, 1970, 2040, 2540, 2970, 3040, 3540, 3970, 4040, 4540, 4970],
+    maxRail: MAX_RAIL,
+    standard: standardLengths(STANDARD_CC, METRE_GAP, fogaPart(FRAME_PROFILE).section![0], MAX_RAIL),
     metreGap: METRE_GAP,
     minSplice: 50,
     brace: '90',
