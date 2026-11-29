@@ -10,7 +10,8 @@ import { alongRun, cornerPosts, freeFrames, runFrame, supportPoints, textilePos,
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { freeTextiles, mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
-import { fixingPosts, wallPosts } from '../../domain/textile/fixings';
+import { frameHold } from '../../domain/textile/fixings';
+import type { FootPlate } from '../../foga/recipes';
 import { bestPosts } from '../wallSupports';
 import type { CornerEnds } from '../../domain/textile/free';
 
@@ -41,6 +42,9 @@ export interface ProductionPiece extends FramePiece {
   wireAlong?: number[];
   /** The frame's top from the floor, mm. */
   top: number;
+  /** Byggeregel X19: foot plates under the part past the wall's end, mm along the frame from its run's start. */
+  feetAt?: number[];
+  foot?: FootPlate;
 }
 
 export interface Production {
@@ -86,14 +90,25 @@ export function textileHeightMm(t: TextileWall, s: InFrameParams): number | unde
  * fastened to (520, or the placeholder where a standing 43TX covers the post), the fewest that keep the foot plate rule,
  * a 92LTX corner counting as one.
  */
-function wallFixings(v: Variant, rules: Rules, run: Textile, m: MountedOn, ends: CornerEnds | undefined): { at: number; code: string }[] {
+function wallFixings(v: Variant, rules: Rules, run: Textile, m: MountedOn, ends: CornerEnds | undefined): { fixings: { at: number; code: string }[]; feetAt: number[]; foot: FootPlate } {
   const [dx, dy] = wallDirection(m.wall);
   const fwd = (run.to[0] - run.from[0]) * dx + (run.to[1] - run.from[1]) * dy >= 0;
   const held = fwd ? { from: !!ends?.from, to: !!ends?.to } : { from: !!ends?.to, to: !!ends?.from };
-  const all = fixingPosts(wallPosts(v, m.wall), m.t0, m.t1, rules, held);
-  const chosen = new Set(bestPosts(m.t0, m.t1, all.map((f) => f.at), held, RECIPES.textileFrame.wall.fixing.support));
+  const hold = frameHold(v, rules, m.wall, m.t0, m.t1, held);
+  // On the wall the fewest posts that keep the rule; a post holding a part past the wall's end is always one of them
+  const a = hold.forced.from ?? m.t0;
+  const b = hold.forced.to ?? m.t1;
+  const stops = { from: held.from || hold.forced.from !== undefined, to: held.to || hold.forced.to !== undefined };
+  const between = hold.fixings.map((f) => f.at).filter((x) => (hold.forced.from === undefined || x >= a - 1e-9) && (hold.forced.to === undefined || x <= b + 1e-9));
+  const chosen = new Set([...bestPosts(a, b, between, stops, RECIPES.textileFrame.wall.fixing.support), ...Object.values(hold.forced)]);
   const start = alongWall(m.wall, run.from);
-  return all.filter((f) => chosen.has(f.at)).map((f) => ({ at: Math.round(Math.abs(f.at - start) * 1000), code: f.code }));
+  const mm = (u: number) => Math.round(Math.abs(u - start) * 1000);
+  const feetAt = hold.feet.map(mm).sort((x, y) => x - y);
+  return {
+    fixings: [...hold.fixings.filter((f) => chosen.has(f.at)).map((f) => ({ at: mm(f.at), code: f.code })), ...feetAt.map((at) => ({ at, code: hold.foot.code }))],
+    feetAt,
+    foot: hold.foot,
+  };
 }
 
 export function production(v: Variant, rules: Rules, customer: string): Production {
@@ -121,7 +136,8 @@ export function production(v: Variant, rules: Rules, customer: string): Producti
     if (!m || !run) continue;
     const pos = textilePos(v, t.id);
     const H = textileHeightMm(t, s) ?? fullHeight(s);
-    const x = runFrame(run, { ...onWallMount(r, outFace(run, m.wall, m.side), pos, H), fixings: wallFixings(v, rules, run, m, corners.get(t.id)) }, r, s, customer, corners.get(t.id));
+    const hold = wallFixings(v, rules, run, m, corners.get(t.id));
+    const x = runFrame(run, { ...onWallMount(r, outFace(run, m.wall, m.side), pos, H), fixings: hold.fixings }, r, s, customer, corners.get(t.id));
     const f = x.faces[0];
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot
     // plate rule along the frame (as S3, S9); a 92LTX corner counts as a wire point and has its own wire (Bjørn
@@ -154,6 +170,7 @@ export function production(v: Variant, rules: Rules, customer: string): Producti
       fileName: f.fileName,
       top,
       ...(wires || ends.length ? { wires, wireAt, wireAlong } : {}),
+      ...(hold.feetAt.length ? { feetAt: hold.feetAt, foot: hold.foot } : {}),
     });
   }
   // Free-standing runs stop at a frame on the wall they end at (byggeregel X11)

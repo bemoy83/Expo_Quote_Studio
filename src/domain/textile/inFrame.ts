@@ -11,7 +11,7 @@ import { moduleEnd, moduleStart, wallDirection, wallLength } from '../grid';
 import { nextId } from '../ids';
 import type { Point, TextileFill, TextileWall, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
-import { endReach, fixingPosts, fixingProblem, wallPosts } from './fixings';
+import { endReach, frameHold } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
@@ -309,5 +309,5 @@ export function faceProblem(v: Variant, rules: Rules, t: TextileWall, others: Te
   if (!faceRoom(v, rules, t.wallId, sideOf(v, t), others).some(([a, b]) => t.from >= a - EPS && t.from + t.width <= b + EPS)) return NO_ROOM;
   const w = v.walls.find((x) => x.id === t.wallId)!;
   const [f0, f1] = [t.from + MOUNT_INSET, t.from + t.width - MOUNT_INSET];
-  return fixingProblem(fixingPosts(wallPosts(v, w), f0, f1, rules), f0, f1);
+  return frameHold(v, rules, w, f0, f1).problem;
 }

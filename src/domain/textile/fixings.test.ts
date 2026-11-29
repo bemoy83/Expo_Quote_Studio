@@ -8,7 +8,7 @@ import { paintWalls } from '../edit';
 import type { Variant } from '../types';
 import { createVariant } from '../variant';
 import { drawTextile } from './brush';
-import { endBlocks, endReach, fixingPosts, fixingProblem } from './fixings';
+import { endBlocks, endReach, fixingPosts, fixingProblem, frameHold } from './fixings';
 import { faceProblem } from './inFrame';
 import { wallTextiles } from './mounts';
 
@@ -40,14 +40,35 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     expect(loose(piece, 'kobling-tbd')).toBe(2);
   });
 
-  it('with Fin it goes on past a free end as drawn, as far as it may reach past the post it is fastened to', () => {
-    const { v } = draw(lone(), [2, 2], [3.3, 2], false);
+  it('with Fin it goes on past a free end as drawn; up to 1 m past its post it stands by itself (S4, X8)', () => {
+    const { v, piece } = draw(lone(), [2, 2], [3.3, 2], false);
     const t = wallTextiles(v)[0];
     // Along the wall from its start: 1 m wall, 0.3 m past it, plus half the side deduction and air
     expect(r3(t.from + t.width)).toBe(1.315);
-    // 1 m past the post is the most (foot plate rule's maxEnd)
-    expect(() => draw(lone(), [2, 2], [4.5, 2], false)).not.toThrow();
-    expect(r3(wallTextiles(draw(lone(), [2, 2], [4.5, 2], false).v)[0].width)).toBe(2.015);
+    expect(piece.feetAt).toBeUndefined();
+    expect(loose(piece, '520')).toBe(2);
+  });
+
+  it('more than 1 m past its post it gets a foot plate flush with its end, as a free end (Bjørn 29.11.2026)', () => {
+    const { piece } = draw(lone(), [2, 2], [4.5, 2], false);
+    expect(piece.W).toBe(2485);
+    expect(piece.feetAt).toEqual([2285]);
+    expect(piece.foot?.code).toBe('740');
+    expect(loose(piece, '740')).toBe(1);
+    expect(loose(piece, '520')).toBe(2);
+  });
+
+  it('over one post only, it stands with a foot plate past the end, where there is room for one', () => {
+    // A 750 frame from the wall's end post and 0.6 m out: one post, a 730 flush with its free end
+    const v = lone();
+    const w = wallOf(v);
+    const r = frameHold(v, RULES, w, 0.85, 1.6);
+    expect(r.problem).toBeNull();
+    expect(r.fixings.map((f) => f.at)).toEqual([1]);
+    expect(r.feet.map(r3)).toEqual([1.475]);
+    expect(r.foot.code).toBe('730');
+    // Too close to the end post's adjustable foot there is no room for the plate
+    expect(frameHold(v, RULES, w, 0.85, 1.2).problem).toMatch(/fotplate/);
   });
 });
 
