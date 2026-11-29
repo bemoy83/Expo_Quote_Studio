@@ -17,16 +17,21 @@ export const profileKind = (b: ProfilePen): ProfileKind => (b.kind === 'textile'
 export const penMotif = (b: ProfilePen): string | undefined => b.motif
 
 /** The pen a Pensel button puts in hand, keeping the graphics: the motif in hand, else the one last picked. Print and
- *  Dekal need a motif: without one there is nothing to put in hand. */
-export function profilePen(kind: ProfileKind, cur: ProfilePen | null, last: string | undefined): ProfilePen | null {
+ *  Dekal need a motif: without one there is nothing to put in hand. Tekstil keeps the height in hand, else the one last
+ *  picked (`lastHeight`, m; X14, X18). */
+export function profilePen(kind: ProfileKind, cur: ProfilePen | null, last: string | undefined, lastHeight?: number): ProfilePen | null {
   const motif = (cur && penMotif(cur)) ?? last
-  if (kind === 'textile') return motif ? { kind: 'textile', motif } : { kind: 'textile' }
+  if (kind === 'textile') {
+    const height = cur?.kind === 'textile' ? cur.height : lastHeight
+    return { kind: 'textile', ...(motif ? { motif } : {}), ...(height !== undefined ? { height } : {}) }
+  }
   return motif ? { kind: 'motif', motif, pen: kind } : null
 }
 
 /** A motif picked (pill, panel, upload): on the pen in hand, else on the tool's last pen, else on Tekstil. */
 export function withMotif(cur: ProfilePen | null | undefined, motif: string): ProfilePen {
-  if (!cur || cur.kind === 'textile') return { kind: 'textile', motif }
+  if (!cur) return { kind: 'textile', motif }
+  if (cur.kind === 'textile') return { ...cur, motif }
   return { kind: 'motif', motif, pen: cur.pen ?? 'decal' }
 }
 

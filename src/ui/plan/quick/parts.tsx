@@ -6,6 +6,9 @@ import { useFine } from '../../fine'
 import type { Motif } from '../../../domain/types'
 import type { Swatch } from '../swatches'
 import { MOTIFS } from './limits'
+import { quickHeights } from '../../../domain/textile/limits'
+import { wallHeight } from '../../../rules/rules'
+import { rules } from '../../env'
 
 export function QName({ name, meta }: { name: string; meta?: string }) {
   return (
@@ -118,6 +121,29 @@ export function TextileSteps({ what }: { what: 'draw' | 'drag' }) {
     <>
       <FinBtn title={{ on: 'Fin · standardlengder, ikke kapp · trykk for hele meter igjen', off: `Fin · ${verb} i standardlengder (470, 540, 970, 1040 …), ikke kapp · på desktop også Shift` }} />
       <FriBtn title={{ on: 'Fri · fri lengde i 10 mm, blir kapp · trykk for hele meter igjen', off: `Fri · ${verb} i fri lengde, 10 mm, blir kapp · på desktop også Alt (Option)` }} />
+    </>
+  )
+}
+
+/** Byggeregler X14, X18: the standard heights of a textile wall as quick picks on the textile pen (2540 … 4540, from
+ *  the rules), the one `value` (m; none = the full frame) chosen. */
+export function TextileHeights({ value, onPick }: { value: number | undefined; onPick: (height: number | undefined) => void }) {
+  const full = wallHeight(rules)
+  const now = value ?? full
+  return (
+    <>
+      {quickHeights(rules).map((h) => (
+        <QBtn
+          key={h}
+          on={Math.abs(h - now) < 1e-6}
+          setting
+          title={`Høyde ${Math.round(h * 1000)} mm · tegn tekstilvegg i denne høyden`}
+          label={`Høyde ${Math.round(h * 1000)}`}
+          onClick={() => onPick(Math.abs(h - full) < 1e-6 ? undefined : h)}
+        >
+          {Math.round(h * 1000)}
+        </QBtn>
+      ))}
     </>
   )
 }

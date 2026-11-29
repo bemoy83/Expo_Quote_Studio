@@ -615,6 +615,9 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   (X12), så tegningen stopper der planen gjør (X19). Grepene vises bare på det som er valgt, så å trykke og dra i selve
   tingen er alltid et flytt. Ett grepssystem for alt som tegnes (`ui/plan/heightGrips.ts`), også disker og podier
   (K18) og systemvegg (V19).
+  Standardhøydene (2540 til 4540, lest av reglene) er hurtigvalg i tekstilpennens pille (Bjørn 29.11.2026). Pennen
+  tegner i høyden som er valgt, og husker den, også når Print eller Dekal har vært i hånden. En valgt tekstilvegg får
+  høyden med grepet eller i skuffen; pillen dens er full nok fra før.
   Når over veggens topp (2540, eller toppen til en hevet vegg), holder ikke stolpene den der oppe: den henger i vaier
   fra taket, fordelt langs rammen etter fotplateregelen (S3), festet med en
   gjennomgående øyebolt i rammens toppskinne (plassholder uten art.nr). Vaierne står på samme linje 4300 som vaierne
@@ -1156,8 +1159,6 @@ i regelen og strykes her.
   stoppe mot rammen, fordi alle profilkanalene for tekstil er tilgjengelige, mens en utenpåliggende ramme sperrer
   kanalene og må monteres etter tekstilen).
 - X7: hjørne mellom rammer med ulik høyde (bare like høyder kobles, foreløpig), og tekstil i T (hoppet over for nå).
-- X14, X18: hurtigvalg for standardhøydene (2540, 3040, 3540, 4040, 4540) i pillen, og at pennen husker siste høyde
-  (Bjørn 29.11.2026). I dag tegnes den i 2540; høyden dras med høydegrepet eller skrives i skuffen.
 - X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme her
   (X14).
 - X19: kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står

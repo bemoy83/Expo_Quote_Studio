@@ -5,7 +5,9 @@ import { RULES } from '../../rules/rules'
 import { createVariant } from '../../domain/variant'
 import { addFreeTextile } from '../../domain/textile/free'
 import { addTextileSpan } from '../../domain/textile/inFrame'
-import { textileHeightStep } from '../../domain/textile/limits'
+import { quickHeights, textileHeightStep } from '../../domain/textile/limits'
+import { textileHeight } from '../../domain/textile/inFrame'
+import { textileRun } from './pointer/textile'
 import { dragHeight, heightGripsOf, heightLabel, heightOf } from './heightGrips'
 
 describe('X14 textile height steps', () => {
@@ -100,5 +102,20 @@ describe('V19: the height grip of a system wall', () => {
     expect(dragHeight(up, on, 9, false, false).walls[0].raise).toBe(2490)
     expect(dragHeight(up, on, 2, false, false).walls[0].raise).toBeUndefined()
     expect(dragHeight(v0, on, 2.6, false, false)).toBe(v0)
+  })
+})
+
+describe('X14, X18: quick heights and the pen in its height', () => {
+  it('the standard heights from the full frame up to the tallest textile', () => {
+    expect(quickHeights(RULES)).toEqual([2.54, 3.04, 3.54, 4.04, 4.54])
+  })
+  it('the pen draws in its height, free and on a wall', () => {
+    const v0 = createVariant('A', { width: 8, depth: 6, type: 'row' })
+    const free = textileRun(v0, [1, 3], [3, 3], { x: 2, y: 3 }, { height: 3.54 })
+    if ('error' in free) throw new Error(free.error)
+    expect(textileHeight(free.v.textiles.at(-1)!, RULES)).toBe(3.54)
+    const plain = textileRun(v0, [1, 3], [3, 3], { x: 2, y: 3 }, {})
+    if ('error' in plain) throw new Error(plain.error)
+    expect(plain.v.textiles.at(-1)!.height).toBeUndefined()
   })
 })

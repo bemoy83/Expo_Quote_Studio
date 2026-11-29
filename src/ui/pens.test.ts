@@ -17,6 +17,11 @@ describe('what each tool remembers behind its Pensel buttons', () => {
   it('the graphics on Profilering, shared by its pens', () => {
     expect(rememberPick({}, { kind: 'motif', motif: 'm1', pen: 'print' }, products)).toEqual({ profile: { motif: 'm1' } })
     expect(rememberPick({ profile: { motif: 'm1' } }, { kind: 'textile' }, products)).toEqual({ profile: { motif: 'm1' } })
+    // The textile pen's height is remembered (X14, X18), and kept while Print or Dekal is in hand
+    const tall = rememberPick({ profile: { motif: 'm1' } }, { kind: 'textile', height: 3.54 }, products)
+    expect(tall).toEqual({ profile: { motif: 'm1', height: '3.54' } })
+    expect(rememberPick(tall, { kind: 'motif', motif: 'm2', pen: 'print' }, products)).toEqual({ profile: { motif: 'm2', height: '3.54' } })
+    expect(rememberPick(tall, { kind: 'textile' }, products)).toEqual({ profile: { motif: 'm1' } })
   })
   it('nothing for a pen with nothing behind it', () => {
     expect(rememberPick({}, { kind: 'shelf' }, products)).toEqual({})
