@@ -104,6 +104,10 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
 - **Sammenlign varianter**: «Mot A» øverst i kalkylen viser hva hver gruppe og linje koster mer (+) eller mindre (−)
   enn den andre varianten, linjene og gruppene bare den andre har (dempet, «bare i A»), og forskjellen på summen.
   En linje er den samme når artikkelnummer og navn er like (`compare` i `ui/calc/view.ts`).
+- **Plan og kalkyle peker på hverandre** (Bjørn 30.11.2026): det som velges i planen, åpner gruppen sin i kalkylen og
+  markerer linjen den er priset på (en dør, en tekstilvegg, et møbel, platebyttene i en standvegg). En linje man holder
+  over, eller har åpnet med et trykk, markerer bare det den priser i planen og demper resten. Den velger aldri noe.
+  Det som ikke har posisjonsnummer (vegger, takdrager, gulv, hyller), går på gruppen.
 - **Hvem som ser hva** står ett sted (`ui/calc/view.ts`): selgeren i dag, kunden senere, som aldri ser kost, DG,
   «Internt», artikler eller arrangørens linjer. Brukere er ikke bygget ennå.
 - **DG-mål for en gruppe og standen** er utledet, ikke et eget tall (Bjørn 30.11.2026): hver prisartikkel har sitt

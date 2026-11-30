@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight, FileText } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Discount } from '../../domain/types'
 import { discountName } from '../../pricing/discount'
 import type { CalcLine, CalcResult } from '../../calc/calc'
@@ -9,7 +9,9 @@ import { LAYER_COLOR } from '../colors'
 import { Button, FlatChoice } from '../controls'
 import { margins } from '../../cost/model'
 import { dgTarget } from '../../pricing/target'
-import { costBasis, pricing, rules } from '../env'
+import { catalog, costBasis, pricing, rules } from '../env'
+import type { Positioned, Positions } from '../../calc/positions'
+import { articleKey, marksOf, type Chosen } from './link'
 import { LineTrace } from './Trace'
 import { arrange, AUDIENCE, compare, filters, lineKey, SORTS, VIEWS, type Audience, type CalcFilter, type CalcSort, type Comparison, type ShownLine } from './view'
 import { fmt, hours, kr } from '../format'
@@ -19,7 +21,8 @@ import type { Highlight } from '../tools'
 // of the sum, groups closed until tapped, one row per line (a tap shows the rest and «Slik er det regnet»), warnings as
 // filters at the top, the organiser's lines as one row outside the sum, and the internal numbers folded under the sum.
 // What each user sees, and the order of the lines, come from view.ts. The seller can give a discount under the sum and
-// compare with another variant of the sketch (Bjørn 30.11.2026).
+// compare with another variant of the sketch. What is chosen in the plan opens its group and marks its lines; a line
+// hovered or open marks what it prices in the plan, never choosing it (link.ts; Bjørn 30.11.2026).
 
 /** Plan layer of a subgroup or main group id (catalog/groups.ts). */
 const LAYER: Record<string, Highlight> = {
@@ -56,6 +59,9 @@ export function CalcPanel({
   discount,
   onDiscountStart,
   onDiscount,
+  pos,
+  chosen = null,
+  onMark,
   audience = AUDIENCE,
 }: {
   res: CalcResult
@@ -68,6 +74,12 @@ export function CalcPanel({
   discount?: Discount
   onDiscountStart?: () => void
   onDiscount?: (d: Discount | undefined) => void
+  /** Position numbers of the variant: what each line prices in the plan. */
+  pos?: Positions
+  /** What is chosen in the plan, in the kalkyle. */
+  chosen?: Chosen | null
+  /** Marks in the plan what the line hovered or open prices. */
+  onMark?: (marks: readonly Positioned[]) => void
   audience?: Audience
 }) {
   const view = VIEWS[audience]
@@ -78,6 +90,37 @@ export function CalcPanel({
   const [filter, setFilter] = useState<CalcFilter>(null)
   const [open, setOpen] = useState<Set<string>>(new Set())
   const toggle = (id: string) => setOpen((o) => new Set(o.has(id) ? [...o].filter((x) => x !== id) : [...o, id]))
+
+  // Plan → kalkyle: a new choice opens its group and brings its first line into view
+  const scroll = useRef<HTMLDivElement>(null)
+  const chosenSig = chosen ? `${chosen.group}|${[...chosen.keys].join(',')}` : ''
+  useEffect(() => {
+    if (!chosen?.group) return
+    const g = chosen.group
+    setOpen((o) => (o.has(g) ? o : new Set([...o, g])))
+    const raf = requestAnimationFrame(() => scroll.current?.querySelector('.cl.chosen, .cg.chosen')?.scrollIntoView({ block: 'nearest' }))
+    return () => cancelAnimationFrame(raf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosenSig])
+  const isChosen = (l: CalcLine) => !!chosen?.keys.has(articleKey(l, catalog))
+
+  // Kalkyle → plan: the line hovered, else the one last opened, marks what it prices; a line nothing drawn has a number
+  // on lights its layer, as before
+  const [hoverLine, setHoverLine] = useState<CalcLine | null>(null)
+  const [openLine, setOpenLine] = useState<CalcLine | null>(null)
+  const active = hoverLine ?? openLine
+  useEffect(() => {
+    const m = active && pos ? marksOf(active, pos, catalog) : []
+    onMark?.(m)
+    if (active) onHover(m.length ? null : layerOf(active.group))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, pos])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => onMark?.([]), [])
+  const lineEvents = {
+    onEnter: (l: CalcLine) => setHoverLine(l),
+    onOpen: (l: CalcLine, o: boolean) => setOpenLine((x) => (o ? l : x && articleKey(x, catalog) === articleKey(l, catalog) ? null : x)),
+  }
   const lines = res.groups.flatMap((g) => g.lines)
   const count = { plassholder: lines.filter(filters.plassholder).length, utenKost: lines.filter(filters.utenKost).length }
   const shown = arrange(res.groups, sort, view.warnings ? filter : null)
@@ -109,14 +152,21 @@ export function CalcPanel({
           )}
         </div>
       )}
-      <div className="calc-scroll" onMouseLeave={() => onHover(null)}>
+      <div
+        className="calc-scroll"
+        ref={scroll}
+        onMouseLeave={() => {
+          setHoverLine(null)
+          onHover(null)
+        }}
+      >
         {shown.kind === 'groups'
           ? shown.groups.map((g) => {
               // A filter opens every group it leaves, so what it found is in view
               const isOpen = !!filter || open.has(g.id)
               const target = view.cost ? dgTarget(res.groups.find((x) => x.id === g.id)!.lines, pricing.items) : null
               return (
-                <section key={g.id} className={`cg${isOpen ? ' open' : ''}`}>
+                <section key={g.id} className={`cg${isOpen ? ' open' : ''}${chosen?.group === g.id && !chosen.keys.size ? ' chosen' : ''}`}>
                   <Head
                     open={isOpen}
                     onToggle={() => toggle(g.id)}
@@ -131,7 +181,7 @@ export function CalcPanel({
                   {isOpen && (
                     <>
                       {g.lines.map((x, i) => (
-                        <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} onHover={onHover} diff={vs?.lines.get(lineKey(x.line))} />
+                        <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} {...lineEvents} chosen={isChosen(x.line)} diff={vs?.lines.get(lineKey(x.line))} />
                       ))}
                       {vs && !filter && <OnlyIn vs={vs} lines={vs.missingLines.get(g.id) ?? []} />}
                       {view.articles && !filter && <Articles lines={articles.filter((a) => mainGroupOf(a.group) === g.id)} />}
@@ -143,7 +193,7 @@ export function CalcPanel({
           : (
             <section className="cg flat">
               {shown.lines.map((x, i) => (
-                <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} onHover={onHover} dot share diff={vs?.lines.get(lineKey(x.line))} />
+                <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} {...lineEvents} chosen={isChosen(x.line)} dot share diff={vs?.lines.get(lineKey(x.line))} />
               ))}
             </section>
           )}
@@ -218,14 +268,35 @@ const Share = ({ x }: { x: number }) => (
 )
 
 /** A kalkyle line on one row; tapped, the rest of it and (for those who see cost) «Slik er det regnet». */
-function Line({ x, cost, onHover, dot, share, diff }: { x: ShownLine; cost: boolean; onHover: (h: Highlight) => void; dot?: boolean; share?: boolean; diff?: number }) {
+function Line({
+  x,
+  cost,
+  onEnter,
+  onOpen,
+  chosen,
+  dot,
+  share,
+  diff,
+}: {
+  x: ShownLine
+  cost: boolean
+  onEnter?: (l: CalcLine) => void
+  onOpen?: (l: CalcLine, open: boolean) => void
+  chosen?: boolean
+  dot?: boolean
+  share?: boolean
+  diff?: number
+}) {
   const l = x.line
   const [open, setOpen] = useState(false)
-  const toggle = () => setOpen((o) => !o)
+  const toggle = () => {
+    onOpen?.(l, !open)
+    setOpen(!open)
+  }
   return (
     <>
       <div
-        className={`cl tap${dot ? ' dotted' : ''}`}
+        className={`cl tap${dot ? ' dotted' : ''}${chosen ? ' chosen' : ''}`}
         role="button"
         tabIndex={0}
         aria-expanded={open}
@@ -236,7 +307,7 @@ function Line({ x, cost, onHover, dot, share, diff }: { x: ShownLine; cost: bool
           e.preventDefault()
           toggle()
         }}
-        onMouseEnter={() => onHover(layerOf(l.group))}
+        onMouseEnter={() => onEnter?.(l)}
       >
         {dot && <span className="sq" style={dotOf(l.group)} />}
         <span className="n">
@@ -356,7 +427,7 @@ function Organiser({ res, open, onToggle, cost, onHover }: { res: CalcResult; op
       {open && (
         <>
           {res.organiser.lines.map((l, i) => (
-            <Line key={l.artnr + i} x={{ line: l, share: 0 }} cost={cost} onHover={onHover} />
+            <Line key={l.artnr + i} x={{ line: l, share: 0 }} cost={cost} onEnter={() => onHover('walls')} />
           ))}
           <p className="cg-note">Ikke i plukkliste eller arbeidsordre. Arrangøren bestiller standvegger og takdrager samlet i OMS.</p>
         </>

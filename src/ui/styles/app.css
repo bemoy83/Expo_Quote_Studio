@@ -1226,6 +1226,12 @@ kbd {
   background: var(--over-fill);
   vertical-align: 2px;
 }
+/* The line of what is chosen in the plan (ui/calc/link.ts): the chosen fill, a little past the text */
+.cl.chosen {
+  border-radius: 4px;
+  background: var(--chosen);
+  box-shadow: 0 0 0 4px var(--chosen);
+}
 /* What a line says when tapped open, over «Slik er det regnet» */
 .cl-open {
   display: grid;
