@@ -1246,6 +1246,13 @@ kbd {
 .cl-open .ph {
   color: var(--over);
 }
+.cl-open .cl-parts {
+  padding-left: 12px;
+}
+.cl-open .cl-parts .cl {
+  margin-top: 2px;
+  padding-left: 0;
+}
 .cl-open .trace {
   margin-left: 0;
 }

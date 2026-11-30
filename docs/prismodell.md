@@ -90,7 +90,10 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
 
 - **Kalkylen** (internt) er kondensert for selgeren (Bjørn 30.11.2026): én rad per gruppe med summen og andelen av
   standens sum, gruppene lukket til man trykker, og én rad per linje (navn, mengde, sum). Et trykk på linjen viser
-  pris per enhet, kost, DG, strategi (sum eller fast) og «Slik er det regnet». Plassholderpriser og linjer uten kost
+  pris per enhet, kost, DG, strategi (sum eller fast) og «Slik er det regnet». Linjer som er én linje på tilbudet,
+  står som én rad også i kalkylen (Bjørn 30.11.2026): «Tekstilvegg 3970 × 2540 mm» med summen av ramme og tekstil, og
+  et trykk viser delene (ramme, tekstil per side, montering av kundens tekstil) hver med sin utregning. Sortering,
+  filter og «Mot A» går på raden. Plassholderpriser og linjer uten kost
   står som knapper øverst som viser bare de linjene. Linjene kan sorteres etter varegruppe, navn eller pris
   (prisdrivende: størst andel først). Under summen står DG, DB og pris inkl. mva.; kostgrunnlaget, kost med ordrekost,
   indirekte kost og det som er igjen etter den, pris per m² og timer ligger under «Internt», lukket hver gang. Selgeren

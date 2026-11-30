@@ -330,11 +330,21 @@ function Line({
           </span>
           {cost && (
             <span className="meta">
-              {l.strategy === 'sum' ? 'sum av artikler' : 'fast pris'}
+              {x.parts ? `${x.parts.length} deler` : l.strategy === 'sum' ? 'sum av artikler' : 'fast pris'}
               {l.cost === null ? <span className="ph"> · kost mangler</span> : ` · kost ${kr(l.cost)} · DG ${pct(l.dg ?? 0)}`}
             </span>
           )}
-          {cost && <LineTrace l={l} />}
+          {/* One quote line made of several kalkyle lines (a textile wall's frame and textile): each part on its own,
+              with how it is calculated; otherwise how this line is */}
+          {x.parts ? (
+            <div className="cl-parts">
+              {x.parts.map((part, i) => (
+                <Line key={part.artnr + part.name + i} x={{ line: part, share: 0 }} cost={cost} />
+              ))}
+            </div>
+          ) : (
+            cost && <LineTrace l={l} />
+          )}
         </div>
       )}
     </>

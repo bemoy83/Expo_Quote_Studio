@@ -5,6 +5,7 @@
 // - how the lines are listed (`CalcSort`): by product group (the panel's own order), by name, or by what drives the
 //   price (largest share of the sum first).
 // Pure, with tests (view.test.ts).
+import { quoteLines } from '../../calc/quoteLines'
 import type { CalcGroup, CalcLine } from '../../calc/types'
 
 export type Audience = 'selger' | 'kunde'
@@ -54,9 +55,23 @@ export const filters: Record<Exclude<CalcFilter, null>, (l: CalcLine) => boolean
 }
 
 export interface ShownLine {
+  /** The line as the quote shows it: lines that are one quote line (a textile wall's frame and textile) merged. */
   line: CalcLine
   /** Share of the stand's sum, 0–1. */
   share: number
+  /** The kalkyle lines it is made of, when more than one (calc/quoteLines.ts). */
+  parts?: CalcLine[]
+}
+
+/** A group's lines as the quote shows them, each with the kalkyle lines it is made of (Bjørn 30.11.2026: a textile's
+ *  frame and its textile belong together). */
+export function quoteRows(lines: readonly CalcLine[]): { line: CalcLine; parts?: CalcLine[] }[] {
+  const byKey = new Map<string, CalcLine[]>()
+  for (const l of lines) if (l.quote) byKey.set(l.quote.key, [...(byKey.get(l.quote.key) ?? []), l])
+  return quoteLines([...lines]).map((line) => {
+    const parts = line.quote ? byKey.get(line.quote.key) : undefined
+    return parts && parts.length > 1 ? { line, parts } : { line }
+  })
 }
 
 export interface ShownGroup {
@@ -80,22 +95,22 @@ export function arrange(groups: readonly CalcGroup[], sort: CalcSort, filter: Ca
   const total = groups.reduce((a, g) => a + g.sum, 0)
   const share = (x: number) => (total > 0 ? x / total : 0)
   const keep = filter ? filters[filter] : () => true
-  const shown = (l: CalcLine): ShownLine => ({ line: l, share: share(l.sum) })
+  const shown = (g: CalcGroup): ShownLine[] => quoteRows(g.lines).filter((r) => keep(r.line)).map((r) => ({ ...r, share: share(r.line.sum) }))
   if (sort === 'gruppe')
     return {
       kind: 'groups',
       groups: groups
-        .map((g) => ({ id: g.id, name: g.name, sum: g.sum, share: share(g.sum), lines: g.lines.filter(keep).map(shown) }))
+        .map((g) => ({ id: g.id, name: g.name, sum: g.sum, share: share(g.sum), lines: shown(g) }))
         .filter((g) => g.lines.length > 0),
     }
-  const lines = groups.flatMap((g) => g.lines).filter(keep).map(shown)
+  const lines = groups.flatMap(shown)
   lines.sort(sort === 'navn' ? (a, b) => nb.compare(a.line.name, b.line.name) || b.line.sum - a.line.sum : (a, b) => b.line.sum - a.line.sum || nb.compare(a.line.name, b.line.name))
   return { kind: 'lines', lines }
 }
 
-/** A line is the same line in two variants when it is the same product under the same name (not the article of
- *  calc/positions.ts, which joins a door's lines by colour). */
-export const compareKey = (l: Pick<CalcLine, 'artnr' | 'name'>) => `${l.artnr}|${l.name}`
+/** A line is the same line in two variants when it is the same quote line (a textile wall of one size), else the same
+ *  product under the same name (not the article of calc/positions.ts, which joins a door's lines by colour). */
+export const compareKey = (l: Pick<CalcLine, 'artnr' | 'name' | 'quote'>) => (l.quote ? `quote|${l.quote.key}` : `${l.artnr}|${l.name}`)
 
 /** What this variant costs against another: per group, per line, and the lines only the other has, by group. Positive =
  *  this one is dearer. */
@@ -116,6 +131,8 @@ export function compare(groups: readonly CalcGroup[], sum: number, other: { name
     for (const l of gs.flatMap((g) => g.lines)) m.set(compareKey(l), (m.get(compareKey(l)) ?? 0) + l.sum)
     return m
   }
+  // Lines only the other has, as the quote shows them
+  const rows = (g: CalcGroup) => quoteRows(g.lines).map((r) => r.line)
   const mine = sumBy(groups)
   const theirs = sumBy(other.groups)
   const lines = new Map<string, number>()
@@ -123,7 +140,7 @@ export function compare(groups: readonly CalcGroup[], sum: number, other: { name
   const ids = new Set(groups.map((g) => g.id))
   const missingLines = new Map<string, CalcLine[]>()
   for (const g of other.groups) {
-    const gone = g.lines.filter((l) => !mine.has(compareKey(l)))
+    const gone = rows(g).filter((l) => !mine.has(compareKey(l)))
     if (gone.length && ids.has(g.id)) missingLines.set(g.id, gone)
   }
   return {
