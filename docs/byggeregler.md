@@ -1162,7 +1162,7 @@ i regelen og strykes her.
 - V18: trinn i én vegg i skuffen (motoren regner høyden per modul), og høy vegg bygget fra bunnen
   (92 i bunn, uten fot, topp 3040).
 - V6: endre standvegg med nabogodkjenning.
-- V11: andre mål og diagonaler på standarealet.
+- V14: andre mål og diagonaler på standarealet.
 - V15: print, dekaler og diskfarger inn i dekorregisteret (trinn B1b og B2). Høydeadressen finnes nå for fargen på øvre felt (`/upper`, V20); print og dekaler ligger fortsatt per modul, med `Foil.upper` for øvre felt.
 - Veggmål på arbeidsordren (`wallMeasures`) er slått av (Bjørn 14.11.2026).
 - Veggskuffen: velge flere felt samtidig, og velge felt (også øvre felt, V20) ved klikk i plan eller 3D (parkert, se vegger.md).
