@@ -88,9 +88,21 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
 
 ## 5. Kalkyle og tilbud
 
-- **Kalkylen** (internt) viser per linje: pris, kost, DG og strategi (sum eller fast). Den viser også DG per gruppe,
-  og kost, DB og DG for hele standen, og indirekte kost som egen linje med det som er igjen etter den. Linjer uten kost står uten margin og telles opp. Selgeren trenger margin fordi
-  det kan bli gitt rabatt.
+- **Kalkylen** (internt) er kondensert for selgeren (Bjørn 30.11.2026): én rad per gruppe med summen og andelen av
+  standens sum, gruppene lukket til man trykker, og én rad per linje (navn, mengde, sum). Et trykk på linjen viser
+  pris per enhet, kost, DG, strategi (sum eller fast) og «Slik er det regnet». Plassholderpriser og linjer uten kost
+  står som knapper øverst som viser bare de linjene. Linjene kan sorteres etter varegruppe, navn eller pris
+  (prisdrivende: størst andel først). Under summen står DG, DB og pris inkl. mva.; kostgrunnlaget, kost med ordrekost,
+  indirekte kost og det som er igjen etter den, pris per m² og timer ligger under «Internt», lukket hver gang. Selgeren
+  trenger margin fordi det kan bli gitt rabatt.
+- **Hvem som ser hva** står ett sted (`ui/calc/view.ts`): selgeren i dag, kunden senere, som aldri ser kost, DG,
+  «Internt», artikler eller arrangørens linjer. Brukere er ikke bygget ennå.
+- **DG-mål for en gruppe og standen** er utledet, ikke et eget tall (Bjørn 30.11.2026): hver prisartikkel har sitt
+  mål fra hva den er (utleie, arbeid, salg; `parametere.dg`) og dermed en målpris, kost × (1 + indirekte) / (1 − mål).
+  En linjes målpris er summen av artiklenes; en gruppe eller standen er under målet når summen av linjene er under
+  summen av målprisene (`pricing/target.ts`). Målet blir da kostvektet etter hva standen er bygget av. Linjer motoren
+  priser når målet av seg selv; en fast pris (OMS) kan ligge under. Linjer uten oppskrift har ikke mål og telles ikke.
+  Kalkylen viser DG på en gruppe bare når den er under målet, i rav, og under summen «under mål: DG av mål».
 - **Gyldighet**: tilbudet gjelder 30 dager fra det sendes, men aldri lenger enn 14 dager før montering
   (`rules.quote`). Datoene for montering, åpning og demontering ligger på prosjektet. De er plassholdere i appen og
   skal komme fra prosjektet i OMS via API.

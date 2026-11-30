@@ -1128,53 +1128,165 @@ kbd {
   overflow-y: auto;
 }
 .cg {
-  padding: 10px 20px 12px;
+  padding: 6px 20px;
   border-top: 1px solid var(--g-row);
   transition: background var(--dur) var(--ease);
+}
+.cg.open {
+  padding-bottom: 12px;
 }
 .cg:hover {
   background: var(--row-hover);
 }
+/* A group's row: a button over the whole width, its share of the sum as a thin bar under it */
 .cg-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 8px;
+  column-gap: 8px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
   font: var(--type-group);
+  cursor: pointer;
 }
 .cg-head .name {
-  flex: 1;
+  grid-column: 2 / 4;
+  min-width: 0;
 }
 .cg-head .num {
+  grid-column: 4;
+  grid-row: 1;
   font: var(--type-num-strong);
 }
+/* Under the name, only when the group is below its DG target */
 .cg-head .dg {
+  grid-column: 2 / -1;
   font: 400 11.5px var(--font-numeric);
   color: rgb(var(--ink-faint));
 }
-.cg-head .sq {
+.dg.low {
+  color: var(--over);
+}
+.cg-head .sq,
+.cl .sq {
   width: 8px;
   height: 8px;
   border-radius: var(--r-sig);
   background: rgb(var(--ink-faint));
 }
+.share {
+  grid-column: 2 / -1;
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: var(--g-row);
+}
+.share i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: rgb(var(--ink-faint));
+}
 .cl {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   column-gap: 12px;
   margin-top: 6px;
   padding-left: 16px;
 }
+.cl.dotted {
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 3px 0;
+}
+.cg.flat .cl.dotted .share {
+  grid-column: 2 / -1;
+}
 .cl .n {
   font: var(--type-text);
 }
-.cl .meta {
-  grid-column: 1;
+.cl .q {
+  margin-left: 6px;
+  font: 400 11.5px var(--font-numeric);
+  color: rgb(var(--ink-faint));
+  white-space: nowrap;
+}
+.ph-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--over-fill);
+  vertical-align: 2px;
+}
+/* What a line says when tapped open, over «Slik er det regnet» */
+.cl-open {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 4px 16px;
+}
+.cl-open .meta {
   font: 400 11.5px var(--font-numeric);
   color: rgb(var(--ink-faint));
   text-wrap: pretty;
 }
-.cl .meta .ph {
+.cl-open .ph {
   color: var(--over);
+}
+.cl-open .trace {
+  margin-left: 0;
+}
+.cg.organiser {
+  color: rgb(var(--ink-muted));
+}
+.cg.organiser .cg-note {
+  margin-top: 0;
+}
+.calc-empty {
+  padding: 4px 20px;
+}
+.calc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 10px;
+}
+.calc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.calc-chip {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--over-fill) 30%, transparent);
+  color: var(--over);
+  font: 600 12px var(--font-ui);
+  cursor: pointer;
+}
+.calc-chip[aria-pressed='true'] {
+  background: var(--over-fill);
+  color: rgb(var(--ink));
+}
+.calc-internal {
+  margin: -6px 0 12px;
+}
+.calc-internal summary {
+  font: var(--type-small);
+  color: rgb(var(--ink-muted));
+  cursor: pointer;
+}
+.calc-internal .inkl {
+  margin: 4px 0 0;
 }
 .cl .s {
   font: 400 13px var(--font-numeric);
