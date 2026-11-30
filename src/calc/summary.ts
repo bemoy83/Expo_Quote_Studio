@@ -4,6 +4,7 @@ import { openSides } from '../domain/grid';
 import { beamSpecs } from '../foga/fromVariant';
 import { bom } from '../foga/engine';
 import { RECIPES } from '../foga/recipes';
+import { discountKr } from '../pricing/discount';
 import { dgOf } from '../pricing/model';
 import { liftHours, needsLift } from '../cost/model';
 import type { CostParams } from '../cost/params';
@@ -37,10 +38,16 @@ export function summary(c: CalcContext, lines: CalcLine[], organiserLines: CalcL
 
   // Metres of wall: a shorter module (Byggeregel V1) counts its length
   const lm = (mods: readonly { cc: number }[]) => Math.round(mods.reduce((a, m) => a + m.cc, 0) * 1000) / 1000;
+  // The seller's discount comes off the stand's sum; in the margin, off the lines with known cost by their share of it
+  const gross = groups.reduce((a, g) => a + g.sum, 0);
+  const discount = discountKr(v.discount, gross);
+  const marginSum = knownSum - (gross > 0 ? (discount * knownSum) / gross : 0);
   return {
     groups,
-    sum: groups.reduce((a, g) => a + g.sum, 0),
-    margin: { cost: knownCost, sum: knownSum, db: knownSum - knownCost, dg: dgOf(knownSum, knownCost), unknown: lines.length - known.length, order },
+    gross,
+    discount,
+    sum: gross - discount,
+    margin: { cost: knownCost, sum: marginSum, db: marginSum - knownCost, dg: dgOf(marginSum, knownCost), unknown: lines.length - known.length, order },
     keyFigures: {
       area: v.stand.width * v.stand.depth,
       openSides: openSides(v.stand).length,

@@ -162,6 +162,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 1,
     "beams": [],
@@ -191,6 +192,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
     ],
     "wallFeet": 1,
   },
+  "gross": 10990,
   "groups": [
     {
       "cost": 1268.1,
@@ -1291,6 +1293,7 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "beams": [
       {
@@ -1361,6 +1364,7 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
     ],
     "posts": 15,
   },
+  "gross": 13775,
   "groups": [
     {
       "cost": 3316.73,
@@ -2213,6 +2217,7 @@ exports[`02-hjorne-utstiller.json > variant B > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 3,
     "beams": [],
@@ -2262,6 +2267,7 @@ exports[`02-hjorne-utstiller.json > variant B > calculation 1`] = `
     "posts": 11,
     "wallFeet": 3,
   },
+  "gross": 8010,
   "groups": [
     {
       "cost": 2231.29,
@@ -2854,6 +2860,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "beams": [],
     "frames": [],
@@ -2902,6 +2909,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
     ],
     "posts": 8,
   },
+  "gross": 9610,
   "groups": [
     {
       "cost": 2121.7799999999997,
@@ -3854,6 +3862,7 @@ exports[`04-oy-takdrager.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "beamHooks": {
       "oneWay": 2,
@@ -3892,6 +3901,7 @@ exports[`04-oy-takdrager.json > variant A > calculation 1`] = `
     "modules": [],
     "posts": 6,
   },
+  "gross": 9642,
   "groups": [
     {
       "cost": 1484.7,
@@ -4546,6 +4556,7 @@ exports[`05-takdrager-av.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 3,
     "beams": [
@@ -4619,6 +4630,7 @@ exports[`05-takdrager-av.json > variant A > calculation 1`] = `
     "posts": 17,
     "wallFeet": 3,
   },
+  "gross": 12077,
   "groups": [
     {
       "cost": 3356.27,
@@ -5372,12 +5384,14 @@ exports[`06-stottedrager.json > variant A > calculation 1`] = `
   "bom": {
     "lines": [],
   },
+  "discount": 0,
   "foga": {
     "beams": [],
     "frames": [],
     "modules": [],
     "posts": 0,
   },
+  "gross": 0,
   "groups": [],
   "hooks": [
     {
@@ -5760,12 +5774,14 @@ exports[`07-engangsteppe.json > variant A > calculation 1`] = `
   "bom": {
     "lines": [],
   },
+  "discount": 0,
   "foga": {
     "beams": [],
     "frames": [],
     "modules": [],
     "posts": 0,
   },
+  "gross": 1425,
   "groups": [
     {
       "cost": 780,
@@ -6243,12 +6259,14 @@ exports[`07-engangsteppe.json > variant B > calculation 1`] = `
   "bom": {
     "lines": [],
   },
+  "discount": 0,
   "foga": {
     "beams": [],
     "frames": [],
     "modules": [],
     "posts": 0,
   },
+  "gross": 2850,
   "groups": [
     {
       "cost": 1560,
@@ -6950,6 +6968,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "beamLift": {
       "hooks": 1,
@@ -7101,6 +7120,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
     "modules": [],
     "posts": 0,
   },
+  "gross": 28225.8,
   "groups": [
     {
       "cost": 22.26,
@@ -9224,6 +9244,7 @@ exports[`09-dekor.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "beams": [
       {
@@ -9270,6 +9291,7 @@ exports[`09-dekor.json > variant A > calculation 1`] = `
     ],
     "posts": 10,
   },
+  "gross": 15078,
   "groups": [
     {
       "cost": 1958.6599999999999,
@@ -9962,12 +9984,14 @@ exports[`10-mobler-utstyr.json > variant A > calculation 1`] = `
   "bom": {
     "lines": [],
   },
+  "discount": 0,
   "foga": {
     "beams": [],
     "frames": [],
     "modules": [],
     "posts": 0,
   },
+  "gross": 9970,
   "groups": [
     {
       "cost": 771,
@@ -10734,6 +10758,7 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 2,
     "beams": [],
@@ -10764,6 +10789,7 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
     },
     "wallFeet": 2,
   },
+  "gross": 5276,
   "groups": [
     {
       "cost": 952.09,
@@ -11613,6 +11639,7 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 1,
     "beams": [],
@@ -11647,6 +11674,7 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
     },
     "wallFeet": 1,
   },
+  "gross": 3873,
   "groups": [
     {
       "cost": 457.36,
@@ -12621,6 +12649,7 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "beams": [],
     "counters": {
@@ -12657,6 +12686,7 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
     "modules": [],
     "posts": 0,
   },
+  "gross": 10225,
   "groups": [
     {
       "cost": 2688.21974,
@@ -13777,6 +13807,7 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 2,
     "beams": [],
@@ -13799,6 +13830,7 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
     ],
     "wallFeet": 2,
   },
+  "gross": 5414,
   "groups": [
     {
       "cost": 739.89,
@@ -14904,6 +14936,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 1,
     "beams": [],
@@ -15208,6 +15241,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     "posts": 2,
     "wallFeet": 1,
   },
+  "gross": 52208.7,
   "groups": [
     {
       "cost": 457.36,
@@ -18176,6 +18210,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
       },
     ],
   },
+  "discount": 0,
   "foga": {
     "barePosts": 6,
     "beams": [],
@@ -18296,6 +18331,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
     "posts": 7,
     "wallFeet": 6,
   },
+  "gross": 19622.5,
   "groups": [
     {
       "cost": 1212.5900000000001,

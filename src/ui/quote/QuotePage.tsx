@@ -16,6 +16,7 @@ import { Button } from '../controls'
 import { download } from '../download'
 import { artnrName, catalog, plateName, productOf, rules } from '../env'
 import { count, fmt, kr, mm } from '../format'
+import { discountName } from '../../pricing/discount'
 import { beamSummary, capitalise, frameCount, fromOrganiser, standSize, TYPE_NAME } from '../names'
 import { PLAN_MARGIN } from '../plan/planStyle'
 import { PlanPreview } from '../plan/PlanPreview'
@@ -213,6 +214,18 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
               </div>
             ))}
             <div className="qdoc-total">
+              {res.discount > 0 && (
+                <>
+                  <div className="row">
+                    <span>Sum</span>
+                    <span className="num">{kr(res.gross)} kr</span>
+                  </div>
+                  <div className="row">
+                    <span>{discountName(v.discount)}</span>
+                    <span className="num">−{kr(res.discount)} kr</span>
+                  </div>
+                </>
+              )}
               <div className="row">
                 <span>Sum eks. mva.</span>
                 <span className="num">{kr(res.sum)} kr</span>

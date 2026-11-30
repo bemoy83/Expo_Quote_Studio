@@ -30,6 +30,8 @@ import { ObjectLayer } from './layers/ObjectLayer'
 import { PosLayer } from './layers/PosLayer'
 import { NextDefs } from './layers/NextDefs'
 import { PickLayer } from './layers/PickLayer'
+import { MarkLayer } from './layers/MarkLayer'
+import type { Positioned } from '../../calc/positions'
 import { PreviewLayer } from './layers/PreviewLayer'
 import { SnapDots } from './layers/Previews'
 import { BEAM_UNIT, RUN_UNIT } from '../../domain/runDraw'
@@ -58,6 +60,8 @@ interface Props {
   brush: Brush | null
   floorSize: FloorBrushSize
   highlight: Highlight
+  /** The drawn things a kalkyle line prices (ui/calc/link.ts): the rest is dimmed and these are marked. */
+  marks?: readonly Positioned[]
   selection: PlanSelection
   onSelect: (s: PlanSelection) => void
   /** The drawer under the plan is open (it follows the selection). */
@@ -114,6 +118,7 @@ const PEN_DIMMED = 0.45
 
 export function PlanView(p: Props) {
   const { v, res, tool, brush, highlight, selection } = p
+  const marks = p.mini ? [] : (p.marks ?? [])
   const { width: W, depth: D } = v.stand
 
   const mods = useMemo(() => builtModules(v), [v])
@@ -192,7 +197,7 @@ export function PlanView(p: Props) {
   const keep = p.mini ? null : penLayers(tool, brush)
   /** Opacity of a layer group: the hovered calc group and the shown product groups win, then the pen in hand. */
   const dim = (...layers: Layer[]) =>
-    (highlight && !layers.includes(highlight)) || layers.every((l) => l !== 'objects' && off(LAYER_GROUP[l]))
+    marks.length || (highlight && !layers.includes(highlight)) || layers.every((l) => l !== 'objects' && off(LAYER_GROUP[l]))
       ? DIMMED
       : keep && !layers.some((l) => keep.has(l))
         ? PEN_DIMMED
@@ -332,6 +337,9 @@ export function PlanView(p: Props) {
       {/* Legend and drawing head in the front aisle: always on the documents; while drawing only with Velg, when no
           quick picks float over the bottom of the plan */}
       {!p.mini && (p.doc || tool === 'select') && <Legend v={v} res={res} doc={!!p.doc} />}
+
+      {/* What the kalkyle line hovered or open prices */}
+      {marks.length > 0 && <MarkLayer v={v} mods={mods} marks={marks} />}
 
       {/* Velg: what a click would select, faintly */}
       {!p.mini && tool === 'select' && <PickLayer v={v} mods={mods} picked={pointer.picked} selection={selection} />}

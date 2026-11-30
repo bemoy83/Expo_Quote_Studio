@@ -14,6 +14,9 @@ import { newSketch, parse, serialize, type Sketch } from '../persistence/file'
 import { KEYS, loadJson, loadSketch, saveJson, saveSketch } from '../persistence/storage'
 import { initState, reduce } from '../state/history'
 import { CalcPanel } from './calc/CalcPanel'
+import { chosenLines } from './calc/link'
+import { builtModules } from '../domain/walls'
+import { positionsOf, type Positioned } from '../calc/positions'
 import { calcOf } from './calcCache'
 import { editNote, editResult, guarded, ratioFor, refused } from './edits'
 import { CatalogPage } from './catalog/CatalogPage'
@@ -96,6 +99,8 @@ export default function App() {
     saveJson(KEYS.layout, layout)
   }, [layout])
   const [highlight, setHighlight] = useState<Highlight>(null)
+  /** What the kalkyle line hovered or open prices, marked in the plan (ui/calc/link.ts). */
+  const [marks, setMarks] = useState<readonly Positioned[]>([])
   const [selection, setSelectionRaw] = useState<PlanSelection>({})
   /** «Fin», one switch for all pens and drags, and «Fri», never on with it (ui/fine.tsx). */
   const [steps, setSteps] = useState({ fine: false, free: false })
@@ -184,7 +189,15 @@ export default function App() {
   /** Sketches opened or started; a new one starts the price change over. */
   const [loads, setLoads] = useState(0)
   const change = usePriceChange(res.sum, `${loads}:${current}`)
-  const others = sketch.variants.filter((_, i) => i !== current).map((x) => ({ name: x.name, sum: calcFor(x).sum }))
+  // The plan and the kalkyle point at each other through the position numbers (ui/calc/link.ts)
+  const pos = useMemo(() => positionsOf(v, res, catalog), [v, res])
+  const chosen = useMemo(() => chosenLines(selection, pos, builtModules(v), res.groups, catalog), [selection, pos, v, res])
+  const others = sketch.variants
+    .filter((_, i) => i !== current)
+    .map((x) => {
+      const r = calcFor(x)
+      return { name: x.name, sum: r.sum, res: r }
+    })
   const saveFile = () => {
     const name = customerName(sketch.project).replace(/[^A-Za-z0-9æøåÆØÅ]+/g, '') || 'standskisse'
     // The file remembers which kostgrunnlag the quote was calculated with
@@ -339,6 +352,7 @@ export default function App() {
                         brush={brush}
                         floorSize={tools.floorSize}
                         highlight={highlight}
+                        marks={marks}
                         selection={selection}
                         onSelect={setSelection}
                         drawerOpen={drawerOpen}
@@ -414,7 +428,22 @@ export default function App() {
                   </div>
                 )}
               </main>
-              {layout.calc && <CalcPanel res={res} name={v.name} onHover={setHighlight} onQuote={() => setPage('tilbud')} />}
+              {layout.calc && (
+                <CalcPanel
+                  res={res}
+                  name={v.name}
+                  others={others}
+                  discount={v.discount}
+                  // A new undo step when the field is entered; typing only changes the variant (pricing/discount.ts)
+                  onDiscountStart={() => dispatch({ type: 'checkpoint' })}
+                  onDiscount={(discount) => dispatch({ type: 'edit', fn: (x) => ({ ...x, discount }), history: false })}
+                  onHover={setHighlight}
+                  pos={pos}
+                  chosen={chosen}
+                  onMark={setMarks}
+                  onQuote={() => setPage('tilbud')}
+                />
+              )}
             </div>
           </>
         ) : page === 'tilbud' ? (
