@@ -7,14 +7,16 @@ import { groupItems, mainGroupOf } from '../../catalog/groups'
 import type { BomLine } from '../../foga/engine'
 import { LAYER_COLOR } from '../colors'
 import { Button, FlatChoice } from '../controls'
-import { margins } from '../../cost/model'
 import { dgTarget } from '../../pricing/target'
-import { catalog, costBasis, pricing, rules } from '../env'
+import { catalog, pricing, rules } from '../env'
 import type { Positioned, Positions } from '../../calc/positions'
 import { articleKey, marksOf, type Chosen } from './link'
 import { LineTrace } from './Trace'
-import { arrange, AUDIENCE, compare, filters, lineKey, SORTS, VIEWS, type Audience, type CalcFilter, type CalcSort, type Comparison, type ShownLine } from './view'
-import { fmt, hours, kr } from '../format'
+import { arrange, AUDIENCE, compare, filters, compareKey, SORTS, VIEWS, type Audience, type CalcFilter, type CalcSort, type Comparison, type ShownLine } from './view'
+import { fmt, kr } from '../format'
+import { DiscountField } from './DiscountField'
+import { against, pct, signed } from './figures'
+import { Internal, Margin } from './Margin'
 import type { Highlight } from '../tools'
 
 // The kalkyle beside the sketch, condensed for the seller (Bjørn 30.11.2026, forslag A): one row per group with its share
@@ -43,12 +45,6 @@ const dotOf = (id: string) => {
   const c = layer ? DOT[layer] : undefined
   return c ? { background: c, borderRadius: '50%' } : undefined
 }
-
-const pct = (x: number) => `${Math.round(x * 100)} %`
-/** DG beside its target, with a decimal when whole percents would read the same («71,6 % · mål 72,0 %»). */
-const pair = (dg: number, target: number) => (Math.round(dg * 100) === Math.round(target * 100) ? [(dg * 100).toFixed(1).replace('.', ','), (target * 100).toFixed(1).replace('.', ',')] : [String(Math.round(dg * 100)), String(Math.round(target * 100))])
-/** A difference against another variant: +1 200 dearer, −800 cheaper, ±0 the same. */
-const signed = (x: number) => (Math.round(x) === 0 ? '±0' : `${x > 0 ? '+' : '−'}${kr(Math.abs(x))}`)
 
 export function CalcPanel({
   res,
@@ -173,7 +169,7 @@ export function CalcPanel({
                     onHover={() => onHover(layerOf(g.id))}
                     dot={dotOf(g.id)}
                     name={g.name}
-                    dg={target?.below ? `DG ${pair(target.dg, target.target)[0]} % · mål ${pair(target.dg, target.target)[1]} %` : undefined}
+                    warn={target?.below ? `DG ${against(target).dg} % · mål ${against(target).target} %` : undefined}
                     sum={g.sum}
                     share={g.share}
                     diff={vs?.groups.get(g.id)}
@@ -181,7 +177,7 @@ export function CalcPanel({
                   {isOpen && (
                     <>
                       {g.lines.map((x, i) => (
-                        <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} {...lineEvents} chosen={isChosen(x.line)} diff={vs?.lines.get(lineKey(x.line))} />
+                        <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} {...lineEvents} chosen={isChosen(x.line)} diff={vs?.lines.get(compareKey(x.line))} />
                       ))}
                       {vs && !filter && <OnlyIn vs={vs} lines={vs.missingLines.get(g.id) ?? []} />}
                       {view.articles && !filter && <Articles lines={articles.filter((a) => mainGroupOf(a.group) === g.id)} />}
@@ -193,14 +189,14 @@ export function CalcPanel({
           : (
             <section className="cg flat">
               {shown.lines.map((x, i) => (
-                <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} {...lineEvents} chosen={isChosen(x.line)} dot share diff={vs?.lines.get(lineKey(x.line))} />
+                <Line key={x.line.artnr + x.line.name + i} x={x} cost={view.cost} {...lineEvents} chosen={isChosen(x.line)} dot share diff={vs?.lines.get(compareKey(x.line))} />
               ))}
             </section>
           )}
         {vs && !filter && shown.kind === 'groups' &&
           vs.missingGroups.map((g) => (
             <section key={g.id} className="cg only">
-              <Head open={false} onToggle={() => {}} onHover={() => onHover(layerOf(g.id))} dot={dotOf(g.id)} name={g.name} dg={`bare i ${vs.name}`} sum={0} diff={-g.sum} />
+              <Head open={false} onHover={() => onHover(layerOf(g.id))} dot={dotOf(g.id)} name={g.name} note={`bare i ${vs.name}`} sum={0} diff={-g.sum} />
             </section>
           ))}
         {(shown.kind === 'groups' ? !shown.groups.length : !shown.lines.length) && <p className="cg-note calc-empty">Ingen linjer ennå.</p>}
@@ -247,13 +243,14 @@ function Chip({ n, one, many, on, onClick }: { n: number; one: string; many: str
   )
 }
 
-/** A group's row: name, sum and its share of the stand's sum; the DG only when it is below its target. */
-function Head({ open, onToggle, onHover, dot, name, dg, sum, share, diff }: { open: boolean; onToggle: () => void; onHover: () => void; dot?: object; name: string; dg?: string; sum: number; share?: number; diff?: number }) {
+/** A group's row: name, sum and its share of the stand's sum; under the name the DG only when it is below its target
+ *  (`warn`), or a muted `note`. Without `onToggle` (a group only the compared variant has) it does not open. */
+function Head({ open, onToggle, onHover, dot, name, warn, note, sum, share, diff }: { open: boolean; onToggle?: () => void; onHover: () => void; dot?: object; name: string; warn?: string; note?: string; sum: number; share?: number; diff?: number }) {
   return (
-    <button type="button" className="cg-head" aria-expanded={open} onClick={onToggle} onMouseEnter={onHover}>
+    <button type="button" className="cg-head" aria-expanded={onToggle ? open : undefined} disabled={!onToggle} onClick={onToggle} onMouseEnter={onHover}>
       <span className="sq" style={dot} />
       <span className="name">{name}</span>
-      {dg && <span className={dg.startsWith('bare') ? 'dg' : 'dg low'}>{dg}</span>}
+      {(warn ?? note) && <span className={warn ? 'dg low' : 'dg'}>{warn ?? note}</span>}
       {diff !== undefined && <span className="diff num">{signed(diff)}</span>}
       <span className="num">{kr(sum)}</span>
       {share !== undefined && <Share x={share} />}
@@ -359,63 +356,6 @@ function OnlyIn({ vs, lines }: { vs: Comparison; lines: CalcLine[] }) {
   ))
 }
 
-/** The seller's discount: a quiet «Rabatt» until used, then the value as % or kr and the amount it takes off. */
-function DiscountField({ d, kr: amount, onStart, onChange }: { d?: Discount; kr: number; onStart?: () => void; onChange: (d: Discount | undefined) => void }) {
-  const [open, setOpen] = useState(false)
-  // While typing the field holds what is typed («12,» or empty); otherwise it shows the variant's discount, so undo and
-  // a change of variant show in it
-  const [typing, setTyping] = useState(false)
-  const [typed, setTyped] = useState({ text: '', kind: d?.kind ?? ('pct' as Discount['kind']) })
-  const kind = typing ? typed.kind : (d?.kind ?? typed.kind)
-  const text = typing ? typed.text : d ? String(d.value).replace('.', ',') : ''
-  if (!d && !open)
-    return (
-      <button type="button" className="calc-discount-add" onClick={() => setOpen(true)}>
-        + Rabatt
-      </button>
-    )
-  const set = (t: string, k: Discount['kind']) => {
-    setTyped({ text: t, kind: k })
-    const value = Number(t.replace(',', '.').replace(/\s/g, ''))
-    onChange(Number.isFinite(value) && value > 0 ? { kind: k, value } : undefined)
-  }
-  return (
-    <div className="calc-discount">
-      <span className="lbl">Rabatt</span>
-      <input
-        type="text"
-        inputMode="decimal"
-        aria-label={kind === 'pct' ? 'Rabatt i prosent' : 'Rabatt i kroner'}
-        value={text}
-        autoFocus={!d}
-        onFocus={() => {
-          setTyped({ text, kind })
-          setTyping(true)
-          onStart?.()
-        }}
-        onChange={(e) => set(e.target.value, kind)}
-        onBlur={() => {
-          setTyping(false)
-          if (!d) setOpen(false)
-        }}
-      />
-      <FlatChoice
-        label="Rabatt i"
-        options={[
-          { value: 'pct', label: '%' },
-          { value: 'kr', label: 'kr' },
-        ]}
-        value={kind}
-        onChange={(k) => {
-          onStart?.()
-          set(text, k)
-        }}
-      />
-      <span className="num">{amount > 0 ? `−${kr(amount)}` : ''}</span>
-    </div>
-  )
-}
-
 /** What the organiser is invoiced: one muted row outside the sum, its lines on a tap. */
 function Organiser({ res, open, onToggle, cost, onHover }: { res: CalcResult; open: boolean; onToggle: () => void; cost: boolean; onHover: (h: Highlight) => void }) {
   const k = res.keyFigures
@@ -433,61 +373,6 @@ function Organiser({ res, open, onToggle, cost, onHover }: { res: CalcResult; op
         </>
       )}
     </section>
-  )
-}
-
-/** Under the sum for the seller: DG (in amber when the stand is below its target), DB and the price with VAT. */
-function Margin({ res }: { res: CalcResult }) {
-  // The stand's DG (order cost included) as before; the target compares only the lines that have one (pricing/target.ts),
-  // so the warning says their DG beside the target
-  const t = dgTarget(
-    res.groups.flatMap((g) => g.lines),
-    pricing.items,
-    res.gross > 0 ? res.discount / res.gross : 0,
-  )
-  const below = !!t?.below
-  return (
-    <>
-      <span className={below ? 'dg low' : 'dg'} title={t ? `DG-mål ${pct(t.target)}, fra det linjene er bygget av (utleie, arbeid, salg)` : undefined}>
-        DG {pct(res.margin.dg)}
-        {below ? ` · under mål: ${pair(t!.dg, t!.target)[0]} av ${pair(t!.dg, t!.target)[1]} %` : ''}
-      </span>
-      {` · DB ${kr(res.margin.db)} · inkl. mva. ${kr(res.sum * (1 + rules.vat))}`}
-    </>
-  )
-}
-
-/** Everything internal, folded: kostgrunnlag, cost with the order cost, indirect cost, per m² and hours. Closed each time. */
-function Internal({ res }: { res: CalcResult }) {
-  const m = margins(res.margin.cost, res.margin.sum, costBasis.params)
-  const order = res.margin.order.reduce((a, o) => a + o.cost, 0)
-  const t = res.keyFigures.time
-  const example = costBasis.version === 'eksempel'
-  return (
-    <details className="calc-internal">
-      <summary>Internt</summary>
-      <div className="inkl num">
-        {example ? 'Eksempelpriser' : `Kostgrunnlag ${costBasis.version}`} · {pricing.code}
-        <br />
-        Kost {kr(res.margin.cost)}
-        {order > 0 && <span title={res.margin.order.map((o) => `${o.name} ${kr(o.cost)}`).join(' · ')}>, av det ordrekost {kr(order)}</span>}
-        {res.margin.unknown > 0 && <span className="ph"> · {res.margin.unknown} {res.margin.unknown === 1 ? 'linje' : 'linjer'} uten kost</span>}
-        <br />
-        Indirekte {pct(costBasis.params.indirect)} {kr(m.indirect)} · igjen {kr(m.afterIndirect)}
-        {example && <span className="ph"> · eksempeltall</span>}
-        <br />
-        {kr(res.keyFigures.area ? res.sum / res.keyFigures.area : 0)} per m²
-        {!!(t.montering || t.demontering) && ` · montering ${hours(t.montering ?? 0)} t, demontering ${hours(t.demontering ?? 0)} t`}
-        {pricing.missing.length > 0 && (
-          <>
-            <br />
-            <span className="ph">
-              Uten kost i kostgrunnlaget: {pricing.missing.map((x) => (x.parts.length ? `${x.name} (mangler ${x.parts.join(', ')})` : `${x.name} (ingen oppskrift)`)).join(', ')}
-            </span>
-          </>
-        )}
-      </div>
-    </details>
   )
 }
 

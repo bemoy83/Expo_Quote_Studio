@@ -93,8 +93,9 @@ export function arrange(groups: readonly CalcGroup[], sort: CalcSort, filter: Ca
   return { kind: 'lines', lines }
 }
 
-/** A line is the same line in two variants when it is the same product under the same name. */
-export const lineKey = (l: Pick<CalcLine, 'artnr' | 'name'>) => `${l.artnr}|${l.name}`
+/** A line is the same line in two variants when it is the same product under the same name (not the article of
+ *  calc/positions.ts, which joins a door's lines by colour). */
+export const compareKey = (l: Pick<CalcLine, 'artnr' | 'name'>) => `${l.artnr}|${l.name}`
 
 /** What this variant costs against another: per group, per line, and the lines only the other has, by group. Positive =
  *  this one is dearer. */
@@ -112,7 +113,7 @@ export interface Comparison {
 export function compare(groups: readonly CalcGroup[], sum: number, other: { name: string; groups: readonly CalcGroup[]; sum: number }): Comparison {
   const sumBy = (gs: readonly CalcGroup[]) => {
     const m = new Map<string, number>()
-    for (const l of gs.flatMap((g) => g.lines)) m.set(lineKey(l), (m.get(lineKey(l)) ?? 0) + l.sum)
+    for (const l of gs.flatMap((g) => g.lines)) m.set(compareKey(l), (m.get(compareKey(l)) ?? 0) + l.sum)
     return m
   }
   const mine = sumBy(groups)
@@ -122,7 +123,7 @@ export function compare(groups: readonly CalcGroup[], sum: number, other: { name
   const ids = new Set(groups.map((g) => g.id))
   const missingLines = new Map<string, CalcLine[]>()
   for (const g of other.groups) {
-    const gone = g.lines.filter((l) => !mine.has(lineKey(l)))
+    const gone = g.lines.filter((l) => !mine.has(compareKey(l)))
     if (gone.length && ids.has(g.id)) missingLines.set(g.id, gone)
   }
   return {

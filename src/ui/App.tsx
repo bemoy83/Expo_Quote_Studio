@@ -99,7 +99,7 @@ export default function App() {
     saveJson(KEYS.layout, layout)
   }, [layout])
   const [highlight, setHighlight] = useState<Highlight>(null)
-  /** What the kalkyle line hovered or open prices, marked in the plan (calc/link.ts). */
+  /** What the kalkyle line hovered or open prices, marked in the plan (ui/calc/link.ts). */
   const [marks, setMarks] = useState<readonly Positioned[]>([])
   const [selection, setSelectionRaw] = useState<PlanSelection>({})
   /** «Fin», one switch for all pens and drags, and «Fri», never on with it (ui/fine.tsx). */
@@ -189,10 +189,15 @@ export default function App() {
   /** Sketches opened or started; a new one starts the price change over. */
   const [loads, setLoads] = useState(0)
   const change = usePriceChange(res.sum, `${loads}:${current}`)
-  // The plan and the kalkyle point at each other through the position numbers (calc/link.ts)
+  // The plan and the kalkyle point at each other through the position numbers (ui/calc/link.ts)
   const pos = useMemo(() => positionsOf(v, res, catalog), [v, res])
   const chosen = useMemo(() => chosenLines(selection, pos, builtModules(v), res.groups, catalog), [selection, pos, v, res])
-  const others = sketch.variants.filter((_, i) => i !== current).map((x) => ({ name: x.name, sum: calcFor(x).sum, res: calcFor(x) }))
+  const others = sketch.variants
+    .filter((_, i) => i !== current)
+    .map((x) => {
+      const r = calcFor(x)
+      return { name: x.name, sum: r.sum, res: r }
+    })
   const saveFile = () => {
     const name = customerName(sketch.project).replace(/[^A-Za-z0-9æøåÆØÅ]+/g, '') || 'standskisse'
     // The file remembers which kostgrunnlag the quote was calculated with

@@ -1316,7 +1316,8 @@ kbd {
 .cl.only {
   color: rgb(var(--ink-faint));
 }
-.cg.only .cg-head {
+.cg-head:disabled {
+  color: inherit;
   cursor: default;
 }
 /* The seller's discount, over the sum */
