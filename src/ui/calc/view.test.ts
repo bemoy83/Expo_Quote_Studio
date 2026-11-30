@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalcGroup, CalcLine } from '../../calc/types';
-import { arrange, VIEWS } from './view';
+import { arrange, compare, lineKey, VIEWS } from './view';
 
 const line = (name: string, sum: number, more: Partial<CalcLine> = {}) => ({ name, sum, placeholder: false, cost: 1, ...more }) as CalcLine;
 const groups = [
@@ -27,5 +27,18 @@ describe('kalkyle panel: order and filter', () => {
   });
   it('the customer never sees cost, internal numbers, articles or the organiser', () => {
     expect(VIEWS.kunde).toMatchObject({ cost: false, internal: false, articles: false, organiser: false, warnings: false });
+  });
+  it('compares with another variant per group and line, and names what only the other has', () => {
+    const other = [
+      { id: 'vegg', name: 'Vegger', sum: 70, cost: 0, lines: [line('Vegg', 50), line('Hylle', 20)] },
+      { id: 'tekstil', name: 'Profilering', sum: 30, cost: 0, lines: [line('Tekstil', 30)] },
+    ] as CalcGroup[];
+    const c = compare(groups, 100, { name: 'B', groups: other, sum: 100 });
+    expect(c.sum).toBe(0);
+    expect([...c.groups]).toEqual([['vegg', -10], ['gulv', 40]]);
+    expect(c.lines.get(lineKey(line('Vegg', 0)))).toBe(-10);
+    expect(c.lines.get(lineKey(line('Dør', 0)))).toBe(20);
+    expect(c.missingGroups).toEqual([{ id: 'tekstil', name: 'Profilering', sum: 30 }]);
+    expect(c.missingLines.get('vegg')!.map((l) => l.name)).toEqual(['Hylle']);
   });
 });

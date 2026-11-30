@@ -1,7 +1,7 @@
 // Sketch file: JSON `{ format: 'standskisse', versjon, prosjekt, varianter, egneMotiver }`.
 // The current version opens, and version 5 (textile walls in two lists, read into one: Byggeregel X13); older versions
 // are refused with an explanation.
-import type { Motif, Project, Variant } from '../domain/types';
+import type { Discount, Motif, Project, Variant } from '../domain/types';
 import { createProject, createVariant } from '../domain/variant';
 
 export const FORMAT = 'standskisse';
@@ -64,8 +64,15 @@ export function parse(text: string): ParseResult {
     ...x,
     innerBeams: Array.isArray(x.innerBeams) ? x.innerBeams : undefined,
     shelves: Array.isArray(x.shelves) ? x.shelves : undefined,
+    discount: validDiscount(x.discount),
   }));
   return { ok: true, sketch: { project: project as unknown as Project, variants: vs, motifs: motifs as Motif[] } };
+}
+
+/** A discount that can be read, or none (pricing/discount.ts). */
+function validDiscount(d: unknown): Discount | undefined {
+  if (!isObject(d) || (d.kind !== 'pct' && d.kind !== 'kr') || typeof d.value !== 'number' || !Number.isFinite(d.value) || d.value <= 0) return undefined;
+  return { kind: d.kind, value: d.value };
 }
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);

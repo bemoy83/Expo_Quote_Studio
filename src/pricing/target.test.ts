@@ -28,6 +28,12 @@ describe('DG target from the price items', () => {
   it('rounding to whole kroner on an engine-priced line is not below', () => {
     expect(dgTarget([{ sum: 39.6, cost: 10, uses: [{ id: 'a', qty: 1 }] }], list)!.below).toBe(false);
   });
+  it('a discount on the lines can take them below the target', () => {
+    const l = [{ sum: 80, cost: 40, uses: [{ id: 'a', qty: 1 }, { id: 'b', qty: 1 }] }];
+    expect(dgTarget(l, list, 0)!.below).toBe(false);
+    expect(dgTarget(l, list, 0.1)!.below).toBe(true);
+    expect(dgTarget(l, list, 0.1)!.dg).toBeCloseTo(1 - 40 / 72);
+  });
   it('lines without a target are left out; none at all gives null', () => {
     const r = dgTarget([{ sum: 40, cost: 10, uses: [{ id: 'a', qty: 1 }] }, { sum: 1, cost: 100 }], list)!;
     expect(r.dg).toBeCloseTo(0.75);

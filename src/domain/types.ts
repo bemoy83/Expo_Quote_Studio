@@ -351,6 +351,14 @@ export interface Variant {
   innerBeams?: InnerBeam[];
   /** Shelves on wall faces (domain/shelves/). Omitted = none. */
   shelves?: Shelf[];
+  /** Discount on the stand's sum, set by the seller in the kalkyle (pricing/discount.ts). Omitted = none. */
+  discount?: Discount;
+}
+
+/** A discount on the whole stand: a share of the sum (`pct`, 0–100) or an amount in kroner eks. mva. (`kr`). */
+export interface Discount {
+  kind: 'pct' | 'kr';
+  value: number;
 }
 
 export interface ProjectField {

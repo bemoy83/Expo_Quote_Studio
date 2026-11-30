@@ -184,7 +184,7 @@ export default function App() {
   /** Sketches opened or started; a new one starts the price change over. */
   const [loads, setLoads] = useState(0)
   const change = usePriceChange(res.sum, `${loads}:${current}`)
-  const others = sketch.variants.filter((_, i) => i !== current).map((x) => ({ name: x.name, sum: calcFor(x).sum }))
+  const others = sketch.variants.filter((_, i) => i !== current).map((x) => ({ name: x.name, sum: calcFor(x).sum, res: calcFor(x) }))
   const saveFile = () => {
     const name = customerName(sketch.project).replace(/[^A-Za-z0-9æøåÆØÅ]+/g, '') || 'standskisse'
     // The file remembers which kostgrunnlag the quote was calculated with
@@ -414,7 +414,19 @@ export default function App() {
                   </div>
                 )}
               </main>
-              {layout.calc && <CalcPanel res={res} name={v.name} onHover={setHighlight} onQuote={() => setPage('tilbud')} />}
+              {layout.calc && (
+                <CalcPanel
+                  res={res}
+                  name={v.name}
+                  others={others}
+                  discount={v.discount}
+                  // A new undo step when the field is entered; typing only changes the variant (pricing/discount.ts)
+                  onDiscountStart={() => dispatch({ type: 'checkpoint' })}
+                  onDiscount={(discount) => dispatch({ type: 'edit', fn: (x) => ({ ...x, discount }), history: false })}
+                  onHover={setHighlight}
+                  onQuote={() => setPage('tilbud')}
+                />
+              )}
             </div>
           </>
         ) : page === 'tilbud' ? (

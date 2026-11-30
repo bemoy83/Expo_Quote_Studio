@@ -124,7 +124,7 @@ export interface KeyFigures {
 export interface Margin {
   /** Cost of the lines with known cost. */
   cost: number;
-  /** Sales sum of those lines. */
+  /** Sales sum of those lines, less their share of the discount. */
   sum: number;
   /** Dekningsbidrag and dekningsgrad over the lines with known cost. */
   db: number;
@@ -139,6 +139,11 @@ export interface Margin {
 
 export interface CalcResult {
   groups: CalcGroup[];
+  /** The lines' sum, before the discount. */
+  gross: number;
+  /** The variant's discount in kroner (pricing/discount.ts), 0 when none. */
+  discount: number;
+  /** What the exhibitor pays eks. mva.: `gross` less `discount`. */
   sum: number;
   margin: Margin;
   keyFigures: KeyFigures;

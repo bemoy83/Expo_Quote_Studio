@@ -95,6 +95,15 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
   (prisdrivende: størst andel først). Under summen står DG, DB og pris inkl. mva.; kostgrunnlaget, kost med ordrekost,
   indirekte kost og det som er igjen etter den, pris per m² og timer ligger under «Internt», lukket hver gang. Selgeren
   trenger margin fordi det kan bli gitt rabatt.
+- **Rabatt** (Bjørn 30.11.2026): selgeren gir rabatt under summen i kalkylen, i prosent eller kroner, og ser DG, DB
+  og DG-målet regnet etter rabatten med en gang. Rabatten lagres på varianten (`Variant.discount`) og trekkes fra
+  standens sum (`CalcResult.gross` − `discount` = `sum`, `pricing/discount.ts`), hele kroner, aldri mer enn summen.
+  Linjene beholder prisene sine. I marginen trekkes rabatten fra linjene med kost etter deres andel av summen.
+  Tilbudet viser Sum, «Rabatt 10 %» (eller «Rabatt» for et beløp) og Sum eks. mva. Arrangørens linjer er utenfor
+  standens sum og får aldri rabatt.
+- **Sammenlign varianter**: «Mot A» øverst i kalkylen viser hva hver gruppe og linje koster mer (+) eller mindre (−)
+  enn den andre varianten, linjene og gruppene bare den andre har (dempet, «bare i A»), og forskjellen på summen.
+  En linje er den samme når artikkelnummer og navn er like (`compare` i `ui/calc/view.ts`).
 - **Hvem som ser hva** står ett sted (`ui/calc/view.ts`): selgeren i dag, kunden senere, som aldri ser kost, DG,
   «Internt», artikler eller arrangørens linjer. Brukere er ikke bygget ennå.
 - **DG-mål for en gruppe og standen** er utledet, ikke et eget tall (Bjørn 30.11.2026): hver prisartikkel har sitt

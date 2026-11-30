@@ -23,11 +23,15 @@ export interface CalcView {
   warnings: boolean
   /** Choice of order (group, name, price). */
   sort: boolean
+  /** The stand's discount: set it, or only see it. */
+  discount: 'edit' | 'show'
+  /** Comparison with another variant of the sketch. */
+  compare: boolean
 }
 
 export const VIEWS: Record<Audience, CalcView> = {
-  selger: { cost: true, internal: true, articles: true, organiser: true, warnings: true, sort: true },
-  kunde: { cost: false, internal: false, articles: false, organiser: false, warnings: false, sort: true },
+  selger: { cost: true, internal: true, articles: true, organiser: true, warnings: true, sort: true, discount: 'edit', compare: true },
+  kunde: { cost: false, internal: false, articles: false, organiser: false, warnings: false, sort: true, discount: 'show', compare: true },
 }
 
 /** Who the app shows the panel to now. Users are not built yet (Bjørn 30.11.2026). */
@@ -87,4 +91,46 @@ export function arrange(groups: readonly CalcGroup[], sort: CalcSort, filter: Ca
   const lines = groups.flatMap((g) => g.lines).filter(keep).map(shown)
   lines.sort(sort === 'navn' ? (a, b) => nb.compare(a.line.name, b.line.name) || b.line.sum - a.line.sum : (a, b) => b.line.sum - a.line.sum || nb.compare(a.line.name, b.line.name))
   return { kind: 'lines', lines }
+}
+
+/** A line is the same line in two variants when it is the same product under the same name. */
+export const lineKey = (l: Pick<CalcLine, 'artnr' | 'name'>) => `${l.artnr}|${l.name}`
+
+/** What this variant costs against another: per group, per line, and the lines only the other has, by group. Positive =
+ *  this one is dearer. */
+export interface Comparison {
+  name: string
+  sum: number
+  groups: Map<string, number>
+  lines: Map<string, number>
+  /** Groups only the other variant has, with what they cost there. */
+  missingGroups: { id: string; name: string; sum: number }[]
+  /** Lines only the other variant has, by group id. */
+  missingLines: Map<string, CalcLine[]>
+}
+
+export function compare(groups: readonly CalcGroup[], sum: number, other: { name: string; groups: readonly CalcGroup[]; sum: number }): Comparison {
+  const sumBy = (gs: readonly CalcGroup[]) => {
+    const m = new Map<string, number>()
+    for (const l of gs.flatMap((g) => g.lines)) m.set(lineKey(l), (m.get(lineKey(l)) ?? 0) + l.sum)
+    return m
+  }
+  const mine = sumBy(groups)
+  const theirs = sumBy(other.groups)
+  const lines = new Map<string, number>()
+  for (const [k, x] of mine) lines.set(k, x - (theirs.get(k) ?? 0))
+  const ids = new Set(groups.map((g) => g.id))
+  const missingLines = new Map<string, CalcLine[]>()
+  for (const g of other.groups) {
+    const gone = g.lines.filter((l) => !mine.has(lineKey(l)))
+    if (gone.length && ids.has(g.id)) missingLines.set(g.id, gone)
+  }
+  return {
+    name: other.name,
+    sum: sum - other.sum,
+    groups: new Map(groups.map((g) => [g.id, g.sum - (other.groups.find((o) => o.id === g.id)?.sum ?? 0)])),
+    lines,
+    missingGroups: other.groups.filter((g) => !ids.has(g.id)).map((g) => ({ id: g.id, name: g.name, sum: g.sum })),
+    missingLines,
+  }
 }

@@ -1154,7 +1154,7 @@ kbd {
   cursor: pointer;
 }
 .cg-head .name {
-  grid-column: 2 / 4;
+  grid-column: 2;
   min-width: 0;
 }
 .cg-head .num {
@@ -1276,6 +1276,78 @@ kbd {
 .calc-chip[aria-pressed='true'] {
   background: var(--over-fill);
   color: rgb(var(--ink));
+}
+/* Against another variant (Mot A): + dearer, − cheaper, muted beside the sum */
+.calc-vs {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(var(--ink-muted));
+  font: 600 12px var(--font-ui);
+  cursor: pointer;
+}
+.calc-vs:hover {
+  background: var(--row-hover);
+}
+.calc-vs[aria-pressed='true'] {
+  background: var(--chosen);
+  color: rgb(var(--ink));
+}
+.diff {
+  font: 400 11.5px var(--font-numeric);
+  color: rgb(var(--ink-muted));
+  white-space: nowrap;
+}
+.cg-head .diff {
+  grid-column: 3;
+  grid-row: 1;
+}
+.cl .s .diff {
+  margin-right: 8px;
+}
+.cg.only,
+.cl.only {
+  color: rgb(var(--ink-faint));
+}
+.cg.only .cg-head {
+  cursor: default;
+}
+/* The seller's discount, over the sum */
+.calc-discount-add {
+  margin: -4px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--ink-muted));
+  font: var(--type-small);
+  cursor: pointer;
+}
+.calc-discount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 8px;
+  font: var(--type-small);
+}
+.calc-discount .lbl {
+  flex: 1;
+  color: rgb(var(--ink-muted));
+}
+.calc-discount input {
+  width: 64px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--well);
+  color: inherit;
+  font: 400 14px var(--font-numeric);
+  text-align: right;
+}
+.calc-discount .num {
+  min-width: 56px;
+  text-align: right;
+  font: 400 13px var(--font-numeric);
 }
 .calc-internal {
   margin: -6px 0 12px;

@@ -35,8 +35,9 @@ export interface DgTarget {
   below: boolean;
 }
 
-/** Target and actual DG of a set of lines, over the lines that have a target; null when none has. */
-export function dgTarget(lines: readonly Targeted[], list: PriceList): DgTarget | null {
+/** Target and actual DG of a set of lines, over the lines that have a target; null when none has. `off`: a discount
+ *  on the stand as a share of its sum (0–1), taken off these lines alike. */
+export function dgTarget(lines: readonly Targeted[], list: PriceList, off = 0): DgTarget | null {
   let sum = 0;
   let cost = 0;
   let target = 0;
@@ -49,6 +50,7 @@ export function dgTarget(lines: readonly Targeted[], list: PriceList): DgTarget 
     target += t;
     n++;
   }
+  sum *= 1 - off;
   if (!n || target <= 0 || sum <= 0) return null;
   return { target: 1 - cost / target, dg: 1 - cost / sum, below: sum < target - n };
 }
