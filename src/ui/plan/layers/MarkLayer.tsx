@@ -13,9 +13,7 @@ import { shadeOf } from './shade'
 const MARK_OPACITY = 0.45
 
 const asSelection = (x: Positioned): PlanSelection | null =>
-  x.kind === 'shelf'
-    ? { shelfId: x.id }
-    : x.kind === 'textile' || x.kind === 'freeTextile'
+  x.kind === 'textile' || x.kind === 'freeTextile'
     ? { textileId: x.id }
     : x.kind === 'door'
       ? { openingId: x.id }
@@ -23,7 +21,9 @@ const asSelection = (x: Positioned): PlanSelection | null =>
         ? { foilId: x.id }
         : x.kind === 'object'
           ? { objectId: x.id }
-          : null
+          : x.kind === 'shelf'
+            ? { shelfId: x.id }
+            : null
 
 export function MarkLayer({ v, mods, marks }: { v: Variant; mods: readonly BuiltModule[]; marks: readonly Positioned[] }) {
   const sc = usePlanScale()

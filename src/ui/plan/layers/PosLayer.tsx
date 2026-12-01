@@ -1,7 +1,7 @@
 // Position numbers in the small plan on the quote and the work order (docs/arbeidstegning.md, «Posisjonsnummer»;
 // Bjørn 04.11.2026: never on the drawing surface). One chip per drawn thing, the number of the quote line it is priced
-// on (calc/positions.ts): beside its wall face, in front of a door or a shelf, on a piece of furniture. Plates in a row that share
-// an article (a plate swap, full-plate print) get one chip for the row.
+// on (calc/positions.ts): beside its wall face, in front of a door or a shelf, on a piece of furniture. Plates in a row
+// that share an article (a plate swap, full-plate print) get one chip for the row, and so do shelves.
 import type { CalcResult } from '../../../calc/calc'
 import { positionsOf, type Positioned } from '../../../calc/positions'
 import { foilCenter, foilSpan } from '../../../domain/decor'

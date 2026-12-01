@@ -1,7 +1,8 @@
 // Position numbers (docs/arbeidstegning.md, «Posisjonsnummer»): one number per article, the same everywhere. The
 // article is the quote line a drawn thing is priced on, so two alike doors share a number and the number stands by
 // that line on the quote. Numbered in the order the drawing gives them: textile, plate swap, (carpentry), graphics,
-// door, shelves (all one line, so one number; Bjørn 1.12.2026), furniture. Lines nothing is drawn for (walls, floor, takdrager, services) have no number. Pure.
+// door, shelves (all one line, so one number; Bjørn 1.12.2026), furniture. Lines nothing is drawn for (walls, floor,
+// takdrager, services) have no number. Pure.
 import type { Catalog } from '../catalog/types';
 import { indexCatalog } from '../catalog/lookup';
 import { hiddenPlates } from '../domain/print';
