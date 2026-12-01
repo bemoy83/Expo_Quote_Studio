@@ -1,7 +1,8 @@
 // Position numbers (docs/arbeidstegning.md, «Posisjonsnummer»): one number per article, the same everywhere. The
 // article is the quote line a drawn thing is priced on, so two alike doors share a number and the number stands by
 // that line on the quote. Numbered in the order the drawing gives them: textile, plate swap, (carpentry), graphics,
-// door, furniture. Lines nothing is drawn for (walls, floor, takdrager, services) have no number. Pure.
+// door, shelves (all one line, so one number; Bjørn 1.12.2026), furniture. Lines nothing is drawn for (walls, floor,
+// takdrager, services) have no number. Pure.
 import type { Catalog } from '../catalog/types';
 import { indexCatalog } from '../catalog/lookup';
 import { hiddenPlates } from '../domain/print';
@@ -15,8 +16,8 @@ import { freeTextiles, wallTextiles } from '../domain/textile/mounts';
 
 /** A drawn thing with a number: what it is, its id in the variant, and its article. */
 export interface Positioned {
-  kind: 'textile' | 'freeTextile' | 'swap' | 'foil' | 'door' | 'object';
-  /** Textile, free textile, foil, opening or object id; for a plate swap the module key. */
+  kind: 'textile' | 'freeTextile' | 'swap' | 'foil' | 'door' | 'shelf' | 'object';
+  /** Textile, free textile, foil, opening, shelf or object id; for a plate swap the module key. */
   id: string;
   /** The article: the key its quote line goes by (lineKey). */
   key: string;
@@ -64,6 +65,7 @@ export function positions(v: Variant, lines: CalcLine[], catalog: Catalog): Posi
   for (const m of mods) if (stand.has(m.wallId) && !m.opening && !hidden.has(m.key)) drawn.push({ kind: 'swap', id: m.key, key: `${sys.plateSwap}-${m.plate}` });
   for (const f of v.foils) if (walls.has(f.wallId)) drawn.push({ kind: 'foil', id: f.id, key: f.full ? sys.foilFull : sys.foil });
   for (const m of mods) if (m.opening) drawn.push({ kind: 'door', id: m.opening.id, key: openingKey(idx, v, m.opening) });
+  for (const f of [...(v.shelves ?? [])].sort((a, b) => a.module - b.module)) if (walls.has(f.wallId)) drawn.push({ kind: 'shelf', id: f.id, key: sys.shelf });
   // A counter or podium of Disker og podier is its own article (lines/objects.ts), a standard counter its product (K22)
   for (const o of v.objects) {
     const stock = stockOf(o.sections)?.artnr;

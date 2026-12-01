@@ -21,7 +21,9 @@ const asSelection = (x: Positioned): PlanSelection | null =>
         ? { foilId: x.id }
         : x.kind === 'object'
           ? { objectId: x.id }
-          : null
+          : x.kind === 'shelf'
+            ? { shelfId: x.id }
+            : null
 
 export function MarkLayer({ v, mods, marks }: { v: Variant; mods: readonly BuiltModule[]; marks: readonly Positioned[] }) {
   const sc = usePlanScale()

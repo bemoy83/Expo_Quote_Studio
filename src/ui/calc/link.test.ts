@@ -51,3 +51,21 @@ describe('kalkyle to plan', () => {
     expect(marksOf(tiles, pos, catalog)).toEqual([]);
   });
 });
+
+describe('shelves: one number for all, one line', () => {
+  const r = parse(TEXTS['../../test/fixtures/11-hyller.json']);
+  if (!r.ok) throw new Error(r.error);
+  const v = r.sketch.variants[0];
+  const res = calc(v, rules, catalog);
+  const pos = positionsOf(v, res, catalog);
+  const shelf = res.groups.flatMap((g) => g.lines).find((l) => l.artnr === catalog.system.shelf)!;
+  it('the shelf line has one number and marks every shelf', () => {
+    expect(pos.ofLine(shelf)).toHaveLength(1);
+    expect(marksOf(shelf, pos, catalog).map((x) => x.id).sort()).toEqual(v.shelves!.map((s) => s.id).sort());
+  });
+  it('a shelf chosen in the plan marks the shelf line', () => {
+    const c = chosenLines({ wallId: v.shelves![0].wallId, shelfId: v.shelves![0].id }, pos, builtModules(v), res.groups, catalog)!;
+    expect(c.keys.has(articleKey(shelf, catalog))).toBe(true);
+    expect(c.group).toBe('hyll');
+  });
+});

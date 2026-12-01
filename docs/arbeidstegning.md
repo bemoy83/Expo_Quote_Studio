@@ -241,7 +241,8 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
 ## Posisjonsnummer
 
 - **Ett nummer per artikkel**, nummerert i den rekkefølgen tegningen gir dem: tekstil, platebytte, snekret, grafikk,
-  dør, møbler. To like dører har samme nummer.
+  dør, hyller, møbler. To like dører har samme nummer. Alle hyllene er én linje og har ett nummer, med én brikke
+  foran hver rad med hyller (Bjørn 1.12.2026).
 - Nøkkelen er artikkelen som prislinjen bruker (artnr eller quote-key fra `calc/quoteLines.ts`). En ren funksjon i
   `calc/` (forslag `positions.ts`) gir for hver tegnet ting artikkelen og nummeret, og for hver prislinje numrene.
   Den skal ha egne tester.

@@ -1,7 +1,7 @@
 // The plan and the kalkyle point at each other (Bjørn 30.11.2026): what is chosen in the plan opens its group in the
 // kalkyle and marks its lines, and a line hovered or opened in the kalkyle marks only the drawn things it prices.
 // Both go through the position numbers (calc/positions.ts): one article per drawn thing, the same as on the quote.
-// What has no number (walls, takdrager, floor, shelves) goes by its group. Pure, with tests (link.test.ts).
+// What has no number (walls, takdrager, floor) goes by its group. Pure, with tests (link.test.ts).
 import { mainGroupOf } from '../../catalog/groups'
 import type { Catalog } from '../../catalog/types'
 import { lineKey as articleOf, type Positioned, type Positions } from '../../calc/positions'
@@ -21,8 +21,9 @@ function chosenItems(sel: PlanSelection, pos: Positions, mods: readonly BuiltMod
   if (sel.textileId) return by(['textile', 'freeTextile'], sel.textileId)
   if (sel.openingId) return by(['door'], sel.openingId)
   if (sel.foilId) return by(['foil'], sel.foilId)
+  if (sel.shelfId) return by(['shelf'], sel.shelfId)
   if (sel.objectId) return by(['object'], sel.objectId)
-  if (sel.wallId && !sel.shelfId) {
+  if (sel.wallId) {
     const keys = new Set(mods.filter((m) => m.wallId === sel.wallId).map((m) => m.key))
     return pos.items.filter((x) => x.kind === 'swap' && keys.has(x.id))
   }
