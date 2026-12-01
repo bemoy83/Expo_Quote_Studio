@@ -1,6 +1,6 @@
 // Position numbers in the small plan on the quote and the work order (docs/arbeidstegning.md, «Posisjonsnummer»;
 // Bjørn 04.11.2026: never on the drawing surface). One chip per drawn thing, the number of the quote line it is priced
-// on (calc/positions.ts): beside its wall face, in front of a door, on a piece of furniture. Plates in a row that share
+// on (calc/positions.ts): beside its wall face, in front of a door or a shelf, on a piece of furniture. Plates in a row that share
 // an article (a plate swap, full-plate print) get one chip for the row.
 import type { CalcResult } from '../../../calc/calc'
 import { positionsOf, type Positioned } from '../../../calc/positions'
@@ -27,6 +27,7 @@ const LAYER: Record<Positioned['kind'], Layer> = {
   swap: 'walls',
   foil: 'foil',
   door: 'openings',
+  shelf: 'objects',
   object: 'objects',
 }
 
@@ -124,6 +125,14 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
         if (!w) break
         const at = faceAt(o.wallId, o.swing ?? defaultFace(v, w), moduleStart(w, o.module) + 0.5, Math.min(0.45, ww / 2 + half + px(10)))
         if (at) out.push({ label: String(i.pos), at, layer, along: tangent(o.wallId) })
+        break
+      }
+      case 'shelf': {
+        // In front of the board; shelves in a row, and shelves above each other, get one chip for the row
+        const f = (v.shelves ?? []).find((x) => x.id === i.id)!
+        const side = sideOf(v, f)
+        if (!rows.some((r) => r.wallId === f.wallId && r.side === side && r.pos === i.pos && r.from <= f.module && f.module + 1 <= r.to))
+          row(f.wallId, side, f.module, f.module + 1, i.pos, layer, rules.wall.post / 2 + rules.shelf.board.depth + half)
         break
       }
       case 'object': {

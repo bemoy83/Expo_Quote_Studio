@@ -110,8 +110,7 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
 - **Plan og kalkyle peker på hverandre** (Bjørn 30.11.2026): det som velges i planen, åpner gruppen sin i kalkylen og
   markerer linjen den er priset på (en dør, en tekstilvegg, et møbel, platebyttene i en standvegg). En linje man holder
   over, eller har åpnet med et trykk, markerer bare det den priser i planen og demper resten. Den velger aldri noe.
-  Det som ikke har posisjonsnummer (vegger, takdrager, gulv), går på gruppen. Hyller har ikke nummer heller (alle er én
-  linje), men hyllelinjen markerer alle hyllene, og en valgt hylle markerer hyllelinjen (Bjørn 1.12.2026).
+  Det som ikke har posisjonsnummer (vegger, takdrager, gulv), går på gruppen. Hyllene har ett nummer (Bjørn 1.12.2026).
 - **Hvem som ser hva** står ett sted (`ui/calc/view.ts`): selgeren i dag, kunden senere, som aldri ser kost, DG,
   «Internt», artikler eller arrangørens linjer. Brukere er ikke bygget ennå.
 - **DG-mål for en gruppe og standen** er utledet, ikke et eget tall (Bjørn 30.11.2026): hver prisartikkel har sitt

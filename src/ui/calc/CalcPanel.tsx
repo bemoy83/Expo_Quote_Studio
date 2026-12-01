@@ -9,9 +9,8 @@ import { LAYER_COLOR } from '../colors'
 import { Button, FlatChoice } from '../controls'
 import { dgTarget } from '../../pricing/target'
 import { catalog, pricing, rules } from '../env'
-import type { Positions } from '../../calc/positions'
-import type { Variant } from '../../domain/types'
-import { articleKey, marksOf, type Chosen, type Mark } from './link'
+import type { Positioned, Positions } from '../../calc/positions'
+import { articleKey, marksOf, type Chosen } from './link'
 import { LineTrace } from './Trace'
 import { arrange, AUDIENCE, compare, filters, compareKey, SORTS, VIEWS, type Audience, type CalcFilter, type CalcSort, type Comparison, type ShownLine } from './view'
 import { fmt, kr } from '../format'
@@ -59,7 +58,6 @@ export function CalcPanel({
   pos,
   chosen = null,
   onMark,
-  shelves,
   audience = AUDIENCE,
 }: {
   res: CalcResult
@@ -77,9 +75,7 @@ export function CalcPanel({
   /** What is chosen in the plan, in the kalkyle. */
   chosen?: Chosen | null
   /** Marks in the plan what the line hovered or open prices. */
-  onMark?: (marks: readonly Mark[]) => void
-  /** The variant's shelves, which the shelf line marks (they have no number). */
-  shelves?: Variant['shelves']
+  onMark?: (marks: readonly Positioned[]) => void
   audience?: Audience
 }) {
   const view = VIEWS[audience]
@@ -110,11 +106,11 @@ export function CalcPanel({
   const [openLine, setOpenLine] = useState<CalcLine | null>(null)
   const active = hoverLine ?? openLine
   useEffect(() => {
-    const m = active && pos ? marksOf(active, pos, catalog, { shelves }) : []
+    const m = active && pos ? marksOf(active, pos, catalog) : []
     onMark?.(m)
     if (active) onHover(m.length ? null : layerOf(active.group))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, pos, shelves])
+  }, [active, pos])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => onMark?.([]), [])
   const lineEvents = {

@@ -41,26 +41,27 @@ describe('kalkyle to plan', () => {
   it('a line marks only the drawn things it prices', () => {
     const red = lines.find((l) => l.name === 'Platebytte standvegg rød')!;
 
-    expect(marksOf(red, pos, catalog, v)).toHaveLength(2);
-    expect(marksOf(red, pos, catalog, v).every((x) => x.kind === 'swap')).toBe(true);
+    expect(marksOf(red, pos, catalog)).toHaveLength(2);
+    expect(marksOf(red, pos, catalog).every((x) => x.kind === 'swap')).toBe(true);
     const door = lines.find((l) => l.name.startsWith('Dør'))!;
-    expect(marksOf(door, pos, catalog, v).map((x) => [x.kind, x.id])).toEqual([['door', 'o1']]);
+    expect(marksOf(door, pos, catalog).map((x) => [x.kind, x.id])).toEqual([['door', 'o1']]);
   });
   it('a line nothing drawn has a number on marks nothing', () => {
     const tiles = lines.find((l) => l.name.startsWith('Teppefliser'))!;
-    expect(marksOf(tiles, pos, catalog, v)).toEqual([]);
+    expect(marksOf(tiles, pos, catalog)).toEqual([]);
   });
 });
 
-describe('shelves (no number, one line)', () => {
+describe('shelves: one number for all, one line', () => {
   const r = parse(TEXTS['../../test/fixtures/11-hyller.json']);
   if (!r.ok) throw new Error(r.error);
   const v = r.sketch.variants[0];
   const res = calc(v, rules, catalog);
   const pos = positionsOf(v, res, catalog);
   const shelf = res.groups.flatMap((g) => g.lines).find((l) => l.artnr === catalog.system.shelf)!;
-  it('the shelf line marks every shelf', () => {
-    expect(marksOf(shelf, pos, catalog, v)).toEqual(v.shelves!.map((s) => ({ kind: 'shelf', id: s.id })));
+  it('the shelf line has one number and marks every shelf', () => {
+    expect(pos.ofLine(shelf)).toHaveLength(1);
+    expect(marksOf(shelf, pos, catalog).map((x) => x.id).sort()).toEqual(v.shelves!.map((s) => s.id).sort());
   });
   it('a shelf chosen in the plan marks the shelf line', () => {
     const c = chosenLines({ wallId: v.shelves![0].wallId, shelfId: v.shelves![0].id }, pos, builtModules(v), res.groups, catalog)!;
