@@ -1,9 +1,9 @@
 // What a kalkyle line prices, marked in the plan while the line is hovered or open (ui/calc/link.ts, Bjørn 30.11.2026):
 // the rest of the plan is dimmed and each of its drawn things gets a shade of ink over it, as the pick shade but
 // stronger. Only marks: the plan's choice stays as it is.
-import type { Positioned } from '../../../calc/positions'
 import type { Variant } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
+import type { Mark } from '../../calc/link'
 import { INK } from '../../colors'
 import { usePlanScale } from '../planScale'
 import { wallWidth } from '../planStyle'
@@ -12,8 +12,10 @@ import { shadeOf } from './shade'
 
 const MARK_OPACITY = 0.45
 
-const asSelection = (x: Positioned): PlanSelection | null =>
-  x.kind === 'textile' || x.kind === 'freeTextile'
+const asSelection = (x: Mark): PlanSelection | null =>
+  x.kind === 'shelf'
+    ? { shelfId: x.id }
+    : x.kind === 'textile' || x.kind === 'freeTextile'
     ? { textileId: x.id }
     : x.kind === 'door'
       ? { openingId: x.id }
@@ -23,7 +25,7 @@ const asSelection = (x: Positioned): PlanSelection | null =>
           ? { objectId: x.id }
           : null
 
-export function MarkLayer({ v, mods, marks }: { v: Variant; mods: readonly BuiltModule[]; marks: readonly Positioned[] }) {
+export function MarkLayer({ v, mods, marks }: { v: Variant; mods: readonly BuiltModule[]; marks: readonly Mark[] }) {
   const sc = usePlanScale()
   return (
     <g pointerEvents="none">

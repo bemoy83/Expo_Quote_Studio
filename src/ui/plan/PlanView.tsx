@@ -31,7 +31,7 @@ import { PosLayer } from './layers/PosLayer'
 import { NextDefs } from './layers/NextDefs'
 import { PickLayer } from './layers/PickLayer'
 import { MarkLayer } from './layers/MarkLayer'
-import type { Positioned } from '../../calc/positions'
+import type { Mark } from '../calc/link'
 import { PreviewLayer } from './layers/PreviewLayer'
 import { SnapDots } from './layers/Previews'
 import { BEAM_UNIT, RUN_UNIT } from '../../domain/runDraw'
@@ -61,7 +61,7 @@ interface Props {
   floorSize: FloorBrushSize
   highlight: Highlight
   /** The drawn things a kalkyle line prices (ui/calc/link.ts): the rest is dimmed and these are marked. */
-  marks?: readonly Positioned[]
+  marks?: readonly Mark[]
   selection: PlanSelection
   onSelect: (s: PlanSelection) => void
   /** The drawer under the plan is open (it follows the selection). */

@@ -14,9 +14,9 @@ import { newSketch, parse, serialize, type Sketch } from '../persistence/file'
 import { KEYS, loadJson, loadSketch, saveJson, saveSketch } from '../persistence/storage'
 import { initState, reduce } from '../state/history'
 import { CalcPanel } from './calc/CalcPanel'
-import { chosenLines } from './calc/link'
+import { chosenLines, type Mark } from './calc/link'
 import { builtModules } from '../domain/walls'
-import { positionsOf, type Positioned } from '../calc/positions'
+import { positionsOf } from '../calc/positions'
 import { calcOf } from './calcCache'
 import { editNote, editResult, guarded, ratioFor, refused } from './edits'
 import { CatalogPage } from './catalog/CatalogPage'
@@ -100,7 +100,7 @@ export default function App() {
   }, [layout])
   const [highlight, setHighlight] = useState<Highlight>(null)
   /** What the kalkyle line hovered or open prices, marked in the plan (ui/calc/link.ts). */
-  const [marks, setMarks] = useState<readonly Positioned[]>([])
+  const [marks, setMarks] = useState<readonly Mark[]>([])
   const [selection, setSelectionRaw] = useState<PlanSelection>({})
   /** «Fin», one switch for all pens and drags, and «Fri», never on with it (ui/fine.tsx). */
   const [steps, setSteps] = useState({ fine: false, free: false })
@@ -441,6 +441,7 @@ export default function App() {
                   pos={pos}
                   chosen={chosen}
                   onMark={setMarks}
+                  shelves={v.shelves}
                   onQuote={() => setPage('tilbud')}
                 />
               )}
