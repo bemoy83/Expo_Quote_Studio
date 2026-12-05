@@ -15,7 +15,7 @@ import { nextId } from '../ids';
 import { snapTo } from '../snapGrid';
 import { builtModules } from '../walls';
 import { movedEnd, type RunEnd } from '../grips';
-import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, onCounterOf, wallTextiles, withOnFeet } from './mounts';
+import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, standsFree, wallTextiles, withOnFeet } from './mounts';
 import { onSpan, wallDirection } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
 
@@ -142,7 +142,7 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
   }
   const why = blocked(v, rules, run, rest);
   if (why) return { error: why };
-  return { v: { ...v, textiles: [...v.textiles.filter((x) => mountedOn(v, x.id) || onCounterOf(v, x.id) || rest.includes(x)), run] }, id: run.id };
+  return { v: { ...v, textiles: [...v.textiles.filter((x) => !standsFree(v, x.id) || rest.includes(x)), run] }, id: run.id };
 }
 
 /** The run under q, within `within` metres: free-standing, or on a counter (K24) within its own depth and a little, so
@@ -150,9 +150,8 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
 export function freeTextileAt(v: Variant, q: { x: number; y: number }, within = 0.2): FreeTextile | undefined {
   let best: FreeTextile | undefined;
   let bd = within;
-  const onCounter = new Set(counterTextiles(v).map((t) => t.id));
   for (const t of [...freeTextiles(v), ...counterTextiles(v)]) {
-    if (onCounter.has(t.id) && Math.abs((q.x - t.from[0]) * runNormal(t, 'a')[0] + (q.y - t.from[1]) * runNormal(t, 'a')[1]) > COUNTER_PICK) continue;
+    if (!standsFree(v, t.id) && Math.abs((q.x - t.from[0]) * runNormal(t, 'a')[0] + (q.y - t.from[1]) * runNormal(t, 'a')[1]) > COUNTER_PICK) continue;
     const s = span(t);
     const along = s.h ? q.x : q.y;
     const across = s.h ? q.y : q.x;

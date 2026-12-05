@@ -1,4 +1,4 @@
-// Byggeregel K24: a textile frame on the outside of a counter of Disker og podier, read from where it stands, built
+// Byggeregel K24: a textile frame on the outside of a counter of Disker og podier, holding its counter, built
 // as the rules say after every edit, and carried with its counter.
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../variant';

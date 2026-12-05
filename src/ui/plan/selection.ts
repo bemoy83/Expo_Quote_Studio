@@ -14,7 +14,7 @@ import type { FaceKey } from '../../domain/textile/free'
 
 import type { FloorTile, Foil, FreeTextile, InnerBeam, Opening, PlacedObject, Point, Room, Shelf, TextileWall, Variant, Wall } from '../../domain/types'
 import { wallCorners, type WallCorner } from '../../domain/textile/cornerJoin'
-import { counterTextiles, freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
+import { freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
 import { removeTextile, seenFaces } from '../../domain/textile/edit'
 
 export interface PlanSelection {
@@ -171,8 +171,9 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
       // One selection whatever it stands on: on a wall it opens on that wall's face, on foot plates on its own
       const textile = freeTextiles(v).find((x) => x.id === k.id)
       if (textile) return { kind: 'free', textile, face: sel.face ?? 'a' }
+      // On a counter (K24): its one face, out from the counter
       const c = onCounterOf(v, k.id)
-      const run = c && counterTextiles(v).find((x) => x.id === k.id)
+      const run = c && v.textiles.find((x) => x.id === k.id)
       if (c && run) return { kind: 'free', textile: run, face: seenFaces(v, k.id)[0], counter: c.counter }
       const on = mountedOn(v, k.id)
       const view = on && wallTextiles(v).find((x) => x.id === k.id)

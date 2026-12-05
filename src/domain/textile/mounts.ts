@@ -1,8 +1,10 @@
 // Byggeregler X1, X13, M1: every textile wall is one run in plan (Variant.textiles); how it is mounted is read from where
-// it stands, never stored (Bjørn 21.11.2026: «veggmontert er bare enda en kobling», no address). A run standing up
+// it stands, and only what that cannot tell is stored (Bjørn 21.11.2026: «veggmontert er bare enda en kobling», no
+// address; 5.12.2026: a frame on a counter holds the counter, K24, as a free one may stand in the same place). A run standing up
 // against a system wall's face, parallel to it with its centre line half a post plus half a frame from the wall line,
 // is mounted on that face (InFrame); any other run stands on foot plates. A free-standing run cannot stand that close
-// to a wall (its foot plates, F2), so the two never mix. Code that works with one way of mounting reads its share here
+// to a wall (its foot plates, F2), so the two never mix. A run holding a counter and standing against a closed side
+// of it is mounted there (K24, onCounter.ts). Code that works with one way of mounting reads its share here
 // (on a wall as the span along the wall, `TextileWall`) and writes it back without touching the other. Pure.
 import { RULES } from '../../rules/rules';
 import { pointAlong, wallDirection, wallLength } from '../grid';
@@ -183,6 +185,10 @@ export const counterTextiles = (v: Pick<Variant, 'textiles' | 'walls' | 'objects
 
 /** The counter and side textile wall `id` is mounted on (K24), or undefined. */
 export const onCounterOf = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id: string): OnCounter | undefined => split(v).onCounter.get(id);
+
+/** True when textile wall `id` stands free on foot plates: mounted on neither a system wall nor a counter (X1, K24). An
+ *  edit that writes the free-standing ones anew keeps every one this is false for. */
+export const standsFree = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id: string): boolean => !split(v).on.has(id) && !split(v).onCounter.has(id);
 
 /** Where textile wall `id` is mounted on a system wall, or undefined when it stands on foot plates or a counter. */
 export const mountedOn = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id: string): MountedOn | undefined => split(v).on.get(id);
