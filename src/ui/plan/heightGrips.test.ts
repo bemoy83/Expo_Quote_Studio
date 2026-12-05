@@ -20,7 +20,7 @@ describe('X14 textile height steps', () => {
   })
   it('never under the lowest frame nor over the tallest textile, on the steps', () => {
     expect(textileHeightStep(RULES, 9, 'metre')).toBe(4.54)
-    expect(textileHeightStep(RULES, 9, 'standard')).toBe(4.54)
+    expect(textileHeightStep(RULES, 9, 'standard')).toBe(5.04)
     expect(textileHeightStep(RULES, 9, 'free')).toBe(RULES.textile.maxHeight)
     expect(textileHeightStep(RULES, 0, 'metre')).toBe(0.54)
     expect(textileHeightStep(RULES, 0, 'standard')).toBe(0.54)
@@ -107,7 +107,7 @@ describe('V19: the height grip of a system wall', () => {
 
 describe('X14, X18: quick heights and the pen in its height', () => {
   it('the standard heights from the full frame up to the tallest textile', () => {
-    expect(quickHeights(RULES)).toEqual([2.54, 3.04, 3.54, 4.04, 4.54])
+    expect(quickHeights(RULES)).toEqual([2.54, 3.04, 3.54, 4.04, 4.54, 5.04])
   })
   it('the pen draws in its height, free and on a wall', () => {
     const v0 = createVariant('A', { width: 8, depth: 6, type: 'row' })

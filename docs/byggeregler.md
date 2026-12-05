@@ -614,7 +614,7 @@ og flyttes inn i regelen når den bygges.
   tekstilvegg på systemvegg hadde adresse på veggen, åpnes ikke (ingen bakoverkompatibilitet, Bjørn 21.11.2026).
   *Bjørn 20.11.2026 og 21.11.2026 · kode `src/domain/textile/mount.ts`, `src/domain/textile/mounts.ts`, `src/ui/plan/pointer/freeMove.ts`, `src/ui/plan/pointer/textileOff.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/textile/mount.test.ts`, `src/domain/textile/mounts.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X14 Høy tekstil.** En tekstilvegg på systemvegg er en egen enhet, ikke en del av veggen, og kan ha fri høyde,
-  også over veggens topp, opp til høyeste tekstil (`rules.textile.maxHeight`, 5030 for nå, som høyeste hevede vegg).
+  også over veggens topp, opp til høyeste tekstil (`rules.textile.maxHeight`, 5040: neste standardhøyde over 4540, så Fin når den, Bjørn 5.12.2026).
   Den hever ikke veggen av seg selv. Alle tekstilvegger står på gulvet, på vegg og på fotplater; høyden er fra gulvet
   til toppen (Bjørn 29.11.2026: en ramme som ikke står på gulv er aldri levert, «Fra gulv» er fjernet). Rammens deler regnes av høyden, så et annet tak trenger ingen kode. Veggrisset
   tegner rammen der den står, også over toppen. Standardhøydene følger Fogas CC uten justeringsfot: 2540, 3040,
@@ -624,7 +624,7 @@ og flyttes inn i regelen når den bygges.
   Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`).
   *Høydegrepet* (Bjørn 29.11.2026, med Disker og podier som mønster): en valgt tekstilvegg, på vegg og på fotplater, har
   et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned i hele meter fra 2540
-  (1540, 2540, 3540, 4540), med Fin eller Shift i 500 på standardhøydene (3040, 4040 …) og med Fri eller Alt i 10 mm,
+  (1540, 2540, 3540, 4540), med Fin eller Shift i 500 på standardhøydene (3040, 4040 … 5040) og med Fri eller Alt i 10 mm,
   alltid mellom laveste ramme og høyeste tekstil. En ramme i et 92LTX-hjørne tar med seg rammene den er koblet til,
   så hjørnet holder (X7: bare like høyder kobles). Endringen vises mens det dras. I skuffens tegning står gulvet stille
   mens det dras, og målestokken følger høyden (Bjørn 5.12.2026): grepet følger pekeren så lenge tegningen har plass,
@@ -645,7 +645,8 @@ og flyttes inn i regelen når den bygges.
   og på fotplater (Bjørn 28.11.2026), én for hjørnet, ved hjørnestolpen; ingen ende henger i et hjørne alene.
   *Bjørn 28.11.2026 og 29.11.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/elevationGrips.tsx`, `src/ui/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/foga/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/plan/heightGrips.test.ts`*
 - **X15 Forslag om å heve veggen.** Når en ramme på vegg over veggens topp, tilbyr pillen og skuffen (ved Høyde) å heve veggen til laveste
-  høyde i V19 som tar rammen inn («Hev veggen til 3080»), med hva det gjør med tilbudet. Ett trykk hever hele veggen
+  høyde i V19 som tar rammen inn («Hev veggen til 3080»), med hva det gjør med tilbudet. Høyeste tekstil (5040) får
+  høyeste hevede vegg (5030) og står 10 over toppen (Bjørn 5.12.2026). Ett trykk hever hele veggen
   (også en romside, V18) og lar rammen stå som den er; angre tar det tilbake. Mot en nabo (N1) skjuler den hevede
   veggen rammens bakside, så siden mot naboen blir nøytral; godkjenningen trengs fortsatt. Viser rammen duken sin
   mot naboen, blir den hvit av seg selv (N1), så det tilbys ikke. Rammen hever aldri veggen av seg selv (X14).
