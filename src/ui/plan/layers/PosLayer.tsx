@@ -1,7 +1,8 @@
 // Position numbers in the small plan on the quote and the work order (docs/arbeidstegning.md, «Posisjonsnummer»;
 // Bjørn 04.11.2026: never on the drawing surface). One chip per drawn thing, the number of the quote line it is priced
 // on (calc/positions.ts): beside its wall face, in front of a door or a shelf, on a piece of furniture. Plates in a row
-// that share an article (a plate swap, full-plate print) get one chip for the row, and so do shelves.
+// that share an article (a plate swap, full-plate print) get one chip for the row, and so do shelves. The chips on one
+// wall face stand in one row (Bjørn 1.12.2026, `lanes`).
 import type { CalcResult } from '../../../calc/calc'
 import { positionsOf, type Positioned } from '../../../calc/positions'
 import { foilCenter, foilSpan } from '../../../domain/decor'
@@ -37,6 +38,9 @@ interface Chip {
   layer: Layer
   /** Along what it marks (the wall or run), unit: a chip that would cover another moves this way (Bjørn 27.11.2026). */
   along?: Point
+  /** The wall face it stands beside: the face (`key`), the point on the wall line, the face's normal and the distance
+   *  it would like from the wall. All chips on one face share one distance (`lanes`). */
+  lane?: { key: string; base: Point; n: Point; off: number }
 }
 
 /** Where each number stands. With `textileLabels` (the work order) textile walls show the labels their textiles are
@@ -67,21 +71,24 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
     const l = Math.hypot(dx, dy) || 1
     return [dx / l, dy / l]
   }
-  const faceAt = (wallId: string, side: 1 | -1, t: number, off: number): Point | null => {
+  /** A chip beside a wall face, in that face's row. */
+  const onFace = (label: string, wallId: string, side: 1 | -1, t: number, off: number, layer: Layer): Chip | null => {
     const w = wallOf(wallId)
     if (!w) return null
+    const base = pointAlong(w, t)
     const n = faceNormal(w, side)
-    const [x, y] = pointAlong(w, t)
-    return [x + n[0] * off, y + n[1] * off]
+    return { label, at: [base[0] + n[0] * off, base[1] + n[1] * off], layer, along: tangent(wallId), lane: { key: `${wallId}|${side}`, base, n, off } }
+  }
+  const push = (c: Chip | null) => {
+    if (c) out.push(c)
   }
   for (const i of p.items) {
     const layer = LAYER[i.kind]
     switch (i.kind) {
       case 'textile': {
         const t = wallTextiles(v).find((x) => x.id === i.id)!
-        const at = faceAt(t.wallId, sideOf(v, t), t.from + t.width / 2, textOff + tw / 2 + half)
         const label = textileLabels ? frameLabel.get(t.id) : String(i.pos)
-        if (at && label) out.push({ label, at, layer, along: tangent(t.wallId) })
+        if (label) push(onFace(label, t.wallId, sideOf(v, t), t.from + t.width / 2, textOff + tw / 2 + half, layer))
         break
       }
       case 'freeTextile': {
@@ -112,19 +119,17 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
         if (f.full) {
           const [a, b] = foilSpan(v, rules, f)
           row(f.wallId, side, a, b, i.pos, layer, off)
-        } else {
-          const at = faceAt(f.wallId, side, foilCenter(v, rules, f), off)
-          if (at) out.push({ label: String(i.pos), at, layer, along: tangent(f.wallId) })
-        }
+        } else push(onFace(String(i.pos), f.wallId, side, foilCenter(v, rules, f), off, layer))
         break
       }
       case 'door': {
-        // In front of the door, on the side its leaf swings to, a little into the module
+        // In front of the door, on the side its leaf swings to, a little into the module (not in the face's row: it
+        // stands where the leaf swings)
         const o = v.openings.find((x) => x.id === i.id)!
         const w = wallOf(o.wallId)
         if (!w) break
-        const at = faceAt(o.wallId, o.swing ?? defaultFace(v, w), moduleStart(w, o.module) + 0.5, Math.min(0.45, ww / 2 + half + px(10)))
-        if (at) out.push({ label: String(i.pos), at, layer, along: tangent(o.wallId) })
+        const c = onFace(String(i.pos), o.wallId, o.swing ?? defaultFace(v, w), moduleStart(w, o.module) + 0.5, Math.min(0.45, ww / 2 + half + px(10)), layer)
+        if (c) out.push({ ...c, lane: undefined })
         break
       }
       case 'shelf': {
@@ -145,14 +150,67 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
   for (const r of rows) {
     // The middle plate of the row (left of the middle when even), so the chip never sits on a post
     const mid = r.from + Math.floor((r.to - r.from - 1) / 2) + 0.5
-    const at = faceAt(r.wallId, r.side, mid, r.off)
-    if (at) out.push({ label: String(r.pos), at, layer: r.layer, along: tangent(r.wallId) })
+    push(onFace(String(r.pos), r.wallId, r.side, mid, r.off, r.layer))
   }
-  return apart(out, sc)
+  return apart(lanes(out, sc), sc)
 }
 
 /** A chip's width, plan units: wider for each character past the first (T12, 10). */
 const chipWidth = (c: Chip, sc: PlanScale) => sizePx(sc, CHIP) + sizePx(sc, 5.5) * (c.label.length - 1)
+
+/** Along a face, the way a row reads: left to right, or downwards on a wall across the plan. */
+const reading = ([x, y]: Point): Point => ((Math.abs(x) >= Math.abs(y) ? x : y) < 0 ? [-x, -y] : [x, y])
+
+/**
+ * One row per wall face (Bjørn 1.12.2026: a plate swap, a decal and shelves on one felt stood as a slanted stair).
+ * Every chip beside a face stands at one distance from it, the farthest any of them wants (past the shelves, say), and
+ * chips that would touch on that row stand side by side in number order, centred where they would have stood.
+ */
+export function lanes(chips: readonly Chip[], sc: PlanScale): Chip[] {
+  const gap = sizePx(sc, GAP)
+  const off = new Map<string, number>()
+  for (const c of chips) if (c.lane) off.set(c.lane.key, Math.max(off.get(c.lane.key) ?? 0, c.lane.off))
+  const out = chips.map((c) => {
+    if (!c.lane) return c
+    const { base, n, key } = c.lane
+    const o = off.get(key)!
+    return { ...c, at: [base[0] + n[0] * o, base[1] + n[1] * o] as Point }
+  })
+  for (const key of off.keys()) {
+    const idx = out.flatMap((c, i) => (c.lane?.key === key ? [i] : []))
+    const dir = reading(out[idx[0]].along ?? [1, 0])
+    const o = out[idx[0]].at
+    const s = (p: Point) => (p[0] - o[0]) * dir[0] + (p[1] - o[1]) * dir[1]
+    const len = (g: number[]) => g.reduce((a, i) => a + chipWidth(out[i], sc), 0) + gap * (g.length - 1)
+    const mid = (g: number[]) => g.reduce((a, i) => a + s(out[i].at), 0) / g.length
+    // Chips that would touch make one group, until no two groups touch
+    let groups = idx.map((i) => [i]).sort((a, b) => mid(a) - mid(b))
+    for (let merged = true; merged; ) {
+      merged = false
+      for (let k = 0; k + 1 < groups.length; k++) {
+        const [a, b] = [groups[k], groups[k + 1]]
+        if (mid(b) - mid(a) < (len(a) + len(b)) / 2 + gap) {
+          groups = [...groups.slice(0, k), [...a, ...b], ...groups.slice(k + 2)]
+          merged = true
+          break
+        }
+      }
+    }
+    // Each group side by side in number order, centred where its chips would have stood
+    for (const g of groups) {
+      if (g.length < 2) continue
+      const sorted = [...g].sort((a, b) => out[a].label.localeCompare(out[b].label, 'nb', { numeric: true }))
+      let at = mid(g) - len(g) / 2
+      for (const i of sorted) {
+        const w = chipWidth(out[i], sc)
+        const d = at + w / 2 - s(out[i].at)
+        out[i] = { ...out[i], at: [out[i].at[0] + dir[0] * d, out[i].at[1] + dir[1] * d] }
+        at += w + gap
+      }
+    }
+  }
+  return out
+}
 
 /**
  * No chip covers another (Bjørn 27.11.2026: a plate swap and a decal on the same wall): in order, a chip that would

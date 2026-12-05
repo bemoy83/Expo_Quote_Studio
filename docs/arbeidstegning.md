@@ -253,6 +253,12 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
 - **Ingen brikke over en annen** (Bjørn 27.11.2026, f.eks. platebytte og dekal på samme vegg): en brikke som ville
   dekke en annen, flyttes langs veggen den hører til, én brikkebredde om gangen, til nærmeste ledige plass, og beholder
   avstanden til veggen (`apart` i `plan/layers/PosLayer.tsx`). Gjelder tilbud og arbeidsordre.
+- **Én rekke per veggflate** (Bjørn 1.12.2026: platebytte, dekal og hyller på samme felt sto som en skrå trapp): alle
+  brikker ved samme veggflate står like langt fra veggen, så langt som den som vil lengst ut (forbi hylla, f.eks.).
+  Brikker som ville røre hverandre i rekken, står side om side i nummerrekkefølge, fra venstre mot høyre eller ovenfra
+  og ned, midt på der de ellers ville stått (`lanes` i `PosLayer.tsx`, med tester). Døren står fortsatt der bladet
+  slår, utenfor rekken. Det som ikke hører til en veggflate (møbler, frittstående tekstil, brikker i hjørner), skyves
+  som før med `apart`.
 - **3D på tilbudet:** nummer på tekstilveggene.
 - Kalkylepanelet får `Pos.` senere. Ikke i denne bestillingen.
 
