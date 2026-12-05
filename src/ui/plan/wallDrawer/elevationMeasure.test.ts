@@ -8,6 +8,23 @@ import { elevationItems, frame, leaders, lysmal, row, shelfChains, textileLabel 
 import { elevationHeading } from './face'
 
 describe('wall drawing dimensions', () => {
+  it('while a height is dragged the floor stays put and the scale follows the height (Bjørn 5.12.2026)', () => {
+    const size = { w: 900, h: 400 }
+    const at = frame(size, 4, 2.54, [])
+    const floorPx = (f: ReturnType<typeof frame>, H: number) => (H - f.top) / f.u
+    // The first step: no jump
+    const same = frame(size, 4, 2.54, [], { hold: at.hold })
+    expect(same.u).toBeCloseTo(at.u)
+    expect(floorPx(same, 2.54)).toBeCloseTo(floorPx(at, 2.54))
+    // Taller: zoomed out so the top stays in, the floor where it was
+    const tall = frame(size, 4, 2.54, [], { above: 2, hold: at.hold })
+    expect(tall.u).toBeGreaterThan(at.u)
+    expect(floorPx(tall, 2.54)).toBeCloseTo(floorPx(at, 2.54))
+    expect(tall.top).toBeLessThanOrEqual(-2)
+    // Lower: never closer than when the drag began
+    expect(frame(size, 4, 1, [], { hold: at.hold }).u).toBeCloseTo(at.u)
+  })
+
   it('lysmål: 960 per plate between the posts, 2 420 high, 80 and 2 500 over the floor', () => {
     const r = (n: number) => Math.round(n * 1000)
     const { along, heights } = lysmal(RULES, [0, 1, 3], 2.54)

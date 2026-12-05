@@ -626,8 +626,9 @@ og flyttes inn i regelen når den bygges.
   et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned i hele meter fra 2540
   (1540, 2540, 3540, 4540), med Fin eller Shift i 500 på standardhøydene (3040, 4040 …) og med Fri eller Alt i 10 mm,
   alltid mellom laveste ramme og høyeste tekstil. En ramme i et 92LTX-hjørne tar med seg rammene den er koblet til,
-  så hjørnet holder (X7: bare like høyder kobles). Endringen vises mens det dras, og tegningen holder målestokken så
-  grepet blir under pekeren; i 3D står høyden ved grepet mens det dras. Endegrepene i skuffens tegning er planens
+  så hjørnet holder (X7: bare like høyder kobles). Endringen vises mens det dras. I skuffens tegning står gulvet stille
+  mens det dras, og målestokken følger høyden (Bjørn 5.12.2026): grepet følger pekeren så lenge tegningen har plass,
+  tegningen zoomer ut når toppen trenger det og inn igjen når den dras ned, aldri nærmere enn da draget begynte; i 3D står høyden ved grepet mens det dras. Endegrepene i skuffens tegning er planens
   (X12), så tegningen stopper der planen gjør (X19). Grepene vises bare på det som er valgt, så å trykke og dra i selve
   tingen er alltid et flytt. Ett grepssystem for alt som tegnes (`ui/plan/heightGrips.ts`), også disker og podier
   (K18) og systemvegg (V19).
