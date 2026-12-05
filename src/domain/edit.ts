@@ -11,7 +11,7 @@ import { replaceWalls } from './replaceWalls';
 import { alone, groupOf, moveGroupNear } from './joints';
 import { blocked, runLength } from './textile/free';
 import { RULES, type Rules } from '../rules/rules';
-import { freeTextiles, mountedOn } from './textile/mounts';
+import { freeTextiles, mountedOn, onCounterOf } from './textile/mounts';
 
 /**
  * Draw wall modules from a to b. Edges that already have a wall are left as they are. Drawn on a closed side of the
@@ -218,7 +218,8 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
     {
       ...v,
       openings: v.openings.filter((o) => !keep(o.wallId)),
-      textiles: v.textiles.filter((t) => (mountedOn(v, t.id)?.wall.id ?? w.id) !== w.id),
+      // Free-standing ones are put back below; frames on counters stay with their counters (K24)
+      textiles: v.textiles.filter((t) => !!onCounterOf(v, t.id) || (mountedOn(v, t.id)?.wall.id ?? w.id) !== w.id),
       foils: v.foils.filter((f) => !keep(f.wallId)),
       ...(v.shelves ? { shelves: v.shelves.filter((f) => !keep(f.wallId)) } : {}),
     },

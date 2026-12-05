@@ -46,9 +46,11 @@ export function cornerEnds(v: Pick<Variant, 'textiles'>): Map<string, CornerEnds
   cache.set(v.textiles, out);
   // Frames meet in a corner only at the same height, for now (Bjørn 21.11.2026)
   const height = (t: FreeTextile) => t.height ?? null;
-  for (const t of v.textiles) {
+  // A frame on a counter is never in a 92LTX corner (Byggeregel K24): it lies on the outside
+  const runs = v.textiles.filter((t) => !t.counter);
+  for (const t of runs) {
     const ends: CornerEnds = {};
-    for (const o of v.textiles) {
+    for (const o of runs) {
       if (o.id === t.id || height(o) !== height(t)) continue;
       const c = contact(t, o);
       if (c.kind !== 'point') continue;
