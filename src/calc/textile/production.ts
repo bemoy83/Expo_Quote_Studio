@@ -7,7 +7,7 @@ import { raiseTop, wallHeight, type InFrameParams, type Rules } from '../../rule
 import { freeTrims, placeFrames, type FreeTrim } from './placement';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
-import { alongRun, cornerPosts, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
+import { alongRun, cornerPosts, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
 import { cornerEnds, runDirection, type CornerEnds } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { freeTextiles, mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
@@ -49,7 +49,8 @@ export interface ProductionPiece extends FramePiece {
 export interface Production {
   /** Frames on system walls. */
   pieces: ProductionPiece[];
-  /** Frittstående tekstilvegger, each with textile on both faces. */
+  /** Frittstående tekstilvegger, each with textile on both faces, and frames on counters (K24, `mount` 'disk') with
+   *  textile on the face that looks out: the runs that stand on no system wall. */
   free: FreeFrame[];
   /** Their length in all, m. */
   freeLm: number;
@@ -186,7 +187,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     cornerWire(run, f.corners, f.top);
     for (const a of wireAt) wiresAt.push({ at: alongRun(run, a, f), top: f.top, dir: runDirection(run), textileId: f.textileId });
     return { ...f, wires: wireAt.length, wireAt };
-  });
+  }).concat(counterFrames(v, r, s, customer));
   // The 92LTX stands on an end cap and has one on top, so it is cut shorter than the frames it joins
   const heights = new Map<number, number>();
   for (const p of cornerPosts(v)) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
@@ -259,7 +260,7 @@ export function textileRows(P: Production): TextileRow[] {
   const n = (pos: string) => parseInt(pos.slice(1), 10);
   return [
     ...P.pieces.map((p) => ({ pos: p.pos, where: p.wall, W: p.W, H: p.H, pw: p.pw, ph: p.ph, fw: p.fw, fh: p.fh, fill: p.fill, fileName: p.fileName })),
-    ...P.free.flatMap((f) => f.faces.map((x) => ({ pos: x.pos, where: `${f.pos} frittstående, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
+    ...P.free.flatMap((f) => f.faces.map((x) => ({ pos: x.pos, where: f.mount === 'disk' ? `${f.pos} på disk` : `${f.pos} frittstående, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
   ].sort((a, b) => n(a.pos) - n(b.pos));
 }
 
@@ -290,7 +291,7 @@ function heldEnds(v: Variant, trims: ReadonlyMap<string, FreeTrim>): HeldEnds {
 export interface BuiltFrame {
   pos: string;
   textileId: string;
-  mount: 'vegg' | 'fotplater';
+  mount: 'vegg' | 'fotplater' | 'disk';
   H: number;
   /** The frame's top from the floor, mm. */
   top: number;
@@ -317,7 +318,7 @@ export function builtFrame(P: Production, id: string): BuiltFrame | undefined {
   return {
     pos: f.pos,
     textileId: id,
-    mount: 'fotplater',
+    mount: f.mount,
     H: f.H,
     top: f.top,
     nCorners: f.nCorners,

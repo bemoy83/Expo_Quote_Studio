@@ -16,7 +16,7 @@ import { catalog, rules } from '../../env'
 import type { Layer } from '../../tools'
 import { linePx, sizePx, usePlanScale, type PlanScale } from '../planScale'
 import { printBand, printOffset, textileOffset, textileWidth, wallWidth } from '../planStyle'
-import { freeTextiles, wallTextiles } from '../../../domain/textile/mounts'
+import { wallTextiles } from '../../../domain/textile/mounts'
 
 /** Chip size and its gap to what it marks, screen px. */
 const CHIP = 13
@@ -92,7 +92,7 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
         break
       }
       case 'freeTextile': {
-        const t = freeTextiles(v).find((x) => x.id === i.id)!
+        const t = v.textiles.find((x) => x.id === i.id)!
         // At the middle of a face, like a textile wall's chip beside its wall face
         const l = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) || 1
         const along: Point = [(t.to[0] - t.from[0]) / l, (t.to[1] - t.from[1]) / l]

@@ -14,8 +14,8 @@ import type { FaceKey } from '../../domain/textile/free'
 
 import type { FloorTile, Foil, FreeTextile, InnerBeam, Opening, PlacedObject, Point, Room, Shelf, TextileWall, Variant, Wall } from '../../domain/types'
 import { wallCorners, type WallCorner } from '../../domain/textile/cornerJoin'
-import { freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts'
-import { removeTextile } from '../../domain/textile/edit'
+import { counterTextiles, freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
+import { removeTextile, seenFaces } from '../../domain/textile/edit'
 
 export interface PlanSelection {
   wallId?: string
@@ -127,7 +127,9 @@ export type Chosen =
   | { kind: 'room'; room: Room }
   | { kind: 'beam'; beam: InnerBeam }
   | { kind: 'object'; object: PlacedObject }
-  | { kind: 'free'; textile: FreeTextile; face: FaceKey }
+  /** A textile wall on foot plates, or on a counter of Disker og podier (`counter`, Byggeregel K24): there the face is
+   *  the one that looks out. */
+  | { kind: 'free'; textile: FreeTextile; face: FaceKey; counter?: PlacedObject }
   | OnWall
 
 /**
@@ -169,6 +171,9 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
       // One selection whatever it stands on: on a wall it opens on that wall's face, on foot plates on its own
       const textile = freeTextiles(v).find((x) => x.id === k.id)
       if (textile) return { kind: 'free', textile, face: sel.face ?? 'a' }
+      const c = onCounterOf(v, k.id)
+      const run = c && counterTextiles(v).find((x) => x.id === k.id)
+      if (c && run) return { kind: 'free', textile: run, face: seenFaces(v, k.id)[0], counter: c.counter }
       const on = mountedOn(v, k.id)
       const view = on && wallTextiles(v).find((x) => x.id === k.id)
       if (on && view) return { kind: 'textile', wall: on.wall, side: on.side, textile: view }

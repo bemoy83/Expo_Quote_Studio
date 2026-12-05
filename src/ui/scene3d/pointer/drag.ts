@@ -25,7 +25,7 @@ import { findMotif } from '../../motifs'
 import { chosenShelves, type PlanSelection } from '../../plan/selection'
 import { clickSelection } from '../../plan/pointer/click'
 import type { Hit, SceneHits } from './hits'
-import { freeTextiles, wallTextiles } from '../../../domain/textile/mounts'
+import { freeTextiles, onCounterOf, wallTextiles } from '../../../domain/textile/mounts'
 
 /** What the 3D view hands the pointer: the model now, and how to change it. */
 export interface PointerProps {
@@ -263,6 +263,9 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
   else if (onFeet(P.v, hit)) {
     const t = onFeet(P.v, hit)!
     P.onSelect({ textileId: t.id, face: faceOfPoint(t, hits.toModel(hit!.point)) })
+  } else if (hit?.textileId && onCounterOf(P.v, hit.textileId)) {
+    // A frame on a counter (Byggeregel K24): chosen, but it moves with its counter
+    P.onSelect({ textileId: hit.textileId })
   } else if (hit?.openingId) P.onSelect({ openingId: hit.openingId })
   else if (hit?.roomId) P.onSelect({ roomId: hit.roomId })
   else if (hit?.wallId) P.onSelect({ wallId: hit.wallId, side: hits.faceOf(hit)?.s })

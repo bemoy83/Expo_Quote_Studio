@@ -59,7 +59,8 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
       {/* Frittstående tekstilvegger: foot plates under the frame, corner posts, the frame */}
       <g opacity={dim('textile')} pointerEvents="none">
         {res.production.free.map((f) => {
-          const t = freeTextiles(v).find((x) => x.id === f.textileId)
+          // On foot plates, or on a counter (Byggeregel K24: no feet)
+          const t = v.textiles.find((x) => x.id === f.textileId)
           if (!t) return null
           const sel = selection.textileId === t.id
           const g = gone('textile', t.id)

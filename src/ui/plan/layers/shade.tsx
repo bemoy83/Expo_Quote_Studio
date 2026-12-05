@@ -8,7 +8,7 @@ import { fillTilesOf } from '../../../domain/floor/rollFill'
 import { CELL } from '../../../domain/grid'
 import { objectBoxes } from '../../../domain/objects'
 import { shelfBox, shelvesOf } from '../../../domain/shelves/model'
-import { freeTextiles, wallTextiles } from '../../../domain/textile/mounts'
+import { wallTextiles } from '../../../domain/textile/mounts'
 import type { Point, Variant } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
 import { INK } from '../../colors'
@@ -39,7 +39,7 @@ export function shadeOf(v: Variant, mods: readonly BuiltModule[], sc: PlanScale,
     const [a, b] = faceSegment(tw, sideOf(v, t), t.from, t.from + t.width, textileOffset(sc))
     return band(a, b, textileWidth(sc))
   }
-  const ft = picked.textileId ? freeTextiles(v).find((x) => x.id === picked.textileId) : undefined
+  const ft = picked.textileId ? v.textiles.find((x) => x.id === picked.textileId) : undefined
   if (ft) return band(ft.from, ft.to, textileWidth(sc))
   const sh = picked.shelfId ? shelvesOf(v).find((x) => x.id === picked.shelfId) : undefined
   const sb = sh && shelfBox(v, rules, sh)

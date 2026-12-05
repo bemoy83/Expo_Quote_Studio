@@ -661,9 +661,9 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 28.11.2026 · kode `src/calc/textile/free.ts` (`textilePos`), `src/calc/textile/lines.ts` (`sizeOf`, `frameSizes`), `src/ui/quote/QuotePage.tsx` · test `src/calc/textile/quoteSize.test.ts`, `src/calc/freeFrames.test.ts`*
 - **X17 Korteste tekstilvegg.** Hvor kort en tekstilvegg kan være, følger byggesystemet og ikke hvor den står: én grense
   for alle, på vegg og på fotplater, 0,25 m ramme (`rules.textile.minLength`). På vegg tegnes rammen i et spenn med
-  sidefradrag og luft (X2), så spennet er 30 mm lengre med dagens mål; det regnes av reglene. Laveste ramme er 0,5 m
-  (`rules.textile.minHeight`).
-  *Bjørn 28.11.2026 · `rules.textile.minLength`, `rules.textile.minHeight` · kode `src/domain/textile/limits.ts`, `src/rules/rules.ts` · test `src/domain/decor.test.ts`*
+  sidefradrag og luft (X2), så spennet er 30 mm lengre med dagens mål; det regnes av reglene. Laveste ramme er 0,29 m
+  (`rules.textile.minHeight`), som den laveste disken, så tekstilen følger byggesystemet (Bjørn 5.12.2026, K24).
+  *Bjørn 28.11.2026, 5.12.2026 · `rules.textile.minLength`, `rules.textile.minHeight` · kode `src/domain/textile/limits.ts`, `src/rules/rules.ts` · test `src/domain/decor.test.ts`*
 - **X18 Ett valg og én redigering.** Tekstilveggen er ett produkt uavhengig av hvor og hvordan den står (X1, Bjørn
   28.11.2026): den velges, endres og fjernes på samme måte, med samme kode. Bare hvordan den støttes og monteres er
   ulikt (520 og vaier på vegg, føtter og vaier på fotplater). Et valg er tekstilveggen selv, og den forblir valgt når
@@ -1103,6 +1103,24 @@ K22 standardvarene og K23 disker over en fotplate.
   høyden), så den blir like høy som diskene over en plate (Bjørn 16.11.2026). I 3D står disken 7 mm opp på en svart
   kloss 20 × 20 × 7 mm under hver stolpe med innsats.
   *Bjørn 16.11.2026 · `RECIPES.counter.insert` · kode `src/domain/counters.ts`, `src/calc/context.ts`, `src/calc/textile/free.ts`, `src/calc/lines/objects.ts`, `src/foga/engine.ts`, `src/ui/scene3d/build/counter.ts`, `src/ui/plan/podiumDrawer/PodiumDrawer.tsx` · test `src/calc/counterInserts.test.ts`*
+- **K24 Tekstilvegg utenpå disk.** En disk og en vegg er samme byggesystem (Flex), så en tekstilramme monteres på en
+  disk som på en vegg: den leses av plassen mot diskens Flex-flate (X1, X13), aldri lagret. Diskens flate står 10 mm ut
+  fra nodelinjen (vegg 20 mm), så rammen står med midten 30 mm ut. Pennen på en diskside (innen 300 mm utenfor eller
+  250 mm innenfor) setter rammer langs hele siden; de flyttes, snus og fjernes med disken, og en ramme som fjernes, er
+  borte til pennen setter den igjen.
+  - *Lengde:* rammen ligger i flukt med disken, 1020 per meter (kapp, X9, med kapptillegg). Den er like høy som disken
+    (ytterhøyde, CC + 40), én ramme per høyde: der høyden skifter, deles den på noden, butt mot butt.
+  - *Åpninger:* en åpen side eller skyvedør er en åpning rammen ikke kan stå over (K5); rammen slutter i flukt med
+    stolpekanten (node ± 20). En side som bare er åpen, får ingen ramme.
+  - *Hjørner:* rammene ligger utenpå (ikke 92LTX; et «perfect-corner»-hjørne er en egen disk senere). Over et hjørne
+    ligger den lengste rammen (fronten) utenpå kortsidens ramme, og ved like sider fronten; rammen utenpå går 40 mm forbi
+    hvert hjørne med tekstil, så den dekker den andres kant.
+  - *Kobling:* plassholderen `kobling-disk` («kobling, avklares»), uten pris, like mange som fotplatene etter samme regel
+    (minst 2, høyst 3 m mellom, X8). Rammen har ingen fotplater; den står på gulvet, eller 7 mm opp der disken står på
+    innsats (K23). Bare utsiden er synlig, så den har én tekstil.
+  - *Tilbud og tegning:* samme tekstilvegg og samme linje per størrelse («på disk»), samme skuff uten mål og grep (målene
+    er diskens). En 6560 med tekstil er fortsatt 6560, med en linje for tekstilen.
+  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/scene3d/build/textile.ts` · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`*
 
 ## P · Plukkliste og arbeidsordre
 

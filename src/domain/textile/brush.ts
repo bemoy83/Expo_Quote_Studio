@@ -2,6 +2,7 @@
 // a system wall's line is mounted on that wall (InFrame: on the face the stroke was started from, fixed with 520). A
 // stroke anywhere else stands free on foot plates (free.ts). A click on a wall face fills its free part.
 // Byggeregel X1 (docs/byggeregler.md).
+import { addCounterTextile, counterSideAt } from './onCounter';
 import type { Rules } from '../../rules/rules';
 import { addTextile, addTextileSpan } from './inFrame';
 import { faceAt, type FaceSide } from '../faces';
@@ -63,7 +64,8 @@ function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: '
   return [end(plan.u0, 'from', 0, -1) ?? plan.t0, end(plan.u1, 'to', L, 1) ?? plan.t1];
 }
 
-/** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, or free-standing. `step` (Bjørn
+/** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, on the side of a counter it started
+ *  at (K24), or free-standing. `step` (Bjørn
  *  29.11.2026, limits.ts): `metre`, drawn in whole metres; `standard` (Fin), on a wall its ends on the stand's 500 grid,
  *  free-standing in 500 steps; `free` (Fri), as drawn (Byggeregel X9). A free-standing run is stored as
  *  the stroke: the calc builds the frame on it, half the side deduction and air in at each free end (a 2 m stroke is a
@@ -77,6 +79,12 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
     if (!('error' in r)) return { v: r.v, mounted: { id: r.id } };
     // Where it cannot stand, as far as it can from where the stroke started, as free-standing (longestFree)
     return longestMounted(v, rules, found, a, b, t0, t1, step) ?? r;
+  }
+  // Byggeregel K24: started at a side of a counter, it goes on that side as the rules build it, whatever the stroke
+  const side = counterSideAt(v, [at.x, at.y]);
+  if (side) {
+    const c = addCounterTextile(v, side.counter.id, side.side);
+    return 'error' in c ? c : { v: c.v, free: { id: c.id } };
   }
   if (step === 'standard') b = alongTo(a, b, onSteps(runLength(a, b)));
   [a, b] = toFrameEnd(v, a, b);

@@ -39,11 +39,13 @@ export function textilePill(p: PillActions, c: Of<'textile'> | Of<'free'>, remov
   const t = v.textiles.find((x) => x.id === id)
   if (!f || !t) return null
   const onWall = c.kind === 'textile'
-  // The face seen: out from the wall when mounted, the one chosen on foot plates (X18)
-  const face = onWall ? seenFaces(v, id)[0] : c.face
-  const W = onWall ? f.faces[0].W : f.faces[face === 'a' ? 0 : 1].W
+  // On a counter (K24) the rules set its size and place: only its face is chosen here
+  const onCounter = c.kind === 'free' && !!c.counter
+  // The face seen: out from the wall or counter when mounted, the one chosen on foot plates (X18)
+  const face = onWall || onCounter ? seenFaces(v, id)[0] : c.face
+  const W = onWall || onCounter ? f.faces[0].W : f.faces[face === 'a' ? 0 : 1].W
   const motif = t[face]?.fill ? undefined : (t[face]?.motif ?? null)
-  const meta = [f.pos, `${fmt(W, 0)} × ${fmt(f.H, 0)}`, lengthKind(f, textileFrameOf(rules.textile.inFrame)) === 'kapp' ? 'kapp' : '', onWall ? '' : `side ${face.toUpperCase()}`].filter(Boolean).join(' · ')
+  const meta = [f.pos, `${fmt(W, 0)} × ${fmt(f.H, 0)}`, lengthKind(f, textileFrameOf(rules.textile.inFrame)) === 'kapp' ? 'kapp' : '', onWall ? '' : onCounter ? 'på disk' : `side ${face.toUpperCase()}`].filter(Boolean).join(' · ')
   return {
     name: 'Tekstilvegg',
     meta: withBeams(v, id, withNeighbour(v, id, meta)),
@@ -51,10 +53,14 @@ export function textilePill(p: PillActions, c: Of<'textile'> | Of<'free'>, remov
       <>
         {c.kind === 'textile' && layerSwitch(v, c.wall, p.selection, c.textile, p.onSelect)}
         <Motifs motifs={p.motifs} value={motif} onPick={(m) => onEdit((x) => updateFace(x, id, face, { motif: m }))} />
-        {c.kind === 'textile' ? <OnWall p={p} id={id} /> : <MoveTools p={p} part={{ kind: 'textile', id }} />}
-        <StandardLengths p={p} frame={f} />
-        <Sep />
-        <TextileSteps what="drag" />
+        {c.kind === 'textile' ? <OnWall p={p} id={id} /> : !onCounter && <MoveTools p={p} part={{ kind: 'textile', id }} />}
+        {!onCounter && (
+          <>
+            <StandardLengths p={p} frame={f} />
+            <Sep />
+            <TextileSteps what="drag" />
+          </>
+        )}
         {c.kind === 'textile' && <OffWall p={p} id={id} />}
       </>
     ),

@@ -3,9 +3,9 @@
 // (the volume of the feet, F2). Callers do not ask how it is mounted. Pure.
 import type { Rules } from '../../rules/rules';
 import type { FreeTextile, TextileFace, Variant } from '../types';
-import { resizeFreeTextile, runLength, type FaceKey } from './free';
+import { resizeFreeTextile, runLength, runNormal, type FaceKey } from './free';
 import { fullTextileHeight, updateTextile } from './inFrame';
-import { mountedOn, outFace, wallTextiles } from './mounts';
+import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -21,7 +21,14 @@ export function seenFaces(v: Variant, id: string): FaceKey[] {
   const t = v.textiles.find((x) => x.id === id);
   const on = mountedOn(v, id);
   if (!t) return [];
-  return on ? [outFace(t, on.wall, on.side)] : ['a', 'b'];
+  if (on) return [outFace(t, on.wall, on.side)];
+  // On a counter (K24): the face that looks out from it
+  const c = onCounterOf(v, id);
+  if (c) {
+    const n = runNormal(t, 'a');
+    return [n[0] * c.face.normal[0] + n[1] * c.face.normal[1] > 0 ? 'a' : 'b'];
+  }
+  return ['a', 'b'];
 }
 
 /** Change one face: print, white or the customer's own textile, and the motif shown. The motif is kept when the face
@@ -56,6 +63,8 @@ export function frameLength(v: Variant, id: string): number {
 /** Byggeregel X18: textile wall `id` made `length` m long. On a wall it grows or shrinks in its span (X2, X4); on foot plates from
  *  its from end (F2). Null when it does not fit. */
 export function resizeTextile(v: Variant, rules: Rules, id: string, length: number): Variant | null {
+  // On a counter the rules set its ends (K24)
+  if (onCounterOf(v, id)) return null;
   if (!mountedOn(v, id)) return resizeFreeTextile(v, rules, id, length);
   const view = wallTextiles(v).find((x) => x.id === id);
   if (!view) return null;
@@ -67,6 +76,8 @@ export function resizeTextile(v: Variant, rules: Rules, id: string, length: numb
 /** Byggeregel X14, X18: textile wall `id` `height` m tall, standing on the floor. The same limits whatever it stands on
  *  (X14, X17). */
 export function setTextileSize(v: Variant, rules: Rules, id: string, patch: { height?: number }): Variant {
+  // On a counter it is as high as the counter (K24)
+  if (onCounterOf(v, id)) return v;
   if (mountedOn(v, id)) return updateTextile(v, rules, id, patch);
   const full = fullTextileHeight(rules);
   return {

@@ -20,7 +20,7 @@ import { minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } 
 import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
-import { freeTextiles } from '../../domain/textile/mounts';
+import { counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
 import { RULES } from '../../rules/rules';
 
 export { bracePoints, splitRail };
@@ -73,22 +73,27 @@ export interface FreeFrame {
   railCuts: number[];
   /** Where the rails start, mm from the `from` end (past the corner post's leg). */
   railStart: number;
-  /** Foot plate: the small one on a short frame. */
+  /** Foot plate: the small one on a short frame. On a counter (`mount` 'disk') it has none. */
   foot: FootPlate;
   /** 43TX uprights at the free ends, each H long. */
   uprights: number;
   /** Where the feet stand, mm from the `from` end. Corner posts are supports too, but not in this
-   *  list. */
+   *  list. None on a counter. */
   supports: number[];
+  /** On a counter (Byggeregel K24): where it is fastened to the counter, mm from the `from` end (placeholder couplings). */
+  couplings?: number[];
+  /** On a counter: the counter's id. */
+  counter?: string;
   /** Where the upright braces stand, mm from the `from` end: by every splice, and between so none are more than
    *  `maxBrace` apart. Not tied to the feet. */
   braces: number[];
   braceLength: number;
   /** The connector in every rail splice: 609 threaded on, or 604 in the channel when both ends are held. */
   spliceCode: string;
-  faces: [FreeFace, FreeFace];
-  mount: 'fotplater';
-  /** The frame's top from the floor, mm: on foot plates it stands on the floor. */
+  /** Both faces on foot plates; on a counter the one that looks out. */
+  faces: FreeFace[];
+  mount: 'fotplater' | 'disk';
+  /** The frame's top from the floor, mm: on foot plates it stands on the floor; on a counter as high as the counter. */
   top: number;
   /** Ceiling wires holding a frame over the standard wall top (Byggeregel X14, X18), by the foot plate rule, and where,
    *  mm along the frame from its start. A 92LTX corner has its own wire (Production.textileWires). */
@@ -151,7 +156,7 @@ export interface RunFrame {
 
 /** How a run's frame stands: on foot plates (both faces textile), or on a wall face (one face, 520 to the posts). */
 export interface RunMount {
-  kind: 'fotplater' | 'vegg';
+  kind: 'fotplater' | 'vegg' | 'disk';
   /** The faces with textile, and their position names. */
   faces: { key: FaceKey; pos: string }[];
   /** How many supports, and the part at each. */
@@ -301,10 +306,33 @@ export function freeFrames(
       ...(trim?.held && (trim.held.from || trim.held.to) ? { stopped: trim.held } : {}),
       foot,
       uprights: 2 - x.nCorners,
-      faces: x.faces as [FreeFace, FreeFace],
+      faces: x.faces,
       mount: 'fotplater',
       top: H,
     };
+  });
+}
+
+/**
+ * Byggeregel K24: the frames on counters of Disker og podier, built as every textile wall (X1, `runFrame`): textile on
+ * the face that looks out from the counter, as high as the counter, no feet, fastened to the counter by the foot plate
+ * rule with a placeholder coupling (Bjørn 5.12.2026: «avklares»), no 92LTX. Its top is as built: the calc lifts it
+ * with a counter on inserts (K23).
+ */
+export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParams, customer: string): FreeFrame[] {
+  return counterTextiles(v).flatMap((t) => {
+    const on = onCounterOf(v, t.id);
+    if (!on) return [];
+    const H = t.height !== undefined ? mm(t.height) : fullHeight(s);
+    const pos = textilePos(v, t.id);
+    const n = runNormal(t, 'a');
+    const key: FaceKey = n[0] * on.face.normal[0] + n[1] * on.face.normal[1] > 0 ? 'a' : 'b';
+    const length = mm(runLength(t));
+    const fix = r.counter.fixing;
+    const fixings = supportPoints(length, fix.support).map((at) => ({ at, code: fix.code }));
+    const mount: RunMount = { kind: 'disk', faces: [{ key, pos }], support: fix.support, supportCode: fix.code, inset: 0, H, fixings };
+    const x = runFrame(t, mount, r, s, customer);
+    return [{ ...x, pos, foot: r.feet.foot, supports: [], couplings: x.supports, counter: on.counter.id, uprights: 2, mount: 'disk', top: H }];
   });
 }
 
