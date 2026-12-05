@@ -1,7 +1,8 @@
 // A Flex face: a straight stretch of the outside of something built in Flex, that a 43TX frame can be mounted on
 // (Byggeregler X1, X13, X19; Bjørn 5.12.2026: a wall and a counter are the same building system, so the rules for a
 // frame on them are the same, apart from where they really differ). A system wall gives one on each side; what is
-// mounted on a face is read from where the frame's run stands, never stored. A counter of Disker og podier gives one
+// mounted on a wall's face is read from where the frame's run stands, never stored; on a counter's, the frame also
+// holds the counter (K24, Textile.counter). A counter of Disker og podier gives one
 // on each straight side of its outline (K24). What differs between wall and counter is held in the face's values (how
 // far out the face stands from the host's line), not in code paths of their own. Pure.
 import { RECIPES } from '../foga/recipes';

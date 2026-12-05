@@ -41,14 +41,12 @@ export interface OnCounter {
 /** Byggeregel K24, X13: the face of its counter (`t.counter`) run t stands against, or null: none without a counter, or
  *  off its closed sides. The longest overlap wins. */
 export function counterMountOf(objects: readonly PlacedObject[], t: Pick<Textile, 'from' | 'to' | 'counter'>): OnCounter | null {
-  if (!t.counter) return null;
+  const c = t.counter ? objects.find((o) => o.id === t.counter) : undefined;
+  if (!c) return null;
   let best: OnCounter | null = null;
-  for (const c of objects) {
-    if (c.id !== t.counter) continue;
-    for (const f of counterFaces(c)) {
-      const on = onFace(f, t);
-      if (on && f.host.kind === 'counter' && (!best || on.t1 - on.t0 > best.t1 - best.t0)) best = { counter: c, face: f, side: f.host.side, t0: on.t0, t1: on.t1 };
-    }
+  for (const f of counterFaces(c)) {
+    const on = onFace(f, t);
+    if (on && f.host.kind === 'counter' && (!best || on.t1 - on.t0 > best.t1 - best.t0)) best = { counter: c, face: f, side: f.host.side, t0: on.t0, t1: on.t1 };
   }
   return best;
 }

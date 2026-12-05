@@ -1,4 +1,5 @@
-// Drawer for a textile wall on foot plates (its settings are TextileSettings, the same as on a wall, X18): one face seen straight on, with the frame, feet, braces, splices and corner
+// Drawer for a textile wall on foot plates or on a counter (its settings are TextileSettings, the same as on a wall,
+// X18; on a counter, K24, without size, grips or feet): one face seen straight on, with the frame, feet, braces, splices and corner
 // posts it is built with. Each face is printed, white or the customer's own textile. Laid out like the wall drawer:
 // settings with the graphics shelf under them · the face.
 import { FlipHorizontal2, Unlink } from 'lucide-react'

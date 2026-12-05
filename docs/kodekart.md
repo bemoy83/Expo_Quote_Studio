@@ -150,7 +150,8 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   (`Textile.counter`), for plassen skiller den ikke fra en fri ramme inntil disken, regnet som frie rammer med `mount: 'disk'` (`calc/textile/free.ts`
   `counterFrames`). For vegg i `domain/textile/mounts.ts` (`mountOf`, `MOUNT_OFFSET`): `wallTextiles` gir rammene på vegg som visningen `TextileWall` (vegg, side, spenn langs
   veggen, aldri lagret), `freeTextiles` de frittstående (`FreeTextile` = `Textile`), og `withOnWall`/`putOnWall`/
-  `withOnFeet` skriver dem tilbake. `carryTextiles` (i `ui/edits.ts` `edited`) lar veggendringer ta med rammene sine.
+  `withOnFeet` skriver dem tilbake. En endring som skriver de frittstående på nytt, beholder alle der `standsFree` er
+  usann (på vegg eller disk). `carryTextiles` (i `ui/edits.ts` `edited`) lar veggendringer ta med rammene sine.
   Av og på systemvegg (X13): `domain/textile/mount.ts`, samme id
 - Ramme på vegg som kobling (X19): `domain/textile/fixings.ts`. `endBlocks`/`endReach` sier hvor langt en ramme har plass
   forbi en veggende (gangen, vegger og rammer på tvers), `fixingPosts`/`fixingProblem` hvor den festes (520 eller

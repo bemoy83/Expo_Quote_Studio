@@ -11,7 +11,7 @@ import { replaceWalls } from './replaceWalls';
 import { blocked, runLength, textileStep } from './textile/free';
 import type { FreeTextile, Point, Variant, Wall } from './types';
 import { isStandWall, standWallKeys } from './walls';
-import { freeTextiles, mountedOn, onCounterOf, withOnFeet } from './textile/mounts';
+import { freeTextiles, mountedOn, standsFree, withOnFeet } from './textile/mounts';
 
 const EPS = 1e-6;
 
@@ -108,8 +108,8 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
     {
       ...v,
       openings: off(v.openings),
-      // Frames on counters stay with their counters (K24)
-      textiles: v.textiles.filter((t) => (mountedOn(v, t.id) && !onMoved(t.id)) || onCounterOf(v, t.id)),
+      // Mounted frames not on its walls stay (X13, K24); the free-standing ones are put back below
+      textiles: v.textiles.filter((t) => !standsFree(v, t.id) && !onMoved(t.id)),
       foils: off(v.foils),
       ...(v.shelves ? { shelves: off(v.shelves) } : {}),
     },
