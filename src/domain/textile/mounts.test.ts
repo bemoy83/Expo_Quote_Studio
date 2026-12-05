@@ -32,22 +32,22 @@ describe('mounted by where it stands (X13)', () => {
   });
 
   it('read back as a span along the wall, the same as written', () => {
-    const v = { stand, walls: [wall], textiles: [onFeet] };
+    const v = { stand, walls: [wall], textiles: [onFeet], objects: [] };
     const w = withOnWall(v, [view]);
     expect(wallTextiles(w)).toEqual([{ ...view, side: 1 }]);
     expect(freeTextiles(w)).toEqual([onFeet]);
-    expect(wallTextiles(w)).toBe(wallTextiles({ walls: w.walls, textiles: w.textiles }));
+    expect(wallTextiles(w)).toBe(wallTextiles({ walls: w.walls, textiles: w.textiles, objects: w.objects }));
   });
 
   it('writes one mount and keeps the other', () => {
-    const v = withOnWall({ stand, walls: [wall], textiles: [onFeet] }, [view]);
+    const v = withOnWall({ stand, walls: [wall], textiles: [onFeet], objects: [] }, [view]);
     expect(withOnWall(v, []).textiles).toEqual([onFeet]);
     expect(withOnFeet(v, []).textiles.map((t) => t.id)).toEqual(['t1']);
   });
 });
 
 describe('walls carry their frames (M1)', () => {
-  const v = withOnWall({ stand, walls: [wall], textiles: [onFeet] }, [view]);
+  const v = withOnWall({ stand, walls: [wall], textiles: [onFeet], objects: [] }, [view]);
 
   it('a wall moved takes its frame along, at the same place along it', () => {
     const moved = carryTextiles(v, { ...v, walls: [{ ...wall, from: [0, 2], to: [4, 2] }] });
@@ -63,7 +63,7 @@ describe('walls carry their frames (M1)', () => {
 
   it('a frame the edit changed itself is left as the edit made it', () => {
     const run = { ...v.textiles[0], to: [3.5, MOUNT_OFFSET] as [number, number] };
-    const after = { stand, walls: [{ ...wall, from: [0, 2] as [number, number], to: [4, 2] as [number, number] }], textiles: [run, onFeet] };
+    const after = { stand, walls: [{ ...wall, from: [0, 2] as [number, number], to: [4, 2] as [number, number] }], textiles: [run, onFeet], objects: [] };
     expect(carryTextiles(v, after).textiles[0]).toBe(run);
   });
 });

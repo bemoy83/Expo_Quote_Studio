@@ -10,7 +10,7 @@ import type { FramePiece } from './inFrame';
 export type { FrameParts };
 
 /** How a frame is mounted: on a system wall with 520, or free-standing on foot plates. */
-export type FrameMount = 'vegg' | 'fotplater';
+export type FrameMount = 'vegg' | 'fotplater' | 'disk';
 
 /** The frame's parts from its rails (each cut length once per rail), its sides or uprights, braces and loose parts. */
 export function frameParts(r: TextileFrameRecipe, railCuts: readonly number[], sides: { qty: number; cuts: readonly number[] }, braces: FrameParts['braces'], loose: readonly (readonly [string, number])[], butt: NonNullable<FrameParts['butt']> = []): FrameParts {

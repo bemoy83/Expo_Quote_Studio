@@ -14,7 +14,7 @@ import { HOME } from './camera'
 import { addLights, aimSun } from './lights'
 import { useElementSize } from '../useElementSize'
 import { newRenderer } from './view'
-import { freeTextiles, wallTextiles } from '../../domain/textile/mounts'
+import { wallTextiles } from '../../domain/textile/mounts'
 
 /** Picture size in CSS px is the box's; drawn at twice that for print. */
 const SCALE = 2
@@ -96,7 +96,7 @@ function textileChips(v: Variant, res: CalcResult): { pos: number; p: Point }[] 
       return w ? [{ pos: i.pos, p: pointAlong(w, t.from + t.width / 2) }] : []
     }
     if (i.kind === 'freeTextile') {
-      const t = freeTextiles(v).find((x) => x.id === i.id)!
+      const t = v.textiles.find((x) => x.id === i.id)!
       return [{ pos: i.pos, p: [(t.from[0] + t.to[0]) / 2, (t.from[1] + t.to[1]) / 2] as Point }]
     }
     return []

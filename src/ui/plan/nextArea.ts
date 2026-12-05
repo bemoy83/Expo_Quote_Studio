@@ -151,7 +151,7 @@ export function changedAreas(a: PlanState, b: PlanState, follows: readonly Follo
   }
   const textileOf = (s: PlanState) => wallTextiles(s.v).map((t) => ({ t, box: faceBox(s.v)(t, t.from, t.from + t.width) }))
   const foilOf = (s: PlanState) => s.v.foils.map((f) => ({ f, box: faceBox(s.v)(f, ...foilSpan(s.v, rules, f)) }))
-  const freeOf = (s: PlanState) => s.res.production.free.map((f) => ({ f, t: freeTextiles(s.v).find((x) => x.id === f.textileId) }))
+  const freeOf = (s: PlanState) => s.res.production.free.map((f) => ({ f, t: s.v.textiles.find((x) => x.id === f.textileId) }))
   const freeBox = (x: { t?: FreeTextile }) => (x.t ? segBox(x.t.from, x.t.to, FREE_PAD) : null)
   // A run stored as it was but built differently is a consequence, drawn as it will be, not dimmed (nextFollow.ts)
   const followIds = new Set(follows.map((f) => f.id))

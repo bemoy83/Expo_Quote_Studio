@@ -2,7 +2,8 @@
 // the calc cuts it (one frame, X1). The frames are real 43TX (mitred in the corners, build/profiles.ts) with the textile
 // on the face out from the wall, or both faces on foot plates; runs that meet share a 92LTX on its end caps (X7).
 import * as THREE from 'three'
-import { alongRun } from '../../../calc/textile/free'
+import { alongRun, type FreeFrame } from '../../../calc/textile/free'
+import { RECIPES } from '../../../foga/recipes'
 import { cornerEnds, runDirection, runLength } from '../../../domain/textile/free'
 import type { Point, TextileFill } from '../../../domain/types'
 import { wallDirection } from '../../../domain/grid'
@@ -14,7 +15,7 @@ import { WIRE } from './frame'
 import { textileNote } from '../../textileNote'
 import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
 import { CAP_92LTX, CAP_THICKNESS, CORNER_92LTX, OUTLINES, mitredProfile, shared, unitProfile } from './profiles'
-import { freeTextiles, mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
+import { mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
 
 export function buildTextile(c: BuildContext) {
   const { v, res, opts, at, mat, add, along, sel } = c
@@ -60,9 +61,10 @@ export function buildTextile(c: BuildContext) {
     }
   }
 
-  // Frittstående tekstilvegger: a frame with textile on both faces (face A toward side 1), on foot plates
+  // Frittstående tekstilvegger: a frame with textile on both faces (face A toward side 1), on foot plates; or a frame on
+  // a counter (Byggeregel K24) with its one outward face, from the floor, or 7 mm up where the counter stands on inserts
   for (const f of res.production.free) {
-    const t = freeTextiles(v).find((x) => x.id === f.textileId)
+    const t = v.textiles.find((x) => x.id === f.textileId)
     if (!t) continue
     const glow = selectGlow(sel.textileId === t.id)
     const alu = mat('textile', ALU, { ...ALU_FINISH, ...glow })
@@ -73,14 +75,14 @@ export function buildTextile(c: BuildContext) {
       if (m) return printMaterial(m, L / h, opts.onLoad, glow)
       return x.fill === 'white' ? white(glow) : bare(x.fill, x.W / 1000, h, glow)
     }
-    const foot = rules.wall.feet / 10
+    const foot = frameBottom(res, f)
     const tag: Tag = { layer: 'textile', pick: { textileId: t.id } }
     const g = frame(alongRun(t, 0, f), alongRun(t, f.length, f), 0)
     // Rails run between the uprights at free ends, or stop at a corner post's leg
     const railFrom = -L / 2 + f.railStart / 1000
     const railTo = railFrom + f.railCuts.reduce((a, x) => a + x, 0) / 1000
     profiles(g, L, h, foot, { from: !f.corners.from, to: !f.corners.to }, railFrom, railTo, alu, tag)
-    f.faces.forEach((x, i) => textile(g, -L / 2 + x.start / 1000, x.W / 1000, h, foot, face(x), i === 0 ? 1 : -1, tag))
+    f.faces.forEach((x) => textile(g, -L / 2 + x.start / 1000, x.W / 1000, h, foot, face(x), x.face === 'a' ? 1 : -1, tag))
     for (const at of f.braces) brace(g, -L / 2 + at / 1000, h, foot, alu, tag)
     for (const at of f.supports) {
       const [x, y] = alongRun(t, at, f)
@@ -167,14 +169,13 @@ function cornerPosts(c: BuildContext) {
   const { v, res, at, mat, add, root } = c
   const corners = cornerEnds(v)
   const done = new Set<string>()
-  const foot = rules.wall.feet / 10
   // How each run's frame stands: its height and how far up it starts
   const stands = new Map<string, { h: number; y0: number; pick: Tag['pick'] }>()
   for (const p of res.production.pieces) {
     const view = wallTextiles(v).find((x) => x.id === p.textileId)
     if (view) stands.set(p.textileId, { h: p.H / 1000, y0: (p.top - p.H) / 1000, pick: { wallId: view.wallId, textileId: view.id } })
   }
-  for (const f of res.production.free) stands.set(f.textileId, { h: f.H / 1000, y0: foot, pick: { textileId: f.textileId } })
+  for (const f of res.production.free) stands.set(f.textileId, { h: f.H / 1000, y0: frameBottom(res, f), pick: { textileId: f.textileId } })
   for (const t of v.textiles) {
     const ends = corners.get(t.id)
     const st = stands.get(t.id)
@@ -220,4 +221,11 @@ function cornerGeometry(part: 'post' | 'cap', a: readonly number[], b: readonly 
     if (THREE.ShapeUtils.isClockWise(pts)) pts = pts.reverse()
     return new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2)
   })
+}
+
+/** How far up a frame of the calc's free frames starts, m: on its foot plates, or on a counter from the floor, lifted by
+ *  the inserts where the counter stands on them (Byggeregel K24, K23: it follows the counter). */
+function frameBottom(res: BuildContext['res'], f: FreeFrame): number {
+  if (f.mount !== 'disk') return rules.wall.feet / 10
+  return f.counter && res.inserts?.get(f.counter)?.length ? RECIPES.counter.insert.lift / 1000 : 0
 }

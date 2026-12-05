@@ -13,6 +13,7 @@ import type { FaceHit } from '../layers/Previews'
 import type { PlanHits } from './hits'
 import type { P, PointerCtx } from './types'
 import { seenFaces, updateFace } from '../../../domain/textile/edit'
+import { onCounterOf } from '../../../domain/textile/mounts'
 
 export const ratioOf = (motifs: Motif[] | undefined) => (id: string) => findMotif(motifs, id)?.ratio ?? 1
 
@@ -22,7 +23,8 @@ export type TextileUnder = { id: string; face?: FaceKey }
 
 export function textileUnder(v: Variant, hits: Pick<PlanHits, 'faceHit'>, q: P): TextileUnder | null {
   const ft = freeTextileAt(v, q, 0.15)
-  if (ft) return { id: ft.id, face: faceOfPoint(ft, q) }
+  // On a counter only the face that looks out is seen (K24)
+  if (ft) return onCounterOf(v, ft.id) ? { id: ft.id } : { id: ft.id, face: faceOfPoint(ft, q) }
   const h = hits.faceHit(q)
   const tx = h && textileAt(v, h.w.id, h.s, h.t)
   return tx ? { id: tx.id } : null

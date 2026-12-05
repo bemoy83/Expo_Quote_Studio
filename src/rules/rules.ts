@@ -92,7 +92,8 @@ export const RULES: Rules = {
     depth: 0.04,
     // Bjørn 28.11.2026: one shortest frame for every textile wall, from the build system, not where it stands (X17)
     minLength: 0.25,
-    minHeight: 0.5,
+    // Bjørn 5.12.2026: the lowest frame follows the build system, 290 as the lowest counter (X17, K24), for every textile wall
+    minHeight: 0.29,
     grid: 0.25,
     // Bjørn 5.12.2026: 5040, the next standard height over 4540 (5000 c/c + 40), so Fin's 500 steps reach it (X14)
     maxHeight: 5.04,

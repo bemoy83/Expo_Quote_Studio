@@ -11,7 +11,7 @@ import { nextId } from './ids';
 import { faceSegment, sideOf } from './faces';
 import { RECIPES } from '../foga/recipes';
 import { counterFootprint, sectionRects, toPlan } from './counterShape';
-import { freeTextiles, wallTextiles } from './textile/mounts';
+import { counterTextiles, freeTextiles, onCounterOf, wallTextiles } from './textile/mounts';
 import { frameRect } from './textile/free';
 
 export interface Box {
@@ -112,6 +112,8 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
   // A free-standing textile wall's frame, its depth across its line (F1). Its foot plates are low: a counter stands
   // over them on inserts (K23)
   for (const t of freeTextiles(v)) out.push({ ...frameRect(t, rules), kind: 'wall', id: t.id });
+  // A frame on a counter (K24) the same, except to the counter it is mounted on, which carries it
+  for (const t of counterTextiles(v)) if (onCounterOf(v, t.id)?.counter.id !== skipId) out.push({ ...frameRect(t, rules), kind: 'wall', id: t.id });
   for (const o of v.openings) {
     const w = v.walls.find((x) => x.id === o.wallId);
     if (!w || !ctx.swings(o.product)) continue;

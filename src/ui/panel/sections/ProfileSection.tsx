@@ -12,7 +12,7 @@ import { motifOn } from '../../profilePen'
 import { penOn } from '../../tools'
 import { ProductRow } from '../ProductRow'
 import type { RailProps } from '../Rail'
-import { freeTextiles, wallTextiles } from '../../../domain/textile/mounts'
+import { wallTextiles } from '../../../domain/textile/mounts'
 
 const FILL_SHORT = { print: 'trykk', white: 'hvit', reuse: 'kundens' } as const
 
@@ -26,7 +26,7 @@ export function ProfileSection({ v, res, brush, tool, pick, motifs, onUpload, on
     <>
       <div className="panel-sec eyebrow">Tekstilvegg</div>
       <ProductRow
-        on={wallTextiles(v).length + freeTextiles(v).length > 0}
+        on={v.textiles.length > 0}
         pen={pen}
         thumb={<i className="tex-thumb" />}
         drag={decorSource({ kind: 'textile' })}

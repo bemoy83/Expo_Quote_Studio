@@ -10,7 +10,8 @@ import { OUTSIDE } from '../roomKeys';
 import { defaultSwing } from '../walls';
 import { cornerEnds } from './corners';
 import { mountOffset, onFace, wallFaces } from '../flexFaces';
-import type { FreeTextile, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
+import type { FreeTextile, PlacedObject, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
+import { counterMountOf, type OnCounter } from './onCounter';
 
 const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -134,46 +135,64 @@ export function runOnWall(v: Pick<Variant, 'walls' | 'stand'>, t: TextileWall): 
   };
 }
 
-type Split = { walls: TextileWall[]; feet: FreeTextile[]; on: Map<string, MountedOn> };
-const cache = new WeakMap<readonly Textile[], WeakMap<readonly Wall[], Split>>();
+type Split = { walls: TextileWall[]; feet: FreeTextile[]; on: Map<string, MountedOn>; counters: Textile[]; onCounter: Map<string, OnCounter> };
+const cache = new WeakMap<readonly Textile[], WeakMap<readonly Wall[], WeakMap<readonly PlacedObject[], Split>>>();
 
-function split(v: Pick<Variant, 'textiles' | 'walls'>): Split {
+function split(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Split {
   let byWalls = cache.get(v.textiles);
   if (!byWalls) {
     byWalls = new WeakMap();
     cache.set(v.textiles, byWalls);
   }
-  let r = byWalls.get(v.walls);
+  let byObjects = byWalls.get(v.walls);
+  if (!byObjects) {
+    byObjects = new WeakMap();
+    byWalls.set(v.walls, byObjects);
+  }
+  let r = byObjects.get(v.objects);
   if (!r) {
-    r = { walls: [], feet: [], on: new Map() };
+    r = { walls: [], feet: [], on: new Map(), counters: [], onCounter: new Map() };
     for (const t of v.textiles) {
       const m = mountOf(v.walls, t);
       if (m) {
         r.walls.push(asWall(v.walls, t, m));
         r.on.set(t.id, m);
+        continue;
+      }
+      // Byggeregel K24: on a counter's face it is mounted there, else it stands on foot plates
+      const c = counterMountOf(v.objects, t);
+      if (c) {
+        r.counters.push(t);
+        r.onCounter.set(t.id, c);
       } else r.feet.push(t);
     }
-    byWalls.set(v.walls, r);
+    byObjects.set(v.objects, r);
   }
   return r;
 }
 
 /** The textile walls mounted on system walls (InFrame), in order, read as spans along their walls; the same array as
  *  long as the textiles and walls are the same. */
-export const wallTextiles = (v: Pick<Variant, 'textiles' | 'walls'>): TextileWall[] => split(v).walls;
+export const wallTextiles = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): TextileWall[] => split(v).walls;
 
 /** The free-standing textile walls, on foot plates, in order; the same array as long as the textiles and walls are. */
-export const freeTextiles = (v: Pick<Variant, 'textiles' | 'walls'>): FreeTextile[] => split(v).feet;
+export const freeTextiles = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): FreeTextile[] => split(v).feet;
 
-/** Where textile wall `id` is mounted, or undefined when it stands on foot plates. */
-export const mountedOn = (v: Pick<Variant, 'textiles' | 'walls'>, id: string): MountedOn | undefined => split(v).on.get(id);
+/** The textile walls mounted on counters of Disker og podier (Byggeregel K24), in order, as runs. */
+export const counterTextiles = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Textile[] => split(v).counters;
+
+/** The counter and side textile wall `id` is mounted on (K24), or undefined. */
+export const onCounterOf = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id: string): OnCounter | undefined => split(v).onCounter.get(id);
+
+/** Where textile wall `id` is mounted on a system wall, or undefined when it stands on foot plates or a counter. */
+export const mountedOn = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id: string): MountedOn | undefined => split(v).on.get(id);
 
 /** The variant with `list` as its textile walls on system walls, the free-standing ones kept. A textile whose wall is
  *  gone is left out. Each textile wall is there once: a run in `list` is not kept as free-standing too, though its old
  *  run in v may stand free of the walls v has now (a room moved: syncRooms). */
-export function withOnWall<V extends Pick<Variant, 'textiles' | 'walls' | 'stand'>>(v: V, list: TextileWall[]): V {
+export function withOnWall<V extends Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>>(v: V, list: TextileWall[]): V {
   const ids = new Set(list.map((t) => t.id));
-  const keep = freeTextiles(v).filter((t) => !ids.has(t.id));
+  const keep = v.textiles.filter((t) => !split(v).on.has(t.id) && !ids.has(t.id));
   const runs = coupleCorners(v, list);
   return { ...v, textiles: keep.length ? [...runs, ...keep] : runs };
 }
@@ -241,7 +260,7 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
 
 /** Byggeregel X7: the textile walls on system walls written again, so frames that meet in a corner are joined there and
  *  one left alone in a corner (the other gone) stops short of it again. v itself when nothing changes. */
-export function settleCorners<V extends Pick<Variant, 'textiles' | 'walls' | 'stand'>>(v: V): V {
+export function settleCorners<V extends Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>>(v: V): V {
   const list = wallTextiles(v);
   if (list.length === 0) return v;
   const next = withOnWall(v, list);
@@ -251,21 +270,22 @@ export function settleCorners<V extends Pick<Variant, 'textiles' | 'walls' | 'st
 }
 
 /** The variant with textile wall `t` on its wall face: in place of the one with its id, or added. */
-export function putOnWall<V extends Pick<Variant, 'textiles' | 'walls' | 'stand'>>(v: V, t: TextileWall): V {
+export function putOnWall<V extends Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>>(v: V, t: TextileWall): V {
   const list = wallTextiles(v);
   const i = list.findIndex((x) => x.id === t.id);
   return withOnWall(v, i < 0 ? [...list, t] : list.map((x, j) => (j === i ? t : x)));
 }
 
-/** The variant with `list` as its free-standing textile walls, those on system walls kept. */
-export function withOnFeet<V extends Pick<Variant, 'textiles' | 'walls'>>(v: V, list: FreeTextile[]): V {
-  const keep = v.textiles.filter((t) => split(v).on.has(t.id));
+/** The variant with `list` as its free-standing textile walls, those on system walls and counters kept. */
+export function withOnFeet<V extends Pick<Variant, 'textiles' | 'walls' | 'objects'>>(v: V, list: FreeTextile[]): V {
+  const ids = new Set(list.map((t) => t.id));
+  const keep = v.textiles.filter((t) => (split(v).on.has(t.id) || split(v).onCounter.has(t.id)) && !ids.has(t.id));
   return { ...v, textiles: keep.length ? [...keep, ...list] : list };
 }
 
 /** Byggeregel X7: which ends of mounted frame `id` stand in a 92LTX corner, by the low and high end of its span along
  *  the wall: 1 inside the corner (the span runs on past the frame to the other wall's line), −1 round the outside. */
-export function frameCorners(v: Pick<Variant, 'textiles' | 'walls'>, id: string): { lo?: 1 | -1; hi?: 1 | -1 } {
+export function frameCorners(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id: string): { lo?: 1 | -1; hi?: 1 | -1 } {
   const m = mountedOn(v, id);
   const t = v.textiles.find((x) => x.id === id);
   const view = wallTextiles(v).find((x) => x.id === id);
@@ -288,7 +308,7 @@ export function frameCorners(v: Pick<Variant, 'textiles' | 'walls'>, id: string)
  * was and that is no longer against a wall face goes with its wall: a wall moved, stretched or turned takes it along,
  * at the same place along it; a wall gone takes it away. Runs the edit changed itself are its own business.
  */
-export function carryTextiles<V extends Pick<Variant, 'textiles' | 'walls' | 'stand'>>(before: V, after: V): V {
+export function carryTextiles<V extends Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>>(before: V, after: V): V {
   if (before.walls === after.walls || after.textiles.length === 0) return after;
   const was = split(before);
   if (was.walls.length === 0) return after;

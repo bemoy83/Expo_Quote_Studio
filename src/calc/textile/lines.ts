@@ -52,7 +52,7 @@ function textileLines(c: CalcContext, faces: Face[], size: Size): CalcLine[] {
   });
 }
 
-const MOUNT_NAME: Record<FrameMount, string> = { vegg: 'på vegg', fotplater: 'på fotplater' };
+const MOUNT_NAME: Record<FrameMount, string> = { vegg: 'på vegg', fotplater: 'på fotplater', disk: 'på disk' };
 
 /** The price item of each loose frame part, by Foga code. */
 const LOOSE_ITEM: Readonly<Record<string, string>> = {
@@ -61,6 +61,7 @@ const LOOSE_ITEM: Readonly<Record<string, string>> = {
   [RECIPES.textileFrame.splice.slide.code]: ITEM.spliceSlide,
   [RECIPES.textileFrame.wall.fixing.code]: ITEM.wallFixing,
   [RECIPES.textileFrame.wall.placeholder]: ITEM.wallFixingTbd,
+  [RECIPES.textileFrame.counter.fixing.code]: ITEM.counterFixingTbd,
   [RECIPES.textileFrame.feet.foot.code]: ITEM.foot(RECIPES.textileFrame.feet.foot.code),
   [RECIPES.textileFrame.feet.smallFoot.code]: ITEM.foot(RECIPES.textileFrame.feet.smallFoot.code),
 };

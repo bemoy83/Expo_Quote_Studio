@@ -16,6 +16,8 @@ export function TextileSettings(p: {
   v: Variant
   id: string
   face: FaceKey
+  /** Byggeregel K24: the size is the counter's, so no Mål section. */
+  fixed?: boolean
   motifs: Motif[]
   onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void
   onUpload: (f: File) => void
@@ -34,18 +36,22 @@ export function TextileSettings(p: {
   const fill = t[face]?.fill ?? 'print'
   return (
     <>
-      <Section title="Mål">
-        <div className="wd-dims">
-          <Dim big label="Lengde" value={frameLength(v, id)} decimals={2} min={rules.textile.minLength} onChange={setLength} />
-          <Dim big label="Høyde" value={textileHeight(t, rules)} decimals={2} min={rules.textile.minHeight} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { height: n }))} />
-        </div>
-        {raise && (
-          <Button variant="ghost" icon={ArrowUpToLine} title={`${raise.title} · ${signed(raise.diff)} kr på tilbudet`} onClick={() => p.onEdit(() => raise.next)}>
-            {raise.label} · {signed(raise.diff)} kr
-          </Button>
-        )}
-      </Section>
-      <hr className="set-rule" />
+      {!p.fixed && (
+        <>
+          <Section title="Mål">
+            <div className="wd-dims">
+              <Dim big label="Lengde" value={frameLength(v, id)} decimals={2} min={rules.textile.minLength} onChange={setLength} />
+              <Dim big label="Høyde" value={textileHeight(t, rules)} decimals={2} min={rules.textile.minHeight} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { height: n }))} />
+            </div>
+            {raise && (
+              <Button variant="ghost" icon={ArrowUpToLine} title={`${raise.title} · ${signed(raise.diff)} kr på tilbudet`} onClick={() => p.onEdit(() => raise.next)}>
+                {raise.label} · {signed(raise.diff)} kr
+              </Button>
+            )}
+          </Section>
+          <hr className="set-rule" />
+        </>
+      )}
       <FabricSection
         value={fill}
         onChange={(f) => p.onEdit((x) => updateFace(x, id, face, { fill: f }))}

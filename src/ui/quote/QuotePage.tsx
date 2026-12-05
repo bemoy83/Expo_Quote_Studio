@@ -102,7 +102,7 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
   if (P.pieces.length || P.free.length) {
     facts.push([
       `${fmt(k.textileM2)} m² tekstil`,
-      [P.pieces.length ? `${frameCount(P.pieces.length)} på systemvegg` : '', P.free.length ? `${frameCount(P.free.length)} på fotplater` : ''].filter(Boolean).join(' · '),
+      [P.pieces.length ? `${frameCount(P.pieces.length)} på systemvegg` : '', P.free.some((f) => f.mount !== 'disk') ? `${frameCount(P.free.filter((f) => f.mount !== 'disk').length)} på fotplater` : '', P.free.some((f) => f.mount === 'disk') ? `${frameCount(P.free.filter((f) => f.mount === 'disk').length)} på disk` : ''].filter(Boolean).join(' · '),
     ])
   }
 

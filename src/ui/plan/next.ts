@@ -45,7 +45,8 @@ import { gripHint, gripWith, sameGrip, type GripDraw } from './grips'
 import { placeHolds, placeKey } from './pointer/place'
 import { paintPlates, plateAt, platesAlong } from './pointer/plates'
 import type { Drag, P } from './pointer/types'
-import { freeTextiles, wallTextiles } from '../../domain/textile/mounts'
+import { onCounterOf, wallTextiles } from '../../domain/textile/mounts'
+import { runLength } from '../../domain/textile/free'
 
 /** The symbol's width a hatched invalid target or a measure pill goes by. */
 export type Width = 'wall' | 'beam' | 'textile' | 'print'
@@ -330,7 +331,11 @@ function textilePill(r: Exclude<TextileResult, { error: string }>): Pill {
     const [a, b] = faceSegment(w, sideOf(r.v, t), t.from, t.from + t.width, 0)
     return { a, b, width: 'textile', text: `${mm(t.width)} på vegg` }
   }
-  const t = freeTextiles(r.v).find((x) => x.id === r.free.id)!
+  const t = r.v.textiles.find((x) => x.id === r.free.id)!
+  // Byggeregel K24: on a counter, the frames the side gets
+  if (onCounterOf(r.v, t.id)) {
+    return { a: t.from, b: t.to, width: 'textile', text: `${mm(runLength(t))} på disk` }
+  }
   const f = freeFrames(r.v, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '').find((x) => x.textileId === t.id)
   // Byggeregel X9: whether the frame is a standard length or cut
   const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))

@@ -40,6 +40,13 @@ Sist gått gjennom mot `main` 5.12.2026.
 ## Disk og podie
 
 - **K17** Lås på skyvedør.
+- **K24** «Perfect-corner»-disk: tekstilrammer som møtes i hjørnet av disken, som en egen disk (Bjørn 5.12.2026). I dag
+  ligger rammene utenpå hverandre.
+- **K24, K20** Print og dekal på diskplater som en tekstilramme dekker, bør sperres (som «Feltet er dekket av en
+  tekstilvegg» på vegg) og fjernes. I dag kan de ligge bak rammen.
+- **K24, X13** Dra en frittstående tekstilvegg inn på en disk med magnet, som på en systemvegg. I dag settes rammer på
+  disk bare med pennen.
+- **K24** Ramme over bare en del av en diskside. I dag dekker rammene hele den lukkede strekningen.
 
 ## Hylle og heng
 
@@ -57,6 +64,8 @@ Sist gått gjennom mot `main` 5.12.2026.
 
 Bygget med en plassholder; regelen står, men tallet eller art.nr. er ikke kjent.
 
+- **K24** Koblingen mellom tekstilramme og disk (`kobling-disk`, «kobling, avklares»): uten pris, antall etter
+  fotplateregelen (Bjørn 5.12.2026: utdypes senere).
 - Art.nr: øyebolt M5 (S9), gjennomgående øyebolt for 43TX (X14), korte moduler 6121–6123 (V1), forhøyning 6124 (V22).
 - Tider til de er målt: K9 (disk bygget på stedet), K17 (skyvedør), K19.
 

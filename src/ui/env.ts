@@ -18,7 +18,7 @@ import type { PlacedObject, Point, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
 import { KEYS, loadCostBasis, loadJson, saveCostBasis, saveJson } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
-import { freeTextiles, wallTextiles } from '../domain/textile/mounts'
+import { counterTextiles } from '../domain/textile/mounts'
 
 const loadEdits = (): CatalogEdits => {
   const e = loadJson<CatalogEdits>(KEYS.catalog, NO_EDITS)
@@ -137,10 +137,13 @@ export const counterName = (o: Pick<PlacedObject, 'product' | 'sections'>) => ar
 type Built = { posts: readonly Point[]; plates: readonly PlanRect[]; floor: Floor }
 const builtCache = new WeakMap<Variant['walls'], { keys: unknown[]; built: Built }>()
 function standsOn(v: Variant): Built {
-  const keys = [v.stand, v.innerBeams, v.noBeams, wallTextiles(v), freeTextiles(v), v.openings, rules, catalog, pricing]
+  // A frame on a counter (Byggeregel K24) stands on nothing of its own: left out, as the counters are
+  const onCounter = counterTextiles(v)
+  const keys = [v.stand, v.innerBeams, v.noBeams, v.textiles, onCounter.map((t) => t.id).join(), v.openings, rules, catalog, pricing]
   const hit = builtCache.get(v.walls)
   if (hit && hit.keys.every((k, i) => k === keys[i])) return hit.built
-  const c = calcContext({ ...v, objects: [] }, rules, catalog, DEFAULT_STAND_WALLS, pricing)
+  const off = new Set(onCounter.map((t) => t.id))
+  const c = calcContext({ ...v, objects: [], textiles: v.textiles.filter((t) => !off.has(t.id)) }, rules, catalog, DEFAULT_STAND_WALLS, pricing)
   const built = { posts: [...c.allPosts.values()], plates: c.plates, floor: c.floor }
   builtCache.set(v.walls, { keys, built })
   return built

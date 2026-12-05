@@ -12,8 +12,9 @@ import { printTextile, textileUnder } from './decor'
 import type { PlanHits } from './hits'
 import type { P } from './types'
 import type { TextileResult } from '../../../domain/textile/brush'
-import { freeTextiles, wallTextiles } from '../../../domain/textile/mounts'
-import { setTextileSize } from '../../../domain/textile/edit'
+import { onCounterOf, wallTextiles } from '../../../domain/textile/mounts'
+import { seenFaces, setTextileSize } from '../../../domain/textile/edit'
+import { sideFrames } from '../../../domain/textile/onCounter'
 import type { TextileStep } from '../../../domain/textile/limits'
 
 /** What the textile pen puts on what it draws: its motif and its height, m (none: the full frame 2540). */
@@ -24,7 +25,9 @@ export function withPen(r: TextileResult, pen: TextilePen): TextileResult {
   if ('error' in r) return r
   const id = 'mounted' in r ? r.mounted.id : r.free.id
   const tall = pen.height === undefined ? r.v : setTextileSize(r.v, rules, id, { height: pen.height })
-  return { ...r, v: pen.motif ? printTextile(tall, { id }, pen.motif) : tall }
+  // On a counter (K24) every frame on the side without a motif takes it
+  const ids = onCounterOf(r.v, id) ? sideFrames(r.v, id).filter((i) => i === id || !seenFaces(r.v, i).some((f) => r.v.textiles.find((t) => t.id === i)?.[f]?.motif)) : [id]
+  return { ...r, v: pen.motif ? ids.reduce((x, i) => printTextile(x, { id: i }, pen.motif!), tall) : tall }
 }
 
 /** What a click with the textile pen at q stores (one drawing tool, Bjørn 14.11.2026): a textile wall under it gets the
@@ -50,6 +53,7 @@ export function textileToast(r: Exclude<TextileResult, { error: string }>): stri
     const t = wallTextiles(r.v).find((x) => x.id === r.mounted.id)!
     return `Tekstilvegg ${fmt(t.width, 2)} m på systemveggen · Velg den for å justere`
   }
-  const t = freeTextiles(r.v).find((x) => x.id === r.free.id)!
+  const t = r.v.textiles.find((x) => x.id === r.free.id)!
+  if (onCounterOf(r.v, t.id)) return `Tekstilvegg på disken, ${fmt(runLength(t), 2)} m · Velg den for trykk og tekstil`
   return `Tekstilvegg ${fmt(runLength(t), 2)} m frittstående på fotplater · Velg den for trykk og tekstil`
 }

@@ -15,7 +15,7 @@ import { nextId } from '../ids';
 import { snapTo } from '../snapGrid';
 import { builtModules } from '../walls';
 import { movedEnd, type RunEnd } from '../grips';
-import { MOUNT_INSET, MOUNT_OFFSET, freeTextiles, mountedOn, wallTextiles, withOnFeet } from './mounts';
+import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, wallTextiles, withOnFeet } from './mounts';
 import { onSpan, wallDirection } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
 
@@ -145,11 +145,14 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
   return { v: { ...v, textiles: [...v.textiles.filter((x) => mountedOn(v, x.id) || rest.includes(x)), run] }, id: run.id };
 }
 
-/** The run under q, within `within` metres. */
+/** The run under q, within `within` metres: free-standing, or on a counter (K24) within its own depth and a little, so
+ *  the counter behind it is still picked. */
 export function freeTextileAt(v: Variant, q: { x: number; y: number }, within = 0.2): FreeTextile | undefined {
   let best: FreeTextile | undefined;
   let bd = within;
-  for (const t of freeTextiles(v)) {
+  const onCounter = new Set(counterTextiles(v).map((t) => t.id));
+  for (const t of [...freeTextiles(v), ...counterTextiles(v)]) {
+    if (onCounter.has(t.id) && Math.abs((q.x - t.from[0]) * runNormal(t, 'a')[0] + (q.y - t.from[1]) * runNormal(t, 'a')[1]) > COUNTER_PICK) continue;
     const s = span(t);
     const along = s.h ? q.x : q.y;
     const across = s.h ? q.y : q.x;
@@ -161,6 +164,9 @@ export function freeTextileAt(v: Variant, q: { x: number; y: number }, within = 
   }
   return best;
 }
+
+/** How far across a frame on a counter a point still picks it, m: past half its depth into the counter, the counter. */
+const COUNTER_PICK = 0.04;
 
 /** The face q is in front of. */
 export function faceOfPoint(t: FreeTextile, q: { x: number; y: number }): FaceKey {

@@ -72,6 +72,9 @@ export interface TextileFrameRecipe {
    *  corner counts as one (X2). */
   /** On a wall: 520 to the posts, by the foot plate rule; `placeholder` where a standing 43TX covers the post (X19). */
   wall: { fixing: { code: string; support: SupportRule }; placeholder: string };
+  /** On a counter of Disker og podier (Byggeregel K24): fastened with a placeholder by the foot plate rule, until the
+   *  coupling is chosen (Bjørn 5.12.2026). */
+  counter: { fixing: { code: string; support: SupportRule } };
   /** Free-standing on foot plates, textile on both faces (Bjørn 31.10.2026). */
   feet: {
     /** Shared upright where two runs meet at a right angle. It replaces both runs' uprights there, and is a support
@@ -290,6 +293,7 @@ export const RECIPES: Recipes = {
     braceCoupling: { code: '600', perEnd: 1 },
     // Byggeregel X19 (Bjørn 29.11.2026): 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
     wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 } }, placeholder: 'kobling-tbd' },
+    counter: { fixing: { code: 'kobling-disk', support: { ...SUPPORT, minFrom: 0 } } },
     feet: {
       cornerPost: '92LTX',
       cornerPostCap: 7,

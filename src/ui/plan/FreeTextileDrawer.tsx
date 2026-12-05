@@ -22,7 +22,6 @@ import { useElevationGrips, type TextileInDrawing } from './elevationGrips'
 import { useElementSize } from '../useElementSize'
 import { FreeElevationDims } from './wallDrawer/ElevationDims'
 import { frame, MIN_VIEW } from './wallDrawer/elevationMeasure'
-import { freeTextiles } from '../../domain/textile/mounts'
 import { removeTextile } from '../../domain/textile/edit'
 import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
 import { beamNote } from '../../calc/beams/beamLift'
@@ -47,10 +46,12 @@ export function FreeTextileDrawer(p: Props) {
   const size = useElementSize(box, true)
   const px = useRef((n: number) => n)
   const { grips } = useElevationGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
-  const t = freeTextiles(v).find((x) => x.id === f.textileId)
+  const t = v.textiles.find((x) => x.id === f.textileId)
   if (!t) return null
-  const face: FaceKey = p.selection.face ?? 'a'
-  const F = f.faces[face === 'a' ? 0 : 1]
+  // Byggeregel K24: a frame on a counter shows only its outward face, and the counter gives its length and height
+  const onCounter = f.mount === 'disk'
+  const F = f.faces.find((x) => x.face === (p.selection.face ?? 'a')) ?? f.faces[0]
+  const face: FaceKey = F.face
   const m = F.fill === 'print' ? findMotif(motifs, F.motif ?? undefined) : undefined
   const remove = () => {
     p.onEdit((x) => removeTextile(x, t.id))
@@ -80,7 +81,7 @@ export function FreeTextileDrawer(p: Props) {
   const inDrawing: TextileInDrawing = {
     id: t.id,
     what: 'textile',
-    ends: freeGripEnds(v, t).map((end) => ({ end, x: clampX(x(end === 'from' ? 0 : f.length)) })),
+    ends: (onCounter ? [] : freeGripEnds(v, t)).map((end) => ({ end, x: clampX(x(end === 'from' ? 0 : f.length)) })),
     cx: W / 2,
     top: 0,
     mid: H / 2,
@@ -96,16 +97,16 @@ export function FreeTextileDrawer(p: Props) {
   const beams = beamNote(v, rules, t.id)
 
   return (
-    <section className="wall-drawer drawer2" aria-label="Frittstående tekstilvegg sett forfra">
+    <section className="wall-drawer drawer2" aria-label={onCounter ? 'Tekstilvegg på disk sett forfra' : 'Frittstående tekstilvegg sett forfra'}>
       <div className="wd-insp">
         <DrawerHead dot={LAYER_COLOR.textile} title={`Tekstilvegg ${f.pos}`} remove={{ label: 'Fjern tekstilvegg (Delete)', onClick: remove }} onClose={p.onClose} />
         <p className="wd-meta num">
           {[
             `${fmt(H, 2)} m høy`,
-            count(f.supports.length, 'fot', 'føtter'),
+            onCounter ? `på disk · ${count(f.couplings?.length ?? 0, 'kobling', 'koblinger')}, avklares` : count(f.supports.length, 'fot', 'føtter'),
             // The print file of the face shown, as in the wall drawer; its name is on the quote and the work order
             F.fill === 'print' ? `fil ${mm(F.pw / 1000)} × ${mm(F.ph / 1000)}` : '',
-            count(f.braces.length, 'stag', 'stag'),
+            onCounter ? '' : count(f.braces.length, 'stag', 'stag'),
             f.railCuts.length > 1 ? `skjøtt i ${f.railCuts.length}` : '',
             f.nCorners ? count(f.nCorners, 'hjørne', 'hjørner') : '',
           ]
@@ -113,18 +114,20 @@ export function FreeTextileDrawer(p: Props) {
             .join(' · ')}
         </p>
         {/* Byggeregel X18: the same settings as a frame on a wall */}
-        <TextileSettings v={v} id={t.id} face={face} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />
+        <TextileSettings v={v} id={t.id} face={face} fixed={onCounter} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />
 
-        <div className="wd-foot">
-          <Section
-            title="Side"
-            aside={face.toUpperCase()}
-            tools={<IconButton icon={FlipHorizontal2} label={`Vis side ${face === 'a' ? 'B' : 'A'}`} size={15} onClick={() => p.onSelect({ textileId: t.id, face: face === 'a' ? 'b' : 'a' })} />}
-          />
-          <div className="wd-actions">
-            <TextileActions v={v} id={t.id} selection={p.selection} onEdit={p.onEdit} onSelect={p.onSelect} onToast={p.onToast} />
+        {!onCounter && (
+          <div className="wd-foot">
+            <Section
+              title="Side"
+              aside={face.toUpperCase()}
+              tools={<IconButton icon={FlipHorizontal2} label={`Vis side ${face === 'a' ? 'B' : 'A'}`} size={15} onClick={() => p.onSelect({ textileId: t.id, face: face === 'a' ? 'b' : 'a' })} />}
+            />
+            <div className="wd-actions">
+              <TextileActions v={v} id={t.id} selection={p.selection} onEdit={p.onEdit} onSelect={p.onSelect} onToast={p.onToast} />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="wd-view">
@@ -143,11 +146,15 @@ export function FreeTextileDrawer(p: Props) {
             <line x1={-PAD} y1={H + 0.03} x2={W + PAD} y2={H + 0.03} stroke={BORDER_STRONG} strokeWidth={0.01} />
 
             <FreeElevationDims title={`${f.pos} · side ${face.toUpperCase()}`} W={W} H={H} feet={feet} braces={braces} top={view.top} sc={sc} />
-            {grips(inDrawing)}
+            {!onCounter && grips(inDrawing)}
           </svg>
         </div>
       </div>
-      <div className="wd-hint">{hintLine(near && neighbourText(near), beams, F.fill === 'reuse' && REUSE_NOTE, 'Dra veggen i planen for å flytte den', 'grepene endrer lengde og høyde', 'målene under viser hvor føttene står', 'Delete fjerner')}</div>
+      <div className="wd-hint">
+        {onCounter
+          ? hintLine(F.fill === 'reuse' && REUSE_NOTE, 'Rammen følger disken: lengde og høyde endres med disken', 'koblingen mot disken avklares', 'Delete fjerner')
+          : hintLine(near && neighbourText(near), beams, F.fill === 'reuse' && REUSE_NOTE, 'Dra veggen i planen for å flytte den', 'grepene endrer lengde og høyde', 'målene under viser hvor føttene står', 'Delete fjerner')}
+      </div>
     </section>
   )
 }
