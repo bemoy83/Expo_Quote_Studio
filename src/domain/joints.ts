@@ -11,7 +11,7 @@ import { replaceWalls } from './replaceWalls';
 import { blocked, runLength, textileStep } from './textile/free';
 import type { FreeTextile, Point, Variant, Wall } from './types';
 import { isStandWall, standWallKeys } from './walls';
-import { freeTextiles, mountedOn, withOnFeet } from './textile/mounts';
+import { freeTextiles, mountedOn, onCounterOf, withOnFeet } from './textile/mounts';
 
 const EPS = 1e-6;
 
@@ -108,7 +108,8 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
     {
       ...v,
       openings: off(v.openings),
-      textiles: v.textiles.filter((t) => mountedOn(v, t.id) && !onMoved(t.id)),
+      // Frames on counters stay with their counters (K24)
+      textiles: v.textiles.filter((t) => (mountedOn(v, t.id) && !onMoved(t.id)) || onCounterOf(v, t.id)),
       foils: off(v.foils),
       ...(v.shelves ? { shelves: off(v.shelves) } : {}),
     },
@@ -141,7 +142,7 @@ export function magnet(v: Variant, g: Group, dx: number, dy: number): Point {
   const ts = new Set(g.textiles);
   type Kinded = { seg: Seg; wall: boolean };
   const mine: Kinded[] = [...v.walls.filter((w) => ws.has(w.id)).map((seg) => ({ seg, wall: true })), ...freeTextiles(v).filter((t) => ts.has(t.id)).map((seg) => ({ seg, wall: false }))];
-  const others: Kinded[] = [...v.walls.filter((w) => !ws.has(w.id)).map((seg) => ({ seg, wall: true })), ...v.textiles.filter((t) => !ts.has(t.id)).map((seg) => ({ seg, wall: false }))];
+  const others: Kinded[] = [...v.walls.filter((w) => !ws.has(w.id)).map((seg) => ({ seg, wall: true })), ...v.textiles.filter((t) => !ts.has(t.id) && !t.counter).map((seg) => ({ seg, wall: false }))];
   const clamp = (x: number, a: number, b: number) => Math.min(Math.max(x, Math.min(a, b)), Math.max(a, b));
   let best: Point | null = null;
   let bd = Infinity;

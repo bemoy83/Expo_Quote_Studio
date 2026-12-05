@@ -15,7 +15,7 @@ import { nextId } from '../ids';
 import { snapTo } from '../snapGrid';
 import { builtModules } from '../walls';
 import { movedEnd, type RunEnd } from '../grips';
-import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, wallTextiles, withOnFeet } from './mounts';
+import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, onCounterOf, wallTextiles, withOnFeet } from './mounts';
 import { onSpan, wallDirection } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
 
@@ -142,7 +142,7 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
   }
   const why = blocked(v, rules, run, rest);
   if (why) return { error: why };
-  return { v: { ...v, textiles: [...v.textiles.filter((x) => mountedOn(v, x.id) || rest.includes(x)), run] }, id: run.id };
+  return { v: { ...v, textiles: [...v.textiles.filter((x) => mountedOn(v, x.id) || onCounterOf(v, x.id) || rest.includes(x)), run] }, id: run.id };
 }
 
 /** The run under q, within `within` metres: free-standing, or on a counter (K24) within its own depth and a little, so
