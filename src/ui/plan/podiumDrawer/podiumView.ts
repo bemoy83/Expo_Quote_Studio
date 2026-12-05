@@ -140,13 +140,14 @@ export const coloursShown = (parts: ElevationPart[], ral: string, light?: number
   ...new Set(parts.flatMap((p) => p.lights.flatMap((k, i) => (k === 'open' || (light !== undefined && i !== light) ? [] : [p.rals[i] ?? ral])))),
 ]
 
-/** What every side of a counter is drawn by, so they share one scale: the longest side's outer length and the highest
- *  section's CC, mm. A short side is drawn narrow, not larger, and sides as high look as high. */
-export function counterFrame(o: PlacedObject): { length: number; h: number } {
+/** What every side of a counter is drawn by, so they share one scale: the longest side's outer length and each
+ *  section's CC by its index, mm (the highest sets the height, also while one is dragged). A short side is drawn
+ *  narrow, not larger, and sides as high look as high. */
+export function counterFrame(o: PlacedObject): { length: number; heights: number[] } {
   const sides = podiumSides(o.sections ?? [])
   return {
     length: Math.max(0, ...sides.map((s) => s.b - s.a + 2 * R.face)),
-    h: Math.max(0, ...(o.sections ?? []).map((s) => s.h)),
+    heights: (o.sections ?? []).map((s) => s.h),
   }
 }
 

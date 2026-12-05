@@ -41,7 +41,7 @@ describe('the drawer for Disker og podier', () => {
 
   it('every side of a counter is drawn by its longest side and highest section, so they share one scale', () => {
     const ell = at([sec(0, 1000, 0, 500), sec(0, 500, 500, 1000, 500)])
-    expect(counterFrame(ell)).toEqual({ length: 1020, h: 1000 })
+    expect(counterFrame(ell)).toEqual({ length: 1020, heights: [1000, 500] })
     const sides = drawerSides(ell)
     // Each side is no longer than the frame, the short ones narrow in it
     expect(Math.max(...sides.map((s) => sideElevation(ell, s.side).length))).toBe(1020)

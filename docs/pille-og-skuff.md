@@ -29,9 +29,17 @@ Brukeren skal gjøre det meste rett på tegneflaten. **Pillen** gir rask tilgang
   og forklaringer («Feltet kan ikke ta hylle», «Dekker hele platen», «Fargen gjelder platen på begge sider», kundens duk,
   hyllevarsler) står først i hintlinja, eller kort i tittelraden. Seksjonene står i grupper i byggeorden med tynn strek
   (`.set-rule`): det som er valgt · Profilering, ramme · duk, hylle · feltet, dør · miniplan.
-- Én målestokk per vegg: veggrisset gir plass til alt som står på veggen, på begge sider (`steady` i `frame`,
-  `wallDrawer/elevationMeasure.ts`), så risset ikke endrer størrelse når noe velges, en malerpensel tas fram eller siden
-  snus.
+- **Én zoomregel for alle skuffer** (Bjørn 5.12.2026, `frame` i `wallDrawer/elevationMeasure.ts`): det som vises,
+  fyller tegningens høyde, med mindre bredden setter grensen (en lang vegg står da lavere, uten rulling). Gulvet står
+  alltid på samme sted, nederst over målekjedene, og overskriften står over det som vises. Mens en høyde dras, zoomer
+  tegningen ut når toppen går opp og inn når den går ned, med gulvet stille, så ingenting hopper når man slipper.
+  «Det som vises» er veggen med hevingen og vaierrommet, tekstilveggen med vaierrommet, og hele disken (lengste side,
+  høyeste seksjon, også den som dras, `counterFrame`).
+- Hver skuff kan ha sin egen grense oppå regelen, minste høyde som vises (`minView`, `MIN_VIEW`): vegg- og
+  tekstilskuffen 2540, Disker og podier 1040, så en podie på 290 står lavt i en tegning som en disk, ikke fyller
+  skuffen. Arbeidsordren har ingen grense. Største høyde er ikke bygget; den hører til på samme sted.
+- Én målestokk per vegg: veggrisset gir plass til alt som står på veggen, på begge sider (`steady` i `frame`), så
+  risset ikke endrer størrelse når noe velges, en malerpensel tas fram eller siden snus.
 - Skuffen er fast 270 px høy (`.wall-drawer.drawer3` i `styles/app.css`).
 - Hva et trykk velger, står i `plan/pointer/select.ts`. Valget skjer når man slipper.
 
@@ -80,7 +88,7 @@ Kolonnen «Finnes» sier hvor funksjonen ligger i dag. **Ny** betyr at den må l
 | Dekal | «Dekal · 1,40 m» | Motiv | – | Veggskuff på dekalen | ✓ | `updateFoil`, `FoilPanel` |
 | Frittstående tekstil | «T1 · 2 000 × 2 500» | Motiv på siden som ble klikket (`freeFace`), så Roter og Løsne som innerveggen (`MoveTools` i `plan/pill/parts.tsx`, Bjørn 21.11.2026). Tekstilveggen flyttes alltid i 250 (M2). En kappet ramme får «kapp» i navnet og nærmeste standardlengde på hver side med kroner på tilbudet (`StandardLengths`, X9). Til slutt «Fin» og «Fri» for hvordan endene dras (`TextileSteps`, X9), også på en ramme på vegg | 90° om midten | `FreeTextileDrawer`, med Roter og Løsne i foten (`TextileActions`); standardlengdene bare i pillen | ✓ | `updateFace` (`domain/textile/free.ts`) |
 | Dør, forheng | «Dør med lås · 960» | Dør eller forheng, snu slag, snu hengsel (bare dør), farge på dørbladet | – | Veggskuff med døren: type, slag og miniplan, forhengets stoff; klikk på overstykket eller dørbladet i risset gir den flatens farge og profilering (`DoorSurfacePanel`) | ✓ | `DoorPanel`, `DoorSurfacePanel` (`plan/wallDrawer/panels.tsx`) med `flipSwing` og snu hengsel i `domain/doors.ts`, farge og print i `domain/paint.ts` og `printDoorPart` |
-| Disk fra Disker og podier | «Disk · 1 520 × 1 020 · H 1 040», en standarddisk «Bardisk 6560» (K22) | Platefarge for hele disken (K6), plater med print står | 90° | `PodiumDrawer` (trinn 2): én side om gangen sett utenfra, «Sider og hyller» i byggeorden, i tre grupper med strek mellom (siden: hva delen eller lysåpningen er · seksjonene bak: høyde, så hyller · hele disken: Innsats 700, K16–K19, K23) og «Farge og profilering» som veggskuffen (Bjørn 18.11.2026): uten noe valgt «Hele siden» med malerspann (siden som vises) og malerkost (én plate om gangen, dra over flere), fargen eller Print i paletten er pennen og tar opp spannet; med en del eller lysåpning valgt virker paletten på den med en gang, og spann eller kost slipper valget. Hver lysåpning er en plate med egen farge, skyvedøren én flate (K6); «Dekal» som alltid står, motivhylla med + Dekal i detalj, K20; ingen hjelpeavsnitt i kolonnen, så den står stille: grunnene står i hintlinja. Kartet som velger side står fast (148 × 116 px) øverst til venstre i risset, bare i detalj, og risset viker til høyre eller ned, det som gir størst tegning. Alle sidene av en disk tegnes i én målestokk (lengste side, høyeste seksjon: `counterFrame`), så en kort side blir smal, ikke større; et klikk i risset velger lysåpningen, toppen av en seksjon og en hylle dras i risset; et klikk på disken i planen velger siden nærmest | ✓ | `setPodiumLight` (`domain/podiumFaces.ts`), `plan/podiumDrawer/` |
+| Disk fra Disker og podier | «Disk · 1 520 × 1 020 · H 1 040», en standarddisk «Bardisk 6560» (K22) | Platefarge for hele disken (K6), plater med print står | 90° | `PodiumDrawer` (trinn 2): én side om gangen sett utenfra, «Sider og hyller» i byggeorden, i tre grupper med strek mellom (siden: hva delen eller lysåpningen er · seksjonene bak: høyde, så hyller · hele disken: Innsats 700, K16–K19, K23) og «Farge og profilering» som veggskuffen (Bjørn 18.11.2026): uten noe valgt «Hele siden» med malerspann (siden som vises) og malerkost (én plate om gangen, dra over flere), fargen eller Print i paletten er pennen og tar opp spannet; med en del eller lysåpning valgt virker paletten på den med en gang, og spann eller kost slipper valget. Hver lysåpning er en plate med egen farge, skyvedøren én flate (K6); «Dekal» som alltid står, motivhylla med + Dekal i detalj, K20; ingen hjelpeavsnitt i kolonnen, så den står stille: grunnene står i hintlinja. Kartet som velger side står fast (148 × 116 px) øverst til venstre i risset, bare i detalj, og risset viker til høyre eller ned, det som gir størst tegning. Alle sidene av en disk tegnes i én målestokk (lengste side, høyeste seksjon: `counterFrame`, minst 1040 høyt), så en kort side blir smal, ikke større; et klikk i risset velger lysåpningen, toppen av en seksjon og en hylle dras i risset; et klikk på disken i planen velger siden nærmest | ✓ | `setPodiumLight` (`domain/podiumFaces.ts`), `plan/podiumDrawer/` |
 | Møbel | Produktnavn og mål | Fargevariant (de andre variantene av samme produkt i katalogen) | **Ny:** 90° | – | ✓ | **Ny:** bytt variant. `PlacedObject.rot` finnes |
 | Rom | «Bakrom · 2 × 2 m» | – | – | – | ✓ | `removeRoom` |
 | Innvendig takdrager | «Takdrager · 3 500» | «Fin»: dra på tvers i 50 mm-steg (Shift + dra på desktop, T15); samme Fin-bryter som pennene og de andre pillene | – | – | ✓ | `removeInnerBeam` |
@@ -211,7 +219,7 @@ funksjoner, ikke artikler.
 
 - **Kanten øverst på skuffen** (14 px) kan dras opp eller ned, eller klikkes for å bytte. Den viser «Detalj» eller
   «Kompakt». Sist brukte høyde kan huskes i `localStorage`, men **Detaljer** åpner alltid i detalj.
-- **Veggrisset fyller skuffen.** Skalaen følger høyden (`elevationBox` / `wd-fit`), så detalj gir omtrent dobbelt så
+- **Veggrisset fyller skuffen.** Skalaen følger høyden (`wd-fit`, zoomregelen over), så detalj gir omtrent dobbelt så
   stor tegning. Innstillingene står til venstre.
 - **To deler** (Bjørn 7.11.2026): innstillinger til venstre og veggrisset til høyre. Grafikkhylla, eller miniplanen når
   en dør er valgt, står under innstillingene og fyller resten av kolonnen. Grafikk er bare trykkfiler (ingen
