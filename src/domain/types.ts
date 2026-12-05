@@ -208,6 +208,10 @@ export interface Textile {
   height?: number;
   /** On a wall: fills the free span it sits in and grows or shrinks with it ("Fyll veggen"). */
   fit?: boolean;
+  /** Byggeregel K24: the counter it is mounted on, by id. Stored because a frame standing free against a counter stands
+   *  where a mounted one does (the counter stands over its foot plates, K23): where it stands cannot tell them apart.
+   *  It is mounted only while it also stands against a closed side of that counter. */
+  counter?: string;
 }
 
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall

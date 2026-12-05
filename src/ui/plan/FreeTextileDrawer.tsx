@@ -1,13 +1,13 @@
 // Drawer for a textile wall on foot plates (its settings are TextileSettings, the same as on a wall, X18): one face seen straight on, with the frame, feet, braces, splices and corner
 // posts it is built with. Each face is printed, white or the customer's own textile. Laid out like the wall drawer:
 // settings with the graphics shelf under them · the face.
-import { FlipHorizontal2 } from 'lucide-react'
+import { FlipHorizontal2, Unlink } from 'lucide-react'
 import { useRef } from 'react'
 import type { FreeFrame } from '../../calc/textile/free'
 import { freeGripEnds, type FaceKey } from '../../domain/textile/free'
 import type { Motif, Variant } from '../../domain/types'
 import { ALU_POST, BORDER_STRONG, FEET, LAYER_COLOR } from '../colors'
-import { IconButton, Section } from '../controls'
+import { Button, IconButton, Section } from '../controls'
 import { count, fmt, mm } from '../format'
 import { findMotif } from '../motifs'
 import { type PlanSelection } from './selection'
@@ -23,6 +23,7 @@ import { useElementSize } from '../useElementSize'
 import { FreeElevationDims } from './wallDrawer/ElevationDims'
 import { frame, MIN_VIEW } from './wallDrawer/elevationMeasure'
 import { removeTextile } from '../../domain/textile/edit'
+import { loosenCounterTextile } from '../../domain/textile/onCounter'
 import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
 import { beamNote } from '../../calc/beams/beamLift'
 import { rules } from '../env'
@@ -116,6 +117,15 @@ export function FreeTextileDrawer(p: Props) {
         {/* Byggeregel X18: the same settings as a frame on a wall */}
         <TextileSettings v={v} id={t.id} face={face} fixed={onCounter} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />
 
+        {onCounter && (
+          <div className="wd-foot">
+            <div className="wd-actions">
+              <Button variant="ghost" icon={Unlink} title="Løsne fra disken · står fritt på fotplater inntil disken" onClick={() => p.onEdit((x) => loosenCounterTextile(x, t.id))}>
+                Løsne
+              </Button>
+            </div>
+          </div>
+        )}
         {!onCounter && (
           <div className="wd-foot">
             <Section

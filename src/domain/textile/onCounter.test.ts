@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../variant';
 import type { CounterSection, PlacedObject, Textile, Variant } from '../types';
-import { addCounterTextile, carryCounterTextiles, counterSideAt, settleCounterTextiles } from './onCounter';
+import { addCounterTextile, carryCounterTextiles, counterSideAt, loosenCounterTextile, settleCounterTextiles } from './onCounter';
 import { counterSides } from '../flexFaces';
 import { counterTextiles, freeTextiles } from './mounts';
 
@@ -91,5 +91,25 @@ describe('a frame on a counter (K24)', () => {
     expect(t.from[1]).toBeCloseTo(2 + 0.78, 9);
     const longer = { ...one, sections: [sec(-500, 500, -250, 250), sec(500, 1000, -250, 250)] };
     expect(counterTextiles(settleCounterTextiles(carryCounterTextiles(v, { ...v, objects: [longer] }))).map(len)).toEqual([1520]);
+  });
+
+  it('holds its counter: a frame standing free in the same place against the counter stays free (Bjørn 5.12.2026)', () => {
+    const v = add(base(one), 'z', 1);
+    const [t] = counterTextiles(v);
+    expect(t.counter).toBe('c1');
+    // The same run without the counter: on foot plates, though it stands where the mounted one does
+    const free = loosenCounterTextile(v, t.id);
+    expect(counterTextiles(free)).toEqual([]);
+    expect(freeTextiles(free).map((x) => x.id)).toEqual([t.id]);
+    expect(free.textiles[0].from).toEqual(t.from);
+    // Settling leaves it as it is, and the counter moved does not take it along
+    expect(settleCounterTextiles(free)).toBe(free);
+    expect(carryCounterTextiles(free, { ...free, objects: [{ ...one, x: 3 }] }).textiles[0].from).toEqual(t.from);
+  });
+
+  it('is on a counter only by its id', () => {
+    const v = add(base(one), 'z', 1);
+    const other = { ...v, textiles: v.textiles.map((t) => ({ ...t, counter: 'c2' })) };
+    expect(counterTextiles(other)).toEqual([]);
   });
 });

@@ -15,6 +15,7 @@ import { resizeTextile, seenFaces, updateFace } from '../../../domain/textile/ed
 import { stretchFreeTextile } from '../../../domain/textile/free'
 import { fillTextile } from '../../../domain/textile/inFrame'
 import { loosenMounted } from '../../../domain/textile/mount'
+import { loosenCounterTextile } from '../../../domain/textile/onCounter'
 import { wallTextiles } from '../../../domain/textile/mounts'
 import type { Variant } from '../../../domain/types'
 import { DEFAULT_STAND_WALLS } from '../../../domain/variant'
@@ -62,6 +63,7 @@ export function textilePill(p: PillActions, c: Of<'textile'> | Of<'free'>, remov
           </>
         )}
         {c.kind === 'textile' && <OffWall p={p} id={id} />}
+        {onCounter && <OffCounter p={p} id={id} />}
       </>
     ),
     more: true,
@@ -111,6 +113,26 @@ function OffWall({ p, id }: { p: PillActions; id: string }) {
       <RaiseOffer p={p} textileId={id} />
       <Sep />
       <QBtn title="Løsne fra veggen · står fritt på fotplater foran veggen" label="Løsne" onClick={loosen}>
+        <Unlink size={15} />
+        Løsne
+      </QBtn>
+    </>
+  )
+}
+
+/** Byggeregel K24: «Løsne» lets a frame go of its counter: it stands free where it is, on foot plates (F2). */
+function OffCounter({ p, id }: { p: PillActions; id: string }) {
+  return (
+    <>
+      <Sep />
+      <QBtn
+        title="Løsne fra disken · står fritt på fotplater inntil disken"
+        label="Løsne"
+        onClick={() => {
+          p.onEdit((x) => loosenCounterTextile(x, id))
+          p.onSelect({ textileId: id })
+        }}
+      >
         <Unlink size={15} />
         Løsne
       </QBtn>
