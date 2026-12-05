@@ -18,7 +18,7 @@ import { Raise, TextileFace } from './elevation'
 import { WIRE_ROOM } from './raiseDrawing'
 import { hintLine, REUSE_NOTE } from './drawerText'
 import { planScale, sizePx } from './planScale'
-import { useElevationGrips, type TextileInDrawing } from './elevationGrips'
+import { holdAttrs, useElevationGrips, type TextileInDrawing } from './elevationGrips'
 import { useElementSize } from '../useElementSize'
 import { FreeElevationDims } from './wallDrawer/ElevationDims'
 import { frame } from './wallDrawer/elevationMeasure'
@@ -46,7 +46,7 @@ export function FreeTextileDrawer(p: Props) {
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)
   const px = useRef((n: number) => n)
-  const { grips, heightDrag } = useElevationGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
+  const { grips, hold } = useElevationGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
   const t = freeTextiles(v).find((x) => x.id === f.textileId)
   if (!t) return null
   const face: FaceKey = p.selection.face ?? 'a'
@@ -69,9 +69,8 @@ export function FreeTextileDrawer(p: Props) {
   const over = f.wireAt ?? []
   const wires = (over.length ? [...over, ...(f.corners.from ? [0] : []), ...(f.corners.to ? [f.length] : [])] : []).map((a) => ({ x: Math.min(Math.max(x(a), 0), W), len: 0 }))
   const PAD = 0.18
-  // While its height is dragged, room for the tallest textile, so the drawing keeps its scale under the pointer
-  const above = Math.max(wires.length ? WIRE_ROOM : 0, heightDrag ? rules.textile.maxHeight - H + WIRE_ROOM : 0)
-  const view = frame(size, W, H, [], { chainOver: true, above })
+  // While its height is dragged the floor stays put and the scale follows the height (elevationGrips.tsx `hold`)
+  const view = frame(size, W, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, hold })
   const sc = planScale(1 / view.u, {})
   px.current = (n) => sizePx(sc, n)
   // Its grips (elevationGrips.tsx): the height on top, and each end that is not in a 92LTX corner (X12)
@@ -130,7 +129,7 @@ export function FreeTextileDrawer(p: Props) {
 
       <div className="wd-view">
         <div ref={box} className="wd-fit">
-          <svg className="wd-svg" viewBox={view.viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${f.pos} side ${face.toUpperCase()}, ${fmt(W, 2)} m`}>
+          <svg className="wd-svg" viewBox={view.viewBox} {...holdAttrs(view.hold)} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${f.pos} side ${face.toUpperCase()}, ${fmt(W, 2)} m`}>
             {/* Braces behind the textile, by the splices and at most 2 m apart (not at the feet), and the rail splices */}
             <TextileFace x={0} y={0} w={W} h={H} m={m} fill={F.fill} u={view.u} braces={braces} splices={splices.map(x)} />
             {cornerAt.map((cx, i) => (

@@ -41,21 +41,33 @@ interface Deps {
   onToast: (text: string) => void
 }
 
-/** The grips of the chosen textile wall `t`, and whether its height is being dragged (the drawing then keeps its
- *  scale, room for the tallest textile over it, so it does not move under the pointer). */
+/** Where the floor stood and the scale, when a height drag began (elevationMeasure.ts `frame`, `hold`). */
+type Hold = { k: number; floor: number }
+
+/** The svg attributes a drawing gives its frame's `hold`, so a height drag starts from it. */
+export const holdAttrs = (h: Hold) => ({ 'data-k': h.k, 'data-floor': h.floor })
+
+/** The grips of the chosen textile wall `t`. While a height is dragged, `hold` keeps the drawing's floor where it was:
+ *  the scale follows the height, zoomed out as far as the top needs and back in as it comes down (Bjørn 5.12.2026),
+ *  never closer than when the drag began. Each drawing puts its frame's `hold` on its svg (`holdAttrs`), so a drag
+ *  starts from it. */
 export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
   grips: (t: TextileInDrawing) => ReactNode
   /** The height grip of `on` alone, at `cx` on its top `top` in the drawing (a system wall, V19). */
   heightGrip: (on: HeightOn, cx: number, top: number) => ReactNode
-  heightDrag: boolean
+  hold: Hold | undefined
 } {
   const { fine, free } = useFine()
   const [live, setLive] = useState<'height' | RunEnd | null>(null)
   const d = useRef<{ drag: Drag; x0: number; y0: number; scale: number; v0: Variant; moved: boolean } | null>(null)
+  const [hold, setHold] = useState<Hold | undefined>(undefined)
 
   const start = (e: RPointerEvent, drag: Drag) => {
     const svg = (e.currentTarget as SVGGraphicsElement).ownerSVGElement
     d.current = { drag, x0: e.clientX, y0: e.clientY, scale: svg?.getScreenCTM()?.a ?? 1, v0: v, moved: false }
+    const k = Number(svg?.dataset.k)
+    const floor = Number(svg?.dataset.floor)
+    setHold(drag.kind === 'height' && k > 0 && floor > 0 ? { k, floor } : undefined)
     setLive(drag.kind === 'height' ? 'height' : drag.end)
   }
   // The first step that changes the sketch goes on the undo list, the rest replace it
@@ -126,5 +138,9 @@ export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
       </g>
     )
   }
-  return { grips, heightGrip: (on, cx, top) => heightGrip(on, cx, top), heightDrag: live === 'height' }
+  return {
+    grips,
+    heightGrip: (on, cx, top) => heightGrip(on, cx, top),
+    hold: live === 'height' ? hold : undefined,
+  }
 }

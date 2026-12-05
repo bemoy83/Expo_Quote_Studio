@@ -38,7 +38,7 @@ import { ElevationDims } from './ElevationDims'
 import { elevationItems, frame, shelfChains, textileDrawing, type FrameFacts } from './elevationMeasure'
 import { planScale, sizePx } from '../planScale'
 import { heightOf } from '../heightGrips'
-import { useElevationGrips, type TextileInDrawing } from '../elevationGrips'
+import { holdAttrs, useElevationGrips, type TextileInDrawing } from '../elevationGrips'
 import { useElementSize } from '../../useElementSize'
 import { useSweep, type PaintTool } from '../paintTools'
 import { BrushPreview } from './BrushPreview'
@@ -126,7 +126,7 @@ export function WallElevation(p: Props) {
   const layout = useMemo(() => cornerLayout(v, rules), [v])
   const drag = useDecorDrag({ svg, s, select, ratioOf, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
   const shelfDrag = useShelfDrag({ svg, s, select, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
-  const { grips, heightGrip, heightDrag } = useElevationGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
+  const { grips, heightGrip, hold } = useElevationGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
   const brush = useShelfBrush({ svg, v, w, s, L, H, on: !!p.shelfBrush, onEdit: p.onEdit, onDone: () => p.onBrushDone?.() })
   const { onBrushHint } = p
   useEffect(() => onBrushHint?.(brush.hint ?? null), [brush.hint, onBrushHint])
@@ -169,9 +169,8 @@ export function WallElevation(p: Props) {
     [res, v, w.id, H, L, s],
   )
   const wires = [...raise.wires, ...textileWires]
-  // While a frame's height is dragged, room for the tallest textile, so the drawing keeps its scale under the pointer
-  const tallest = heightDrag ? rules.textile.maxHeight - H + WIRE_ROOM : 0
-  const fr = frame(size, L, H, items, { labels, steady, above: Math.max(raise.headroom, tallest, overTop + (textileWires.length ? WIRE_ROOM : 0)) })
+  // While a height is dragged the floor stays put and the scale follows the height (elevationGrips.tsx `hold`)
+  const fr = frame(size, L, H, items, { labels, steady, above: Math.max(raise.headroom, overTop + (textileWires.length ? WIRE_ROOM : 0)), hold })
   const sc = planScale(1 / fr.u, {})
 
   /** The chosen frame `t` as drawn (`d`) for its grips: its ends, top and middle, and how the drawing lies in the plan. */
@@ -257,6 +256,7 @@ export function WallElevation(p: Props) {
           ref={svg}
           className="wd-svg"
           viewBox={fr.viewBox}
+          {...holdAttrs(fr.hold)}
           preserveAspectRatio="xMidYMid meet"
           onPointerDown={(e) => {
             // A press on a plate (not on what lies on it) chooses its felt, a second press the wall again (Bjørn 9.11.2026)

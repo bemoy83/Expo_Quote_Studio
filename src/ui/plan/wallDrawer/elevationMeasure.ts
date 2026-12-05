@@ -194,6 +194,12 @@ export interface FrameOpts {
   steady?: ElevationItem[][]
   /** How far a raised wall goes over the standard top, m (Byggeregel V18): drawn above y = 0, so the frame takes it in. */
   above?: number
+  /**
+   * While a height is dragged (Bjørn 5.12.2026): the scale `k` (px per m) and where the floor stood, px from the svg's
+   * top, when the drag began. The floor stays put and the scale with it while the drawing has room over the floor; a
+   * taller thing zooms the drawing out so its top stays in, and back in as it is dragged down again, never past `k`.
+   */
+  hold?: { k: number; floor: number }
 }
 
 type Margins = ReturnType<typeof margins>
@@ -231,14 +237,16 @@ export function frame(size: { w: number; h: number } | null, L: number, H: numbe
   }
   let { m, k } = fit(null)
   ;({ m, k } = fit(k))
+  const hold = size ? opts.hold : undefined
+  if (hold) k = Math.max(20, Math.min(hold.k, (hold.floor - m.top) / Ht))
   const u = 1 / k
   const ls = leaders(labels, H, u, above > 0)
   // Centred in the svg like preserveAspectRatio meet would, with the margins kept
   const vbW = size ? size.w * u : L + (m.left + m.right) * u
   const vbH = size ? size.h * u : Ht + (m.top + m.bottom) * u
   const x0 = -m.left * u - (vbW - L - (m.left + m.right) * u) / 2
-  const y0 = -m.top * u - above - (vbH - Ht - (m.top + m.bottom) * u) / 2
-  return { viewBox: `${x0} ${y0} ${vbW} ${vbH}`, u, leaders: ls, top: y0, width: vbW, right: x0 + vbW }
+  const y0 = hold ? H - hold.floor * u : -m.top * u - above - (vbH - Ht - (m.top + m.bottom) * u) / 2
+  return { viewBox: `${x0} ${y0} ${vbW} ${vbH}`, u, leaders: ls, top: y0, width: vbW, right: x0 + vbW, hold: { k, floor: (H - y0) * k } }
 }
 
 /** The shelves in one felt, for its height chain: x of the felt's right edge in the drawing and the heights. */
