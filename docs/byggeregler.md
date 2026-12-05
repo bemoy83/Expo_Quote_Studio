@@ -623,8 +623,8 @@ og flyttes inn i regelen når den bygges.
   gjelder skinnene). En 92LTX i et høyt hjørne har lengdene til 43TX minus endelokkene og skjøtes butt mot butt (X7).
   Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`).
   *Høydegrepet* (Bjørn 29.11.2026, med Disker og podier som mønster): en valgt tekstilvegg, på vegg og på fotplater, har
-  et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned i hele meter fra 2540
-  (1540, 2540, 3540, 4540), med Fin eller Shift i 500 på standardhøydene (3040, 4040 … 5040) og med Fri eller Alt i 10 mm,
+  et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned alltid i 500 på
+  standardhøydene (2540, 3040, 3540 … 5040, Bjørn 5.12.2026), og med Fri eller Alt i 10 mm,
   alltid mellom laveste ramme og høyeste tekstil. En ramme i et 92LTX-hjørne tar med seg rammene den er koblet til,
   så hjørnet holder (X7: bare like høyder kobles). Endringen vises mens det dras. I skuffens tegning står gulvet stille
   mens det dras, og målestokken følger høyden (Bjørn 5.12.2026): grepet følger pekeren så lenge tegningen har plass,

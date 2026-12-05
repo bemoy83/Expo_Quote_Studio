@@ -2,7 +2,8 @@
 // model), the same in the wall drawer (a frame on a wall) and the textile drawer (on foot plates): a height grip on the
 // top, labelled with the height (heightGrips.ts), and a round grip on each end that moves, dragged along. An end grip
 // is the plan's end grip (plan/grips.ts `dragGrip`), so the drawing stops where the plan does (X12, X19). Both follow
-// the pointer from where it was pressed, in the steps of Fin and Fri (Shift and Alt held), live, and say why on release
+// the pointer from where it was pressed, the height always in 500 and in 10 mm with Fri (Alt held), an end in the
+// steps of Fin and Fri (Shift and Alt held), live, and say why on release
 // when a step could not be taken. A system wall's height grip (V19) is the same grip, alone (`heightGrip`).
 import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import type { RunEnd } from '../../domain/grips'
@@ -81,7 +82,7 @@ export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
     if (!g) return
     const { fine: fin, free: fri } = fineKeys(e, fine, free)
     if (g.drag.kind === 'height') {
-      const next = dragHeight(g.v0, g.drag.on, g.drag.h0 + (g.y0 - e.clientY) / g.scale, fin, fri)
+      const next = dragHeight(g.v0, g.drag.on, g.drag.h0 + (g.y0 - e.clientY) / g.scale, fri)
       if (g.moved || next !== g.v0) edit(next)
       return
     }
