@@ -253,8 +253,9 @@ export function frame(size: { w: number; h: number } | null, L: number, H: numbe
   const vbH = size ? size.h * u : Ht + (m.top + m.bottom) * u
   const x0 = -m.left * u - (vbW - L - (m.left + m.right) * u) / 2
   const y0 = H + m.bottom * u - vbH
-  // `top`: where the heading goes, the top margin over what is shown (under the svg's top when the width holds it)
-  return { viewBox: `${x0} ${y0} ${vbW} ${vbH}`, u, leaders: ls, top: H - Ht - m.top * u, width: vbW, right: x0 + vbW }
+  // The view box also as numbers (x0, y0, width, height); `top`: where the heading goes, the top margin over what is
+  // shown (under the svg's top when the width holds it)
+  return { viewBox: `${x0} ${y0} ${vbW} ${vbH}`, x0, y0, width: vbW, height: vbH, u, leaders: ls, top: H - Ht - m.top * u, right: x0 + vbW }
 }
 
 /** The shelves in one felt, for its height chain: x of the felt's right edge in the drawing and the heights. */

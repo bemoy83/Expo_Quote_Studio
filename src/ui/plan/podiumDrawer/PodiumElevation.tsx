@@ -95,8 +95,7 @@ const snap = (mm: number) => HEIGHTS.reduce((a, b) => (Math.abs(b - mm) < Math.a
 function place(size: { w: number; h: number } | null, Lf: number, L: number, H: number, map: { w: number; h: number } | null, minView?: number) {
   const fit = (s: typeof size) => {
     const f = frame(s, Lf, H, [], { chainOver: true, minView })
-    const [x0, y0, w, h] = f.viewBox.split(' ').map(Number)
-    return { x0, y0, w, h, u: f.u, top: f.top }
+    return { x0: f.x0, y0: f.y0, w: f.width, h: f.height, u: f.u, top: f.top }
   }
   let b = fit(size)
   if (size && map) {

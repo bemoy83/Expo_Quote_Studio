@@ -7,13 +7,10 @@ import { textileNote } from '../../textileNote'
 import { elevationItems, frame, leaders, MIN_VIEW, lysmal, row, shelfChains, textileLabel } from './elevationMeasure'
 import { elevationHeading } from './face'
 
-/** The svg's top in the drawing, m. */
-const svgTop = (f: ReturnType<typeof frame>) => Number(f.viewBox.split(' ')[1])
-
 describe('wall drawing dimensions', () => {
   it('the drawers\' one zoom rule: the height fills the drawing, the floor stays put, zoomed in and out alike (Bjørn 5.12.2026)', () => {
     const size = { w: 900, h: 400 }
-    const floorPx = (f: ReturnType<typeof frame>, H: number) => (H - svgTop(f)) / f.u
+    const floorPx = (f: ReturnType<typeof frame>, H: number) => (H - f.y0) / f.u
     const at = frame(size, 2, 2.54, [])
     // Taller zooms out, lower zooms in: the top always at the same place, the floor too
     const tall = frame(size, 2, 2.54, [], { above: 2 })
@@ -22,7 +19,7 @@ describe('wall drawing dimensions', () => {
     expect(low.u).toBeLessThan(at.u)
     for (const [f, H, top] of [[at, 2.54, 0], [tall, 2.54, -2], [low, 1, 0]] as const) {
       expect(floorPx(f, H)).toBeCloseTo(floorPx(at, 2.54))
-      expect((top - svgTop(f)) / f.u).toBeCloseTo(-svgTop(at) / at.u)
+      expect((top - f.y0) / f.u).toBeCloseTo(-at.y0 / at.u)
     }
     // Back to where it began: the same drawing, so nothing jumps on release
     expect(frame(size, 2, 2.54, []).viewBox).toBe(at.viewBox)
@@ -33,9 +30,9 @@ describe('wall drawing dimensions', () => {
     const wide = frame(size, 12, 2.54, [])
     const higher = frame(size, 12, 2.54, [], { above: 0.5 })
     expect(higher.u).toBeCloseTo(wide.u)
-    expect((2.54 - svgTop(higher)) / higher.u).toBeCloseTo((2.54 - svgTop(wide)) / wide.u)
+    expect((2.54 - higher.y0) / higher.u).toBeCloseTo((2.54 - wide.y0) / wide.u)
     // The heading over the wall, not up at the svg's top
-    expect(wide.top).toBeGreaterThan(svgTop(wide))
+    expect(wide.top).toBeGreaterThan(wide.y0)
   })
 
   it('each drawer\'s least height is a limit on top: lower things stand on the floor of a drawing that high', () => {

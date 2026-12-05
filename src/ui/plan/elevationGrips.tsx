@@ -55,6 +55,8 @@ export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
 
   const start = (e: RPointerEvent, drag: Drag) => {
     const svg = (e.currentTarget as SVGGraphicsElement).ownerSVGElement
+    // The scale when the press began: the drawing zooms with the height while it is dragged (frame), the pointer's way
+    // is measured in the scale it started in
     d.current = { drag, x0: e.clientX, y0: e.clientY, scale: svg?.getScreenCTM()?.a ?? 1, v0: v, moved: false }
     setLive(drag.kind === 'height' ? 'height' : drag.end)
   }
