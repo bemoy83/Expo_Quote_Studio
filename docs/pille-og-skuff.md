@@ -187,7 +187,7 @@ funksjoner, ikke artikler.
 
 ### Hyller
 
-- Pensel: **Hylle** (6311, kortnavnet). Heng blir en ny penn her senere, med samme oppbygning.
+- Pensel: **Hylle** (6311, kortnavnet). Heng er ikke bygget ([ikke-bygget.md](ikke-bygget.md)).
 
 ## Skuffen
 

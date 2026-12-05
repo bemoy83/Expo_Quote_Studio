@@ -2,7 +2,7 @@
 
 Startpunkt for en endring på ett produkt. Oppdateres i hvert trinn av ryddeplanen (november 2026), slik at kartet alltid
 stemmer med koden. Begreper: [vegger.md](vegger.md), byggereglene nummerert: [byggeregler.md](byggeregler.md) (koden viser til nummeret, `src/test/byggeregler.test.ts` holder dem i takt), Foga-bakgrunn: [foga-system.md](foga-system.md), priser:
-[prismodell.md](prismodell.md), kost: [kostmodell.md](kostmodell.md), tegnspråket i plan, veggriss og tilbud: [arbeidstegning.md](arbeidstegning.md), forhåndsvisning mens man tegner: [forhandsvisning.md](forhandsvisning.md), pille og skuff for valgt objekt: [pille-og-skuff.md](pille-og-skuff.md).
+[prismodell.md](prismodell.md), kost: [kostmodell.md](kostmodell.md), tegnspråket i plan, veggriss og tilbud: [arbeidstegning.md](arbeidstegning.md), forhåndsvisning mens man tegner: [forhandsvisning.md](forhandsvisning.md), pille og skuff for valgt objekt: [pille-og-skuff.md](pille-og-skuff.md), det som ikke er bygget ennå: [ikke-bygget.md](ikke-bygget.md).
 
 ## Lagene
 
@@ -215,9 +215,8 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
 
 ### Hyller
 
-- Veggtilbehør (hyller nå, heng senere; festes likt med lås i 94-stolpenes kanal, Bjørn 9.11.2026): `domain/fittings.ts`
-  (hvor tilbehør kan stå `fittingBlocked` H1/H6, stolpene `modulePosts`, feltene fra midten `fittingFelts`). Heng får
-  sin egen mappe ved siden av `domain/shelves/` og bruker de samme reglene.
+- Veggtilbehør (hyller, festet med lås i 94-stolpenes kanal, Bjørn 9.11.2026): `domain/fittings.ts`
+  (hvor tilbehør kan stå `fittingBlocked` H1/H6, stolpene `modulePosts`, feltene fra midten `fittingFelts`).
 - Modell: `Shelf` (vegg, side, felt, høyde over gulv) · `domain/shelves/`: `base.ts` (hyllene på en side og i et felt), `model.ts`
   (høyde og lysmål, den ene sjekken for hvor en hylle kan stå `shelfFits` som alle redigeringer og `fitShelves` går gjennom, raden `shelfRow`, `offRow`, brettet i planen `shelfBox`,
   sidene med hyller `shelfFaces`), `edit.ts` (legge til `addShelf` og `addShelfRow` med høyden fra `penHeight`, en til

@@ -1,7 +1,7 @@
 # Kostmodell: hva ting koster oss
 
 Bestemt 7.11.2026: **kostmotoren bygges i appen**, fra bunnen av. OMS har bare standardiserte stk-priser, som appen
-henter. Alt som prosjekteres og bygges (vegger, takdragere, tekstil, senere disker og podier) får kost fra denne
+henter. Alt som prosjekteres og bygges (vegger, takdragere, tekstil, disker og podier) får kost fra denne
 motoren. Bjørns tekstilvegg-kalkulator er gått gjennom og stresstestet, men føres ikke videre; reglene plukkes inn
 etter hvert når de er gode. Bakgrunn og stresstest: dokumentet «Tekstilvegg-kalkulatoren: hva den regner, og hva
 appen kan hente».
@@ -90,7 +90,7 @@ DG regnes på direkte kost, og kalkylen viser hva som er igjen etter indirekte k
 | 3 | Kjøpt til jobben: trykt tekstil, folie, teip | innkjøp × (1 + svinn) |
 | 4 | Arbeid: plukk, vask, transport, forhåndsmontering, montering, demontering | personminutter / 60 × timekost × (1 + andel overtid × overtidstillegg × lønnsandel) |
 | 5 | Per ordre: startkost trykk, administrasjon, transport | fast, én gang per tilbud |
-| 6 | Høyde: over 3080 mm, der 5-trinns stige ikke rekker (en vegg til 3040 eller 3080 teller som 3 m, Bjørn 27.11.2026) | monterings- og demonteringsminutter over grensen × faktor (de ekstra minuttene som egne arbeidsposter på linjen, `atHeight` i `calc/height.ts`, så kost, pris og arbeidsordre følger), og sakselift 4304 per time like lenge som det arbeidet, rundet opp til hele timer per ordre, som ordrekost. Liften står bare i kalkylen. En linje merker arbeid over grensen med `top` (i dag hevet vegg og vaier, senere høy tekstil og snekkervegg) |
+| 6 | Høyde: over 3080 mm, der 5-trinns stige ikke rekker (en vegg til 3040 eller 3080 teller som 3 m, Bjørn 27.11.2026) | monterings- og demonteringsminutter over grensen × faktor (de ekstra minuttene som egne arbeidsposter på linjen, `atHeight` i `calc/height.ts`, så kost, pris og arbeidsordre følger), og sakselift 4304 per time like lenge som det arbeidet, rundet opp til hele timer per ordre, som ordrekost. Liften står bare i kalkylen. En linje merker arbeid over grensen med `top` (hevet vegg, hevet takdrager, vaier og høy tekstil) |
 
 Regel 2 (spesialkapp) gjelder 43TX i en lengde som ikke er standard (byggeregel X9): materialet per meter i
 prisartikkelen «43TX kappet til mål» (`cut` i oppskriften, DG-gruppe salg, fordi biten stort sett brukes opp) ,
@@ -244,8 +244,5 @@ grunnlaget den nyeste versjonen erstattet.
 
 ## Åpent
 
-- Når kostgrunnlaget kan hentes fra OMS i stedet for fra fil.
-- Riktig kurs SEK–NOK og frakt per bestilling.
-- Bruk per år per artikkel, fra OMS når historikken finnes.
-- Ekte levetid, bruk per år, påslag for indirekte kost og lønnsindeks.
-- Om fortolling fra Sverige gir kost utover frakt (regnskap).
+Det som mangler i kostgrunnlaget (kurs, frakt, levetid, bruk per år, fortolling, henting fra OMS), står i
+[ikke-bygget.md](ikke-bygget.md).
