@@ -71,10 +71,9 @@ Svar fra Bjørn står i **fet**. Der det står «forslag», gjelder det til Bjø
   `PlanView` måler px per meter (ResizeObserver på svg-en) og gir lagene `u` (meter per skjermpiksel) og
   `detail: 'full' | 'compact'` (compact under 55 px/m) gjennom en kontekst. Miniplanen i 3D (`mini`) er alltid compact.
   Tilbudets plan blir compact av seg selv ved vanlig A4-bredde.
-- **A5 · Modulkjede på innervegg.** I mockupen står kjeden på motsatt side av veggpillen. **Pillen kommer i et senere
-  steg (Bjørn 4.11.2026): brukeren skal gjøre det meste rett på kanvas, uten å åpne skuffen.** Kjeden får derfor en
-  fast regel nå: den står på siden mot standens midtpunkt. Pillen legges senere på den andre siden, så de aldri
-  kolliderer. Kjeden skal ikke følge skuffens valgte side.
+- **A5 · Modulkjede på innervegg.** Kjeden står på siden mot standens midtpunkt, og veggpillen på den andre siden, så
+  de aldri kolliderer (`ui/plan/pill/pillAnchor.ts`; Bjørn 4.11.2026: brukeren skal gjøre det meste rett på kanvas,
+  uten å åpne skuffen). Kjeden skal ikke følge skuffens valgte side.
 
 ## Planen
 
@@ -260,7 +259,7 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
   slår, utenfor rekken. Det som ikke hører til en veggflate (møbler, frittstående tekstil, brikker i hjørner), skyves
   som før med `apart`.
 - **3D på tilbudet:** nummer på tekstilveggene.
-- Kalkylepanelet får `Pos.` senere. Ikke i denne bestillingen.
+- `Pos.` som kolonne i kalkylepanelet er ikke bygget ([ikke-bygget.md](ikke-bygget.md)).
 
 ## Tilbudet · `ui/quote/QuotePage.tsx`
 
@@ -300,16 +299,15 @@ Fase 1 endrer også planen på Tilbud og Arbeidsordre, fordi begge bruker `PlanP
 9. **Veggrisset:** kjeder, høyder og henvisningslinjer. Det kan bli endret når pillen tar over mye av skuffen, så
    det kommer sist.
 
-### Senere · veggpillen (egen bestilling)
+### Veggpillen (egen bestilling, bygget)
 
-Verktøylinje ved valgt vegg på kanvas, så det meste kan gjøres uten skuff. Den legges på motsatt side av modulkjeden
-(A5) og skal aldri dekke et mål.
+Verktøylinje ved valgt vegg på kanvas, så det meste kan gjøres uten skuff. Den står på motsatt side av modulkjeden
+(A5) og skal aldri dekke et mål ([pille-og-skuff.md](pille-og-skuff.md)).
 
 Når en PR er inne, oppdateres [kodekart.md](kodekart.md) med nye filer.
 
 ## Utenfor denne bestillingen
 
-- Snekret vegg som produkt (A3).
-- `Pos.` i kalkylepanelet.
+- Snekret vegg som produkt (A3) og `Pos.` i kalkylepanelet: begge står i [ikke-bygget.md](ikke-bygget.md).
 - Farge per plate er bygget i appen (`v.decor`). Mockupen hadde bare farge per vegg, så her er appen foran.
 - Trykksiden: mockupen antok at trykket alltid sitter på standsiden. Appen har `side` på folien og skal bruke den.

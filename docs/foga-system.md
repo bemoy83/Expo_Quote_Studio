@@ -206,7 +206,7 @@ retning i steg på 50 mm, mellom stolpene.
   over et dørstykke. Den kan også henge på en annen drager hvor som helst.
 - Krysser den en vegg mellom stolpene, deles den der og henger på en toveis krok.
 - Mot InFrame (tekstil utenpå veggen) heves den som ellers (T13); da står 94 × 80 med 600 oppå veggen i stedet for
-  kroken. Ingenting på platen stopper benet, bare fysiske konflikter som tekstilvegg (senere snekret vegg).
+  kroken. Ingenting på platen stopper benet, bare fysiske konflikter som tekstilvegg.
 - En fri ende utenfor rasteret får egen stolpe med fotplate.
 - En drager på krok holder veggen der (Bjørn 10.11.2026): fotplater og støttedrager regnes for strekningene mellom
   holdte punkter, platene står fortsatt på stolpene.
@@ -318,7 +318,7 @@ romvegger som takdragerne ikke holder, også når takdragerne er på (`calc/wall
 
 Bjørn 31.10.2026 og 7.11.2026. Frittstående er samme tekstilvegg som InFrame, montert på fotplater i stedet for på
 en systemvegg: samme 43TX-ramme, samme stag, skjøt og duk, men med tekstil på begge sider. Den er ikke en del av
-systemveggen: den lager ikke rom og kan ikke ha dør (tekstildør med overstykke kommer senere).
+systemveggen: den lager ikke rom og kan ikke ha dør (tekstildør er ikke bygget, se [ikke-bygget.md](ikke-bygget.md)).
 
 - **Én tekstilvegg, én pensel** (Bjørn 31.10.2026): tekstilveggen er den samme, forskjellen er bare montering.
   En strek tegnet på en systemveggs linje blir tekstilvegg på veggen (InFrame, festet med 520, på siden streken ble
@@ -328,7 +328,7 @@ systemveggen: den lager ikke rom og kan ikke ha dør (tekstildør med overstykke
   penselen viser modulen på 1 m et klikk lagrer, et drag vokser fra den i hele meter, og med **Shift eller «Fin»**
   viser den 250 under pekeren og draget vokser i 250-steg (X5, V1). Shift midt i draget går videre fra det
   som er tegnet. Minst 0,25 m. Alle pensler bruker samme grid. Kan stå hvor som helst på standen der volumet tillater det (F1, F2): langs en systemvegg med fotplatene utenfor justeringsføttene (minst 220 mm fra veggens linje med 740), i T mot den eller ende mot ende, men ikke gjennom den. Nærmere enn fotplatene tillater monteres den på veggen (X13). Ender den mot en systemvegg, stopper den mot stolpenes flate, 20 mm fra veggens senterlinje (F1); med tekstilramme på den siden ved rammens front, 60 mm (X11).
-- Høyde **2540** (som systemveggen med føtter). Høye vegger kommer senere.
+- Høyde **2540** som standard (som systemveggen med føtter); høyere etter X14.
 - **Topp- og bunnskinne** i 43TX går hele rammen. Over **5000 mm** skjøtes de i like lange stykker; rammen er
   fortsatt ett rektangel, ikke to rygg i rygg. Skjøten er 2 × **609** (871 037 92), eller 4 × **604** i sporet når
   begge ender er holdt og profilen ikke kan tres (X6), med ett stag 150 mm fra hver side.

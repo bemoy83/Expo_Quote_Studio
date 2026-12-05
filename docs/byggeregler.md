@@ -3,6 +3,8 @@
 Alle byggetekniske regler appen følger, med nummer, én gang. Hver regel sier hva som gjelder, hvem som bestemte den og
 når, hvor verdiene står, hvilken kode som gjør det og hvilken test som passer på det. Bakgrunn, mål og tverrsnitt står
 i [foga-system.md](foga-system.md), veggbegrepene i [vegger.md](vegger.md), pris og tid i [prismodell.md](prismodell.md).
+Registeret sier bare hva som er bygget. Det som er bestemt eller ønsket, men ikke bygget, står i
+[ikke-bygget.md](ikke-bygget.md).
 
 ## Slik brukes registeret
 
@@ -17,7 +19,8 @@ i [foga-system.md](foga-system.md), veggbegrepene i [vegger.md](vegger.md), pris
   test som viser til den, at filene finnes, og at koden ikke viser til et nummer som ikke står her.
 
 Formen er: **Nummer Navn.** Regelen. *Kilde · verdier · kode · test.*
-Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» etter kilden, med hva som mangler.
+Er en del av regelen bestemt, men ikke i koden ennå, føres den delen i [ikke-bygget.md](ikke-bygget.md) med regelnummeret,
+og flyttes inn i regelen når den bygges.
 
 ## V · Systemvegg
 
@@ -47,7 +50,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   (2490 − 40 − 30); platen står 8 mm inn i hver stolpe og 10 mm inn i skinnene. Én plate har samme farge på begge sider.
   *Bjørn 31.10.2026 · `RECIPES.wall.plate`, `rules.wall.plate` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
 - **V6 Standvegg er låst.** Veggene standtypen gir er standvegger: de kan ikke viskes, flyttes eller få dør. En vegg er
-  standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten. Unntaket med nabogodkjenning er ikke bygget.
+  standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts` · test `src/domain/standWalls.test.ts`*
 - **V7 Innervegg.** Tegnes hvor som helst på standen, også ut mot kanten, men blir aldri standvegg. Flyttes i hele
   meter, med Shift eller «Fin» i 250 (V9, Bjørn 15.11.2026), ikke inn på en standvegg. Frittstående flyttes i begge retninger. Koblet til andre vegger flyttes den med dem som én gruppe (M2), og er gruppen koblet til en standvegg eller romvegg, bare til siden (M3).
@@ -64,8 +67,8 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   hvor veggene står og lagres ikke: flyttes veggen, er modulen hel igjen. En modul med dør deles ikke. De to delene
   beholder fargen modulen hadde, og er hver sin flate for farge. Veggrisset (også arbeidsordrens veggriss med hyller) viser delene som egne plater med stolpen
   mellom og c/c-kjeden gjennom den, og penselen farger én del om gangen. Tøm tar hele modulen delene ble kappet av; langs
-  en vegg utenfor metrelinjene går Tøm-streken på veggens linje i 250. Print og felt (hyller, dekal) per del er ikke
-  bygget ennå: en delt plate tar ikke print.
+  en vegg utenfor metrelinjene går Tøm-streken på veggens linje i 250. En delt plate tar ikke print, og delene har ikke
+  egne felt for hyller og dekal.
   *Bjørn 14.11.2026 · kode `src/domain/walls.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx`, `src/ui/workorder/ShelfElevation.tsx`, `src/ui/plan/pointer/stroke.ts` · test `src/domain/wallMeet.test.ts`, `src/domain/snapGrid.test.ts`*
 - **V11 Delt standvegg.** Deles en standvegg arrangøren betaler (V10), beholder og fakturerer arrangøren den hele modulen
   den var, med sine stolper. Utstilleren betaler delingen: de korte modulene (V1) og stolpen mellom dem. Delene er
@@ -91,7 +94,6 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   pekeren er forbi midten av den. Tøm gjør det samme. Standkanten er en metrelinje, så en vegg dit får ikke mål (V12).
   Takdragerreglene gjelder som før: langs en åpen side hele meter og halvmeteren sist (T2, T18), en tverrdrager fra en
   skjøt likedan, støttedrageren 3 m fra hjørnet (T7) og fotplater når veggene står fritt (S2).
-  Andre mål og diagonaler kan komme senere, men ikke nå.
   *Bjørn 15.11.2026 · kode `src/ui/panel/StandSettings.tsx`, `src/domain/grid.ts`, `src/calc/lines/walls.ts`, `src/ui/plan/PlanView.tsx`, `src/domain/runDraw.ts`, `src/domain/snapGrid.ts`, `src/ui/plan/pointer/stroke.ts`, `src/domain/wallOffsets.ts`, `src/domain/innerBeams.ts` · test `src/calc/halfMetreStand.test.ts`, `src/domain/halfMetreStand.test.ts`, `src/calc/halfMetreBeams.test.ts`*
 
 - **V15 Plateregelen: farge og print på plater.** Én regel for alle plater av Foga-profiler og veggplater, hva produktet
@@ -136,9 +138,9 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   overstykker. Høyden velges per vegg i veggskuffen («Høyde»); en hevet bakvegg hever ikke et rom. Et roms side er en vegg
   som alle andre og heves på samme måte (Bjørn 28.11.2026: «en vegg er en vegg»): høyden står på rommet per side
   (`Room.raise`), følger siden når rommet flyttes eller endrer størrelse, og blir med når rommet gjøres om til vanlige
-  vegger. Motoren regner høyden per modul (`BuiltModule.raise`), så trinn i en vegg kan komme. Stolpeskjøten
+  vegger. Motoren regner høyden per modul (`BuiltModule.raise`). Stolpeskjøten
   plukkes som ferdig enhet (94 med 609). Veggrisset og 3D viser det øvre feltet, 292 og stolpeskjøtene, med
-  høydekjeden 2540 + stykket. Arbeidsordren sier hvor mange meter som er hevet og tegner veggriss av hver hevet vegg. Å bygge en høy vegg fra bunnen (92 i bunn, uten fot, topp 3040) er ikke med nå.
+  høydekjeden 2540 + stykket. Arbeidsordren sier hvor mange meter som er hevet og tegner veggriss av hver hevet vegg.
   *Bjørn 27.11.2026 · `rules.wall.raise`, `RECIPES.wall.raise` · kode `src/domain/raise.ts`, `src/domain/rooms.ts`, `src/domain/walls.ts`, `src/foga/fromVariant.ts`, `src/foga/engine.ts`, `src/ui/plan/elevation.tsx`, `src/ui/scene3d/build/walls.ts`, `src/ui/scene3d/build/frame.ts`, `src/ui/names.ts` · test `src/domain/raise.test.ts`, `src/calc/raisedWall.test.ts`, `src/ui/names.test.ts`*
 - **V19 Høyder.** Toppen er 2540 pluss lagerlengden på stykket som skjøtes på: 540 → 3080, 1040 → 3580, 1540 → 4080,
   2040 → 4580 og 2490 → 5030 (salgstrinnene 3–5 m). Lengdene ligger som data. Lagerlengdene
@@ -463,7 +465,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
     veggens linje, på flater som danner samme hjørne. 92LTX står inntil begge stolpeflatene, uten beslag. Rammene
     løper da til der senterlinjene krysses, og ingen 520 trengs i den enden (X2). Til brukeren løser opp hjørnet (M5)
     står rammene slik; en ramme alene i hjørnet stopper som før (X2).
-  - Bare rammer med samme høyde kobles, foreløpig (Bjørn 21.11.2026). En ramme med hjørneende er en kapplengde (X9).
+  - Bare rammer med samme høyde kobles (Bjørn 21.11.2026). En ramme med hjørneende er en kapplengde (X9).
   - Skinnene stopper der 92LTX-ens ben slutter: benet regnes fra ytterhjørnet, en halv rammedybde utenfor senterlinjen
     (37 mm fra hjørnepunktet med dagens mål). Duken på utsiden av hjørnet er en halv rammedybde lengre og på innsiden
     like mye kortere per hjørne. Målene regnes av profilene, aldri som faste tall.
@@ -667,8 +669,7 @@ Er en del av regelen bestemt, men ikke i koden ennå, står det «ikke bygget» 
   den tas av eller settes på en vegg; hvor den står leses av plasseringen (X13). 43TX har alltid to sider, A og B;
   plasseringen avgjør hvilke som er synlige: begge på fotplater, siden ut fra veggen når den er montert. Lengde er
   rammens lengde fra ende til ende for alle; på vegg vokser den i spennet sitt (X2, X4), på fotplater fra enden den
-  startet i (F2). Høyden er fri innenfor de samme grensene (X14, X17); på fotplater står den alltid på gulvet. En
-  tekstilramme kan også henges fra taket som et skilt (ikke bygget).
+  startet i (F2). Høyden er fri innenfor de samme grensene (X14, X17); på fotplater står den alltid på gulvet.
   Én pille og én skuff: pillen heter «Tekstilvegg» med posisjon og synlig mål (X16), motiv på siden som vises og
   standardlengdene til en kappet ramme (X9), på vegg og på fotplater. Bare det monteringen gir, kommer i tillegg: på
   vegg bytte til veggen, «Fyll ledig vegg», hjørnene (M5), «Hev veggen» (X15) og «Løsne» fra veggen; på fotplater
@@ -786,8 +787,7 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
   på en støtteplate 750 (under en vegg som står fritt, S2, eller under en takdragers egen stolpe, T12), på fotplatene
   under en annen tekstilvegg eller på en justeringsfot. Møbler står ikke på en fotplate, verken under tekstilvegger
   eller systemvegger; disker står over fotplater på innsatser (K23). En endring som ville lagt noe der, avvises med en
-  melding som sier hva som er i veien; det som alt lå slik, blir stående. Enveis
-  fotplater finnes om det trengs senere.
+  melding som sier hva som er i veien; det som alt lå slik, blir stående.
   *Bjørn 21.11.2026 · `RECIPES.wall.footprint`, `RECIPES.textileFrame.feet`, `RECIPES.wall.support.foot` · kode `src/domain/textile/free.ts`, `src/domain/textile/mount.ts`, `src/calc/footPlates.ts`, `src/domain/objects.ts`, `src/ui/edits.ts` · test `src/domain/textile/free.test.ts`, `src/domain/textile/mount.test.ts`, `src/calc/footPlates.test.ts`, `src/ui/edits.test.ts`*
 
 ## G · Gulv
@@ -838,7 +838,7 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
 - **H6 Hvor hyller kan stå.** Ikke i dørfelt eller åpning, ikke der en tekstilvegg dekker feltet eller holder stolpen,
   ikke på frittstående tekstil (43TX er ikke 94). Hver stolpe må ha ledig kanal mot hyllens side, eller være et
   innvendig hjørne (H9): går en annen vegg ut fra stolpen mot den siden, står hyllen i hjørnet på 01-skinne. Foran print
-  og dekal er lov. Heng skal stå bare mellom stolper med ledig kanal (heng er ikke bygget ennå).
+  og dekal er lov.
   *Bjørn 8.11.2026, endret 10.11.2026 · kode `src/domain/fittings.ts`, `src/domain/shelves/corners.ts` · test `src/domain/shelves/shelves.test.ts`, `src/domain/shelves/corners.test.ts`*
 - **H7 Pris per hylle.** Samme pris per hylle alene og i rad, som systemvegg (fast katalogpris; kostmotoren gir kost og
   tid). Direkte tid 1,5 min opp og 1 min ned per hylle, også i hjørner. Indirekte tid per ordre kommer i tillegg:
@@ -859,8 +859,8 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
   kanal mot hyllen brukes av den andre veggen, så hjørneenden av hyllen står på en 01-skinne på den andre veggens
   hjørnefelt (H12), og det feltet må kunne ta den (ikke åpning eller dør, ikke dekket av tekstil). To hyller i samme høyde
   i hjørnets to felt møtes (H11), alle andre der står alene (H10). Hyller i de to hjørnefeltene holder lysmålet i H5 også
-  på tvers av hjørnet, ellers treffer platene hverandre. Et felt med hjørne i begge ender (1 m mellom to vegger) kommer
-  senere. Samme artikkel 6311 og pris per hylle som ellers (H7); forskjellene står på plukklisten og arbeidsordren.
+  på tvers av hjørnet, ellers treffer platene hverandre.
+  Samme artikkel 6311 og pris per hylle som ellers (H7); forskjellene står på plukklisten og arbeidsordren.
   *Bjørn 10.11.2026 · `RECIPES.shelf.corner` · kode `src/domain/shelves/corners.ts`, `src/domain/shelves/model.ts` · test `src/domain/shelves/corners.test.ts`*
 - **H10 Hjørnehylle alene.** Hjørne hylleplate 960 × 290 (H13) på hjørnefeltet. Ved hjørnet ligger platens
   forkant oppå en 91 kappet 80 mm (uten flens) i en 01-skinne på den andre veggen, 200 mm ut fra hjørnestolpen til
@@ -1038,7 +1038,7 @@ K22 standardvarene og K23 disker over en fotplate.
   platen ville vært. Hver dør er lysåpningen / 2 + 10 (overlapp) + 10 (skinnespor) bred: 500 i lysåpning 960, 375 i 710
   og 250 i 460. En dør skjøvet helt inn i sporet går da fortsatt 10 forbi midten. Den andre døren står rett innenfor den
   første, så de glir forbi hverandre. Skinnene står, også bunnskinnen. Ikke på deler på 250: «Skyvedør går ikke på en
-  del på 250». Lås er ikke bygget. Tid, plassholder: 2 min opp og 1 ned per skyvedør (Bjørn 13.11.2026). Tilbudet sier
+  del på 250». Tid, plassholder: 2 min opp og 1 ned per skyvedør (Bjørn 13.11.2026). Tilbudet sier
   «1 skyvedør», én per lysåpning med dør.
   *Bjørn 13.11.2026 · kode `src/foga/counter.ts` (`doorLeaves`), `src/domain/podiumFaces.ts` (`takesDoor`) · test `src/domain/podiumFaces.test.ts`, `src/calc/podium.test.ts`*
 - **K18 Høyde per seksjon.** Høyden på en seksjon som står, endres i skuffen eller med høydegrepet (X14, ett grep for
@@ -1115,8 +1115,7 @@ K22 standardvarene og K23 disker over en fotplate.
   regner med per meter.
   *Bjørn 31.10.2026 · kode `src/foga/fromVariant.ts` · test `src/calc/calc.test.ts`*
 - **P4 Arbeidsordre.** Arbeidsordren er plukklisten montøren får: uten art.nr. for Foga-deler og uten bestanddelene i
-  ferdige enheter. Den egne siden Plukkliste er fjernet (Bjørn 8.11.2026); en samlet plukkliste for et helt
-  arrangement hører til OMS senere.
+  ferdige enheter. Den egne siden Plukkliste er fjernet (Bjørn 8.11.2026).
   *Bjørn 2.11.2026 · kode `src/ui/workorder/WorkOrderPage.tsx` · test `src/foga/engine.test.ts`*
 
 ## B · Hvem bygger
@@ -1152,54 +1151,3 @@ K22 standardvarene og K23 disker over en fotplate.
   Farge på øvre felt løses fortsatt med arrangørens plate rygg i rygg (V20). Baksiden av en ramme over veggen sin
   løses ved å heve veggen (X15).
   *Bjørn 28.11.2026 · `rules.neighbour` · kode `src/domain/neighbour.ts`, `src/domain/decor.ts`, `src/ui/edits.ts`, `src/ui/plan/pill/wall.tsx`, `src/ui/plan/WallDrawer.tsx`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/quote/QuotePage.tsx` · test `src/domain/neighbour.test.ts`, `src/ui/edits.test.ts`*
-
-## Ikke bygget ennå
-
-Bestemt eller nevnt, men ikke i koden. Regelnummeret viser hvor det hører hjemme. Når et punkt bygges, flyttes det inn
-i regelen og strykes her.
-
-**Vegg og hevet vegg**
-- V18: trinn i én vegg i skuffen (motoren regner høyden per modul), og høy vegg bygget fra bunnen
-  (92 i bunn, uten fot, topp 3040).
-- V6: endre standvegg med nabogodkjenning.
-- V14: andre mål og diagonaler på standarealet.
-- V15: print, dekaler og diskfarger inn i dekorregisteret (trinn B1b og B2). Høydeadressen finnes nå for fargen på øvre felt (`/upper`, V20); print og dekaler ligger fortsatt per modul, med `Foil.upper` for øvre felt.
-- Veggmål på arbeidsordren (`wallMeasures`) er slått av (Bjørn 14.11.2026).
-- Veggskuffen: velge flere felt samtidig, og velge felt (også øvre felt, V20) ved klikk i plan eller 3D (parkert, se vegger.md).
-- Snekret vegg som produkt.
-
-**Tekstil**
-- X11: velge type hjørne der en frittstående tekstilvegg møter en ramme på vegg (Bjørn 20.11.2026: 92LTX er bedre enn å
-  stoppe mot rammen, fordi alle profilkanalene for tekstil er tilgjengelige, mens en utenpåliggende ramme sperrer
-  kanalene og må monteres etter tekstilen).
-- X7: hjørne mellom rammer med ulik høyde (bare like høyder kobles, foreløpig), og tekstil i T (hoppet over for nå).
-- X18: tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme her
-  (X14).
-- X19: kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
-  plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
-- Tekstildør med overstykke, «Kun ramme» (ramme uten duk), og LED med Samba-duk foran (appen tegner ikke LED ennå).
-
-**Disk og podie**
-- K17: lås på skyvedør.
-- K9, K17, K19: tidene er plassholdere til de er målt.
-
-**Hylle og heng**
-- H6: heng (egen pensel, bare mellom stolper med ledig kanal).
-- H9: felt med hjørne i begge ender (1 m mellom to vegger).
-- H11: ensom hjørneplate foran på 91F i tvillingskinnen når et møtende par låser den (Bjørn vurderer).
-
-**Takdrager og støtte**
-- Hevede takdragere på hevet vegg (Bjørn 27.11.2026: senere).
-- F2: enveis fotplater om det trengs.
-
-**Kost og pris**
-- Plassholder-art.nr: øyebolt M5 (S9), gjennomgående øyebolt for 43TX (X14), korte moduler 6121–6123 (V1), forhøyning 6124 (V22).
-- Kuber (frittstående eller hengende fra taket), ikke et veggprodukt.
-- Fra OMS senere: standtype og kjøpt areal, arrangørens farge, lagerstatus, kunderabatter, ramme og trykk solgt hver
-  for seg.
-
-**Verktøy og visning**
-- Shift med trykk midt i draget omarbeides likt for alle penner.
-- Tøm i 3D.
-- Pillens hode er skjult under 820 px bredde.
-- Veggpillen på motsatt side av modulkjeden (A5 i arbeidstegning.md), og `Pos.` i kalkylepanelet.

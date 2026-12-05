@@ -16,7 +16,8 @@ src/
   persistence/  sketch file format (versioned) and localStorage
 ```
 
-The build system is Foga System; how it works and what is still open is in `docs/foga-system.md`.
+The build system is Foga System; how it works is in `docs/foga-system.md`.
+Everything decided or wanted but not built yet is listed in one place, `docs/ikke-bygget.md`.
 Stand walls, inner walls and room walls (terms and what each may do) are locked in `docs/vegger.md`.
 
 The stand model is the single source of truth. Plan, 3D, calc, quote and production are derived from it.

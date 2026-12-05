@@ -111,8 +111,9 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
   markerer linjen den er priset på (en dør, en tekstilvegg, et møbel, platebyttene i en standvegg). En linje man holder
   over, eller har åpnet med et trykk, markerer bare det den priser i planen og demper resten. Den velger aldri noe.
   Det som ikke har posisjonsnummer (vegger, takdrager, gulv), går på gruppen. Hyllene har ett nummer (Bjørn 1.12.2026).
-- **Hvem som ser hva** står ett sted (`ui/calc/view.ts`): selgeren i dag, kunden senere, som aldri ser kost, DG,
-  «Internt», artikler eller arrangørens linjer. Brukere er ikke bygget ennå.
+- **Hvem som ser hva** står ett sted (`ui/calc/view.ts`): selgeren og kunden, som aldri ser kost, DG,
+  «Internt», artikler eller arrangørens linjer. Appen viser selgerens visning (`AUDIENCE`); brukere står i
+  [ikke-bygget.md](ikke-bygget.md).
 - **DG-mål for en gruppe og standen** er utledet, ikke et eget tall (Bjørn 30.11.2026): hver prisartikkel har sitt
   mål fra hva den er (utleie, arbeid, salg; `parametere.dg`) og dermed en målpris, kost × (1 + indirekte) / (1 − mål).
   En linjes målpris er summen av artiklenes; en gruppe eller standen er under målet når summen av linjene er under
@@ -151,10 +152,10 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
 I appen i dag er dette `PriceItem` (`src/cost/items.ts`) og `PricingData` (`src/pricing/data.ts`), `pricing` og `cost` i katalogen
 (`src/catalog/types.ts`), og `priceLine` som viser hvordan en linje prises.
 
-## 7. Senere, eies av OMS
+## 7. Eies av OMS
 
-- Kunderabatt og prislister per kunde eller messe. Kan eksponeres via API.
-- Ramme (leie) og trykk (salg, kan gjenbrukes) solgt hver for seg, slik at faste kunder kan leie rammen på nytt.
+Kunderabatt og prislister per kunde eller messe, og ramme og trykk solgt hver for seg, hører til OMS og er ikke
+bygget. De står i [ikke-bygget.md](ikke-bygget.md).
 
 ## 8. Avklart 31.10.2026
 

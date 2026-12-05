@@ -34,16 +34,16 @@ hva slags vegg det er.
 
 ## Hvorfor skillet er viktig
 
-1. **Kjøpt areal.** Standvegger er knyttet til arealet utstilleren har kjøpt. En senere versjon kan hente standtypen
-   fra kunden sitt kjøpte areal, slik at valget av standtype faller bort.
+1. **Kjøpt areal.** Standvegger er knyttet til arealet utstilleren har kjøpt. Standtypen kan da hentes
+   fra kunden sitt kjøpte areal i OMS, slik at valget av standtype faller bort (ikke bygget, se [ikke-bygget.md](ikke-bygget.md)).
 2. **Fakturamottaker.** Messearrangøren baker ofte standveggene inn i prisen for standarealet. Løpemeter standvegg kan
    derfor faktureres arrangøren, mens innervegger og romvegger faktureres utstilleren. Se under.
 
 ## Hvem betaler standveggene
 
 Bygget 31.10.2026. Prosjektet (messen) har innstillingen **Standvegger betales av: Arrangør / Utstiller**, standard
-Arrangør, og **Arrangørens farge**, standard hvit RAL 9010. Den skal senere komme fra prosjektet i OMS, sammen med kjøpt
-areal. Innstillingen står i standbrikken øverst til venstre på tegneflaten (fra 2.11.2026; før i
+Arrangør, og **Arrangørens farge**, standard hvit RAL 9010 (fra prosjektet i OMS er ikke bygget, se [ikke-bygget.md](ikke-bygget.md)).
+Innstillingen står i standbrikken øverst til venstre på tegneflaten (fra 2.11.2026; før i
 «Kunde og prosjekt»). Ny arrangørfarge maler om stander som hadde den gamle fargen (`defaultPlate`), så de
 ikke får platebytte; en stand i en annen farge er utstillerens valg og blir stående. I koden: `Project.standWalls`,
 `standWallTerms` og `setStandWallTerms` (`domain/variant.ts`).
@@ -143,7 +143,7 @@ vei tilbake til paletten (`FeltPanel` i ui/plan/wallDrawer/panels.tsx):
   også det Print og Dekal bruker. «+ Dekal» legger en dekal midt i feltet (ikke på et printet felt) og velger den, så
   bytter et motiv dekalens motiv. Med hele veggen valgt har
   Profilering «+ Tekstilvegg» og motivene som dras til veggen.
-- **Hyller og heng**: tilbehør som festes i feltet, én seksjon per slag (hyller nå, heng senere). «Hylle til i feltet»
+- **Hyller og heng**: tilbehør som festes i feltet, én seksjon per slag (i dag hyller; heng er ikke bygget). «Hylle til i feltet»
   legger til og velger hyllen. En valgt hylle har «Farge og profilering» nederst tilbake til feltet; fjernes hyllen, står
   du på feltets hyller igjen. Tilbehørssiden er bygget for å skalere: nye slag får en egen seksjon der.
 - Hele veggen har de samme to sidene (Bjørn 9.11.2026). «Hyller og heng» med hele veggen valgt fyller veggen med
@@ -178,7 +178,7 @@ vei tilbake til paletten (`FeltPanel` i ui/plan/wallDrawer/panels.tsx):
 - Viskelæret i fargeseksjonen («Fjern farge og print», Byggeregel V15) tar feltets egen farge og printen på denne siden
   (`clearSurface` i domain/paint.ts). Dekaler og hyller fjernes én og én. Et felt har ingen søppelbøtte øverst: det kan
   ikke fjernes.
-- Ikke bygget (parkert): velge flere felt samtidig, og velge felt ved klikk i planen eller 3D.
+- Ett felt velges om gangen, i skuffen. Flere felt og valg ved klikk i plan eller 3D står i [ikke-bygget.md](ikke-bygget.md).
 
 ## Print på hele plater
 
@@ -216,10 +216,9 @@ siden skuffen viser (domain/print.ts):
 - Pris: 8021 per plate. Et motiv strukket over flere plater gir i tillegg én linje 8022 «Tilpasning av trykkfil over
   flere plater» per motiv. Trykklisten i arbeidsordren har én fil per plate, med «2 av 6» for strukne motiv.
 
-## Unntak som ikke er bygget
+## Standveggen er låst helt
 
-Med godkjenning fra nabostanden kan en standvegg i praksis endres. Det er sjelden og ikke verdt å modellere nå, så appen
-låser standveggene helt.
+Appen låser standveggene helt (V6). Å endre en standvegg med nabogodkjenning er ikke bygget, se [ikke-bygget.md](ikke-bygget.md).
 
 ## Eldre skisser
 
