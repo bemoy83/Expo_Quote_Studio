@@ -424,8 +424,12 @@ og flyttes inn i regelen når den bygges.
   fra), en strek alle andre steder står på fotplater. I skissen er hver tekstilvegg derfor lagret likt: én strek i
   planen (fra, til, side A og B, høyde), uten adresse på en vegg. Hvordan den er montert, leses av hvor den står
   (X13). Slik tegnes, kobles og løses alle tekstilvegger med samme system (Bjørn 21.11.2026: «veggmontert er bare enda
-  en kobling»).
-  *Bjørn 31.10.2026, 6.11.2026, 7.11.2026 («frittstående er InFrame på fotplater») og 21.11.2026 · kode `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts` · test `src/domain/textile/brush.test.ts`, `src/domain/textile/mounts.test.ts`*
+  en kobling»). Felles for vegg og disk: rammen er montert når den står mot en Flex-flate den kan festes til, og bare
+  det plassen ikke kan fortelle, lagres (Bjørn 5.12.2026). En frittstående ramme kan aldri stå på en veggs
+  monteringslinje (veggens fotplater holder den minst 220 mm unna, F2), så på vegg lagres ingenting. En disk står på
+  innsats over en fri rammes fotplater (K23), så en fri ramme inntil disken står der en montert gjør: der lagres disken
+  rammen er montert på (K24).
+  *Bjørn 31.10.2026, 6.11.2026, 7.11.2026 («frittstående er InFrame på fotplater»), 21.11.2026 og 5.12.2026 · kode `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts` · test `src/domain/textile/brush.test.ts`, `src/domain/textile/mounts.test.ts`*
 - **X2 Ramme på systemvegg.** Hvor rammen står, avgjør X19. Fyller den et spenn, er bredden spenn − 20 − 10 (sentrert i spennet); brutto over en fri ende er den c/c + 40. Høyde 2540 eller tekstilens egen. 43TX gjæret,
   2B + 2H, 617 i alle fire hjørner, festet med 520 (med 503) til stolpe 94, inntil stolpens flate uten luft (rammen
   står 20–60 mm ut fra veggens linje). Antall 520 følger fotplateregelen (S3, S4, X8): ingen mer enn 3 m fra hverandre,
@@ -581,7 +585,8 @@ og flyttes inn i regelen når den bygges.
     (X2, X4), som en strek langs veggen. Med Løsne eller Alt slipper den forbi magneten og kan stå fritt langs veggen
     (F2); bare rett på veggens linje monteres den da, for der kan den ikke stå fritt.
   - *Løsne:* samme «Løsne» i pillen som tar vegger fra hverandre (M5) gjør den frittstående der den står, rett foran
-    veggen så nær fotplatene tillater (F2), like lang.
+    veggen så nær fotplatene tillater (F2), like lang. På en disk gjør «Løsne» den fri der den står, inntil disken
+    (K24).
   - *Av:* dras en tekstilvegg på systemvegg ut forbi magneten på sin egen side, står den fritt på fotplater der den
     slippes, like lang; nærmere holder magneten den på veggen, og langs veggen flyttes den langs flaten.
   - Siden som vender ut beholder duk og motiv. Siden mot veggen huskes og kommer tilbake når den tas av igjen. En
@@ -1104,10 +1109,14 @@ K22 standardvarene og K23 disker over en fotplate.
   kloss 20 × 20 × 7 mm under hver stolpe med innsats.
   *Bjørn 16.11.2026 · `RECIPES.counter.insert` · kode `src/domain/counters.ts`, `src/calc/context.ts`, `src/calc/textile/free.ts`, `src/calc/lines/objects.ts`, `src/foga/engine.ts`, `src/ui/scene3d/build/counter.ts`, `src/ui/plan/podiumDrawer/PodiumDrawer.tsx` · test `src/calc/counterInserts.test.ts`*
 - **K24 Tekstilvegg utenpå disk.** En disk og en vegg er samme byggesystem (Flex), så en tekstilramme monteres på en
-  disk som på en vegg: den leses av plassen mot diskens Flex-flate (X1, X13), aldri lagret. Diskens flate står 10 mm ut
+  disk som på en vegg, mot diskens Flex-flate (X1, X13). Plassen alene skiller den ikke fra en frittstående ramme
+  inntil disken (K23), så rammen husker disken sin (`Textile.counter`): den er montert bare når den har en disk og står
+  mot en lukket side av den. En ramme tegnet frittstående er fri, også helt inntil en disk (fotplater, duk på begge
+  sider, disken på innsats). «Løsne» i pillen og skuffen gjør en ramme på disk fri der den står (Bjørn 5.12.2026). Diskens flate står 10 mm ut
   fra nodelinjen (vegg 20 mm), så rammen står med midten 30 mm ut. Pennen på en diskside (innen 300 mm utenfor eller
   250 mm innenfor) setter rammer langs hele siden; de flyttes, snus og fjernes med disken, og en ramme som fjernes, er
-  borte til pennen setter den igjen.
+  borte til pennen setter den igjen. Rammer følger bare disken de husker; åpnes siden eller fjernes disken, faller
+  rammen bort (den blir ikke fri av seg selv, for da fikk den fotplater midt i disken).
   - *Lengde:* rammen ligger i flukt med disken, 1020 per meter (kapp, X9, med kapptillegg). Den er like høy som disken
     (ytterhøyde, CC + 40), én ramme per høyde: der høyden skifter, deles den på noden, butt mot butt.
   - *Åpninger:* en åpen side eller skyvedør er en åpning rammen ikke kan stå over (K5); rammen slutter i flukt med
@@ -1120,7 +1129,7 @@ K22 standardvarene og K23 disker over en fotplate.
     innsats (K23). Bare utsiden er synlig, så den har én tekstil.
   - *Tilbud og tegning:* samme tekstilvegg og samme linje per størrelse («på disk»), samme skuff uten mål og grep (målene
     er diskens). En 6560 med tekstil er fortsatt 6560, med en linje for tekstilen.
-  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/scene3d/build/textile.ts` · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`*
+  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts` · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`*
 
 ## P · Plukkliste og arbeidsordre
 

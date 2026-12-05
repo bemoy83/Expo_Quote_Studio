@@ -146,7 +146,8 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   hvor langt ut flaten står, `mountOffset` = flaten + en halv ramme, `onFace`; en systemvegg gir én flate på hver side,
   `wallFaces`; en disk én flate per lukket side, `counterFaces`, K24), X1, X13, M1. Rammer på disk:
   `domain/textile/onCounter.ts` (`settleCounterTextiles` legger dem kanonisk per strekk, `carryCounterTextiles` lar dem
-  følge disken, `addCounterTextile` for pennen), regnet som frie rammer med `mount: 'disk'` (`calc/textile/free.ts`
+  følge disken, `addCounterTextile` for pennen, `loosenCounterTextile` for Løsne); disken rammen er montert på lagres
+  (`Textile.counter`), for plassen skiller den ikke fra en fri ramme inntil disken, regnet som frie rammer med `mount: 'disk'` (`calc/textile/free.ts`
   `counterFrames`). For vegg i `domain/textile/mounts.ts` (`mountOf`, `MOUNT_OFFSET`): `wallTextiles` gir rammene på vegg som visningen `TextileWall` (vegg, side, spenn langs
   veggen, aldri lagret), `freeTextiles` de frittstående (`FreeTextile` = `Textile`), og `withOnWall`/`putOnWall`/
   `withOnFeet` skriver dem tilbake. `carryTextiles` (i `ui/edits.ts` `edited`) lar veggendringer ta med rammene sine.

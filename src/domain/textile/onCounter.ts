@@ -1,6 +1,8 @@
 // Byggeregel K24 (Bjørn 5.12.2026): a 43TX frame mounted on the outside of a counter of Disker og podier. It is the same
 // textile wall as everywhere (X1): a run in plan, mounted because it stands against one of the counter's Flex faces
-// (domain/flexFaces.ts), never stored as such. The frames lie on the outside of the counter, never in a 92LTX corner;
+// (domain/flexFaces.ts) and holds that counter's id (`Textile.counter`): a frame standing free against a counter stands
+// in the same place, so unlike on a wall (F2) the place alone cannot say it is mounted. Only what the place cannot tell
+// is stored. The frames lie on the outside of the counter, never in a 92LTX corner;
 // the rules decide where each one ends, so after any edit the frames on a counter are written again as the rules build
 // them (`settleCounterTextiles`):
 //   - as high as the counter where it stands, one frame per height (they meet butt to butt at the node);
@@ -36,10 +38,13 @@ export interface OnCounter {
   t1: number;
 }
 
-/** Byggeregel K24, X13: the counter face run t stands against, or null. The longest overlap wins. */
-export function counterMountOf(objects: readonly PlacedObject[], t: Pick<Textile, 'from' | 'to'>): OnCounter | null {
+/** Byggeregel K24, X13: the face of its counter (`t.counter`) run t stands against, or null: none without a counter, or
+ *  off its closed sides. The longest overlap wins. */
+export function counterMountOf(objects: readonly PlacedObject[], t: Pick<Textile, 'from' | 'to' | 'counter'>): OnCounter | null {
+  if (!t.counter) return null;
   let best: OnCounter | null = null;
   for (const c of objects) {
+    if (c.id !== t.counter) continue;
     for (const f of counterFaces(c)) {
       const on = onFace(f, t);
       if (on && f.host.kind === 'counter' && (!best || on.t1 - on.t0 > best.t1 - best.t0)) best = { counter: c, face: f, side: f.host.side, t0: on.t0, t1: on.t1 };
@@ -190,6 +195,7 @@ export function settleCounterTextiles<T extends V>(v: T): T {
         ...(hasFace(seen) ? { [k]: seen } : {}),
         ...(hasFace(back) ? { [k === 'a' ? 'b' : 'a']: back } : {}),
         height: s.h / 1000,
+        counter: c.id,
       };
       replace.set(src.t.id, [...(replace.get(src.t.id) ?? []), run]);
     }
@@ -249,7 +255,9 @@ export function carryCounterTextiles<T extends V>(before: T, after: T): T {
     const f = best.f;
     const shift = mountOffset(f) - ((run.from[0] - f.from[0]) * f.normal[0] + (run.from[1] - f.from[1]) * f.normal[1]);
     const onto = (p: Point): Point => [r6(p[0] + f.normal[0] * shift), r6(p[1] + f.normal[1] * shift)];
-    return [{ ...t, from: onto(run.from), to: onto(run.to) }];
+    // Its counter now: the same, or the one it stands at when the link was broken
+    const counter = f.host.kind === 'counter' ? f.host.counter.id : t.counter;
+    return [{ ...t, from: onto(run.from), to: onto(run.to), counter }];
   });
   return changed ? { ...after, textiles } : after;
 }
@@ -259,7 +267,7 @@ export function sideFrames(v: V, id: string): string[] {
   const t = v.textiles.find((x) => x.id === id);
   const m = t && counterMountOf(v.objects, t);
   if (!m) return [id];
-  return v.textiles.filter((x) => onFace(m.face, x)).map((x) => x.id);
+  return v.textiles.filter((x) => x.counter === m.counter.id && onFace(m.face, x)).map((x) => x.id);
 }
 
 /** How near a counter side the textile pen takes it, mm from the outer face: outside as far as the counter pen reaches
@@ -291,13 +299,25 @@ export function addCounterTextile<T extends V>(v: T, counterId: string, side: Co
   if (!c?.sections?.length) return { error: 'Disken finnes ikke' };
   if (!stretchesOf(c, side).length) return { error: 'Siden er åpen eller har skyvedør: tekstilveggen kan ikke stå over en åpning' };
   const face = counterFaces(c).find((f) => f.host.kind === 'counter' && sameSide(f.host.side, side))!;
-  const on = (x: V) => x.textiles.filter((t) => onFace(face, t));
+  const on = (x: V) => x.textiles.filter((t) => t.counter === c.id && onFace(face, t));
   const had = on(v);
   const id = nextId(v.textiles.map((t) => t.id), 't');
   const [from, to] = runOf(c, side, side.a, side.b);
   // The frames already there keep their ids and faces: the new run only covers what they leave
-  const next = settleCounterTextiles({ ...v, textiles: [...v.textiles, { id, from, to }] });
+  const next = settleCounterTextiles({ ...v, textiles: [...v.textiles, { id, from, to, counter: c.id }] });
   const now = on(next);
   if (now.length <= had.length) return { error: 'Siden har tekstilvegg fra før' };
   return { v: next, id: (now.find((t) => !had.some((h) => h.id === t.id)) ?? now[0]).id };
+}
+
+/**
+ * Byggeregel K24, X13: «Løsne» on a frame on a counter: it lets go of the counter and stands free where it is, on foot
+ * plates with textile on both faces (F2), the counter lifted on inserts over them (K23). v itself when it is on none.
+ */
+export function loosenCounterTextile<T extends V>(v: T, id: string): T {
+  const t = v.textiles.find((x) => x.id === id);
+  if (!t?.counter) return v;
+  const free: Textile = { ...t };
+  delete free.counter;
+  return { ...v, textiles: v.textiles.map((x) => (x.id === id ? free : x)) };
 }
