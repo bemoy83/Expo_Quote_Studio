@@ -64,7 +64,7 @@ describe('X15 offering to raise the wall under a tall textile', () => {
     expect(raiseFor(tall(3.2).v, RULES, id)).toBe(1040);
     // Inside the wall: nothing to offer
     expect(raiseFor(tall(2.54).v, RULES, id)).toBeNull();
-    // The tallest textile (X14) stands on the floor, so the highest raise always takes it in
+    // The tallest textile (X14, 5040) stands 10 over the highest raise (5030), which it gets
     expect(raiseFor(tall(RULES.textile.maxHeight).v, RULES, id)).toBe(2490);
   });
 

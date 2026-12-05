@@ -10,7 +10,7 @@ import { HEIGHTS, heightName, outerHeight, setSectionHeight } from '../../domain
 import { cornerGroup } from '../../domain/textile/corners'
 import { setTextileSize } from '../../domain/textile/edit'
 import { textileHeight } from '../../domain/textile/inFrame'
-import { textileHeightStep, textileStepOf } from '../../domain/textile/limits'
+import { textileHeightStep } from '../../domain/textile/limits'
 import { setWallRaise } from '../../domain/raise'
 import { raiseTop, wallHeight } from '../../rules/rules'
 import { rules } from '../env'
@@ -79,17 +79,18 @@ export function heightLabel(v: Variant, on: HeightOn): string {
 export const heightHint = (on: HeightOn) =>
   on.what === 'wall'
     ? `Dra opp eller ned for høyden · ${wallSteps().map((x) => x.top).join(', ')} mm`
-    : on.what === 'podium' ? `Dra opp eller ned for høyden · ${HEIGHTS.map((h) => h / 10).join(', ')} cm` : 'Dra opp eller ned for høyden · hele meter, Fin eller Shift 500, Fri eller Alt 10 mm'
+    : on.what === 'podium' ? `Dra opp eller ned for høyden · ${HEIGHTS.map((h) => h / 10).join(', ')} cm` : 'Dra opp eller ned for høyden · 500, Fri eller Alt 10 mm'
 
 /**
  * The grip dragged to height `h` m (wanted, from the floor), from the sketch `v0` at the press: the sketch at the height
- * it takes in its steps. A textile wall (X14): whole metres, 500 with Fin or Shift, 10 mm with Fri or Alt; in 92LTX corners
+ * it takes in its steps. A textile wall (X14): always 500 on the standard heights (Bjørn 5.12.2026), 10 mm with Fri
+ * or Alt; in 92LTX corners
  * it takes the frames joined to it along (X7: only frames of the same height are joined). A section of a counter (K18):
- * the nearest of its heights, Fin and Fri change nothing; the shelves a lower height takes away come back when it goes up
+ * the nearest of its heights, Fri changes nothing; the shelves a lower height takes away come back when it goes up
  * again before the release, as the drag is from `v0`. A system wall (V19): the nearest of the standard height and its
- * raises; Fin and Fri change nothing.
+ * raises; Fri changes nothing.
  */
-export function dragHeight(v0: Variant, on: HeightOn, h: number, fine: boolean, free: boolean): Variant {
+export function dragHeight(v0: Variant, on: HeightOn, h: number, free: boolean): Variant {
   if (on.what === 'wall') {
     const to = wallSteps().reduce((a, b) => (Math.abs(b.top - h * 1000) < Math.abs(a.top - h * 1000) ? b : a))
     return to.top / 1000 === heightOf(v0, on) ? v0 : setWallRaise(v0, on.id, to.len || undefined)
@@ -98,7 +99,7 @@ export function dragHeight(v0: Variant, on: HeightOn, h: number, fine: boolean, 
     const cc = HEIGHTS.reduce((a, b) => (Math.abs(outerHeight(b) - h * 1000) < Math.abs(outerHeight(a) - h * 1000) ? b : a))
     return outerHeight(cc) / 1000 === heightOf(v0, on) ? v0 : setSectionHeight(v0, on.id, [on.section], cc)
   }
-  const to = textileHeightStep(rules, h, textileStepOf(fine, free))
+  const to = textileHeightStep(rules, h, free ? 'free' : 'standard')
   if (to === heightOf(v0, on)) return v0
   return cornerGroup(v0, on.id).reduce((v, id) => setTextileSize(v, rules, id, { height: to }), v0)
 }

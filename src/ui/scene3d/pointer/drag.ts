@@ -171,7 +171,7 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
     const y = hits.onUpright(e, drag.at)
     if (y === null) return
     const k = fineKeys(e, P.fine, P.free)
-    const next = dragHeight(drag.v0, drag.on, drag.h0 + y - drag.y0, k.fine, k.free)
+    const next = dragHeight(drag.v0, drag.on, drag.h0 + y - drag.y0, k.free)
     if (!drag.moved && next === drag.v0) return
     started(P, drag)
     P.onEdit(() => next, false)

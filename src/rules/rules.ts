@@ -94,8 +94,8 @@ export const RULES: Rules = {
     minLength: 0.25,
     minHeight: 0.5,
     grid: 0.25,
-    // Bjørn 28.11.2026: 5030 for now, as the highest raised wall (V19)
-    maxHeight: 5.03,
+    // Bjørn 5.12.2026: 5040, the next standard height over 4540 (5000 c/c + 40), so Fin's 500 steps reach it (X14)
+    maxHeight: 5.04,
     inFrame: { side: 20, air: 10, wallH: 2490, feet: 50, bleed: 20, scale: 10, prof: 40, stag: 3000 },
   },
   // Bjørn 28.11.2026: the hall's rule, 1000 mm from a parallel stand boundary

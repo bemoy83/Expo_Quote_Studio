@@ -20,7 +20,7 @@ describe('X14 textile height steps', () => {
   })
   it('never under the lowest frame nor over the tallest textile, on the steps', () => {
     expect(textileHeightStep(RULES, 9, 'metre')).toBe(4.54)
-    expect(textileHeightStep(RULES, 9, 'standard')).toBe(4.54)
+    expect(textileHeightStep(RULES, 9, 'standard')).toBe(5.04)
     expect(textileHeightStep(RULES, 9, 'free')).toBe(RULES.textile.maxHeight)
     expect(textileHeightStep(RULES, 0, 'metre')).toBe(0.54)
     expect(textileHeightStep(RULES, 0, 'standard')).toBe(0.54)
@@ -38,11 +38,11 @@ describe('the height grip', () => {
     for (const id of [w.id, f.id]) {
       const [g] = heightGripsOf(f.v, { textileId: id })
       expect(g).toMatchObject({ on: { what: 'textile', id }, top: 2.54 })
-      const next = dragHeight(f.v, g.on, 3.1, true, false)
+      const next = dragHeight(f.v, g.on, 3.1, false)
       expect(heightOf(next, g.on)).toBe(3.04)
       expect(heightLabel(next, g.on)).toBe('3040')
       // Back where it was: the sketch as it was
-      expect(dragHeight(f.v, g.on, 2.6, false, false)).toBe(f.v)
+      expect(dragHeight(f.v, g.on, 2.6, false)).toBe(f.v)
     }
   })
   it('frames joined in a 92LTX corner change height together (X7: only the same height is joined)', () => {
@@ -50,8 +50,11 @@ describe('the height grip', () => {
     if ('error' in a) throw new Error(a.error)
     const b = addFreeTextile(a.v, RULES, [3, 4], [3, 5.5])
     if ('error' in b) throw new Error(b.error)
-    const next = dragHeight(b.v, { what: 'textile', id: a.id }, 3.6, false, false)
+    const next = dragHeight(b.v, { what: 'textile', id: a.id }, 3.6, false)
     expect(heightOf(next, { what: 'textile', id: b.id })).toBe(3.54)
+    // Always 500 on the standard heights (Bjørn 5.12.2026), up to the tallest
+    expect(heightOf(dragHeight(b.v, { what: 'textile', id: a.id }, 3.2, false), { what: 'textile', id: a.id })).toBe(3.04)
+    expect(heightOf(dragHeight(b.v, { what: 'textile', id: a.id }, 9, false), { what: 'textile', id: a.id })).toBe(5.04)
   })
   it('only on what is chosen', () => {
     expect(heightGripsOf(v0, {})).toEqual([])
@@ -77,12 +80,12 @@ describe('K18: the height grips of a counter or podium', () => {
   })
   it('dragged to the nearest of its heights, Fin and Fri changing nothing; a shelf a lower height took comes back', () => {
     const on = { what: 'podium' as const, id: 'p', section: 0 }
-    const low = dragHeight(v, on, 0.2, true, true)
+    const low = dragHeight(v, on, 0.2, true)
     expect(low.objects[0].sections![0]).toMatchObject({ h: 250 })
     expect(low.objects[0].sections![0].shelves).toBeUndefined()
     // From the sketch at the press: up again, the shelf is there
-    expect(dragHeight(v, on, 0.8, false, false).objects[0].sections![0]).toMatchObject({ h: 750, shelves: [250] })
-    expect(dragHeight(v, on, heightOf(v, on), false, false)).toBe(v)
+    expect(dragHeight(v, on, 0.8, false).objects[0].sections![0]).toMatchObject({ h: 750, shelves: [250] })
+    expect(dragHeight(v, on, heightOf(v, on), false)).toBe(v)
   })
 })
 
@@ -95,19 +98,19 @@ describe('V19: the height grip of a system wall', () => {
   })
   it('the nearest of the standard height and the raises, and back', () => {
     const on = { what: 'wall', id: w.id } as const
-    const up = dragHeight(v0, on, 3.7, true, true)
+    const up = dragHeight(v0, on, 3.7, true)
     expect(up.walls[0].raise).toBe(1040)
     expect(heightOf(up, on)).toBe(3.58)
     expect(heightLabel(up, on)).toBe('3580')
-    expect(dragHeight(up, on, 9, false, false).walls[0].raise).toBe(2490)
-    expect(dragHeight(up, on, 2, false, false).walls[0].raise).toBeUndefined()
-    expect(dragHeight(v0, on, 2.6, false, false)).toBe(v0)
+    expect(dragHeight(up, on, 9, false).walls[0].raise).toBe(2490)
+    expect(dragHeight(up, on, 2, false).walls[0].raise).toBeUndefined()
+    expect(dragHeight(v0, on, 2.6, false)).toBe(v0)
   })
 })
 
 describe('X14, X18: quick heights and the pen in its height', () => {
   it('the standard heights from the full frame up to the tallest textile', () => {
-    expect(quickHeights(RULES)).toEqual([2.54, 3.04, 3.54, 4.04, 4.54])
+    expect(quickHeights(RULES)).toEqual([2.54, 3.04, 3.54, 4.04, 4.54, 5.04])
   })
   it('the pen draws in its height, free and on a wall', () => {
     const v0 = createVariant('A', { width: 8, depth: 6, type: 'row' })

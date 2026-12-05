@@ -43,7 +43,10 @@ export function raiseFor(v: Variant, rules: Rules, textileId: string): number | 
   const top = Math.round(textileHeight(t, rules) * 1000);
   const now = m.wall.raise ? raiseTop(m.wall.raise, rules) : Math.round((rules.wall.height + rules.wall.feet) * 1000);
   if (top <= now) return null;
-  return rules.wall.raise.lengths.find((len) => raiseTop(len, rules) >= top) ?? null;
+  // The tallest textile (5040, X14) stands 10 over the highest raise (5030): it gets the highest (Bjørn 5.12.2026)
+  const highest = rules.wall.raise.lengths[rules.wall.raise.lengths.length - 1];
+  const len = rules.wall.raise.lengths.find((l) => raiseTop(l, rules) >= top) ?? highest;
+  return len !== undefined && raiseTop(len, rules) > now ? len : null;
 }
 
 /** Byggeregel X15: raise the wall a textile frame stands on so it takes the frame in, the frame kept as it is. */
