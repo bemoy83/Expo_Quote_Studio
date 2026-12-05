@@ -35,10 +35,10 @@ import { roomLabelSize } from '../roomLabelSize'
 import { useDecorDrag, useShelfDrag } from './drag'
 import { faceName, type RoomRun } from './face'
 import { ElevationDims } from './ElevationDims'
-import { elevationItems, frame, shelfChains, textileDrawing, type FrameFacts } from './elevationMeasure'
+import { elevationItems, frame, MIN_VIEW, shelfChains, textileDrawing, type FrameFacts } from './elevationMeasure'
 import { planScale, sizePx } from '../planScale'
 import { heightOf } from '../heightGrips'
-import { holdAttrs, useElevationGrips, type TextileInDrawing } from '../elevationGrips'
+import { useElevationGrips, type TextileInDrawing } from '../elevationGrips'
 import { useElementSize } from '../../useElementSize'
 import { useSweep, type PaintTool } from '../paintTools'
 import { BrushPreview } from './BrushPreview'
@@ -126,7 +126,7 @@ export function WallElevation(p: Props) {
   const layout = useMemo(() => cornerLayout(v, rules), [v])
   const drag = useDecorDrag({ svg, s, select, ratioOf, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
   const shelfDrag = useShelfDrag({ svg, s, select, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
-  const { grips, heightGrip, hold } = useElevationGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
+  const { grips, heightGrip } = useElevationGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })
   const brush = useShelfBrush({ svg, v, w, s, L, H, on: !!p.shelfBrush, onEdit: p.onEdit, onDone: () => p.onBrushDone?.() })
   const { onBrushHint } = p
   useEffect(() => onBrushHint?.(brush.hint ?? null), [brush.hint, onBrushHint])
@@ -169,8 +169,8 @@ export function WallElevation(p: Props) {
     [res, v, w.id, H, L, s],
   )
   const wires = [...raise.wires, ...textileWires]
-  // While a height is dragged the floor stays put and the scale follows the height (elevationGrips.tsx `hold`)
-  const fr = frame(size, L, H, items, { labels, steady, above: Math.max(raise.headroom, overTop + (textileWires.length ? WIRE_ROOM : 0)), hold })
+  // The drawers' one zoom rule (frame): the wall fills the drawing's height, at least 2 540 shown, the floor still
+  const fr = frame(size, L, H, items, { labels, steady, above: Math.max(raise.headroom, overTop + (textileWires.length ? WIRE_ROOM : 0)), minView: MIN_VIEW.wall })
   const sc = planScale(1 / fr.u, {})
 
   /** The chosen frame `t` as drawn (`d`) for its grips: its ends, top and middle, and how the drawing lies in the plan. */
@@ -256,7 +256,6 @@ export function WallElevation(p: Props) {
           ref={svg}
           className="wd-svg"
           viewBox={fr.viewBox}
-          {...holdAttrs(fr.hold)}
           preserveAspectRatio="xMidYMid meet"
           onPointerDown={(e) => {
             // A press on a plate (not on what lies on it) chooses its felt, a second press the wall again (Bjørn 9.11.2026)

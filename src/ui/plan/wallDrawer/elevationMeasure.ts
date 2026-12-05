@@ -195,12 +195,15 @@ export interface FrameOpts {
   /** How far a raised wall goes over the standard top, m (Byggeregel V18): drawn above y = 0, so the frame takes it in. */
   above?: number
   /**
-   * While a height is dragged (Bjørn 5.12.2026): the scale `k` (px per m) and where the floor stood, px from the svg's
-   * top, when the drag began. The floor stays put and the scale with it while the drawing has room over the floor; a
-   * taller thing zooms the drawing out so its top stays in, and back in as it is dragged down again, never past `k`.
+   * The least height shown, m from the floor (the drawer's own limit on the zoom, Bjørn 5.12.2026): a lower thing stands
+   * on the floor of a drawing this high, so it does not fill the drawer. The wall and textile drawers show 2 540
+   * (`MIN_VIEW.wall`), Disker og podier 1 040 (`MIN_VIEW.podium`); the work order none.
    */
-  hold?: { k: number; floor: number }
+  minView?: number
 }
+
+/** The least height each drawer shows, m (FrameOpts `minView`, Bjørn 5.12.2026). */
+export const MIN_VIEW = { wall: 2.54, podium: 1.04 } as const
 
 type Margins = ReturnType<typeof margins>
 
@@ -215,12 +218,17 @@ const widest = (ms: Margins[]): Margins => ({
 /**
  * The drawing's view box and scale for an svg of `size` px: the wall L × H m with the margins round it. The leader
  * lines decide the top margin and depend on the scale, so it is worked out twice.
+ *
+ * The drawers' one zoom rule (Bjørn 5.12.2026): what is shown fills the drawing's height, unless its width sets the
+ * limit, and the floor always stands at the same place, the bottom margin. So a height dragged up or down zooms the
+ * drawing out and in with it, live, the floor still, and nothing jumps on release. `minView` is each drawer's own limit
+ * on top of the rule: never less height shown than that.
  */
 export function frame(size: { w: number; h: number } | null, L: number, H: number, items: ElevationItem[], opts: FrameOpts = {}) {
   const labels = opts.labels ?? []
   const above = opts.above ?? 0
-  /** The whole height drawn: the wall and what a raise puts over it. */
-  const Ht = H + above
+  /** The whole height shown: the wall and what a raise puts over it, at least the drawer's least height. */
+  const Ht = Math.max(H + above, opts.minView ?? 0)
   /** Lines of leader text for `list` at `k` px per m (one before the scale is known). */
   // Only the lines over the wall take room in the margin; a raised wall's lower felt names its own under the rail
   const levelsOf = (list: ElevationItem[], k: number | null) =>
@@ -237,16 +245,17 @@ export function frame(size: { w: number; h: number } | null, L: number, H: numbe
   }
   let { m, k } = fit(null)
   ;({ m, k } = fit(k))
-  const hold = size ? opts.hold : undefined
-  if (hold) k = Math.max(20, Math.min(hold.k, (hold.floor - m.top) / Ht))
   const u = 1 / k
   const ls = leaders(labels, H, u, above > 0)
-  // Centred in the svg like preserveAspectRatio meet would, with the margins kept
+  // Across: centred in the svg like preserveAspectRatio meet would, with the margins kept. Up: the floor on the bottom
+  // margin, whatever the height
   const vbW = size ? size.w * u : L + (m.left + m.right) * u
   const vbH = size ? size.h * u : Ht + (m.top + m.bottom) * u
   const x0 = -m.left * u - (vbW - L - (m.left + m.right) * u) / 2
-  const y0 = hold ? H - hold.floor * u : -m.top * u - above - (vbH - Ht - (m.top + m.bottom) * u) / 2
-  return { viewBox: `${x0} ${y0} ${vbW} ${vbH}`, u, leaders: ls, top: y0, width: vbW, right: x0 + vbW, hold: { k, floor: (H - y0) * k } }
+  const y0 = H + m.bottom * u - vbH
+  // The view box also as numbers (x0, y0, width, height); `top`: where the heading goes, the top margin over what is
+  // shown (under the svg's top when the width holds it)
+  return { viewBox: `${x0} ${y0} ${vbW} ${vbH}`, x0, y0, width: vbW, height: vbH, u, leaders: ls, top: H - Ht - m.top * u, right: x0 + vbW }
 }
 
 /** The shelves in one felt, for its height chain: x of the felt's right edge in the drawing and the heights. */

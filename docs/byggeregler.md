@@ -627,8 +627,7 @@ og flyttes inn i regelen når den bygges.
   standardhøydene (2540, 3040, 3540 … 5040, Bjørn 5.12.2026), og med Fri eller Alt i 10 mm,
   alltid mellom laveste ramme og høyeste tekstil. En ramme i et 92LTX-hjørne tar med seg rammene den er koblet til,
   så hjørnet holder (X7: bare like høyder kobles). Endringen vises mens det dras. I skuffens tegning står gulvet stille
-  mens det dras, og målestokken følger høyden (Bjørn 5.12.2026): grepet følger pekeren så lenge tegningen har plass,
-  tegningen zoomer ut når toppen trenger det og inn igjen når den dras ned, aldri nærmere enn da draget begynte; i 3D står høyden ved grepet mens det dras. Endegrepene i skuffens tegning er planens
+  mens det dras, og tegningen følger høyden etter skuffenes felles zoomregel (se [pille-og-skuff.md](pille-og-skuff.md)); i 3D står høyden ved grepet mens det dras. Endegrepene i skuffens tegning er planens
   (X12), så tegningen stopper der planen gjør (X19). Grepene vises bare på det som er valgt, så å trykke og dra i selve
   tingen er alltid et flytt. Ett grepssystem for alt som tegnes (`ui/plan/heightGrips.ts`), også disker og podier
   (K18) og systemvegg (V19).

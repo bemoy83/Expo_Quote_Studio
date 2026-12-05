@@ -17,7 +17,7 @@ import { useElementSize } from '../../useElementSize'
 import { Chain } from '../DimChain'
 import { DIM_NEAR as NEAR, DIM_TOTAL as TOTAL } from '../dims'
 import { planScale, sizePx } from '../planScale'
-import { frame } from '../wallDrawer/elevationMeasure'
+import { frame, MIN_VIEW } from '../wallDrawer/elevationMeasure'
 import { findMotif } from '../../motifs'
 import { plateColor } from '../../env'
 import { ElevationGrip, Handles, Print, type Edge } from '../drawerParts'
@@ -59,9 +59,10 @@ interface Props {
   onDecal?: (id: string | undefined) => void
   /** Decal `id` moved or scaled: its new size and centre height (mm) and how far its centre went right. */
   onDecalBox?: (id: string, box: { w: number; h: number; dx: number; y: number }) => void
-  /** The counter's longest side and highest CC, mm (counterFrame): every side drawn in its scale, in the middle with the
-   *  floor in the same place. Left out: the side fills the drawing (the work order). */
-  fit?: { length: number; h: number }
+  /** The counter's longest side and each section's CC, mm (counterFrame): every side drawn in its scale, in the middle
+   *  with the floor in the same place, at least 1 040 high (`MIN_VIEW.podium`). Left out: the side fills the drawing
+   *  (the work order). */
+  fit?: { length: number; heights: number[] }
   /** A paint tool out (Farge og profilering, as the wall drawer's): pressing a light opening calls `at` (`first`), and so
    *  does each one swept over while pressed with the brush; no part is chosen by a click then. */
   paint?: { tool: PaintTool; at: (part: number, light: number, first: boolean) => void }
@@ -91,11 +92,10 @@ const snap = (mm: number) => HEIGHTS.reduce((a, b) => (Math.abs(b - mm) < Math.a
 /** The drawing's view box: a frame `Lf` long (the counter's longest side) and `H` high, the side `L` long in its middle;
  *  with a map in the top left corner the room it takes is left out to its right or under it, whichever leaves the
  *  drawing larger. `top`: the drawing's own top, for the title. */
-function place(size: { w: number; h: number } | null, Lf: number, L: number, H: number, map: { w: number; h: number } | null) {
+function place(size: { w: number; h: number } | null, Lf: number, L: number, H: number, map: { w: number; h: number } | null, minView?: number) {
   const fit = (s: typeof size) => {
-    const f = frame(s, Lf, H, [], { chainOver: true })
-    const [x0, y0, w, h] = f.viewBox.split(' ').map(Number)
-    return { x0, y0, w, h, u: f.u, top: y0 }
+    const f = frame(s, Lf, H, [], { chainOver: true, minView })
+    return { x0: f.x0, y0: f.y0, w: f.width, h: f.height, u: f.u, top: f.top }
   }
   let b = fit(size)
   if (size && map) {
@@ -119,7 +119,7 @@ export function PodiumElevation({ parts: given, length, h: hTop, title, fill, ch
   const size = useElementSize(box, true)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [dd, setDd] = useState<DecalDrag | null>(null)
-  // While a top or a shelf is dragged its section is drawn as it would be, in a frame as high as the highest (no rescaling)
+  // While a top or a shelf is dragged its section is drawn as it would be
   const parts = drag
     ? given.map((p) => {
         if (p.part.section !== drag.section) return p
@@ -129,10 +129,11 @@ export function PodiumElevation({ parts: given, length, h: hTop, title, fill, ch
     : given
   const h = drag ? Math.max(...parts.map((p) => p.h)) : hTop
   const L = length / 1000
-  // One scale for every side of the counter: its longest side and highest section (as high as the highest step while a
-  // top or shelf is dragged, so the drawing does not rescale under the pointer)
-  const H = outerHeight(drag ? HEIGHTS[HEIGHTS.length - 1] : Math.max(h, fit?.h ?? 0)) / 1000
-  const view = place(size, Math.max(L, (fit?.length ?? 0) / 1000), L, H, mapSize?.w ? mapSize : null)
+  // One scale for every side of the counter (the drawers' one zoom rule, frame): its longest side and highest section,
+  // the section being dragged as high as it is dragged, so the whole counter is the thing shown; at least 1 040
+  const heights = fit?.heights.map((x, i) => (drag?.kind === 'top' && drag.section === i ? drag.h : x)) ?? []
+  const H = outerHeight(Math.max(h, ...heights)) / 1000
+  const view = place(size, Math.max(L, (fit?.length ?? 0) / 1000), L, H, mapSize?.w ? mapSize : null, fit ? MIN_VIEW.podium : undefined)
   const sc = planScale(1 / view.u, {})
   const px = (n: number) => sizePx(sc, n)
   const x = (mm: number) => mm / 1000

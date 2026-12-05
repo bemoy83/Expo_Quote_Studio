@@ -18,10 +18,10 @@ import { Raise, TextileFace } from './elevation'
 import { WIRE_ROOM } from './raiseDrawing'
 import { hintLine, REUSE_NOTE } from './drawerText'
 import { planScale, sizePx } from './planScale'
-import { holdAttrs, useElevationGrips, type TextileInDrawing } from './elevationGrips'
+import { useElevationGrips, type TextileInDrawing } from './elevationGrips'
 import { useElementSize } from '../useElementSize'
 import { FreeElevationDims } from './wallDrawer/ElevationDims'
-import { frame } from './wallDrawer/elevationMeasure'
+import { frame, MIN_VIEW } from './wallDrawer/elevationMeasure'
 import { freeTextiles } from '../../domain/textile/mounts'
 import { removeTextile } from '../../domain/textile/edit'
 import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
@@ -46,7 +46,7 @@ export function FreeTextileDrawer(p: Props) {
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)
   const px = useRef((n: number) => n)
-  const { grips, hold } = useElevationGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
+  const { grips } = useElevationGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
   const t = freeTextiles(v).find((x) => x.id === f.textileId)
   if (!t) return null
   const face: FaceKey = p.selection.face ?? 'a'
@@ -69,8 +69,8 @@ export function FreeTextileDrawer(p: Props) {
   const over = f.wireAt ?? []
   const wires = (over.length ? [...over, ...(f.corners.from ? [0] : []), ...(f.corners.to ? [f.length] : [])] : []).map((a) => ({ x: Math.min(Math.max(x(a), 0), W), len: 0 }))
   const PAD = 0.18
-  // While its height is dragged the floor stays put and the scale follows the height (elevationGrips.tsx `hold`)
-  const view = frame(size, W, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, hold })
+  // The drawers' one zoom rule (frame): the frame fills the drawing's height, at least 2 540 shown, the floor still
+  const view = frame(size, W, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
   const sc = planScale(1 / view.u, {})
   px.current = (n) => sizePx(sc, n)
   // Its grips (elevationGrips.tsx): the height on top, and each end that is not in a 92LTX corner (X12)
@@ -129,7 +129,7 @@ export function FreeTextileDrawer(p: Props) {
 
       <div className="wd-view">
         <div ref={box} className="wd-fit">
-          <svg className="wd-svg" viewBox={view.viewBox} {...holdAttrs(view.hold)} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${f.pos} side ${face.toUpperCase()}, ${fmt(W, 2)} m`}>
+          <svg className="wd-svg" viewBox={view.viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${f.pos} side ${face.toUpperCase()}, ${fmt(W, 2)} m`}>
             {/* Braces behind the textile, by the splices and at most 2 m apart (not at the feet), and the rail splices */}
             <TextileFace x={0} y={0} w={W} h={H} m={m} fill={F.fill} u={view.u} braces={braces} splices={splices.map(x)} />
             {cornerAt.map((cx, i) => (

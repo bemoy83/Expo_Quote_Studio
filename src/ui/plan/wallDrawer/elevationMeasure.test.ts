@@ -4,25 +4,45 @@ import { isStandWall } from '../../../domain/walls'
 import { RULES } from '../../../rules/rules'
 import { framePiece } from '../../../calc/textile/inFrame'
 import { textileNote } from '../../textileNote'
-import { elevationItems, frame, leaders, lysmal, row, shelfChains, textileLabel } from './elevationMeasure'
+import { elevationItems, frame, leaders, MIN_VIEW, lysmal, row, shelfChains, textileLabel } from './elevationMeasure'
 import { elevationHeading } from './face'
 
 describe('wall drawing dimensions', () => {
-  it('while a height is dragged the floor stays put and the scale follows the height (Bjørn 5.12.2026)', () => {
+  it('the drawers\' one zoom rule: the height fills the drawing, the floor stays put, zoomed in and out alike (Bjørn 5.12.2026)', () => {
     const size = { w: 900, h: 400 }
-    const at = frame(size, 4, 2.54, [])
-    const floorPx = (f: ReturnType<typeof frame>, H: number) => (H - f.top) / f.u
-    // The first step: no jump
-    const same = frame(size, 4, 2.54, [], { hold: at.hold })
-    expect(same.u).toBeCloseTo(at.u)
-    expect(floorPx(same, 2.54)).toBeCloseTo(floorPx(at, 2.54))
-    // Taller: zoomed out so the top stays in, the floor where it was
-    const tall = frame(size, 4, 2.54, [], { above: 2, hold: at.hold })
+    const floorPx = (f: ReturnType<typeof frame>, H: number) => (H - f.y0) / f.u
+    const at = frame(size, 2, 2.54, [])
+    // Taller zooms out, lower zooms in: the top always at the same place, the floor too
+    const tall = frame(size, 2, 2.54, [], { above: 2 })
+    const low = frame(size, 2, 1, [])
     expect(tall.u).toBeGreaterThan(at.u)
-    expect(floorPx(tall, 2.54)).toBeCloseTo(floorPx(at, 2.54))
-    expect(tall.top).toBeLessThanOrEqual(-2)
-    // Lower: never closer than when the drag began
-    expect(frame(size, 4, 1, [], { hold: at.hold }).u).toBeCloseTo(at.u)
+    expect(low.u).toBeLessThan(at.u)
+    for (const [f, H, top] of [[at, 2.54, 0], [tall, 2.54, -2], [low, 1, 0]] as const) {
+      expect(floorPx(f, H)).toBeCloseTo(floorPx(at, 2.54))
+      expect((top - f.y0) / f.u).toBeCloseTo(-at.y0 / at.u)
+    }
+    // Back to where it began: the same drawing, so nothing jumps on release
+    expect(frame(size, 2, 2.54, []).viewBox).toBe(at.viewBox)
+  })
+
+  it('a wide wall is held by its width, its floor still at the bottom', () => {
+    const size = { w: 400, h: 400 }
+    const wide = frame(size, 12, 2.54, [])
+    const higher = frame(size, 12, 2.54, [], { above: 0.5 })
+    expect(higher.u).toBeCloseTo(wide.u)
+    expect((2.54 - higher.y0) / higher.u).toBeCloseTo((2.54 - wide.y0) / wide.u)
+    // The heading over the wall, not up at the svg's top
+    expect(wide.top).toBeGreaterThan(wide.y0)
+  })
+
+  it('each drawer\'s least height is a limit on top: lower things stand on the floor of a drawing that high', () => {
+    const size = { w: 900, h: 400 }
+    const podium = (cc: number) => frame(size, 1, cc, [], { minView: MIN_VIEW.podium })
+    // A 290 podium is drawn at the 1 040 counter's scale, not filling the drawer
+    expect(podium(0.29).u).toBeCloseTo(podium(1.04).u)
+    expect(podium(0.29).u).toBeGreaterThan(frame(size, 1, 0.29, []).u)
+    // A textile frame lower than 2 540 likewise in the wall and textile drawers
+    expect(frame(size, 3, 1.5, [], { minView: MIN_VIEW.wall }).u).toBeCloseTo(frame(size, 3, 2.54, [], { minView: MIN_VIEW.wall }).u)
   })
 
   it('lysmål: 960 per plate between the posts, 2 420 high, 80 and 2 500 over the floor', () => {
