@@ -612,7 +612,7 @@ og flyttes inn i regelen når den bygges.
   flyttes), skrives rammene på den på nytt der veggen står nå, og den gamle streken går bort: en ramme blir aldri stående
   igjen som frittstående der veggen var, og hver tekstilvegg finnes én gang (Bjørn 22.11.2026). Skisser fra før filversjon 7, der en
   tekstilvegg på systemvegg hadde adresse på veggen, åpnes ikke (ingen bakoverkompatibilitet, Bjørn 21.11.2026).
-  *Bjørn 20.11.2026 og 21.11.2026 · kode `src/domain/textile/mount.ts`, `src/domain/textile/mounts.ts`, `src/ui/plan/pointer/freeMove.ts`, `src/ui/plan/pointer/textileOff.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/textile/mount.test.ts`, `src/domain/textile/mounts.test.ts`, `src/calc/textile/corners.test.ts`*
+  *Bjørn 20.11.2026 og 21.11.2026 · kode `src/domain/flexFaces.ts`, `src/domain/textile/mount.ts`, `src/domain/textile/mounts.ts`, `src/ui/plan/pointer/freeMove.ts`, `src/ui/plan/pointer/textileOff.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/flexFaces.test.ts`, `src/domain/textile/mount.test.ts`, `src/domain/textile/mounts.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X14 Høy tekstil.** En tekstilvegg på systemvegg er en egen enhet, ikke en del av veggen, og kan ha fri høyde,
   også over veggens topp, opp til høyeste tekstil (`rules.textile.maxHeight`, 5040: neste standardhøyde over 4540, så Fin når den, Bjørn 5.12.2026).
   Den hever ikke veggen av seg selv. Alle tekstilvegger står på gulvet, på vegg og på fotplater; høyden er fra gulvet

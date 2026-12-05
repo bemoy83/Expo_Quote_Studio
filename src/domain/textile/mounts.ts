@@ -9,13 +9,14 @@ import { pointAlong, wallDirection, wallLength } from '../grid';
 import { OUTSIDE } from '../roomKeys';
 import { defaultSwing } from '../walls';
 import { cornerEnds } from './corners';
+import { mountOffset, onFace, wallFaces } from '../flexFaces';
 import type { FreeTextile, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
 
 const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** From the wall line to the centre line of a frame mounted on it, m: half a post plus half a frame (Byggeregel X2). */
-export const MOUNT_OFFSET = RULES.wall.post / 2 + RULES.textile.depth / 2;
+export const MOUNT_OFFSET = mountOffset({ out: RULES.wall.post / 2 });
 /** From each end of a mounted frame's span to the frame's end, m: half the side deduction and air (X2) of the app's
  *  default rules. The sketch stores frames with this; the project's own side and air are put on by `asBuilt`. */
 export const MOUNT_INSET = (RULES.textile.inFrame.side + RULES.textile.inFrame.air) / 2000;
@@ -34,22 +35,15 @@ export interface MountedOn {
   t1: number;
 }
 
-/** Byggeregel X13: the wall face a run is mounted on, or null when it stands on foot plates. */
+/** Byggeregel X13: the wall face a run is mounted on, or null when it stands on foot plates. Read on the walls' Flex
+ *  faces (domain/flexFaces.ts), the same rule a frame on any Flex face follows; the longest overlap wins. */
 export function mountOf(walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>): MountedOn | null {
   let best: MountedOn | null = null;
   for (const w of walls) {
-    const [dx, dy] = wallDirection(w);
-    const across = (p: Point) => (p[0] - w.from[0]) * -dy + (p[1] - w.from[1]) * dx;
-    const off = across(t.from);
-    if (Math.abs(off - across(t.to)) > EPS || Math.abs(Math.abs(off) - MOUNT_OFFSET) > EPS) continue;
-    const along = (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy;
-    const [a, b] = [along(t.from), along(t.to)];
-    const t0 = Math.min(a, b);
-    const t1 = Math.max(a, b);
-    // Over the wall: a frame stands on a wall's own posts, reaching past a free end at most as far as it may be
-    // fastened (X19), or to a frame round the corner
-    if (t1 <= EPS || t0 >= wallLength(w) - EPS || t1 - t0 <= EPS) continue;
-    if (!best || t1 - t0 > best.t1 - best.t0) best = { wall: w, side: off > 0 ? 1 : -1, t0, t1 };
+    for (const f of wallFaces(w)) {
+      const on = onFace(f, t);
+      if (on && f.host.kind === 'wall' && (!best || on.t1 - on.t0 > best.t1 - best.t0)) best = { wall: w, side: f.host.side, t0: on.t0, t1: on.t1 };
+    }
   }
   return best;
 }
