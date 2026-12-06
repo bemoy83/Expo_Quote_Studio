@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
-import { doorEnds, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoors } from '../../domain/textile/door';
+import { doorEnds, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorGap, textileDoors } from '../../domain/textile/door';
 import type { FreeTextile, Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
@@ -84,5 +84,22 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
   it('a corner door that would leave a piece shorter than a textile wall is refused', () => {
     const v: Variant = { ...base, textiles: [{ id: 'f1', from: [1, 2], to: [2.1, 2] }, { id: 'f2', from: [2.1, 2], to: [2.1, 4] }] };
     expect(placeTextileDoor(v, RULES, 'f1', [1.8, 2], 'metre')).toMatchObject({ error: expect.any(String) });
+  });
+  it('a door goes into an open gap of one door module: three walls round a 1 × 1, or two walls in line', () => {
+    // Three sides drawn, the front left open
+    const three: Variant = { ...base, textiles: lager.textiles.filter((t) => t.id !== 'fr') };
+    const g = textileDoorGap(three, { x: 1.5, y: 2.05 })!;
+    expect(g).toMatchObject({ a: [1.02, 2], b: [1.98, 2] });
+    const r = placeTextileDoor(three, RULES, g.id, [1.5, 2], 'metre', [1.5, 1.4]);
+    if ('error' in r) throw new Error(r.error);
+    const [d] = textileDoors(r.v);
+    expect(d.jambs.map((x) => x?.corner)).toEqual([true, true]);
+    expect(run(r.v).production.doors[0].pose.normal[1]).toBeLessThan(0);
+    // In line: 960 between two ends
+    const line: Variant = { ...base, textiles: [{ id: 'l', from: [1, 2], to: [2, 2] }, { id: 'r', from: [2.96, 2], to: [4, 2] }] };
+    const h = textileDoorGap(line, { x: 2.5, y: 2 })!;
+    expect(h).toMatchObject({ id: 'gap:l:to:0', a: [2, 2], b: [2.96, 2] });
+    // Not one module: nothing
+    expect(textileDoorGap({ ...base, textiles: [{ id: 'l', from: [1, 2], to: [2, 2] }, { id: 'r', from: [3, 2], to: [4, 2] }] }, { x: 2.5, y: 2 })).toBeUndefined();
   });
 });

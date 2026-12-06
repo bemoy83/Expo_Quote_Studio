@@ -5,7 +5,7 @@ import { doorBlocked } from '../../../domain/walls'
 import { clearTextileSwing, DOOR_NO_SWING, placeOpening, swingBlocked } from '../../../domain/doors'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
-import { placeTextileDoor } from '../../../domain/textile/door'
+import { placeTextileDoor, textileDoorGap } from '../../../domain/textile/door'
 import type { Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
@@ -33,9 +33,10 @@ export const isDoor = (product: string) => productOf(product)?.opening === 'door
 
 /** Byggeregel X21: the free-standing textile wall the Tekstildør pen of Fabric is over. The door is put where the
  *  pointer is, in whole metres, Fin 250, Fri 10 mm. */
-export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P) {
+export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P): { id: string } | undefined {
   if (c.brush?.kind !== 'textileDoor') return undefined
-  return freeTextileAt(c.v, q, 0.15)
+  // A free-standing textile wall, or an open gap of one door module between two of them (textileDoorGap)
+  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, q)
 }
 
 /** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it

@@ -744,7 +744,9 @@ og flyttes inn i regelen når den bygges.
   **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne. Åpningen står
   da en halv profil (20 mm) inn fra hjørnepunktet, så dørmodulen fortsatt er 1000 c/c. Trykkes pennen nærmere et
   92LTX-hjørne enn en halv dør, settes døren inntil hjørnet, og biten av veggen mellom går bort; en vegg som er nøyaktig
-  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. Døren kobles rett på veggen som møter: dens
+  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. Pennen treffer også en åpen side på nøyaktig én
+  dørmodul mellom to tekstilvegg-ender, i linje (960 mellom endene) eller i hjørne (1000 c/c), så tre vegger tegnet
+  rundt en 1 × 1 lukkes med døren (Bjørn 6.12.2026); ingenting kan stå i åpningen. Døren kobles rett på veggen som møter: dens
   endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den, og veggens ramme går en halv profil forbi
   hjørnepunktet, så enden flukter med flatene på dørblad og overstykke (Bjørn 6.12.2026). En egen
   hengselstolpe får døren bare der den ikke kan kobles rett på en tekstilvegg (Bjørn 6.12.2026). Tas døren bort, når
