@@ -3,7 +3,6 @@
 // on the face out from the wall, or both faces on foot plates; runs that meet share a 92LTX on its end caps (X7).
 import * as THREE from 'three'
 import { alongRun, type FreeFrame } from '../../../calc/textile/free'
-import { RECIPES } from '../../../foga/recipes'
 import { cornerEnds, runDirection, runLength } from '../../../domain/textile/free'
 import type { Point, TextileFill } from '../../../domain/types'
 import { wallDirection } from '../../../domain/grid'
@@ -13,7 +12,8 @@ import { printMaterial } from './motifs'
 import { noteMaterial } from './note'
 import { WIRE } from './frame'
 import { textileNote } from '../../textileNote'
-import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
+import { ALU, ALU_FINISH, PLATE, selectGlow, type BuildContext, type Tag } from './context'
+import { counterLift } from './counter'
 import { CAP_92LTX, CAP_THICKNESS, CORNER_92LTX, OUTLINES, mitredProfile, shared, unitProfile } from './profiles'
 import { mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
 
@@ -56,7 +56,7 @@ export function buildTextile(c: BuildContext) {
       const half = p.foot.along / 2000
       for (const a of p.feetAt ?? []) {
         const [x, y] = moved([t.from[0] + (rx * a) / 1000, t.from[1] + (ry * a) / 1000])
-        along([x - rx * half, y - ry * half], [x + rx * half, y + ry * half], 2 * half, rules.wall.feet / 10, p.foot.across / 1000, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
+        along([x - rx * half, y - ry * half], [x + rx * half, y + ry * half], 2 * half, PLATE, p.foot.across / 1000, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
       }
     }
   }
@@ -226,6 +226,6 @@ function cornerGeometry(part: 'post' | 'cap', a: readonly number[], b: readonly 
 /** How far up a frame of the calc's free frames starts, m: on its foot plates, or on a counter from the floor, lifted by
  *  the inserts where the counter stands on them (Byggeregel K24, K23: it follows the counter). */
 function frameBottom(res: BuildContext['res'], f: FreeFrame): number {
-  if (f.mount !== 'disk') return rules.wall.feet / 10
-  return f.counter && res.inserts?.get(f.counter)?.length ? RECIPES.counter.insert.lift / 1000 : 0
+  if (f.mount !== 'disk') return PLATE
+  return f.counter ? counterLift(res, f.counter) : 0
 }

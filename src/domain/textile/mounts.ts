@@ -11,7 +11,7 @@ import { pointAlong, wallDirection, wallLength } from '../grid';
 import { OUTSIDE } from '../roomKeys';
 import { defaultSwing } from '../walls';
 import { cornerEnds } from './corners';
-import { mountOffset, onFace, wallFaces } from '../flexFaces';
+import { faceToward, hasFace, mountOffset, onFace, wallFaces } from '../flexFaces';
 import type { FreeTextile, PlacedObject, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
 import { counterMountOf, type OnCounter } from './onCounter';
 
@@ -59,15 +59,7 @@ export function onLine(w: Wall, side: 1 | -1, u: number): Point {
 }
 
 /** The face of run t that looks away from the wall it is mounted on (face `side`). */
-export function outFace(t: Pick<Textile, 'from' | 'to'>, w: Wall, side: 1 | -1): 'a' | 'b' {
-  const [dx, dy] = wallDirection(w);
-  const tx = t.to[0] - t.from[0];
-  const ty = t.to[1] - t.from[1];
-  // Face A is the run's left normal; it looks out when the run goes the wall's way and the face is side 1, or both turned
-  return (tx * dx + ty * dy >= 0) === (side === 1) ? 'a' : 'b';
-}
-
-const hasFace = (f?: TextileFace): f is TextileFace => !!f && Object.keys(f).length > 0;
+export const outFace = (t: Pick<Textile, 'from' | 'to'>, w: Wall, side: 1 | -1): 'a' | 'b' => faceToward(t, wallFaces(w)[side === 1 ? 0 : 1].normal);
 
 /**
  * Byggeregel X7: where a frame end at `p`, on the centre line of a frame on wall w, would meet a frame on a wall at a

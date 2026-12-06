@@ -8,7 +8,7 @@ import type { Point } from '../../../domain/types'
 import { wallPoints } from '../../../domain/walls'
 import { rules } from '../../env'
 import { profile, shared, unitProfile } from './profiles'
-import { ALU, ALU_FINISH, BEAM, FOOT_PLATE, type BuildContext } from './context'
+import { ALU, ALU_FINISH, BEAM, FOOT_PLATE, PLATE, type BuildContext } from './context'
 
 /** A ceiling wire's colour. */
 export const WIRE = 0x6b6f75
@@ -134,8 +134,6 @@ export function buildFrame(c: BuildContext) {
 const FOOT = { pad: 0.006, padBottom: 0.02, padTop: 0.014, hex: 0.006, hexRadius: 0.0098, screwRadius: 0.005 }
 const FOOT_PAD = '#1f2023'
 const SCREW = '#d4d7db'
-/** Foot plate 750 is 5 mm, m. */
-const PLATE = 0.005
 /** Post mount 795 (Bjørn 6.11.2026, photo): a square bar that fits the 17 × 17 centre tube of post 94, m. */
 const PIN = 0.016
 

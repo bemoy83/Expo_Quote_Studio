@@ -1,7 +1,8 @@
 // Drag steps shared by the plan and the 3D view, so both move walls and furniture the same way.
 import { moveWall } from '../domain/edit'
 import { moveTextileGroup } from '../domain/joints'
-import { counterMountDrag, groupMountDrag, mountDrag, moveCornerGroup } from '../domain/textile/mount'
+import { counterMountDrag, groupMountDrag, mountDrag, moveCornerGroup, type RunSize } from '../domain/textile/mount'
+import { mm } from './format'
 import { textileStep } from '../domain/textile/free'
 import { furthest } from '../domain/grips'
 import { moveInnerBeam, shiftInnerBeam, type Run } from '../domain/innerBeams'
@@ -58,7 +59,8 @@ export interface FreeDrag {
   loose?: boolean
   /** Mounted on a system wall by this drag (X13): the textile's id there. */
   mounted?: string
-  /** Mounted on a counter by this drag (K24): what the release tells, its sizes when they changed. */
+  /** Mounted on a counter by this drag (K24): its sizes there and what they were, when they changed (`counterSizes`);
+   *  '' when they did not. */
   onCounter?: string
 }
 
@@ -85,10 +87,18 @@ export function dragFreeTextile(d: FreeDrag, q: { x: number; y: number }, onEdit
   d.mounted = undefined
   // Byggeregel K24: by a closed side of a counter within the magnet it is mounted there, with the counter's sizes
   const c = counterMountDrag(d.v0, rules, d.id, dx, dy, d.loose)
-  d.onCounter = c?.note
+  d.onCounter = c ? counterSizes(c) : undefined
   if (c) return onEdit(() => c.v, false)
   const next = moveTextileGroup(d.v0, rules, d.id, dx, dy, d.loose)
   if (next) onEdit(() => next, false)
+}
+
+/** Byggeregel K24: what a textile wall mounted on a counter became, for the plan's hint and the message on release:
+ *  «: 1 020 × 1 040, var 1 500 × 2 540» (and how many frames more, one per height), or '' when it kept its sizes. */
+export function counterSizes(c: { was: RunSize; now: RunSize; more: number }): string {
+  const size = (s: RunSize) => `${mm(s.length)} × ${mm(s.height)}`
+  const [was, now] = [size(c.was), size(c.now)]
+  return was === now && !c.more ? '' : `: ${now}${c.more ? ` og ${c.more} til` : ''}, var ${was}`
 }
 
 /** Move a drawn takdrager, plan and 3D alike: whole metres, or with Shift or «Fin» (`d.fine`) 50 mm across and half

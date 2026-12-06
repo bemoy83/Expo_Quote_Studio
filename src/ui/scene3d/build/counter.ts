@@ -57,11 +57,15 @@ export function buildCounter(c: BuildContext, g: THREE.Group, b: CounterBuild, r
   for (const x of b.boards) box(x.box, board)
 }
 
-/** A counter over a foot plate (Byggeregel K23): lifted on its inserts 700, a black block under each upright that has
- *  one (the uprights on the plate itself rest on it). */
-export function buildInserts(c: BuildContext, g: THREE.Group, posts: readonly CounterProfile[], tag: Tag) {
+/** How far counter `id` stands up from the floor, m (Byggeregel K23): on its inserts 700 where the calc put them, else
+ *  on the floor. What stands on the counter goes up with it (a frame on it, K24). */
+export const counterLift = (res: BuildContext['res'], id: string) => (res.inserts?.get(id)?.length ? RECIPES.counter.insert.lift / 1000 : 0)
+
+/** A counter over a foot plate (Byggeregel K23): lifted on its inserts 700 (`counterLift`), a black block under each
+ *  upright that has one (the uprights on the plate itself rest on it). */
+export function buildInserts(c: BuildContext, g: THREE.Group, id: string, posts: readonly CounterProfile[], tag: Tag) {
   const { lift, block } = RECIPES.counter.insert
-  g.position.y += lift / 1000
+  g.position.y += counterLift(c.res, id)
   const black = c.mat('objects', INSERT, { roughness: 0.9 })
   for (const p of posts) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(block / 1000, lift / 1000, block / 1000), black)

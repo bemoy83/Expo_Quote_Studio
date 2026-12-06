@@ -14,6 +14,7 @@
 //   A run that ends at a wall with a frame on that face stops at the frame's face (`trims`, calc/textile/placement.ts)
 // Byggeregler X6–X8, X11 (docs/byggeregler.md).
 import { cornerEnds, runDirection, runLength, runNormal, type CornerEnds, type FaceKey } from '../../domain/textile/free';
+import { faceToward } from '../../domain/flexFaces';
 import type { FreeTextile, Point, TextileFill, Variant } from '../../domain/types';
 import { fogaPart } from '../../foga/parts';
 import { minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
@@ -325,8 +326,7 @@ export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParam
     if (!on) return [];
     const H = t.height !== undefined ? mm(t.height) : fullHeight(s);
     const pos = textilePos(v, t.id);
-    const n = runNormal(t, 'a');
-    const key: FaceKey = n[0] * on.face.normal[0] + n[1] * on.face.normal[1] > 0 ? 'a' : 'b';
+    const key: FaceKey = faceToward(t, on.face.normal);
     const length = mm(runLength(t));
     const fix = r.counter.fixing;
     const fixings = supportPoints(length, fix.support).map((at) => ({ at, code: fix.code }));

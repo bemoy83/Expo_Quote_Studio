@@ -27,7 +27,7 @@ export function buildObjects(c: BuildContext) {
       buildCounter(c, g, counterBuildOf(o), counterRal(o), tag, warn)
       if (o.sections) buildPodiumDecor(c, g, o.sections, tag, warn)
       const inserts = c.res.inserts?.get(o.id)
-      if (inserts) buildInserts(c, g, inserts, tag)
+      if (inserts) buildInserts(c, g, o.id, inserts, tag)
       continue
     }
     const body = mat('objects', color, { roughness: 0.6, ...warn })

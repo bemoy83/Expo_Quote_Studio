@@ -8,7 +8,7 @@ import { addCounterTextile, framedParts } from '../domain/textile/onCounter';
 import { addPodiumDecal, clearFramedDecor, podiumDecals, podiumPrints, printCounterPlate, printCounterSide } from '../domain/podiumDecor';
 import { partKey, partsOn } from '../domain/podiumFaces';
 import { guarded } from './edits';
-import { sideElevation, sideFrames } from './plan/podiumDrawer/podiumView';
+import { sideElevation, elevationFrames } from './plan/podiumDrawer/podiumView';
 import { podiumSidesToDraw } from './workorder/podiumSideList';
 
 // 1500 × 500
@@ -71,14 +71,14 @@ describe('no print or decal behind a frame on a counter (K24, K20)', () => {
 describe('the side seen from outside shows its frame (K24)', () => {
   const v = framed(base);
   it('over the whole side, as high as the counter', () => {
-    const [f] = sideFrames(v, counter(v), front);
+    const [f] = elevationFrames(v, counter(v), front);
     const el = sideElevation(counter(v), front);
     expect(f.x0).toBeCloseTo(0);
     expect(f.x1).toBeCloseTo(el.length);
     expect(f.h).toBe(1040);
     expect(f.fill).toBe('print');
   });
-  it('none on a side without textile', () => expect(sideFrames(v, counter(v), back)).toEqual([]));
+  it('none on a side without textile', () => expect(elevationFrames(v, counter(v), back)).toEqual([]));
   it('the work order draws a side with a frame', () => {
     expect(podiumSidesToDraw(base)).toEqual([]);
     expect(podiumSidesToDraw(v).map((s) => s.frames.length)).toEqual([1]);

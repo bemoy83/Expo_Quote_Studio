@@ -26,6 +26,8 @@ export const STAND_FLOOR = '#e3e0d8'
 export const JOINT = 0.006
 /** Grey foot plates (750), darker than the floor so they show. */
 export const FOOT_PLATE = '#3d4045'
+/** A foot plate's thickness, m: 750 is 5 mm (the textile walls' 740 and 730 are drawn the same). */
+export const PLATE = 0.005
 export const SELECT = '#6aaecb'
 /** The blue glow of a chosen part, mixed into its material. */
 export const selectGlow = (on: boolean): THREE.MeshStandardMaterialParameters => (on ? { emissive: SELECT, emissiveIntensity: 0.35 } : {})

@@ -14,6 +14,7 @@ import { moveWall, slideWall } from '../domain/edit';
 import { counterMountDrag } from '../domain/textile/mount';
 import { moveObject } from '../domain/objects';
 import { place } from './env';
+import { counterSizes } from './drag';
 
 const one: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
 const base: Variant = { ...createVariant('A', { width: 6, depth: 4, type: 'island' }), objects: [one] };
@@ -88,5 +89,15 @@ describe('the magnet onto a counter is the textile wall\'s drag, never the count
     const after = guarded(v, (x) => moveObject(x, place, 'c1', 2, 2.2), ratio);
     expect(after.objects[0].y).toBeGreaterThan(2.1);
     expect(freeTextiles(after).map((t) => t.id)).toEqual(['t1']);
+  });
+});
+
+describe('what the message says when a textile wall goes onto a counter (K24)', () => {
+  // The app's own number format (format.ts): a narrow space before the thousands
+  const plain = (x: string) => x.replace(/\s/g, ' ');
+  it('the new sizes and the old, or nothing when they are the same', () => {
+    expect(plain(counterSizes({ was: { length: 1.5, height: 2.54 }, now: { length: 1.02, height: 1.04 }, more: 0 }))).toBe(': 1 020 × 1 040, var 1 500 × 2 540');
+    expect(counterSizes({ was: { length: 1.02, height: 1.04 }, now: { length: 1.02, height: 1.04 }, more: 0 })).toBe('');
+    expect(plain(counterSizes({ was: { length: 2, height: 2.54 }, now: { length: 1.02, height: 1.04 }, more: 1 }))).toBe(': 1 020 × 1 040 og 1 til, var 2 000 × 2 540');
   });
 });

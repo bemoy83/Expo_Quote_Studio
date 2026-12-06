@@ -14,7 +14,7 @@ export const freeMove: DragHandlers<'freeMove'> = {
   up(c, d) {
     const t = d.mounted ? wallTextiles(c.v).find((x) => x.id === d.mounted) : undefined
     if (t) return c.onSelect({ wallId: t.wallId, side: sideOf(c.v, t), textileId: t.id })
-    if (d.onCounter) c.onToast(d.onCounter)
+    if (d.onCounter !== undefined) c.onToast(`Montert på disken${d.onCounter}`)
     if (d.moved) c.onSelect(d.select)
     else c.clickSelect(d.select)
   },

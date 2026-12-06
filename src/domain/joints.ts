@@ -7,6 +7,7 @@
 // textile walls only. A group of walls joined to a wall that stands still (a stand wall or a room wall) is anchored. Pure.
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
+import { ONTO } from './podiumSections';
 import { replaceWalls } from './replaceWalls';
 import { blocked, runLength, textileStep } from './textile/free';
 import type { FreeTextile, Point, Variant, Wall } from './types';
@@ -127,8 +128,9 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
   return textilesStand(next, rules) ? next : null;
 }
 
-/** Byggeregel M4: how close an end has to come to another part to snap onto it, m (as a counter onto a counter, ONTO). */
-export const MAGNET = 0.3;
+/** Byggeregel M4: how close an end has to come to another part to snap onto it, m: the one magnet, as a counter onto a
+ *  counter (ONTO). */
+export const MAGNET = ONTO / 1000;
 
 /**
  * Byggeregel M4: (dx, dy) with the small extra shift, at most MAGNET on each axis, that brings an end of the moved group

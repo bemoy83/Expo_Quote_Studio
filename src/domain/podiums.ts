@@ -13,7 +13,7 @@ import { frontRot } from './counters';
 import { stockByArtnr, stockSections } from './podiumStock';
 import { nextId } from './ids';
 import { addAt, anywhere, counterSpot, gapOf, blockers, COUNTER_STOCK_RAL, footprintBox, hitsAny, objectBoxes, objectFootprint, type PlaceContext } from './objects';
-import { bounds, covered, edgeRuns, EPS, GRID, overlaps, runNodes, withSections, type EdgeRun, type Range } from './podiumSections';
+import { bounds, covered, edgeRuns, EPS, GRID, ONTO, overlaps, runNodes, withSections, type EdgeRun, type Range } from './podiumSections';
 import type { CounterSection, PlacedObject, Point, Variant } from './types';
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
 
@@ -173,8 +173,7 @@ export type PodiumSide = EdgeRun & { out: -1 | 1 };
 /** The sides of a counter's outline: every edge of a section with no section outside it, joined where they run on. */
 export const podiumSides = (sections: readonly CounterSection[]): PodiumSide[] => edgeRuns(sections, [-1, 1], ([x, z]) => !covered(sections, x, z));
 
-/** How near a side (mm, from its outer face) the pen lies against it (PR 3). */
-export const ONTO = 300;
+export { ONTO };
 
 /** The section a counter's grid lines run through: nodes on whole grid units from here. */
 const originOf = (c: PlacedObject): Point => [c.sections![0].x[0], c.sections![0].z[0]];

@@ -236,7 +236,7 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
   if (d?.kind === 'free' && d.moved) {
     const t = d.mounted ? wallTextiles(P.v).find((x) => x.id === d.mounted) : undefined
     if (t && P0.selection.textileId === d.id) P0.onSelect({ wallId: t.wallId, side: sideOf(P.v, t), textileId: t.id })
-    if (d.onCounter) P.onToast(d.onCounter)
+    if (d.onCounter !== undefined) P.onToast(`Montert på disken${d.onCounter}`)
     return
   }
   if (d?.kind === 'height') return
