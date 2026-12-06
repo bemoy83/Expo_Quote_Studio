@@ -143,10 +143,12 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
 
 - Én type: hver tekstilvegg er et løp `Textile` (`from`/`to` i planen, side A og B, høyde; den står alltid på gulvet) i
   `Variant.textiles`. Montert leses av plassen mot en Flex-flate (`domain/flexFaces.ts`: `FlexFace` med verten, linjen og
-  hvor langt ut flaten står, `mountOffset` = flaten + en halv ramme, `onFace`; en systemvegg gir én flate på hver side,
+  hvor langt ut flaten står, `mountOffset` = flaten + en halv ramme; `byFace` er det ene målet av et løp mot en flate,
+  som `onFace` (står på flaten), `nearestFace` (magneten, M4, for vegg og disk) og `faceToward` (siden som vender ut)
+  bygger på; en systemvegg gir én flate på hver side,
   `wallFaces`; en disk én flate per lukket side, `counterFaces`, K24), X1, X13, M1. Rammer på disk:
   `domain/textile/onCounter.ts` (`settleCounterTextiles` legger dem kanonisk per strekk, `carryCounterTextiles` lar dem
-  følge disken, `addCounterTextile` for pennen, `counterFaceNear`/`mountOnCounter` for magneten når en frittstående dras inn (`counterMountDrag` i `mount.ts`), `loosenCounterTextile` for Løsne, `framesOnSide`/`framedParts` for rammene på en side og delene de dekker: ingen print eller dekal der, `clearFramedDecor` i `domain/podiumDecor.ts`, og skuffen og arbeidsordren tegner dem via `sideFrames` i `podiumView.ts`); disken rammen er montert på lagres
+  følge disken, `addCounterTextile` for pennen, `counterFaceNear`/`mountOnCounter` for magneten når en frittstående dras inn (`counterMountDrag` i `mount.ts`), `loosenCounterTextile` for Løsne, `framesOnSide`/`framedParts` for rammene på en side og delene de dekker (`covers`, samme test som strekkene): ingen print eller dekal der, `clearFramedDecor` i `domain/podiumDecor.ts`, og skuffen og arbeidsordren tegner dem via `elevationFrames` i `podiumView.ts`); disken rammen er montert på lagres
   (`Textile.counter`), for plassen skiller den ikke fra en fri ramme inntil disken, regnet som frie rammer med `mount: 'disk'` (`calc/textile/free.ts`
   `counterFrames`). For vegg i `domain/textile/mounts.ts` (`mountOf`, `MOUNT_OFFSET`): `wallTextiles` gir rammene på vegg som visningen `TextileWall` (vegg, side, spenn langs
   veggen, aldri lagret), `freeTextiles` de frittstående (`FreeTextile` = `Textile`), og `withOnWall`/`putOnWall`/

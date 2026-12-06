@@ -16,10 +16,10 @@
 import { RECIPES } from '../../foga/recipes';
 import { RULES } from '../../rules/rules';
 import { toLocal, toPlan, turn } from '../counterShape';
-import { counterFaces, counterSides, mountOffset, onFace, sidePoint, type CounterSide, type FlexFace } from '../flexFaces';
+import { byFace, counterFaces, counterSides, faceLength, faceToward, hasFace, mountOffset, nearestFace, onFace, sidePoint, type ByFace, type CounterSide, type FlexFace } from '../flexFaces';
 import { nextId } from '../ids';
 import { lightsOf, onSide, partKey, partsOn, podiumParts, type PodiumPart } from '../podiumFaces';
-import { covered } from '../podiumSections';
+import { covered, GRID, ONTO } from '../podiumSections';
 import type { PlacedObject, Point, Textile, TextileFace, Variant } from '../types';
 
 const R = RECIPES.counter;
@@ -64,6 +64,11 @@ interface Stretch {
 }
 
 const depthMm = () => RULES.textile.depth * 1000;
+
+/** Whether a frame from `a` to `b` along a side covers the stretch or part from node `n0` to `n1` (mm): it overlaps it by
+ *  more than a frame ever reaches past a node (to a post's edge at an opening, R.joint). The one test for which parts and
+ *  stretches carry textile, never a tolerance of its own. */
+const covers = (a: number, b: number, n0: number, n1: number) => Math.min(b, n1) - Math.max(a, n0) > R.joint + EPS;
 const closed = (sections: Parameters<typeof lightsOf>[0], p: PodiumPart) => lightsOf(sections, p).every((k) => k === null);
 
 /** The stretches of a side that a frame can cover (K24): closed parts of one height in a row, split at a light opening
@@ -122,13 +127,8 @@ function runOf(c: PlacedObject, side: CounterSide, a: number, b: number): [Point
   return [p(a), p(b)];
 }
 
-/** The face of a run that looks out from the counter: A is the run's left normal. */
-function outKey(face: FlexFace, from: Point, to: Point): 'a' | 'b' {
-  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-  return -dy * face.normal[0] + dx * face.normal[1] > 0 ? 'a' : 'b';
-}
-
-const hasFace = (f?: TextileFace): f is TextileFace => !!f && Object.keys(f).length > 0;
+/** The face of a run that looks out from the counter (X1, `faceToward`). */
+const outKey = (face: FlexFace, from: Point, to: Point) => faceToward({ from, to }, face.normal);
 
 /**
  * Byggeregel K24: every frame on every counter written as the rules build it, from the stretches the frames standing
@@ -152,7 +152,7 @@ export function settleCounterTextiles<T extends V>(v: T): T {
     const c = v.objects.find((o) => o.id === cid)!;
     const sides = counterSides(c);
     // Which stretches carry textile: those a frame standing there overlaps
-    const all = sides.flatMap((side) => stretchesOf(c, side).map((s) => ({ s, by: runs.filter((r) => sameSide(r.m.side, side) && Math.min(r.m.t1 * 1000 + side.a, s.n1) - Math.max(r.m.t0 * 1000 + side.a, s.n0) > 1) })));
+    const all = sides.flatMap((side) => stretchesOf(c, side).map((s) => ({ s, by: runs.filter((r) => sameSide(r.m.side, side) && covers(r.m.t0 * 1000 + side.a, r.m.t1 * 1000 + side.a, s.n0, s.n1)) })));
     const kept = all.filter((x) => x.by.length);
     const hasAt = (side: CounterSide, n: number) => kept.some((x) => sameSide(x.s.side, side) && (Math.abs(x.s.n0 - n) < EPS || Math.abs(x.s.n1 - n) < EPS));
     const used = new Set<string>();
@@ -234,24 +234,19 @@ export function carryCounterTextiles<T extends V>(before: T, after: T): T {
     // Onto the nearest face of a counter that looks the way its side looks now and runs along it
     const want = turn(m.side.axis === 'x' ? [m.side.out, 0] : [0, m.side.out], host.rot);
     const counters = now ? [now] : after.objects.filter((o) => o.sections?.length);
-    let best: { f: FlexFace; d: number } | null = null;
+    let best: { f: FlexFace; off: number } | null = null;
     for (const c of counters)
       for (const f of counterFaces(c)) {
         if (f.normal[0] * want[0] + f.normal[1] * want[1] < 1 - EPS) continue;
-        const [ux, uy] = [f.to[0] - f.from[0], f.to[1] - f.from[1]];
-        const L = Math.hypot(ux, uy);
-        const along = (p: Point) => ((p[0] - f.from[0]) * ux + (p[1] - f.from[1]) * uy) / L;
-        const [a, b] = [along(run.from), along(run.to)].sort((x, y) => x - y);
-        if (Math.min(b, L) - Math.max(a, 0) <= EPS) continue;
-        const across = (run.from[0] - f.from[0]) * f.normal[0] + (run.from[1] - f.from[1]) * f.normal[1];
-        const d = Math.abs(across - mountOffset(f));
-        // Without its own counter, only one it now stands at (a link broken, Byggeregel K15)
-        if (!now && d > 0.05) continue;
-        if (!best || d < best.d) best = { f, d };
+        const by = byFace(f, run);
+        if (!by || Math.min(by.t1, faceLength(f)) - Math.max(by.t0, 0) <= EPS) continue;
+        // Without its own counter, only one it now stands against, within half a frame (a link broken, Byggeregel K15)
+        if (!now && Math.abs(by.off) > RULES.textile.depth / 2) continue;
+        if (!best || Math.abs(by.off) < Math.abs(best.off)) best = { f, off: by.off };
       }
     if (!best) return [];
     const f = best.f;
-    const shift = mountOffset(f) - ((run.from[0] - f.from[0]) * f.normal[0] + (run.from[1] - f.from[1]) * f.normal[1]);
+    const shift = -best.off;
     const onto = (p: Point): Point => [r6(p[0] + f.normal[0] * shift), r6(p[1] + f.normal[1] * shift)];
     // Its counter now: the same, or the one it stands at when the link was broken
     const counter = f.host.kind === 'counter' ? f.host.counter.id : t.counter;
@@ -282,8 +277,8 @@ export function framesOnSide(v: V, id: string, side: CounterSide): SideFrame[] {
   return out.sort((p, q) => p.a - q.a);
 }
 
-/** Byggeregel K24, K20: the parts of counter `id` a frame on it covers (partKey), so print and decals on them are never
- *  seen: a part is covered when its middle is under a frame (a frame reaches a post's width past a closed part only). */
+/** Byggeregel K24, K20: the parts of counter `id` a frame on it covers (partKey, `covers`), so print and decals on them
+ *  are never seen. */
 export function framedParts(v: V, id: string): Set<string> {
   const c = v.objects.find((o) => o.id === id);
   const out = new Set<string>();
@@ -291,10 +286,7 @@ export function framedParts(v: V, id: string): Set<string> {
   for (const side of counterSides(c)) {
     const frames = framesOnSide(v, id, side);
     if (!frames.length) continue;
-    for (const p of partsOn(c.sections, side)) {
-      const mid = (p.a + p.b) / 2;
-      if (frames.some((f) => mid > f.a && mid < f.b)) out.add(partKey(p));
-    }
+    for (const p of partsOn(c.sections, side)) if (frames.some((f) => covers(f.a, f.b, p.a, p.b))) out.add(partKey(p));
   }
   return out;
 }
@@ -307,39 +299,11 @@ export function sideFrames(v: V, id: string): string[] {
   return v.textiles.filter((x) => x.counter === m.counter.id && onFace(m.face, x)).map((x) => x.id);
 }
 
-/** Where a run lies by a counter face (K24, X13): the counter and its face, how far the run's centre line is out from
- *  the mount line (signed, along the face's normal; 0 on it) and its overlap along the face, m. */
-export interface NearCounter {
-  counter: PlacedObject;
-  face: FlexFace;
-  off: number;
-  t0: number;
-  t1: number;
-}
-
-/** Byggeregel K24, X13: the closed counter side a run lies parallel to within `reach` of the line a frame mounted there
- *  stands on, overlapping it along: the nearest, then the one it overlaps most. */
-export function counterFaceNear(objects: readonly PlacedObject[], run: Pick<Textile, 'from' | 'to'>, reach: number): NearCounter | null {
-  let best: NearCounter | null = null;
-  for (const c of objects) {
-    if (!c.sections?.length) continue;
-    for (const f of counterFaces(c)) {
-      const [dx, dy] = [f.to[0] - f.from[0], f.to[1] - f.from[1]];
-      const L = Math.hypot(dx, dy);
-      if (L < EPS) continue;
-      const out = (p: Point) => (p[0] - f.from[0]) * f.normal[0] + (p[1] - f.from[1]) * f.normal[1] - mountOffset(f);
-      const off = out(run.from);
-      if (Math.abs(off - out(run.to)) > EPS || Math.abs(off) > reach + EPS) continue;
-      const along = (p: Point) => ((p[0] - f.from[0]) * dx + (p[1] - f.from[1]) * dy) / L;
-      const t0 = Math.max(0, Math.min(along(run.from), along(run.to)));
-      const t1 = Math.min(L, Math.max(along(run.from), along(run.to)));
-      if (t1 - t0 <= EPS) continue;
-      const better = !best || Math.abs(off) < Math.abs(best.off) - EPS || (Math.abs(Math.abs(off) - Math.abs(best.off)) <= EPS && t1 - t0 > best.t1 - best.t0);
-      if (better) best = { counter: c, face: f, off, t0, t1 };
-    }
-  }
-  return best;
-}
+/** Byggeregel K24, X13: the closed counter side a run lies parallel to within `reach` (m) of the line a frame mounted
+ *  there stands on, overlapping it along: the nearest, then the one it overlaps most (the one measure of every mount,
+ *  `nearestFace`). Its face's host is the counter. */
+export const counterFaceNear = (objects: readonly PlacedObject[], run: Pick<Textile, 'from' | 'to'>, reach: number): ByFace | null =>
+  nearestFace(objects.flatMap(counterFaces), run, reach);
 
 /**
  * Byggeregel K24, X13: textile wall `id`, standing as `run`, mounted on the counter face it lies by (`near`). It goes onto
@@ -348,19 +312,20 @@ export function counterFaceNear(objects: readonly PlacedObject[], run: Pick<Text
  * height (`settleCounterTextiles`). Null when it does not end up there: the side is open where it lies, or frames there
  * already cover it.
  */
-export function mountOnCounter<T extends V>(v: T, id: string, run: Pick<Textile, 'from' | 'to'>, near: NearCounter): { v: T; id: string } | null {
+export function mountOnCounter<T extends V>(v: T, id: string, run: Pick<Textile, 'from' | 'to'>, near: ByFace): { v: T; id: string } | null {
   const t = v.textiles.find((x) => x.id === id);
-  if (!t) return null;
+  const host = near.face.host;
+  if (!t || host.kind !== 'counter') return null;
   const shift = (p: Point): Point => [r6(p[0] - near.face.normal[0] * near.off), r6(p[1] - near.face.normal[1] * near.off)];
   const { height: _h, ...rest } = t;
-  const on: Textile = { ...rest, from: shift(run.from), to: shift(run.to), counter: near.counter.id };
+  const on: Textile = { ...rest, from: shift(run.from), to: shift(run.to), counter: host.counter.id };
   const next = settleCounterTextiles({ ...v, textiles: v.textiles.map((x) => (x.id === id ? on : x)) });
-  return next.textiles.some((x) => x.id === id && x.counter === near.counter.id) ? { v: next, id } : null;
+  return next.textiles.some((x) => x.id === id && x.counter === host.counter.id) ? { v: next, id } : null;
 }
 
 /** How near a counter side the textile pen takes it, mm from the outer face: outside as far as the counter pen reaches
- *  a side (K10), inside up to the middle of a half-metre part. */
-const SIDE_REACH = { out: 300, in: 250 };
+ *  a side (the one magnet, ONTO), inside one grid step, to the middle of a half-metre part (K10). */
+const SIDE_REACH = { out: ONTO, in: GRID };
 
 /** Byggeregel K24: the counter side the textile pen at plan point q points at, the nearest within reach, or null. */
 export function counterSideAt(v: Pick<Variant, 'objects'>, q: Point): { counter: PlacedObject; side: CounterSide } | null {

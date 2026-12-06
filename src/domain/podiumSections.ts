@@ -6,6 +6,10 @@ import type { CounterSection, Variant } from './types';
 export const EPS = 1e-6;
 /** The grid sections are drawn on, mm (K10). */
 export const GRID = 250;
+
+/** How near a side (mm, from its outer face) a pen, a dragged counter or a textile wall lies against it: the one magnet
+ *  (Byggeregler K10, K15, M4). */
+export const ONTO = 300;
 /** The largest section each way, mm c/c (K10). */
 export const SECTION_MAX = RECIPES.counter.module.whole;
 export type Range = readonly [number, number];

@@ -238,9 +238,9 @@ function targetOf(p: NextInput): NextTarget | null {
     const mounted = dragging.kind === 'freeMove' && !!dragging.mounted
     // K24: onto a counter, with the sizes it takes there
     const onCounter = dragging.kind === 'freeMove' ? dragging.onCounter : undefined
-    const joins = !mounted && !onCounter && joinsNew(dragging.v0, v, { kind: dragging.kind === 'wall' ? 'wall' : 'textile', id: dragging.id })
-    const hint = mounted ? 'Slipp for å montere på veggen' : onCounter ? `Slipp for å montere på disken${onCounter.includes(':') ? onCounter.slice(onCounter.indexOf(':')) : ''}` : 'Slipp for å koble'
-    if (mounted || onCounter || joins) return target(`join:${dragging.id}:${mounted}:${onCounter ?? ''}`, () => line({ hint }))
+    const joins = !mounted && onCounter === undefined && joinsNew(dragging.v0, v, { kind: dragging.kind === 'wall' ? 'wall' : 'textile', id: dragging.id })
+    const hint = mounted ? 'Slipp for å montere på veggen' : onCounter !== undefined ? `Slipp for å montere på disken${onCounter}` : 'Slipp for å koble'
+    if (mounted || onCounter !== undefined || joins) return target(`join:${dragging.id}:${mounted}:${onCounter ?? '-'}`, () => line({ hint }))
   }
 
   // A grip of the chosen counter dragged (K14): what a release stores, with what goes away hatched

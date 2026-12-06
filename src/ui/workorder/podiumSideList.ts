@@ -3,7 +3,7 @@
 import type { Motif, Variant } from '../../domain/types'
 import { counterName } from '../env'
 import { findMotif } from '../motifs'
-import { drawerSides, sideDecor, sideElevation, sideFrames } from '../plan/podiumDrawer/podiumView'
+import { drawerSides, sideDecor, sideElevation, elevationFrames } from '../plan/podiumDrawer/podiumView'
 
 /** The sides worth a drawing: a light opening open or a door, a shelf behind, print or a decal on it, or a textile frame. */
 export function podiumSidesToDraw(v: Variant, motifs: readonly Motif[] = []) {
@@ -14,7 +14,7 @@ export function podiumSidesToDraw(v: Variant, motifs: readonly Motif[] = []) {
     return drawerSides(o).flatMap((S) => {
       const el = sideElevation(o, S.side)
       const decor = sideDecor(o, S.side, ratio)
-      const frames = sideFrames(v, o, S.side)
+      const frames = elevationFrames(v, o, S.side)
       const more = el.parts.some((p) => p.shelves.length || p.lights.some((k) => k)) || decor.prints.length || decor.decals.length || frames.length
       return more ? [{ key: `${o.id}:${S.key}`, title: `${name} · ${S.name}`, o, el, decor, frames }] : []
     })

@@ -28,7 +28,7 @@ import { usePaintTools } from '../paintTools'
 import { counterPaintAt } from './paint'
 import { PodiumElevation } from './PodiumElevation'
 import { PodiumMap } from './PodiumMap'
-import { chosenSide, coloursShown, counterFrame, drawerSides, printShown, sideDecor, sideElevation, sideFrames, type ElevationPart } from './podiumView'
+import { chosenSide, coloursShown, counterFrame, drawerSides, printShown, sideDecor, sideElevation, elevationFrames, type ElevationPart } from './podiumView'
 
 interface Props {
   v: Variant
@@ -90,7 +90,7 @@ export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect,
   // K20: nothing chosen takes print or a decal (open all over)
   const decorOpen = !parts.some((p) => takesDecor(o.sections!, p.part))
   // K24: the textile frames on the side, and whether they cover all that is chosen
-  const frames = sideFrames(v, o, S.side)
+  const frames = elevationFrames(v, o, S.side)
   const framed = framedParts(v, o.id)
   const decorFramed = !decorOpen && parts.every((p) => framed.has(p.key) || !takesDecor(o.sections!, p.part))
   const chosenDecal = decals.find((d) => d.decal.id === sel.podiumDecal)

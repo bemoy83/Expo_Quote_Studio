@@ -212,7 +212,7 @@ export interface ElevationFrame {
 }
 
 /** The textile frames mounted on a side of counter `o` (K24), as the drawing shows them over its plates. */
-export function sideFrames(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, o: PlacedObject, side: PodiumSide): ElevationFrame[] {
+export function elevationFrames(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, o: PlacedObject, side: PodiumSide): ElevationFrame[] {
   const x = fromLeft(side)
   return framesOnSide(v, o.id, side).map((f) => {
     const [x0, x1] = [x(f.a), x(f.b)].sort((a, b) => a - b)

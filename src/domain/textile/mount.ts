@@ -10,46 +10,32 @@ import { faceAt, faceNormal, sideOf, type FaceSide } from '../faces';
 import { crossingOn, moduleCount, moduleStart, pointAlong, wallDirection, wallLength } from '../grid';
 import { groupOf, groupSize, MAGNET } from '../joints';
 import type { FreeTextile, Point, TextileFace, TextileWall, Variant, Wall } from '../types';
-import { addFreeTextile, blocked, runNormal, textileStep, wallClearance, type FaceKey } from './free';
+import { addFreeTextile, blocked, runLength, textileStep, wallClearance, type FaceKey } from './free';
 import { addTextileSpan, fitsFace, fullTextileHeight } from './inFrame';
 import { MOUNT_OFFSET, freeTextiles, mountedOn, onLine, wallTextiles, withOnWall } from './mounts';
 import { cornerEnds, same } from './corners';
 import { removeTextile } from './edit';
 import { counterFaceNear, mountOnCounter } from './onCounter';
+import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
 
 const EPS = 1e-6;
 
 type Seg = Pick<FreeTextile, 'from' | 'to'>;
 
-/** The face of a run that looks out to face `s` of the wall. */
-function outward(t: Seg, w: Wall, s: FaceSide): FaceKey {
-  const n = faceNormal(w, s);
-  const a = runNormal(t, 'a');
-  return a[0] * n[0] + a[1] * n[1] >= 0 ? 'a' : 'b';
-}
+/** The face of a run that looks out to face `s` of the wall (X1, `faceToward`). */
+const outward = (t: Seg, w: Wall, s: FaceSide): FaceKey => faceToward(t, faceNormal(w, s));
 
 const other = (k: FaceKey): FaceKey => (k === 'a' ? 'b' : 'a');
-const hasFace = (f?: TextileFace): f is TextileFace => !!f && Object.keys(f).length > 0;
 
 /**
- * The system wall a run lies parallel to within `reach` across (on its line when 0), overlapping along: the nearest,
- * then the most overlap; with the stretch t0–t1 along it and the signed distance out to its left normal.
+ * The system wall a run lies parallel to within `reach` across its centre line (on its line when 0), overlapping along:
+ * the nearest, then the most overlap (`nearestFace`, the one measure of every mount); with the stretch t0–t1 along it
+ * and the signed distance out to its left normal.
  */
 function wallNear(v: Variant, run: Seg, reach: number): { wall: Wall; t0: number; t1: number; off: number } | null {
-  let best: { wall: Wall; t0: number; t1: number; off: number } | null = null;
-  for (const w of v.walls) {
-    const [dx, dy] = wallDirection(w);
-    const across = (p: Point) => (p[0] - w.from[0]) * -dy + (p[1] - w.from[1]) * dx;
-    const off = across(run.from);
-    if (Math.abs(off - across(run.to)) > EPS || Math.abs(off) > reach + EPS) continue;
-    const along = (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy;
-    const t0 = Math.max(0, Math.min(along(run.from), along(run.to)));
-    const t1 = Math.min(wallLength(w), Math.max(along(run.from), along(run.to)));
-    if (t1 - t0 <= EPS) continue;
-    const better = !best || Math.abs(off) < Math.abs(best.off) - EPS || (Math.abs(Math.abs(off) - Math.abs(best.off)) <= EPS && t1 - t0 > best.t1 - best.t0);
-    if (better) best = { wall: w, t0, t1, off };
-  }
-  return best;
+  // The face on each wall's left normal (side 1), measured from the wall's own line
+  const near = nearestFace(v.walls.map((w) => wallFaces(w)[0]), run, reach, true);
+  return near && near.face.host.kind === 'wall' ? { wall: near.face.host.wall, t0: near.t0, t1: near.t1, off: near.off } : null;
 }
 
 /**
@@ -74,14 +60,21 @@ export function mountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: 
   return mountFree(v, rules, id, w, faceAt(v, w, mid), near.t0, near.t1);
 }
 
+/** A textile wall's size: its run's length and its height, m. */
+export interface RunSize {
+  length: number;
+  height: number;
+}
+
 /**
  * Byggeregel K24, X13: the free-standing textile wall `id` dragged by (dx, dy) on the textile grid to lie parallel to a
  * closed side of a counter within the magnet (M4): caught and mounted on the counter, as on a system wall. Only a drag
  * of the textile wall itself does this; a counter moved up to a free-standing one leaves it free. It takes the counter's
- * sizes (the closed stretches it overlaps, as high as the counter, `mountOnCounter`), and `note` says so when they
- * differ from its own. `loose` (M5): only right onto the line. Null when no counter catches it, or it is in a group.
+ * sizes (the closed stretches it overlaps, as high as the counter, `mountOnCounter`): `was` and `now` are its sizes
+ * before and after, `more` how many frames more than itself it became (one per height). `loose` (M5): only right onto
+ * the line. Null when no counter catches it, or it is in a group.
  */
-export function counterMountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number, loose = false): { v: Variant; id: string; note: string } | null {
+export function counterMountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number, loose = false): { v: Variant; id: string; was: RunSize; now: RunSize; more: number } | null {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t || !v.objects.some((o) => o.sections?.length)) return null;
   if (!loose && groupSize(groupOf(v, { kind: 'textile', id })) > 1) return null;
@@ -91,14 +84,10 @@ export function counterMountDrag(v: Variant, rules: Rules, id: string, dx: numbe
   const r = near && mountOnCounter(v, id, run, near);
   if (!r) return null;
   const now = r.v.textiles.find((x) => x.id === id)!;
-  const size = (x: FreeTextile) => `${mmText(Math.hypot(x.to[0] - x.from[0], x.to[1] - x.from[1]))} × ${mmText(x.height ?? fullTextileHeight(rules))}`;
-  const [was, is] = [size(t), size(now)];
-  const more = r.v.textiles.filter((x) => x.counter === near.counter.id).length - v.textiles.filter((x) => x.counter === near.counter.id).length;
-  return { ...r, note: was === is && more <= 1 ? 'Montert på disken' : `Montert på disken: ${is}${more > 1 ? ` og ${more - 1} til` : ''}, var ${was}` };
+  const size = (x: FreeTextile): RunSize => ({ length: runLength(x), height: x.height ?? fullTextileHeight(rules) });
+  const on = (x: Variant) => x.textiles.filter((y) => y.counter === now.counter).length;
+  return { ...r, was: size(t), now: size(now), more: Math.max(0, on(r.v) - on(v) - 1) };
 }
-
-/** A length in whole mm with a space before the thousands, as the app writes measures (1 020). */
-const mmText = (m: number) => String(Math.round(m * 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /** The free-standing textile wall `id` mounted on face `s` of wall `w` over t0–t1, its faces kept (X13). */
 export function mountFree(v: Variant, rules: Rules, id: string, w: Wall, s: FaceSide, t0: number, t1: number): { v: Variant; id: string } | { error: string } {

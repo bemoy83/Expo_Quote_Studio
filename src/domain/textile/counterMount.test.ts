@@ -33,7 +33,10 @@ describe('a free-standing textile wall dragged onto a counter (K24, X13)', () =>
       expect(t.counter).toBe('c1');
       expect(t.height).toBeCloseTo(1.04);
       expect(Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1])).toBeCloseTo(1.02);
-      expect(r!.note).toBe('Montert på disken: 1 020 × 1 040, var 2 000 × 2 540');
+      expect(r!.was).toEqual({ length: 2, height: 2.54 });
+      expect(r!.now.length).toBeCloseTo(1.02);
+      expect(r!.now.height).toBeCloseTo(1.04);
+      expect(r!.more).toBe(0);
     }
   });
   it('outside the magnet it is not caught', () => {
@@ -55,8 +58,9 @@ describe('a free-standing textile wall dragged onto a counter (K24, X13)', () =>
     const open: PlacedObject = { ...one, sections: [{ ...one.sections![0], sides: { 'z+': { lights: ['open'] } } }] };
     expect(counterMountDrag(with_(free(2.5), open), RULES, 't1', 0, 0)).toBeNull();
   });
-  it('as long and high as its own sizes: just «Montert på disken»', () => {
-    const r = counterMountDrag(with_({ id: 't1', from: [1.49, 2.28], to: [2.51, 2.28], height: 1.04 }), RULES, 't1', 0, 0);
-    expect(r?.note).toBe('Montert på disken');
+  it('as long and high as its own sizes: the same sizes before and after', () => {
+    const r = counterMountDrag(with_({ id: 't1', from: [1.49, 2.28], to: [2.51, 2.28], height: 1.04 }), RULES, 't1', 0, 0)!;
+    expect(r.now.length).toBeCloseTo(r.was.length);
+    expect(r.now.height).toBeCloseTo(r.was.height);
   });
 });

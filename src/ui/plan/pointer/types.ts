@@ -60,7 +60,7 @@ export type Drag =
   /** A link of the chosen counter pressed (podiumLink.ts, K15): a click breaks a joint or links a counter against it. */
   | { kind: 'podiumLink'; id: string; link: PodiumLink; p0: P; moved: boolean }
   /** A free-standing textile wall moved with its group (freeMove.ts, M2), or onto a system wall (X13). */
-  | { kind: 'freeMove'; id: string; p0: P; v0: Variant; moved: boolean; select: PlanSelection; /** «Løsne» or Alt: alone, out of its group (M5). */ loose?: boolean; /** Mounted on a wall by this drag (X13): the textile's id there. */ mounted?: string; /** Mounted on a counter by this drag (K24): what the release tells. */ onCounter?: string }
+  | { kind: 'freeMove'; id: string; p0: P; v0: Variant; moved: boolean; select: PlanSelection; /** «Løsne» or Alt: alone, out of its group (M5). */ loose?: boolean; /** Mounted on a wall by this drag (X13): the textile's id there. */ mounted?: string; /** Mounted on a counter by this drag (K24): its sizes, ui/drag.ts `counterSizes`. */ onCounter?: string }
   /** A textile wall on a system wall dragged: off the wall onto foot plates, or along its face (X13). */
   | { kind: 'textileOff'; id: string; p0: P; v0: Variant; moved: boolean; select: PlanSelection; freeId?: string }
   /** Door, decal or furniture pressed: shown until release, stored on release over the same target (place.ts).

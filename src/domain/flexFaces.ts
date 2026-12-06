@@ -10,7 +10,7 @@ import { RULES } from '../rules/rules';
 import { toPlan, turn } from './counterShape';
 import { wallDirection, wallLength } from './grid';
 import { covered, edgeRuns, type EdgeRun } from './podiumSections';
-import type { PlacedObject, Point, Textile, Wall } from './types';
+import type { PlacedObject, Point, Textile, TextileFace, Wall } from './types';
 
 const EPS = 1e-6;
 
@@ -80,26 +80,68 @@ export interface OnFace {
   t1: number;
 }
 
+/** Where a run lies by face f: `off`, how far its centre line is out from the line a frame on f stands on (m, along the
+ *  face's normal; 0 on it), and its ends along the host's line from `from`, low to high (not held to the face). */
+export interface ByFace extends OnFace {
+  off: number;
+}
+
+/** Run t by face f (`ByFace`), or null when it is not parallel to the face. The one measure every mount reads: on the
+ *  face (X13), the magnet (M4) and a frame carried with its host (K24). */
+export function byFace(f: FlexFace, t: Pick<Textile, 'from' | 'to'>): ByFace | null {
+  const [dx, dy] = [f.to[0] - f.from[0], f.to[1] - f.from[1]];
+  const L = Math.hypot(dx, dy);
+  if (L < EPS) return null;
+  const out = (p: Point) => (p[0] - f.from[0]) * f.normal[0] + (p[1] - f.from[1]) * f.normal[1] - mountOffset(f);
+  const off = out(t.from);
+  if (Math.abs(off - out(t.to)) > EPS) return null;
+  const along = (p: Point) => ((p[0] - f.from[0]) * dx + (p[1] - f.from[1]) * dy) / L;
+  const [a, b] = [along(t.from), along(t.to)];
+  return { face: f, off, t0: Math.min(a, b), t1: Math.max(a, b) };
+}
+
+/** Whether a stretch t0–t1 along face f overlaps its host's line. */
+const overlapsFace = (f: FlexFace, t0: number, t1: number) => t1 > EPS && t0 < faceLength(f) - EPS && t1 - t0 > EPS;
+
 /**
  * Byggeregel X13: whether run t stands against face f, and where along it. It does when it is parallel to the face
  * with its centre line half a frame out from the face, and overlaps the host along it (a frame may reach past a free
  * end, X19; how far is the room rule's to say). Null otherwise.
  */
 export function onFace(f: FlexFace, t: Pick<Textile, 'from' | 'to'>): OnFace | null {
-  const [dx, dy] = [f.to[0] - f.from[0], f.to[1] - f.from[1]];
-  const L = Math.hypot(dx, dy);
-  if (L < EPS) return null;
-  const [ux, uy] = [dx / L, dy / L];
-  const out = (p: Point) => (p[0] - f.from[0]) * f.normal[0] + (p[1] - f.from[1]) * f.normal[1];
-  const off = mountOffset(f);
-  if (Math.abs(out(t.from) - off) > EPS || Math.abs(out(t.to) - off) > EPS) return null;
-  const along = (p: Point) => (p[0] - f.from[0]) * ux + (p[1] - f.from[1]) * uy;
-  const [a, b] = [along(t.from), along(t.to)];
-  const t0 = Math.min(a, b);
-  const t1 = Math.max(a, b);
-  if (t1 <= EPS || t0 >= L - EPS || t1 - t0 <= EPS) return null;
-  return { face: f, t0, t1 };
+  const b = byFace(f, t);
+  if (!b || Math.abs(b.off) > EPS || !overlapsFace(f, b.t0, b.t1)) return null;
+  return { face: f, t0: b.t0, t1: b.t1 };
 }
+
+/**
+ * Byggeregel M4, X13: the face among `faces` run t lies parallel to within `reach` (m) of, overlapping its host along
+ * (the stretch held to the host): the nearest, then the one it overlaps most. Measured from the line a frame on the face
+ * stands on, or with `host` from the host's own line (a wall's centre line). Null when none.
+ */
+export function nearestFace(faces: readonly FlexFace[], t: Pick<Textile, 'from' | 'to'>, reach: number, host = false): ByFace | null {
+  let best: ByFace | null = null;
+  for (const f of faces) {
+    const b = byFace(f, t);
+    if (!b) continue;
+    const off = host ? b.off + mountOffset(f) : b.off;
+    const [t0, t1] = [Math.max(0, b.t0), Math.min(faceLength(f), b.t1)];
+    if (Math.abs(off) > reach + EPS || t1 - t0 <= EPS) continue;
+    const better = !best || Math.abs(off) < Math.abs(best.off) - EPS || (Math.abs(Math.abs(off) - Math.abs(best.off)) <= EPS && t1 - t0 > best.t1 - best.t0);
+    if (better) best = { face: f, off, t0, t1 };
+  }
+  return best;
+}
+
+/** Byggeregel X1: the face of run t (A: its left normal) that looks the way `normal` does: out from what it is mounted
+ *  on. */
+export function faceToward(t: Pick<Textile, 'from' | 'to'>, normal: Point): 'a' | 'b' {
+  const [dx, dy] = [t.to[0] - t.from[0], t.to[1] - t.from[1]];
+  return -dy * normal[0] + dx * normal[1] >= 0 ? 'a' : 'b';
+}
+
+/** Whether a textile face holds anything (fill or motif). */
+export const hasFace = (f?: TextileFace): f is TextileFace => !!f && Object.keys(f).length > 0;
 
 /** The faces of every system wall. */
 export const wallFacesOf = (walls: readonly Wall[]): FlexFace[] => walls.flatMap(wallFaces);
