@@ -5,7 +5,7 @@ import { doorBlocked } from '../../../domain/walls'
 import { clearTextileSwing, DOOR_NO_SWING, placeOpening, swingBlocked } from '../../../domain/doors'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
-import { placeTextileDoor, textileDoorGap } from '../../../domain/textile/door'
+import { placeTextileDoor, textileDoorEnd, textileDoorGap } from '../../../domain/textile/door'
 import type { Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
@@ -40,7 +40,8 @@ export const isDoor = (product: string) => productOf(product)?.opening === 'door
 export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P): { id: string } | undefined {
   if (c.brush?.kind !== 'textileDoor') return undefined
   // Right over a free-standing textile wall, else an open gap between two of them (textileDoorGap), else a wall near
-  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK)
+  // …or open floor out from a free end, the door on its own 194 (X23)
+  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK)
 }
 
 /** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it

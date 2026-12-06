@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
-import { placeTextileDoor, textileDoorGap, textileDoors } from '../../domain/textile/door';
+import { placeTextileDoor, textileDoorEnd, textileDoorGap, textileDoors } from '../../domain/textile/door';
 import { cornerEnds } from '../../domain/textile/corners';
 import { freeCorners } from '../../domain/textile/cornerJoin';
 import { setTextilePost, textilePosts } from '../../domain/textile/posts';
@@ -105,4 +105,25 @@ describe('Byggeregel X23: T tatt bort', () => {
     const back = removeTextile(t.v, t.id);
     expect(back.textiles).toEqual([{ id: 'a', from: [1, 2], to: [5, 2] }]);
   });
+  it('a door out from a lone free end into open floor stands on its own 194 on a foot plate 750', () => {
+    const v: Variant = { ...base, textiles: [{ id: 'w', from: [1, 2], to: [3, 2] }] };
+    // In line past the end at (3, 2), pressed on the open floor
+    const end = textileDoorEnd(v, { x: 3.5, y: 2.1 })!;
+    expect(end.id).toBe('end:w:to:0');
+    const g = placeTextileDoor(v, RULES, end.id, [3.5, 2.5], 'metre');
+    if ('error' in g) throw new Error(g.error);
+    const [d] = textileDoors(g.v);
+    expect(d.own).toEqual([4, 2]);
+    const res = run(g.v);
+    expect(res.production.doors[0].own).toEqual({ p: [4, 2], H: 2540 });
+    expect(res.production.textilePosts).toEqual([{ p: [4, 2], H: 2540 }]);
+    expect(res.bom.lines.find((l) => l.artnr === '873 074 22')).toMatchObject({ qty: 1 });
+    // Turned off the end too; nothing in the way
+    expect(textileDoorEnd(v, { x: 3.1, y: 2.5 })?.id).toBe('end:w:to:1');
+  });
+  it('no door at a free end when something stands in the module', () => {
+    const v: Variant = { ...base, textiles: [{ id: 'w', from: [1, 2], to: [3, 2] }, { id: 'x', from: [3.5, 1], to: [3.5, 3] }] };
+    expect(textileDoorEnd(v, { x: 3.5, y: 2 })).toBeUndefined();
+  });
 });
+

@@ -102,6 +102,12 @@ export function buildTextile(c: BuildContext) {
     const tag: Tag = { layer: 'textile', pick: { textileId: t.id } }
     const [ox, oy] = [d.b[0] - d.a[0], d.b[1] - d.a[1]]
     const L0 = Math.hypot(ox, oy) || 1
+    // Byggeregel X23: its own 194 stands on a foot plate 750 (80 along the door line, 500 across); the post is drawn
+    // with the other 194s
+    if (d.own) {
+      const [x, y] = d.own.p
+      along([x - (ox / L0) * 0.04, y - (oy / L0) * 0.04], [x + (ox / L0) * 0.04, y + (oy / L0) * 0.04], 0.08, PLATE, 0.5, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
+    }
     const [ux, uy] = [ox / L0, oy / L0]
     const part = (f: typeof d.leaf, inset: number, which: 'leaf' | 'header') => {
       const g = frame([d.a[0] + ux * inset, d.a[1] + uy * inset], [d.b[0] - ux * inset, d.b[1] - uy * inset], 0)

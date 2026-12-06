@@ -795,7 +795,12 @@ og flyttes inn i regelen når den bygges.
   eller tvers over den, deles veggen som går gjennom i punktet, og alle endene der står mot en 194 (en 92LTX lager
   bare hjørner). Stolpens kost deles likt på rammene som ender mot den. Tas veggen i T-en bort, blir de to i linje én
   vegg igjen, uten stolpe.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx` · test `src/calc/textile/posts.test.ts`*
+  **Egen hengselstolpe** (Bjørn 6.12.2026): har døren verken tekstilvegg eller Flex-stolpe som andre karm, står en 194
+  der, på en fotplate 750 med søylen 795 i senterkanalen (som 94), like høy som veggen. Tekstildør-pennen finner da
+  også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
+  på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
+  Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/ui/plan/pointer/opening.ts` · test `src/calc/textile/posts.test.ts`*
 
 ## M · Magnet og kobling
 
