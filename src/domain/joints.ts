@@ -5,6 +5,7 @@
 // mounted on a wall is a coupling too, but it is part of that wall (X13), not a part of its own here. A coupling is
 // never stored, it is read from where they stand like V10. The parts joined that way are a group: walls only, or
 // textile walls only. A group of walls joined to a wall that stands still (a stand wall or a room wall) is anchored. Pure.
+import { openingsOf, withOpenings } from './doorList';
 import { doorLinks } from './textile/door';
 import { inOutline, textileRooms } from './textile/rooms';
 import type { Rules } from '../rules/rules';
@@ -113,7 +114,7 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
   const rest = replaceWalls(
     {
       ...v,
-      openings: off(v.openings),
+      doors: v.doors.filter((d) => off(openingsOf(v)).some((o) => o.id === d.id)),
       // Mounted frames not on its walls stay (X13, K24); the free-standing ones are put back below
       textiles: v.textiles.filter((t) => !standsFree(v, t.id) && !onMoved(t.id)),
       foils: off(v.foils),
@@ -135,15 +136,15 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
         return { ...o, x, y, rot: (((o.rot + turn) % 360) + 360) % 360 };
       })
     : v.objects;
-  const next: Variant = {
+  const laid: Variant = {
     ...rest,
     objects,
     walls: rest.walls.map((w) => (breaks.has(w.id) ? { ...w, breaks: breaks.get(w.id) } : w)),
-    openings: [...rest.openings, ...on(v.openings)],
     textiles: [...rest.textiles, ...mounted, ...runs],
     foils: [...rest.foils, ...on(v.foils)],
     ...(v.shelves ? { shelves: [...(rest.shelves ?? []), ...on(v.shelves)] } : {}),
   };
+  const next = withOpenings(laid, [...openingsOf(rest), ...on(openingsOf(v))]);
   return textilesStand(next, rules) ? next : null;
 }
 

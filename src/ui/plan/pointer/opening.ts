@@ -1,5 +1,6 @@
 // The door and curtain pen: a door or curtain in the wall module under the pointer; on an empty edge it draws its own
 // wall (the Tekstildør pen of Fabric puts its door in a free textile wall, textileDoorRun). A door also turns the way the pointer is dragged before release (place.ts, domain/doors.ts placeOpening).
+import { openingsOf, withOpenings } from '../../../domain/doorList';
 import { moduleKey, offsetAlong, pointAlong, wallLength, type Module } from '../../../domain/grid'
 // The drawing grid, 250 (Byggeregel D8); domain/grid's CELL is the floor's 500
 import { CELL } from '../../../domain/outline'
@@ -73,7 +74,7 @@ export function moveFlexDoor(v: Variant, id: string, q: P, fine: boolean): { v: 
   // The same opening again, by its id, where it now stands
   const { swing: _s, hinge: _h, ...look } = o
   const { id: newId, wallId, module, swing, hinge } = mod.opening
-  let out: Variant = { ...placed, openings: placed.openings.map((x) => (x.id === newId ? { ...look, wallId, module, ...(swing ? { swing } : {}), ...(hinge ? { hinge } : {}) } : x)) }
+  let out: Variant = withOpenings(placed, openingsOf(placed).map((x) => (x.id === newId ? { ...look, wallId, module, ...(swing ? { swing } : {}), ...(hinge ? { hinge } : {}) } : x)))
   if (!door) return { v: out, a: e.a, b: e.b }
   const pose = () => {
     const x = openingById(out, id)!

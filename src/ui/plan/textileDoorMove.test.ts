@@ -1,4 +1,5 @@
 // Byggeregel X21 (Bjørn 6.12.2026): a textile door is moved with its grip, put where it is dragged as the pen puts it.
+import { openingsOf } from '../../domain/doorList';
 import { describe, expect, it } from 'vitest'
 import { RULES } from '../../rules/rules'
 import { doorSide, placeTextileDoor, textileDoorFloor, textileDoors } from '../../domain/textile/door'
@@ -58,6 +59,6 @@ describe('a textile door moved with its grip', () => {
     expect(m.v.freeDoors?.map((f) => [f.from, f.to])).toEqual([[[2.5, 1.5], [2.5, 2.5]]])
     // A Flex door in a free inner wall: the wall's turn grip
     const w = setOpening(paintWalls(base, [1, 2], [4, 2]), moduleKey([2, 2], [3, 2]), DOOR)
-    expect(gripsOf(w, { openingId: w.openings[0].id }).map((g) => g.on.type)).toEqual(['door', 'turn'])
+    expect(gripsOf(w, { openingId: openingsOf(w)[0].id }).map((g) => g.on.type)).toEqual(['door', 'turn'])
   })
 });

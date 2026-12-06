@@ -1,4 +1,5 @@
 // Checks Byggeregel D3 (docs/byggeregler.md).
+import { openingsOf, withOpenings } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG, DOOR, CURTAIN } from '../catalog/defaultCatalog';
 import { placeContext } from '../catalog/lookup';
@@ -52,7 +53,7 @@ describe('openings', () => {
     x = setOpening(x, moduleKey([2, 1], [2, 2]), DOOR);
     expect(kf(x).openings).toBe(3);
     x = setOpening(x, moduleKey([0, 1], [1, 1]), CURTAIN);
-    expect(x.openings.filter((o) => o.product === CURTAIN)).toHaveLength(2);
+    expect(openingsOf(x).filter((o) => o.product === CURTAIN)).toHaveLength(2);
     x = setOpening(x, moduleKey([0, 1], [1, 1]), null);
     expect(kf(x).openings).toBe(2);
   });
@@ -72,12 +73,12 @@ describe('openings', () => {
     expect(doorAllowed(v, [1, 1], [2, 1])).toBe(true);
     // One already there (an older sketch) can still be taken out
     const old = { ...v, openings: [{ id: 'o1', wallId: 'side-back', module: 1, product: DOOR }] };
-    expect(setOpening(old, moduleKey([1, 0], [2, 0]), null).openings).toEqual([]);
+    expect(setOpening(old, moduleKey([1, 0], [2, 0]), null).doors).toEqual([]);
   });
   it('toward the aisle a door is allowed, but always swings into the stand', () => {
     const x = drawOpening(v, [0, 3], [1, 3], DOOR);
     expect(kf(x).openings).toBe(1);
-    const o = x.openings[0];
+    const o = openingsOf(x)[0];
     const w = x.walls.find((y) => y.id === o.wallId)!;
     // Into the stand is −y on the front edge
     const s = doorSwing(x.stand, w, o);
@@ -111,7 +112,7 @@ describe('objects', () => {
   it('placed clear of walls and door swing; refused when there is no room', () => {
     let v = createVariant('A', { width: 2, depth: 2, type: 'row' });
     // A door in the back wall, as an older sketch may have it
-    v = { ...v, openings: [{ id: 'o1', wallId: 'side-back', module: 0, product: DOOR }] };
+    v = withOpenings(v, [{ id: 'o1', wallId: 'side-back', module: 0, product: DOOR }]);
     const a = addObject(v, ctx, '5276', 0.5, 0.5)!;
     expect(a).not.toBeNull();
     const o = a.objects[0];

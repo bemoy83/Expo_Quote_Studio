@@ -1,3 +1,4 @@
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { calc } from '../calc/calc';
@@ -16,17 +17,17 @@ function innerWithDoor() {
   const v = paintWalls(row(), [1, 2], [5, 2]);
   const d = setOpening(v, moduleKey([2, 2], [3, 2]), DOOR);
   const w = d.walls.find((x) => x.from[1] === 2 && x.to[1] === 2)!;
-  return { v: d, w, id: d.openings[0].id };
+  return { v: d, w, id: openingsOf(d)[0].id };
 }
 
 describe('a door off the whole metres (Byggeregel D8)', () => {
   it('lays the wall out round the door, the rest nearest it: 1000 · 250 · door · 1000 · 750', () => {
     const { v, id } = innerWithDoor();
     const m = moveOpeningAlong(v, id, 1.25);
-    const w = m.walls.find((x) => x.id === v.openings[0].wallId)!;
+    const w = m.walls.find((x) => x.id === openingsOf(v)[0].wallId)!;
     expect(w.breaks).toEqual([1.25]);
     expect(moduleSpans(w)).toEqual([[0, 1], [1, 1.25], [1.25, 2.25], [2.25, 3.25], [3.25, 4]]);
-    const o = m.openings[0];
+    const o = openingsOf(m)[0];
     expect(moduleStart(w, o.module)).toBe(1.25);
     expect(moduleCc(w, o.module)).toBe(1);
   });
@@ -34,7 +35,7 @@ describe('a door off the whole metres (Byggeregel D8)', () => {
   it('back on a whole metre, the wall has no breaks again', () => {
     const { v, id } = innerWithDoor();
     const back = moveOpeningAlong(moveOpeningAlong(v, id, 1.25), id, 2);
-    const w = back.walls.find((x) => x.id === v.openings[0].wallId)!;
+    const w = back.walls.find((x) => x.id === openingsOf(v)[0].wallId)!;
     expect(w.breaks).toBeUndefined();
     expect(moduleCount(w)).toBe(4);
   });
@@ -65,9 +66,9 @@ describe('a door off the whole metres (Byggeregel D8)', () => {
     // Door in the front of a 2 × 2 room; the right side moves 250 out, so the front (drawn right to left, clockwise)
     // grows at its start
     const v = addRoom(row(), { x: 2, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.front, module: 0, product: DOOR })!;
-    const before = v.walls.find((w) => w.id === v.openings[0].wallId)!;
+    const before = v.walls.find((w) => w.id === openingsOf(v)[0].wallId)!;
     const world = (x: typeof v) => {
-      const o = x.openings[0];
+      const o = openingsOf(x)[0];
       const w = x.walls.find((y) => y.id === o.wallId)!;
       const t = moduleStart(w, o.module);
       const d = [w.to[0] - w.from[0], w.to[1] - w.from[1]];
@@ -78,7 +79,7 @@ describe('a door off the whole metres (Byggeregel D8)', () => {
     const r = moveRoomSides(v, 'rom1', [{ side: RECT_SIDE.right, k: 0.25 }])!;
     expect(r).not.toBeNull();
     expect(world(r.v)).toEqual(at);
-    const w = r.v.walls.find((x) => x.id === r.v.openings[0].wallId)!;
+    const w = r.v.walls.find((x) => x.id === openingsOf(r.v)[0].wallId)!;
     expect(w.breaks?.length).toBe(1);
     expect(before.breaks).toBeUndefined();
   });
@@ -88,11 +89,11 @@ describe('an inner wall with a door off the whole metres', () => {
   it('moved sideways keeps the door where it is on the wall (D8)', () => {
     const { v, id } = innerWithDoor();
     const m = moveOpeningAlong(v, id, 1.25);
-    const wallId = m.openings[0].wallId;
+    const wallId = openingsOf(m)[0].wallId;
     const moved = moveWall(m, wallId, 1);
     const w = moved.walls.find((x) => x.id === wallId)!;
     expect(w.breaks).toEqual([1.25]);
-    expect(moduleStart(w, moved.openings[0].module)).toBe(1.25);
+    expect(moduleStart(w, openingsOf(moved)[0].module)).toBe(1.25);
   });
 });
 
@@ -100,7 +101,7 @@ describe('the door pen with Fin (D8)', () => {
   it('puts a new door off the whole metres, the wall laid out round it', () => {
     const v = paintWalls(row(), [1, 2], [5, 2]);
     const placed = placeOpening(v, [2.25, 2], [3.25, 2], DOOR, true, null);
-    const o = placed.openings[0];
+    const o = openingsOf(placed)[0];
     const w = placed.walls.find((x) => x.id === o.wallId)!;
     expect(w.breaks).toEqual([1.25]);
     expect(moduleStart(w, o.module)).toBe(1.25);
@@ -109,6 +110,6 @@ describe('the door pen with Fin (D8)', () => {
 
   it('not over another door', () => {
     const { v } = innerWithDoor();
-    expect(placeOpening(v, [2.5, 2], [3.5, 2], DOOR, true, null).openings).toHaveLength(1);
+    expect(placeOpening(v, [2.5, 2], [3.5, 2], DOOR, true, null).doors).toHaveLength(1);
   });
 });

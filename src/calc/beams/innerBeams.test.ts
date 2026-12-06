@@ -1,6 +1,7 @@
 // Innvendige takdragere (Bjørn 1.11.2026): hooks on other beams, the longer span runs through a crossing, posts only
 // at free ends and 6 m joints, a foot plate under each free post unless a beam drawn the other way meets it.
 // Checks Byggeregler T10, T11, T12 og B2 (docs/byggeregler.md).
+import { openingsOf } from '../../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { pointKey } from '../../domain/grid';
@@ -142,7 +143,7 @@ describe('innvendig takdrager', () => {
     it('a door in a wall along it counts as wall', () => {
       const walls = [...createVariant('A', ISLAND).walls, { id: 'w1', from: [1, 3] as Point, to: [4, 3] as Point }];
       const v = drawOpening({ ...variant(ISLAND, [beam('b1', [0, 3], [10, 3])], true), walls }, [2, 3], [3, 3], 'door');
-      expect(v.openings).toHaveLength(1);
+      expect(openingsOf(v)).toHaveLength(1);
       expect(layout(v).inner.segments.map((s) => [s.from, s.to])).toEqual([
         [[0, 3], [1, 3]],
         [[4, 3], [10, 3]],

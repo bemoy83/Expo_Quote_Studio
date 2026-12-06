@@ -1,5 +1,6 @@
 // Rules and catalog the UI works with. The product list and the production assumptions can be edited, so these
 // are live bindings: setCatalogEdits and setInFrame replace them, save them and notify subscribers (App re-renders).
+import { openingsOf } from '../domain/doorList';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog'
 import { builtProduct } from '../catalog/podium'
 import { applyEdits, NO_EDITS, type CatalogEdits } from '../catalog/edits'
@@ -139,7 +140,7 @@ const builtCache = new WeakMap<Variant['walls'], { keys: unknown[]; built: Built
 function standsOn(v: Variant): Built {
   // A frame on a counter (Byggeregel K24) stands on nothing of its own: left out, as the counters are
   const onCounter = counterTextiles(v)
-  const keys = [v.stand, v.innerBeams, v.noBeams, v.textiles, onCounter.map((t) => t.id).join(), v.openings, rules, catalog, pricing]
+  const keys = [v.stand, v.innerBeams, v.noBeams, v.textiles, onCounter.map((t) => t.id).join(), openingsOf(v), rules, catalog, pricing]
   const hit = builtCache.get(v.walls)
   if (hit && hit.keys.every((k, i) => k === keys[i])) return hit.built
   const off = new Set(onCounter.map((t) => t.id))

@@ -1,4 +1,5 @@
 // Byggeregler V1, V6, V10, T6, D3, R6 (docs/byggeregler.md).
+import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
 import { gapKeys, OUTSIDE } from './roomKeys';
 import type { Rules } from '../rules/rules';
@@ -39,7 +40,7 @@ export interface BuiltModule extends Module {
  */
 export function builtModules(v: Variant): BuiltModule[] {
   const openingAt = new Map<string, Opening>();
-  for (const o of v.openings) openingAt.set(`${o.wallId}#${o.module}`, o);
+  for (const o of openingsOf(v)) openingAt.set(`${o.wallId}#${o.module}`, o);
   const gaps = gapKeys(v);
   const cuts = meetPoints(v.walls);
   const byKey = new Map<string, BuiltModule>();

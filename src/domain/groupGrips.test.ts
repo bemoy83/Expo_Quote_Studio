@@ -1,4 +1,5 @@
 // Grips on inner walls and free-standing textile walls in the shared grip system (Byggeregel M6).
+import { openingsOf, withOpenings } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../rules/rules';
 import { paintWalls } from './edit';
@@ -63,11 +64,11 @@ describe('turn grip (M6)', () => {
   it('a door turns with its wall; a group joined to a stand wall does not turn', () => {
     let v = paintWalls(row(), [2, 2], [5, 2]);
     v = paintWalls(v, [5, 2], [5, 3]);
-    v = { ...v, openings: [{ id: 'o1', wallId: inner(v)[0].id, module: 1, product: '6130' } as Variant['openings'][number]] };
+    v = withOpenings(v, [{ id: 'o1', wallId: inner(v)[0].id, module: 1, product: '6130' }]);
     const g = groupOf(v, { kind: 'wall', id: inner(v)[0].id });
     const next = turnGroup(v, RULES, g, 1)!;
-    expect(next.openings).toHaveLength(1);
-    expect(next.openings[0].wallId).toBe(inner(v)[0].id);
+    expect(openingsOf(next)).toHaveLength(1);
+    expect(openingsOf(next)[0].wallId).toBe(inner(v)[0].id);
     const turned = next.walls.find((w) => w.id === inner(v)[0].id)!;
     expect(turned.from[0]).toBe(turned.to[0]);
     const fixed = paintWalls(v, [2, 0], [2, 2]);

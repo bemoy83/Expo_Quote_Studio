@@ -15,7 +15,7 @@ export function createVariant(name: VariantName, stand: Stand): Variant {
     defaultPlate: DEFAULT_PLATE,
     walls: standardWalls(stand),
     rooms: [],
-    openings: [],
+    doors: [],
     floor: { tiles: [], protection: false },
     objects: [],
     textiles: [],

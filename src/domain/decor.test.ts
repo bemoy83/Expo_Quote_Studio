@@ -1,4 +1,5 @@
 // Checks Byggeregler X4 og X17 (docs/byggeregler.md).
+import { openingsOf, withOpenings } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { placeContext } from '../catalog/lookup';
@@ -19,7 +20,7 @@ import { withTextiles } from '../test/textiles';
 /** A door in a stand wall: no longer allowed (see opensInside), but older sketches can hold one. */
 const oldDoor = (v: Variant, a: Point, b: Point): Variant => {
   const m = builtModules(v).find((x) => x.key === moduleKey(a, b))!;
-  return { ...v, openings: [...v.openings, { id: `o${v.openings.length + 1}`, wallId: m.wallId, module: m.index, product: DOOR }] };
+  return withOpenings(v, [...openingsOf(v), { id: `o${openingsOf(v).length + 1}`, wallId: m.wallId, module: m.index, product: DOOR }]);
 };
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const ctx = placeContext(RULES, DEFAULT_CATALOG);

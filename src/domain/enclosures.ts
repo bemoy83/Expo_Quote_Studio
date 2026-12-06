@@ -4,6 +4,7 @@
 // apart into closed areas. Detection does not care about shape: any area bounded by one loop (a rectangle, an L,
 // a U …) becomes a room with that outline; an area with a hole does not.
 // Byggeregler R3, R7 (docs/byggeregler.md).
+import { openingsOf, withOpenings } from './doorList';
 import { wallDirection, wallModules } from './grid';
 import { canMoveWall, splitWall } from './edit';
 import { ownPlate } from './plateDecor';
@@ -106,11 +107,11 @@ export function wallsToRoom(v: Variant, outline: Point[], label = 'Rom'): Varian
   // same for textile and foil faces)
   const fixed: Variant = {
     ...v,
-    openings: v.openings.map((o) => {
-      const w = v.walls.find((x) => x.id === o.wallId);
-      return o.swing || !w ? o : { ...o, swing: defaultSwing(v.stand, w) };
-    }),
   };
+  Object.assign(fixed, withOpenings(fixed, openingsOf(v).map((o) => {
+    const w = v.walls.find((x) => x.id === o.wallId);
+    return o.swing || !w ? o : { ...o, swing: defaultSwing(v.stand, w) };
+  })));
   // Cut the rim out of the drawn walls
   const ids = v.walls.map((w) => w.id);
   const pieces = v.walls.flatMap((w) => {

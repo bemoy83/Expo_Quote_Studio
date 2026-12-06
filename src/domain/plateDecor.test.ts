@@ -1,3 +1,4 @@
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
@@ -114,7 +115,7 @@ describe('V17: decor carried to where the plates went (trinn B1, Bjørn 18.11.20
   it('a door leaf keeps its colour while its door is there, and loses it with the door', () => {
     let v = paintWalls(island(), [1, 2], [4, 2]);
     v = placeOpening(v, [2, 2], [3, 2], '6130', true, null, { ral: '3020' });
-    const o = v.openings[0];
+    const o = openingsOf(v)[0];
     expect(leafRal(carryDecor(v, moveWall(v, o.wallId, 1)), o.id)).toBe('3020');
     expect(carryDecor(v, removeOpening(v, o.id)).decor).toBeUndefined();
   });

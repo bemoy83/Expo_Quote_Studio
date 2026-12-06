@@ -1,11 +1,11 @@
 // Sketch file: JSON `{ format: 'standskisse', versjon, prosjekt, varianter, egneMotiver }`.
-// The current version opens, and version 5 (textile walls in two lists, read into one: Byggeregel X13); older versions
-// are refused with an explanation.
+// Only the current version opens; older ones are refused with an explanation (version 8: Flex doors stored where they
+// stand, Variant.doors, Bjørn 6.12.2026: no code for older sketches).
 import type { Discount, Motif, Project, Variant } from '../domain/types';
 import { createProject, createVariant } from '../domain/variant';
 
 export const FORMAT = 'standskisse';
-export const VERSION = 7;
+export const VERSION = 8;
 
 export interface SketchFile {
   format: typeof FORMAT;
@@ -80,7 +80,7 @@ const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
 function isVariant(x: unknown): boolean {
   if (!isObject(x) || !isObject(x.stand) || !isObject(x.floor)) return false;
   const { width, depth } = x.stand;
-  const arrays = ['walls', 'rooms', 'openings', 'objects', 'textiles', 'foils', 'counted', 'loose'];
+  const arrays = ['walls', 'rooms', 'doors', 'objects', 'textiles', 'foils', 'counted', 'loose'];
   return (
     typeof x.name === 'string' &&
     typeof width === 'number' &&

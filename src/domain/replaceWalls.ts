@@ -1,7 +1,8 @@
 // Replacing the walls of a variant while openings, textiles, foils and shelves follow onto the new walls. Used by every
 // edit that redraws walls (domain/edit.ts, rooms.ts, enclosures.ts).
-import { moduleKey, pointAlong, wallDirection, wallLength, moduleEnd, moduleStart, moduleAt, moduleFrom, moduleEnds } from './grid';
-import type { Opening, Point, Variant, Wall } from './types';
+import { moduleKey, pointAlong, wallDirection, wallLength, moduleEnd, moduleStart, moduleAt, moduleFrom } from './grid';
+import type { Door, Opening, Point, Variant, Wall } from './types';
+import { spanOn } from './doorList';
 import { defaultSwing } from './walls';
 import { mountedOn, mountOf } from './textile/mounts';
 
@@ -87,38 +88,38 @@ const plain = (w: Wall): Wall => {
 export function replaceWalls(v: Variant, next: Wall[], add: PlacedOpening[] = []): Variant {
   const old = v.walls;
   const bare = next.map(plain);
-  const placed: { make: (module: number) => Opening; wallId: string; from: number }[] = [];
-  const carry = (o: Opening, at: Anchor | null, on?: { wall: Wall; from: number }) => {
-    const hit = on ? { ...on, wallId: on.wall.id } : at && reanchor(bare, at);
-    if (!hit) return;
-    const oldW = on ? hit.wall : old.find((w) => w.id === o.wallId)!;
-    const sameDir = dot(wallDirection(oldW), wallDirection(hit.wall)) > 0;
-    const swing = o.swing === undefined ? undefined : sameDir ? o.swing : (-o.swing as 1 | -1);
-    const hinge = sameDir ? o.hinge : o.hinge === -1 ? undefined : (-1 as const);
-    const { hinge: _h, ...rest } = o;
-    const make = (module: number): Opening => ({ ...rest, wallId: hit.wallId, module, ...(swing === undefined ? {} : { swing }), ...(hinge === -1 ? { hinge } : {}) });
-    placed.push({ make, wallId: hit.wallId, from: round3(hit.from) });
-  };
-  for (const o of v.openings) carry(o, locateModule(old, o.wallId, o.module));
-  for (const p of add) {
-    const wall = bare.find((w) => w.id === p.wallId);
-    if (wall) carry(p.opening, null, { wall, from: p.at });
-  }
+  // A door stays where it stands (Variant.doors): on whichever new wall now covers it; one put by its offset is stored there
+  const added = add.flatMap((p): Door[] => {
+    const w = bare.find((x) => x.id === p.wallId);
+    if (!w) return [];
+    const { wallId: _w, module: _m, ...rest } = p.opening;
+    return [{ ...rest, from: pointAlong(w, p.at), to: pointAlong(w, p.at + 1) }];
+  });
+  const placed = [...v.doors, ...added].flatMap((door) => {
+    for (const w of bare) {
+      const on = spanOn(w, door.from, door.to);
+      if (on) return [{ door, wallId: w.id, from: on.t }];
+    }
+    return [];
+  });
   // The walls laid out round their doors (D8), then everything on them counted in that layout
   const laid = new Map(bare.map((w) => {
     const breaks = breaksFor(placed.filter((p) => p.wallId === w.id).map((p) => p.from));
     return [w.id, breaks ? { ...w, breaks } : w];
   }));
   // A door that does not fit (past the end, over another) is dropped; its break never split the wall (moduleSpans)
-  const kept = placed.flatMap((p) => {
-    const module = moduleFrom(laid.get(p.wallId)!, p.from);
-    return module === undefined ? [] : [{ ...p, module }];
-  });
+  const kept = placed.filter((p) => moduleFrom(laid.get(p.wallId)!, p.from) !== undefined);
   const walls = bare.map((w) => {
     const breaks = breaksFor(kept.filter((p) => p.wallId === w.id).map((p) => p.from));
     return breaks ? { ...w, breaks } : w;
   });
-  const openings: Opening[] = kept.map((p) => p.make(p.module));
+  const seen = new Set<string>();
+  const doors = kept.flatMap(({ door }) => {
+    const key = moduleKey(door.from, door.to);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [door];
+  });
   // Textiles and foils keep their world face: the side flips when the new wall runs the other way.
   const faceOn = (x: { wallId: string; side?: 1 | -1 }, hit: { wall: Wall }): 1 | -1 => {
     const oldW = old.find((w) => w.id === x.wallId)!;
@@ -140,22 +141,10 @@ export function replaceWalls(v: Variant, next: Wall[], add: PlacedOpening[] = []
     const hit = at && reanchor(walls, at);
     return hit ? [{ ...f, wallId: hit.wallId, module: moduleOn(hit.wall, hit.from), side: faceOn(f, hit) }] : [];
   });
-  return { ...v, walls, openings: dedupeOpenings(walls, openings), textiles, foils, ...(shelves ? { shelves } : {}) };
+  return { ...v, walls, doors, textiles, foils, ...(shelves ? { shelves } : {}) };
 }
 
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
-
-function dedupeOpenings(walls: Wall[], openings: Opening[]): Opening[] {
-  const seen = new Set<string>();
-  return openings.filter((o) => {
-    const w = walls.find((x) => x.id === o.wallId);
-    if (!w) return false;
-    const key = moduleKey(...moduleEnds(w, o.module));
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
 
 /**
  * The walls' `breaks` set again from the openings they carry (Byggeregel D8), after an edit that put, moved or took away
@@ -163,7 +152,7 @@ function dedupeOpenings(walls: Wall[], openings: Opening[]): Opening[] {
  */
 export function fitBreaks(v: Variant): Variant {
   const stale = v.walls.some((w) => {
-    const want = breaksFor(v.openings.filter((o) => o.wallId === w.id).map((o) => moduleStart(w, o.module)));
+    const want = breaksFor(v.doors.flatMap((d) => spanOn(w, d.from, d.to)?.t ?? []));
     return (want ?? []).join(' ') !== (w.breaks ?? []).join(' ');
   });
   return stale ? replaceWalls(v, v.walls) : v;

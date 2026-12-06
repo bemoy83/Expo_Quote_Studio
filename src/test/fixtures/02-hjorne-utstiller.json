@@ -1,6 +1,6 @@
 {
   "format": "standskisse",
-  "versjon": 7,
+  "versjon": 8,
   "prosjekt": {
     "fields": [
       {
@@ -147,12 +147,18 @@
           ]
         }
       ],
-      "openings": [
+      "doors": [
         {
           "id": "o1",
-          "wallId": "bk.3",
-          "module": 1,
-          "product": "6130"
+          "product": "6130",
+          "from": [
+            4,
+            1
+          ],
+          "to": [
+            4,
+            0
+          ]
         }
       ],
       "floor": {
@@ -199,7 +205,7 @@
         }
       ],
       "rooms": [],
-      "openings": [],
+      "doors": [],
       "floor": {
         "tiles": [],
         "protection": false

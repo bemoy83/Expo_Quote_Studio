@@ -1,6 +1,7 @@
 // A door or curtain as a thing of its own: chosen in the plan or 3D, edited and moved in the wall drawer (the mini
 // plan in its middle). Every move goes through moveOpening, so a door never lands in a stand wall or on another opening.
 // Byggeregler D3, D4, D7 (docs/byggeregler.md).
+import { openingsOf, withOpenings } from './doorList';
 import { leafRal, setLeafRal } from './plateDecor';
 import { paintWalls } from './edit';
 import { moduleKey, pointAlong, wallDirection, wallLength, wallModules, moduleEnd, moduleStart, moduleEnds } from './grid';
@@ -19,7 +20,7 @@ import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
 
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
-export const openingById = (v: Variant, id: string | undefined): Opening | undefined => (id ? v.openings.find((o) => o.id === id) : undefined);
+export const openingById = (v: Variant, id: string | undefined): Opening | undefined => (id ? openingsOf(v).find((o) => o.id === id) : undefined);
 
 /** The end of the module the leaf hangs on (`a`), the other end (`b`) and the direction from hinge to free edge. */
 export function doorHinge(w: Wall, o: Opening): { a: Point; b: Point; dir: Point } {
@@ -61,13 +62,10 @@ export function moveOpening(v: Variant, id: string, key: string): Variant {
     }
   }
   const next: Opening = { ...rest, wallId: m.wallId, module: m.index, ...(swing === undefined || swing === 1 ? {} : { swing }), ...(hinge === -1 ? { hinge } : {}) };
-  return { ...v, openings: v.openings.map((x) => (x.id === id ? next : x)) };
+  return withOpenings(v, openingsOf(v).map((x) => (x.id === id ? next : x)));
 }
 
-const update = (v: Variant, id: string, fn: (o: Opening) => Opening): Variant => ({
-  ...v,
-  openings: v.openings.map((o) => (o.id === id ? fn(o) : o)),
-});
+const update = (v: Variant, id: string, fn: (o: Opening) => Opening): Variant => withOpenings(v, openingsOf(v).map((o) => (o.id === id ? fn(o) : o)));
 
 /** Door ↔ curtain on the same module. The colour stays, so a door turned back keeps it. */
 export const setOpeningProduct = (v: Variant, id: string, product: string): Variant =>
@@ -82,17 +80,17 @@ export const flipHinge = (v: Variant, id: string): Variant =>
 
 /** Colour of the door leaf (its address in Variant.decor). The stand's own colour (or null) is stored as nothing, so
  *  the door keeps following it. */
-export const setDoorRal = (v: Variant, id: string, ral: string | null): Variant => (v.openings.some((o) => o.id === id) ? setLeafRal(v, id, ral) : v);
+export const setDoorRal = (v: Variant, id: string, ral: string | null): Variant => (openingsOf(v).some((o) => o.id === id) ? setLeafRal(v, id, ral) : v);
 
 /** A curtain's colour (one of its fabrics' keys). */
 export const setCurtainFabric = (v: Variant, id: string, fabric: string): Variant => ({
   ...v,
-  openings: v.openings.map((o) => (o.id === id ? { ...o, fabric } : o)),
+  doors: v.doors.map((d) => (d.id === id ? { ...d, fabric } : d)),
 });
 
 /** The wall tool's bucket with a curtain in hand: every curtain in this colour. */
 export function paintAllCurtains(v: Variant, fabric: string, isCurtain: (product: string) => boolean): Variant {
-  return v.openings.filter((o) => isCurtain(o.product)).reduce((x, o) => setCurtainFabric(x, o.id, fabric), v);
+  return openingsOf(v).filter((o) => isCurtain(o.product)).reduce((x, o) => setCurtainFabric(x, o.id, fabric), v);
 }
 
 /** The face of its wall a door is first seen from: a room's outside, otherwise the side the leaf swings to. */
@@ -107,10 +105,10 @@ export const doorRal = (v: Variant, o: Opening): string => leafRal(v, o.id) ?? v
 export function removeOpening(v: Variant, id: string): Variant {
   const o = openingById(v, id);
   if (!o) return v;
-  const openings = v.openings.filter((x) => x.id !== id);
+  const doors = v.doors.filter((x) => x.id !== id);
   const w = v.walls.find((x) => x.id === o.wallId);
   const alone = !!w && !w.room && !w.id.startsWith('side') && Math.abs(wallLength(w) - 1) < 1e-6;
-  return alone ? { ...v, openings, walls: v.walls.filter((x) => x.id !== w.id) } : { ...v, openings };
+  return alone ? { ...v, doors, walls: v.walls.filter((x) => x.id !== w.id) } : { ...v, doors };
 }
 
 /** The room the opening's wall belongs to, if any. */
@@ -174,13 +172,13 @@ export function sideName([x, y]: Point): string {
 export function setOpening(v: Variant, key: string, product: string | null): Variant {
   const mod = builtModules(v).find((m) => m.key === key);
   if (!mod) return v;
-  const others = v.openings.filter((o) => o !== mod.opening);
-  if (!product) return mod.opening ? { ...v, openings: others } : v;
+  const others = openingsOf(v).filter((o) => o.id !== mod.opening?.id);
+  if (!product) return mod.opening ? withOpenings(v, others) : v;
   if (!doorAllowed(v, mod.a, mod.b)) return v;
   if (mod.opening?.product === product) return v;
-  const id = mod.opening?.id ?? nextId(v.openings.map((o) => o.id), 'o');
+  const id = mod.opening?.id ?? nextId(openingsOf(v).map((o) => o.id), 'o');
   const swing = mod.opening?.swing ?? defaultSwing(v.stand, v.walls.find((w) => w.id === mod.wallId)!);
-  return { ...v, openings: [...others, { id, wallId: mod.wallId, module: mod.index, product, ...(swing === 1 ? {} : { swing }) }] };
+  return withOpenings(v, [...others, { id, wallId: mod.wallId, module: mod.index, product, ...(swing === 1 ? {} : { swing }) }]);
 }
 
 /**
@@ -195,11 +193,10 @@ export function moveOpeningAlong(v: Variant, id: string, at: number): Variant {
   const t = Math.round(at * 1000) / 1000;
   if (Math.abs(t - moduleStart(w, o.module)) < 1e-6) return v;
   if (alongBlocked(v, w, t, o)) return v;
-  const others = v.openings.filter((x) => x.id !== id);
-  const next = replaceWalls({ ...v, openings: others }, v.walls, [{ opening: o, wallId: w.id, at: t }]);
-  // Keep the opening where it was in the list
-  const moved = next.openings.find((x) => x.id === id);
-  return moved ? { ...next, openings: v.openings.flatMap((x) => (x.id === id ? [moved] : next.openings.filter((y) => y.id === x.id))) } : v;
+  const next = replaceWalls({ ...v, doors: v.doors.filter((x) => x.id !== id) }, v.walls, [{ opening: o, wallId: w.id, at: t }]);
+  // Keep the door where it was in the list
+  const moved = next.doors.find((x) => x.id === id);
+  return moved ? { ...next, doors: v.doors.flatMap((x) => (x.id === id ? [moved] : next.doors.filter((y) => y.id === x.id))) } : v;
 }
 
 /**
@@ -212,7 +209,7 @@ function alongBlocked(v: Variant, w: Wall, t: number, self?: Opening): boolean {
   const laps = (a: number, b: number) => a < t + 1 - 1e-6 && b > t + 1e-6;
   const span = (m: number) => [moduleStart(w, m), moduleEnd(w, m)] as const;
   const here = (x: { wallId: string; module: number }) => x.wallId === w.id && !(self && x.module === self.module) && laps(...span(x.module));
-  if (v.openings.some((x) => x !== self && x.wallId === w.id && laps(moduleStart(w, x.module), moduleStart(w, x.module) + 1))) return true;
+  if (openingsOf(v).some((x) => x !== self && x.wallId === w.id && laps(moduleStart(w, x.module), moduleStart(w, x.module) + 1))) return true;
   if ((v.shelves ?? []).some(here) || v.foils.some(here)) return true;
   return wallTextiles(v).some((x) => x.wallId === w.id && laps(x.from, x.from + x.width));
 }
@@ -238,7 +235,7 @@ function wallUnder(v: Variant, a: Point, b: Point): { w: Wall; t: number } | nul
 function insertOpening(v: Variant, a: Point, b: Point, product: string): Variant {
   const on = wallUnder(v, a, b);
   if (!on || alongBlocked(v, on.w, on.t)) return v;
-  const id = nextId(v.openings.map((o) => o.id), 'o');
+  const id = nextId(openingsOf(v).map((o) => o.id), 'o');
   const swing = defaultSwing(v.stand, on.w);
   const opening: Opening = { id, wallId: on.w.id, module: 0, product, ...(swing === 1 ? {} : { swing }) };
   return replaceWalls(v, v.walls, [{ opening, wallId: on.w.id, at: on.t }]);
@@ -299,7 +296,7 @@ function swingRect(a: Point, b: Point, s: 1 | -1): FloorBox {
 /** The free floor of every door, tagged with its module, so two doors' free floors never overlap (D7, Bjørn 15.11.2026:
  *  safety). `swings`: the product is a door. */
 export function doorFloors(v: Variant, swings: (product: string) => boolean): FloorBox[] {
-  const flex = v.openings.flatMap((o) => {
+  const flex = openingsOf(v).flatMap((o) => {
     const w = swings(o.product) ? v.walls.find((x) => x.id === o.wallId) : undefined;
     if (!w) return [];
     const [a, b] = doorEnds(w, o);
@@ -354,7 +351,7 @@ const doorEnds = (w: Wall, o: Opening): [Point, Point] => moduleEnds(w, o.module
 /** Doors whose side lost its free floor swing the other way where that is free (D7). `swings`: the product is a door. */
 export function settleSwings(v: Variant, swings: (product: string) => boolean, floor?: FloorBoxes): Variant {
   let out = v;
-  for (const o of v.openings) {
+  for (const o of openingsOf(v)) {
     const w = swings(o.product) ? out.walls.find((x) => x.id === o.wallId) : undefined;
     if (!w || swingFree(out, ...doorEnds(w, o), doorSwing(out.stand, w, o), floor)) continue;
     if (canFlipDoor(out, w, o, floor)) out = flipSwing(out, o.id, floor);
@@ -383,7 +380,7 @@ export function clearTextileSwing(v: Variant, id: string, floor?: FloorBoxes): V
 export function shutsDoor(before: Variant, after: Variant, swings: (product: string) => boolean, floor?: FloorBoxes): boolean {
   const shut = (v: Variant) =>
     new Set([
-      ...v.openings.flatMap((o) => {
+      ...openingsOf(v).flatMap((o) => {
         const w = swings(o.product) ? v.walls.find((x) => x.id === o.wallId) : undefined;
         return w && swingBlocked(v, ...doorEnds(w, o), floor) ? [o.id] : [];
       }),
@@ -395,15 +392,15 @@ export function shutsDoor(before: Variant, after: Variant, swings: (product: str
 
 /** Flip the swing side of a door, when the other side is free (D7). */
 export function flipSwing(v: Variant, openingId: string, floor?: FloorBoxes): Variant {
-  return {
-    ...v,
-    openings: v.openings.map((o) => {
+  return withOpenings(
+    v,
+    openingsOf(v).map((o) => {
       const w = v.walls.find((x) => x.id === o.wallId);
       if (o.id !== openingId || !w || !canFlipDoor(v, w, o, floor)) return o;
       const cur = doorSwing(v.stand, w, o);
       return { ...o, swing: cur === 1 ? -1 : 1 };
     }),
-  };
+  );
 }
 
 /**
@@ -470,7 +467,7 @@ function aimOpening(v: Variant, a: Point, b: Point, product: string, door: boole
   const { swing: _s, hinge: _h, ...rest } = o;
   const keepSwing = isPerimeterWall(next.stand, w) ? o.swing : aim.swing === -1 || aim.swing !== defaultSwing(next.stand, w) ? aim.swing : undefined;
   const turned: Opening = { ...rest, ...(keepSwing === undefined ? {} : { swing: keepSwing }), ...(aim.hinge === -1 ? { hinge: -1 as const } : {}) };
-  return { ...next, openings: next.openings.map((x) => (x.id === o.id ? turned : x)) };
+  return withOpenings(next, openingsOf(next).map((x) => (x.id === o.id ? turned : x)));
 }
 
 /**

@@ -1,3 +1,4 @@
+import { openingsOf } from '../../domain/doorList';
 import type { FabricFill, Foil, Point, Textile, TextileFill, TextileWall, Variant, Wall } from '../../domain/types';
 import { hasFabric, madeFabric } from '../../domain/textile/fill';
 import { wallLabel } from '../../domain/walls';
@@ -249,7 +250,7 @@ export function foilRows(v: Variant, plate: { width: number; height: number }, c
   const runs = new Map<string, Foil[]>();
   for (const f of full) if (f.run) runs.set(f.run, [...(runs.get(f.run) ?? []), f]);
   for (const r of runs.values()) r.sort((a, b) => (a.crop?.[0] ?? 0) - (b.crop?.[0] ?? 0));
-  const doors = new Set(v.openings.map((o) => `${o.wallId}|${o.module}`));
+  const doors = new Set(openingsOf(v).map((o) => `${o.wallId}|${o.module}`));
   return full.map((f, i) => {
     const pos = `F${i + 1}`;
     const run = f.run ? runs.get(f.run) : undefined;

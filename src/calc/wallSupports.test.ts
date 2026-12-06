@@ -1,6 +1,7 @@
 // Støtteplater on system walls that stand free (Bjørn 1.11.2026). Rule as for a free-standing textile wall: at least 2
 // supports from 1 m, the outer one at most 1 m from a free end, at most 3 m apart; corners, T's and takdrager count.
 // Checks Byggeregler S1, S2, S5, S7 og S8 (docs/byggeregler.md).
+import { openingsOf } from '../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { moveOpeningAlong, setOpening } from '../domain/doors';
@@ -126,7 +127,7 @@ describe('short modules (Byggeregler S3, S4 with V1, V10, D8)', () => {
   it('a door off the whole metres (D8) does not cut the wall into free pieces', () => {
     const a = paintWalls(island, [1, 3], [5, 3]);
     const d = setOpening(a, moduleKey([2, 3], [3, 3]), DOOR);
-    const v = moveOpeningAlong(d, d.openings[0].id, 1.25);
+    const v = moveOpeningAlong(d, openingsOf(d)[0].id, 1.25);
     // Posts at 1, 2, 2,25, 3,25, 4,25 and 5: 4 m free at both ends needs two plates at most 3 m apart, each at most
     // 1 m from its end; the one at 1 would leave 3,25 m to 4,25, so it is pulled in to 2
     expect(on(v, 3)).toEqual(['2,3', '5,3']);

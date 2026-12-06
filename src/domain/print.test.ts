@@ -1,3 +1,4 @@
+import { openingsOf, withOpenings } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { foilRows } from '../calc/textile/production';
@@ -22,7 +23,7 @@ const ok = <T,>(r: T | { error: string } | null): T => {
 };
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const back = (v: Variant) => v.walls.find((w) => w.id === 'side-back')!;
-const opening = (v: Variant, module: number, product: string): Variant => ({ ...v, openings: [...v.openings, { id: `o${v.openings.length + 1}`, wallId: 'side-back', module, product }] });
+const opening = (v: Variant, module: number, product: string): Variant => withOpenings(v, [...openingsOf(v), { id: `o${openingsOf(v).length + 1}`, wallId: 'side-back', module, product }]);
 const qty = (v: Variant, artnr: string) => calc(v, RULES, DEFAULT_CATALOG).groups.flatMap((g) => g.lines).find((l) => l.artnr === artnr)?.qty ?? 0;
 
 describe('print on whole plates', () => {

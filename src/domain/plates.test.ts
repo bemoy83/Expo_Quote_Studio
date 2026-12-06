@@ -2,6 +2,7 @@
 // same as the picking list counts it. A2: how well each way of addressing a plate (`id` by where it stands in the plan,
 // `local` by its owner) survives the edits the app makes, measured on the example sketches; the numbers are kept as a
 // snapshot (plates.test.ts.snap) and summed up in the PR. B1: how many colours the decor register carries through them.
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { indexCatalog, placeContext } from '../catalog/lookup';
@@ -91,12 +92,12 @@ const EDITS: Edit[] = [
     name: 'Dør inn i en modul',
     expect: 'felt blir overstykke og blad, resten beholdes',
     run: (v) => {
-      const w = innerWall(v) ?? v.walls.find((x) => !x.room && !v.openings.some((o) => o.wallId === x.id));
-      const m = w && wallModules(w).find((_, i) => !v.openings.some((o) => o.wallId === w.id && o.module === i));
+      const w = innerWall(v) ?? v.walls.find((x) => !x.room && !openingsOf(v).some((o) => o.wallId === x.id));
+      const m = w && wallModules(w).find((_, i) => !openingsOf(v).some((o) => o.wallId === w.id && o.module === i));
       return m ? changed(v, placeOpening(v, m.a, m.b, '6130', true, null)) : null;
     },
   },
-  { name: 'Dør ut', expect: 'overstykke og blad blir felt, resten beholdes', run: (v) => (v.openings[0] ? changed(v, removeOpening(v, v.openings[0].id)) : null) },
+  { name: 'Dør ut', expect: 'overstykke og blad blir felt, resten beholdes', run: (v) => (openingsOf(v)[0] ? changed(v, removeOpening(v, openingsOf(v)[0].id)) : null) },
   { name: 'Flytt bakrom 1 m', expect: 'alle beholdes', run: (v) => (v.rooms[0] ? changed(v, moveRoom(v, v.rooms[0].id, 1, 0)) : null) },
   { name: 'Gjør bakrom 1 m større', expect: 'alle beholdes, nye kommer til', run: (v) => (v.rooms[0] ? changed(v, resizeRoom(v, v.rooms[0].id, 1, 1)) : null) },
   { name: 'Hylle 500 i disk', expect: 'hver plate blir to', run: (v) => { const o = counterOf(v); return o ? changed(v, setPodiumShelf(v, o.id, o.sections!.map((_, i) => i), 500, true)) : null; } },
@@ -109,7 +110,7 @@ const EDITS: Edit[] = [
 function colourAll(v: Variant): Variant {
   const mods = builtModules(v);
   let x = colourPlates(v, mods.map((m) => m.key), RED, () => v.defaultPlate);
-  for (const o of v.openings) x = setLeafRal(x, o.id, RED);
+  for (const o of openingsOf(v)) x = setLeafRal(x, o.id, RED);
   return x;
 }
 const RED = '3020';

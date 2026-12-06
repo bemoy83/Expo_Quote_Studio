@@ -1,4 +1,5 @@
 // Tilbud: an A4 document built from the calc. Printing from the browser gives the PDF.
+import { openingsOf } from '../../domain/doorList';
 import { neighbourNotes } from '../../domain/neighbour'
 import { lazy, Suspense, useState } from 'react'
 import { Download, Printer } from 'lucide-react'
@@ -59,7 +60,7 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
   // Summary next to the sketch
   const plates = [...new Set(builtModules(v).filter((m) => !m.opening).map((m) => m.plate))]
   const openingNames = Object.entries(
-    v.openings.reduce<Record<string, number>>((a, o) => {
+    openingsOf(v).reduce<Record<string, number>>((a, o) => {
       const n = productOf(o.product)?.name.toLowerCase() ?? o.product
       a[n] = (a[n] ?? 0) + 1
       return a

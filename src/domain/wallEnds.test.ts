@@ -1,4 +1,5 @@
 // End grips on an inner wall and a free-standing textile wall (Byggeregler V13, X12).
+import { openingsOf, withOpenings } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../rules/rules';
 import { paintWalls } from './edit';
@@ -42,12 +43,12 @@ describe('end grips on an inner wall (V13)', () => {
   it('a door the move would cut off or shift stops it', () => {
     const v = paintWalls(row(), [3, 1], [3, 3]);
     const id = inner(v).id;
-    const withDoor: Variant = { ...v, openings: [{ id: 'o1', product: '6125', wallId: id, module: 1 }] as Variant['openings'] };
+    const withDoor: Variant = withOpenings(v, [{ id: 'o1', product: '6125', wallId: id, module: 1 }]);
     expect(stretchWall(withDoor, id, 'to', -1)).toBeNull();
     expect(stretchWall(withDoor, id, 'from', 0.25)).toBeNull();
     // Whole metres at the far end keep it where it stood
     const out = stretchWall(withDoor, id, 'from', -1)!;
-    expect(out.openings[0]).toMatchObject({ wallId: id, module: 0 });
+    expect(openingsOf(out)[0]).toMatchObject({ wallId: id, module: 0 });
   });
 });
 

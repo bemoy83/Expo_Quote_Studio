@@ -1,4 +1,5 @@
 // Checks Byggeregel X18 (docs/byggeregler.md) for textile walls: one selection whatever they stand on.
+import { openingsOf } from '../../domain/doorList';
 import { describe, expect, it } from 'vitest'
 import { parse } from '../../persistence/file'
 import type { Variant } from '../../domain/types'
@@ -34,9 +35,9 @@ describe('Delete on the selection', () => {
   })
 
   it('removes a door and keeps the wall drawer on its wall', () => {
-    const { v, x } = first((v) => v.openings[0])
+    const { v, x } = first((v) => openingsOf(v)[0])
     const d = deleteSelection(v, { openingId: x.id, side: 1 })!
-    expect(d.edit(v).openings.map((o) => o.id)).not.toContain(x.id)
+    expect(openingsOf(d.edit(v)).map((o) => o.id)).not.toContain(x.id)
     expect(d.select).toEqual({ wallId: x.wallId, side: 1 })
     expect(doorWall(v, { openingId: x.id }).wallId).toBe(x.wallId)
   })
@@ -93,7 +94,7 @@ describe('What is chosen', () => {
   })
 
   it('a door: its own wall, on the face its drawer shows', () => {
-    const { v, x } = first((v) => v.openings[0])
+    const { v, x } = first((v) => openingsOf(v)[0])
     const c = chosen(v, { openingId: x.id })!
     const w = v.walls.find((y) => y.id === x.wallId)!
     expect(c.kind).toBe('opening')

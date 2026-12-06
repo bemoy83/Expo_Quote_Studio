@@ -1,6 +1,7 @@
 // Expected values are derived by hand from the approved rules (rules.ts) and the InFrame rules (fabric.ts),
 // not copied from the mockup's calc. Each case shows the arithmetic.
 // Checks Byggeregler T2, T3, T5 og P3 (docs/byggeregler.md).
+import { withOpenings } from '../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { CURTAIN, DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import type { FloorTile, Point, Variant } from '../domain/types';
@@ -146,13 +147,13 @@ describe('R3 · island 8 × 6, beams only', () => {
 });
 
 describe('openings', () => {
-  const withOpenings = (...mods: number[]) => {
+  const withMods = (...mods: number[]) => {
     const v = createVariant('A', { width: 4, depth: 3, type: 'row' });
-    return { ...v, openings: mods.map((m, i) => ({ id: `o${i}`, wallId: 'side-back', module: m, product: i % 2 ? CURTAIN : DOOR })) };
+    return withOpenings(v, mods.map((m, i) => ({ id: `o${i}`, wallId: 'side-back', module: m, product: i % 2 ? CURTAIN : DOOR })));
   };
   it('several openings on one wall: each replaces a metre of wall', () => {
     // Walls: back 4 + left 3 + right 3 = 10 modules
-    const res = run(withOpenings(0, 2));
+    const res = run(withMods(0, 2));
     expect(qty(res, '6120-9010')).toBe(8);
     expect(qty(res, DOOR)).toBe(1);
     expect(qty(res, CURTAIN)).toBe(1);
@@ -161,12 +162,11 @@ describe('openings', () => {
   });
   it('an opening on a perimeter wall still counts as wall for beams', () => {
     const v = createVariant('A', { width: 3, depth: 3, type: 'island' });
-    const walled: Variant = {
+    const walled: Variant = withOpenings({
       ...v,
       noBeams: false,
       walls: [{ id: 'f', from: [0, 3], to: [3, 3] }],
-      openings: [{ id: 'o', wallId: 'f', module: 1, product: DOOR }],
-    };
+    }, [{ id: 'o', wallId: 'f', module: 1, product: DOOR }]);
     // Back 3 + left 3 + right 3 = 9 m beams, none over the front wall.
     expect(run(walled).keyFigures.beamLm).toBe(9);
   });

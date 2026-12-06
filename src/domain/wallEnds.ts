@@ -2,6 +2,7 @@
 // FREE end, one no other wall or textile wall touches; a drag of it moves that end along the wall, in whole metres, 250
 // with Shift or «Fin», the other end still. Room walls and stand walls have none. A door (or a foil, shelf or InFrame
 // textile) the move would cut off or shift stops it. Free-standing textile walls: textile/free.ts. Pure.
+import { openingsOf } from './doorList';
 import { onSpan, uncoveredRuns, wallDirection, wallLength, wallModules, moduleEnds } from './grid';
 import { canMoveWall } from './edit';
 import { replaceWalls } from './replaceWalls';
@@ -58,7 +59,7 @@ function keepsFelts(v: Variant, next: Variant, w: Wall, moved: Wall): boolean {
   };
   const on = <T extends { wallId: string }>(xs: readonly T[] | undefined) => (xs ?? []).filter((x) => x.wallId === w.id);
   const pairs = [
-    [on(v.openings), on(next.openings)],
+    [on(openingsOf(v)), on(openingsOf(next))],
     [on(v.foils), on(next.foils)],
     [on(v.shelves), on(next.shelves)],
   ] as const;

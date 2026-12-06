@@ -9,6 +9,7 @@
 //   Fyll) leaves the printed plates as they are, print and colour, so the rest can be recoloured without laying the
 //   print on again. Fyll on the whole stand can be asked to colour them too (`paintAllWalls` with `prints: 'off'`).
 // - The same motif again does nothing (printWall, printPlate in print.ts).
+import { openingsOf } from './doorList';
 import { doorRal, setDoorRal } from './doors';
 import { COUNTER_STOCK_RAL, counterRal } from './objects';
 import { printAt, unprintCounter } from './podiumDecor';
@@ -72,7 +73,7 @@ export function paintWallFace(v: Variant, wallId: string, s: FaceSide, ral: stri
   const printed = new Set(printsOn(v, w.id, s).map((f) => f.module));
   const kept = builtModules(v).filter((m) => m.wallId === w.id && printed.has(m.index));
   let x = setWallPlate(v, w.id, ral);
-  x = v.openings.filter((o) => walls.has(o.wallId)).reduce((y, o) => setDoorRal(y, o.id, ral), x);
+  x = openingsOf(v).filter((o) => walls.has(o.wallId)).reduce((y, o) => setDoorRal(y, o.id, ral), x);
   // A colour no one sees is neither priced nor picked: plates the print hides keep none of their own (print.ts)
   const out = uncolourHidden(keepPrinted(v, x, kept), w.id);
   return { v: sameWalls(out, v) ? v : out, skipped: kept.length };
@@ -80,7 +81,7 @@ export function paintWallFace(v: Variant, wallId: string, s: FaceSide, ral: stri
 
 /** Nothing changed that a stroke could: the walls, rooms, plates and doors are as they were. */
 const sameWalls = (a: Variant, b: Variant) =>
-  JSON.stringify([a.walls, a.rooms, a.decor, a.openings]) === JSON.stringify([b.walls, b.rooms, b.decor, b.openings]);
+  JSON.stringify([a.walls, a.rooms, a.decor, openingsOf(a)]) === JSON.stringify([b.walls, b.rooms, b.decor, openingsOf(b)]);
 
 /** A colour on one plate of a face (the brush, a felt's palette, the wall pen): the last stroke wins, so its print on
  *  this face comes off. Decals stay. `ral` back to the wall's own colour drops the plate's own. */
@@ -101,7 +102,7 @@ export function paintUpper(v: Variant, wallId: string, s: FaceSide, module: numb
 /** A colour on a door leaf (the brush on the leaf, the door's pill): as a plate, its print on this face comes off; the
  *  header keeps its share of a picture over both. */
 export function paintLeaf(v: Variant, openingId: string, s: FaceSide, ral: string | null): Variant {
-  const o = v.openings.find((x) => x.id === openingId);
+  const o = openingsOf(v).find((x) => x.id === openingId);
   if (!o) return v;
   return withoutDoorPart(setDoorRal(v, o.id, ral), o.wallId, s, o.module, 'leaf');
 }
@@ -153,7 +154,7 @@ export function paintAllWalls(v: Variant, ral: string, prints: PrintChoice = 'ke
  * the colour and lose their print (`off`).
  */
 export function paintAllDoors(v: Variant, ral: string, isDoor: (product: string) => boolean, prints: PrintChoice = 'keep'): Painted {
-  const doors = v.openings.filter((o) => isDoor(o.product));
+  const doors = openingsOf(v).filter((o) => isDoor(o.product));
   const printedOn = new Set(v.foils.filter((f) => f.full).map((f) => `${f.wallId}#${f.module}`));
   const printed = doors.filter((o) => printedOn.has(`${o.wallId}#${o.module}`));
   const skip = prints === 'keep' ? new Set(printed.map((o) => o.id)) : new Set<string>();
@@ -262,7 +263,7 @@ export function clearSurface(v: Variant, at: ClearAt): Variant {
     return same(unprintCounter(x, at.id, at.keys, at.light), v);
   }
   if (at.kind === 'door') {
-    const o = v.openings.find((x) => x.id === at.openingId);
+    const o = openingsOf(v).find((x) => x.id === at.openingId);
     if (!o) return v;
     const key = builtModules(v).find((m) => m.opening?.id === o.id)?.key;
     const x = at.part === 'leaf' ? setDoorRal(v, o.id, null) : key ? uncolourPlates(v, [key]) : v;
@@ -280,7 +281,7 @@ export function clearSurface(v: Variant, at: ClearAt): Variant {
   // The whole wall in the stand's colour, its doors too (the door is part of the wall), the print off the face shown
   const walls = reach(v, w);
   let x = setWallPlate(v, w.id, v.defaultPlate);
-  x = v.openings.filter((o) => walls.has(o.wallId)).reduce((y, o) => setDoorRal(y, o.id, null), x);
+  x = openingsOf(v).filter((o) => walls.has(o.wallId)).reduce((y, o) => setDoorRal(y, o.id, null), x);
   return same(clearPrint(x, w.id, at.side), v);
 }
 

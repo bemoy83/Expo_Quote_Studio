@@ -1,4 +1,5 @@
 // Checks Byggeregel R3 (docs/byggeregler.md).
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { calc } from '../calc/calc';
@@ -128,7 +129,7 @@ describe('wallsToRoom', () => {
     expect(after.wallId).toBe(roomWallId(r.rooms[0].id, RECT_SIDE.front));
     // Same world side: the door swings the way it did on the drawn wall
     const swingNormal = (x: Variant) => {
-      const o = x.openings[0];
+      const o = openingsOf(x)[0];
       const w = x.walls.find((y) => y.id === o.wallId)!;
       const s = o.swing ?? defaultSwing(x.stand, w);
       return [-Math.sign(w.to[1] - w.from[1]) * s, Math.sign(w.to[0] - w.from[0]) * s].map((n) => n + 0);
