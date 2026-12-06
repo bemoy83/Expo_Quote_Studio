@@ -2,12 +2,15 @@
 // opening or a step plate. As on a wall (Bjørn 18.11.2026): the brush lays the whole motif on one plate, the paint
 // bucket one picture over every plate of the side, each showing its share (`run`, as `Foil.run`). A decal has a size and
 // a place on its part and is moved and scaled as on a wall. Stored on the section's side per light opening
-// (`SectionSide.print`, `decals`), so it follows the part as the lights do. Pure, mm in the counter's frame.
+// (`SectionSide.print`, `decals`), so it follows the part as the lights do. A part a textile frame covers (K24) takes
+// neither, as a felt behind a textile wall on a wall: what is there comes off when the frame is put on
+// (`clearFramedDecor`). Pure, mm in the counter's frame.
 import { RECIPES } from '../foga/recipes';
 import { nextId } from './ids';
 import { lightsOf, partKey, podiumParts, sideKey, withAt, withSide, withSideField, type PodiumPart } from './podiumFaces';
 import { coverCrop, cropWindow, type Crop } from './print';
 import { EPS, withSections, type Axis } from './podiumSections';
+import { framedParts } from './textile/onCounter';
 import type { CounterSection, PodiumDecal, PodiumPrint, SectionSide, Variant } from './types';
 
 const R = RECIPES.counter;
@@ -37,6 +40,9 @@ export function partWindows(sections: readonly CounterSection[], p: PodiumPart):
 
 /** Whether a part can take print or a decal: not open in every light opening (K20). */
 export const takesDecor = (sections: readonly CounterSection[], p: PodiumPart) => lightsOf(sections, p).some((k) => k !== 'open');
+
+/** Why print and decals do not go on a part a textile frame covers (K24, as «Feltet er dekket av en tekstilvegg»). */
+export const FRAMED = 'Delen er dekket av en tekstilvegg';
 
 const sideOf = (sections: readonly CounterSection[], p: PodiumPart): SectionSide | undefined => sections[p.section]?.sides?.[sideKey(p.axis, p.out)];
 /** The print on light opening `light` of a part as it stands: none on what is open. */
@@ -155,9 +161,10 @@ function onSides(sections: readonly CounterSection[], parts: readonly PodiumPart
   return out;
 }
 
-const partsBy = (sections: readonly CounterSection[], keys: readonly string[] | 'all') => {
+/** The parts `keys` (or all) that take print and decals: not open all over, and not covered by a frame (`framed`, K24). */
+const partsBy = (sections: readonly CounterSection[], keys: readonly string[] | 'all', framed: ReadonlySet<string> = new Set()) => {
   const want = keys === 'all' ? null : new Set(keys);
-  return podiumParts(sections).filter((p) => (!want || want.has(partKey(p))) && takesDecor(sections, p));
+  return podiumParts(sections).filter((p) => (!want || want.has(partKey(p))) && takesDecor(sections, p) && !framed.has(partKey(p)));
 };
 
 /** The print ids used on a counter. */
@@ -196,8 +203,9 @@ export function uncolourPrinted(v: Variant, id: string): Variant {
  * plates that already show this one picture together it does nothing.
  */
 export function printCounterSide(v: Variant, id: string, keys: readonly string[] | 'all', motif: string): Variant {
+  const framed = framedParts(v, id);
   const x = withSections(v, id, (ss) => {
-    const parts = partsBy(ss, keys);
+    const parts = partsBy(ss, keys, framed);
     const at = parts.flatMap((p) => partWindows(ss, p).map((w) => printAt(ss, p, w.light)));
     if (!at.length) return ss;
     const one = at.length === 1;
@@ -214,6 +222,7 @@ export function printCounterSide(v: Variant, id: string, keys: readonly string[]
  * a share of a picture over more gets the whole motif.
  */
 export function printCounterPlate(v: Variant, id: string, key: string, light: number, motif: string): Variant {
+  if (framedParts(v, id).has(key)) return v;
   const x = withSections(v, id, (ss) => {
     const p = podiumParts(ss).find((q) => partKey(q) === key);
     const w = p && partWindows(ss, p).find((x) => x.light === light);
@@ -242,7 +251,7 @@ export function unprintCounter(v: Variant, id: string, keys: readonly string[] |
 export function addPodiumDecal(v: Variant, id: string, key: string, motif: string, ratio: number): { v: Variant; decal?: string } {
   const o = v.objects.find((x) => x.id === id);
   const p = o?.sections && podiumParts(o.sections).find((q) => partKey(q) === key);
-  if (!o?.sections || !p || !takesDecor(o.sections, p)) return { v };
+  if (!o?.sections || !p || !takesDecor(o.sections, p) || framedParts(v, id).has(key)) return { v };
   const { lo, hi, span, mid } = decalRoom(o.sections, p);
   const r = ratio > 0 ? ratio : 1;
   let w = Math.min(600, span * 0.8);
@@ -254,6 +263,28 @@ export function addPodiumDecal(v: Variant, id: string, key: string, motif: strin
   const taken = o.sections.flatMap((s) => Object.values(s.sides ?? {}).flatMap((x) => (x.decals ?? []).map((d) => d.id)));
   const decal: PodiumDecal = { id: nextId(taken, 'd'), motif, w: Math.round(w), h: Math.round(h), x: Math.round(mid), y: Math.round((lo + hi) / 2) };
   return { v: withSections(v, id, (ss) => onSides(ss, [p], (side) => withSideField(withSideField(side, 'print', undefined), 'decals', [...(side?.decals ?? []), decal]))), decal: decal.id };
+}
+
+/**
+ * Byggeregel K24, K20: the print and decals on the parts a textile frame covers taken off, on every counter, as a felt
+ * behind a textile wall loses its foil (fitDecor). v itself when there are none.
+ */
+export function clearFramedDecor(v: Variant): Variant {
+  let x = v;
+  for (const o of v.objects) {
+    if (!o.sections?.some((s) => s.sides)) continue;
+    const framed = framedParts(v, o.id);
+    if (!framed.size) continue;
+    x = withSections(x, o.id, (ss) => {
+      const parts = podiumParts(ss).filter((p) => framed.has(partKey(p)));
+      const off = new Set(podiumDecals(ss).filter((d) => framed.has(partKey(d.part))).map((d) => d.decal.id));
+      return onSides(ss, parts, (side, p) => {
+        const kept = printEach(ss, p, side, () => null);
+        return off.size ? withSideField(kept, 'decals', (kept?.decals ?? []).filter((d) => !off.has(d.id))) : kept;
+      });
+    });
+  }
+  return x;
 }
 
 /** The decal `decal` of counter `id` changed (moved, scaled, another motif) or taken off (null), kept on its part. */

@@ -16,10 +16,10 @@ export function PodiumSides({ v, motifs = [] }: { v: Variant; motifs?: Motif[] }
       <div className="eyebrow">Disker sett utenfra</div>
       {sides.map((s) => (
         <div key={s.key} className="wo-elev-box wo-podium">
-          <PodiumElevation parts={s.el.parts} length={s.el.length} h={s.el.h} title={s.title} fill={plateColor(counterRal(s.o))} prints={s.decor.prints} decals={s.decor.decals} motifs={motifs} />
+          <PodiumElevation parts={s.el.parts} length={s.el.length} h={s.el.h} title={s.title} fill={plateColor(counterRal(s.o))} prints={s.decor.prints} decals={s.decor.decals} frames={s.frames} motifs={motifs} />
         </div>
       ))}
-      <p className="foot">Høyder er fra gulvet til toppen av skinnen. Åpen: ingen plate. Skyvedør: to plater i sporet.</p>
+      <p className="foot">Høyder er fra gulvet til toppen av skinnen. Åpen: ingen plate. Skyvedør: to plater i sporet. Tekstilvegg på disken tegnes utenpå.</p>
     </section>
   )
 }

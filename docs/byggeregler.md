@@ -1129,7 +1129,12 @@ K22 standardvarene og K23 disker over en fotplate.
     innsats (K23). Bare utsiden er synlig, så den har én tekstil.
   - *Tilbud og tegning:* samme tekstilvegg og samme linje per størrelse («på disk»), samme skuff uten mål og grep (målene
     er diskens). En 6560 med tekstil er fortsatt 6560, med en linje for tekstilen.
-  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts` · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`*
+  - *Bak rammen:* en del av disken som en ramme dekker (midten av delen under rammen), tar ikke print eller dekal (K20),
+    som et felt bak en tekstilvegg på vegg: spann, kost og «+ Dekal» hopper over den, og skuffen sier «Delen er dekket av en
+    tekstilvegg». Print og dekaler som lå der, tas bort når rammen settes på. Platens farge står (som på vegg). Diskens
+    skuff og «Disker sett utenfra» på arbeidsordren tegner rammen utenpå platene, med duken og motivet som vender ut
+    (Bjørn 6.12.2026).
+  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts`, `src/domain/podiumDecor.ts` (`clearFramedDecor`), `src/ui/plan/podiumDrawer/podiumView.ts` (`sideFrames`) · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`, `src/ui/counterFrameDecor.test.ts`*
 
 ## P · Plukkliste og arbeidsordre
 
