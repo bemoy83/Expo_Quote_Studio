@@ -15,6 +15,7 @@ import { addTextileSpan, fitsFace, fullTextileHeight } from './inFrame';
 import { MOUNT_OFFSET, freeTextiles, mountedOn, onLine, wallTextiles, withOnWall } from './mounts';
 import { cornerEnds, same } from './corners';
 import { removeTextile } from './edit';
+import { counterFaceNear, mountOnCounter } from './onCounter';
 
 const EPS = 1e-6;
 
@@ -72,6 +73,32 @@ export function mountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: 
   const mid = Math.abs(near.off) > EPS ? { x: w.from[0] - uy * near.off, y: w.from[1] + ux * near.off } : { x: (t.from[0] + t.to[0]) / 2, y: (t.from[1] + t.to[1]) / 2 };
   return mountFree(v, rules, id, w, faceAt(v, w, mid), near.t0, near.t1);
 }
+
+/**
+ * Byggeregel K24, X13: the free-standing textile wall `id` dragged by (dx, dy) on the textile grid to lie parallel to a
+ * closed side of a counter within the magnet (M4): caught and mounted on the counter, as on a system wall. Only a drag
+ * of the textile wall itself does this; a counter moved up to a free-standing one leaves it free. It takes the counter's
+ * sizes (the closed stretches it overlaps, as high as the counter, `mountOnCounter`), and `note` says so when they
+ * differ from its own. `loose` (M5): only right onto the line. Null when no counter catches it, or it is in a group.
+ */
+export function counterMountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number, loose = false): { v: Variant; id: string; note: string } | null {
+  const t = freeTextiles(v).find((x) => x.id === id);
+  if (!t || !v.objects.some((o) => o.sections?.length)) return null;
+  if (!loose && groupSize(groupOf(v, { kind: 'textile', id })) > 1) return null;
+  const [ox, oy] = [textileStep(rules, dx), textileStep(rules, dy)];
+  const run: Seg = { from: [t.from[0] + ox, t.from[1] + oy], to: [t.to[0] + ox, t.to[1] + oy] };
+  const near = counterFaceNear(v.objects, run, loose ? 0 : MAGNET);
+  const r = near && mountOnCounter(v, id, run, near);
+  if (!r) return null;
+  const now = r.v.textiles.find((x) => x.id === id)!;
+  const size = (x: FreeTextile) => `${mmText(Math.hypot(x.to[0] - x.from[0], x.to[1] - x.from[1]))} × ${mmText(x.height ?? fullTextileHeight(rules))}`;
+  const [was, is] = [size(t), size(now)];
+  const more = r.v.textiles.filter((x) => x.counter === near.counter.id).length - v.textiles.filter((x) => x.counter === near.counter.id).length;
+  return { ...r, note: was === is && more <= 1 ? 'Montert på disken' : `Montert på disken: ${is}${more > 1 ? ` og ${more - 1} til` : ''}, var ${was}` };
+}
+
+/** A length in whole mm with a space before the thousands, as the app writes measures (1 020). */
+const mmText = (m: number) => String(Math.round(m * 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /** The free-standing textile wall `id` mounted on face `s` of wall `w` over t0–t1, its faces kept (X13). */
 export function mountFree(v: Variant, rules: Rules, id: string, w: Wall, s: FaceSide, t0: number, t1: number): { v: Variant; id: string } | { error: string } {

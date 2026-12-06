@@ -11,6 +11,9 @@ import { moveTextileGroup } from '../domain/joints';
 import { addFreeTextile } from '../domain/textile/free';
 import { RULES } from '../rules/rules';
 import { moveWall, slideWall } from '../domain/edit';
+import { counterMountDrag } from '../domain/textile/mount';
+import { moveObject } from '../domain/objects';
+import { place } from './env';
 
 const one: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
 const base: Variant = { ...createVariant('A', { width: 6, depth: 4, type: 'island' }), objects: [one] };
@@ -69,5 +72,21 @@ describe('frames on a counter stay when something else is edited (K24)', () => {
     const slid = guarded(v, (x) => slideWall(x, 'w9', 1, 0, RULES), ratio);
     expect(slid.walls.find((w) => w.id === 'w9')?.from[0]).toBe(5);
     expect(counterTextiles(slid)).toHaveLength(4);
+  });
+});
+
+describe('the magnet onto a counter is the textile wall\'s drag, never the counter\'s (K24, X13)', () => {
+  // A free-standing textile wall 2 m long, 300 mm out from the counter's front
+  const v: Variant = { ...base, textiles: [{ id: 't1', from: [1, 2.55], to: [3, 2.55] }] };
+  it('a free-standing textile wall dragged up to the counter is mounted on it, as the app stores it', () => {
+    const fn = (x: Variant) => counterMountDrag(x, RULES, 't1', 0, -0.25)?.v ?? x;
+    expect(refused(v, fn, ratio)).toBeNull();
+    const after = guarded(v, fn, ratio);
+    expect(counterTextiles(after).map((t) => t.id)).toEqual(['t1']);
+  });
+  it('a counter moved up to it leaves it free', () => {
+    const after = guarded(v, (x) => moveObject(x, place, 'c1', 2, 2.2), ratio);
+    expect(after.objects[0].y).toBeGreaterThan(2.1);
+    expect(freeTextiles(after).map((t) => t.id)).toEqual(['t1']);
   });
 });

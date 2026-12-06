@@ -1,7 +1,7 @@
 // Drag steps shared by the plan and the 3D view, so both move walls and furniture the same way.
 import { moveWall } from '../domain/edit'
 import { moveTextileGroup } from '../domain/joints'
-import { groupMountDrag, mountDrag, moveCornerGroup } from '../domain/textile/mount'
+import { counterMountDrag, groupMountDrag, mountDrag, moveCornerGroup } from '../domain/textile/mount'
 import { textileStep } from '../domain/textile/free'
 import { furthest } from '../domain/grips'
 import { moveInnerBeam, shiftInnerBeam, type Run } from '../domain/innerBeams'
@@ -58,10 +58,13 @@ export interface FreeDrag {
   loose?: boolean
   /** Mounted on a system wall by this drag (X13): the textile's id there. */
   mounted?: string
+  /** Mounted on a counter by this drag (K24): what the release tells, its sizes when they changed. */
+  onCounter?: string
 }
 
 /** Move a free-standing textile wall with what it is joined to (Byggeregel M2), on the textile grid (250); parallel to a
- *  system wall within the magnet it is mounted there (X13, M4), and a group of them joined at 92LTX corners with it. */
+ *  system wall within the magnet it is mounted there (X13, M4), and a group of them joined at 92LTX corners with it; by a
+ *  closed side of a counter, on the counter (K24). */
 export function dragFreeTextile(d: FreeDrag, q: { x: number; y: number }, onEdit: Edit) {
   const dx = q.x - d.p0.x
   const dy = q.y - d.p0.y
@@ -69,15 +72,21 @@ export function dragFreeTextile(d: FreeDrag, q: { x: number; y: number }, onEdit
   const corner = d.loose ? null : moveCornerGroup(d.v0, rules, d.id, textileStep(rules, dx), textileStep(rules, dy))
   if (corner) {
     d.mounted = undefined
+    d.onCounter = undefined
     if (!('error' in corner)) onEdit(() => corner.v, false)
     return
   }
   const m = mountDrag(d.v0, rules, d.id, dx, dy, d.loose) ?? (d.loose ? null : groupMountDrag(d.v0, rules, d.id, dx, dy))
   if (m && !('error' in m)) {
     d.mounted = m.id
+    d.onCounter = undefined
     return onEdit(() => m.v, false)
   }
   d.mounted = undefined
+  // Byggeregel K24: by a closed side of a counter within the magnet it is mounted there, with the counter's sizes
+  const c = counterMountDrag(d.v0, rules, d.id, dx, dy, d.loose)
+  d.onCounter = c?.note
+  if (c) return onEdit(() => c.v, false)
   const next = moveTextileGroup(d.v0, rules, d.id, dx, dy, d.loose)
   if (next) onEdit(() => next, false)
 }
