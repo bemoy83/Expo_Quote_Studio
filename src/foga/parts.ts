@@ -89,8 +89,9 @@ export const FOGA_PARTS: readonly FogaPart[] = [
   part('503', '876 503 95', 'Bevel nut M5', 'accessory'),
   // Byggeregel X19: where a standing 43TX lies over a 94 (gross frame) 520 cannot go on; no part chosen yet (Bjørn 29.11.2026)
   part('kobling-tbd', '', 'Kobling ramme mot stolpe (ikke bestemt)', 'accessory', 'fabric'),
-  // Byggeregel K24: a frame on a counter is fastened with something not chosen yet (Bjørn 5.12.2026: «avklares»)
-  part('kobling-disk', '', 'Kobling ramme mot disk (avklares)', 'accessory', 'fabric'),
+  // Byggeregel K24 (Bjørn 6.12.2026): 01 cut to 60 mm, holes Ø6 over the 43TX's channel and the counter rail's, a
+  // screw M5 × 10 (no art.nr.) and a 503 in each, the 01 and the 503s in its cost; picked whole (RECIPES.textileFrame.counter.bridge)
+  part('bru-disk', '', 'Bru 01, 60 mm, med 2 × skrue M5 × 10 og 2 × 503', 'accessory', 'fabric'),
   // Feet: threaded insert in the post + set screw as adjustable foot
   part('700', '876 700 95', 'Innsats for 90-serien, M10', 'foot'),
   part('M10x65', '896 232 95', 'Settskrue M10 × 65, sort', 'foot'),

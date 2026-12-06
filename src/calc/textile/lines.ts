@@ -61,7 +61,7 @@ const LOOSE_ITEM: Readonly<Record<string, string>> = {
   [RECIPES.textileFrame.splice.slide.code]: ITEM.spliceSlide,
   [RECIPES.textileFrame.wall.fixing.code]: ITEM.wallFixing,
   [RECIPES.textileFrame.wall.placeholder]: ITEM.wallFixingTbd,
-  [RECIPES.textileFrame.counter.fixing.code]: ITEM.counterFixingTbd,
+  [RECIPES.textileFrame.counter.fixing.code]: ITEM.counterBridge,
   [RECIPES.textileFrame.feet.foot.code]: ITEM.foot(RECIPES.textileFrame.feet.foot.code),
   [RECIPES.textileFrame.feet.smallFoot.code]: ITEM.foot(RECIPES.textileFrame.feet.smallFoot.code),
 };

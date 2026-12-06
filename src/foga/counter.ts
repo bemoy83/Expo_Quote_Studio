@@ -44,6 +44,9 @@ export interface CounterLayout {
   /** Tight: parts of the outside with a light opening open or closed by a sliding door (K16, K17); the rest of a part
    *  open in every light opening is in `open`. */
   lights?: readonly CounterLights[];
+  /** Closed stretches with their plates left off so a textile frame can be fastened in the rails' empty channels
+   *  (Byggeregel K24): opened for the coupling, never chosen open. Posts and rails as on a closed side. */
+  bare?: readonly (readonly [Pt, Pt])[];
 }
 
 type Pt = readonly [number, number];
@@ -103,6 +106,8 @@ interface Edge {
   /** On the outside: the direction out of the counter. Inside (between two parts): none. */
   out?: Dir;
   closed: boolean;
+  /** Its plates left off for a textile frame's coupling (K24); closed all the same. */
+  bare?: boolean;
   /** What its light openings are, from the floor (K16, K17); none: plates. */
   kinds?: readonly LightKind[];
   /** Their colours of their own (K6); none: the counter's. */
@@ -121,6 +126,7 @@ function edgesOf(l: CounterLayout): { nodes: Map<string, Pt>; edges: Edge[] } {
     return within(a) && within(b);
   };
   const onOpen = (a: Pt, b: Pt) => l.open.some(([p, q]) => onStretch(a, b, p, q));
+  const onBare = (a: Pt, b: Pt) => (l.bare ?? []).some(([p, q]) => onStretch(a, b, p, q));
   for (const c of l.cells) {
     const sides: [Pt, Pt, Dir][] = [
       [[c.x[0], c.z[1]], [c.x[1], c.z[1]], [0, 1]],
@@ -145,7 +151,7 @@ function edgesOf(l: CounterLayout): { nodes: Map<string, Pt>; edges: Edge[] } {
     if (n > 1) return { a, b, closed: false };
     const closed = !onOpen(a, b);
     const lit = closed ? l.lights?.find((x) => onStretch(a, b, x.a, x.b)) : undefined;
-    return { a, b, out, closed, ...(lit?.kinds.some((k) => k) && { kinds: lit.kinds }), ...(lit?.rals?.some((r) => r) && { rals: lit.rals }) };
+    return { a, b, out, closed, ...(closed && onBare(a, b) && { bare: true }), ...(lit?.kinds.some((k) => k) && { kinds: lit.kinds }), ...(lit?.rals?.some((r) => r) && { rals: lit.rals }) };
   });
   return { nodes, edges };
 }
@@ -304,7 +310,8 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     return [leaf([run[0], run[0] + w], across), leaf([run[1] - w, run[1]], inner)];
   };
   const plates = [
-    ...edges.filter((e) => e.closed).flatMap((e) => plateLevels(e).flatMap(({ y, kind, ral }) => (kind === 'open' ? [] : kind === 'door' ? doorLeaves(e, y, ral) : [plateOf(e, 'full', y, ral)]))),
+    // K24: none where a textile frame is fastened in the empty channels
+    ...edges.filter((e) => e.closed && !e.bare).flatMap((e) => plateLevels(e).flatMap(({ y, kind, ral }) => (kind === 'open' ? [] : kind === 'door' ? doorLeaves(e, y, ral) : [plateOf(e, 'full', y, ral)]))),
     ...steps,
   ];
 

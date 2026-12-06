@@ -124,11 +124,12 @@ export function supportPoints(len: number, s: SupportRule, corners: Ends = { fro
   return spreadSupports(len, minSupports(len, s, corners), s, corners, pull).map(Math.round);
 }
 
-/** The parts at the supports: one `supportCode` each, or on a wall what each fastening is (X19). */
+/** The parts at the supports: one `supportCode` each, or what each fastening is and how many (X19 on a wall, K24 on a
+ *  counter). */
 function supportParts(mount: RunMount, n: number): [string, number][] {
   if (!mount.fixings) return [[mount.supportCode, n]];
   const by = new Map<string, number>([[mount.supportCode, 0]]);
-  for (const f of mount.fixings) by.set(f.code, (by.get(f.code) ?? 0) + 1);
+  for (const f of mount.fixings) by.set(f.code, (by.get(f.code) ?? 0) + (f.n ?? 1));
   return [...by];
 }
 
@@ -168,7 +169,7 @@ export interface RunMount {
   H: number;
   /** Byggeregel X19: on a wall, where it is fastened (mm from the run's `from`) and with what, read from the wall's
    *  posts; then these are the supports instead of the foot plate rule's spread. */
-  fixings?: { at: number; code: string }[];
+  fixings?: { at: number; code: string; n?: number }[];
 }
 
 /**
@@ -316,9 +317,9 @@ export function freeFrames(
 
 /**
  * Byggeregel K24: the frames on counters of Disker og podier, built as every textile wall (X1, `runFrame`): textile on
- * the face that looks out from the counter, as high as the counter, no feet, fastened to the counter by the foot plate
- * rule with a placeholder coupling (Bjørn 5.12.2026: «avklares»), no 92LTX. Its top is as built: the calc lifts it
- * with a counter on inserts (K23).
+ * the face that looks out from the counter, as high as the counter, no feet, no 92LTX, fastened to the counter by the
+ * foot plate rule with a bridge at the bottom and one at the top at each point (Bjørn 6.12.2026). Its top is as built:
+ * the calc lifts it with a counter on inserts (K23).
  */
 export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParams, customer: string): FreeFrame[] {
   return counterTextiles(v).flatMap((t) => {
@@ -329,7 +330,7 @@ export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParam
     const key: FaceKey = faceToward(t, on.face.normal);
     const length = mm(runLength(t));
     const fix = r.counter.fixing;
-    const fixings = supportPoints(length, fix.support).map((at) => ({ at, code: fix.code }));
+    const fixings = supportPoints(length, fix.support).map((at) => ({ at, code: fix.code, n: fix.perPoint }));
     const mount: RunMount = { kind: 'disk', faces: [{ key, pos }], support: fix.support, supportCode: fix.code, inset: 0, H, fixings };
     const x = runFrame(t, mount, r, s, customer);
     return [{ ...x, pos, foot: r.feet.foot, supports: [], couplings: x.supports, counter: on.counter.id, uprights: 2, mount: 'disk', top: H }];

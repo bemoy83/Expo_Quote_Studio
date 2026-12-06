@@ -4,6 +4,7 @@
 // the swap of that plate, the price stays the same in every colour (Bjørn 11.11.2026, 18.11.2026); the line says which
 // colours, for the montør.
 import { counterBuildOf } from '../../domain/counterShape';
+import { counterBuildIn } from '../../domain/textile/onCounter';
 import { innerCorners, podiumHeights, podiumSize } from '../../domain/podiums';
 import { podiumHas } from '../../domain/podiumFaces';
 import { soldAs, stockByArtnr, stockOf, stockSize } from '../../domain/podiumStock';
@@ -11,7 +12,7 @@ import { profileMetres, type CounterBuild } from '../../foga/counter';
 import { RECIPES } from '../../foga/recipes';
 import type { Use } from '../../pricing/model';
 import { COUNTER_STOCK_RAL, counterRal } from '../../domain/objects';
-import type { PlacedObject } from '../../domain/types';
+import type { PlacedObject, Variant } from '../../domain/types';
 import { ITEM } from '../../pricing/data';
 import { countBy, type CalcContext } from '../context';
 import type { CalcLine } from '../types';
@@ -31,7 +32,7 @@ export function objectLines(c: CalcContext): CalcLine[] {
     const { h } = counter;
     const placed = v.objects.filter((o) => stock(o) && soldAs(o) === a);
     // K6: the colour of every plate, its own or its counter's; a plate not in the stock colour is swapped
-    const rals = placed.flatMap(plateRals);
+    const rals = placed.flatMap((o) => plateRals(v, o));
     const swapped = rals.filter((r) => r !== COUNTER_STOCK_RAL).length;
     // K23: over a foot plate on inserts 700, at the same price
     const inserts = placed.reduce((s, o) => s + (c.inserts.get(o.id)?.length ?? 0), 0);
@@ -45,8 +46,8 @@ export function objectLines(c: CalcContext): CalcLine[] {
   return [...lines, ...v.objects.filter((o) => !stock(o)).map((o) => podiumLine(c, o))];
 }
 
-/** The colour of each plate of a counter (K6): its own, else the counter's. */
-const plateRals = (o: PlacedObject): string[] => counterBuildOf(o).plates.map((p) => p.ral ?? counterRal(o));
+/** The colour of each plate of a counter (K6): its own, else the counter's; none where a frame is fastened (K24). */
+const plateRals = (v: Variant, o: PlacedObject): string[] => counterBuildIn(v, o).plates.map((p) => p.ral ?? counterRal(o));
 
 /** A section this long (mm, its longest side) or shorter is a half (K13). */
 const HALF_PART = RECIPES.counter.module.half;
@@ -95,12 +96,13 @@ function podiumLine(c: CalcContext, o: PlacedObject): CalcLine {
   const top = (o.sections ?? []).reduce((a, x) => a + ((x.x[1] - x.x[0]) * (x.z[1] - x.z[0])) / 1e6, 0);
   // Two heights or more after a fusion: each, low to high (K12)
   // K6: the colours of its plates, all but the stock colour named
-  const rals = [...new Set(plateRals(o))].filter((r) => r !== COUNTER_STOCK_RAL).sort();
+  const b = counterBuildIn(c.v, o);
+  const rals = [...new Set(plateRals(c.v, o))].filter((r) => r !== COUNTER_STOCK_RAL).sort();
   const meta = [`bygget på stedet ${s.length} × ${s.depth} × ${podiumHeights(o).join('/')} mm`, ...podiumHas(o.sections ?? []), ...(rals.length ? [`RAL ${rals.join('/')}`] : [])].join(' · ');
   // Its name from the product list: the product it is built as, «Disk» or «Podie» (Bjørn 14.11.2026)
   const name = hit?.product.name ?? o.product;
   // Each its own article, so each gets its own position number (calc/positions.ts)
-  return c.line(o.product, 1, { name, meta, strategy: 'sum', foga: true, quote: { key: podiumKey(o.id), name, lead: true } }, [...podiumUses(o, counterBuildOf(o)), ...(c.inserts.get(o.id) ? [{ id: ITEM.counterInsert, qty: c.inserts.get(o.id)!.length }] : [])], (hit?.variant.price ?? 0) * top);
+  return c.line(o.product, 1, { name, meta, strategy: 'sum', foga: true, quote: { key: podiumKey(o.id), name, lead: true } }, [...podiumUses(o, b), ...(c.inserts.get(o.id) ? [{ id: ITEM.counterInsert, qty: c.inserts.get(o.id)!.length }] : [])], (hit?.variant.price ?? 0) * top);
 }
 
 export function looseLines(c: CalcContext): CalcLine[] {

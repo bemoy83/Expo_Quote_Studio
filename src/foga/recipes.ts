@@ -72,9 +72,12 @@ export interface TextileFrameRecipe {
    *  corner counts as one (X2). */
   /** On a wall: 520 to the posts, by the foot plate rule; `placeholder` where a standing 43TX covers the post (X19). */
   wall: { fixing: { code: string; support: SupportRule }; placeholder: string };
-  /** On a counter of Disker og podier (Byggeregel K24): fastened with a placeholder by the foot plate rule, until the
-   *  coupling is chosen (Bjørn 5.12.2026). */
-  counter: { fixing: { code: string; support: SupportRule } };
+  /** On a counter of Disker og podier (Byggeregel K24, Bjørn 6.12.2026): at each point of the foot plate rule `perPoint`
+   *  bridges, one across the bottom rails and one across the top rails, in the channels the counter's plates leave
+   *  empty there. A bridge is `bridge.length` mm of `bridge.profile` lying back down across the two profiles, a hole
+   *  `bridge.holes` mm in from each end over the 43TX's channel and the counter rail's, a `screw` into a `nut` in each.
+   *  Picked whole, screws and nuts mounted. */
+  counter: { fixing: { code: string; support: SupportRule; perPoint: number }; bridge: { profile: string; length: number; holes: readonly [number, number]; screw: string; nut: string } };
   /** Free-standing on foot plates, textile on both faces (Bjørn 31.10.2026). */
   feet: {
     /** Shared upright where two runs meet at a right angle. It replaces both runs' uprights there, and is a support
@@ -293,7 +296,7 @@ export const RECIPES: Recipes = {
     braceCoupling: { code: '600', perEnd: 1 },
     // Byggeregel X19 (Bjørn 29.11.2026): 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
     wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 } }, placeholder: 'kobling-tbd' },
-    counter: { fixing: { code: 'kobling-disk', support: { ...SUPPORT, minFrom: 0 } } },
+    counter: { fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 }, bridge: { profile: '01', length: 60, holes: [20, 10], screw: 'M5 × 10', nut: '503' } },
     feet: {
       cornerPost: '92LTX',
       cornerPostCap: 7,

@@ -9,6 +9,8 @@
 //   is kept by `local` (Variant.decor, trinn B1), and carried by `id` where the owner is gone (plateDecor.ts).
 // The sales product (6120, 6560, 6570) is a combination of plates and profiles; the price stays with it (Bjørn 18.11.2026).
 import { counterBuildOf } from './counterShape';
+import { counterBuildIn } from './textile/onCounter';
+import type { CounterBuild } from '../foga/counter';
 import { doorRal, doorWindows } from './doors';
 import { faces, type FaceSide } from './faces';
 import { modulePlate } from '../foga/plates';
@@ -70,8 +72,8 @@ const LEVEL_KIND = { full: 'counter', step: 'step', door: 'slide' } as const;
 /** The plates of a counter built of Foga profiles: one per light opening of its closed sides, a step's, the two leaves
  *  of a sliding door; outward along x or z, its stretch and where it starts from the floor, mm in the counter's frame.
  *  Not where it ends: a lower top leaves the plate the same plate, and a new shelf leaves the lower part the one it was. */
-export function counterPlates(o: PlacedObject, ral: string): Plate[] {
-  return counterBuildOf(o).plates.map((p): Plate => {
+export function counterPlates(o: PlacedObject, ral: string, b: CounterBuild = counterBuildOf(o)): Plate[] {
+  return b.plates.map((p): Plate => {
     const alongX = Math.abs(p.out[1]) > 0;
     const run = alongX ? p.box.x : p.box.z;
     const at = alongX ? p.box.z : p.box.x;
@@ -82,5 +84,5 @@ export function counterPlates(o: PlacedObject, ral: string): Plate[] {
 
 /** Every plate of the stand. `isCounter`: the objects built of Foga profiles; `counterRal`: a counter's own colour. */
 export function standPlates(v: Variant, rules: Rules, ctx: { isCurtain: (product: string) => boolean; isCounter: (product: string) => boolean; counterRal: (o: PlacedObject) => string }): Plate[] {
-  return [...wallPlates(v, rules, ctx.isCurtain), ...v.objects.filter((o) => ctx.isCounter(o.product)).flatMap((o) => counterPlates(o, ctx.counterRal(o)))];
+  return [...wallPlates(v, rules, ctx.isCurtain), ...v.objects.filter((o) => ctx.isCounter(o.product)).flatMap((o) => counterPlates(o, ctx.counterRal(o), counterBuildIn(v, o)))];
 }
