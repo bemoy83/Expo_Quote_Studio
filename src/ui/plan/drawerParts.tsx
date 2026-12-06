@@ -124,7 +124,11 @@ const FILLS: { value: TextileFill; label: string }[] = [
   { value: 'print', label: 'Trykk' },
   { value: 'white', label: 'Hvit' },
   { value: 'reuse', label: 'Kundens' },
+  { value: 'none', label: 'Ingen' },
 ]
+
+/** The section title's value for a fill without motif. */
+const FILL_ASIDE: Record<TextileFill, string> = { print: 'trykk', white: 'hvit', reuse: 'bare montering', none: 'uten duk' }
 
 /**
  * A textile's fabric and its motif in one section (Bjørn 8.11.2026): the title names the motif («DUK · HOVEDMOTIV»,
@@ -142,7 +146,7 @@ export function FabricSection(p: {
   const print = p.value === 'print'
   const name = p.motifs.find((m) => m.id === p.motif)?.name
   return (
-    <Section title="Duk" aside={print ? (name ?? 'motiv ikke valgt') : p.value === 'reuse' ? 'bare montering' : 'hvit'} className="wd-sec" tools={<UploadButton onUpload={p.onUpload} />}>
+    <Section title="Duk" aside={print ? (name ?? 'motiv ikke valgt') : FILL_ASIDE[p.value]} className="wd-sec" tools={<UploadButton onUpload={p.onUpload} />}>
       <FlatChoice<TextileFill> label="Duk" value={p.value} onChange={p.onChange} options={FILLS} />
       {print && <MotifGrid motifs={p.motifs} value={p.motif} onPick={p.onPick} onUpload={p.onUpload} />}
     </Section>

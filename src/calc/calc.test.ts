@@ -12,6 +12,7 @@ import { calc, type CalcResult } from './calc';
 import { quoteLines } from './quoteLines';
 import { r1, r2, r3 } from './referenceStands';
 import { wallTextiles, withOnWall } from '../domain/textile/mounts';
+import { textileRows } from './textile/production';
 
 // The exhibitor pays every wall, stand walls too: the whole drawing is theirs. Organiser-paid stand walls below.
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
@@ -526,6 +527,19 @@ describe('frittstående tekstilvegg', () => {
     expect(tx.find((l) => l.artnr === '871 045 92')).toMatchObject({ qty: 4 });
     expect(tx.find((l) => l.artnr === '871 037 92')).toMatchObject({ qty: 2 });
     expect(tx.find((l) => l.artnr === '876 740 92')).toMatchObject({ qty: 3 });
+  });  it('X20: a face without textile has no textile line, no print file and no row to fit; the frame stays', () => {
+    const one = run({ ...v, textiles: [{ id: 'f1', from: [1, 2], to: [7, 2], b: { fill: 'none' } }] });
+    expect(qty(one, S.textile)).toBe(1);
+    expect(qty(one, S.textileFill.print)).toBeCloseTo(15.2);
+    expect(qty(one, S.textileFill.white)).toBe(0);
+    expect(one.production.area).toBeCloseTo(res.production.area / 2, 1);
+    expect(textileRows(one.production).map((r) => r.pos)).toEqual(['T1A']);
+    // Both faces without: the frame alone («kun ramme»)
+    const bare = run({ ...v, textiles: [{ id: 'f1', from: [1, 2], to: [7, 2], a: { fill: 'none' }, b: { fill: 'none' } }] });
+    expect(qty(bare, S.textile)).toBe(1);
+    expect(lines(bare).filter((l) => Object.values(S.textileFill).includes(l.artnr) && l.qty > 0)).toEqual([]);
+    expect(textileRows(bare.production)).toEqual([]);
+    expect(bare.production.area).toBe(0);
   });
 });
 

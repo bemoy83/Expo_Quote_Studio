@@ -1,4 +1,5 @@
-import type { Foil, Point, Textile, TextileFill, TextileWall, Variant, Wall } from '../../domain/types';
+import type { FabricFill, Foil, Point, Textile, TextileFill, TextileWall, Variant, Wall } from '../../domain/types';
+import { hasFabric, madeFabric } from '../../domain/textile/fill';
 import { wallLabel } from '../../domain/walls';
 import { wallDirection } from '../../domain/grid';
 import { RECIPES, textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
@@ -199,8 +200,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     textileWires: [...wiresAt, ...cornerAt.values()],
     cornerPosts: posts,
     area:
-      pieces.filter((p) => p.fill !== 'reuse').reduce((a, p) => a + p.area, 0) +
-      free.flatMap((f) => f.faces).filter((x) => x.fill !== 'reuse').reduce((a, x) => a + x.printArea, 0),
+      pieces.filter((p) => madeFabric(p.fill)).reduce((a, p) => a + p.area, 0) +
+      free.flatMap((f) => f.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0),
     lm:
       pieces.reduce((a, p) => a + p.lm, 0) +
       free.reduce((a, f) => a + partsLm(f.parts), 0) +
@@ -220,7 +221,7 @@ export interface TextileRow {
   /** File size at scale, mm, one decimal: textiles only. */
   fw?: number;
   fh?: number;
-  fill: TextileFill;
+  fill: FabricFill;
   fileName: string | null;
   /** Foil over a whole wall plate: no frame, the print is the plate's size. */
   foil?: boolean;
@@ -253,15 +254,17 @@ export function foilRows(v: Variant, plate: { width: number; height: number }, c
 /** The rows with a print file the customer delivers (printed textiles), for the quote. */
 export const printFiles = (P: Production): TextileRow[] => textileRows(P).filter((r) => r.fileName);
 
-export const FILL_NAME: Record<TextileFill, string> = { print: 'Trykt tekstil', white: 'Hvit tekstil', reuse: 'Kundens tekstil' };
+export const FILL_NAME: Record<FabricFill, string> = { print: 'Trykt tekstil', white: 'Hvit tekstil', reuse: 'Kundens tekstil' };
 
-/** In position order, T1, T2 …, on a wall and on foot plates alike (X16). */
+/** In position order, T1, T2 …, on a wall and on foot plates alike (X16). A face without textile (X20) has nothing to
+ *  fit and no row. */
 export function textileRows(P: Production): TextileRow[] {
   const n = (pos: string) => parseInt(pos.slice(1), 10);
-  return [
+  const rows: (Omit<TextileRow, 'fill'> & { fill: TextileFill })[] = [
     ...P.pieces.map((p) => ({ pos: p.pos, where: p.wall, W: p.W, H: p.H, pw: p.pw, ph: p.ph, fw: p.fw, fh: p.fh, fill: p.fill, fileName: p.fileName })),
     ...P.free.flatMap((f) => f.faces.map((x) => ({ pos: x.pos, where: f.mount === 'disk' ? `${f.pos} på disk` : `${f.pos} frittstående, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
-  ].sort((a, b) => n(a.pos) - n(b.pos));
+  ];
+  return rows.flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill }] : [])).sort((a, b) => n(a.pos) - n(b.pos));
 }
 
 /** A point on a wall line, ends included. */

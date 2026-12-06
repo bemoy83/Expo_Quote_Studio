@@ -141,7 +141,8 @@ export function TextileFace({ x, y, w, h, m, fill, u, braces = [], splices = [] 
   return (
     <>
       {/* The textile in the plan's orange (Bjørn 8.11.2026), so the drawing and the plan read as the same thing */}
-      <rect x={x} y={y} width={w} height={h} fill={fill === 'white' ? '#fff' : LAYER_COLOR.textile} />
+      {/* Without textile (X20) the frame stands empty: see-through, still there to click */}
+      <rect x={x} y={y} width={w} height={h} fill={fill === 'none' ? 'transparent' : fill === 'white' ? '#fff' : LAYER_COLOR.textile} />
       {m && <Print m={m} x={x + fr} y={y + fr} width={Math.max(0, w - 2 * fr)} height={Math.max(0, h - 2 * fr)} />}
       {note && <NoteMark x={x + fr} y={y + fr} w={w - 2 * fr} h={h - 2 * fr} note={note} u={u} />}
       {braces.map((bx) => (

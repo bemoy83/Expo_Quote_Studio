@@ -317,7 +317,7 @@ romvegger som takdragerne ikke holder, også når takdragerne er på (`calc/wall
 ### Frittstående tekstilvegg (43TX) · X1, X5–X8, X11
 
 Bjørn 31.10.2026 og 7.11.2026. Frittstående er samme tekstilvegg som InFrame, montert på fotplater i stedet for på
-en systemvegg: samme 43TX-ramme, samme stag, skjøt og duk, men med tekstil på begge sider. Den er ikke en del av
+en systemvegg: samme 43TX-ramme, samme stag, skjøt og duk, men med duk på begge sider (eller uten på en side, X20). Den er ikke en del av
 systemveggen: den lager ikke rom og kan ikke ha dør (tekstildør er ikke bygget, se [ikke-bygget.md](ikke-bygget.md)).
 
 - **Én tekstilvegg, én pensel** (Bjørn 31.10.2026): tekstilveggen er den samme, forskjellen er bare montering.
@@ -347,8 +347,8 @@ systemveggen: den lager ikke rom og kan ikke ha dør (tekstildør er ikke bygget
   av seg selv opptil 1 m, uten fot (Bjørn 3.11.2026); et hjørne på 1 × 1 trenger ingen.
 - Tegnes en strek i forlengelsen av en vegg, blir de én vegg. To frittstående tekstilvegger møtes bare ende mot ende i
   hjørner (ingen T, X7).
-- **Tekstil på begge sider, alltid.** Hver side er trykt, hvit uten grafikk, eller kundens egen duk i samme
-  størrelse (bare montering, ingen trykkfil).
+- **Duk på hver side.** Hver side er trykt, hvit uten grafikk, kundens egen duk i samme størrelse (bare montering,
+  ingen trykkfil) eller uten duk (byggeregel X20: et lager har duk bare utvendig; uten duk på begge sider er rammen alene).
 - Duk = synlig flate + 2 × bleed, montert langs hele omkretsen (silikonlisten trykkes ned i kanalen).
 
 Mål i hjørnet er målt på Bjørns hjørneeksempel (STL, 6.11.2026, se «Tverrsnitt» under) og stemmer med det vi
