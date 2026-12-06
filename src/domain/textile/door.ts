@@ -120,16 +120,28 @@ export const doorSide = (x: Pick<DoorAt, 'door'>): 1 | -1 => ((x.door.swing ?? 1
 /** Stored swing × this = the side of a → b: a door in a corner stores its side as it is. */
 const swingSign = (d: Pick<TextileDoor, 'end' | 'turn'>): 1 | -1 => (d.turn || d.end === 'to' ? 1 : -1);
 
+/** A run's ends that are a door's jamb; `corner`: in a corner, held there by the door's header as by a 92LTX
+ *  (Bjørn 6.12.2026: it counts as a corner for the foot plate rule; a jamb in line follows the rule as a free end). */
+export interface DoorEnds {
+  from: boolean;
+  to: boolean;
+  trim: { from: number; to: number };
+  corner: { from: boolean; to: boolean };
+}
+
 /** The run ends that are a jamb of a built door, by run: they stand where they are drawn, as at a corner post. In a
  *  corner the wall meeting there is the jamb itself, its end upright, hinge side or not (Bjørn 6.12.2026: a door gets
  *  a post of its own only where it cannot couple straight onto the textile wall facing it); its frame reaches half a
  *  profile past the corner point (`trim` negative), so its end is flush with the faces of the leaf and header. */
-export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }> {
-  const out = new Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }>();
+export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, DoorEnds> {
+  const out = new Map<string, DoorEnds>();
   const mark = (x: Jamb) => {
-    const e = out.get(x.run.id) ?? { from: false, to: false, trim: { from: 0, to: 0 } };
+    const e = out.get(x.run.id) ?? { from: false, to: false, trim: { from: 0, to: 0 }, corner: { from: false, to: false } };
     e[x.end] = true;
-    if (x.corner) e.trim[x.end] = -cornerJamb();
+    if (x.corner) {
+      e.trim[x.end] = -cornerJamb();
+      e.corner[x.end] = true;
+    }
     out.set(x.run.id, e);
   };
   for (const d of textileDoors(v)) {

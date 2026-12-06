@@ -94,7 +94,10 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     if ('error' in r) throw new Error(r.error);
     const [d] = textileDoors(r.v);
     expect(d.jambs.map((x) => x?.corner)).toEqual([true, true]);
-    expect(run(r.v).production.doors[0].pose.normal[1]).toBeLessThan(0);
+    const res = run(r.v);
+    expect(res.production.doors[0].pose.normal[1]).toBeLessThan(0);
+    // The door's header holds the side walls in the corner as a 92LTX would: no foot plates on a 1 × 1 (X8)
+    expect(res.production.free.map((f) => [f.textileId, f.supports.length])).toEqual([['s1', 0], ['s2', 0], ['bk', 0]]);
     // In line: 960 between two ends
     const line: Variant = { ...base, textiles: [{ id: 'l', from: [1, 2], to: [2, 2] }, { id: 'r', from: [2.96, 2], to: [4, 2] }] };
     const h = textileDoorGap(line, { x: 2.5, y: 2 })!;
