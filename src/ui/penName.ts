@@ -34,7 +34,9 @@ export function penName(b: Brush | null, motifs: Motif[]): PenName {
       return { name: artnrName(catalog.system.beam), meta: unitPrice(catalog.system.beam) }
     case 'shelf':
       return { name: artnrName(catalog.system.shelf), meta: unitPrice(catalog.system.shelf) }
-    // Profilering: the product of the pen in hand, and the graphics on it
+    // Fabric and Profilering: the product of the pen in hand, and the graphics on it
+    case 'textileDoor':
+      return { name: artnrName(catalog.system.textileDoor.standard), meta: [unitPrice(catalog.system.textileDoor.standard), 'i frittstående tekstilvegg'].filter(Boolean).join(' · ') }
     case 'textile':
       return { name: artnrName(catalog.system.textileFill.print), meta: motifName(b.motif) ?? 'uten motiv · vegg eller fritt' }
     case 'motif':

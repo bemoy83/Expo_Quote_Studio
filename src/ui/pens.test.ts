@@ -14,14 +14,17 @@ describe('what each tool remembers behind its Pensel buttons', () => {
     const type = products.find((x) => x.variants.some((v) => v.artnr === '5903'))!.id
     expect(a.floor?.[type]).toBe('5903')
   })
-  it('the graphics on Profilering, shared by its pens', () => {
+  it('the graphics on Profilering', () => {
     expect(rememberPick({}, { kind: 'motif', motif: 'm1', pen: 'print' }, products)).toEqual({ profile: { motif: 'm1' } })
-    expect(rememberPick({ profile: { motif: 'm1' } }, { kind: 'textile' }, products)).toEqual({ profile: { motif: 'm1' } })
-    // The textile pen's height is remembered (X14, X18), and kept while Print or Dekal is in hand
-    const tall = rememberPick({ profile: { motif: 'm1' } }, { kind: 'textile', height: 3.54 }, products)
-    expect(tall).toEqual({ profile: { motif: 'm1', height: '3.54' } })
-    expect(rememberPick(tall, { kind: 'motif', motif: 'm2', pen: 'print' }, products)).toEqual({ profile: { motif: 'm2', height: '3.54' } })
-    expect(rememberPick(tall, { kind: 'textile' }, products)).toEqual({ profile: { motif: 'm1' } })
+  })
+  it('the graphics and the height on Fabric (X14, X18), apart from Profilering (Bjørn 6.12.2026)', () => {
+    expect(rememberPick({ profile: { motif: 'm1' } }, { kind: 'textile' }, products)).toEqual({ profile: { motif: 'm1' }, fabric: {} })
+    const tall = rememberPick({}, { kind: 'textile', motif: 'm1', height: 3.54 }, products)
+    expect(tall).toEqual({ fabric: { motif: 'm1', height: '3.54' } })
+    // Print in hand leaves Fabric as it was; the textile pen without a height drops it, keeping the graphics
+    expect(rememberPick(tall, { kind: 'motif', motif: 'm2', pen: 'print' }, products)).toEqual({ fabric: { motif: 'm1', height: '3.54' }, profile: { motif: 'm2' } })
+    expect(rememberPick(tall, { kind: 'textile' }, products)).toEqual({ fabric: { motif: 'm1' } })
+    expect(rememberPick(tall, { kind: 'textileDoor' }, products)).toEqual(tall)
   })
   it('nothing for a pen with nothing behind it', () => {
     expect(rememberPick({}, { kind: 'shelf' }, products)).toEqual({})

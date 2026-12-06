@@ -3,6 +3,7 @@
 // drawing grid) sit here too, and the last button («…») opens the panel on the tool's tab for the rest.
 import type { ReactNode } from 'react'
 import type { Brush } from '../../tools'
+import { FabricPicks } from './fabric'
 import { FittingPicks } from './fitting'
 import { FloorPicks } from './floor'
 import { ObjectPicks } from './objects'
@@ -35,6 +36,7 @@ function quickContent(p: QuickPicksProps): ReactNode {
   }
   if (tool === 'wall') return <WallPicks {...c} />
   if (tool === 'floor') return <FloorPicks {...c} />
+  if (tool === 'fabric') return <FabricPicks {...c} />
   if (tool === 'profile') return <ProfilePicks {...c} />
   if (tool === 'fitting') return <FittingPicks {...c} />
   if (tool === 'podium') return brush?.kind === 'podium' ? <PodiumPicks {...c} brush={brush} /> : null

@@ -129,7 +129,9 @@ export function PlanView(p: Props) {
   const standardRuns: Run[] = useMemo(() => standardBeamRuns(v, rules.beam.max), [v])
 
   const pen = pens(tool, brush)
-  const { wallTool, floorTool, textileTool, beamTool } = pen
+  const { wallTool, floorTool, beamTool } = pen
+  /** Tekstil and Tekstildør of Fabric step alike (X9, X21). */
+  const textileTool = pen.textileTool || pen.textileDoorTool
   // The scale is worked out further down, from the svg the pointer hook gives; the hit tests read it when called
   let scaleNow: PlanScale | undefined
   const { fine, free } = useFine()

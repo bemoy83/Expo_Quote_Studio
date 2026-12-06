@@ -14,7 +14,7 @@ const h = (text: string, more = text): Hint => ({ text, more })
 
 export const HINT_3D = h(
   'Dra for å rotere · rull for å zoome',
-  'Dra for å rotere · rull for å zoome · klikk en dør for å endre den · dra møbler, en innervegg eller grafikk for å flytte · dra et rom i veggen eller taket, toppkanten av en romvegg endrer størrelsen · dra grafikk eller tekstilvegg fra Profilering til en vegg',
+  'Dra for å rotere · rull for å zoome · klikk en dør for å endre den · dra møbler, en innervegg eller grafikk for å flytte · dra et rom i veggen eller taket, toppkanten av en romvegg endrer størrelsen · dra grafikk eller tekstilvegg fra Profilering i panelet til en vegg',
 )
 
 /** `carpet`: the floor pen lays engangsteppe (the carpet brush). */
@@ -54,10 +54,15 @@ export function hint(tool: Tool, brush: Brush | null, carpet = false): Hint {
         'Klikk for en modul, dra for lengre · ved en vegg fylles den',
         'Klikk ved en systemvegg for å fylle den, eller på gulvet for 970 frittstående på fotplater · trykk og dra for lengre i standardlengder (hele meter − 30), modulen du ser står fast · dra langs en systemvegg for tekstilvegg på veggen · hold Shift (Fin på iPad) for fri lengde i 10 mm (kapp) · start der en frittstående slutter for hjørne · motivet i pillen trykkes på tekstilen, og et klikk på en tekstilvegg gir den motivet',
       )
+    case 'textileDoor':
+      return h(
+        'Klikk en frittstående tekstilvegg for dør',
+        'Klikk en frittstående tekstilvegg for tekstildør med overstykke · døra settes der du klikker og slår mot siden du klikker · hele meter, Fin 250-steg, Fri 10 mm · veggen må være minst 2,54 m høy og ha plass til en kort ramme på hver side',
+      )
     case 'motif':
       return brush?.kind === 'motif' && brush.pen === 'print'
-        ? h('Klikk et veggfelt for print', 'Klikk et veggfelt for å printe hele feltet med motivet · samme motiv igjen gjør ingenting · tekstilvegger trykkes med Tekstil')
-        : h('Klikk et veggfelt for dekal', 'Klikk et veggfelt for en dekal med motivet · velg dekalen for å flytte eller endre størrelse · tekstilvegger trykkes med Tekstil')
+        ? h('Klikk et veggfelt for print', 'Klikk et veggfelt for å printe hele feltet med motivet · samme motiv igjen gjør ingenting · tekstilvegger trykkes med Tekstilvegg i Fabric')
+        : h('Klikk et veggfelt for dekal', 'Klikk et veggfelt for en dekal med motivet · velg dekalen for å flytte eller endre størrelse · tekstilvegger trykkes med Tekstilvegg i Fabric')
     case 'podium':
       // K22: a click places the item behind the function in hand, named, never by art.nr (Bjørn 14.11.2026)
       if (brush?.kind === 'podium' && brush.stock) {

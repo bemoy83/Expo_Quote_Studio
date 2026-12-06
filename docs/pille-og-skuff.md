@@ -142,9 +142,12 @@ funksjoner, ikke artikler.
   «Podie»), så alle navn kommer fra produktlisten, og `does` i `catalog/groups.ts`; logikken i `ui/podiumPen.ts`.
   Samme mønster kan senere gi «Ståbord», «Barkrakker» osv. for møbler.
 
-### Vegg
+### Flex
 
-- Pensel: **Vegg**, **Dør** og **Takdrager**. Dør-knappen står for åpningen sist i hånden og heter som den: velges
+Verktøyet heter Flex (Bjørn 6.12.2026), tast S: systemvegger, dør og forheng, takdragere og bakrom.
+
+- Pensel: **Vegg**, **Dør** og **Takdrager**. Dør setter bare dører og forheng i systemvegger; tekstildøren har sin
+  penn i Fabric. Dør-knappen står for åpningen sist i hånden og heter som den: velges
   Forheng under Tilpasset, viser og heter knappen Forheng (`ui/wallPen.ts`, husket i `picks.wall`).
 - Farge gjelder varen i hånden: platen på veggen og dørbladet i veggfargene (RAL), forhenget i sine stoffarger sort,
   grå og blå (Bjørn 14.11.2026; `fabrics` på produktet, første er standard). En farge velger aldri vegg. Fyll fyller
@@ -179,19 +182,28 @@ funksjoner, ikke artikler.
 - Hodet i hver pille er varen pennen tegner, med navn fra produktlisten slik kalkylen og tilbudet bruker det, og én
   linje under: pris per enhet, eller det som bestemmer varen (farge, motiv, mål). Samme funksjon for alle (`penName`).
 
+### Fabric
+
+Eget verktøy for tekstilveggene i 43TX (Bjørn 6.12.2026), tast T, ved siden av Flex (systemvegger) i docken.
+
+- Pensel: **Tekstilvegg** (8000) og **Tekstildør** (8050, X21), hver sin penn.
+- Farge: grafikken tekstilveggen trykkes med, de nyeste motivene og opplasting, bare med Tekstilvegg i hånden. Et
+  klikk på en tekstilvegg trykker den. Uten motiv tegnes den uten.
+- Tilpasset: høyden (standardhøydene, pennen husker siste: X14, X18) for Tekstilvegg, og «Fin» og «Fri» for begge
+  (X9: Fin standardlengder som Shift, Fri fri lengde som Alt; døra i hele meter, Fin 250, Fri 10 mm).
+- «…» åpner Profilering i venstre skinne, der tekstilveggene står inntil videre (Bjørn 6.12.2026).
+
 ### Profilering
 
 - Pensel: én penn per produkt (Bjørn 14.11.2026: helt ulike produkter, det eneste de har felles er grafikken):
-  **Tekstil** (8000), **Print** (8021, hele veggfeltet i folie) og **Dekal** (8020), med kortnavnet fra produktlisten.
+  **Print** (8021, hele veggfeltet i folie) og **Dekal** (8020), med kortnavnet fra produktlisten. Tast P. Tekstil har
+  sitt eget verktøy, Fabric (Bjørn 6.12.2026).
 - Farge: grafikken, de nyeste motivene og opplasting. Motivet havner på pennen i hånden, aldri en annen penn. Når du
   bytter penn, følger motivet med.
-- Tekstil tegner med motivet på (begge sider av en frittstående). Et klikk på en tekstilvegg trykker den. Uten motiv
-  tegnes den som før, uten motiv.
-- Print og Dekal virker bare på veggfelt. På en tekstilvegg sier pillen at du skal bruke Tekstil. Print med samme
-  motiv som feltet har fra før, gjør ingenting.
-- Tilpasset: «Fin» og «Fri» for Tekstil (X9: Fin standardlengder som Shift, Fri fri lengde som Alt). De vises bare når
-  Tekstil er i hånden. Monteringsplast hører til i panelet, ikke i pillen.
-- Et motiv valgt i panelet eller lastet opp går på Profilerings penn (`withMotif` i `ui/profilePen.ts`).
+- Print og Dekal virker bare på veggfelt. På en tekstilvegg sier pillen at du skal bruke Tekstilvegg i Fabric. Print med
+  samme motiv som feltet har fra før, gjør ingenting.
+- Et motiv valgt i panelet eller lastet opp går på pennen i hånden, ellers den siste i Profilering eller Fabric
+  (`withMotif` i `ui/profilePen.ts`).
 
 ### Hyller
 

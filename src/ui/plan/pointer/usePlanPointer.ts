@@ -66,7 +66,7 @@ export function usePlanPointer(input: PlanPointerInput) {
   const [erasing, setErasing] = useState<Erasing | null>(null)
   /** The drawing pens, which show and draw in 250 with Shift held or «Fin» on (one drawing tool, Bjørn 14.11.2026,
    *  draw.ts), Takdrager in 500 (Byggeregel T8); the snap dots show that grid while Shift is held. */
-  const drawsFine = pens.wallTool || pens.textileTool || pens.podiumTool || pens.openingTool || pens.beamTool
+  const drawsFine = pens.wallTool || pens.textileTool || pens.textileDoorTool || pens.podiumTool || pens.openingTool || pens.beamTool
   const fineOf = (shift: boolean) => drawsFine && (shift || penFine(brush, input.fine))
   /** «Fri» on or Alt (Option) held, with the textile pen or on a grip (Bjørn 29.11.2026): any length in 10 mm, a cut.
    *  A key held wins over the switches: Shift is Fin even with Fri on. */
@@ -147,6 +147,7 @@ export function usePlanPointer(input: PlanPointerInput) {
     if (pens.textileTool) return startRunDrag(c, q, fineOf(shift), freeOf(shift, alt))
     if (pens.wallTool || pens.beamTool) return startRunDrag(c, q, fineOf(shift))
     if (pens.openingTool) return startPlace({ ...c, fine: fineOf(shift) }, 'opening', q)
+    if (pens.textileDoorTool) return startPlace({ ...c, fine: fineOf(shift) }, 'textileDoor', q)
     if (pens.decorTool) return startPlace(c, 'decor', q)
     if (pens.podiumTool) return startPodiumLink(c, q) ?? startGrip(c, q) ?? startPodium(c, q, fineOf(shift))
     if (pens.objectTool) return startPlace(c, 'object', q)
@@ -260,9 +261,9 @@ export function usePlanPointer(input: PlanPointerInput) {
     dropHover,
     erasing,
     /** 250 steps now: Shift held or «Fin» on, with a drawing pen; the textile pen also with Fri. */
-    fine: fineOf(shiftHeld) || (pens.textileTool && freeOf(shiftHeld, altHeld)),
+    fine: fineOf(shiftHeld) || ((pens.textileTool || pens.textileDoorTool) && freeOf(shiftHeld, altHeld)),
     /** The textile pen in 10 mm now: «Fri» on or Alt held (Bjørn 29.11.2026). */
-    free: pens.textileTool && freeOf(shiftHeld, altHeld),
+    free: (pens.textileTool || pens.textileDoorTool) && freeOf(shiftHeld, altHeld),
     handlers: {
       onPointerDown,
       onPointerMove,

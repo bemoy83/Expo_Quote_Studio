@@ -115,7 +115,14 @@ export function FriBtn({ title }: { title: { on: string; off: string } }) {
 
 /** How a textile wall is drawn or stretched (Byggeregel X9, Bjørn 29.11.2026): whole metres, «Fin» on the standard
  *  lengths, «Fri» any length as a cut. `what`: the pen draws, or the chosen one's ends are dragged. */
-export function TextileSteps({ what }: { what: 'draw' | 'drag' }) {
+export function TextileSteps({ what }: { what: 'draw' | 'drag' | 'door' }) {
+  if (what === 'door')
+    return (
+      <>
+        <FinBtn title={{ on: 'Fin · døra i 250-steg langs veggen · trykk for hele meter igjen', off: 'Fin · sett døra i 250-steg langs veggen · på desktop også Shift' }} />
+        <FriBtn title={{ on: 'Fri · døra der du klikker, 10 mm · trykk for hele meter igjen', off: 'Fri · sett døra der du klikker, 10 mm · på desktop også Alt (Option)' }} />
+      </>
+    )
   const verb = what === 'draw' ? 'tegn tekstilvegg' : 'dra endene'
   return (
     <>

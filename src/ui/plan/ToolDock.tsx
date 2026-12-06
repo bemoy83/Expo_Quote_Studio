@@ -1,9 +1,9 @@
-// Floating tools on the drawing surface, one icon per tool: Velg · Vegg · Gulv · Profilering · Hyller · Disker · Disker og podier · Møbel · Tøm
+// Floating tools on the drawing surface, one icon per tool: Velg · Flex · Gulv · Fabric · Profilering · Hyller · Disker · Disker og podier · Møbel · Tøm
 // at the bottom, undo and redo on their own pill to the left. Over the active tool: its quick picks. A short stripe under
-// Vegg, Gulv and Disker shows the colour they draw with. Over the quick picks: the price change of an edit made outside the
+// Flex, Gulv and Disker shows the colour they draw with. Over the quick picks: the price change of an edit made outside the
 // plan (PriceChangePill).
 import type { LucideIcon } from 'lucide-react'
-import { Armchair, BrickWall, Eraser, Grid2x2, Image, Library, MousePointer2, Redo2, Store, Undo2 } from 'lucide-react'
+import { Armchair, BrickWall, Eraser, Frame, Grid2x2, Image, Library, MousePointer2, Redo2, Store, Undo2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { DockTool } from '../tools'
 import { PriceChangePill } from './PriceChangePill'
@@ -20,9 +20,10 @@ interface ToolDef {
 
 const DOCK_TOOLS: ToolDef[] = [
   { id: 'select', name: 'Velg', more: 'velg, flytt og endre det som står i planen', key: 'V', icon: MousePointer2 },
-  { id: 'wall', name: 'Vegg', more: 'innervegger, dører, takdragere og bakrom', key: 'S', icon: BrickWall },
+  { id: 'wall', name: 'Flex', more: 'systemvegger, dører og forheng, takdragere og bakrom', key: 'S', icon: BrickWall },
+  { id: 'fabric', name: 'Fabric', more: 'tekstilvegger og tekstildører', key: 'T', icon: Frame },
   { id: 'floor', name: 'Gulv', more: 'teppefliser og engangsteppe', key: 'G', icon: Grid2x2 },
-  { id: 'profile', name: 'Profilering', more: 'tekstilvegger, print og motiver', key: 'T', icon: Image },
+  { id: 'profile', name: 'Profilering', more: 'print og dekaler på veggfelt', key: 'P', icon: Image },
   { id: 'fitting', name: 'Hyller', more: 'hyller i veggfeltene', key: 'H', icon: Library },
   { id: 'podium', name: 'Disker og podier', more: 'standarddisker og disker bygget på stedet', key: 'D', icon: Store },
   { id: 'object', name: 'Møbel', more: 'plasser møbler på standen', key: 'M', icon: Armchair },
