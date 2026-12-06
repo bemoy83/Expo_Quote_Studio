@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DOOR } from '../../catalog/defaultCatalog'
-import { setOpening } from '../../domain/doors'
+import { removeOpening, setOpening } from '../../domain/doors'
 import { paintWalls } from '../../domain/edit'
 import { moduleKey, moduleStart } from '../../domain/grid'
 import { createVariant } from '../../domain/variant'
@@ -55,5 +55,10 @@ describe('the grip of a chosen door (Byggeregel D8)', () => {
     if (!('v' in r)) throw new Error(r.error)
     const o = r.v.openings.find((x) => x.id === id)!
     expect(r.v.walls.find((x) => x.id === o.wallId)).toMatchObject({ from: [5, 2], to: [6, 2] })
+    // Moved again, its own section goes with it: no wall left behind (Bjørn 6.12.2026)
+    const back = dragGrip(r.v, { type: 'door', id }, [5.5, 2], [5.5, 3], false)!
+    if (!('v' in back)) throw new Error(back.error)
+    expect(back.v.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to])).toEqual([[[1, 2], [5, 2]], [[5, 3], [6, 3]]])
+    expect(removeOpening(back.v, id).walls.filter((w) => !w.id.startsWith('side'))).toHaveLength(1)
   })
 })

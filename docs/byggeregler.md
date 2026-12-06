@@ -369,8 +369,8 @@ og flyttes inn i regelen når den bygges.
   endres et rom, beholder dører og forheng sin plass på siden. Kalkylen teller de korte modulene med sine art.nr.
   **Flytt og roter som en ting** (Bjørn 6.12.2026: en dør er ikke vegg, men blad og overstykke som en enhet, med ett
   felles grep for alle ting): i Velg dras døren selv, som et møbel. Et drag på døren flytter døren, ikke veggen, og et
-  klikk velger den. Med Dør-pennen og i 3D har den et flyttegrep midt på. Døren tas ut (modulen blir vegg igjen, som
-  Delete) og settes der den slippes, slik Dør-pennen ville satt den: i veggmodulen der, i 250 langs en vegg med Shift
+  klikk velger den. Med Dør-pennen og i 3D har den et flyttegrep midt på. Døren tas ut (i en vegg blir modulen vegg
+  igjen, som Delete; en dørseksjon som står alene, en vegg på bare dørens modul, går med døren og etterlater ingen vegg) og settes der den slippes, slik Dør-pennen ville satt den: i veggmodulen der, i 250 langs en vegg med Shift
   eller Fin, eller på en tom rutelinje med sin egen veggmodul. Den beholder id, bladfarge, slagside og hengselende, og
   følger D7. Kan den ikke stå der, stopper den på siste plass bakover langs draget der den kan. Pillen viser «flyttet N».
   Roter gjør det samme som på veggen den står i: snu-grepet til veggens gruppe (M6), når gruppen står fritt.
