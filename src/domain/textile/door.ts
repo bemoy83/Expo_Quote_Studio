@@ -122,12 +122,14 @@ const swingSign = (d: Pick<TextileDoor, 'end' | 'turn'>): 1 | -1 => (d.turn || d
 
 /** The run ends that are a jamb of a built door, by run: they stand where they are drawn, as at a corner post. In a
  *  corner the wall meeting there is the jamb itself, its end upright, hinge side or not (Bjørn 6.12.2026: a door gets
- *  a post of its own only where it cannot couple straight onto the textile wall facing it). */
-export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: boolean; to: boolean }> {
-  const out = new Map<string, { from: boolean; to: boolean }>();
+ *  a post of its own only where it cannot couple straight onto the textile wall facing it); its frame reaches half a
+ *  profile past the corner point (`trim` negative), so its end is flush with the faces of the leaf and header. */
+export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }> {
+  const out = new Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }>();
   const mark = (x: Jamb) => {
-    const e = out.get(x.run.id) ?? { from: false, to: false };
+    const e = out.get(x.run.id) ?? { from: false, to: false, trim: { from: 0, to: 0 } };
     e[x.end] = true;
+    if (x.corner) e.trim[x.end] = -cornerJamb();
     out.set(x.run.id, e);
   };
   for (const d of textileDoors(v)) {

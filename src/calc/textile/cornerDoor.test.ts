@@ -50,8 +50,9 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     const v = flipTextileHinge(put(ell, 'f1', [3.6, 2]).v, 'f1:to');
     const res = run(v);
     const side = res.production.free.find((f) => f.textileId === 'f2')!;
-    // 2 m drawn: on the corner point at the door, 15 in at the free end
-    expect(side.length).toBe(2000 - 15);
+    // 2 m drawn: half a profile past the corner point at the door, so its end is flush with the door's face, and 15
+    // in at the free end
+    expect(side).toMatchObject({ length: 2000 + 20 - 15, start: -20 });
     expect(res.bom.lines.filter((l) => l.name.startsWith('Stolpe 94')).reduce((a, l) => a + l.qty, 0)).toBe(0);
   });
   it('a corner at the run start works the same way, the door stored at that end', () => {
