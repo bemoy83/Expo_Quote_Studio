@@ -27,6 +27,9 @@ export type Brush =
   /** `height`: the height it is drawn in, m from the floor, one of the standard heights (X14, X18: quick heights on the
    *  pill, the pen remembers the last, Bjørn 29.11.2026); omitted = the full frame 2540. */
   | { kind: 'textile'; motif?: string; height?: number }
+  /** Tekstildør med overstykke (Byggeregel X21): put in a free-standing textile wall where it is clicked, in the
+   *  textile's steps. Its own pen on Fabric (Bjørn 6.12.2026); the Dør of Flex places system doors only. */
+  | { kind: 'textileDoor' }
   /** Print (`print`, the whole felt 960 × 2420 in foil) or Dekal (`decal`, a foil decal) on a wall felt, each its own pen
    *  of Profilering (Bjørn 14.11.2026). Omitted `pen` only as asked for (panel, upload): the tool's pen takes the motif
    *  (profilePen.ts withMotif). */
@@ -35,10 +38,11 @@ export type Brush =
   | { kind: 'shelf' };
 
 /** The drawing tools in the dock. Each one remembers its own brush (pen); the product chosen decides which tool draws it.
- * Openings and inner beams belong to Vegg, motifs to Profilering. Shelves have their own tool, Hyller (Bjørn 9.11.2026:
+ * Openings and inner beams belong to Flex (`wall`), textile walls and textile doors to Fabric, print and decals to
+ * Profilering (Bjørn 6.12.2026: Fabric its own tool, without print and decal). Shelves have their own tool, Hyller (Bjørn 9.11.2026:
  * not under Møbel), where later wall fittings (heng) join them. Counters and podiums have theirs, Disker og podier,
  * after Hyller (Bjørn 13.11.2026; it took over Disker, the standard counters are its presets, K22). */
-export type PenTool = 'wall' | 'floor' | 'profile' | 'fitting' | 'podium' | 'object'
+export type PenTool = 'wall' | 'floor' | 'fabric' | 'profile' | 'fitting' | 'podium' | 'object'
 export type DockTool = 'select' | PenTool | 'erase'
 
 /** What a drawing tool keeps behind its Pensel buttons, by key: the art.nr or motif last in hand (ui/pens.ts). */
@@ -53,6 +57,8 @@ export function penToolOf(b: Brush): PenTool {
     case 'floor':
       return 'floor'
     case 'textile':
+    case 'textileDoor':
+      return 'fabric'
     case 'motif':
       return 'profile'
     case 'shelf':
@@ -100,11 +106,12 @@ export type Highlight = 'walls' | 'beams' | 'openings' | 'textile' | 'foil' | 'f
 export type Layer = Exclude<Highlight, null>
 
 /** Layers that stay at full strength while a pen draws or erases; the rest are toned down so what the pen works on
- * stands out. Vegg keeps everything on the walls, Profilering and Hyller keep the walls they hang on (and what is on
+ * stands out. Flex keeps everything on the walls, Fabric the walls its frames meet, Profilering and Hyller keep the walls they hang on (and what is on
  * them), Disker og podier and Møbel keep the walls they must clear. */
 const PEN_LAYERS: Record<PenTool, readonly Layer[]> = {
   wall: ['walls', 'openings', 'beams', 'textile', 'foil'],
   floor: ['floor'],
+  fabric: ['walls', 'openings', 'textile', 'foil'],
   profile: ['walls', 'openings', 'textile', 'foil'],
   fitting: ['walls', 'openings', 'textile', 'foil'],
   podium: ['walls', 'openings', 'objects'],

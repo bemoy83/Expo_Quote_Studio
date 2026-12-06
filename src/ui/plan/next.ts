@@ -286,15 +286,16 @@ function targetOf(p: NextInput): NextTarget | null {
     return target(`${textileClickKey(p, at, shown)}:${penKey}:${step}`, () => textileOutcome(textileClick(v, hits, at, pen, shown, step), null))
   }
   if (pens.decorTool) return decorTarget(p, hover)
-  if (pens.openingTool && brush?.kind === 'opening') {
-    // Byggeregel X21: a door pen over a free-standing textile wall puts a textile door in it
+  if (pens.textileDoorTool) {
+    // Byggeregel X21: the Tekstildør pen over a free-standing textile wall puts a textile door in it
     const run = textileDoorRun({ v, brush }, hover)
-    if (run) {
-      const step = textileStepOf(!!p.fine, !!p.free)
-      const r = placeTextileDoor(v, rules, run.id, [hover.x, hover.y], step)
-      const key = 'error' in r ? 'none' : JSON.stringify(r.v.textiles.filter((t) => t.id === run.id).map((t) => t.to))
-      return target(`tdoor:${run.id}:${key}`, () => ('error' in r ? line({ hint: r.error }) : line({ edit: () => r.v, hint: null })))
-    }
+    if (!run) return null
+    const step = textileStepOf(!!p.fine, !!p.free)
+    const r = placeTextileDoor(v, rules, run.id, [hover.x, hover.y], step)
+    const key = 'error' in r ? 'none' : JSON.stringify(r.v.textiles.filter((t) => t.id === run.id).map((t) => t.to))
+    return target(`tdoor:${run.id}:${key}`, () => ('error' in r ? line({ hint: r.error }) : line({ edit: () => r.v, hint: null })))
+  }
+  if (pens.openingTool && brush?.kind === 'opening') {
     const e = openingEdge({ v, hits }, hover, !!p.fine)
     return e ? doorTarget(v, e, brush, null, false) : null
   }

@@ -1,5 +1,5 @@
 // The door and curtain pen: a door or curtain in the wall module under the pointer; on an empty edge it draws its own
-// wall. A door also turns the way the pointer is dragged before release (place.ts, domain/doors.ts placeOpening).
+// wall (the Tekstildør pen of Fabric puts its door in a free textile wall, textileDoorRun). A door also turns the way the pointer is dragged before release (place.ts, domain/doors.ts placeOpening).
 import { CELL, moduleKey, offsetAlong, pointAlong, wallLength, type Module } from '../../../domain/grid'
 import { doorBlocked } from '../../../domain/walls'
 import { placeOpening, swingBlocked } from '../../../domain/doors'
@@ -30,10 +30,10 @@ export function openingEdge(c: Pick<PointerCtx, 'v' | 'hits'>, q: P, fine = fals
 /** A door, not a curtain: it has a swing side and a hinge end. */
 export const isDoor = (product: string) => productOf(product)?.opening === 'door'
 
-/** Byggeregel X21: the free-standing textile wall a door pen is over, when it holds a door (a curtain only goes in a
- *  system wall). The door is put where the pointer is, in the textile's steps (whole metres, Fin 250, Fri 10 mm). */
+/** Byggeregel X21: the free-standing textile wall the Tekstildør pen of Fabric is over. The door is put where the
+ *  pointer is, in whole metres, Fin 250, Fri 10 mm. */
 export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P) {
-  if (c.brush?.kind !== 'opening' || !isDoor(c.brush.product)) return undefined
+  if (c.brush?.kind !== 'textileDoor') return undefined
   return freeTextileAt(c.v, q, 0.15)
 }
 

@@ -46,8 +46,9 @@ export function useTools({ v, res, motifs, onPick, onErase }: ToolsInput) {
 
   /** Choosing a brush always goes to the plan; the brushes draw there. */
   const pick = (asked: Brush, t: Tool = 'brush') => {
-    // A motif asked for without its pen (panel, upload) goes on the pen of Profilering (Bjørn 14.11.2026)
-    const b: Brush = asked.kind === 'motif' && !asked.pen ? withMotif(isProfilePen(brush) ? brush : isProfilePen(pens.profile) ? pens.profile : null, asked.motif) : asked
+    // A motif asked for without its pen (panel, upload) goes on the pen in hand, else the last of Profilering or Fabric
+    // (Bjørn 14.11.2026)
+    const b: Brush = asked.kind === 'motif' && !asked.pen ? withMotif([brush, pens.profile, pens.fabric].find(isProfilePen) ?? null, asked.motif) : asked
     setBrush(b)
     setPens((p) => ({ ...p, [penToolOf(b)]: b }))
     if (b.kind === 'wall') setWallPen(b.ral)
@@ -63,7 +64,12 @@ export function useTools({ v, res, motifs, onPick, onErase }: ToolsInput) {
     if (last) return last.kind === 'wall' ? { kind: 'wall', ral: wallRal } : last
     if (t === 'wall') return { kind: 'wall', ral: wallRal }
     if (t === 'floor') return { kind: 'floor', product: Object.keys(res.keyFigures.floor)[0] ?? '5902' }
-    if (t === 'profile') return { kind: 'textile' }
+    if (t === 'fabric') return { kind: 'textile' }
+    // Profilering: Print with the graphics last in hand, else the newest in the library (Fabric has the textile walls)
+    if (t === 'profile') {
+      const motif = picks.profile?.motif ?? picks.fabric?.motif ?? motifs.at(-1)?.id
+      return motif ? { kind: 'motif', motif, pen: 'print' } : { kind: 'textile' }
+    }
     if (t === 'fitting') return { kind: 'shelf' }
     // «Fri» first: what it draws is built as the disk or the podie its shape is when stored (K13)
     if (t === 'podium') return { kind: 'podium', product: builtOf('disker')!.variants[0].artnr, ral: podiumRal }

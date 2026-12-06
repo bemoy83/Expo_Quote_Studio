@@ -1,4 +1,4 @@
-// Keyboard on the sketch screen: V S G T H D M E (dock tools), P (last pen), R (turn a lane, furniture or a frittstående
+// Keyboard on the sketch screen: V S T G P H D M E (dock tools: Velg, Flex, Fabric, Gulv, Profilering …), R (turn a lane, furniture or a frittstående
 // tekstilvegg, or the counter in hand on the Disker og podier pen), Escape, ⌘Z / ⇧⌘Z, and Delete or Backspace on the selection (plan/selection.ts says what goes).
 import { useEffect } from 'react'
 import { rotateLane } from '../domain/floor/edit'
@@ -9,7 +9,7 @@ import { turnApplies, turned } from './podiumPen'
 import type { DockTool } from './tools'
 import type { Tools } from './useTools'
 
-const DOCK_KEYS: Record<string, DockTool> = { v: 'select', s: 'wall', g: 'floor', t: 'profile', h: 'fitting', d: 'podium', m: 'object', e: 'erase' }
+const DOCK_KEYS: Record<string, DockTool> = { v: 'select', s: 'wall', g: 'floor', t: 'fabric', p: 'profile', h: 'fitting', d: 'podium', m: 'object', e: 'erase' }
 
 interface Shortcuts {
   v: Variant
@@ -22,8 +22,6 @@ interface Shortcuts {
   onToast: (text: string) => void
   undo: () => void
   redo: () => void
-  /** P takes the last pen up again, in the plan. */
-  toPlan: () => void
 }
 
 export function useShortcuts(s: Shortcuts) {
@@ -59,10 +57,7 @@ export function useShortcuts(s: Shortcuts) {
       else if (k === 'r' && selection.textileId && tools.tool === 'select') turnPart({ v, onEdit, onToast: s.onToast }, { kind: 'textile', id: selection.textileId }, !!selection.loose)
       else if (k === 'r' && turnableWall(v, selection) && tools.tool === 'select') turnPart({ v, onEdit, onToast: s.onToast }, { kind: 'wall', id: selection.wallId! }, !!selection.loose)
       else if (k === 'r' && tools.tool === 'brush' && tools.brush?.kind === 'podium' && turnApplies(tools.brush)) tools.pick(turned(tools.brush))
-      else if (k === 'p' && tools.brush) {
-        tools.setTool('brush')
-        s.toPlan()
-      } else if (DOCK_KEYS[k]) tools.activate(DOCK_KEYS[k])
+      else if (DOCK_KEYS[k]) tools.activate(DOCK_KEYS[k])
       else if (del) {
         const d = deleteSelection(v, selection)
         if (d) {
