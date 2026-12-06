@@ -35,6 +35,8 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   // counter (K15), comes before the thing itself, which would move
   const grip = startPodiumLink(c, q) ?? startGrip(c, q)
   if (grip) return grip
+  // A door is a thing of its own, not the wall (Bjørn 6.12.2026): a drag on it moves it, as furniture; a click chooses it
+  if (door && doorSelect) return gripPress(c, { type: 'door', id: door.id }, q, doorSelect)
   // Anywhere along a side of the selected room takes hold of that side's grip, so a side shared with a stand wall can
   // still be dragged; a click selects the wall or door there
   const selEdge = selection.roomId ? hits.roomEdgeAt(q) : null
@@ -47,7 +49,7 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   if (free) return { kind: 'click', select: { corner: free.at } }
   // A textile door (X21): a click in its opening chooses it, as a door in a wall
   const td = textileDoorAt(v, q, 0.15)
-  if (td) return { kind: 'click', select: { textileDoorId: td.id } }
+  if (td) return gripPress(c, { type: 'textileDoor', id: td.id }, q, { textileDoorId: td.id })
   const ft = freeTextileAt(v, q, 0.15)
   // «Løsne» (M5) stays on while the same textile wall is chosen
   const looseFt = !!ft && !!selection.loose && selection.textileId === ft.id

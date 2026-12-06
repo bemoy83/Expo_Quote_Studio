@@ -438,7 +438,7 @@ export function placeOpening(
 }
 
 /** The door in module `key` turned to a side with free floor (D7): as it is, flipped, or null when neither side is. */
-function clearSwing(v: Variant, key: string, floor?: FloorBoxes): Variant | null {
+export function clearSwing(v: Variant, key: string, floor?: FloorBoxes): Variant | null {
   const o = builtModules(v).find((m) => m.key === key)?.opening;
   const w = o && v.walls.find((x) => x.id === o.wallId);
   if (!o || !w) return v;

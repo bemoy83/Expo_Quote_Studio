@@ -29,7 +29,8 @@ const GRIP_PX = 14
  *  is built (`built`, from the calc). */
 export function sceneGrips(v: Variant, built: Built, selection: PlanSelection): SceneGrip[] {
   const plan: SceneGrip[] = gripsOf(v, selection)
-    .filter((g) => gripWith(g.on, 'select', null))
+    // In 3D a door keeps its grip: it is not dragged there (it moves the wall)
+    .filter((g) => gripWith(g.on, 'select', null) || g.on.type === 'door' || g.on.type === 'textileDoor')
     .map((g) => ({ ...g, y: gripHeight(v, built, g.on) }))
   return [...plan, ...heightGripsOf(v, selection).map((h): SceneGrip => ({ kind: 'height', height: h.on, at: h.at, y: h.top }))]
 }
@@ -47,6 +48,7 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
       return (o && built.wallTop.get(o.wallId)) ?? H
     }
     case 'textileDoor':
+    case 'turnDoor':
       return H
     case 'corner':
       return Math.max(part(on.h), part(on.v))

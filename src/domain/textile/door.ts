@@ -376,6 +376,36 @@ function doorOnFloor(v: Variant, id: string, aim: Point | null | undefined): { v
   return { v: { ...v, freeDoors: [...(v.freeDoors ?? []), door] }, door: door.id, a, b };
 }
 
+/**
+ * Byggeregel M6 for a door standing on its own (Bjørn 6.12.2026: a door turns as a wall does, the door section as one):
+ * turned `quarters` quarter turns clockwise in the plan round its middle, its points on the 250 grid. Null when it
+ * cannot stand there.
+ */
+export function turnFreeDoor(v: Variant, id: string, quarters: number): Variant | null {
+  const f = v.freeDoors?.find((x) => x.id === id);
+  const q = ((quarters % 4) + 4) % 4;
+  if (!f) return null;
+  if (!q) return v;
+  const cx = (f.from[0] + f.to[0]) / 2;
+  const cy = (f.from[1] + f.to[1]) / 2;
+  const snap = (x: number) => r3(Math.round(x / 0.25) * 0.25);
+  const turn = (p: Point): Point => {
+    let r: Point = p;
+    for (let i = 0; i < q; i++) r = [cx - (r[1] - cy), cy + (r[0] - cx)];
+    return r;
+  };
+  // Snapped as a whole, so it stays one module long
+  const from0 = turn(f.from);
+  const to0 = turn(f.to);
+  const dx = snap(from0[0]) - from0[0];
+  const dy = snap(from0[1]) - from0[1];
+  const from: Point = [r3(from0[0] + dx), r3(from0[1] + dy)];
+  const to: Point = [r3(to0[0] + dx), r3(to0[1] + dy)];
+  const rest = withFree(v, v.freeDoors!.filter((x) => x.id !== id));
+  if (!freeDoorFits(rest, from, to)) return null;
+  return { ...v, freeDoors: v.freeDoors!.map((x) => (x.id === id ? { ...x, from, to } : x)) };
+}
+
 /** The door as it would stand on its own, from its drawn points (the jambs' centres), when its wall is taken away. */
 export function freeDoorOf(d: DoorAt, id: string): FreeDoor {
   const j = cornerJamb();

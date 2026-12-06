@@ -4,7 +4,11 @@ import { RULES } from '../../rules/rules'
 import { doorSide, placeTextileDoor, textileDoorFloor, textileDoors } from '../../domain/textile/door'
 import { createVariant } from '../../domain/variant'
 import type { Variant } from '../../domain/types'
-import { dragGrip, gripsOf } from './grips'
+import { dragGrip, gripsOf, gripWith } from './grips'
+import { DOOR } from '../../catalog/defaultCatalog'
+import { setOpening } from '../../domain/doors'
+import { paintWalls } from '../../domain/edit'
+import { moduleKey } from '../../domain/grid'
 
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' })
 const placed = (v: Variant, id: string, q: [number, number], aim?: [number, number]) => {
@@ -41,4 +45,19 @@ describe('a textile door moved with its grip', () => {
     expect(n.v.freeDoors).toBeUndefined()
     expect(textileDoors(n.v)[0].owner?.id).toBe('w')
   })
-})
+  it('turns as a wall: alone round its middle, in a wall with the wall (Bjørn 6.12.2026)', () => {
+    const t = textileDoorFloor(base, { x: 2.5, y: 2 })!
+    const r = placed(base, t.id, [2.5, 2])
+    const grips = gripsOf(r.v, { textileDoorId: r.door })
+    const turn = grips.find((g) => g.on.type === 'turnDoor')!
+    expect(gripWith(turn.on, 'select', null)).toBe(true)
+    // In Velg the door itself is dragged: no move grip
+    expect(grips.filter((g) => gripWith(g.on, 'select', null)).map((g) => g.on.type)).toEqual(['turnDoor'])
+    const m = dragGrip(r.v, turn.on, [3.25, 2.75], [2.0, 3.25], false)!
+    if ('error' in m) throw new Error(m.error)
+    expect(m.v.freeDoors?.map((f) => [f.from, f.to])).toEqual([[[2.5, 1.5], [2.5, 2.5]]])
+    // A Flex door in a free inner wall: the wall's turn grip
+    const w = setOpening(paintWalls(base, [1, 2], [4, 2]), moduleKey([2, 2], [3, 2]), DOOR)
+    expect(gripsOf(w, { openingId: w.openings[0].id }).map((g) => g.on.type)).toEqual(['door', 'turn'])
+  })
+});

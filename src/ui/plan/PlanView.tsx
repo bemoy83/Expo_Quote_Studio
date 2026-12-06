@@ -13,6 +13,7 @@ import type { Run } from '../../domain/innerBeams'
 import { conflicts } from '../../domain/objects'
 import { roomAt, sideIsHorizontal } from '../../domain/rooms'
 import { freeTextileAt } from '../../domain/textile/free'
+import { textileDoorAt } from '../../domain/textile/door'
 import type { Motif, Side, Variant } from '../../domain/types'
 import { builtModules, standWallKeys } from '../../domain/walls'
 import { SURFACE } from '../colors'
@@ -221,7 +222,7 @@ export function PlanView(p: Props) {
     const e = roomEdgeAt(hover)
     if (e) return sideIsHorizontal(e.room, e.side) ? 'ns-resize' : 'ew-resize'
     if (d?.kind === 'wall' || d?.kind === 'beam' || d?.kind === 'freeMove' || (d?.kind === 'shelfMove' && d.moved)) return d.kind === 'shelfMove' && d.copy ? 'copy' : 'grabbing'
-    if (freeTextileAt(v, hover, 0.15)) return 'move'
+    if (freeTextileAt(v, hover, 0.15) || textileDoorAt(v, hover, 0.15)) return 'move'
     if (objectAt(hover)) return 'default'
     if (beamAt(hover)) return 'move'
     const m = moduleAt(hover)

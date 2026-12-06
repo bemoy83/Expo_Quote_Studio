@@ -13,16 +13,16 @@ function sketch() {
 }
 
 describe('the grip of a chosen door (Byggeregel D8)', () => {
-  it('stands in the middle of the door, in Velg and with the door pen', () => {
+  it('stands in the middle of the door with the door pen; in Velg the door itself is dragged (Bjørn 6.12.2026)', () => {
     const { v, id } = sketch()
     const [g] = gripsOf(v, { openingId: id })
     expect(g.on).toEqual({ type: 'door', id })
     expect(g.at).toEqual([2.5, 2])
-    expect(gripWith(g.on, 'select', null)).toBe(true)
+    expect(gripWith(g.on, 'select', null)).toBe(false)
     expect(gripWith(g.on, 'brush', { kind: 'opening', product: DOOR } as never)).toBe(true)
   })
 
-  it('moves the door in whole metres, 250 with Fin, and says where it stands', () => {
+  it('moves the door in whole metres, 250 with Fin, and says how far', () => {
     const { v, id } = sketch()
     const start: [number, number] = [2.5, 2]
     const whole = dragGrip(v, { type: 'door', id }, start, [3.4, 2], false)!
@@ -35,14 +35,25 @@ describe('the grip of a chosen door (Byggeregel D8)', () => {
     const w = fine.v.walls.find((x) => x.id === fine.v.openings[0].wallId)!
     expect(moduleStart(w, fine.v.openings[0].module)).toBe(1.25)
     expect(w.breaks).toEqual([1.25])
-    expect(fine.pill.text).toMatch(/^1\s250 fra venstre$/)
+    expect(fine.pill.text).toMatch(/^flyttet 250$/)
   })
 
-  it('stops at the end of the wall', () => {
-    const { v, id } = sketch()
-    const r = dragGrip(v, { type: 'door', id }, [2.5, 2], [9, 2], false)!
+  it('goes to another wall, keeping its id', () => {
+    const { v: v0, id } = sketch()
+    const v = paintWalls(v0, [1, 3], [5, 3])
+    const r = dragGrip(v, { type: 'door', id }, [2.5, 2], [3.5, 3.05], false)!
     if (!('v' in r)) throw new Error(r.error)
-    const w = r.v.walls.find((x) => x.id === r.v.openings[0].wallId)!
-    expect(moduleStart(w, r.v.openings[0].module)).toBe(3)
+    const o = r.v.openings.find((x) => x.id === id)!
+    const w = r.v.walls.find((x) => x.id === o.wallId)!
+    expect(w.from[1]).toBe(3)
+    expect(r.select).toEqual({ openingId: id })
+  })
+
+  it('past the wall end it stands on its own module, as the pen puts it; off the stand it stops at the last place', () => {
+    const { v, id } = sketch()
+    const r = dragGrip(v, { type: 'door', id }, [2.5, 2], [20, 2], false)!
+    if (!('v' in r)) throw new Error(r.error)
+    const o = r.v.openings.find((x) => x.id === id)!
+    expect(r.v.walls.find((x) => x.id === o.wallId)).toMatchObject({ from: [5, 2], to: [6, 2] })
   })
 })

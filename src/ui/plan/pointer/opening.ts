@@ -1,8 +1,12 @@
 // The door and curtain pen: a door or curtain in the wall module under the pointer; on an empty edge it draws its own
 // wall (the Tekstildør pen of Fabric puts its door in a free textile wall, textileDoorRun). A door also turns the way the pointer is dragged before release (place.ts, domain/doors.ts placeOpening).
-import { CELL, moduleKey, offsetAlong, pointAlong, wallLength, type Module } from '../../../domain/grid'
+import { moduleKey, offsetAlong, pointAlong, wallLength, type Module } from '../../../domain/grid'
+// The drawing grid, 250 (Byggeregel D8); domain/grid's CELL is the floor's 500
+import { CELL } from '../../../domain/outline'
 import { doorBlocked } from '../../../domain/walls'
-import { clearTextileSwing, DOOR_NO_SWING, placeOpening, swingBlocked } from '../../../domain/doors'
+import { clearSwing, clearTextileSwing, DOOR_NO_SWING, flipHinge, flipSwing, openingById, openingPose, placeOpening, removeOpening, swingBlocked } from '../../../domain/doors'
+import { builtModules } from '../../../domain/walls'
+import { distToSegment } from '../geometry'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
 import { doorSide, flipTextileDoor, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from '../../../domain/textile/door'
@@ -27,6 +31,62 @@ export function openingEdge(c: Pick<PointerCtx, 'v' | 'hits'>, q: P, fine = fals
   }
   return m ?? (c.hits.onStand(q) ? nearestEdge(c.v.stand, q) : null)
 }
+
+/** openingEdge read from the sketch alone (no plan hits): the wall module within DOOR_PICK of q, else the stand's edge
+ *  nearest q when q is on the stand. */
+function edgeOf(v: Variant, q: P, fine: boolean): Module | null {
+  const mods = builtModules(v)
+  const moduleAt = (p: P, within = 0.3) => {
+    let best: (typeof mods)[number] | null = null
+    let bd = within
+    for (const m of mods) {
+      const d = distToSegment(p, m.a, m.b)
+      if (d < bd) {
+        bd = d
+        best = m
+      }
+    }
+    return best
+  }
+  const onStand = (p: P) => p.x > -0.4 && p.y > -0.4 && p.x < v.stand.width + 0.4 && p.y < v.stand.depth + 0.4
+  return openingEdge({ v, hits: { moduleAt, onStand } as unknown as PointerCtx['hits'] }, q, fine)
+}
+
+/**
+ * Byggeregel D8 (Bjørn 6.12.2026: as the textile door): Flex door or curtain `id` moved so its middle is at q. It is taken
+ * out (its module is wall again, as Delete leaves it) and put where q is as the Dør pen would put it there: in the wall
+ * module there, 250 along a wall with Fin, or on an empty stand edge with its own wall module. It keeps its id (and so its
+ * leaf colour), the side it swings to and the end it hangs on, then D7 as when it is put. Its opening, or why not.
+ */
+export function moveFlexDoor(v: Variant, id: string, q: P, fine: boolean): { v: Variant; a: Point; b: Point } | { error: string } {
+  const o = openingById(v, id)
+  const w = o && v.walls.find((x) => x.id === o.wallId)
+  if (!o || !w) return { error: NO_FLEX_DOOR }
+  const door = isDoor(o.product)
+  const was = openingPose(v.stand, w, o, rules)
+  const rest = removeOpening(v, id)
+  const e = edgeOf(rest, q, fine)
+  if (!e) return { error: NO_FLEX_DOOR }
+  const placed = placeOpening(rest, e.a, e.b, o.product, false, null)
+  const mod = builtModules(placed).find((m) => m.key === e.key && m.opening)
+  if (!mod?.opening) return { error: NO_FLEX_DOOR }
+  // The same opening again, by its id, where it now stands
+  const { swing: _s, hinge: _h, ...look } = o
+  const { id: newId, wallId, module, swing, hinge } = mod.opening
+  let out: Variant = { ...placed, openings: placed.openings.map((x) => (x.id === newId ? { ...look, wallId, module, ...(swing ? { swing } : {}), ...(hinge ? { hinge } : {}) } : x)) }
+  if (!door) return { v: out, a: e.a, b: e.b }
+  const pose = () => {
+    const x = openingById(out, id)!
+    return openingPose(out.stand, out.walls.find((y) => y.id === x.wallId)!, x, rules)
+  }
+  const dot = (p: readonly number[], r: readonly number[]) => p[0] * r[0] + p[1] * r[1]
+  if (dot(pose().normal, was.normal) < 0) out = flipSwing(out, id)
+  if (dot(pose().hinge.dir, was.hinge.dir) < 0) out = flipHinge(out, id)
+  const clear = clearSwing(out, e.key, floorBoxes)
+  return clear ? { v: clear, a: e.a, b: e.b } : { error: DOOR_NO_SWING }
+}
+
+const NO_FLEX_DOOR = 'Døren kan ikke stå der'
 
 /** How far from a wall or gap the door pens find it, m (openingEdge's moduleAt). */
 const DOOR_PICK = 0.4
