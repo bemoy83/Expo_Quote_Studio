@@ -7,7 +7,8 @@ import { crossingOn, wallDirection, wallLength } from '../grid';
 import { sideOf } from '../faces';
 import type { Point, TextileWall, Variant, Wall } from '../types';
 import { cornerEnds, same } from './corners';
-import { MOUNT_INSET, MOUNT_OFFSET, SPAN_REACH, frameCorners, mountedOn, wallTextiles, withOnWall } from './mounts';
+import { MOUNT_INSET, MOUNT_OFFSET, SPAN_REACH, frameCorners, freeTextiles, mountedOn, wallTextiles, withOnWall } from './mounts';
+import { doorPostAt, postAt } from './posts';
 
 const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -144,4 +145,28 @@ export function joinCorner(v: Variant, at: Point): Variant {
   const [a, b] = c.ids.map((id) => views.find((t) => t.id === id)!);
   const [wa, wb] = [a, b].map((t) => v.walls.find((w) => w.id === t.wallId)!);
   return join(v, a, wa, b, wb) ?? v;
+}
+
+/** Byggeregel X23: a corner where textile walls on foot plates end: a 92LTX (`post` false) or a 194, and whether a door's
+ *  jamb there forces the 194 (`forced`). */
+export interface FreeCorner {
+  at: Point;
+  ids: string[];
+  post: boolean;
+  forced: boolean;
+}
+
+/** Every point where two or more textile walls on foot plates end (Byggeregel X7, X23). */
+export function freeCorners(v: Variant): FreeCorner[] {
+  const out = new Map<string, FreeCorner>();
+  const runs = freeTextiles(v);
+  for (const t of runs) {
+    for (const p of [t.from, t.to]) {
+      const k = `${p[0]},${p[1]}`;
+      if (out.has(k)) continue;
+      const ids = runs.filter((o) => same(o.from, p) || same(o.to, p)).map((o) => o.id);
+      if (ids.length >= 2) out.set(k, { at: p, ids, post: postAt(v, p), forced: doorPostAt(v, p) });
+    }
+  }
+  return [...out.values()];
 }

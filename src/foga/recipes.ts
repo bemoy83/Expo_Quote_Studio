@@ -83,6 +83,8 @@ export interface TextileFrameRecipe {
     /** Shared upright where two runs meet at a right angle. It replaces both runs' uprights there, and is a support
      *  in both runs like a foot. */
     cornerPost: string;
+    /** Byggeregel X23: the four-way post where textile walls meet without a 92LTX (Bjørn 6.12.2026). */
+    post: string;
     /** End cap under and over the corner post (876 900 92), mm thick: the post is cut this much shorter at each end.
      *  The caps are not picked (Bjørn 6.11.2026). */
     cornerPostCap: number;
@@ -330,6 +332,7 @@ export const RECIPES: Recipes = {
     counter: { fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 }, bridge: { profile: '01', length: 60, holes: [20, 10], screw: 'M5 × 10', nut: '503' } },
     feet: {
       cornerPost: '92LTX',
+      post: '194',
       cornerPostCap: 7,
       foot: { code: '740', along: 400, across: 400 },
       smallFoot: { code: '730', along: 250, across: 300 },

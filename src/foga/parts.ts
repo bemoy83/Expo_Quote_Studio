@@ -50,6 +50,8 @@ export const FOGA_PARTS: readonly FogaPart[] = [
   profile('91F', '873 043 22', 'Skinne med flens (hylleknekt)', 'flex', [35, 30]),
   profile('91FF', '873 044 22', 'Skinne med dobbel flens (hylleknekt)', 'flex', [50, 30]),
   profile('94', '873 062 22', 'Stolpe eller skinne, fire kanaler', 'flex', [40, 40]),
+  // As 94, but a whole flat face on each side, so a 43TX lies flat against it (Bjørn's STL 6.12.2026, Byggeregel X23)
+  profile('194', '873 074 22', 'Stolpe eller skinne, firkant, fire kanaler', 'flex', [40, 40]),
   profile('66', '873 032 22', 'Stolpe, seksvei', 'flex', [40, 40]),
   profile('82', '873 033 22', 'Stolpe 135°, hyllestøtte', 'flex', [48, 48]),
   profile('84', '873 037 22', 'Stolpe 135°', 'flex', [33, 48]),

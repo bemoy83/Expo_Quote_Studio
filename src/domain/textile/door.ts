@@ -5,8 +5,8 @@
 // meeting the door's line at a right angle, in a corner. The door module is always 1000 c/c between drawn points, as a
 // Flex door between post centres (Bjørn 6.12.2026): each jamb's end upright stands centred on its drawn point, so the
 // opening begins half a profile past it, in line or in a corner.
-import { RECIPES, doorOpening } from '../../foga/recipes';
-import { fogaPart } from '../../foga/parts';
+import { RECIPES } from '../../foga/recipes';
+import { cornerJamb, doorModule, openingWidth, postAt, postEnds } from './posts';
 import { aimAt } from '../doorPose';
 import { nextId } from '../ids';
 import { wallModules } from '../grid';
@@ -26,15 +26,7 @@ const dirOf = (t: Pick<FreeTextile, 'from' | 'to'>): Point => {
 };
 const near = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[1] - b[1]) < 1e-4;
 
-/** The opening between the jambs, m. */
-export const openingWidth = () => doorOpening(RECIPES.textileDoor) / 1000;
-
-/** From a jamb's drawn point to the opening, m: half the profile of the end upright centred on it (Byggeregel X21,
- *  door module 1000 c/c between drawn points). */
-export const cornerJamb = () => (fogaPart(RECIPES.textileFrame.profile).section?.[0] ?? 40) / 2000;
-
-/** The door module between drawn points, m: the opening and half a profile at each jamb (1000 c/c). */
-export const doorModule = () => r3(openingWidth() + 2 * cornerJamb());
+export { cornerJamb, doorModule, openingWidth } from './posts';
 
 /** One jamb of a door: the run whose end it is, which end, and whether it meets the door's line at a right angle
  *  (`corner`). Either way the run's end is half a profile from the opening. */
@@ -112,7 +104,8 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
       // angle in a corner
       const c: Point = [r3(b[0] + out[0] * j), r3(b[1] + out[1] * j)];
       let second: Jamb | undefined;
-      for (const o of runs) {
+      // A 194 there is the jamb itself, whatever runs end at it (Byggeregel X23)
+      for (const o of postAt(v, c) ? [] : runs) {
         if (o.id === t.id) continue;
         const od = dirOf(o);
         const cross = Math.abs(od[0] * out[1] - od[1] * out[0]);
@@ -126,7 +119,7 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
         if (second) break;
       }
       // Else a Flex post there
-      const post = !second && flexPostAt(v, c, out) ? c : undefined;
+      const post = !second && (postAt(v, c) || flexPostAt(v, c, out)) ? c : undefined;
       return { id: doorId(t.id, door.end), owner: t, door, a, b, dir: out, ...(second ? { other: second.run } : {}), ...(post ? { post } : {}), jambs: [first, second] as [Jamb, Jamb?] };
     }),
   );
@@ -175,7 +168,8 @@ export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Ma
   };
   for (const d of textileDoors(v)) {
     if (!doorBuilt(d)) continue;
-    for (const x of d.jambs) if (x) mark(x);
+    // At a 194 the post is the jamb, the runs end against it (Byggeregel X23)
+    for (const x of d.jambs) if (x && !postAt(v, x.run[x.end])) mark(x);
   }
   return out;
 }
@@ -215,7 +209,10 @@ export function placeTextileDoor(
   const M = doorModule();
   const j = cornerJamb();
   const min = rules.textile.minLength;
-  const corner = cornerEnds(v).get(t.id) ?? {};
+  const posts = postEnds(v, t);
+  const k = cornerEnds(v).get(t.id) ?? {};
+  // A corner with a 92LTX or a 194 (Byggeregel X23)
+  const corner = { from: !!k.from || posts.from > 0, to: !!k.to || posts.to > 0 };
   const d = dirOf(t);
   const along = (q[0] - t.from[0]) * d[0] + (q[1] - t.from[1]) * d[1];
   const at = (x: number): Point => [r3(t.from[0] + d[0] * x), r3(t.from[1] + d[1] * x)];

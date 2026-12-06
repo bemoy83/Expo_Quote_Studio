@@ -17,12 +17,13 @@ import { cornerEnds, runDirection, runLength, runNormal, type CornerEnds, type F
 import { faceToward } from '../../domain/flexFaces';
 import type { FreeTextile, Point, TextileFill, Variant } from '../../domain/types';
 import { fogaPart } from '../../foga/parts';
-import { minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
+import { RECIPES, minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
 import { counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
 import { doorEnds } from '../../domain/textile/door';
+import { postEnds, textilePosts } from '../../domain/textile/posts';
 import { RULES } from '../../rules/rules';
 
 export { bracePoints, splitRail };
@@ -79,6 +80,8 @@ export interface FreeFrame {
   foot: FootPlate;
   /** 43TX uprights at the free ends, each H long. */
   uprights: number;
+  /** Byggeregel X23: its share of the 194 posts its ends stand against (a post shared by the runs ending at it). */
+  postShare?: number;
   /** Where the feet stand, mm from the `from` end. Corner posts are supports too, but not in this
    *  list. None on a counter. */
   supports: number[];
@@ -306,9 +309,21 @@ export function freeFrames(
     const faces = (['a', 'b'] as const).map((key) => ({ key, pos: `${pos}${key.toUpperCase()}` }));
     // A foot at a free end stands flush with the frame end, not past it (Bjørn 1.11.2026)
     const mount: RunMount = { kind: 'fotplater', faces, support: f.support, supportCode: foot.code, inset: foot.along / 2, H };
-    const x = runFrame(t, mount, r, s, customer, corners.get(t.id), trim, held.get(t.id), jambs.get(t.id)?.corner);
+    // Byggeregel X23: an end at a 194 is held by it as by a corner, and bolted to it, two bolts each in a 505
+    const p = postEnds(v, t);
+    const j = jambs.get(t.id)?.corner;
+    const h = held.get(t.id);
+    const at = { from: p.from > 0, to: p.to > 0 };
+    const braced = { from: !!j?.from || at.from, to: !!j?.to || at.to };
+    const x = runFrame(t, mount, r, s, customer, corners.get(t.id), trim, { from: !!h?.from || at.from, to: !!h?.to || at.to }, braced);
+    const n = (at.from ? 1 : 0) + (at.to ? 1 : 0);
+    const joint = RECIPES.textileDoor.joint;
+    const parts = n ? { ...x.parts, loose: [...x.parts.loose, [joint.bolt, n * joint.perEnd], [joint.nut, n * joint.perEnd]] as [string, number][] } : x.parts;
+    const share = (p.from ? 1 / p.from : 0) + (p.to ? 1 / p.to : 0);
     return {
       ...x,
+      parts,
+      ...(share ? { postShare: share } : {}),
       pos,
       ...(trim?.from ? { start: mm(trim.from) } : {}),
       ...(trim?.held && (trim.held.from || trim.held.to) ? { stopped: trim.held } : {}),
@@ -356,6 +371,16 @@ export function cornerPosts(v: Pick<Variant, 'textiles'>, full = fullHeight(RULE
     if (e?.to) out.set(`${t.to[0]},${t.to[1]}`, { p: t.to, H });
   }
   return [...out.values()];
+}
+
+/** Byggeregel X23: the 194 posts, one per point, as tall as the tallest frame ending at it (full height, no foot:
+ *  Bjørn 6.12.2026), mm. */
+export function textilePostsBuilt(v: Pick<Variant, 'textiles'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
+  const same = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[1] - b[1]) < 1e-4;
+  return [...textilePosts(v).values()].map(({ p }) => ({
+    p,
+    H: Math.max(...v.textiles.filter((t) => same(t.from, p) || same(t.to, p)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
+  }));
 }
 
 /** The foot plates under free-standing textile walls on the plan, m (X8): 740, or 730 on a short frame, at each support,

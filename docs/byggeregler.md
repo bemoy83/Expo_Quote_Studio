@@ -780,6 +780,17 @@ og flyttes inn i regelen når den bygges.
   rommet, og et drag flytter det med veggene (M2) og det som står i det. Delete tar rommet bort med tekstilveggene og
   dørene i dem; systemvegger står. Holdes veggene ikke lenger rundt et lukket område med døren, er det ikke noe rom.
   *Bjørn 6.12.2026 · kode `src/domain/textile/rooms.ts`, `src/ui/useCloseRooms.ts`, `src/ui/plan/layers/RoomLayer.tsx`, `src/ui/plan/pill/objects.tsx`, `src/domain/joints.ts` · test `src/domain/textile/rooms.test.ts`*
+- **X23 Stolpe 194.** Der frittstående tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er
+  meningen, står en stolpe 194 i stedet for 92LTX (Bjørn 6.12.2026): som 94, 40 × 40 med en Flex-kanal på hver side,
+  men med hel flat side, så 43TX ligger flatt mot den; et fireveis koblingspunkt. Den står sentrert på hjørnepunktet,
+  like høy som tekstilen (2540), uten fot, og plukkes som enhet («Stolpe 194», 873 074 22). Hver ramme ender mot
+  stolpens flate, en halv profil (20 mm) før punktet, med vanlig 43TX-stående og 617, og boltes til den med to
+  gjennomgående bolter, hver i en 505 (som overstykket, X21). Stolpen teller som et hjørne i fotplateregelen (X8).
+  Hjørnet velges i Velg med et klikk på hjørnepunktet: pillen bytter mellom «Stolpe 194» og «Sømløst hjørne» (92LTX).
+  Er hjørnet en karm for en tekstildør, er det alltid 194: 92LTX har bare tekstilspor, så hengsler og overstykke har
+  ingenting å feste i. Der står bladet i hengsel 400 og overstykket boltes i stolpens kanal, og dørmodulen er fortsatt
+  1000 c/c mellom tegnede punkter. Valget lagres på rammenes ender (`Textile.posts`), så det følger med når de flyttes.
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx` · test `src/calc/textile/posts.test.ts`*
 
 ## M · Magnet og kobling
 

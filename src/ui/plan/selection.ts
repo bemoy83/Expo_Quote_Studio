@@ -13,7 +13,7 @@ import { shelfRow, shelvesOf } from '../../domain/shelves/model'
 import type { FaceKey } from '../../domain/textile/free'
 
 import type { FloorTile, Foil, FreeTextile, InnerBeam, Opening, PlacedObject, Point, Room, Shelf, TextileWall, Variant, Wall } from '../../domain/types'
-import { wallCorners, type WallCorner } from '../../domain/textile/cornerJoin'
+import { freeCorners, wallCorners, type FreeCorner, type WallCorner } from '../../domain/textile/cornerJoin'
 import { freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
 import { removeTextile, seenFaces } from '../../domain/textile/edit'
 import { doorBuilt, removeTextileDoor, textileDoors, type DoorAt } from '../../domain/textile/door'
@@ -130,6 +130,8 @@ export const isOnWall = (c: Chosen | null): c is OnWall => !!c && ON_WALL.has(c.
 /** What is selected, looked up in the sketch: one place that reads a selection, for the pill, its anchor and the drawers. */
 export type Chosen =
   | { kind: 'corner'; corner: WallCorner }
+  /** A corner between textile walls on foot plates: its 92LTX or 194 (Byggeregel X23). */
+  | { kind: 'freeCorner'; corner: FreeCorner }
   | { kind: 'fill'; fill: string; tiles: FloorTile[] }
   | { kind: 'lane'; lane: { i: number; j: number }; tile: FloorTile }
   | { kind: 'room'; room: Room }
@@ -155,8 +157,11 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
   switch (k.kind) {
     case 'corner': {
       const at = sel.corner!
-      const corner = wallCorners(v).find((c) => Math.abs(c.at[0] - at[0]) < 1e-6 && Math.abs(c.at[1] - at[1]) < 1e-6)
-      return corner ? { kind: 'corner', corner } : null
+      const here = (c: { at: Point }) => Math.abs(c.at[0] - at[0]) < 1e-6 && Math.abs(c.at[1] - at[1]) < 1e-6
+      const corner = wallCorners(v).find(here)
+      if (corner) return { kind: 'corner', corner }
+      const free = freeCorners(v).find(here)
+      return free ? { kind: 'freeCorner', corner: free } : null
     }
     case 'fill': {
       const tiles = v.floor.tiles.filter((t) => t.fill === sel.fill)

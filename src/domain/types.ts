@@ -215,6 +215,10 @@ export interface Textile {
   /** Byggeregel X21: a textile door after this run's end, in its line: the opening (`RECIPES.textileDoor`) runs from the
    *  end to where the next run in line begins, whose end is the other jamb. One per end. */
   doors?: TextileDoor[];
+  /** Byggeregel X23: the ends of this run that stand at a 194 post rather than a 92LTX, chosen (Bjørn 6.12.2026: a
+   *  four-way coupling point for a corner where seamless textile round the outside is not wanted). Stored on the run
+   *  so it moves with it; a post is there when any run ending at the point has it. */
+  posts?: ('from' | 'to')[];
 }
 
 /** Byggeregel X21: a door in a textile wall, stored on the run whose end is one jamb (Bjørn 6.12.2026). */
