@@ -27,8 +27,6 @@ Sist gått gjennom mot `main` 6.12.2026.
 
 - **X7** Hjørne mellom rammer med ulik høyde. I dag kobles bare rammer med samme høyde (Bjørn 21.11.2026); spørsmål til
   Bjørn hvordan det skal bygges.
-- **X7, M1** Tekstil i T: en kobling der en tekstilvegg møter midten av en annen. I dag stopper den mot rammens flate
-  (X11). Bare aktuelt om det skal finnes en T-kobling.
 - **X18** Tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
@@ -40,8 +38,8 @@ Sist gått gjennom mot `main` 6.12.2026.
   gjenskape i Chromium). Parkert denne runden.
 - **Rom av tekstilvegger** (X22, Bjørn 6.12.2026), det som gjenstår: grep på sidene og hjørnene som et Flex-rom (R8),
   skuff for rommet, og rommet på tilbudet. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
-- **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: T og kryss (en tekstilvegg som ender midt på en annen,
-  delt i stolpen), egen hengselstolpe (194 på fotplate med søyle i senterkanalen) for frittstående dør og dør mot
+- **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: T mot en ramme på systemvegg (i dag stopper den mot
+  rammens flate, X11), egen hengselstolpe (194 på fotplate med søyle i senterkanalen) for frittstående dør og dør mot
   systemvegg midt i et felt, og 194 i hjørner mellom rammer på systemvegger. Prisen på 194 er et eksempel.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.

@@ -8,6 +8,8 @@ import { freeCorners } from '../../domain/textile/cornerJoin';
 import { setTextilePost, textilePosts } from '../../domain/textile/posts';
 import type { Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
+import { addFreeTextile } from '../../domain/textile/free';
+import { removeTextile } from '../../domain/textile/edit';
 import { calc } from '../calc';
 
 const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
@@ -58,5 +60,49 @@ describe('Byggeregel X23: stolpe 194', () => {
     expect([...textilePosts(g.v).values()].map((x) => x.p)).toEqual([[2, 2]]);
     expect(freeCorners(g.v).find((c) => c.at[0] === 2 && c.at[1] === 2)).toMatchObject({ post: true, forced: true });
     expect(run(g.v).production.doors).toHaveLength(1);
+  });
+});
+
+describe('Byggeregel X23: T og kryss på 194', () => {
+  const line: Variant = { ...base, textiles: [{ id: 'a', from: [1, 2], to: [5, 2] }] };
+  it('a run drawn to the middle of another makes a T: the one passing through is split, a 194 at the point', () => {
+    const r = addFreeTextile(line, RULES, [3, 4], [3, 2]);
+    if ('error' in r) throw new Error(r.error);
+    const ends = r.v.textiles.map((t) => [t.id, t.from, t.to, t.posts]);
+    expect(ends).toEqual([
+      ['a', [1, 2], [3, 2], ['to']],
+      ['ft2', [3, 2], [5, 2], ['from']],
+      ['ft1', [3, 4], [3, 2], ['to']],
+    ]);
+    const res = run(r.v);
+    expect(res.production.textilePosts).toEqual([{ p: [3, 2], H: 2540 }]);
+    expect(res.production.cornerPosts).toEqual([]);
+    // Each frame ends against the post, a third of it each
+    expect(res.production.free.map((f) => f.postShare)).toEqual([1 / 3, 1 / 3, 1 / 3]);
+    expect(res.production.free.map((f) => f.length)).toEqual([2000 - 15 - 20, 2000 - 15 - 20, 2000 - 15 - 20]);
+  });
+  it('a run crossing another makes a cross: both split, four ends on one 194', () => {
+    const r = addFreeTextile(line, RULES, [3, 0], [3, 4]);
+    if ('error' in r) throw new Error(r.error);
+    expect(r.v.textiles).toHaveLength(4);
+    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4 }]);
+  });
+  it('drawn on in line from the T, it stays apart from the run across the post', () => {
+    const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
+    if ('error' in t) throw new Error(t.error);
+    const r = addFreeTextile(t.v, RULES, [3, 2], [3, 0]);
+    if ('error' in r) throw new Error(r.error);
+    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4 }]);
+  });
+});
+
+describe('Byggeregel X23: T tatt bort', () => {
+  it('erasing the run of a T joins the two in line into one again, without a post', () => {
+    const line: Variant = { ...base, textiles: [{ id: 'a', from: [1, 2], to: [5, 2] }] };
+    const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
+    if ('error' in t) throw new Error(t.error);
+    expect(freeCorners(t.v)[0]).toMatchObject({ post: true, forced: true });
+    const back = removeTextile(t.v, t.id);
+    expect(back.textiles).toEqual([{ id: 'a', from: [1, 2], to: [5, 2] }]);
   });
 });

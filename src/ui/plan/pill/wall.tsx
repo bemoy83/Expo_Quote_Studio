@@ -45,8 +45,8 @@ export function cornerPill(p: PillActions, c: Of<'corner'>): Content {
 export function freeCornerPill(p: PillActions, c: Of<'freeCorner'>): Content {
   const { at, post, forced } = c.corner
   return {
-    name: post ? 'Hjørne · stolpe 194' : 'Hjørne · 92LTX',
-    meta: forced ? 'dørkarm · stolpe 194' : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',
+    name: post ? (c.corner.ids.length > 2 ? 'Stolpe 194' : 'Hjørne · stolpe 194') : 'Hjørne · 92LTX',
+    meta: forced ? (c.corner.ids.length > 2 ? `${c.corner.ids.length} rammer møtes` : 'dørkarm') : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',
     body: forced ? null : (
       <QBtn title={post ? 'Sømløst hjørne · rammene deler en 92LTX' : 'Stolpe 194 · rammene står mot stolpen, fireveis kobling'} label={post ? '92LTX' : 'Stolpe 194'} onClick={() => p.onEdit((x) => setTextilePost(x, at, !post))}>
         {post ? 'Sømløst hjørne' : 'Stolpe 194'}
