@@ -37,8 +37,7 @@ import { textileClick, textileRun, type TextileClick, type TextilePen } from './
 import { textileStepOf, type TextileStep } from '../../domain/textile/limits'
 import type { FloorBrush } from './pointer/floorBrush'
 import type { PlanHits } from './pointer/hits'
-import { isDoor, openingEdge, textileDoorRun } from './pointer/opening'
-import { placeTextileDoor } from '../../domain/textile/door'
+import { isDoor, openingEdge, placeTextileDoorClear, textileDoorRun } from './pointer/opening'
 import type { Pens } from './pointer/pens'
 import { counterUnder, drawPodiumAt, podiumStart } from './pointer/podium'
 import { runOf, runStep, runTextileStep } from './pointer/run'
@@ -379,7 +378,7 @@ function doorTarget(v: Variant, e: Module, pen: Extract<Brush, { kind: 'opening'
  * a Flex door does: the key follows the side and the half of the opening the pointer is in (the stored door).
  */
 function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim: P | null): NextTarget {
-  const r = placeTextileDoor(v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
+  const r = placeTextileDoorClear(v, id, q, step, aim)
   if ('error' in r) return target(`tdoor:${id}:none`, () => line({ hint: r.error }))
   const key = JSON.stringify(r.v.textiles.find((t) => t.id === id))
   return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? DOOR_HELD : null }))

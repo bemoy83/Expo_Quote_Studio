@@ -7,6 +7,7 @@ import { laneAt } from '../../../domain/floor/edit'
 import { roomAt } from '../../../domain/rooms'
 import { OUTSIDE } from '../../../domain/roomKeys'
 import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
+import { textileDoorAt } from '../../../domain/textile/door'
 import { textileAt } from '../../../domain/textile/inFrame'
 import { chosenShelves, type PlanSelection } from '../selection'
 import { shelfRow } from '../../../domain/shelves/model'
@@ -40,6 +41,9 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   // A corner between frames on walls, its 92LTX or where it was let go (X7, M5): its own pill
   const corner = wallCorners(v).find((k) => Math.hypot(k.at[0] - q.x, k.at[1] - q.y) <= CORNER_HIT)
   if (corner) return { kind: 'click', select: { corner: corner.at } }
+  // A textile door (X21): a click in its opening chooses it, as a door in a wall
+  const td = textileDoorAt(v, q, 0.15)
+  if (td) return { kind: 'click', select: { textileDoorId: td.id } }
   const ft = freeTextileAt(v, q, 0.15)
   // «Løsne» (M5) stays on while the same textile wall is chosen
   const looseFt = !!ft && !!selection.loose && selection.textileId === ft.id

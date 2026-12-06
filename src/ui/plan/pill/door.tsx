@@ -3,11 +3,13 @@
 // (docs/pille-og-skuff.md).
 import { ArrowLeftRight, Blinds, DoorClosed, FlipHorizontal2 } from 'lucide-react'
 import { fabricOf, shortName } from '../../../catalog/lookup'
-import { canFlipDoor, doorFace, doorRal, flipHinge, flipSwing, openingRoom, setCurtainFabric, setOpeningProduct } from '../../../domain/doors'
+import { canFlipDoor, canFlipTextileDoor, doorFace, doorRal, flipHinge, flipSwing, openingRoom, setCurtainFabric, setOpeningProduct } from '../../../domain/doors'
 import { paintLeaf } from '../../../domain/paint'
 import { roomName } from '../../../domain/rooms'
 import { isStandWall } from '../../../domain/walls'
-import { floorBoxes, openingProducts, productOf, rules } from '../../env'
+import { catalog, floorBoxes, openingProducts, productOf, rules } from '../../env'
+import { flipTextileDoor, flipTextileHinge } from '../../../domain/textile/door'
+import { RECIPES } from '../../../foga/recipes'
 import { mm } from '../../format'
 import { QBtn, Sep, Sw } from '../quick/parts'
 import { fabricSwatches } from '../swatches'
@@ -66,5 +68,33 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
     more: true,
     remove,
     removeLabel: 'Gjør om til vegg (Delete)',
+  }
+}
+
+/**
+ * The pill on a textile door (Byggeregel X21): swing and hinge as on a Flex door, from the same door block (D7: «Snu
+ * slag» only when the other side has free floor); remove fills the opening with textile again.
+ */
+export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'textileDoor' }>, remove: () => void): Content {
+  const { v, onEdit } = p
+  const id = c.door.id
+  const standard = catalog.system.textileDoor.standard
+  return {
+    name: productOf(standard)?.name ?? 'Tekstildør med overstykke',
+    meta: `i tekstilvegg · ${mm(RECIPES.textileDoor.leaf.w / 1000)}`,
+    body: (
+      <>
+        {canFlipTextileDoor(v, id, floorBoxes) && (
+          <QBtn title="Snu slagretning" label="Snu slag" onClick={() => onEdit((y) => flipTextileDoor(y, id))}>
+            <FlipHorizontal2 size={15} />
+          </QBtn>
+        )}
+        <QBtn title="Bytt hengselside" label="Snu hengsel" onClick={() => onEdit((y) => flipTextileHinge(y, id))}>
+          <ArrowLeftRight size={15} />
+        </QBtn>
+      </>
+    ),
+    remove,
+    removeLabel: 'Gjør om til tekstilvegg (Delete)',
   }
 }

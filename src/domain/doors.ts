@@ -15,6 +15,7 @@ import { aimAt, poseOf, type DoorPose } from './doorPose';
 import { fogaPart } from '../foga/parts';
 import { wallHeight, type Rules } from '../rules/rules';
 import { freeTextiles, wallTextiles } from './textile/mounts';
+import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
 
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
@@ -290,12 +291,15 @@ function swingRect(a: Point, b: Point, s: 1 | -1): FloorBox {
 /** The free floor of every door, tagged with its module, so two doors' free floors never overlap (D7, Bjørn 15.11.2026:
  *  safety). `swings`: the product is a door. */
 export function doorFloors(v: Variant, swings: (product: string) => boolean): FloorBox[] {
-  return v.openings.flatMap((o) => {
+  const flex = v.openings.flatMap((o) => {
     const w = swings(o.product) ? v.walls.find((x) => x.id === o.wallId) : undefined;
     if (!w) return [];
     const [a, b] = doorEnds(w, o);
     return [{ ...swingRect(a, b, doorSwing(v.stand, w, o)), door: moduleKey(a, b) }];
   });
+  // A textile door (Byggeregel X21) the same way: one door block (doorPose.ts)
+  const textile = textileDoors(v).map((x) => ({ ...swingRect(x.a, x.b, doorSide(x)), door: moduleKey(x.a, x.b) }));
+  return [...flex, ...textile];
 }
 
 /**
@@ -347,18 +351,36 @@ export function settleSwings(v: Variant, swings: (product: string) => boolean, f
     if (!w || swingFree(out, ...doorEnds(w, o), doorSwing(out.stand, w, o), floor)) continue;
     if (canFlipDoor(out, w, o, floor)) out = flipSwing(out, o.id, floor);
   }
+  for (const x of textileDoors(out)) {
+    if (swingFree(out, x.a, x.b, doorSide(x), floor)) continue;
+    if (canFlipTextileDoor(out, x.id, floor)) out = flipTextileDoor(out, x.id);
+  }
   return out;
+}
+
+/** Byggeregel D7 for a textile door (X21): the other side has free floor, so it may swing that way. */
+export function canFlipTextileDoor(v: Variant, id: string, floor?: FloorBoxes): boolean {
+  const x = textileDoors(v).find((d) => d.id === id);
+  return !!x && swingFree(v, x.a, x.b, -doorSide(x) as 1 | -1, floor);
+}
+
+/** Byggeregel D7 for a textile door just put: as it is, turned to the free side, or null when neither side is free. */
+export function clearTextileSwing(v: Variant, id: string, floor?: FloorBoxes): Variant | null {
+  const x = textileDoors(v).find((d) => d.id === id);
+  if (!x || swingFree(v, x.a, x.b, doorSide(x), floor)) return v;
+  return canFlipTextileDoor(v, id, floor) ? flipTextileDoor(v, id) : null;
 }
 
 /** True when `after` has a door with no free floor on either side that `before` did not have (D7): such an edit is refused. */
 export function shutsDoor(before: Variant, after: Variant, swings: (product: string) => boolean, floor?: FloorBoxes): boolean {
   const shut = (v: Variant) =>
-    new Set(
-      v.openings.flatMap((o) => {
+    new Set([
+      ...v.openings.flatMap((o) => {
         const w = swings(o.product) ? v.walls.find((x) => x.id === o.wallId) : undefined;
         return w && swingBlocked(v, ...doorEnds(w, o), floor) ? [o.id] : [];
       }),
-    );
+      ...textileDoors(v).flatMap((x) => (swingBlocked(v, x.a, x.b, floor) ? [x.id] : [])),
+    ]);
   const was = shut(before);
   return [...shut(after)].some((id) => !was.has(id));
 }
