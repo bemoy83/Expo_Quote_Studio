@@ -2,10 +2,11 @@
 // wall (the Tekstildør pen of Fabric puts its door in a free textile wall, textileDoorRun). A door also turns the way the pointer is dragged before release (place.ts, domain/doors.ts placeOpening).
 import { CELL, moduleKey, offsetAlong, pointAlong, wallLength, type Module } from '../../../domain/grid'
 import { doorBlocked } from '../../../domain/walls'
-import { placeOpening, swingBlocked } from '../../../domain/doors'
+import { clearTextileSwing, DOOR_NO_SWING, placeOpening, swingBlocked } from '../../../domain/doors'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
 import { placeTextileDoor } from '../../../domain/textile/door'
+import type { Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
 import type { P, PointerCtx } from './types'
@@ -40,9 +41,18 @@ export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P) {
 /** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it
  *  cannot go there. */
 export function textileDoorAt(c: PointerCtx, id: string, q: P, step: TextileStep, aim: P | null = null) {
-  const r = placeTextileDoor(c.v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
+  const r = placeTextileDoorClear(c.v, id, q, step, aim)
   if ('error' in r) return c.onToast(r.error)
   c.onEdit(() => r.v)
+}
+
+/** Byggeregel X21 with D7: the textile door put in run `id` at q, turned toward `aim`, then to the side with 1 m² free
+ *  floor if its own has none (the same rule as a Flex door, placeOpening); refused when neither side has. */
+export function placeTextileDoorClear(v: Variant, id: string, q: P, step: TextileStep, aim: P | null) {
+  const r = placeTextileDoor(v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
+  if ('error' in r) return r
+  const clear = clearTextileSwing(r.v, r.door, floorBoxes)
+  return clear ? { ...r, v: clear } : { error: DOOR_NO_SWING }
 }
 
 /** Put the pen's door or curtain in module e, a door turned toward the pointer at q (null: the defaults). */

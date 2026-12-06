@@ -736,13 +736,17 @@ og flyttes inn i regelen når den bygges.
   slipp») dras pekeren ut før slipp: bladet slår mot siden pekeren er på og henger i karmen på halvdelen den er i;
   nærmere linjen enn 0,15 m gir standard (side A, første karm). Forhåndsvisningen viser døra fra pekeren er over veggen
   til slipp. Sikte, slagområde og tegning i planen er felles med Flex-døra (én dør-kloss, Bjørn 6.12.2026):
-  bare lagring, deler, 3D og kalkyle er tekstildørens egne.
+  bare lagring, deler, 3D og kalkyle er tekstildørens egne. Et klikk på døren i Velg velger den (pille «Tekstildør med
+  overstykke · i tekstilvegg · 940»): «Snu slag» og «Snu hengsel» som Flex-døra, og Delete gjør åpningen om til
+  tekstilvegg igjen. Slagflaten følger D7 som Flex-døra (åpningens bredde og 1 m
+  ut fra veggen): snu slag skjules når den andre siden ikke er fri, en plassering der ingen side er fri blir avvist, og
+  en endring som stenger slaget snur døren, eller nektes om begge sider stenges.
   Dør-pennen i Flex setter bare dører og forheng i systemvegger. Viskelæret tar døren bort, og åpningen fylles
   med tekstil igjen. Døren lagres på veggen den står etter (`Textile.doors`), den andre karmen leses av hvor neste vegg
   i linjen begynner. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
-  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts` · test `src/calc/textile/door.test.ts`, `src/ui/fabricTool.test.ts`*
+  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx` · test `src/calc/textile/door.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
 
 ## M · Magnet og kobling
 

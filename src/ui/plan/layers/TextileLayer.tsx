@@ -92,6 +92,7 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
           if (!t) return null
           return (
             <g key={d.id} opacity={gone('textile', t.id) ? GONE : undefined}>
+              {selection.textileDoorId === d.id && <Seg a={d.a} b={d.b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, textileWidth(sc))} />}
               <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
               <DoorMark pose={d.pose} />
             </g>

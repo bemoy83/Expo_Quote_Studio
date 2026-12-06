@@ -5,7 +5,7 @@
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
 import { poseOf, type DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { textileDoors } from '../../domain/textile/door';
+import { doorSide, textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
 import { fullTextileHeight } from '../../domain/textile/inFrame';
 import type { Point, TextileFill, Variant } from '../../domain/types';
@@ -108,8 +108,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         pos,
         a: x.a,
         b: x.b,
-        // Swing: 1 is face A of the stored run (its left); a door at the run's start opens against the run's way
-        pose: poseOf(x.a, x.b, x.door.hinge ?? 1, ((x.door.swing ?? 1) * (x.door.end === 'to' ? 1 : -1)) as 1 | -1, d.leaf.w / 1000),
+        pose: poseOf(x.a, x.b, x.door.hinge ?? 1, doorSide(x), d.leaf.w / 1000),
         top,
         standard: top <= d.standardTop,
         leaf,

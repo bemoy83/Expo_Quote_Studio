@@ -63,6 +63,10 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
   );
 }
 
+/** The side a textile door swings to, as the shared door pose counts it (domain/doorPose.ts): 1 left of a → b. Stored
+ *  1 is face A of the run it is on (its left); a door at the run's start opens against the run's way. */
+export const doorSide = (x: Pick<DoorAt, 'door'>): 1 | -1 => ((x.door.swing ?? 1) * (x.door.end === 'to' ? 1 : -1)) as 1 | -1;
+
 /** The run ends that are a jamb of a built door, by run: they stand where they are drawn, as at a corner post. */
 export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: boolean; to: boolean }> {
   const out = new Map<string, { from: boolean; to: boolean }>();
