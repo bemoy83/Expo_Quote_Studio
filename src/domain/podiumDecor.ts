@@ -41,8 +41,9 @@ export function partWindows(sections: readonly CounterSection[], p: PodiumPart):
 /** Whether a part can take print or a decal: not open in every light opening (K20). */
 export const takesDecor = (sections: readonly CounterSection[], p: PodiumPart) => lightsOf(sections, p).some((k) => k !== 'open');
 
-/** Why print and decals do not go on a part a textile frame covers (K24, as «Feltet er dekket av en tekstilvegg»). */
-export const FRAMED = 'Delen er dekket av en tekstilvegg';
+/** Why print and decals do not go on a part a textile frame covers (K24, as «Feltet er dekket av en tekstilvegg»): its
+ *  plates are off for the frame's bridges. */
+export const FRAMED = 'Delen er dekket av en tekstilvegg og står uten plater';
 
 const sideOf = (sections: readonly CounterSection[], p: PodiumPart): SectionSide | undefined => sections[p.section]?.sides?.[sideKey(p.axis, p.out)];
 /** The print on light opening `light` of a part as it stands: none on what is open. */

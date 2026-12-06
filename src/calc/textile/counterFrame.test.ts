@@ -1,8 +1,9 @@
 // Byggeregel K24: the calc builds a frame on a counter as every textile wall (X1), with textile on the face that looks
-// out, no feet and placeholder couplings to the counter, and the quote names it «på disk».
+// out, no feet, bridges to the counter in the channels its plates leave empty, and the quote names it «på disk».
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
-import { addCounterTextile } from '../../domain/textile/onCounter';
+import { addCounterTextile, counterBuildIn } from '../../domain/textile/onCounter';
+import { counterBuildOf } from '../../domain/counterShape';
 import { counterSides } from '../../domain/flexFaces';
 import { createVariant } from '../../domain/variant';
 import type { PlacedObject, Variant } from '../../domain/types';
@@ -28,12 +29,28 @@ describe('a frame on a counter in the calc (K24)', () => {
     expect(f.faces[0].W).toBe(1020);
   });
 
-  it('fastened to the counter with placeholder couplings by the foot plate rule, no feet and no 92LTX', () => {
+  it('fastened to the counter by the foot plate rule, a bridge at the bottom and the top at each point, no feet and no 92LTX', () => {
     expect(f.supports).toEqual([]);
     expect(f.couplings).toHaveLength(2);
-    expect(f.parts.loose.find(([code]) => code === 'kobling-disk')?.[1]).toBe(2);
+    expect(f.parts.loose.find(([code]) => code === 'bru-disk')?.[1]).toBe(4);
     expect(textileFootRects(v, res.production.free)).toEqual([]);
     expect(f.nCorners).toBe(0);
+  });
+
+  it('opens the side it covers for the bridges: no plates there, posts and rails as before (K24)', () => {
+    const bare = counterBuildIn(v, c);
+    const whole = counterBuildOf(c);
+    expect(bare.profiles).toEqual(whole.profiles);
+    expect(whole.plates.filter((p) => p.out[1] === 1)).toHaveLength(1);
+    expect(bare.plates.filter((p) => p.out[1] === 1)).toEqual([]);
+    expect(bare.plates).toHaveLength(whole.plates.length - 1);
+    // Taken off, the side is closed again: nothing is stored on the counter
+    expect(counterBuildIn({ ...v, textiles: [] }, c).plates).toEqual(whole.plates);
+  });
+
+  it('prices the bridges from their 01 and 503s', () => {
+    const uses = res.groups.flatMap((g) => g.lines).find((l) => l.drawn?.includes(f.textileId))!.uses ?? [];
+    expect(uses).toContainEqual(expect.objectContaining({ id: 'bru-disk', qty: 4 }));
   });
 
   it('is a textile wall on the quote, «på disk»', () => {

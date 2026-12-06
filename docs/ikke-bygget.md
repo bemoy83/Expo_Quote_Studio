@@ -42,7 +42,8 @@ Sist gått gjennom mot `main` 5.12.2026.
 - **K17** Lås på skyvedør.
 - **K24** «Perfect-corner»-disk: tekstilrammer som møtes i hjørnet av disken, som en egen disk (Bjørn 5.12.2026). I dag
   ligger rammene utenpå hverandre.
-- **K24** Ramme over bare en del av en diskside. I dag dekker rammene hele den lukkede strekningen.
+- **K24** Ramme over bare en del av en diskside. I dag dekker rammene hele den lukkede strekningen (Bjørn 6.12.2026:
+  parkert).
 
 ## Hylle og heng
 
@@ -60,9 +61,7 @@ Sist gått gjennom mot `main` 5.12.2026.
 
 Bygget med en plassholder; regelen står, men tallet eller art.nr. er ikke kjent.
 
-- **K24** Koblingen mellom tekstilramme og disk (`kobling-disk`, «kobling, avklares»): uten pris, antall etter
-  fotplateregelen (Bjørn 5.12.2026: utdypes senere).
-- Art.nr: øyebolt M5 (S9), gjennomgående øyebolt for 43TX (X14), korte moduler 6121–6123 (V1), forhøyning 6124 (V22).
+- Art.nr: skrue M5 × 10 i bruen mellom tekstilramme og disk (K24), øyebolt M5 (S9), gjennomgående øyebolt for 43TX (X14), korte moduler 6121–6123 (V1), forhøyning 6124 (V22).
 - Tider til de er målt: K9 (disk bygget på stedet), K17 (skyvedør), K19.
 
 ## Kost og pris

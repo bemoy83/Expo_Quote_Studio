@@ -1125,9 +1125,18 @@ K22 standardvarene og K23 disker over en fotplate.
   - *Hjørner:* rammene ligger utenpå (ikke 92LTX; et «perfect-corner»-hjørne er en egen disk senere). Over et hjørne
     ligger den lengste rammen (fronten) utenpå kortsidens ramme, og ved like sider fronten; rammen utenpå går 40 mm forbi
     hvert hjørne med tekstil, så den dekker den andres kant.
-  - *Kobling:* plassholderen `kobling-disk` («kobling, avklares»), uten pris, like mange som fotplatene etter samme regel
-    (minst 2, høyst 3 m mellom, X8). Rammen har ingen fotplater; den står på gulvet, eller 7 mm opp der disken står på
-    innsats (K23). Bare utsiden er synlig, så den har én tekstil.
+  - *Kobling:* rammen sikres mot velt ved å kobles til disken med bruer (Bjørn 6.12.2026). Delene rammen dekker, står
+    uten plater, så kanalene i bunnskinnen 92 (opp) og toppskinnen 93 (ned) er tomme og ligger parallelt med og i flukt
+    med de indre kanalene i rammens bunn- og toppskinne (43TX). En bru er 01 kappet til 60 mm (40 over 43TX og 20 over
+    diskens skinne), lagt med ryggen mot profilene på tvers av dem, med hull Ø6 20 mm inn over 43TX-kanalen og 10 mm
+    inn over diskens kanal, en skrue M5 × 10 (uten art.nr.) og en 503 i hver. To bruer per punkt, én nede og én oppe,
+    like mange punkter som fotplatene etter samme regel (minst 2, høyst 3 m mellom, X8). Bruen plukkes hel med skruer
+    og muttere («Bru 01, 60 mm»); kosten er 01-en og de to 503. Rammen har ingen fotplater; den står på gulvet, eller
+    7 mm opp der disken står på innsats (K23). Bare utsiden er synlig, så den har én tekstil.
+  - *Åpnet for kobling, ikke åpen side:* en side uten plater fordi en ramme står der, er ikke en åpen side (K16). Den
+    lagres ikke på disken, men leses av rammen: stolper og skinner er som på en lukket side, platene plukkes, prises og
+    tegnes ikke i 3D, og tas rammen av, er siden lukket igjen med fargen den hadde. En side som er valgt åpen, for
+    eksempel baksiden på en 6560 som bemannet skranke med hylle og oppbevaring, tar ikke ramme («Siden er åpen …»).
   - *Dratt inn på disken:* en frittstående tekstilvegg som dras parallelt med en lukket side av disken og kommer
     innenfor magneten (M4, X13), monteres på disken når den slippes. Bare draget av tekstilveggen gjør det: flyttes
     disken inntil en frittstående tekstilvegg, står den fortsatt fritt. Rammen tar diskens mål: den dekker de lukkede
@@ -1141,7 +1150,8 @@ K22 standardvarene og K23 disker over en fotplate.
   - *Bak rammen:* en del av disken som en ramme dekker (overlapper mer enn rammen
     noen gang går forbi en node), tar ikke print eller dekal (K20),
     som et felt bak en tekstilvegg på vegg: spann, kost og «+ Dekal» hopper over den, og skuffen sier «Delen er dekket av en
-    tekstilvegg». Print og dekaler som lå der, tas bort når rammen settes på. Platens farge står (som på vegg). Diskens
+    tekstilvegg og står uten plater». Print og dekaler som lå der, tas bort når rammen settes på. Platens farge huskes til
+    rammen tas av (se over). Diskens
     skuff og «Disker sett utenfra» på arbeidsordren tegner rammen utenpå platene, med duken og motivet som vender ut
     (Bjørn 6.12.2026).
   *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts`, `src/domain/podiumDecor.ts` (`clearFramedDecor`), `src/domain/textile/mount.ts` (`counterMountDrag`), `src/ui/plan/podiumDrawer/podiumView.ts` (`elevationFrames`) · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`, `src/ui/counterFrameDecor.test.ts`, `src/domain/textile/counterMount.test.ts`*

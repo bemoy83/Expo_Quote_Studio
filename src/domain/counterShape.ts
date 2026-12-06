@@ -16,21 +16,26 @@ const STOCK = stockSections();
 
 /** Sections of Disker og podier as parts (K10, K11): each its own cell with its height, open or with a sliding door
  *  where a side is (K16, K17). */
-function sectionsLayout(sections: readonly CounterSection[]): CounterLayout {
-  return { cells: sections.map((c) => ({ x: c.x, z: c.z, h: c.h, ...(c.shelves?.length && { shelves: c.shelves }) })), ...podiumLights(sections) };
+function sectionsLayout(sections: readonly CounterSection[], bare: Bare = []): CounterLayout {
+  return { cells: sections.map((c) => ({ x: c.x, z: c.z, h: c.h, ...(c.shelves?.length && { shelves: c.shelves }) })), ...podiumLights(sections), ...(bare.length && { bare }) };
 }
+
+/** Stretches of a counter's outside, node to node in its own coordinates (mm), with their plates left off for a textile
+ *  frame's coupling (K24, `framedStretches`). */
+export type Bare = readonly (readonly [Point, Point])[];
 
 /** The parts and open stretches of a counter (K10, K16). */
 export const counterLayoutOf = (o: Pick<PlacedObject, 'sections'>): CounterLayout => sectionsLayout(sectionsOf(o));
 
 const built = new Map<string, CounterBuild>();
-/** Every piece of a counter (K1–K5, K10–K12, K16), built once per shape. */
-export function counterBuildOf(o: Pick<PlacedObject, 'sections'>): CounterBuild {
+/** Every piece of a counter (K1–K5, K10–K12, K16), built once per shape; without plates on the `bare` stretches (K24:
+ *  read through `counterBuildIn` wherever the plates count). */
+export function counterBuildOf(o: Pick<PlacedObject, 'sections'>, bare: Bare = []): CounterBuild {
   const sections = sectionsOf(o);
-  const key = JSON.stringify(sections);
+  const key = JSON.stringify([sections, bare]);
   let b = built.get(key);
   if (!b) {
-    b = layoutBuild(R, sectionsLayout(sections));
+    b = layoutBuild(R, sectionsLayout(sections, bare));
     built.set(key, b);
   }
   return b;

@@ -15,11 +15,12 @@
 // Pure; mm in the counter's own coordinates, m in the plan.
 import { RECIPES } from '../../foga/recipes';
 import { RULES } from '../../rules/rules';
-import { toLocal, toPlan, turn } from '../counterShape';
+import { counterBuildOf, toLocal, toPlan, turn, type Bare } from '../counterShape';
+import type { CounterBuild } from '../../foga/counter';
 import { byFace, counterFaces, counterSides, faceLength, faceToward, hasFace, mountOffset, nearestFace, onFace, sidePoint, type ByFace, type CounterSide, type FlexFace } from '../flexFaces';
 import { nextId } from '../ids';
 import { lightsOf, onSide, partKey, partsOn, podiumParts, type PodiumPart } from '../podiumFaces';
-import { covered, GRID, ONTO } from '../podiumSections';
+import { covered, GRID, lineOf, ONTO } from '../podiumSections';
 import type { PlacedObject, Point, Textile, TextileFace, Variant } from '../types';
 
 const R = RECIPES.counter;
@@ -277,19 +278,27 @@ export function framesOnSide(v: V, id: string, side: CounterSide): SideFrame[] {
   return out.sort((p, q) => p.a - q.a);
 }
 
-/** Byggeregel K24, K20: the parts of counter `id` a frame on it covers (partKey, `covers`), so print and decals on them
- *  are never seen. */
-export function framedParts(v: V, id: string): Set<string> {
+/** Byggeregel K24: the parts of counter `id` a frame on it covers (`covers`). */
+function framedPartsOf(v: V, id: string): PodiumPart[] {
   const c = v.objects.find((o) => o.id === id);
-  const out = new Set<string>();
-  if (!c?.sections?.length || !v.textiles.some((t) => t.counter === id)) return out;
-  for (const side of counterSides(c)) {
+  if (!c?.sections?.length || !v.textiles.some((t) => t.counter === id)) return [];
+  return counterSides(c).flatMap((side) => {
     const frames = framesOnSide(v, id, side);
-    if (!frames.length) continue;
-    for (const p of partsOn(c.sections, side)) if (frames.some((f) => covers(f.a, f.b, p.a, p.b))) out.add(partKey(p));
-  }
-  return out;
+    return frames.length ? partsOn(c.sections!, side).filter((p) => frames.some((f) => covers(f.a, f.b, p.a, p.b))) : [];
+  });
 }
+
+/** Byggeregel K24, K20: the parts of counter `id` a frame on it covers (partKey), so print and decals on them are never
+ *  seen. */
+export const framedParts = (v: V, id: string): Set<string> => new Set(framedPartsOf(v, id).map(partKey));
+
+/** Byggeregel K24: the stretches of counter `id` opened for a frame's coupling, node to node in its own coordinates
+ *  (mm): the parts a frame covers have no plates, so the bridges can go in the rails' empty channels. Not a side chosen
+ *  open (K16): take the frame off and the plates are back. */
+export const framedStretches = (v: V, id: string): Bare => framedPartsOf(v, id).map((p) => lineOf(p.axis, p.at, p.a, p.b));
+
+/** Every piece of counter o as built on stand v: without plates where a frame is fastened (K24). */
+export const counterBuildIn = (v: V, o: PlacedObject): CounterBuild => counterBuildOf(o, framedStretches(v, o.id));
 
 /** The frames on the same counter side as frame `id` (K24), its own among them; just its own when it is on none. */
 export function sideFrames(v: V, id: string): string[] {

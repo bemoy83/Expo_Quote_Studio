@@ -3,6 +3,7 @@
 import { stockOf } from './podiumStock';
 import { addParts, counterParts, type CounterParts, type CounterProfile } from '../foga/counter';
 import { counterBuildOf, toPlan } from './counterShape';
+import { counterBuildIn } from './textile/onCounter';
 import { openSides } from './grid';
 import { counterRal, objectBoxes, type Box, type PlaceContext } from './objects';
 import type { PlacedObject, Point, Variant } from './types';
@@ -15,7 +16,7 @@ export function builtCounterParts(v: Variant): CounterParts | undefined {
   // A standard counter of Disker og podier is picked whole (K22)
   const drawn = v.objects.filter((o) => o.sections && !stockOf(o.sections));
   if (!drawn.length) return undefined;
-  return drawn.map((o) => counterParts(counterBuildOf(o), counterRal(o))).reduce(addParts);
+  return drawn.map((o) => counterParts(counterBuildIn(v, o), counterRal(o))).reduce(addParts);
 }
 
 /** A rectangle on the plan, m. */
