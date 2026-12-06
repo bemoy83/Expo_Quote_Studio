@@ -37,9 +37,9 @@ const runs = (v: Variant) => v.textiles.map((t) => [t.id, (t as FreeTextile).fro
 describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
   it('pressed less than half a door from a corner, it goes into the corner: the wall there is its jamb, 1000 c/c', () => {
     const r = put(ell, 'f1', [3.6, 2]);
-    // From the corner point (4, 2) half a profile in: the opening 3,02–3,98, and the run's piece between is gone
+    // The module 3–4, the opening half a profile in at each end: 3,02–3,98, and the run's piece between is gone
     expect([r.a, r.b]).toEqual([[3.02, 2], [3.98, 2]]);
-    expect(runs(r.v)).toEqual([['f1', [1, 2], [3.02, 2]], ['f2', [4, 2], [4, 4]]]);
+    expect(runs(r.v)).toEqual([['f1', [1, 2], [3, 2]], ['f2', [4, 2], [4, 4]]]);
     const [d] = textileDoors(r.v);
     expect(d.other?.id).toBe('f2');
     expect(d.jambs[1]).toMatchObject({ end: 'from', corner: true });
@@ -58,7 +58,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
   it('a corner at the run start works the same way, the door stored at that end', () => {
     const v: Variant = { ...base, textiles: [{ id: 'f2', from: [1, 4], to: [1, 2] }, { id: 'f1', from: [1, 2], to: [4, 2] }] };
     const r = put(v, 'f1', [1.3, 2], [1.2, 2.6]);
-    expect(runs(r.v)).toEqual([['f2', [1, 4], [1, 2]], ['f1', [1.98, 2], [4, 2]]]);
+    expect(runs(r.v)).toEqual([['f2', [1, 4], [1, 2]], ['f1', [2, 2], [4, 2]]]);
     const [d] = textileDoors(r.v);
     expect(d).toMatchObject({ id: 'f1:from', a: [1.98, 2], b: [1.02, 2], other: { id: 'f2' } });
     // Aimed into +y near the corner: swings that way, hung in the corner
@@ -88,7 +88,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
   it('a door goes into an open gap of one door module: three walls round a 1 × 1, or two walls in line', () => {
     // Three sides drawn, the front left open
     const three: Variant = { ...base, textiles: lager.textiles.filter((t) => t.id !== 'fr') };
-    const g = textileDoorGap(three, { x: 1.5, y: 2.05 })!;
+    const g = textileDoorGap(three, RULES, { x: 1.5, y: 2.3 })!;
     expect(g).toMatchObject({ a: [1.02, 2], b: [1.98, 2] });
     const r = placeTextileDoor(three, RULES, g.id, [1.5, 2], 'metre', [1.5, 1.4]);
     if ('error' in r) throw new Error(r.error);
@@ -98,11 +98,40 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     expect(res.production.doors[0].pose.normal[1]).toBeLessThan(0);
     // The door's header holds the side walls in the corner as a 92LTX would: no foot plates on a 1 × 1 (X8)
     expect(res.production.free.map((f) => [f.textileId, f.supports.length])).toEqual([['s1', 0], ['s2', 0], ['bk', 0]]);
-    // In line: 960 between two ends
-    const line: Variant = { ...base, textiles: [{ id: 'l', from: [1, 2], to: [2, 2] }, { id: 'r', from: [2.96, 2], to: [4, 2] }] };
-    const h = textileDoorGap(line, { x: 2.5, y: 2 })!;
-    expect(h).toMatchObject({ id: 'gap:l:to:0', a: [2, 2], b: [2.96, 2] });
-    // Not one module: nothing
-    expect(textileDoorGap({ ...base, textiles: [{ id: 'l', from: [1, 2], to: [2, 2] }, { id: 'r', from: [3, 2], to: [4, 2] }] }, { x: 2.5, y: 2 })).toBeUndefined();
+    // In line: also 1000 between the drawn ends, the uprights centred on them
+    const line: Variant = { ...base, textiles: [{ id: 'l', from: [1, 2], to: [2, 2] }, { id: 'r', from: [3, 2], to: [4, 2] }] };
+    const h = textileDoorGap(line, RULES, { x: 2.5, y: 2 })!;
+    expect(h).toMatchObject({ id: 'gap:l:to:0:p', a: [2.02, 2], b: [2.98, 2] });
+    // Shorter than one module: nothing
+    expect(textileDoorGap({ ...base, textiles: [{ id: 'l', from: [1, 2], to: [2, 2] }, { id: 'r', from: [2.96, 2], to: [4, 2] }] }, RULES, { x: 2.5, y: 2 })).toBeUndefined();
+  });
+  it('a run in line ending one module short of a wall at a right angle takes a door (Bjørn 6.12.2026)', () => {
+    // The front from the left to 2, the side wall coming forward to 3: one module between the drawn points
+    const v: Variant = { ...base, textiles: [{ id: 'h', from: [0, 2], to: [2, 2] }, { id: 's', from: [3, 0], to: [3, 2] }] };
+    const g = textileDoorGap(v, RULES, { x: 2.5, y: 2.35 })!;
+    expect(g).toMatchObject({ a: [2.02, 2], b: [2.98, 2] });
+    const r = placeTextileDoor(v, RULES, g.id, [2.5, 2], 'metre');
+    if ('error' in r) throw new Error(r.error);
+    const [d] = textileDoors(r.v);
+    expect(d.jambs.map((x) => x && [x.run.id, x.corner])).toEqual([['h', false], ['s', true]]);
+    // Both jambs flush: each frame reaches half a profile past its drawn point
+    expect(doorEnds(r.v).get('h')).toMatchObject({ to: true, trim: { to: -0.02 }, corner: { to: false } });
+    expect(doorEnds(r.v).get('s')).toMatchObject({ to: true, trim: { to: -0.02 }, corner: { to: true } });
+  });
+  it('a gap longer than one module takes the door at the end nearest the pointer and fills the rest with textile wall', () => {
+    const v: Variant = { ...base, textiles: [{ id: 'h', from: [0, 2], to: [1, 2] }, { id: 's', from: [3, 0], to: [3, 2] }] };
+    // Near the run in line: the door after it, a new run from the door to the corner
+    const near = placeTextileDoor(v, RULES, textileDoorGap(v, RULES, { x: 1.4, y: 2 })!.id, [1.4, 2], 'metre');
+    if ('error' in near) throw new Error(near.error);
+    expect(runs(near.v)).toEqual([['h', [0, 2], [1, 2]], ['s', [3, 0], [3, 2]], ['ft1', [2, 2], [3, 2]]]);
+    expect(textileDoors(near.v)[0]).toMatchObject({ a: [1.02, 2], b: [1.98, 2], other: { id: 'ft1' } });
+    // Near the corner: the run in line reaches on to the door
+    const far = placeTextileDoor(v, RULES, textileDoorGap(v, RULES, { x: 2.6, y: 2 })!.id, [2.6, 2], 'metre');
+    if ('error' in far) throw new Error(far.error);
+    expect(runs(far.v)).toEqual([['h', [0, 2], [2, 2]], ['s', [3, 0], [3, 2]]]);
+    expect(textileDoors(far.v)[0]).toMatchObject({ a: [2.02, 2], b: [2.98, 2], other: { id: 's' } });
+    // A rest shorter than a textile wall: no door there
+    const tight: Variant = { ...base, textiles: [{ id: 'h', from: [0, 2], to: [1.9, 2] }, { id: 's', from: [3, 0], to: [3, 2] }] };
+    expect(textileDoorGap(tight, RULES, { x: 2.5, y: 2 })).toBeUndefined();
   });
 });

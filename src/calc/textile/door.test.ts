@@ -26,30 +26,31 @@ describe('Byggeregel X21: tekstildør', () => {
       if ('error' in r) throw new Error(r.error);
       return r.v.textiles[0].doors;
     };
-    // Opening 2–2,96: under 0,15 m from the line the defaults, else the side and the jamb of the pointer's half
+    // Module 2–3, opening 2,02–2,98: under 0,15 m from the line the defaults, else the side and the jamb of the pointer's half
     expect(turned([2.2, 2.1])).toEqual([{ end: 'to', swing: 1 }]);
     expect(turned([2.2, 2.6])).toEqual([{ end: 'to', swing: 1 }]);
     expect(turned([2.2, 1.4])).toEqual([{ end: 'to', swing: -1 }]);
     expect(turned([2.8, 1.4])).toEqual([{ end: 'to', swing: -1, hinge: -1 }]);
     // Where it goes is the press, not the pointer
     const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2], 'metre', [4, 1]);
-    expect('error' in r ? null : [r.a, r.b]).toEqual([[2, 2], [2.96, 2]]);
+    expect('error' in r ? null : [r.a, r.b]).toEqual([[2.02, 2], [2.98, 2]]);
   });
   it('splits the wall at the door: two runs with the opening between, the door on the first', () => {
     const v = placed(wall);
     expect(v.textiles.map((t) => [t.from, t.to])).toEqual([
       [[1, 2], [2, 2]],
-      [[2.96, 2], [5, 2]],
+      [[3, 2], [5, 2]],
     ]);
     const [d] = textileDoors(v);
-    expect(d).toMatchObject({ a: [2, 2], b: [2.96, 2], other: { id: v.textiles[1].id } });
+    expect(d).toMatchObject({ a: [2.02, 2], b: [2.98, 2], other: { id: v.textiles[1].id } });
     expect(d.door.swing).toBe(1);
   });
   it('the side frames end exactly at the opening; leaf and header are 43TX frames with hinges and bolts', () => {
     const res = run(placed(wall));
     const [l, r] = res.production.free;
-    // Drawn 1 m and 2,04 m: in 15 mm at the free ends only (X8), not at the door
-    expect([l.length, r.length]).toEqual([985, 2025]);
+    // Drawn 1 m and 2 m: in 15 mm at the free ends (X8), half a profile past the drawn point at the door, the end
+    // upright centred on it as a Flex post (1000 c/c)
+    expect([l.length, r.length]).toEqual([1005, 2005]);
     const [d] = res.production.doors;
     expect(d.leaf).toMatchObject({ W: 950, H: 2090, bottom: 20 });
     expect(d.header).toMatchObject({ W: 960, H: 420, bottom: 2120 });

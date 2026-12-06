@@ -722,17 +722,20 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 6.12.2026 · kode `src/domain/textile/fill.ts` (`hasFabric`, `madeFabric`), `src/calc/textile/production.ts`, `src/ui/plan/drawerParts.tsx` · test `src/calc/calc.test.ts`*
 - **X21 Tekstildør.** En dør kan stå i en frittstående tekstilvegg, alt i 43TX (Bjørn 6.12.2026, målt på hans lager på
   1 × 1). Veggen deles ved døren i to tekstilvegger, én på hver side, og endene deres mot døren er karmene. Mellom
-  dem står en åpning på 960, en dørmodul på 1000 c/c som Flex-døra (Bjørn 6.12.2026): dørbladet, en 43TX-ramme på
+  dem står en åpning på 960, en dørmodul på 1000 c/c mellom de tegnede punktene som Flex-døra mellom stolpesentre
+  (Bjørn 6.12.2026): karmens endestolpe står sentrert på det tegnede punktet, så åpningen begynner en halv profil
+  (20 mm) forbi det, i linje som i hjørne. Dørbladet, en 43TX-ramme på
   950 × 2090 (fast bredde), med 5 mm luft mot karmen på hver side og 20 mm over gulvet, og over det overstykket, en
   43TX-ramme 960 bred fra 2120 (10 mm over bladet) til veggens topp. Bladet henger i to hengsler 400 (876 400 22) på karmens stående 43TX, 150 mm inn fra topp og bunn. Overstykket
   boltes i hver ende med to gjennomgående bolter i forborrede hull, hver i en 505 (876 505 22) skjøvet inn i karmens
-  motstående kanal (boltens art.nr er en plassholder). Karmendene står der de er tegnet, som i et 92LTX-hjørne (ikke
-  15 mm inn som en fri ende), så åpningen er nøyaktig; har karmen ingen vegg som møter, får den fotplate etter X8, og
+  motstående kanal (boltens art.nr er en plassholder). Karmrammen går en halv profil forbi det tegnede punktet (ikke
+  15 mm inn som en fri ende), så den flukter med blad og overstykke; har karmen ingen vegg som møter, får den fotplate etter X8, og
   bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy. Duken på
   blad og overstykke følger veggens sider: en side uten duk (X20) er uten duk der også, og hver ramme har sin trykkfil
   (T1dA, T1oA …). De to veggene flyttes som én gruppe gjennom døren (M2), ingen ting kan stå i åpningen, og karmendene
   har ikke endegrep. Tekstildør-pennen i Fabric (tast T, Bjørn 6.12.2026) setter døren i en frittstående tekstilvegg
-  der den trykkes: venstre kant i hele meter, 250 med Fin og 10 mm med Fri. Som en Flex-dør (D-regler, «sikte før
+  der den trykkes: dørmodulens start i hele meter, 250 med Fin og 10 mm med Fri. Pennen finner veggen eller åpningen
+  innen 40 cm, som Flex-døra finner sin modul. Som en Flex-dør (D-regler, «sikte før
   slipp») dras pekeren ut før slipp: bladet slår mot siden pekeren er på og henger i karmen på halvdelen den er i;
   nærmere linjen enn 0,15 m gir standard (side A, første karm). Forhåndsvisningen viser døra fra pekeren er over veggen
   til slipp. Sikte, slagområde og tegning i planen er felles med Flex-døra (én dør-kloss, Bjørn 6.12.2026):
@@ -741,21 +744,23 @@ og flyttes inn i regelen når den bygges.
   tekstilvegg igjen. Slagflaten følger D7 som Flex-døra (åpningens bredde og 1 m
   ut fra veggen): snu slag skjules når den andre siden ikke er fri, en plassering der ingen side er fri blir avvist, og
   en endring som stenger slaget snur døren, eller nektes om begge sider stenges.
-  **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne. Åpningen står
-  da en halv profil (20 mm) inn fra hjørnepunktet, så dørmodulen fortsatt er 1000 c/c. Trykkes pennen nærmere et
+  **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne, med
+  hjørnepunktet som tegnet punkt. Trykkes pennen nærmere et
   92LTX-hjørne enn en halv dør, settes døren inntil hjørnet, og biten av veggen mellom går bort; en vegg som er nøyaktig
-  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. Pennen treffer også en åpen side på nøyaktig én
-  dørmodul mellom to tekstilvegg-ender, i linje (960 mellom endene) eller i hjørne (1000 c/c), så tre vegger tegnet
-  rundt en 1 × 1 lukkes med døren (Bjørn 6.12.2026); ingenting kan stå i åpningen. Døren kobles rett på veggen som møter: dens
-  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den, og veggens ramme går en halv profil forbi
-  hjørnepunktet, så enden flukter med flatene på dørblad og overstykke (Bjørn 6.12.2026). En egen
+  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. **I en åpning** (Bjørn 6.12.2026): pennen treffer
+  også en åpen side mellom to tekstilvegg-ender, i linje eller i hjørne, på minst én dørmodul (1000 mellom de tegnede
+  punktene), så tre vegger tegnet rundt en 1 × 1 lukkes med døren. Er åpningen lengre, settes døren inntil enden
+  nærmest der pennen trykkes, og resten fylles med tekstilvegg: veggen i linje forlenges fram til døren, eller en ny
+  vegg står mellom døren og hjørnet. En rest kortere enn den korteste tekstilveggen (X17) gir ingen dør der, og
+  ingenting kan stå i åpningen. Døren kobles rett på veggen som møter: dens
+  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). En egen
   hengselstolpe får døren bare der den ikke kan kobles rett på en tekstilvegg (Bjørn 6.12.2026). En karm i hjørne
   holdes av overstykket og teller som et hjørne i fotplateregelen (X8), som et 92LTX; en karm i linje følger regelen
   som en fri ende. Tas døren bort, når
   veggen hjørnet igjen.
   Dør-pennen i Flex setter bare dører og forheng i systemvegger. Viskelæret tar døren bort, og åpningen fylles
   med tekstil igjen. Døren lagres på veggen den står etter (`Textile.doors`), den andre karmen leses av hvor neste vegg
-  i linjen begynner. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
+  i linjen begynner, en halv profil forbi åpningen. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
   *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx` · test `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
