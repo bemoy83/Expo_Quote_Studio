@@ -4,6 +4,7 @@
 // (docs/byggeregler.md). The sketch keeps the frames where they were drawn; this is derived, like the beam layout, so
 // a frame comes back when the other one goes. Used by the beam lift (calc/beams/beamLift.ts), the free frames
 // (calc/textile/free.ts), the plan and 3D.
+import { doorEnds } from '../../domain/textile/door';
 import { sideOf } from '../../domain/faces';
 import { onSpan, wallDirection, wallLength } from '../../domain/grid';
 import { builtModules } from '../../domain/walls';
@@ -180,10 +181,14 @@ export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame
     return mods.some((m) => onSpan(m.a, m.b, p)) ? post : 0;
   };
   const corners = cornerEnds(v);
+  // Byggeregel X21: an end that is a door's jamb stands where it is drawn, as at a corner post: the opening is exact
+  const jambs = doorEnds(v);
   for (const t of freeTextiles(v)) {
     const [dx, dy] = runDirection(t);
     // An end at a 92LTX with a frame on a wall is joined there, not stopped (Bjørn 21.11.2026, answer 7)
-    const c = corners.get(t.id);
+    const k = corners.get(t.id);
+    const j = jambs.get(t.id);
+    const c = k || j ? { from: !!k?.from || !!j?.from, to: !!k?.to || !!j?.to } : undefined;
     const stopFrom = c?.from ? 0 : trimAt(t.from, [dx, dy]);
     const stopTo = c?.to ? 0 : trimAt(t.to, [-dx, -dy]);
     const from = c?.from ? 0 : stopFrom || gap;

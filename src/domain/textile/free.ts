@@ -2,7 +2,7 @@
 // A run is straight and axis-aligned on the 0,25 m grid (the elevation grid, Bjørn 31.10.2026). Drawing along or onto
 // a run in line with it extends that run: a long wall stays one frame with spliced top and bottom rails. Two runs may
 // only meet end to end at a right angle, where they share a 92LTX corner post. It is not part of the Foga wall system:
-// it never closes a room or carries a door. Where it may stand is physical (Bjørn 21.11.2026: «regler basert på
+// it does not close a room yet; a door in it is a textile door (door.ts, X21). Where it may stand is physical (Bjørn 21.11.2026: «regler basert på
 // byggesystem og fysiske lover, ikke kunstige begrensninger»): it may not stand in or through a system wall, and its
 // foot plates may not meet the wall's adjustable feet, so parallel to a wall it stands at least that far out; up
 // against a wall (a T, or end to end) is fine, it only stands there, not coupled. A stroke along a wall becomes a
@@ -18,6 +18,7 @@ import { movedEnd, type RunEnd } from '../grips';
 import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, standsFree, wallTextiles, withOnFeet } from './mounts';
 import { onSpan, wallDirection } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
+import { doorEnds, textileDoors } from './door';
 
 export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
@@ -107,6 +108,11 @@ export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 
     // F2: the foot plates on the wall's adjustable feet
     const gap = parallelGap(t, seg);
     if (gap !== null && gap > EPS && gap < clear - EPS) return 'Fotplatene treffer justeringsføttene på systemveggen · nærmere veggen monteres den på veggen';
+  }
+  // Byggeregel X21: nothing stands in a door's opening (its own jambs end at it)
+  for (const d of textileDoors(v)) {
+    const c = contact(t, { from: d.a, to: d.b });
+    if (c.kind === 'point' || (c.kind === 'line' && !c.touchOnly)) return 'Døråpningen i tekstilveggen er i veien';
   }
   // Runs in line are always joined into one, so at most two runs (at a right angle) can end at the same point
   for (const o of others) {
@@ -245,7 +251,9 @@ export function rotateFreeTextile(v: Variant, rules: Rules, id: string): { v: Va
  *  one too. */
 export function freeGripEnds(v: Variant, t: FreeTextile): RunEnd[] {
   const free = (p: Point) => !freeTextiles(v).some((o) => o.id !== t.id && onSpan(o.from, o.to, p));
-  return (['from', 'to'] as const).filter((e) => free(t[e]));
+  // Byggeregel X21: a door's jamb stays where the door is
+  const jamb = doorEnds(v).get(t.id);
+  return (['from', 'to'] as const).filter((e) => free(t[e]) && !jamb?.[e]);
 }
 
 /** The run `id` with its end `end` moved `d` m along it (out when d > 0), checked as when drawn; or why not. With Fin

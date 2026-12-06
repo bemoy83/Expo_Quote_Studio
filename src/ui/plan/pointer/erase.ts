@@ -20,6 +20,7 @@ import { startStroke } from './stroke'
 import type { Drag, DragHandlers, P, PointerCtx } from './types'
 import { goneFrom } from './moved'
 import { removeTextile, updateFace } from '../../../domain/textile/edit'
+import { removeTextileDoor, textileDoorAt } from '../../../domain/textile/door'
 
 /** What lies on top under the pointer. `group` is what a drag goes on erasing; `id` tells the things apart. */
 export interface EraseTarget {
@@ -38,6 +39,9 @@ export function eraseTargetAt(v: Variant, hits: PlanHits, standKeys: ReadonlySet
   // A shelf, before the wall and the print behind it
   const sh = hits.shelfAt(q)
   if (sh) return { group: 'shelf', id: sh.id, erase: (x) => removeShelves(x, [sh.id]) }
+  // Byggeregel X21: a door in a textile wall; the opening fills with textile again
+  const td = textileDoorAt(v, q, 0.15)
+  if (td) return { group: 'door', id: td.id, erase: (x) => removeTextileDoor(x, td.id) }
   // Free-standing textile wall: the motif on the face clicked first, then the wall
   const ft = freeTextileAt(v, q, 0.15)
   if (ft) {

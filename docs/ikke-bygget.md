@@ -33,15 +33,10 @@ Sist gått gjennom mot `main` 6.12.2026.
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
-- **Tekstildør med overstykke** (Bjørn 6.12.2026, besluttet, bygges i neste PR): alt i 43TX. Døren kan stå hvor som
-  helst i en tekstilvegg, som da deles i venstre og høyre ramme (karmene, kappet ved behov med kapptillegg, X9) og et
-  overstykke. Dørblad 940 × 2090 (fast bredde), 20 mm over gulvet, 10 mm under overstykket og 5 mm mot karmen på hver
-  side; overstykket er 950 bredt fra 2120 til veggens topp, så et høyere overstykke regnes av motoren. To hengsler
-  400 (876 400 22) 150 mm inn fra topp og bunn, på karmens stående 43TX. Møter en vegg på hengselsiden, står en 94
-  (2490 på fot, uten fotplate) som karm og utforing, så bladet går klar av veggen. Skjøter med gjennomgående bolt og
-  505 (876 505 22) i motstående kanal: 2 i hver ende av overstykket, 2 der en ramme møter 94-en (bolt: plassholder til
-  art.nr er kjent). Fotplate ved karmen står som før, bladet går over den. Standardsett i 2540 til fast katalogpris,
-  høyere overstykke prises av motoren. Én trykkfil per ramme (blad, overstykke, hver karm).
+- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: døren i et hjørne, der en 94 (2490 på fot, uten fotplate)
+  står som karm og utforing på hengselsiden når en vegg møter der, så bladet går klar av den; valgt tekstildør i pille
+  og skuff (snu slag og hengsel, flytte, dør i veggrisset), fri slagside (D7) for tekstildør, og hengselsiden i dag er
+  alltid karmen på veggen døren er lagret på.
 - **Lager av tekstil** (Bjørn 6.12.2026): du tegner tekstilveggene, og appen kjenner igjen rommet som med Flex i dag,
   med D7 (fri slagside). Hjørner uten dør er 92LTX (X7), mot standvegger etter X11 og F1. Innvendig uten duk (X20)
   som standard. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.

@@ -11,8 +11,8 @@ D3) og hvem som bygger (B1, B2) står nummerert i [byggeregler.md](byggeregler.m
 | **Innervegg** | Vegg kunden velger i tillegg (tilvalg), tegnet hvor som helst på standen, også ut mot standkanten. | Alle lagrede vegger som ikke er standvegg eller romvegg. `canMoveWall(w)` |
 | **Romvegg** | Sidene til et rom (bakrom, lager, møterom). Også tilvalg. Der et rom står inntil en standvegg, gjenbrukes standveggen. | `w.room` |
 
-En **frittstående tekstilvegg** er ikke en vegg i denne forstand: den er ikke en del av systemveggen, lager ikke rom og
-kan ikke ha dør. Den kan stå langs, i T mot eller ende mot ende med en systemvegg der volumet tillater det, men ikke
+En **frittstående tekstilvegg** er ikke en vegg i denne forstand: den er ikke en del av systemveggen og lager ikke rom
+ennå, men kan ha en tekstildør (X21). Den kan stå langs, i T mot eller ende mot ende med en systemvegg der volumet tillater det, men ikke
 gjennom den (byggeregler F1, F2, X5). Montert på en systemvegg er den koblet til veggen (X13). Se
 [foga-system.md](foga-system.md).
 

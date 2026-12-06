@@ -85,6 +85,31 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
             </g>
           )
         })}
+        {/* Byggeregel X21: a door in a textile wall, the header over the opening and the leaf with its swing */}
+        {res.production.doors.map((d) => {
+          const t = v.textiles.find((x) => x.id === d.textileId)
+          if (!t) return null
+          const g = gone('textile', t.id)
+          const L = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) || 1
+          // From the hinge into the opening, past the air at the jamb; the leaf's width is the swing's radius
+          const other = d.hinge === d.a ? d.b : d.a
+          const ex = (other[0] - d.hinge[0]) / L
+          const ey = (other[1] - d.hinge[1]) / L
+          const air = (L - d.leaf.W / 1000) / 2
+          const h: Point = [d.hinge[0] + ex * air, d.hinge[1] + ey * air]
+          const n = runNormal(t, d.swing === -1 ? 'b' : 'a')
+          const r = d.leaf.W / 1000
+          const cw = ex * n[1] - ey * n[0] > 0
+          return (
+            <g key={d.id} opacity={g ? GONE : undefined}>
+              <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
+              <g fill="none" stroke={INK}>
+                <line x1={h[0]} y1={h[1]} x2={h[0] + n[0] * r} y2={h[1] + n[1] * r} strokeWidth={linePx(sc, 1.4)} />
+                <path d={`M${h[0] + ex * r} ${h[1] + ey * r} A${r} ${r} 0 0 ${cw ? 1 : 0} ${h[0] + n[0] * r} ${h[1] + n[1] * r}`} strokeWidth={linePx(sc, 0.6)} strokeDasharray={`${linePx(sc, 3)} ${linePx(sc, 3)}`} />
+              </g>
+            </g>
+          )
+        })}
         {/* Byggeregel X19: foot plates under a frame on a wall where it goes on past the wall's end, as the calc puts them */}
         {res.production.pieces.map((p) => {
           const t = v.textiles.find((x) => x.id === p.textileId)

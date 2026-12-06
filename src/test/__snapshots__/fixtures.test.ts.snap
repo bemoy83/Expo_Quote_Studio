@@ -678,6 +678,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -863,6 +864,7 @@ exports[`01-hjorne-arrangor.json > variant A > production: textile and print row
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -1735,6 +1737,7 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -1886,6 +1889,7 @@ exports[`02-hjorne-utstiller.json > variant A > production: textile and print ro
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -2469,6 +2473,7 @@ exports[`02-hjorne-utstiller.json > variant B > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -2587,6 +2592,7 @@ exports[`02-hjorne-utstiller.json > variant B > production: textile and print ro
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -3340,6 +3346,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -3486,6 +3493,7 @@ exports[`03-rom.json > variant A > production: textile and print rows 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -4175,6 +4183,7 @@ exports[`04-oy-takdrager.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -4295,6 +4304,7 @@ exports[`04-oy-takdrager.json > variant A > production: textile and print rows 1
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -4936,6 +4946,7 @@ exports[`05-takdrager-av.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -5066,6 +5077,7 @@ exports[`05-takdrager-av.json > variant A > production: textile and print rows 1
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -5661,6 +5673,7 @@ exports[`06-stottedrager.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -5682,6 +5695,7 @@ exports[`06-stottedrager.json > variant A > production: textile and print rows 1
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -6052,6 +6066,7 @@ exports[`07-engangsteppe.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -6108,6 +6123,7 @@ exports[`07-engangsteppe.json > variant A > production: textile and print rows 1
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -6608,6 +6624,7 @@ exports[`07-engangsteppe.json > variant B > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -6693,6 +6710,7 @@ exports[`07-engangsteppe.json > variant B > production: textile and print rows 1
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -7907,6 +7925,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         "qty": 1,
       },
     ],
+    "doors": [],
     "free": [
       {
         "H": 2540,
@@ -8403,6 +8422,7 @@ exports[`08-tekstil.json > variant A > production: textile and print rows 1`] = 
         "qty": 1,
       },
     ],
+    "doors": [],
     "free": [
       {
         "H": 2540,
@@ -9569,6 +9589,7 @@ exports[`09-dekor.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -9753,6 +9774,7 @@ exports[`09-dekor.json > variant A > production: textile and print rows 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -10361,6 +10383,7 @@ exports[`10-mobler-utstyr.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -10420,6 +10443,7 @@ exports[`10-mobler-utstyr.json > variant A > production: textile and print rows 
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -11155,6 +11179,7 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -11302,6 +11327,7 @@ exports[`11-hyller.json > variant A > production: textile and print rows 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -12052,6 +12078,7 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -12276,6 +12303,7 @@ exports[`12-hjornehyller.json > variant A > production: textile and print rows 1
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -13056,6 +13084,7 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -13341,6 +13370,7 @@ exports[`13-disker-og-podier.json > variant A > production: textile and print ro
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -14326,6 +14356,7 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -14513,6 +14544,7 @@ exports[`14-halv-meter.json > variant A > production: textile and print rows 1`]
   "production": {
     "area": 0,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 0,
@@ -16097,6 +16129,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "qty": 5,
       },
     ],
+    "doors": [],
     "free": [
       {
         "H": 2540,
@@ -16926,6 +16959,7 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "qty": 5,
       },
     ],
+    "doors": [],
     "free": [
       {
         "H": 2540,
@@ -18818,6 +18852,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
   "production": {
     "area": 14.4867,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 26.23,
@@ -19231,6 +19266,7 @@ exports[`16-brutto-og-fot.json > variant A > production: textile and print rows 
   "production": {
     "area": 14.4867,
     "cornerPosts": [],
+    "doors": [],
     "free": [],
     "freeLm": 0,
     "lm": 26.23,

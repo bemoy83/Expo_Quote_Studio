@@ -3,7 +3,10 @@
 import { CELL, moduleKey, offsetAlong, pointAlong, wallLength, type Module } from '../../../domain/grid'
 import { doorBlocked } from '../../../domain/walls'
 import { placeOpening, swingBlocked } from '../../../domain/doors'
-import { floorBoxes, productOf } from '../../env'
+import { floorBoxes, productOf, rules } from '../../env'
+import { freeTextileAt } from '../../../domain/textile/free'
+import { placeTextileDoor } from '../../../domain/textile/door'
+import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
 import type { P, PointerCtx } from './types'
 
@@ -26,6 +29,20 @@ export function openingEdge(c: Pick<PointerCtx, 'v' | 'hits'>, q: P, fine = fals
 
 /** A door, not a curtain: it has a swing side and a hinge end. */
 export const isDoor = (product: string) => productOf(product)?.opening === 'door'
+
+/** Byggeregel X21: the free-standing textile wall a door pen is over, when it holds a door (a curtain only goes in a
+ *  system wall). The door is put where the pointer is, in the textile's steps (whole metres, Fin 250, Fri 10 mm). */
+export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P) {
+  if (c.brush?.kind !== 'opening' || !isDoor(c.brush.product)) return undefined
+  return freeTextileAt(c.v, q, 0.15)
+}
+
+/** Put a door in textile wall `id` at q, or say why it cannot go there. */
+export function textileDoorAt(c: PointerCtx, id: string, q: P, step: TextileStep) {
+  const r = placeTextileDoor(c.v, rules, id, [q.x, q.y], step)
+  if ('error' in r) return c.onToast(r.error)
+  c.onEdit(() => r.v)
+}
 
 /** Put the pen's door or curtain in module e, a door turned toward the pointer at q (null: the defaults). */
 export function openingAt(c: PointerCtx, e: Module, q: P | null) {
