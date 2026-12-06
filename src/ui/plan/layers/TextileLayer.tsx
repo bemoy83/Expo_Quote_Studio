@@ -37,6 +37,13 @@ import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../../do
 import { asBuilt } from '../../../domain/textile/asBuilt'
 
 /** Frittstående tekstilvegger, textile walls on a wall face, and the print and decal bands. */
+/** A strip `w` wide from p along unit n for `r` m. */
+function leafStrip(p: Point, n: Point, r: number, w: number): string {
+  const [ox, oy] = [(-n[1] * w) / 2, (n[0] * w) / 2]
+  const q: Point = [p[0] + n[0] * r, p[1] + n[1] * r]
+  return [[p[0] + ox, p[1] + oy], [q[0] + ox, q[1] + oy], [q[0] - ox, q[1] - oy], [p[0] - ox, p[1] - oy]].map((x) => x.join(',')).join(' ')
+}
+
 export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: CalcResult; selection: PlanSelection; dim: (...layers: Layer[]) => number }) {
   // Tøm: a textile wall about to go is dimmed and hatched; a motif about to go only hatched, on its face
   const { gone, hatch } = useErasing()
@@ -104,7 +111,9 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
             <g key={d.id} opacity={g ? GONE : undefined}>
               <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
               <g fill="none" stroke={INK}>
-                <line x1={h[0]} y1={h[1]} x2={h[0] + n[0] * r} y2={h[1] + n[1] * r} strokeWidth={linePx(sc, 1.4)} />
+                {/* The leaf as a thin filled strip, not a stroked line: a straight line across the axes has no width to
+                    Safari, which then may leave it out of the dimmed preview while the pen is held (Bjørn 6.12.2026) */}
+                <polygon points={leafStrip(h, n, r, linePx(sc, 1.4))} fill={INK} stroke="none" />
                 <path d={`M${h[0] + ex * r} ${h[1] + ey * r} A${r} ${r} 0 0 ${cw ? 1 : 0} ${h[0] + n[0] * r} ${h[1] + n[1] * r}`} strokeWidth={linePx(sc, 0.6)} strokeDasharray={`${linePx(sc, 3)} ${linePx(sc, 3)}`} />
               </g>
             </g>

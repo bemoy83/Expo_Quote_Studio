@@ -172,6 +172,8 @@ export function usePlanPointer(input: PlanPointerInput) {
     if (e.button !== 0) return
     const q = toModel(e)
     svg.current!.setPointerCapture(e.pointerId)
+    // A finger has no hover: without this the preview of the press would read where the last touch ended
+    setHover(q)
     const d = press(q, e.shiftKey, e.altKey)
     if (d) {
       pressKeys(d, e)
