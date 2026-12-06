@@ -25,6 +25,8 @@ const ROWS: Row[] = [
   ['871 045 92', 'In channel connector 617', 'Couplings', 100, 'stk', 30],
   ['876 520 22', 'Multi purpose fixing 520', 'Accessories', 100, 'stk', 15],
   ['876 503 95', 'Bevel nut M5 503', 'Accessories', 100, 'stk', 5],
+  ['876 400 22', 'Hinge 400', 'Accessories', 20, 'stk', 60],
+  ['876 505 22', 'M8 nut 505', 'Accessories', 100, 'stk', 6],
   ['876 700 95', 'Insert 700 M10', 'Inserts', 100, 'stk', 5],
   ['896 232 95', 'Set screw M10x65', 'Set Screws', 20, 'stk', 5],
   ['876 730 92', 'Foot plate 730', 'Feets', 10, 'stk', 300],

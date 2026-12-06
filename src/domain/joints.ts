@@ -5,6 +5,7 @@
 // mounted on a wall is a coupling too, but it is part of that wall (X13), not a part of its own here. A coupling is
 // never stored, it is read from where they stand like V10. The parts joined that way are a group: walls only, or
 // textile walls only. A group of walls joined to a wall that stands still (a stand wall or a room wall) is anchored. Pure.
+import { doorLinks } from './textile/door';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
 import { ONTO } from './podiumSections';
@@ -46,6 +47,9 @@ export function groupOf(v: Variant, start: Part): Group {
   const key = (p: Part) => `${p.kind}:${p.id}`;
   const first = all.find((x) => key(x.part) === key(start));
   if (!first) return { walls: [], textiles: [], anchored: false };
+  // Byggeregel X21: the two runs a door stands between are joined through it
+  const links = doorLinks(v);
+  const linked = (a: Part, b: Part) => a.kind === 'textile' && b.kind === 'textile' && links.some(([x, y]) => (x === a.id && y === b.id) || (x === b.id && y === a.id));
   const seen = new Set([key(start)]);
   const queue = [first];
   const members: typeof all = [];
@@ -54,7 +58,7 @@ export function groupOf(v: Variant, start: Part): Group {
     members.push(x);
     for (const y of all) {
       // Only like with like: a wall and a textile wall are never joined (M1)
-      if (seen.has(key(y.part)) || y.part.kind !== x.part.kind || !joined(x.seg, y.seg)) continue;
+      if (seen.has(key(y.part)) || y.part.kind !== x.part.kind || !(joined(x.seg, y.seg) || linked(x.part, y.part))) continue;
       seen.add(key(y.part));
       queue.push(y);
     }

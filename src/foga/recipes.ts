@@ -234,9 +234,33 @@ export interface CounterRecipe {
   stock: { length: number; depth: number; ral: string };
 }
 
+/**
+ * Byggeregel X21: a door in a textile wall (Bjørn 6.12.2026), all 43TX. The wall is split at the door into a frame on
+ * each side (the jambs) and a header over the opening; the leaf hangs on one jamb. Measured on Bjørn's 1 × 1 lager.
+ */
+export interface TextileDoorRecipe {
+  /** The leaf: a 43TX frame of fixed width, mm. */
+  leaf: { w: number; h: number };
+  /** Air under the leaf, between it and the header, and to the jamb at each side, mm. */
+  air: { floor: number; header: number; side: number };
+  /** Hinges on the jamb, `inset` mm in from the leaf's top and bottom. */
+  hinge: { code: string; qty: number; inset: number };
+  /** Each end of the header to its jamb: `perEnd` through-bolts in pre-drilled holes, each into a `nut` slid along the
+   *  jamb's opposite channel (the bolt's art.nr is a placeholder until known). */
+  joint: { bolt: string; nut: string; perEnd: number };
+  /** The leaf as built is a ready set up to this frame height (2540): taller, the header is not standard. */
+  standardTop: number;
+}
+
+/** Byggeregel X21: the door opening between the jambs, mm: the leaf and the air at both sides. */
+export const doorOpening = (d: TextileDoorRecipe) => d.leaf.w + 2 * d.air.side;
+/** Byggeregel X21: where the header starts above the floor, mm. */
+export const headerBottom = (d: TextileDoorRecipe) => d.air.floor + d.leaf.h + d.air.header;
+
 export interface Recipes {
   wall: WallRecipe;
   textileFrame: TextileFrameRecipe;
+  textileDoor: TextileDoorRecipe;
   beam: BeamRecipe;
   door: DoorRecipe;
   shelf: ShelfRecipe;
@@ -281,6 +305,13 @@ export const RECIPES: Recipes = {
     plate: { code: 'HDF', w: 976, h: 2440 },
     support: { foot: { code: '750', along: 80, across: 500 }, pin: '795', rule: SUPPORT },
     raise: { joint: '609', topRail: '292', coupling: { code: '600', perEnd: 2 }, wire: { eyebolt: 'Øyebolt M5', nut: '503' } },
+  },
+  textileDoor: {
+    leaf: { w: 940, h: 2090 },
+    air: { floor: 20, header: 10, side: 5 },
+    hinge: { code: '400', qty: 2, inset: 150 },
+    joint: { bolt: 'bolt-m8-tbd', nut: '505', perEnd: 2 },
+    standardTop: 2540,
   },
   textileFrame: {
     profile: FRAME_PROFILE,

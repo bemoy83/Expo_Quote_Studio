@@ -112,6 +112,9 @@ export interface SystemParts {
   textile: string;
   /** Textile per m² of visible face, by what it is: printed, white, or the customer's own (mounting only). */
   textileFill: Record<FabricFill, string>;
+  /** Byggeregel X21: a textile door with its header, the frames and hardware (the textile is on `textileFill`). The
+   *  standard set up to 2540 has a fixed price; with a taller header it is not standard and the cost engine prices it. */
+  textileDoor: { standard: string; tall: string };
   foil: string;
   foilFull: string;
   /** Print on a counter of Disker og podier per m², the sizes cut on the line (Byggeregel K20). */

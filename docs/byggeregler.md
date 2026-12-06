@@ -452,7 +452,7 @@ og flyttes inn i regelen når den bygges.
   grid): et klikk på gulvet setter 1 m, et drag vokser fra modulen du ser i hele meter, med Shift eller «Fin» er
   tegnestørrelsen 250 (som V1). Den kan stå overalt der volumet tillater det (F1, F2): langs en systemvegg, i T mot
   den, ende mot ende med den. Inntil en systemvegg uten å være montert står den bare der, den er ikke koblet (M1). Den
-  lager ikke rom og kan ikke ha dør.
+  lager ikke rom ennå, men kan ha dør (X21).
   *Bjørn 31.10.2026 og 21.11.2026 · `rules.textile` · kode `src/domain/textile/free.ts` · test `src/domain/textile/free.test.ts`*
 - **X6 Skinner.** Gjelder rammen uansett montering. Topp- og bunnskinne går hele rammen; over 5000 skjøtes de i like stykker. Skjøten er 2 × 609 per
   skjøt (tres inn, krever plass i enden), eller 4 × 604 i sporet når begge ender er holdt av en vegg, en ramme på vegg
@@ -720,6 +720,24 @@ og flyttes inn i regelen når den bygges.
   står på regnes som før; en side uten duk har ingen duklinje i kalkylen, ingen trykkfil, ingen rad på arbeidsordren og
   teller ikke i dukarealet. I veggrisset og 3D står rammen åpen der. Mot en nabo gjelder N1 som før: siden blir hvit.
   *Bjørn 6.12.2026 · kode `src/domain/textile/fill.ts` (`hasFabric`, `madeFabric`), `src/calc/textile/production.ts`, `src/ui/plan/drawerParts.tsx` · test `src/calc/calc.test.ts`*
+- **X21 Tekstildør.** En dør kan stå i en frittstående tekstilvegg, alt i 43TX (Bjørn 6.12.2026, målt på hans lager på
+  1 × 1). Veggen deles ved døren i to tekstilvegger, én på hver side, og endene deres mot døren er karmene. Mellom
+  dem står en åpning på 950: dørbladet, en 43TX-ramme på 940 × 2090 (fast bredde), med 5 mm luft mot karmen på hver
+  side og 20 mm over gulvet, og over det overstykket, en 43TX-ramme 950 bred fra 2120 (10 mm over bladet) til veggens
+  topp. Bladet henger i to hengsler 400 (876 400 22) på karmens stående 43TX, 150 mm inn fra topp og bunn. Overstykket
+  boltes i hver ende med to gjennomgående bolter i forborrede hull, hver i en 505 (876 505 22) skjøvet inn i karmens
+  motstående kanal (boltens art.nr er en plassholder). Karmendene står der de er tegnet, som i et 92LTX-hjørne (ikke
+  15 mm inn som en fri ende), så åpningen er nøyaktig; har karmen ingen vegg som møter, får den fotplate etter X8, og
+  bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy. Duken på
+  blad og overstykke følger veggens sider: en side uten duk (X20) er uten duk der også, og hver ramme har sin trykkfil
+  (T1dA, T1oA …). De to veggene flyttes som én gruppe gjennom døren (M2), ingen ting kan stå i åpningen, og karmendene
+  har ikke endegrep. Dør-pennen setter døren i en frittstående tekstilvegg der pekeren er: venstre kant i hele meter,
+  250 med Fin og 10 mm med Fri, og bladet slår mot siden pekeren er på. Viskelæret tar døren bort, og åpningen fylles
+  med tekstil igjen. Døren lagres på veggen den står etter (`Textile.doors`), den andre karmen leses av hvor neste vegg
+  i linjen begynner. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
+  overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
+  bolter, og duken på dem står under dørens linje på tilbudet.
+  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts` · test `src/calc/textile/door.test.ts`*
 
 ## M · Magnet og kobling
 

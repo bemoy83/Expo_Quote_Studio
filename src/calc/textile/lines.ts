@@ -40,7 +40,7 @@ type Face = { W: number; H: number; pw: number; ph: number; fill: TextileFill };
  * Textile of one frame size per m² of visible face, by fill. Printed and white: the textile incl. bleed; all: pressed in along the whole
  * perimeter. The customer's own textile is only mounted.
  */
-function textileLines(c: CalcContext, faces: Face[], size: Size): CalcLine[] {
+function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine['quote'] = quoteOf(size, false)): CalcLine[] {
   return (['print', 'white', 'reuse'] as const).map((fill) => {
     const fs = faces.filter((f) => f.fill === fill);
     const uses: Use[] = [
@@ -48,7 +48,7 @@ function textileLines(c: CalcContext, faces: Face[], size: Size): CalcLine[] {
       { id: ITEM.textileEdge, qty: fs.reduce((a, f) => a + (2 * (f.W + f.H)) / 1000, 0) },
     ];
     const meta = `${count(fs.length, 'duk', 'duker')} · ${size.name}`;
-    return c.line(c.sys.textileFill[fill], fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0), { ...c.built, meta, quote: quoteOf(size, false) }, uses);
+    return c.line(c.sys.textileFill[fill], fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0), { ...c.built, meta, quote }, uses);
   });
 }
 
@@ -62,6 +62,10 @@ const LOOSE_ITEM: Readonly<Record<string, string>> = {
   [RECIPES.textileFrame.wall.fixing.code]: ITEM.wallFixing,
   [RECIPES.textileFrame.wall.placeholder]: ITEM.wallFixingTbd,
   [RECIPES.textileFrame.counter.fixing.code]: ITEM.counterBridge,
+  [RECIPES.textileDoor.hinge.code]: ITEM.doorHinge,
+  [RECIPES.textileDoor.joint.bolt]: ITEM.doorBolt,
+  // The bolt's item holds its 505 too
+  [RECIPES.textileDoor.joint.nut]: '',
   [RECIPES.textileFrame.feet.foot.code]: ITEM.foot(RECIPES.textileFrame.feet.foot.code),
   [RECIPES.textileFrame.feet.smallFoot.code]: ITEM.foot(RECIPES.textileFrame.feet.smallFoot.code),
 };
@@ -89,7 +93,7 @@ export function frameUses(p: FrameParts, r: TextileFrameRecipe = RECIPES.textile
     { id: ITEM.frameCutM, qty: lm(cut) },
     { id: ITEM.frameCut, qty: cut.reduce((a, [, q]) => a + q, 0) },
     { id: ITEM.frameCutSetup, qty: cut.some(([, q]) => q > 0) ? 1 : 0 },
-    ...p.loose.map(([code, qty]) => ({ id: LOOSE_ITEM[code] ?? code, qty })),
+    ...p.loose.flatMap(([code, qty]) => (LOOSE_ITEM[code] === '' ? [] : [{ id: LOOSE_ITEM[code] ?? code, qty }])),
     { id: ITEM.braceM, qty: (p.braces.qty * p.braces.length) / 1000 },
     { id: ITEM.bracePiece, qty: p.braces.qty },
     { id: ITEM.frameCoupling, qty: p.couplings },
@@ -143,7 +147,38 @@ export function textileWallLines(c: CalcContext): CalcLine[] {
   const add = (size: Size, faces: Face[]) => bySize.set(size.name, { size, faces: [...(bySize.get(size.name)?.faces ?? []), ...faces] });
   for (const p of c.prod.pieces) add(sizeOf([p]), [p]);
   for (const f of c.prod.free) add(sizeOf(f.faces), f.faces);
-  return [...bySize.values()].flatMap(({ size, faces }) => textileLines(c, faces, size));
+  // Byggeregel X21: the textile on a door's leaf and header goes with the door on the quote
+  const doors = new Map<string, Face[]>();
+  for (const d of c.prod.doors) doors.set(String(d.top), [...(doors.get(String(d.top)) ?? []), ...d.faces]);
+  return [
+    ...[...bySize.values()].flatMap(({ size, faces }) => textileLines(c, faces, size)),
+    ...[...doors].flatMap(([top, faces]) => textileLines(c, faces, { name: `dør ${top}` }, doorQuote(c, Number(top), false))),
+  ];
+}
+
+/** Byggeregel X21: one quote line per door height, the door with the textile on it. */
+const doorQuote = (c: CalcContext, top: number, lead: boolean) => ({
+  key: `tekstildor:${top}`,
+  name: top <= RECIPES.textileDoor.standardTop ? displayName(c.idx.byArtnr.get(c.sys.textileDoor.standard)!) : `Tekstildør med overstykke, til ${top} mm`,
+  lead,
+});
+
+/**
+ * Byggeregel X21: textile doors, one line per height. The standard set (up to 2540) has its catalog price; with a
+ * taller header it is not standard, and the cost engine prices it from what it is built of (Bjørn 6.12.2026). Both carry
+ * the cost of the leaf and header frames, the hinges and the bolts; the jambs are the walls on each side.
+ */
+export function textileDoorLines(c: CalcContext): CalcLine[] {
+  const r = textileFrameOf(c.rules.textile.inFrame);
+  const byTop = new Map<number, typeof c.prod.doors>();
+  for (const d of c.prod.doors) byTop.set(d.top, [...(byTop.get(d.top) ?? []), d]);
+  return [...byTop].map(([top, ds]) => {
+    const artnr = ds[0].standard ? c.sys.textileDoor.standard : c.sys.textileDoor.tall;
+    const uses = new Map<string, number>();
+    for (const u of ds.flatMap((d) => [...frameUses(d.leaf.parts, r), ...frameUses(d.header.parts, r)])) if (u.qty) uses.set(u.id, (uses.get(u.id) ?? 0) + u.qty);
+    const line = c.line(artnr, ds.length, { ...c.built, quote: doorQuote(c, top, true) }, atHeight(c, [...uses].map(([id, qty]) => ({ id, qty })), top));
+    return { ...line, ...(ds[0].standard ? {} : { meta: `til ${top} mm` }), drawn: [...new Set(ds.flatMap((d) => [d.textileId]))], ...(needsLift(top, c.pricing.height) ? { top } : {}) };
+  });
 }
 
 /** Byggeregel X16: the frames by visible size and mounting, in drawing order, for the quote's one sentence on textile

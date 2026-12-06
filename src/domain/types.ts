@@ -212,6 +212,18 @@ export interface Textile {
    *  where a mounted one does (the counter stands over its foot plates, K23): where it stands cannot tell them apart.
    *  It is mounted only while it also stands against a closed side of that counter. */
   counter?: string;
+  /** Byggeregel X21: a textile door after this run's end, in its line: the opening (`RECIPES.textileDoor`) runs from the
+   *  end to where the next run in line begins, whose end is the other jamb. One per end. */
+  doors?: TextileDoor[];
+}
+
+/** Byggeregel X21: a door in a textile wall, stored on the run whose end is one jamb (Bjørn 6.12.2026). */
+export interface TextileDoor {
+  end: 'from' | 'to';
+  /** The side the leaf swings to: 1 toward face A of the run it is stored on, −1 toward face B. Omitted: 1. */
+  swing?: 1 | -1;
+  /** The jamb it hangs on: 1 this run's end, −1 the other run's. Omitted: 1. */
+  hinge?: 1 | -1;
 }
 
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall

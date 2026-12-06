@@ -14,6 +14,7 @@ import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { freeTextiles, mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
 import { frameHold, type Fixing } from '../../domain/textile/fixings';
 import { bestPosts } from '../wallSupports';
+import { doorBuilds, type TextileDoorBuild } from './door';
 
 export interface ProductionPiece extends FramePiece {
   pos: string;
@@ -59,6 +60,8 @@ export interface Production {
    *  plates, over the standard wall top, and one at each 92LTX corner between them. Where it is in the plan, how high
    *  it hangs from (mm) and the way the frame runs there, for the V across it. */
   textileWires: { at: Point; top: number; dir: Point; textileId: string }[];
+  /** Byggeregel X21: the doors in textile walls, leaf and header, between the runs that are their jambs. */
+  doors: TextileDoorBuild[];
   /** 92LTX corner posts, each shared by the two runs meeting there (on walls or foot plates), by length `H` (mm). */
   cornerPosts: { qty: number; H: number }[];
   /** Textile to produce (printed and white, not the customer's own), including bleed, m². */
@@ -193,18 +196,22 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   const heights = new Map<number, number>();
   for (const p of cornerPosts(v)) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
+  const doors = doorBuilds(v, rules, r, s, customer);
   return {
     pieces,
     free,
+    doors,
     freeLm: free.reduce((a, f) => a + f.length, 0) / 1000,
     textileWires: [...wiresAt, ...cornerAt.values()],
     cornerPosts: posts,
     area:
       pieces.filter((p) => madeFabric(p.fill)).reduce((a, p) => a + p.area, 0) +
-      free.flatMap((f) => f.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0),
+      free.flatMap((f) => f.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0) +
+      doors.flatMap((d) => d.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + (x.pw * x.ph) / 1e6, 0),
     lm:
       pieces.reduce((a, p) => a + p.lm, 0) +
       free.reduce((a, f) => a + partsLm(f.parts), 0) +
+      doors.reduce((a, d) => a + partsLm(d.leaf.parts) + partsLm(d.header.parts), 0) +
       posts.reduce((a, p) => a + p.qty * p.H, 0) / 1000,
   };
 }
@@ -263,6 +270,7 @@ export function textileRows(P: Production): TextileRow[] {
   const rows: (Omit<TextileRow, 'fill'> & { fill: TextileFill })[] = [
     ...P.pieces.map((p) => ({ pos: p.pos, where: p.wall, W: p.W, H: p.H, pw: p.pw, ph: p.ph, fw: p.fw, fh: p.fh, fill: p.fill, fileName: p.fileName })),
     ...P.free.flatMap((f) => f.faces.map((x) => ({ pos: x.pos, where: f.mount === 'disk' ? `${f.pos} på disk` : `${f.pos} frittstående, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
+    ...P.doors.flatMap((d) => d.faces.map((x) => ({ pos: x.pos, where: `${d.pos} ${x.part === 'leaf' ? 'dørblad' : 'overstykke'}, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
   ];
   return rows.flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill }] : [])).sort((a, b) => n(a.pos) - n(b.pos));
 }

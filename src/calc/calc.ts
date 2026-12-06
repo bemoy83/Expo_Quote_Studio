@@ -17,7 +17,7 @@ import { swapLines } from './lines/swaps';
 import { shelfLines } from './lines/shelves';
 import { organiserWallLines, raiseLines, wallLines } from './lines/walls';
 import { summary } from './summary';
-import { frameLines, textileWallLines } from './textile/lines';
+import { frameLines, textileDoorLines, textileWallLines } from './textile/lines';
 import type { CalcLine, CalcResult } from './types';
 
 export type { CalcGroup, CalcLine, CalcResult, KeyFigures, Margin } from './types';
@@ -40,6 +40,7 @@ export function calc(v: Variant, rules: Rules, catalog: Catalog, standWalls: Sta
     ...beamLiftLines(c),
     ...doorLines(c),
     ...frameLines(c),
+    ...textileDoorLines(c),
     ...textileWallLines(c),
     ...decorLines(c),
     ...shelfLines(c),

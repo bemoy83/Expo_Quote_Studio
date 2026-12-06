@@ -32,6 +32,8 @@ const ROWS: Row[] = [
   ['OYEBOLT-M5', 'Øyebolt M5', 'Beslag', 'stk', 10],
   // A tall textile frame's wire (Byggeregel X14, Bjørn 28.11.2026): placeholder
   ['OYEBOLT-GJENNOM', 'Gjennomgående øyebolt for 43TX', 'Beslag', 'stk', 15],
+  // The bolt through the textile door's header into its jamb (Byggeregel X21, Bjørn 6.12.2026): placeholder
+  ['BOLT-M8-GJENNOM', 'Gjennomgående bolt M8', 'Beslag', 'stk', 5],
   // Textile with silicone edge, per m² incl. bleed. Blackback is the default for print (Bjørn 7.11.2026); Samba goes in
   // front of LED, which the app does not draw yet
   ['TRYKK-BLACKBACK', 'Trykt tekstil Blackback med silikonkant', 'Tekstil', 'm²', 180],

@@ -28,6 +28,9 @@ er bygget (moduler, stolper, takdragere, fotplater, produksjon) og hvem som beta
 Rekkefølgen på linjene i tilbudet er rekkefølgen blokkene kjøres i `calc/calc.ts`.
 Hva en tekstilside har i rammen (trykt, hvit, kundens, ingen, X20) leses alltid gjennom `hasFabric` og `madeFabric` i
 `domain/textile/fill.ts`.
+Tekstildør (X21): døren lagres på veggen den står etter (`Textile.doors`); `domain/textile/door.ts` leser dørene og
+karmene av hvor veggene står (`textileDoors`, `doorEnds`, `doorLinks`) og setter, snur og fjerner dem. Hva blad og
+overstykke bygges av står i `calc/textile/door.ts` (`doorBuilds`, `Production.doors`), linjene i `textileDoorLines`.
 
 **Ny Foga-del eller ny tekstilvariant (LED, kube):** delen i `foga/parts.ts` (art.nr, snitt og slitasjegruppe
 `kind`; LED og trafo får egen gruppe når levetiden er kjent). Byggereglene i oppskriften (`foga/recipes.ts`): en

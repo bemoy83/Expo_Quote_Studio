@@ -11,7 +11,8 @@ import { place, rules } from '../../env'
 import { placedBy } from '../../tools'
 import { decorClick } from './decor'
 import { objectClick } from './object'
-import { isDoor, openingAt, openingEdge } from './opening'
+import { isDoor, openingAt, openingEdge, textileDoorAt, textileDoorRun } from './opening'
+import { textileStepOf } from '../../../domain/textile/limits'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
 
 export type PlaceWhat = 'opening' | 'decor' | 'object'
@@ -21,7 +22,10 @@ const CLICK: Record<Exclude<PlaceWhat, 'opening'>, (c: PointerCtx, q: P) => void
 /** What the pen would act on at q, as a key: a release stores only on the same key as the press. */
 export function placeKey(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'> & { fine?: boolean }, what: PlaceWhat, q: P): string {
   const { v, hits, brush } = c
-  if (what === 'opening') return openingEdge(c, q, c.fine)?.key ?? 'none'
+  if (what === 'opening') {
+    const t = textileDoorRun(c, q)
+    return t ? `tdoor:${t.id}` : (openingEdge(c, q, c.fine)?.key ?? 'none')
+  }
   if (what === 'decor') {
     const ft = freeTextileAt(v, q, 0.15)
     if (ft) return `ft:${ft.id}:${faceOfPoint(ft, q)}`
@@ -37,7 +41,7 @@ export function placeKey(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'> & { fine?: 
 }
 
 export function startPlace(c: PointerCtx, what: PlaceWhat, q: P): Drag {
-  const module = what === 'opening' ? (openingEdge(c, q, c.fine) ?? undefined) : undefined
+  const module = what === 'opening' && !textileDoorRun(c, q) ? (openingEdge(c, q, c.fine) ?? undefined) : undefined
   const door = what === 'opening' && c.brush?.kind === 'opening' && isDoor(c.brush.product)
   return { kind: 'place', what, key: placeKey(c, what, q), module, door, ...(c.fine && what === 'opening' && { fine: true }) }
 }
@@ -54,6 +58,7 @@ export function placeHolds(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'>, d: Extra
 export const placeDrag: DragHandlers<'place'> = {
   up(c, d, q) {
     if (!placeHolds(c, d, q)) return
+    if (d.what === 'opening' && d.key.startsWith('tdoor:')) return textileDoorAt(c, d.key.slice('tdoor:'.length), q, textileStepOf(!!d.fine, c.free))
     if (d.what === 'opening') return d.module && openingAt(c, d.module, d.door ? q : null)
     CLICK[d.what](c, q)
   },

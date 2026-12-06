@@ -57,6 +57,9 @@ export const ITEM = {
   wallFixingTbd: 'kobling-tbd',
   /** Byggeregel K24: a frame on a counter, fastened with a coupling not chosen yet; costs nothing until it is. */
   counterBridge: 'bru-disk',
+  /** Byggeregel X21: a textile door's hinge, and one bolt with its nut from the header into a jamb. */
+  doorHinge: 'hengsel-400',
+  doorBolt: 'bolt-overstykke',
   foot: (code: string) => `fotplate-${code}`,
   /** Støtteplate under a system wall post, on and off (Bjørn 1.11.2026). */
   wallFootMount: 'montering-stotteplate',
@@ -200,6 +203,8 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   def(ITEM.wallFixing, '520 brakett', 'stk'),
   def(ITEM.wallFixingTbd, 'Kobling ramme mot stolpe, ikke bestemt (plassholder)', 'stk'),
   def(ITEM.counterBridge, 'Bru 01 mellom ramme og disk, med skruer og 503', 'stk'),
+  def(ITEM.doorHinge, 'Hengsel 400 på tekstildør', 'stk'),
+  def(ITEM.doorBolt, 'Bolt M8 med 505, overstykke mot karm', 'stk'),
   def(ITEM.foot('740'), '740 fotplate 400 × 400 mm', 'stk'),
   def(ITEM.foot('750'), '750 fotplate 500 × 80 mm med 795', 'stk'),
   def(ITEM.foot('730'), '730 fotplate 250 × 300 mm', 'stk'),
@@ -373,6 +378,8 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.wallFixing]: { parts: [['520', 1], ['503', 1]], dg: 'utleie' },
   [ITEM.wallFixingTbd]: { dg: 'utleie' },
   [ITEM.counterBridge]: { parts: [[BRIDGE.profile, BRIDGE.length / 1000], [BRIDGE.nut, 2]], dg: 'utleie' },
+  [ITEM.doorHinge]: { parts: [['400', 1]], dg: 'utleie' },
+  [ITEM.doorBolt]: { own: [['BOLT-M8-GJENNOM', 1, 'accessory']], parts: [['505', 1]], dg: 'utleie' },
   [ITEM.braceM]: { parts: [['90', 1]], dg: 'utleie' },
   [ITEM.bracePiece]: { parts: [['600', 2]], dg: 'utleie' },
   [ITEM.foot('740')]: { parts: [['740', 1]], dg: 'utleie' },

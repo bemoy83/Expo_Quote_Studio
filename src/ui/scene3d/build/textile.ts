@@ -3,7 +3,7 @@
 // on the face out from the wall, or both faces on foot plates; runs that meet share a 92LTX on its end caps (X7).
 import * as THREE from 'three'
 import { alongRun, type FreeFrame } from '../../../calc/textile/free'
-import { cornerEnds, runDirection, runLength } from '../../../domain/textile/free'
+import { cornerEnds, runDirection, runLength, runNormal } from '../../../domain/textile/free'
 import type { Point, TextileFill } from '../../../domain/types'
 import { wallDirection } from '../../../domain/grid'
 import { rules } from '../../env'
@@ -90,6 +90,36 @@ export function buildTextile(c: BuildContext) {
       const half = f.foot.along / 2000
       along([x - dx * half, y - dy * half], [x + dx * half, y + dy * half], 2 * half, foot, f.foot.across / 1000, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
     }
+  }
+
+  // Byggeregel X21: a door in a textile wall, leaf and header in 43TX between the runs that are its jambs, standing as
+  // they do on the foot plates' thickness; the textile on each as the wall's faces have it (none inside a lager, X20)
+  for (const d of res.production.doors) {
+    const t = v.textiles.find((x) => x.id === d.textileId)
+    if (!t) continue
+    const glow = selectGlow(sel.textileId === t.id)
+    const alu = mat('textile', ALU, { ...ALU_FINISH, ...glow })
+    const tag: Tag = { layer: 'textile', pick: { textileId: t.id } }
+    const [ox, oy] = [d.b[0] - d.a[0], d.b[1] - d.a[1]]
+    const L0 = Math.hypot(ox, oy) || 1
+    const [ux, uy] = [ox / L0, oy / L0]
+    // Face A of the run the door is stored on, on the local +z (left of a → b) or −z
+    const nA = runNormal(t, 'a')
+    const sideA: 1 | -1 = -uy * nA[0] + ux * nA[1] >= 0 ? 1 : -1
+    const part = (f: typeof d.leaf, inset: number, which: 'leaf' | 'header') => {
+      const g = frame([d.a[0] + ux * inset, d.a[1] + uy * inset], [d.b[0] - ux * inset, d.b[1] - uy * inset], 0)
+      const L = f.W / 1000
+      const h = f.H / 1000
+      const y0 = PLATE + f.bottom / 1000
+      profiles(g, L, h, y0, { from: true, to: true }, -L / 2, L / 2, alu, tag)
+      for (const x of d.faces.filter((x) => x.part === which)) {
+        const m = x.fill === 'print' ? findMotif(opts.motifs, x.motif ?? undefined) : undefined
+        const look = m ? printMaterial(m, L / h, opts.onLoad, glow) : x.fill === 'white' ? white(glow) : bare(x.fill, L, h, glow)
+        textile(g, -L / 2, L, h, y0, look, x.face === 'a' ? sideA : (-sideA as 1 | -1), tag)
+      }
+    }
+    part(d.leaf, (L0 * 1000 - d.leaf.W) / 2000, 'leaf')
+    part(d.header, 0, 'header')
   }
 
   // Byggeregel X14, X18: a tall frame, on a wall or on foot plates, hangs in a V of wire from its top rail, and one at

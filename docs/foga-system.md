@@ -318,7 +318,7 @@ romvegger som takdragerne ikke holder, også når takdragerne er på (`calc/wall
 
 Bjørn 31.10.2026 og 7.11.2026. Frittstående er samme tekstilvegg som InFrame, montert på fotplater i stedet for på
 en systemvegg: samme 43TX-ramme, samme stag, skjøt og duk, men med duk på begge sider (eller uten på en side, X20). Den er ikke en del av
-systemveggen: den lager ikke rom og kan ikke ha dør (tekstildør er ikke bygget, se [ikke-bygget.md](ikke-bygget.md)).
+systemveggen: den lager ikke rom ennå (se [ikke-bygget.md](ikke-bygget.md)), men kan ha en tekstildør med overstykke (byggeregel X21).
 
 - **Én tekstilvegg, én pensel** (Bjørn 31.10.2026): tekstilveggen er den samme, forskjellen er bare montering.
   En strek tegnet på en systemveggs linje blir tekstilvegg på veggen (InFrame, festet med 520, på siden streken ble

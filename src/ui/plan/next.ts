@@ -36,7 +36,8 @@ import { textileClick, textileRun, type TextileClick, type TextilePen } from './
 import { textileStepOf } from '../../domain/textile/limits'
 import type { FloorBrush } from './pointer/floorBrush'
 import type { PlanHits } from './pointer/hits'
-import { isDoor, openingEdge } from './pointer/opening'
+import { isDoor, openingEdge, textileDoorRun } from './pointer/opening'
+import { placeTextileDoor } from '../../domain/textile/door'
 import type { Pens } from './pointer/pens'
 import { counterUnder, drawPodiumAt, podiumStart } from './pointer/podium'
 import { runOf, runStep, runTextileStep } from './pointer/run'
@@ -286,6 +287,14 @@ function targetOf(p: NextInput): NextTarget | null {
   }
   if (pens.decorTool) return decorTarget(p, hover)
   if (pens.openingTool && brush?.kind === 'opening') {
+    // Byggeregel X21: a door pen over a free-standing textile wall puts a textile door in it
+    const run = textileDoorRun({ v, brush }, hover)
+    if (run) {
+      const step = textileStepOf(!!p.fine, !!p.free)
+      const r = placeTextileDoor(v, rules, run.id, [hover.x, hover.y], step)
+      const key = 'error' in r ? 'none' : JSON.stringify(r.v.textiles.filter((t) => t.id === run.id).map((t) => t.to))
+      return target(`tdoor:${run.id}:${key}`, () => ('error' in r ? line({ hint: r.error }) : line({ edit: () => r.v, hint: null })))
+    }
     const e = openingEdge({ v, hits }, hover, !!p.fine)
     return e ? doorTarget(v, e, brush, null, false) : null
   }
