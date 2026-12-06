@@ -7,7 +7,7 @@ Det ene stedet for alt som er bestemt, ønsket eller nevnt, men ikke er i appen.
 - **Når et punkt bygges**, skrives det inn i regelen (eller dokumentet) og strykes her, i samme PR.
 - **Nytt ønske eller ny beslutning som ikke bygges nå**, føres her, ikke som «senere» i en regel.
 
-Sist gått gjennom mot `main` 5.12.2026.
+Sist gått gjennom mot `main` 6.12.2026.
 
 ## Vegg og hevet vegg
 
@@ -33,8 +33,20 @@ Sist gått gjennom mot `main` 5.12.2026.
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
-- Tekstildør med overstykke (frittstående tekstil kan ikke ha dør, foga-system.md).
-- «Kun ramme»: ramme uten duk.
+- **Tekstildør med overstykke** (Bjørn 6.12.2026, besluttet, bygges i neste PR): alt i 43TX. Døren kan stå hvor som
+  helst i en tekstilvegg, som da deles i venstre og høyre ramme (karmene, kappet ved behov med kapptillegg, X9) og et
+  overstykke. Dørblad 940 × 2090 (fast bredde), 20 mm over gulvet, 10 mm under overstykket og 5 mm mot karmen på hver
+  side; overstykket er 950 bredt fra 2120 til veggens topp, så et høyere overstykke regnes av motoren. To hengsler
+  400 (876 400 22) 150 mm inn fra topp og bunn, på karmens stående 43TX. Møter en vegg på hengselsiden, står en 94
+  (2490 på fot, uten fotplate) som karm og utforing, så bladet går klar av veggen. Skjøter med gjennomgående bolt og
+  505 (876 505 22) i motstående kanal: 2 i hver ende av overstykket, 2 der en ramme møter 94-en (bolt: plassholder til
+  art.nr er kjent). Fotplate ved karmen står som før, bladet går over den. Standardsett i 2540 til fast katalogpris,
+  høyere overstykke prises av motoren. Én trykkfil per ramme (blad, overstykke, hver karm).
+- **Lager av tekstil** (Bjørn 6.12.2026): du tegner tekstilveggene, og appen kjenner igjen rommet som med Flex i dag,
+  med D7 (fri slagside). Hjørner uten dør er 92LTX (X7), mot standvegger etter X11 og F1. Innvendig uten duk (X20)
+  som standard. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
+- Tekstildør senere: utenpåliggende lås, frittstående dør (94 på hengselsiden med fotplate), 94 med glatt kant der
+  stolpen er synlig, og forheng i tekstilvegg (på vent).
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 
 ## Disk og podie

@@ -14,7 +14,7 @@ import { ProductRow } from '../ProductRow'
 import type { RailProps } from '../Rail'
 import { wallTextiles } from '../../../domain/textile/mounts'
 
-const FILL_SHORT = { print: 'trykk', white: 'hvit', reuse: 'kundens' } as const
+const FILL_SHORT = { print: 'trykk', white: 'hvit', reuse: 'kundens', none: 'uten duk' } as const
 
 /** Profilering: textile walls (on a system wall or free-standing, one brush) and the motif library. Counted profiling items follow below. */
 export function ProfileSection({ v, res, brush, tool, pick, motifs, onUpload, onSelect }: RailProps) {
@@ -55,7 +55,7 @@ export function ProfileSection({ v, res, brush, tool, pick, motifs, onUpload, on
           <button key={t.id} type="button" className="trow" onClick={() => onSelect({ wallId: w.id, side: t.side, textileId: t.id })}>
             <span className="name">
               {wallLabel(w)}
-              {t.fill === 'reuse' ? <span className="faint"> · kundens duk</span> : t.fill === 'white' ? <span className="faint"> · hvit</span> : m ? <span className="faint"> · {m}</span> : <span className="warn"> · uten motiv</span>}
+              {t.fill === 'reuse' ? <span className="faint"> · kundens duk</span> : t.fill === 'none' ? <span className="faint"> · uten duk</span> : t.fill === 'white' ? <span className="faint"> · hvit</span> : m ? <span className="faint"> · {m}</span> : <span className="warn"> · uten motiv</span>}
             </span>
             <span className="num">
               {fmt(t.width)} × {fmt(textileHeight(t, rules), 2)} m

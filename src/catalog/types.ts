@@ -1,4 +1,4 @@
-import type { TextileFill } from '../domain/types';
+import type { FabricFill } from '../domain/types';
 import type { Strategy } from '../pricing/model';
 import type { Time } from '../cost/time';
 
@@ -111,7 +111,7 @@ export interface SystemParts {
   /** Textile frame (rental), on a system wall or on foot plates: one product, price per m² of B × H, sold per piece. */
   textile: string;
   /** Textile per m² of visible face, by what it is: printed, white, or the customer's own (mounting only). */
-  textileFill: Record<TextileFill, string>;
+  textileFill: Record<FabricFill, string>;
   foil: string;
   foilFull: string;
   /** Print on a counter of Disker og podier per m², the sizes cut on the line (Byggeregel K20). */

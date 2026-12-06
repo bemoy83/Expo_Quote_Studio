@@ -46,7 +46,7 @@ export function wallMeta(
     return [
       `ramme ${k(piece.W)} × ${k(piece.H)} mm`,
       piece.fill === 'print' ? `fil ${k(piece.pw)} × ${k(piece.ph)}` : '',
-      `${fmt(piece.area)} m² ${piece.fill === 'reuse' ? 'kundens duk' : piece.fill === 'white' ? 'hvit duk' : 'trykk'}`,
+      piece.fill === 'none' ? 'uten duk' : `${fmt(piece.area)} m² ${piece.fill === 'reuse' ? 'kundens duk' : piece.fill === 'white' ? 'hvit duk' : 'trykk'}`,
       piece.braceAt.length ? count(piece.braceAt.length, 'stag', 'stag') : '',
       piece.railCuts.length > 1 ? `skjøt ${RECIPES.textileFrame.splice.thread}` : '',
     ]

@@ -419,7 +419,7 @@ og flyttes inn i regelen når den bygges.
 
 - **X1 Én tekstilvegg.** InFrame og frittstående er samme produkt, samme 43TX-ramme med duk: frittstående er InFrame på
   fotplater. Bare monteringen er ulik: på en systemvegg festes rammen med 520 til stolpene og har duk på siden ut fra
-  veggen; på fotplater står den fritt og har duk på begge sider. Reglene for selve rammen (mål, stag, skjøt, hjørner i
+  veggen; på fotplater står den fritt og har duk på begge sider (hver side kan være uten, X20). Reglene for selve rammen (mål, stag, skjøt, hjørner i
   rammen, duk og trykkfil) er de samme. En strek på en systemveggs linje monteres på veggen (på siden streken startet
   fra), en strek alle andre steder står på fotplater. I skissen er hver tekstilvegg derfor lagret likt: én strek i
   planen (fra, til, side A og B, høyde), uten adresse på en vegg. Hvordan den er montert, leses av hvor den står
@@ -447,7 +447,7 @@ og flyttes inn i regelen når den bygges.
   kollisjonsdelen av X19, ingen egne forbud. Standvegg har bare innsiden, innervegg og romvegg begge. To rammer på samme
   flate kobles ikke sammen; to rammer på vegger i rett vinkel møtes i et 92LTX-hjørne (X7).
   *Bjørn 30.10.2026 og 21.11.2026 · kode `src/domain/textile/inFrame.ts` · test `src/domain/decor.test.ts`*
-- **X5 På fotplater (frittstående).** Samme ramme som X2, på fotplater, med tekstil på begge sider (trykt, hvit eller kundens egen), høyde fri som på vegg (X14, X18), minst
+- **X5 På fotplater (frittstående).** Samme ramme som X2, på fotplater, med tekstil på begge sider (trykt, hvit, kundens egen eller ingen, X20), høyde fri som på vegg (X14, X18), minst
   like lang som korteste ramme (X17). Tegnes med samme verktøy som veggen og disken (Bjørn 14.11.2026: ett tegneverktøy, alle pensler på samme
   grid): et klikk på gulvet setter 1 m, et drag vokser fra modulen du ser i hele meter, med Shift eller «Fin» er
   tegnestørrelsen 250 (som V1). Den kan stå overalt der volumet tillater det (F1, F2): langs en systemvegg, i T mot
@@ -714,6 +714,12 @@ og flyttes inn i regelen når den bygges.
   (brutto, kapp, forbi veggenden) står der den er tegnet. Endres side eller luft under Regler på Kostgrunnlag, flytter
   alle endene ved en stolpe seg, i planen, 3D, plukklisten og tilbudet likt (`asBuilt`, Bjørn 29.11.2026).
   *Bjørn 29.11.2026 · `RECIPES.textileFrame.wall` (`placeholder`), `ITEM.wallFixingTbd`, `RECIPES.textileFrame.feet` · kode `src/domain/textile/fixings.ts` (`frameHold`), `src/domain/textile/inFrame.ts`, `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/domain/textile/asBuilt.ts` · test `src/domain/textile/fixings.test.ts`, `src/domain/textile/asBuilt.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/mounts.test.ts`*
+- **X20 Side uten duk.** Hver side av en tekstilramme er trykt, hvit, kundens egen eller uten duk, på vegg, på
+  fotplater og på disk. Et lager har som regel duk bare utvendig; begge sider brukes der rommet skal se ferdig ut inne,
+  for eksempel et møterom (Bjørn 6.12.2026). Uten duk på begge sider står rammen alene («kun ramme»). Rammen og alt den
+  står på regnes som før; en side uten duk har ingen duklinje i kalkylen, ingen trykkfil, ingen rad på arbeidsordren og
+  teller ikke i dukarealet. I veggrisset og 3D står rammen åpen der. Mot en nabo gjelder N1 som før: siden blir hvit.
+  *Bjørn 6.12.2026 · kode `src/domain/textile/fill.ts` (`hasFabric`, `madeFabric`), `src/calc/textile/production.ts`, `src/ui/plan/drawerParts.tsx` · test `src/calc/calc.test.ts`*
 
 ## M · Magnet og kobling
 
