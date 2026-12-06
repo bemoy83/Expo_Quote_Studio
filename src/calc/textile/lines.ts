@@ -166,7 +166,8 @@ const doorQuote = (c: CalcContext, top: number, lead: boolean) => ({
 /**
  * Byggeregel X21: textile doors, one line per height. The standard set (up to 2540) has its catalog price; with a
  * taller header it is not standard, and the cost engine prices it from what it is built of (Bjørn 6.12.2026). Both carry
- * the cost of the leaf and header frames, the hinges and the bolts; the jambs are the walls on each side.
+ * the cost of the leaf and header frames, the hinges and the bolts, and in a corner the 94 the leaf hangs on; the
+ * jambs are the walls on each side.
  */
 export function textileDoorLines(c: CalcContext): CalcLine[] {
   const r = textileFrameOf(c.rules.textile.inFrame);
@@ -175,7 +176,7 @@ export function textileDoorLines(c: CalcContext): CalcLine[] {
   return [...byTop].map(([top, ds]) => {
     const artnr = ds[0].standard ? c.sys.textileDoor.standard : c.sys.textileDoor.tall;
     const uses = new Map<string, number>();
-    for (const u of ds.flatMap((d) => [...frameUses(d.leaf.parts, r), ...frameUses(d.header.parts, r)])) if (u.qty) uses.set(u.id, (uses.get(u.id) ?? 0) + u.qty);
+    for (const u of ds.flatMap((d) => [...frameUses(d.leaf.parts, r), ...frameUses(d.header.parts, r), ...(d.post ? [{ id: ITEM.post, qty: 1 }] : [])])) if (u.qty) uses.set(u.id, (uses.get(u.id) ?? 0) + u.qty);
     const line = c.line(artnr, ds.length, { ...c.built, quote: doorQuote(c, top, true) }, atHeight(c, [...uses].map(([id, qty]) => ({ id, qty })), top));
     return { ...line, ...(ds[0].standard ? {} : { meta: `til ${top} mm` }), drawn: [...new Set(ds.flatMap((d) => [d.textileId]))], ...(needsLift(top, c.pricing.height) ? { top } : {}) };
   });

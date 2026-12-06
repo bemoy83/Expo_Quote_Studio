@@ -8,9 +8,9 @@ import { PanelBottomOpen, Trash2 } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { QBtn, QName, Sep } from '../quick/parts'
 import { chosen, deleteSelection } from '../selection'
-import { doorPill } from './door'
+import { doorPill, textileDoorPill } from './door'
 import { fillPill, lanePill } from './floor'
-import { beamPill, objectPill, roomPill } from './objects'
+import { beamPill, objectPill, roomPill, textileRoomPill } from './objects'
 import type { Content, PillActions, SecondFace } from './parts'
 import { placePill, type PillPlace } from './pillAnchor'
 import { shelfPill } from './shelf'
@@ -85,12 +85,16 @@ function content(p: PillActions, second: SecondFace): Content | null {
       return lanePill(p, c, del)
     case 'room':
       return roomPill(p, c, del)
+    case 'textileRoom':
+      return textileRoomPill(p, c, del)
     case 'beam':
       return beamPill(p, c, del)
     case 'object':
       return objectPill(p, c, del)
     case 'opening':
       return doorPill(p, c, del)
+    case 'textileDoor':
+      return textileDoorPill(p, c, del)
     // One pill for every textile wall, on a wall or on foot plates (X18)
     case 'free':
     case 'textile':

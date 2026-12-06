@@ -250,6 +250,9 @@ export interface TextileDoorRecipe {
   joint: { bolt: string; nut: string; perEnd: number };
   /** The leaf as built is a ready set up to this frame height (2540): taller, the header is not standard. */
   standardTop: number;
+  /** In a corner the leaf hangs on a post standing on the corner point (the «utforing», Bjørn 6.12.2026): a Flex post
+   *  with its adjustable foot (`foot` mm), up to the wall's top. */
+  post: { code: string; foot: number };
 }
 
 /** Byggeregel X21: the door opening between the jambs, mm: the leaf and the air at both sides. */
@@ -307,11 +310,12 @@ export const RECIPES: Recipes = {
     raise: { joint: '609', topRail: '292', coupling: { code: '600', perEnd: 2 }, wire: { eyebolt: 'Øyebolt M5', nut: '503' } },
   },
   textileDoor: {
-    leaf: { w: 940, h: 2090 },
+    leaf: { w: 950, h: 2090 },
     air: { floor: 20, header: 10, side: 5 },
     hinge: { code: '400', qty: 2, inset: 150 },
     joint: { bolt: 'bolt-m8-tbd', nut: '505', perEnd: 2 },
     standardTop: 2540,
+    post: { code: '94', foot: 50 },
   },
   textileFrame: {
     profile: FRAME_PROFILE,

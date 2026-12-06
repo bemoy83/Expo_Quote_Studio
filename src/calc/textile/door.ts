@@ -5,7 +5,7 @@
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
 import { poseOf, type DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { textileDoors } from '../../domain/textile/door';
+import { doorFaceOn, doorPost, doorSide, textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
 import { fullTextileHeight } from '../../domain/textile/inFrame';
 import type { Point, TextileFill, Variant } from '../../domain/types';
@@ -16,6 +16,8 @@ import { textilePos } from './free';
 /** One textile face of a leaf or header. */
 export interface DoorFace {
   face: FaceKey;
+  /** Which side of the opening it is on: 1 left of a → b. */
+  side: 1 | -1;
   /** T1dA (leaf), T1oA (header) … from the wall's position. */
   pos: string;
   part: 'leaf' | 'header';
@@ -54,6 +56,8 @@ export interface TextileDoorBuild {
   standard: boolean;
   leaf: DoorFrame;
   header: DoorFrame;
+  /** In a corner the leaf hangs on a 94 on the corner point (Byggeregel X21): where, and how long, mm. */
+  post?: { at: Point; H: number };
   faces: DoorFace[];
 }
 
@@ -72,6 +76,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
     const pos = textilePos(v, t.id);
     const top = mm(t.height ?? fullTextileHeight(rules));
     const hb = headerBottom(d);
+    const post = doorPost(x);
     const leaf = doorFrame(r, `${pos}d`, d.leaf.w, d.leaf.h, d.air.floor, [[d.hinge.code, d.hinge.qty]]);
     const header = doorFrame(r, `${pos}o`, doorOpening(d), top - hb, hb, [
       [d.joint.bolt, 2 * d.joint.perEnd],
@@ -79,14 +84,16 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
     ]);
     const k = s.scale / 100;
     const r1 = (n: number) => Math.round(n * k * 10) / 10;
-    const faces = (['a', 'b'] as const).flatMap((face) =>
+    const faces = ([1, -1] as const).flatMap((side) =>
       [leaf, header].map((f): DoorFace => {
+        const face = doorFaceOn(x, side);
         const fill = t[face]?.fill ?? 'print';
         const p = `${f.pos}${face.toUpperCase()}`;
         const pw = f.W + 2 * s.bleed;
         const ph = f.H + 2 * s.bleed;
         return {
           face,
+          side,
           pos: p,
           part: f === leaf ? 'leaf' : 'header',
           W: f.W,
@@ -108,12 +115,12 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         pos,
         a: x.a,
         b: x.b,
-        // Swing: 1 is face A of the stored run (its left); a door at the run's start opens against the run's way
-        pose: poseOf(x.a, x.b, x.door.hinge ?? 1, ((x.door.swing ?? 1) * (x.door.end === 'to' ? 1 : -1)) as 1 | -1, d.leaf.w / 1000),
+        pose: poseOf(x.a, x.b, x.door.hinge ?? 1, doorSide(x), d.leaf.w / 1000),
         top,
         standard: top <= d.standardTop,
         leaf,
         header,
+        ...(post ? { post: { at: post, H: top - d.post.foot } } : {}),
         faces,
       },
     ];

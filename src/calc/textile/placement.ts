@@ -191,8 +191,9 @@ export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame
     const c = k || j ? { from: !!k?.from || !!j?.from, to: !!k?.to || !!j?.to } : undefined;
     const stopFrom = c?.from ? 0 : trimAt(t.from, [dx, dy]);
     const stopTo = c?.to ? 0 : trimAt(t.to, [-dx, -dy]);
-    const from = c?.from ? 0 : stopFrom || gap;
-    const to = c?.to ? 0 : stopTo || gap;
+    // A jamb at a door's 94 in a corner stops against the post's side
+    const from = c?.from ? (j?.trim.from ?? 0) : stopFrom || gap;
+    const to = c?.to ? (j?.trim.to ?? 0) : stopTo || gap;
     if ((from || to) && runLength(t) - from - to > EPS) out.set(t.id, { from, to, held: { from: stopFrom > 0, to: stopTo > 0 } });
   }
   return out;

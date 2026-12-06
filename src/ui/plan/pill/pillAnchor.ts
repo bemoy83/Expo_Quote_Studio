@@ -103,6 +103,8 @@ export function pillAnchor(v: Variant, sel: PlanSelection): PillAnchor | null {
       return wallAnchor(v, c.wall, 0, wallLength(c.wall))
     case 'free':
       return over(v, box([c.textile.from, c.textile.to]))
+    case 'textileDoor':
+      return over(v, box([c.door.a, c.door.b]))
     case 'object': {
       const f = objectFootprint(place, c.object)
       if (!f) return null
@@ -113,6 +115,8 @@ export function pillAnchor(v: Variant, sel: PlanSelection): PillAnchor | null {
     }
     case 'room':
       return over(v, box(c.room.outline))
+    case 'textileRoom':
+      return over(v, box(c.at.area.outline))
     case 'beam':
       return over(v, box([c.beam.from, c.beam.to]))
     case 'fill':

@@ -224,6 +224,9 @@ export interface TextileDoor {
   swing?: 1 | -1;
   /** The jamb it hangs on: 1 this run's end, −1 the other run's. Omitted: 1. */
   hinge?: 1 | -1;
+  /** In a corner with no run in line (Bjørn 6.12.2026): the door's line turns off this run's end, 1 to its left, −1
+   *  to its right; the end is the corner point, and the swing is the side of the door's own line. Omitted: in line. */
+  turn?: 1 | -1;
 }
 
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall
@@ -255,6 +258,16 @@ export type TextileFill = 'print' | 'white' | 'reuse' | 'none';
 export type FabricFill = Exclude<TextileFill, 'none'>;
 
 /** One face of a textile wall: printed, white, the customer's own or none (X20). */
+/** Byggeregel X22: a room walled in by textile walls with a textile door. Found again by its door (`door`, as
+ *  domain/textile/door.ts names it) and the side of it the room is on (`side`: 1 left of the door's a → b). */
+export interface TextileRoom {
+  id: string;
+  door: string;
+  side: 1 | -1;
+  /** Lager (omitted), Bakrom, Møterom … */
+  label?: string;
+}
+
 export interface TextileFace {
   /** Omitted: printed. */
   fill?: TextileFill;
@@ -355,6 +368,9 @@ export interface Variant {
    */
   decor?: Record<string, PlateDecor>;
   rooms: Room[];
+  /** Byggeregel X22: rooms of textile walls (Bjørn 6.12.2026), read from where the walls stand; stored is only that it
+   *  is a room and its name. Omitted = none. */
+  textileRooms?: TextileRoom[];
   openings: Opening[];
   floor: Floor;
   objects: PlacedObject[];

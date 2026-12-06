@@ -33,13 +33,13 @@ Sist gått gjennom mot `main` 6.12.2026.
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
-- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: døren i et hjørne, der en 94 (2490 på fot, uten fotplate)
-  står som karm og utforing på hengselsiden når en vegg møter der, så bladet går klar av den; valgt tekstildør i pille
-  og skuff (snu slag og hengsel, flytte, dør i veggrisset), fri slagside (D7) for tekstildør, og hengselsiden i dag er
-  alltid karmen på veggen døren er lagret på.
-- **Lager av tekstil** (Bjørn 6.12.2026): du tegner tekstilveggene, og appen kjenner igjen rommet som med Flex i dag,
-  med D7 (fri slagside). Hjørner uten dør er 92LTX (X7), mot standvegger etter X11 og F1. Innvendig uten duk (X20)
-  som standard. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
+- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: skuff for valgt tekstildør (dør i veggrisset), flytte døren
+  langs veggen, og grep på døren.
+- **Tekstildørens blad usynlig mens pekeren er nede** (Bjørn 6.12.2026, iPad): når slagsiden velges ved å trykke og dra,
+  vises dørbladet noen ganger ikke før slipp. Bare Fabric-døra, aldri Flex-døra, og bare på iPad (lar seg ikke
+  gjenskape i Chromium). Parkert denne runden.
+- **Rom av tekstilvegger** (X22, Bjørn 6.12.2026), det som gjenstår: grep på sidene og hjørnene som et Flex-rom (R8),
+  skuff for rommet, og rommet på tilbudet. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, frittstående dør (94 på hengselsiden med fotplate), 94 med glatt kant der

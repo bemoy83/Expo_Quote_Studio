@@ -212,7 +212,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
       pieces.reduce((a, p) => a + p.lm, 0) +
       free.reduce((a, f) => a + partsLm(f.parts), 0) +
       doors.reduce((a, d) => a + partsLm(d.leaf.parts) + partsLm(d.header.parts), 0) +
-      posts.reduce((a, p) => a + p.qty * p.H, 0) / 1000,
+      posts.reduce((a, p) => a + p.qty * p.H, 0) / 1000 +
+      doors.reduce((a, d) => a + (d.post?.H ?? 0), 0) / 1000,
   };
 }
 

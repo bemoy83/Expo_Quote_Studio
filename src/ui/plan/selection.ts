@@ -16,6 +16,8 @@ import type { FloorTile, Foil, FreeTextile, InnerBeam, Opening, PlacedObject, Po
 import { wallCorners, type WallCorner } from '../../domain/textile/cornerJoin'
 import { freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
 import { removeTextile, seenFaces } from '../../domain/textile/edit'
+import { removeTextileDoor, textileDoors, type DoorAt } from '../../domain/textile/door'
+import { removeTextileRoom, textileRooms, type TextileRoomAt } from '../../domain/textile/rooms'
 
 export interface PlanSelection {
   wallId?: string
@@ -47,6 +49,10 @@ export interface PlanSelection {
   upper?: boolean
   /** A door or curtain, chosen in the wall drawer of the wall it stands in. */
   openingId?: string
+  /** A textile door (Byggeregel X21), by its id (domain/textile/door.ts doorId): it has a pill, no drawer yet. */
+  textileDoorId?: string
+  /** A room of textile walls (Byggeregel X22). */
+  textileRoomId?: string
   /** With a door: the surface chosen in the wall drawing, its header or its leaf, to colour and print (Bjørn 18.11.2026);
    *  none: the door itself (type, swing, where it stands). */
   doorSurface?: DoorSurface
@@ -70,13 +76,14 @@ export type DrawerState = 'closed' | 'compact' | 'detail'
 
 /** What a selection is about. The one order a selection is read in: the first field set says it (a selection made by a
  *  click sets only one of these, besides the wall and face a frame, decal or shelf is on). */
-export type Kind = 'corner' | 'fill' | 'lane' | 'textile' | 'foil' | 'shelf' | 'beam' | 'opening' | 'object' | 'room' | 'wall'
+export type Kind = 'corner' | 'fill' | 'lane' | 'textileDoor' | 'textileRoom' | 'textile' | 'foil' | 'shelf' | 'beam' | 'opening' | 'object' | 'room' | 'wall'
 
 /** The kind and id of what a selection is about, without looking it up; null when nothing is selected. */
 export function kindOf(s: PlanSelection): { kind: Kind; id: string } | null {
   if (s.corner) return { kind: 'corner', id: `${s.corner[0]},${s.corner[1]}` }
   if (s.fill) return { kind: 'fill', id: s.fill }
   if (s.lane) return { kind: 'lane', id: `${s.lane.i},${s.lane.j}` }
+  if (s.textileDoorId) return { kind: 'textileDoor', id: s.textileDoorId }
   if (s.textileId) return { kind: 'textile', id: s.textileId }
   if (s.foilId) return { kind: 'foil', id: s.foilId }
   if (s.shelfId) return { kind: 'shelf', id: s.shelfId }
@@ -84,6 +91,7 @@ export function kindOf(s: PlanSelection): { kind: Kind; id: string } | null {
   if (s.openingId) return { kind: 'opening', id: s.openingId }
   if (s.objectId) return { kind: 'object', id: s.objectId }
   if (s.roomId) return { kind: 'room', id: s.roomId }
+  if (s.textileRoomId) return { kind: 'textileRoom', id: s.textileRoomId }
   if (s.wallId) return { kind: 'wall', id: s.wallId }
   return null
 }
@@ -130,6 +138,10 @@ export type Chosen =
   /** A textile wall on foot plates, or on a counter of Disker og podier (`counter`, Byggeregel K24): there the face is
    *  the one that looks out. */
   | { kind: 'free'; textile: FreeTextile; face: FaceKey; counter?: PlacedObject }
+  /** A textile door between two textile walls (Byggeregel X21). */
+  | { kind: 'textileDoor'; door: DoorAt }
+  /** A room of textile walls with a textile door (Byggeregel X22). */
+  | { kind: 'textileRoom'; at: TextileRoomAt }
   | OnWall
 
 /**
@@ -155,9 +167,17 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
       const tile = v.floor.tiles.find((t) => t.i === lane.i && t.j === lane.j)
       return tile ? { kind: 'lane', lane, tile } : null
     }
+    case 'textileDoor': {
+      const door = textileDoors(v).find((x) => x.id === k.id && x.other)
+      return door ? { kind: 'textileDoor', door } : null
+    }
     case 'room': {
       const room = v.rooms.find((x) => x.id === k.id)
       return room ? { kind: 'room', room } : null
+    }
+    case 'textileRoom': {
+      const at = textileRooms(v).find((x) => x.room.id === k.id)
+      return at ? { kind: 'textileRoom', at } : null
     }
     case 'beam': {
       const beam = v.innerBeams?.find((x) => x.id === k.id)
@@ -215,6 +235,8 @@ export function deleteSelection(v: Variant, sel: PlanSelection): { edit: (v: Var
     case 'lane':
       return { edit: (x) => removeLane(x, sel.lane!), select: {} }
     // On a wall the wall drawer stays on its face; on foot plates nothing is left chosen
+    case 'textileDoor':
+      return { edit: (x) => removeTextileDoor(x, k.id), select: {} }
     case 'textile': {
       const on = mountedOn(v, k.id)
       return { edit: (x) => removeTextile(x, k.id), select: on ? { wallId: on.wall.id, side: on.side } : {} }
@@ -227,6 +249,8 @@ export function deleteSelection(v: Variant, sel: PlanSelection): { edit: (v: Var
       return { edit: (x) => removeInnerBeam(x, k.id), select: {} }
     case 'room':
       return { edit: (x) => removeRoom(x, k.id), select: {} }
+    case 'textileRoom':
+      return { edit: (x) => removeTextileRoom(x, k.id), select: {} }
     // The wall drawer stays open on the wall the door stood in
     case 'opening':
       return { edit: (x) => removeOpening(x, k.id), select: doorWall(v, sel) }

@@ -39,8 +39,8 @@ describe('door pose', () => {
     const r = placeTextileDoor(t, RULES, 'f1', [2.5, 2], 'metre', [2.8, 1.4])
     if ('error' in r) throw new Error(r.error)
     const [d] = calc(r.v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.doors
-    expect(d.pose.hinge.a).toEqual([2.95, 2])
+    expect(d.pose.hinge.a).toEqual([2.96, 2])
     expect(d.pose.normal).toEqual([0, -1])
-    expect(d.pose.leaf).toBe(0.94)
+    expect(d.pose.leaf).toBe(0.95)
   })
 })
