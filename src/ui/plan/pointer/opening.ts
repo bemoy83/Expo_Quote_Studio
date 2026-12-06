@@ -14,7 +14,7 @@ import type { P, PointerCtx } from './types'
 /** The wall module or empty stand edge the pen would act on. With `fine` (Shift or «Fin») on a wall: the 1000 module
  *  centred on the pointer in 250 steps along the wall, off its modules too (Byggeregel D8). */
 export function openingEdge(c: Pick<PointerCtx, 'v' | 'hits'>, q: P, fine = false): Module | null {
-  const m = c.hits.moduleAt(q, 0.4)
+  const m = c.hits.moduleAt(q, DOOR_PICK)
   if (m && fine) {
     const w = c.v.walls.find((x) => x.id === m.wallId)
     const L = w ? wallLength(w) : 0
@@ -28,15 +28,19 @@ export function openingEdge(c: Pick<PointerCtx, 'v' | 'hits'>, q: P, fine = fals
   return m ?? (c.hits.onStand(q) ? nearestEdge(c.v.stand, q) : null)
 }
 
+/** How far from a wall or gap the door pens find it, m (openingEdge's moduleAt). */
+const DOOR_PICK = 0.4
+
 /** A door, not a curtain: it has a swing side and a hinge end. */
 export const isDoor = (product: string) => productOf(product)?.opening === 'door'
 
-/** Byggeregel X21: the free-standing textile wall the Tekstildør pen of Fabric is over. The door is put where the
- *  pointer is, in whole metres, Fin 250, Fri 10 mm. */
+/** Byggeregel X21: the free-standing textile wall the Tekstildør pen of Fabric is over, or the open gap between two
+ *  of them, found within 40 cm as a Flex door finds its module. The door is put where the pointer is, in whole metres,
+ *  Fin 250, Fri 10 mm. */
 export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P): { id: string } | undefined {
   if (c.brush?.kind !== 'textileDoor') return undefined
-  // A free-standing textile wall, or an open gap of one door module between two of them (textileDoorGap)
-  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, q)
+  // Right over a free-standing textile wall, else an open gap between two of them (textileDoorGap), else a wall near
+  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK)
 }
 
 /** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it

@@ -34,14 +34,14 @@ export interface TextileArea {
   walls: boolean;
 }
 
-/** The ends of a door module: the jambs' corner points, or the opening's edges at jambs in line. */
+/** The ends of a door module: its jambs' drawn points, half a profile out from the opening. */
 function doorLine(d: DoorAt): [Point, Point] | null {
-  const [p, q] = d.jambs;
-  if (!q) return null;
+  if (!d.jambs[1]) return null;
   const j = cornerJamb();
-  const a: Point = p.corner ? p.run[p.end] : d.a;
-  const b: Point = q.corner ? [r3(d.b[0] + d.dir[0] * j), r3(d.b[1] + d.dir[1] * j)] : d.b;
-  return [a, b];
+  return [
+    [r3(d.a[0] - d.dir[0] * j), r3(d.a[1] - d.dir[1] * j)],
+    [r3(d.b[0] + d.dir[0] * j), r3(d.b[1] + d.dir[1] * j)],
+  ];
 }
 
 function lines(v: Variant): Line[] {
