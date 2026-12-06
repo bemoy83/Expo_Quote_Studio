@@ -58,10 +58,10 @@ exports[`A2: how each address survives the edits > the numbers 1`] = `
     "sketches": 7,
   },
   {
-    "after": 55,
+    "after": 54,
     "before": 58,
     "colours": 59,
-    "coloursCarried": 56,
+    "coloursCarried": 55,
     "edit": "Dør ut",
     "expect": "overstykke og blad blir felt, resten beholdes",
     "keptId": 52,

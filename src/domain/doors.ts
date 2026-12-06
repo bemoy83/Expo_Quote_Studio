@@ -101,9 +101,17 @@ export const doorFace = (v: Variant, w: Wall, o: Opening): 1 | -1 => (w.room ? O
 /** RAL of the door leaf: its own, else the stand's. */
 export const doorRal = (v: Variant, o: Opening): string => leafRal(v, o.id) ?? v.defaultPlate;
 
-/** Turn the module back into wall. */
-export const removeOpening = (v: Variant, id: string): Variant =>
-  openingById(v, id) ? { ...v, openings: v.openings.filter((o) => o.id !== id) } : v;
+/** Take the door or curtain away. In a wall its module turns back into wall; a door section standing on its own (its
+ *  wall is only its module, as the Dør pen draws it on an empty line) goes with it (Bjørn 6.12.2026: a door is not a
+ *  wall, and leaves none behind). */
+export function removeOpening(v: Variant, id: string): Variant {
+  const o = openingById(v, id);
+  if (!o) return v;
+  const openings = v.openings.filter((x) => x.id !== id);
+  const w = v.walls.find((x) => x.id === o.wallId);
+  const alone = !!w && !w.room && !w.id.startsWith('side') && Math.abs(wallLength(w) - 1) < 1e-6;
+  return alone ? { ...v, openings, walls: v.walls.filter((x) => x.id !== w.id) } : { ...v, openings };
+}
 
 /** The room the opening's wall belongs to, if any. */
 export const openingRoom = (v: Variant, o: Opening) => roomOf(v, v.walls.find((w) => w.id === o.wallId));
@@ -438,7 +446,7 @@ export function placeOpening(
 }
 
 /** The door in module `key` turned to a side with free floor (D7): as it is, flipped, or null when neither side is. */
-function clearSwing(v: Variant, key: string, floor?: FloorBoxes): Variant | null {
+export function clearSwing(v: Variant, key: string, floor?: FloorBoxes): Variant | null {
   const o = builtModules(v).find((m) => m.key === key)?.opening;
   const w = o && v.walls.find((x) => x.id === o.wallId);
   if (!o || !w) return v;

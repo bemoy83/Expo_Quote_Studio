@@ -367,8 +367,13 @@ og flyttes inn i regelen når den bygges.
   Gjelder også romsider. Hyller og feltfarge bare på hele 1000-moduler.
   Veggens brudd settes bare ett sted, når veggene skrives på nytt (`replaceWalls`), fra der dørene står; flyttes eller
   endres et rom, beholder dører og forheng sin plass på siden. Kalkylen teller de korte modulene med sine art.nr.
-  En valgt dør eller et forheng har et flyttegrep midt på: dras langs veggen i hele meter, med Shift eller Fin i 250, i
-  planen og i 3D, med Velg og med Dør-pennen. Døren stopper ved veggens ende, en annen åpning, hylle, print eller tekstil.
+  **Flytt og roter som en ting** (Bjørn 6.12.2026: en dør er ikke vegg, men blad og overstykke som en enhet, med ett
+  felles grep for alle ting): i Velg dras døren selv, som et møbel. Et drag på døren flytter døren, ikke veggen, og et
+  klikk velger den. Med Dør-pennen og i 3D har den et flyttegrep midt på. Døren tas ut (i en vegg blir modulen vegg
+  igjen, som Delete; en dørseksjon som står alene, en vegg på bare dørens modul, går med døren og etterlater ingen vegg) og settes der den slippes, slik Dør-pennen ville satt den: i veggmodulen der, i 250 langs en vegg med Shift
+  eller Fin, eller på en tom rutelinje med sin egen veggmodul. Den beholder id, bladfarge, slagside og hengselende, og
+  følger D7. Kan den ikke stå der, stopper den på siste plass bakover langs draget der den kan. Pillen viser «flyttet N».
+  Roter gjør det samme som på veggen den står i: snu-grepet til veggens gruppe (M6), når gruppen står fritt.
   Dør-pennen med Shift eller Fin setter en ny dør eller et forheng på en vegg i 250, midt på pekeren, med de samme grensene.
   *Bjørn 15.11.2026 · `Wall.breaks` · kode `src/domain/grid.ts`, `src/domain/replaceWalls.ts`, `src/domain/rooms.ts`, `src/domain/doors.ts`, `src/ui/plan/grips.ts`, `src/ui/plan/pointer/opening.ts` · test `src/domain/moduleSpans.test.ts`, `src/domain/doorOffMetre.test.ts`, `src/ui/plan/doorGrip.test.ts`*
 ## R · Rom
@@ -808,7 +813,13 @@ og flyttes inn i regelen når den bygges.
   linje eller i hjørne, tas døren over av veggen med samme slag og hengsel, og den andre karmen leses av hvor ting
   står, som for alle dører. Tas veggen bort, blir døren stående alene igjen. Pillen sier «frittstående», og Delete tar
   døren bort.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`*
+  **Flytt og roter** (Bjørn 6.12.2026, som Flex-døra i D8): i Velg dras tekstildøren selv; med Tekstildør-pennen har den
+  et flyttegrep midt i åpningen. Døren tas ut (åpningen fylles igjen, som Delete), og settes der den slippes, slik
+  pennen ville satt den der: i en tekstilvegg, i en åpning, ut fra en fri ende eller alene på gulvet, i hele meter, 250
+  med Fin og 10 mm med Fri. Den beholder slagsiden og hengselenden og følger D7; kan den ikke stå der, stopper den på
+  siste plass bakover langs draget. Planen viser resultatet før slipp, og døren er fortsatt valgt etterpå. Roter gjør
+  det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`*
 
 ## M · Magnet og kobling
 
