@@ -5,7 +5,8 @@
 // worked out again only then.
 import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
-import { DOOR_AIM_MIN, placeOpening } from '../../domain/doors'
+import { placeOpening } from '../../domain/doors'
+import { aimAt } from '../../domain/doorPose'
 import { paintWalls } from '../../domain/edit'
 import { faceSegment, wallFelt, sideOf, type FaceSide } from '../../domain/faces'
 import { applyFloor } from '../../domain/floor/brush'
@@ -352,6 +353,9 @@ function textilePill(r: Exclude<TextileResult, { error: string }>): Pill {
   return { a: t.from, b: t.to, width: 'textile', text: `${mm(f ? f.length / 1000 : 0)}${kind ? ` · ${kind}` : ''}` }
 }
 
+/** What a door held says, Flex or textile: drag out to turn it (the shared door block, doorPose.ts). */
+const DOOR_HELD = 'Dra mot siden døren skal slå · slipp for å sette inn · Esc avbryter'
+
 const doorInvalid = (v: Variant, e: Module): NextOutcome => line({ hint: doorBlocked(v, e.a, e.b), invalid: { seg: [e.a, e.b], width: 'wall' } })
 
 /**
@@ -362,12 +366,11 @@ function doorTarget(v: Variant, e: Module, pen: Extract<Brush, { kind: 'opening'
   const { product, ral, fabric } = pen
   if (!doorAllowed(v, e.a, e.b)) return target(`door:${e.key}`, () => doorInvalid(v, e))
   const door = isDoor(product)
-  const h = e.a[1] === e.b[1]
-  const across = q ? (h ? q.y - e.a[1] : q.x - e.a[0]) : 0
-  const along = q ? (h ? q.x - Math.min(e.a[0], e.b[0]) : q.y - Math.min(e.a[1], e.b[1])) : 0
-  const turn = door && q ? `${Math.abs(across) < DOOR_AIM_MIN ? 0 : Math.sign(across)}:${along < 0.5 ? 0 : 1}` : ''
+  // The key follows the side and the half of the module the pointer is in: the shared aim of a door (doorPose.ts)
+  const aim = door && q ? aimAt(e.a, e.b, q) : null
+  const turn = door && q ? `${aim?.side ?? 0}:${aim?.hinge ?? 0}` : ''
   return target(`door:${e.key}:${product}:${ral ?? ''}:${fabric ?? ''}:${turn}`, () =>
-    line({ edit: (x) => placeOpening(x, e.a, e.b, product, door, door ? q : null, { ral, fabric, floor: floorBoxes }), hint: held && door ? 'Dra mot siden døren skal slå · slipp for å sette inn · Esc avbryter' : null }),
+    line({ edit: (x) => placeOpening(x, e.a, e.b, product, door, door ? q : null, { ral, fabric, floor: floorBoxes }), hint: held && door ? DOOR_HELD : null }),
   )
 }
 
@@ -379,7 +382,7 @@ function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim:
   const r = placeTextileDoor(v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
   if ('error' in r) return target(`tdoor:${id}:none`, () => line({ hint: r.error }))
   const key = JSON.stringify(r.v.textiles.find((t) => t.id === id))
-  return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? 'Dra mot siden døren skal slå · slipp for å sette inn · Esc avbryter' : null }))
+  return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? DOOR_HELD : null }))
 }
 
 /** Print or Dekal on the wall felt at q; hatched where it cannot go, a textile wall says to use Tekstil. */

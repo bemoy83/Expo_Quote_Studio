@@ -136,7 +136,7 @@ export function changedAreas(a: PlanState, b: PlanState, follows: readonly Follo
   const modsOf = ({ v, mods }: PlanState) =>
     mods.map((m) => {
       const w = m.opening && v.walls.find((x) => x.id === m.opening!.wallId)
-      const opening = m.opening && w && { product: m.opening.product, fabric: m.opening.fabric, pose: openingPose(v.stand, w, m.opening) }
+      const opening = m.opening && w && { product: m.opening.product, fabric: m.opening.fabric, pose: openingPose(v.stand, w, m.opening, rules) }
       return { m, look: [m.a, m.b, m.plate, opening ?? m.opening] }
     })
   const walls = diff(modsOf(a), modsOf(b), (x) => x.m.key, (x) => x.look, (x) => modBox(x.m))
@@ -170,7 +170,7 @@ export function changedAreas(a: PlanState, b: PlanState, follows: readonly Follo
       diff(own(a), own(b), (x) => x.f.textileId, (x) => [x.t, x.f.supports, x.f.length, x.f.pos], freeBox),
       diff(cornerPosts(a.v).map((x) => x.p), cornerPosts(b.v).map((x) => x.p), pt, pt, (p) => pointBox(p, POST_PAD)),
       // A textile door (X21) by its opening and the leaf's swing, as a door in a wall
-      diff(a.res.production.doors, b.res.production.doors, (d) => `${pt(d.a)}:${pt(d.b)}`, (d) => [d.hinge, d.swing, d.top], (d) => segBox(d.a, d.b, SWING_PAD)),
+      diff(a.res.production.doors, b.res.production.doors, (d) => `${pt(d.a)}:${pt(d.b)}`, (d) => [d.pose, d.top], (d) => segBox(d.a, d.b, WALL_PAD, SWING_PAD)),
     ),
     [...runs.values()],
     followIds,

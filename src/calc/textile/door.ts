@@ -3,6 +3,7 @@
 // hinges 400 on one jamb, and over it the header, a 43TX frame from the leaf's top (plus air) to the wall's top, bolted
 // at each end through the jamb into a 505 in its opposite channel. The textile on leaf and header follows the wall's
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
+import { poseOf, type DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
 import { textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
@@ -46,9 +47,8 @@ export interface TextileDoorBuild {
   /** The opening in plan: from the stored run's end (`a`) to the other jamb (`b`), m. */
   a: Point;
   b: Point;
-  /** The jamb the leaf hangs on, and the side it swings to: 1 face A of the stored run, −1 face B. */
-  hinge: Point;
-  swing: 1 | -1;
+  /** How it lies in the plan: the shared door pose (domain/doorPose.ts), as a Flex door's (openingPose). */
+  pose: DoorPose;
   /** The wall's top, mm. Up to the standard top the door is the standard set (fixed price). */
   top: number;
   standard: boolean;
@@ -108,8 +108,8 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         pos,
         a: x.a,
         b: x.b,
-        hinge: x.door.hinge === -1 ? x.b : x.a,
-        swing: x.door.swing ?? 1,
+        // Swing: 1 is face A of the stored run (its left); a door at the run's start opens against the run's way
+        pose: poseOf(x.a, x.b, x.door.hinge ?? 1, ((x.door.swing ?? 1) * (x.door.end === 'to' ? 1 : -1)) as 1 | -1, d.leaf.w / 1000),
         top,
         standard: top <= d.standardTop,
         leaf,

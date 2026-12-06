@@ -4,11 +4,11 @@ import { openingPose } from '../../../domain/doors'
 import type { BuiltModule } from '../../../domain/walls'
 import { INK } from '../../colors'
 import { plateColor, productOf, rules } from '../../env'
-import { doorInset } from '../../../rules/rules'
 import type { Layer } from '../../tools'
 import type { PlanSelection } from '../selection'
 import { HALO, HALO_OPACITY, haloWidth, headerCore, headerWidth, wallCore, wallWidth } from '../planStyle'
 import { linePx, usePlanScale } from '../planScale'
+import { DoorMark } from './DoorMark'
 import { Seg } from './Seg'
 import { GONE, useErasing } from './erasing'
 
@@ -64,15 +64,9 @@ export function OpeningMark({ v, m, selected }: { v: Variant; m: BuiltModule; se
   const o = m.opening!
   const w = v.walls.find((x) => x.id === o.wallId)!
   // Where its module lies (off the whole metres too, Byggeregel D8), the hinge and the side it swings to
-  const { ends: [a, b], hinge: hg, normal: n } = openingPose(v.stand, w, o)
+  const pose = openingPose(v.stand, w, o, rules)
+  const [a, b] = pose.ends
   const door = productOf(o.product)?.opening === 'door'
-  const r = rules.door.swing
-  // Hinge: the leaf is centred in the opening, not hung on the post centre; it hangs on either end of the module
-  const k = doorInset(rules)
-  const [ex, ey] = hg.dir
-  const h: Point = [hg.a[0] + ex * k, hg.a[1] + ey * k]
-  // The arc runs from the closed leaf (along the wall) to the open one (along n); its turn depends on both
-  const cw = ex * n[1] - ey * n[0] > 0
   const sc = usePlanScale()
   return (
     <g>
@@ -81,16 +75,9 @@ export function OpeningMark({ v, m, selected }: { v: Variant; m: BuiltModule; se
       <Seg a={a} b={b} stroke={INK} strokeWidth={headerWidth(sc)} />
       <Seg a={a} b={b} stroke={plateColor(m.plate)} strokeWidth={headerCore(sc)} />
       {door ? (
-        <g fill="none" stroke={INK}>
-          <line x1={h[0]} y1={h[1]} x2={h[0] + n[0] * r} y2={h[1] + n[1] * r} strokeWidth={linePx(sc, 1.4)} />
-          <path
-            d={`M${h[0] + ex * r} ${h[1] + ey * r} A${r} ${r} 0 0 ${cw ? 1 : 0} ${h[0] + n[0] * r} ${h[1] + n[1] * r}`}
-            strokeWidth={linePx(sc, 0.6)}
-            strokeDasharray={`${linePx(sc, 3)} ${linePx(sc, 3)}`}
-          />
-        </g>
+        <DoorMark pose={pose} />
       ) : (
-        <path d={curtainPath(a, b, n)} fill="none" stroke={INK} strokeWidth={linePx(sc, 1.2)} strokeLinejoin="round" />
+        <path d={curtainPath(a, b, pose.normal)} fill="none" stroke={INK} strokeWidth={linePx(sc, 1.2)} strokeLinejoin="round" />
       )}
     </g>
   )

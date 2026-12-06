@@ -11,7 +11,7 @@ import { OUTSIDE } from './roomKeys';
 import type { Opening, Point, Stand, Variant, Wall } from './types';
 import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, type BuiltModule } from './walls';
 import { RECIPES } from '../foga/recipes';
-import { DOOR_AIM_MIN } from './doorAim';
+import { aimAt, poseOf, type DoorPose } from './doorPose';
 import { fogaPart } from '../foga/parts';
 import { wallHeight, type Rules } from '../rules/rules';
 import { freeTextiles, wallTextiles } from './textile/mounts';
@@ -247,15 +247,13 @@ export function doorSwing(stand: Stand, w: Wall, o: Opening): 1 | -1 {
 }
 
 /**
- * Where a door or curtain lies in the world, as the plan draws it: its module, the hinge with the way the closed leaf
- * runs, and the unit normal it swings to. The stored opening can say the same with other words (another wall id, module
- * number, explicit swing or hinge on a wall running the other way), so compare this, not the opening.
+ * Where a door or curtain lies in the world, as the plan draws it: the shared door pose (domain/doorPose.ts) of its
+ * module, hung on its hinge end, swinging to its side. The stored opening can say the same with other words (another
+ * wall id, module number, explicit swing or hinge on a wall running the other way), so compare this, not the opening.
  */
-export function openingPose(stand: Stand, w: Wall, o: Opening): { ends: [Point, Point]; hinge: { a: Point; dir: Point }; normal: Point } {
-  const [dx, dy] = wallDirection(w);
-  const s = doorSwing(stand, w, o);
-  const { a, dir } = doorHinge(w, o);
-  return { ends: moduleEnds(w, o.module), hinge: { a, dir }, normal: [-dy * s, dx * s] };
+export function openingPose(stand: Stand, w: Wall, o: Opening, r: Rules): DoorPose {
+  const [a, b] = moduleEnds(w, o.module);
+  return poseOf(a, b, o.hinge ?? 1, doorSwing(stand, w, o), r.door.swing);
 }
 
 /** How deep the floor in front of a door must be free on the side it swings to, m: with the module's 1 m, 1 m²
@@ -378,31 +376,16 @@ export function flipSwing(v: Variant, openingId: string, floor?: FloorBoxes): Va
   };
 }
 
-export { DOOR_AIM_MIN } from './doorAim';
-
 /**
- * The swing side and hinge end a pointer at q gives the door in module `module` of wall w (docs/forhandsvisning.md,
- * «Dør: sikte og retning før slipp»): the side of the wall the pointer is on, and the end of the module it is nearest.
- * Null close to the wall (under DOOR_AIM_MIN): a plain click keeps the defaults. On the stand's edge the door always
- * swings into the stand, so only the hinge follows the pointer there.
+ * The swing side and hinge end a pointer at q gives the door in module `module` of wall w: the shared aim of a door
+ * (domain/doorPose.ts aimAt) along the module. Null close to the wall: a plain click keeps the defaults. On the stand's
+ * edge the door always swings into the stand, so only the hinge follows the pointer there.
  */
 export function doorAim(stand: Stand, w: Wall, module: number, q: { x: number; y: number }): { swing: 1 | -1; hinge: 1 | -1 } | null {
-  const [dx, dy] = wallDirection(w);
-  const s = pointAlong(w, moduleStart(w, module));
-  const across = (q.x - s[0]) * -dy + (q.y - s[1]) * dx;
-  const along = (q.x - s[0]) * dx + (q.y - s[1]) * dy;
-  if (Math.abs(across) < DOOR_AIM_MIN) return null;
-  const swing = isPerimeterWall(stand, w) ? defaultSwing(stand, w) : across > 0 ? 1 : -1;
-  return { swing, hinge: along < 0.5 ? 1 : -1 };
-}
-
-/** Inside the area a door leaf can swing in: the module's length and `reach` m to each side of the wall line. */
-export function inDoorArea(a: Point, b: Point, q: { x: number; y: number }, reach: number): boolean {
-  const x0 = Math.min(a[0], b[0]);
-  const x1 = Math.max(a[0], b[0]);
-  const y0 = Math.min(a[1], b[1]);
-  const y1 = Math.max(a[1], b[1]);
-  return a[1] === b[1] ? q.x >= x0 && q.x <= x1 && Math.abs(q.y - a[1]) <= reach : q.y >= y0 && q.y <= y1 && Math.abs(q.x - a[0]) <= reach;
+  const [a, b] = moduleEnds(w, module);
+  const aim = aimAt(a, b, q);
+  if (!aim) return null;
+  return { swing: isPerimeterWall(stand, w) ? defaultSwing(stand, w) : aim.side, hinge: aim.hinge };
 }
 
 /**
