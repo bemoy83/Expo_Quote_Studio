@@ -42,8 +42,6 @@ Sist gått gjennom mot `main` 5.12.2026.
 - **K17** Lås på skyvedør.
 - **K24** «Perfect-corner»-disk: tekstilrammer som møtes i hjørnet av disken, som en egen disk (Bjørn 5.12.2026). I dag
   ligger rammene utenpå hverandre.
-- **K24, X13** Dra en frittstående tekstilvegg inn på en disk med magnet, som på en systemvegg. I dag settes rammer på
-  disk bare med pennen.
 - **K24** Ramme over bare en del av en diskside. I dag dekker rammene hele den lukkede strekningen.
 
 ## Hylle og heng

@@ -583,7 +583,8 @@ og flyttes inn i regelen når den bygges.
     flate den kan monteres på, tar magneten den, og planen sier «Slipp for å montere på veggen». Slippes den, monteres
     den på siden av veggen den står ved (rett på linjen: siden den kom fra), over det ledige spennet den dekker mest
     (X2, X4), som en strek langs veggen. Med Løsne eller Alt slipper den forbi magneten og kan stå fritt langs veggen
-    (F2); bare rett på veggens linje monteres den da, for der kan den ikke stå fritt.
+    (F2); bare rett på veggens linje monteres den da, for der kan den ikke stå fritt. Det samme gjelder en lukket
+    side av en disk (K24): planen sier da «Slipp for å montere på disken».
   - *Løsne:* samme «Løsne» i pillen som tar vegger fra hverandre (M5) gjør den frittstående der den står, rett foran
     veggen så nær fotplatene tillater (F2), like lang. På en disk gjør «Løsne» den fri der den står, inntil disken
     (K24).
@@ -1127,6 +1128,14 @@ K22 standardvarene og K23 disker over en fotplate.
   - *Kobling:* plassholderen `kobling-disk` («kobling, avklares»), uten pris, like mange som fotplatene etter samme regel
     (minst 2, høyst 3 m mellom, X8). Rammen har ingen fotplater; den står på gulvet, eller 7 mm opp der disken står på
     innsats (K23). Bare utsiden er synlig, så den har én tekstil.
+  - *Dratt inn på disken:* en frittstående tekstilvegg som dras parallelt med en lukket side av disken og kommer
+    innenfor magneten (M4, X13), monteres på disken når den slippes. Bare draget av tekstilveggen gjør det: flyttes
+    disken inntil en frittstående tekstilvegg, står den fortsatt fritt. Rammen tar diskens mål: den dekker de lukkede
+    strekningene den overlapper, like høy som disken og én per høyde, som om pennen hadde satt den (Bjørn 6.12.2026).
+    Siden som vender ut, beholder duk og motiv, og siden mot disken huskes. Er målene endret, sier meldingen det, for
+    eksempel «Montert på disken: 1 020 × 1 040, var 2 000 × 2 540». «Løsne» gjør den fri med diskens mål, slik en
+    ramme tatt av en vegg spenner det den gjorde der. En side som er åpen der den slippes, eller som har ramme fra før,
+    tar den ikke.
   - *Tilbud og tegning:* samme tekstilvegg og samme linje per størrelse («på disk»), samme skuff uten mål og grep (målene
     er diskens). En 6560 med tekstil er fortsatt 6560, med en linje for tekstilen.
   - *Bak rammen:* en del av disken som en ramme dekker (midten av delen under rammen), tar ikke print eller dekal (K20),
@@ -1134,7 +1143,7 @@ K22 standardvarene og K23 disker over en fotplate.
     tekstilvegg». Print og dekaler som lå der, tas bort når rammen settes på. Platens farge står (som på vegg). Diskens
     skuff og «Disker sett utenfra» på arbeidsordren tegner rammen utenpå platene, med duken og motivet som vender ut
     (Bjørn 6.12.2026).
-  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts`, `src/domain/podiumDecor.ts` (`clearFramedDecor`), `src/ui/plan/podiumDrawer/podiumView.ts` (`sideFrames`) · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`, `src/ui/counterFrameDecor.test.ts`*
+  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts`, `src/domain/podiumDecor.ts` (`clearFramedDecor`), `src/domain/textile/mount.ts` (`counterMountDrag`), `src/ui/plan/podiumDrawer/podiumView.ts` (`sideFrames`) · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`, `src/ui/counterFrameDecor.test.ts`, `src/domain/textile/counterMount.test.ts`*
 
 ## P · Plukkliste og arbeidsordre
 
