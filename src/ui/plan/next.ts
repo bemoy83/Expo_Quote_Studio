@@ -289,8 +289,9 @@ function targetOf(p: NextInput): NextTarget | null {
   if (pens.decorTool) return decorTarget(p, hover)
   if (pens.textileDoorTool) {
     // Byggeregel X21: the Tekstildør pen over a free-standing textile wall puts a textile door in it
-    const run = textileDoorRun({ v, brush }, hover)
-    return run ? textileDoorTarget(v, run.id, hover, textileStepOf(!!p.fine, !!p.free), null) : null
+    const step = textileStepOf(!!p.fine, !!p.free)
+    const run = textileDoorRun({ v, brush }, hover, step)
+    return run ? textileDoorTarget(v, run.id, hover, step, null) : null
   }
   if (pens.openingTool && brush?.kind === 'opening') {
     const e = openingEdge({ v, hits }, hover, !!p.fine)
@@ -380,7 +381,7 @@ function doorTarget(v: Variant, e: Module, pen: Extract<Brush, { kind: 'opening'
 function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim: P | null): NextTarget {
   const r = placeTextileDoorClear(v, id, q, step, aim)
   if ('error' in r) return target(`tdoor:${id}:none`, () => line({ hint: r.error }))
-  const key = JSON.stringify(r.v.textiles.find((t) => t.id === id))
+  const key = JSON.stringify([r.v.textiles.find((t) => t.id === id), r.v.freeDoors?.find((f) => f.id === r.door)])
   return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? DOOR_HELD : null }))
 }
 

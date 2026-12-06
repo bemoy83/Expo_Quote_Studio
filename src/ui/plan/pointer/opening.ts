@@ -5,7 +5,7 @@ import { doorBlocked } from '../../../domain/walls'
 import { clearTextileSwing, DOOR_NO_SWING, placeOpening, swingBlocked } from '../../../domain/doors'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
-import { placeTextileDoor, textileDoorEnd, textileDoorGap } from '../../../domain/textile/door'
+import { placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap } from '../../../domain/textile/door'
 import type { Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
@@ -37,11 +37,12 @@ export const isDoor = (product: string) => productOf(product)?.opening === 'door
 /** Byggeregel X21: the free-standing textile wall the Tekstildør pen of Fabric is over, or the open gap between two
  *  of them, found within 40 cm as a Flex door finds its module. The door is put where the pointer is, in whole metres,
  *  Fin 250, Fri 10 mm. */
-export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P): { id: string } | undefined {
+export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P, step: TextileStep = 'metre'): { id: string } | undefined {
   if (c.brush?.kind !== 'textileDoor') return undefined
-  // Right over a free-standing textile wall, else an open gap between two of them (textileDoorGap), else a wall near
-  // …or open floor out from a free end, the door on its own 194 (X23)
-  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK)
+  // Right over a free-standing textile wall, else an open gap between two of them (textileDoorGap), else open floor
+  // out from a free end, the door on its own 194 (X23), else a wall near, else open floor: the door on its own, its
+  // walls drawn to it later (Bjørn 6.12.2026: in any order), as a Flex door on an empty edge
+  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK) ?? textileDoorFloor(c.v, q, step)
 }
 
 /** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it

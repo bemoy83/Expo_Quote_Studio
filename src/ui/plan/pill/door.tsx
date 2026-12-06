@@ -81,7 +81,7 @@ export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'text
   const standard = catalog.system.textileDoor.standard
   return {
     name: productOf(standard)?.name ?? 'Tekstildør med overstykke',
-    meta: `i tekstilvegg · ${mm(doorOpening(RECIPES.textileDoor) / 1000)}`,
+    meta: `${c.door.owner ? 'i tekstilvegg' : 'frittstående'} · ${mm(doorOpening(RECIPES.textileDoor) / 1000)}`,
     body: (
       <>
         {canFlipTextileDoor(v, id, floorBoxes) && (
@@ -95,6 +95,6 @@ export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'text
       </>
     ),
     remove,
-    removeLabel: 'Gjør om til tekstilvegg (Delete)',
+    removeLabel: c.door.owner ? 'Gjør om til tekstilvegg (Delete)' : 'Fjern døren (Delete)',
   }
 }

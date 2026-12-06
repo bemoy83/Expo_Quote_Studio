@@ -21,10 +21,10 @@ export type PlaceWhat = 'opening' | 'textileDoor' | 'decor' | 'object'
 const CLICK: Record<Exclude<PlaceWhat, 'opening' | 'textileDoor'>, (c: PointerCtx, q: P) => void> = { decor: decorClick, object: objectClick }
 
 /** What the pen would act on at q, as a key: a release stores only on the same key as the press. */
-export function placeKey(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'> & { fine?: boolean }, what: PlaceWhat, q: P): string {
+export function placeKey(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'> & { fine?: boolean; free?: boolean }, what: PlaceWhat, q: P): string {
   const { v, hits, brush } = c
   if (what === 'textileDoor') {
-    const t = textileDoorRun(c, q)
+    const t = textileDoorRun(c, q, textileStepOf(!!c.fine, !!c.free))
     return t ? `tdoor:${t.id}` : 'none'
   }
   if (what === 'opening') return openingEdge(c, q, c.fine)?.key ?? 'none'
@@ -51,7 +51,7 @@ export function startPlace(c: PointerCtx, what: PlaceWhat, q: P): Drag {
 
 /** A textile door pressed (X21): where a release puts it, so dragging out turns it without moving it (as a Flex door). */
 function pressedTextileDoor(c: PointerCtx, q: P, fine: boolean): Extract<Drag, { kind: 'place' }>['tdoor'] {
-  const run = textileDoorRun(c, q)
+  const run = textileDoorRun(c, q, textileStepOf(fine, c.free))
   if (!run) return undefined
   const r = placeTextileDoor(c.v, rules, run.id, [q.x, q.y], textileStepOf(fine, c.free))
   return 'error' in r ? undefined : { id: run.id, at: q, a: r.a, b: r.b }

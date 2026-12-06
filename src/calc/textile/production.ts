@@ -207,7 +207,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     freeLm: free.reduce((a, f) => a + f.length, 0) / 1000,
     textileWires: [...wiresAt, ...cornerAt.values()],
     cornerPosts: posts,
-    textilePosts: [...posts194, ...doors.flatMap((d) => (d.own ? [d.own] : []))],
+    textilePosts: [...posts194, ...doors.flatMap((d) => d.own)],
     area:
       pieces.filter((p) => madeFabric(p.fill)).reduce((a, p) => a + p.area, 0) +
       free.flatMap((f) => f.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0) +

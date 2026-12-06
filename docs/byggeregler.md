@@ -800,7 +800,15 @@ og flyttes inn i regelen når den bygges.
   også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
   Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/ui/plan/pointer/opening.ts` · test `src/calc/textile/posts.test.ts`*
+  **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
+  døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
+  rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm
+  med Fri. Hver karm er en Flex-stolpe der, ellers en egen 194 på fotplate. Ingenting kan stå i modulen, og den må stå
+  på standen. Døren lagres for seg (`Variant.freeDoors`). Tegnes en tekstilvegg som ender i et av dørens punkter, i
+  linje eller i hjørne, tas døren over av veggen med samme slag og hengsel, og den andre karmen leses av hvor ting
+  står, som for alle dører. Tas veggen bort, blir døren stående alene igjen. Pillen sier «frittstående», og Delete tar
+  døren bort.
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`*
 
 ## M · Magnet og kobling
 

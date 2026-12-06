@@ -95,17 +95,17 @@ export function buildTextile(c: BuildContext) {
   // Byggeregel X21: a door in a textile wall, leaf and header in 43TX between the runs that are its jambs, standing as
   // they do on the foot plates' thickness; the textile on each as the wall's faces have it (none inside a lager, X20)
   for (const d of res.production.doors) {
+    // A door on its own (no run holds it) is picked as nothing yet
     const t = v.textiles.find((x) => x.id === d.textileId)
-    if (!t) continue
-    const glow = selectGlow(sel.textileId === t.id)
+    const glow = selectGlow(!!t && sel.textileId === t.id)
     const alu = mat('textile', ALU, { ...ALU_FINISH, ...glow })
-    const tag: Tag = { layer: 'textile', pick: { textileId: t.id } }
+    const tag: Tag = t ? { layer: 'textile', pick: { textileId: t.id } } : { layer: 'textile' }
     const [ox, oy] = [d.b[0] - d.a[0], d.b[1] - d.a[1]]
     const L0 = Math.hypot(ox, oy) || 1
     // Byggeregel X23: its own 194 stands on a foot plate 750 (80 along the door line, 500 across); the post is drawn
     // with the other 194s
-    if (d.own) {
-      const [x, y] = d.own.p
+    for (const o of d.own) {
+      const [x, y] = o.p
       along([x - (ox / L0) * 0.04, y - (oy / L0) * 0.04], [x + (ox / L0) * 0.04, y + (oy / L0) * 0.04], 0.08, PLATE, 0.5, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
     }
     const [ux, uy] = [ox / L0, oy / L0]
