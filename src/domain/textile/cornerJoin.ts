@@ -147,8 +147,8 @@ export function joinCorner(v: Variant, at: Point): Variant {
   return join(v, a, wa, b, wb) ?? v;
 }
 
-/** Byggeregel X23: a corner where textile walls on foot plates end: a 92LTX (`post` false) or a 194, and whether a door's
- *  jamb there forces the 194 (`forced`). */
+/** Byggeregel X23: a corner where textile walls on foot plates end: a 92LTX (`post` false) or a 194, and whether the 194
+ *  is the only way (`forced`): a door's jamb there, a T, a cross. */
 export interface FreeCorner {
   at: Point;
   ids: string[];
@@ -164,8 +164,12 @@ export function freeCorners(v: Variant): FreeCorner[] {
     for (const p of [t.from, t.to]) {
       const k = `${p[0]},${p[1]}`;
       if (out.has(k)) continue;
-      const ids = runs.filter((o) => same(o.from, p) || same(o.to, p)).map((o) => o.id);
-      if (ids.length >= 2) out.set(k, { at: p, ids, post: postAt(v, p), forced: doorPostAt(v, p) });
+      const at = runs.filter((o) => same(o.from, p) || same(o.to, p));
+      const ids = at.map((o) => o.id);
+      // A T, a cross or two in line meet only on a 194 (a 92LTX makes corners only)
+      const dir = (o: (typeof at)[number]) => (Math.abs(o.to[0] - o.from[0]) > EPS ? 'h' : 'v');
+      const tee = at.length > 2 || (at.length === 2 && dir(at[0]) === dir(at[1]));
+      if (ids.length >= 2) out.set(k, { at: p, ids, post: postAt(v, p), forced: tee || doorPostAt(v, p) });
     }
   }
   return [...out.values()];

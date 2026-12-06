@@ -19,6 +19,7 @@ import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, st
 import { onSpan, wallDirection } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
 import { doorEnds, textileDoors } from './door';
+import { postAt } from './posts';
 
 export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
@@ -118,7 +119,11 @@ export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 
   for (const o of others) {
     const c = contact(t, o);
     if (c.kind === 'none') continue;
-    if (c.kind === 'line') return 'Tekstilvegger kan ikke stå oppå hverandre';
+    if (c.kind === 'line') {
+      // End to end in line on a 194, in a T or a cross (Byggeregel X23)
+      if (c.touchOnly && onPost(t, o)) continue;
+      return 'Tekstilvegger kan ikke stå oppå hverandre';
+    }
     if (!isEnd(t, c.p) || !isEnd(o, c.p)) return 'Tekstilvegger kan bare møtes ende mot ende i et hjørne';
   }
   return null;
@@ -134,7 +139,13 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
   let run: FreeTextile = { id: nextId(v.textiles.map((t) => t.id), 'ft'), from: a, to: b };
   let rest = freeTextiles(v);
   for (;;) {
-    const join = rest.find((o) => contact(run, o).kind === 'line');
+    // In line, overlapping or end to end; not across a 194, where they meet in a T or a cross (Byggeregel X23)
+    const join = rest.find((o) => {
+      const c = contact(run, o);
+      if (c.kind !== 'line') return false;
+      const at = [o.from, o.to].find((p) => isEnd(run, p));
+      return !(c.touchOnly && at && postAt(v, at));
+    });
     if (!join) break;
     const s = span(run);
     const o = span(join);
@@ -146,9 +157,88 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
     run = { ...join, from: forward ? at(lo) : at(hi), to: forward ? at(hi) : at(lo) };
     rest = rest.filter((x) => x.id !== join.id);
   }
-  const why = blocked(v, rules, run, rest);
-  if (why) return { error: why };
-  return { v: { ...v, textiles: [...v.textiles.filter((x) => !standsFree(v, x.id) || rest.includes(x)), run] }, id: run.id };
+  // Byggeregel X23: ending on the middle of another run, or crossing it, makes a T or a cross on a 194
+  const ids = new Set([...v.textiles.map((t) => t.id), run.id]);
+  const tee = teeSplit([run], rest, ids);
+  for (const piece of tee.runs) {
+    const why = blocked(v, rules, piece, [...tee.rest, ...tee.runs.filter((x) => x !== piece)]);
+    if (why) return { error: why };
+  }
+  const kept = new Map(tee.rest.map((x) => [x.id, x]));
+  const textiles = v.textiles.flatMap((x) => (standsFree(v, x.id) && !kept.has(x.id) && !tee.split.has(x.id) ? [] : tee.split.get(x.id) ?? [kept.get(x.id) ?? x]));
+  return { v: { ...v, textiles: [...textiles, ...tee.runs] }, id: tee.runs[0].id };
+}
+
+/** Do t and o meet end to end at a point where one of them stands at a 194? */
+function onPost(t: Pick<FreeTextile, 'from' | 'to' | 'posts'>, o: Pick<FreeTextile, 'from' | 'to' | 'posts'>): boolean {
+  const at = [o.from, o.to].find((p) => isEnd(t, p));
+  if (!at) return false;
+  const flagged = (x: typeof t) => (x.posts ?? []).some((e) => same(x[e], at));
+  return flagged(t) || flagged(o);
+}
+
+/** A run split at p into the part before (its id) and after (a new id), each holding its doors and posts at its own
+ *  ends, and a 194 at p (Byggeregel X23). */
+function splitRun(t: FreeTextile, p: Point, id: string): [FreeTextile, FreeTextile] {
+  const keep = (e: 'from' | 'to', x: FreeTextile): FreeTextile => {
+    const doors = (t.doors ?? []).filter((d) => d.end === e);
+    const posts = [...(t.posts ?? []).filter((x) => x === e), e === 'from' ? 'to' : 'from'] as ('from' | 'to')[];
+    const { doors: _d, posts: _p, ...base } = x;
+    return { ...base, ...(doors.length ? { doors } : {}), posts };
+  };
+  return [keep('from', { ...t, to: p }), keep('to', { ...t, id, from: p })];
+}
+
+/** With a 194 at p on the ends of t there. */
+function postOn(t: FreeTextile, p: Point): FreeTextile {
+  const here = (['from', 'to'] as const).filter((e) => same(t[e], p));
+  return { ...t, posts: [...new Set([...(t.posts ?? []), ...here])] };
+}
+
+/**
+ * Byggeregel X23 (Bjørn 6.12.2026: the 194 is a four-way coupling point): where one of the new `runs` ends on the middle
+ * of a standing run, or the other way, or they cross, the one passing through is split there, and a 194 stands at the
+ * point with every end there coupled to it. A 92LTX makes corners, never a T. Returns the new runs (pieces), the
+ * standing runs not split (with their posts), and the split ones by id.
+ */
+function teeSplit(runs: FreeTextile[], rest: FreeTextile[], ids: Set<string>): { runs: FreeTextile[]; rest: FreeTextile[]; split: Map<string, FreeTextile[]> } {
+  const fresh = () => {
+    const id = nextId([...ids], 'ft');
+    ids.add(id);
+    return id;
+  };
+  const split = new Map<string, FreeTextile[]>();
+  let others = [...rest];
+  let mine = [...runs];
+  for (let guard = 0; guard < 50; guard++) {
+    let changed = false;
+    for (const r of mine) {
+      for (const o of others) {
+        const c = contact(r, o);
+        if (c.kind !== 'point' || (isEnd(r, c.p) && isEnd(o, c.p))) continue;
+        const p = c.p;
+        const rs = isEnd(r, p) ? [postOn(r, p)] : splitRun(r, p, fresh());
+        const os = isEnd(o, p) ? [postOn(o, p)] : splitRun(o, p, fresh());
+        mine = mine.flatMap((x) => (x === r ? rs : [x]));
+        others = others.flatMap((x) => (x === o ? os : [x]));
+        // The standing run's pieces, kept by the id it had
+        const root = [...split].find(([, xs]) => xs.includes(o))?.[0] ?? o.id;
+        if (os.length > 1 || split.has(root)) split.set(root, (split.get(root) ?? [o]).flatMap((x) => (x === o ? os : [x])));
+        changed = true;
+        break;
+      }
+      if (changed) break;
+    }
+    if (!changed) break;
+  }
+  // Every end at a 194 point is coupled to it
+  const points = [...mine, ...others].flatMap((t) => (t.posts ?? []).map((e) => t[e]));
+  const couple = (t: FreeTextile) => points.reduce((x, p) => (isEnd(x, p) ? postOn(x, p) : x), t);
+  mine = mine.map(couple);
+  others = others.map(couple);
+  const inSplit = new Set([...split.values()].flat().map((x) => x.id));
+  for (const [k, xs] of split) split.set(k, xs.map((x) => others.find((y) => y.id === x.id) ?? x));
+  return { runs: mine, rest: others.filter((x) => !inSplit.has(x.id)), split };
 }
 
 /** The run under q, within `within` metres: free-standing, or on a counter (K24) within its own depth and a little, so

@@ -1,4 +1,5 @@
 // Checks Byggeregel X5 (docs/byggeregler.md).
+import { textilePosts } from './posts';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../rules/rules';
 import { addFreeTextile, cornerEnds, fitFreeTextiles, moveFreeTextile, rotateFreeTextile } from './free';
@@ -17,6 +18,12 @@ const draw = (v: Variant, a: Point, b: Point) => {
 const err = (v: Variant, a: Point, b: Point) => {
   const r = addFreeTextile(v, RULES, a, b);
   return 'error' in r ? r.error : null;
+};
+
+const postsAfter = (v: Variant, a: Point, b: Point) => {
+  const r = addFreeTextile(v, RULES, a, b);
+  if ('error' in r) throw new Error(r.error);
+  return [...textilePosts(r.v).values()].map((x) => x.p);
 };
 
 describe('frittstående tekstilvegg', () => {
@@ -41,10 +48,10 @@ describe('frittstående tekstilvegg', () => {
     const ends = cornerEnds(v);
     expect(ends.get(freeTextiles(v)[0].id)).toEqual({ to: [0, 1] });
     expect(ends.get(freeTextiles(v)[1].id)).toEqual({ from: [-1, 0] });
-    expect(err(v, [2, 1], [2, 3])).toMatch(/ende mot ende/);
-    expect(err(v, [2, 2], [2, 3])).toMatch(/ende mot ende/);
-    // In line with the second run through the corner: joins it, which then crosses the first run
-    expect(err(v, [3, 2], [3, 1])).toMatch(/ende mot ende/);
+    // A cross, a T or a run through the corner is no longer refused: it meets the others on a 194 (Byggeregel X23)
+    expect(postsAfter(v, [2, 1], [2, 3])).toEqual([[2, 2]]);
+    expect(postsAfter(v, [2, 2], [2, 3])).toEqual([[2, 2]]);
+    expect(postsAfter(v, [3, 2], [3, 1])).toEqual([[3, 2]]);
   });
   it('never in or through a system wall, but may stand up against one (F1)', () => {
     expect(err(base(), [1, 0], [3, 0])).toMatch(/står i systemveggen/);

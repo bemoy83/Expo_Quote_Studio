@@ -57,6 +57,9 @@ export interface TextileDoorBuild {
   leaf: DoorFrame;
   header: DoorFrame;
   faces: DoorFace[];
+  /** Byggeregel X23: the door's own 194 as its other jamb, where nothing is there to couple to: as tall as the wall, on a
+   *  foot plate 750 with its 795 in the centre channel (Bjørn 6.12.2026), mm. */
+  own?: { p: Point; H: number };
 }
 
 const mm = (m: number) => Math.round(m * 1000);
@@ -118,6 +121,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         leaf,
         header,
         faces,
+        ...(x.own ? { own: { p: x.own, H: top } } : {}),
       },
     ];
   });

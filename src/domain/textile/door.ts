@@ -51,12 +51,15 @@ export interface DoorAt {
    *  wall's end, in a T or in line; all channels of Flex and Fabric are alike). Neither: the door has only one jamb and
    *  is not built. */
   post?: Point;
+  /** Neither: a 194 of its own stands there as the other jamb, on a foot plate with its pin in the centre channel
+   *  (Byggeregel X23, Bjørn 6.12.2026: the door's own hinge post where it cannot couple onto a wall). */
+  own?: Point;
   /** The jambs at `a` and at `b` (the second only when `other` is there). */
   jambs: [Jamb, Jamb?];
 }
 
 /** Is the door built: both jambs there, a textile wall or a Flex post? */
-export const doorBuilt = (d: Pick<DoorAt, 'other' | 'post'>) => !!(d.other || d.post);
+export const doorBuilt = (d: Pick<DoorAt, 'other' | 'post' | 'own'>) => !!(d.other || d.post || d.own);
 
 /** Is there a Flex post at p a door coming along `out` can end on: an end of a wall module there (every module ends
  *  on a post), and no wall going from it back into the opening. */
@@ -120,7 +123,9 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
       }
       // Else a Flex post there
       const post = !second && (postAt(v, c) || flexPostAt(v, c, out)) ? c : undefined;
-      return { id: doorId(t.id, door.end), owner: t, door, a, b, dir: out, ...(second ? { other: second.run } : {}), ...(post ? { post } : {}), jambs: [first, second] as [Jamb, Jamb?] };
+      // Else its own 194 (Byggeregel X23)
+      const own = !second && !post && clearOfWalls(v, c) ? c : undefined;
+      return { id: doorId(t.id, door.end), owner: t, door, a, b, dir: out, ...(second ? { other: second.run } : {}), ...(post ? { post } : {}), ...(own ? { own } : {}), jambs: [first, second] as [Jamb, Jamb?] };
     }),
   );
 }
@@ -201,6 +206,7 @@ export function placeTextileDoor(
   aim?: Point | null,
 ): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
   if (id.startsWith(GAP)) return fillDoorGap(v, rules, id, aim);
+  if (id.startsWith(END)) return doorAtEnd(v, rules, id, aim);
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Døren settes i en frittstående tekstilvegg' };
   const H = t.height ?? fullTextileHeight(rules);
@@ -275,6 +281,78 @@ export function placeTextileDoor(
 }
 
 const GAP = 'gap:';
+const END = 'end:';
+
+/**
+ * Byggeregel X23 (Bjørn 6.12.2026): a door out from a free end of a textile wall into open floor, on its own 194 as the
+ * other jamb, on a foot plate. In line with the run, or turned off its end; nothing may stand in the door module or on
+ * the post's point. The pen's target near q, as `end:<run>:<end>:<turn>`, and the opening.
+ */
+export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within = 0.4): { id: string; a: Point; b: Point } | undefined {
+  const runs = freeTextiles(v);
+  const M = doorModule();
+  const j = cornerJamb();
+  for (const turn of [0, 1, -1] as const) {
+    for (const t of runs) {
+      for (const end of ['from', 'to'] as const) {
+        const p = t[end];
+        if ((t.doors ?? []).some((x) => x.end === end) || runs.some((o) => o !== t && (near(o.from, p) || near(o.to, p)))) continue;
+        const u = outOf(t, end);
+        const o: Point = turn === 0 ? u : turn === 1 ? left(u) : [-left(u)[0], -left(u)[1]];
+        const rx = q.x - p[0];
+        const ry = q.y - p[1];
+        const along = rx * o[0] + ry * o[1];
+        if (along < 0 || along > M || Math.abs(rx * -o[1] + ry * o[0]) > within) continue;
+        const c: Point = [r3(p[0] + o[0] * M), r3(p[1] + o[1] * M)];
+        const seg = { from: p, to: c };
+        const touches = (r: Pick<FreeTextile, 'from' | 'to'>) => {
+          const k = contact(r, seg);
+          if (k.kind === 'none') return true;
+          if (k.kind === 'line') return k.touchOnly && !near(r.from, c) && !near(r.to, c);
+          return near(k.p, p);
+        };
+        if (!runs.every(touches) || !v.walls.every((w) => wallModules(w).every((m) => contact({ from: m.a, to: m.b }, seg).kind === 'none'))) continue;
+        const a: Point = [r3(p[0] + o[0] * j), r3(p[1] + o[1] * j)];
+        return { id: `${END}${t.id}:${end}:${turn}`, a, b: [r3(a[0] + o[0] * openingWidth()), r3(a[1] + o[1] * openingWidth())] };
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Byggeregel X23: the door put at the free end `id` (textileDoorEnd), turned toward `aim`. */
+function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+  const [runId, end, turnText] = id.slice(END.length).split(':');
+  const t = freeTextiles(v).find((x) => x.id === runId);
+  if (!t || (end !== 'from' && end !== 'to')) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
+  const H = t.height ?? fullTextileHeight(rules);
+  if (H < RECIPES.textileDoor.standardTop / 1000 - EPS) return { error: `En tekstildør trenger en vegg på minst ${String(RECIPES.textileDoor.standardTop / 1000).replace('.', ',')} m` };
+  const base: TextileDoor = { end, ...(turnText === '1' ? { turn: 1 } : turnText === '-1' ? { turn: -1 } : {}) };
+  const x = withDoorOn(v, t, base);
+  if (!x) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
+  const aimed = aim ? aimAt(x.a, x.b, { x: aim[0], y: aim[1] }) : null;
+  const door: TextileDoor = { ...base, swing: aimed ? ((aimed.side * swingSign(base)) as 1 | -1) : 1, ...(aimed?.hinge === -1 ? { hinge: -1 } : {}) };
+  return { v: { ...v, textiles: v.textiles.map((o) => (o.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : o)) }, door: doorId(t.id, end), a: x.a, b: x.b };
+}
+
+/** No system wall module through `p`: a door against a wall mid-felt has no post of its own yet (ikke-bygget). */
+function clearOfWalls(v: Pick<Variant, 'walls'>, p: Point): boolean {
+  return v.walls.every((w) =>
+    wallModules(w).every((m) => {
+      const dx = m.b[0] - m.a[0];
+      const dy = m.b[1] - m.a[1];
+      const l2 = dx * dx + dy * dy || 1;
+      const k = Math.max(0, Math.min(1, ((p[0] - m.a[0]) * dx + (p[1] - m.a[1]) * dy) / l2));
+      return Math.hypot(p[0] - m.a[0] - dx * k, p[1] - m.a[1] - dy * k) > 0.03;
+    }),
+  );
+}
+
+/** The door `door` on run `t`, as it would stand. */
+function withDoorOn(v: Variant, t: FreeTextile, door: TextileDoor): DoorAt | undefined {
+  const next = { ...v, textiles: v.textiles.map((o) => (o.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : o)) };
+  return textileDoors(next).find((d) => d.id === doorId(t.id, door.end));
+}
 
 /** An open gap the pen can put a door in: from run `t`'s end `end` (its drawn point `p`), out along `out` (in line, or
  *  turned `turn` off a corner), `g` m to the end of run `far` (in line or at a right angle). */

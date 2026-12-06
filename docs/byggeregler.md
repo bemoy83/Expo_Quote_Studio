@@ -791,7 +791,16 @@ og flyttes inn i regelen når den bygges.
   Er hjørnet en karm for en tekstildør, er det alltid 194: 92LTX har bare tekstilspor, så hengsler og overstykke har
   ingenting å feste i. Der står bladet i hengsel 400 og overstykket boltes i stolpens kanal, og dørmodulen er fortsatt
   1000 c/c mellom tegnede punkter. Valget lagres på rammenes ender (`Textile.posts`), så det følger med når de flyttes.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx` · test `src/calc/textile/posts.test.ts`*
+  **T og kryss** (Bjørn 6.12.2026: stolpen er et fireveis koblingspunkt): tegnes en tekstilvegg til midten av en annen,
+  eller tvers over den, deles veggen som går gjennom i punktet, og alle endene der står mot en 194 (en 92LTX lager
+  bare hjørner). Stolpens kost deles likt på rammene som ender mot den. Tas veggen i T-en bort, blir de to i linje én
+  vegg igjen, uten stolpe.
+  **Egen hengselstolpe** (Bjørn 6.12.2026): har døren verken tekstilvegg eller Flex-stolpe som andre karm, står en 194
+  der, på en fotplate 750 med søylen 795 i senterkanalen (som 94), like høy som veggen. Tekstildør-pennen finner da
+  også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
+  på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
+  Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/ui/plan/pointer/opening.ts` · test `src/calc/textile/posts.test.ts`*
 
 ## M · Magnet og kobling
 
@@ -800,7 +809,7 @@ Felles for innervegger og frittstående tekstilvegger (Bjørn 20.11.2026, plan
 ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](https://claude.ai/artifact/CY3w79LdPnavwrR6MVKXiB)).
 
 - **M1 Hva som er koblet.** Bare det byggesystemet fester: to systemvegger der en ende står på den andre (et hjørne, en
-  T, ende mot ende), to frittstående tekstilvegger i et 92LTX-hjørne (X7), og en tekstilvegg montert på en systemvegg
+  T, ende mot ende), to frittstående tekstilvegger i et 92LTX-hjørne (X7) eller på en 194 i hjørne, T eller kryss (X23), og en tekstilvegg montert på en systemvegg
   (X13), som da er en del av veggen. En tekstilvegg som ender mot en systemvegg, eller en systemvegg som ender mot en
   tekstilvegg, står bare inntil: det finnes ikke beslag for den T-en (Bjørn 21.11.2026). Koblingen lagres ikke, den
   leses av hvor delene står (som V10). Delene som henger sammen slik, er en gruppe: vegger eller tekstilvegger, aldri

@@ -2,12 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
-import { placeTextileDoor, textileDoorGap, textileDoors } from '../../domain/textile/door';
+import { placeTextileDoor, textileDoorEnd, textileDoorGap, textileDoors } from '../../domain/textile/door';
 import { cornerEnds } from '../../domain/textile/corners';
 import { freeCorners } from '../../domain/textile/cornerJoin';
 import { setTextilePost, textilePosts } from '../../domain/textile/posts';
 import type { Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
+import { addFreeTextile } from '../../domain/textile/free';
+import { removeTextile } from '../../domain/textile/edit';
 import { calc } from '../calc';
 
 const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
@@ -60,3 +62,68 @@ describe('Byggeregel X23: stolpe 194', () => {
     expect(run(g.v).production.doors).toHaveLength(1);
   });
 });
+
+describe('Byggeregel X23: T og kryss på 194', () => {
+  const line: Variant = { ...base, textiles: [{ id: 'a', from: [1, 2], to: [5, 2] }] };
+  it('a run drawn to the middle of another makes a T: the one passing through is split, a 194 at the point', () => {
+    const r = addFreeTextile(line, RULES, [3, 4], [3, 2]);
+    if ('error' in r) throw new Error(r.error);
+    const ends = r.v.textiles.map((t) => [t.id, t.from, t.to, t.posts]);
+    expect(ends).toEqual([
+      ['a', [1, 2], [3, 2], ['to']],
+      ['ft2', [3, 2], [5, 2], ['from']],
+      ['ft1', [3, 4], [3, 2], ['to']],
+    ]);
+    const res = run(r.v);
+    expect(res.production.textilePosts).toEqual([{ p: [3, 2], H: 2540 }]);
+    expect(res.production.cornerPosts).toEqual([]);
+    // Each frame ends against the post, a third of it each
+    expect(res.production.free.map((f) => f.postShare)).toEqual([1 / 3, 1 / 3, 1 / 3]);
+    expect(res.production.free.map((f) => f.length)).toEqual([2000 - 15 - 20, 2000 - 15 - 20, 2000 - 15 - 20]);
+  });
+  it('a run crossing another makes a cross: both split, four ends on one 194', () => {
+    const r = addFreeTextile(line, RULES, [3, 0], [3, 4]);
+    if ('error' in r) throw new Error(r.error);
+    expect(r.v.textiles).toHaveLength(4);
+    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4 }]);
+  });
+  it('drawn on in line from the T, it stays apart from the run across the post', () => {
+    const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
+    if ('error' in t) throw new Error(t.error);
+    const r = addFreeTextile(t.v, RULES, [3, 2], [3, 0]);
+    if ('error' in r) throw new Error(r.error);
+    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4 }]);
+  });
+});
+
+describe('Byggeregel X23: T tatt bort', () => {
+  it('erasing the run of a T joins the two in line into one again, without a post', () => {
+    const line: Variant = { ...base, textiles: [{ id: 'a', from: [1, 2], to: [5, 2] }] };
+    const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
+    if ('error' in t) throw new Error(t.error);
+    expect(freeCorners(t.v)[0]).toMatchObject({ post: true, forced: true });
+    const back = removeTextile(t.v, t.id);
+    expect(back.textiles).toEqual([{ id: 'a', from: [1, 2], to: [5, 2] }]);
+  });
+  it('a door out from a lone free end into open floor stands on its own 194 on a foot plate 750', () => {
+    const v: Variant = { ...base, textiles: [{ id: 'w', from: [1, 2], to: [3, 2] }] };
+    // In line past the end at (3, 2), pressed on the open floor
+    const end = textileDoorEnd(v, { x: 3.5, y: 2.1 })!;
+    expect(end.id).toBe('end:w:to:0');
+    const g = placeTextileDoor(v, RULES, end.id, [3.5, 2.5], 'metre');
+    if ('error' in g) throw new Error(g.error);
+    const [d] = textileDoors(g.v);
+    expect(d.own).toEqual([4, 2]);
+    const res = run(g.v);
+    expect(res.production.doors[0].own).toEqual({ p: [4, 2], H: 2540 });
+    expect(res.production.textilePosts).toEqual([{ p: [4, 2], H: 2540 }]);
+    expect(res.bom.lines.find((l) => l.artnr === '873 074 22')).toMatchObject({ qty: 1 });
+    // Turned off the end too; nothing in the way
+    expect(textileDoorEnd(v, { x: 3.1, y: 2.5 })?.id).toBe('end:w:to:1');
+  });
+  it('no door at a free end when something stands in the module', () => {
+    const v: Variant = { ...base, textiles: [{ id: 'w', from: [1, 2], to: [3, 2] }, { id: 'x', from: [3.5, 1], to: [3.5, 3] }] };
+    expect(textileDoorEnd(v, { x: 3.5, y: 2 })).toBeUndefined();
+  });
+});
+
