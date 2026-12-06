@@ -47,6 +47,8 @@ Sist gått gjennom mot `main` 5.12.2026.
 - **K24, X13** Dra en frittstående tekstilvegg inn på en disk med magnet, som på en systemvegg. I dag settes rammer på
   disk bare med pennen.
 - **K24** Ramme over bare en del av en diskside. I dag dekker rammene hele den lukkede strekningen.
+- **K24** Diskens skuff og «Disker sett utenfra» på arbeidsordren viser ikke rammene på disken. I dag ser siden ut
+  som om den er uten tekstil (plater, farge, print og dekal), selv om en ramme dekker den.
 
 ## Hylle og heng
 
