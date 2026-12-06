@@ -13,6 +13,7 @@ import { decorClick } from './decor'
 import { objectClick } from './object'
 import { isDoor, openingAt, openingEdge, textileDoorAt, textileDoorRun } from './opening'
 import { textileStepOf } from '../../../domain/textile/limits'
+import { inTextileDoorArea, placeTextileDoor } from '../../../domain/textile/door'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
 
 export type PlaceWhat = 'opening' | 'textileDoor' | 'decor' | 'object'
@@ -44,7 +45,16 @@ export function placeKey(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'> & { fine?: 
 export function startPlace(c: PointerCtx, what: PlaceWhat, q: P): Drag {
   const module = what === 'opening' ? (openingEdge(c, q, c.fine) ?? undefined) : undefined
   const door = what === 'opening' && c.brush?.kind === 'opening' && isDoor(c.brush.product)
-  return { kind: 'place', what, key: placeKey(c, what, q), module, door, ...(c.fine && what !== 'decor' && what !== 'object' && { fine: true }) }
+  const fine = c.fine && what !== 'decor' && what !== 'object'
+  return { kind: 'place', what, key: placeKey(c, what, q), module, door, ...(fine && { fine: true }), ...(what === 'textileDoor' && { tdoor: pressedTextileDoor(c, q, !!fine) }) }
+}
+
+/** A textile door pressed (X21): where a release puts it, so dragging out turns it without moving it (as a Flex door). */
+function pressedTextileDoor(c: PointerCtx, q: P, fine: boolean): Extract<Drag, { kind: 'place' }>['tdoor'] {
+  const run = textileDoorRun(c, q)
+  if (!run) return undefined
+  const r = placeTextileDoor(c.v, rules, run.id, [q.x, q.y], textileStepOf(fine, c.free))
+  return 'error' in r ? undefined : { id: run.id, at: q, a: r.a, b: r.b }
 }
 
 /**
@@ -53,13 +63,14 @@ export function startPlace(c: PointerCtx, what: PlaceWhat, q: P): Drag {
  */
 export function placeHolds(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'>, d: Extract<Drag, { kind: 'place' }>, q: P): boolean {
   if (d.door && d.module) return inDoorArea(d.module.a, d.module.b, q, rules.door.swing)
+  if (d.tdoor) return inTextileDoorArea(d.tdoor.a, d.tdoor.b, q, rules.door.swing)
   return placeKey({ ...c, fine: d.fine }, d.what, q) === d.key
 }
 
 export const placeDrag: DragHandlers<'place'> = {
   up(c, d, q) {
     if (!placeHolds(c, d, q)) return
-    if (d.what === 'textileDoor') return textileDoorAt(c, d.key.slice('tdoor:'.length), q, textileStepOf(!!d.fine, c.free))
+    if (d.what === 'textileDoor') return textileDoorAt(c, d.key.slice('tdoor:'.length), d.tdoor?.at ?? q, textileStepOf(!!d.fine, c.free), d.tdoor ? q : null)
     if (d.what === 'opening') return d.module && openingAt(c, d.module, d.door ? q : null)
     CLICK[d.what](c, q)
   },

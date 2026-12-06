@@ -37,9 +37,10 @@ export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P) {
   return freeTextileAt(c.v, q, 0.15)
 }
 
-/** Put a door in textile wall `id` at q, or say why it cannot go there. */
-export function textileDoorAt(c: PointerCtx, id: string, q: P, step: TextileStep) {
-  const r = placeTextileDoor(c.v, rules, id, [q.x, q.y], step)
+/** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it
+ *  cannot go there. */
+export function textileDoorAt(c: PointerCtx, id: string, q: P, step: TextileStep, aim: P | null = null) {
+  const r = placeTextileDoor(c.v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
   if ('error' in r) return c.onToast(r.error)
   c.onEdit(() => r.v)
 }

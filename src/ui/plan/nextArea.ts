@@ -169,6 +169,8 @@ export function changedAreas(a: PlanState, b: PlanState, follows: readonly Follo
       diff(foilOf(a), foilOf(b), (x) => x.f.id, (x) => [x.f, x.box], (x) => x.box),
       diff(own(a), own(b), (x) => x.f.textileId, (x) => [x.t, x.f.supports, x.f.length, x.f.pos], freeBox),
       diff(cornerPosts(a.v).map((x) => x.p), cornerPosts(b.v).map((x) => x.p), pt, pt, (p) => pointBox(p, POST_PAD)),
+      // A textile door (X21) by its opening and the leaf's swing, as a door in a wall
+      diff(a.res.production.doors, b.res.production.doors, (d) => `${pt(d.a)}:${pt(d.b)}`, (d) => [d.hinge, d.swing, d.top], (d) => segBox(d.a, d.b, SWING_PAD)),
     ),
     [...runs.values()],
     followIds,

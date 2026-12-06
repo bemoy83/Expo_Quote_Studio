@@ -3,6 +3,7 @@
 // all 43TX. The door is stored on the run whose end is one jamb (Textile.doors); the other jamb is read from where the
 // next run in line begins, as every coupling is read from where the parts stand.
 import { RECIPES, doorOpening } from '../../foga/recipes';
+import { DOOR_AIM_MIN } from '../doorAim';
 import { nextId } from '../ids';
 import type { FreeTextile, Point, TextileDoor, Variant } from '../types';
 import type { Rules } from '../../rules/rules';
@@ -88,11 +89,20 @@ const stepOf = (step: TextileStep) => (step === 'free' ? 0.01 : step === 'standa
 
 /**
  * Byggeregel X21: put a door in run `id` where q is (the opening centred on it, its start snapped along the run by
- * `step`), the leaf swinging to the side of q. The run is split in two: the part before keeps its id and holds the
- * door at its end, the part after is a new run. Each side must be at least the shortest textile wall (X17), and the
- * wall as tall as a standard frame, so the header has room over the leaf.
+ * `step`). The run is split in two: the part before keeps its id and holds the door at its end, the part after is a
+ * new run. Each side must be at least the shortest textile wall (X17), and the wall as tall as a standard frame, so the
+ * header has room over the leaf. `aim`: the pointer dragged out from the press, as with a Flex door (D-regler,
+ * doorAim): the leaf swings to its side and hangs on the jamb of its half of the opening; under DOOR_AIM_MIN from the
+ * line, or none, the defaults (face A, the first jamb). `a`, `b`: the opening, for the pen.
  */
-export function placeTextileDoor(v: Variant, rules: Rules, id: string, q: Point, step: TextileStep = 'metre'): { v: Variant; door: string } | { error: string } {
+export function placeTextileDoor(
+  v: Variant,
+  rules: Rules,
+  id: string,
+  q: Point,
+  step: TextileStep = 'metre',
+  aim?: Point | null,
+): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Døren settes i en frittstående tekstilvegg' };
   const H = t.height ?? fullTextileHeight(rules);
@@ -106,17 +116,36 @@ export function placeTextileDoor(v: Variant, rules: Rules, id: string, q: Point,
   const s = stepOf(step);
   const start = Math.max(min, Math.min(L - w - min, Math.round((along - w / 2) / s) * s));
   const at = (x: number): Point => [r3(t.from[0] + d[0] * x), r3(t.from[1] + d[1] * x)];
-  // Toward face A (the left normal) or B, as the pointer is
-  const swing: 1 | -1 = (q[0] - t.from[0]) * -d[1] + (q[1] - t.from[1]) * d[0] < -EPS ? -1 : 1;
+  const turn = aimOf(t, start, w, aim);
   const nid = nextId(v.textiles.map((x) => x.id), 'ft');
   const keep = (t.doors ?? []).filter((x) => x.end === 'from');
   const moved = (t.doors ?? []).filter((x) => x.end === 'to');
-  const before: FreeTextile = { ...t, to: at(start), doors: [...keep, { end: 'to', swing }] };
+  const before: FreeTextile = { ...t, to: at(start), doors: [...keep, { end: 'to', ...turn }] };
   const after: FreeTextile = { ...t, id: nid, from: at(start + w), ...(moved.length ? { doors: moved } : {}) };
   if (!after.doors) delete after.doors;
   const i = v.textiles.findIndex((x) => x.id === id);
   const textiles = [...v.textiles.slice(0, i), before, after, ...v.textiles.slice(i + 1)];
-  return { v: { ...v, textiles }, door: doorId(id, 'to') };
+  return { v: { ...v, textiles }, door: doorId(id, 'to'), a: at(start), b: at(start + w) };
+}
+
+/** Swing and hinge from the pointer dragged out of the opening (start..start + w along t); defaults not stored but
+ *  swing, as before. */
+function aimOf(t: FreeTextile, start: number, w: number, aim: Point | null | undefined): Pick<TextileDoor, 'swing' | 'hinge'> {
+  if (!aim) return { swing: 1 };
+  const d = dirOf(t);
+  const along = (aim[0] - t.from[0]) * d[0] + (aim[1] - t.from[1]) * d[1] - start;
+  const across = (aim[0] - t.from[0]) * -d[1] + (aim[1] - t.from[1]) * d[0];
+  if (Math.abs(across) < DOOR_AIM_MIN) return { swing: 1 };
+  return { swing: across < 0 ? -1 : 1, ...(along > w / 2 ? { hinge: -1 } : {}) };
+}
+
+/** Inside the area a textile door's leaf can swing in: along the opening a–b and `reach` m to each side. */
+export function inTextileDoorArea(a: Point, b: Point, q: { x: number; y: number }, reach: number): boolean {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const d: Point = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+  const along = (q.x - a[0]) * d[0] + (q.y - a[1]) * d[1];
+  const across = (q.x - a[0]) * -d[1] + (q.y - a[1]) * d[0];
+  return along >= -EPS && along <= L + EPS && Math.abs(across) <= reach;
 }
 
 /** Byggeregel X21: take door `door` away. The opening fills with textile again: the two runs become one, as drawn. */

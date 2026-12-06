@@ -11,6 +11,7 @@ import { OUTSIDE } from './roomKeys';
 import type { Opening, Point, Stand, Variant, Wall } from './types';
 import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, type BuiltModule } from './walls';
 import { RECIPES } from '../foga/recipes';
+import { DOOR_AIM_MIN } from './doorAim';
 import { fogaPart } from '../foga/parts';
 import { wallHeight, type Rules } from '../rules/rules';
 import { freeTextiles, wallTextiles } from './textile/mounts';
@@ -377,8 +378,7 @@ export function flipSwing(v: Variant, openingId: string, floor?: FloorBoxes): Va
   };
 }
 
-/** Pointer at least this far from the wall's centre line, m, before it turns the door (a plain click keeps the default). */
-export const DOOR_AIM_MIN = 0.15;
+export { DOOR_AIM_MIN } from './doorAim';
 
 /**
  * The swing side and hinge end a pointer at q gives the door in module `module` of wall w (docs/forhandsvisning.md,

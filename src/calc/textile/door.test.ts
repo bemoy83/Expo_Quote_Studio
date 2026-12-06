@@ -20,6 +20,21 @@ const placed = (v: Variant, q: [number, number] = [2.5, 2.1], step: 'metre' | 's
 };
 
 describe('Byggeregel X21: tekstildør', () => {
+  it('turns toward the pointer dragged out from the press, as a Flex door: side and the half of the opening', () => {
+    const turned = (aim: [number, number]) => {
+      const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2], 'metre', aim);
+      if ('error' in r) throw new Error(r.error);
+      return r.v.textiles[0].doors;
+    };
+    // Opening 2–2,95: under 0,15 m from the line the defaults, else the side and the jamb of the pointer's half
+    expect(turned([2.2, 2.1])).toEqual([{ end: 'to', swing: 1 }]);
+    expect(turned([2.2, 2.6])).toEqual([{ end: 'to', swing: 1 }]);
+    expect(turned([2.2, 1.4])).toEqual([{ end: 'to', swing: -1 }]);
+    expect(turned([2.8, 1.4])).toEqual([{ end: 'to', swing: -1, hinge: -1 }]);
+    // Where it goes is the press, not the pointer
+    const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2], 'metre', [4, 1]);
+    expect('error' in r ? null : [r.a, r.b]).toEqual([[2, 2], [2.95, 2]]);
+  });
   it('splits the wall at the door: two runs with the opening between, the door on the first', () => {
     const v = placed(wall);
     expect(v.textiles.map((t) => [t.from, t.to])).toEqual([
