@@ -22,6 +22,7 @@ import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
 import { counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
+import { doorEnds } from '../../domain/textile/door';
 import { RULES } from '../../rules/rules';
 
 export { bracePoints, splitRail };
@@ -187,6 +188,8 @@ export function runFrame(
   ends: CornerEnds = {},
   trim?: { from: number; to: number },
   held?: { from: boolean; to: boolean },
+  /** Ends held otherwise, counted as a corner by the support rule: a door's jamb in a corner (X21). */
+  braced?: { from: boolean; to: boolean },
 ): RunFrame {
   const depth = fogaPart(r.profile).section?.[0] ?? 40;
   const leg = cornerLeg(r);
@@ -201,7 +204,8 @@ export function runFrame(
   const corner = { from: !!ends.from, to: !!ends.to };
   const railStart = ends.from ? leg : 0;
   const splices = railCuts.slice(0, -1).map((_, j) => railStart + railCuts.slice(0, j + 1).reduce((a, x) => a + x, 0));
-  const supports = mount.fixings ? mount.fixings.map((f) => f.at).sort((a, b) => a - b) : supportPoints(length, mount.support, corner, mount.inset);
+  const supported = { from: corner.from || !!braced?.from, to: corner.to || !!braced?.to };
+  const supports = mount.fixings ? mount.fixings.map((f) => f.at).sort((a, b) => a - b) : supportPoints(length, mount.support, supported, mount.inset);
   const face = (side: FaceKey, fpos: string): FreeFace => {
     const n = runNormal(t, side);
     // The other run leaves the corner toward the inner face: that face is shorter, the outer one longer
@@ -288,6 +292,8 @@ export function freeFrames(
   held: HeldEnds = new Map(),
 ): FreeFrame[] {
   const corners = cornerEnds(v);
+  // Byggeregel X21: a wall that is a door's jamb in a corner is held there by the header, as by a 92LTX
+  const jambs = doorEnds(v);
   const f = r.feet;
   const full = fullHeight(s);
   return freeTextiles(v).map((t) => {
@@ -300,7 +306,7 @@ export function freeFrames(
     const faces = (['a', 'b'] as const).map((key) => ({ key, pos: `${pos}${key.toUpperCase()}` }));
     // A foot at a free end stands flush with the frame end, not past it (Bjørn 1.11.2026)
     const mount: RunMount = { kind: 'fotplater', faces, support: f.support, supportCode: foot.code, inset: foot.along / 2, H };
-    const x = runFrame(t, mount, r, s, customer, corners.get(t.id), trim, held.get(t.id));
+    const x = runFrame(t, mount, r, s, customer, corners.get(t.id), trim, held.get(t.id), jambs.get(t.id)?.corner);
     return {
       ...x,
       pos,

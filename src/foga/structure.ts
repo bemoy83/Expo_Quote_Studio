@@ -79,8 +79,6 @@ export interface FogaStructure {
   frames: FrameSpec[];
   /** 92LTX corner posts, each shared by the two runs meeting there, by length `H`. */
   cornerPosts?: { qty: number; H: number }[];
-  /** Byggeregel X21: the 94 a textile door hangs on in a corner, with its adjustable foot, by length `H`. */
-  doorPosts?: { qty: number; H: number }[];
   /** Støtteplater under the posts of system walls that stand free (calc/wallSupports.ts), and of drawn takdrager. */
   wallFeet?: number;
   /** Of `posts`, those standing on a støtteplate: picked without the adjustable foot (Bjørn 1.11.2026). */

@@ -12,7 +12,7 @@ import type { FreeTextile, Point, Textile, TextileDoor, Variant } from '../types
 import type { Rules } from '../../rules/rules';
 import { fullTextileHeight } from './inFrame';
 import { tooShort, type TextileStep } from './limits';
-import { cornerEnds } from './corners';
+import { contact, cornerEnds } from './corners';
 import { freeTextiles } from './mounts';
 
 const EPS = 1e-6;
@@ -27,12 +27,12 @@ const near = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[
 /** The opening between the jambs, m. */
 export const openingWidth = () => doorOpening(RECIPES.textileDoor) / 1000;
 
-/** From a corner point (where the centre lines cross) to the opening, m: half the 94 that stands there (Byggeregel
- *  X21, door module 1000 c/c). */
-export const cornerJamb = () => (fogaPart(RECIPES.textileDoor.post.code).section?.[0] ?? 40) / 2000;
+/** From a corner point (where the centre lines cross) to the opening, m: half the profile of the wall meeting there,
+ *  whose end upright is the jamb (Byggeregel X21, door module 1000 c/c). */
+export const cornerJamb = () => (fogaPart(RECIPES.textileFrame.profile).section?.[0] ?? 40) / 2000;
 
 /** One jamb of a door: the run whose end it is, which end, and whether it meets the door's line at a right angle
- *  (`corner`: the run's end is the corner point, half a 94 from the opening). */
+ *  (`corner`: the run's end is the corner point, half a profile from the opening). */
 export interface Jamb {
   run: FreeTextile;
   end: 'from' | 'to';
@@ -73,14 +73,14 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
     (t.doors ?? []).map((door) => {
       const end = t[door.end];
       const u = outOf(t, door.end);
-      // In a corner (`turn`) the door's line turns left or right at the run's end, half a 94 out from it
+      // In a corner (`turn`) the door's line turns left or right at the run's end, half a profile out from it
       const out: Point = door.turn ? (door.turn === 1 ? left(u) : [-left(u)[0], -left(u)[1]]) : u;
       const a: Point = door.turn ? [r3(end[0] + out[0] * j), r3(end[1] + out[1] * j)] : end;
       const w = openingWidth();
       const b: Point = [r3(a[0] + out[0] * w), r3(a[1] + out[1] * w)];
       const first: Jamb = { run: t, end: door.end, corner: !!door.turn };
       // The other jamb: a run in line that has an end at b and leaves away from the opening, or one at a right angle
-      // whose end is the corner point half a 94 past b
+      // whose end is the corner point half a profile past b
       const c: Point = [r3(b[0] + out[0] * j), r3(b[1] + out[1] * j)];
       let second: Jamb | undefined;
       for (const o of runs) {
@@ -99,16 +99,6 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
       return { id: doorId(t.id, door.end), owner: t, door, a, b, dir: out, ...(second ? { other: second.run } : {}), jambs: [first, second] as [Jamb, Jamb?] };
     }),
   );
-}
-
-/** Byggeregel X21: the jamb the leaf hangs on. */
-export const hingeJamb = (x: Pick<DoorAt, 'door' | 'jambs'>): Jamb | undefined => ((x.door.hinge ?? 1) === 1 ? x.jambs[0] : x.jambs[1]);
-
-/** Byggeregel X21 (Bjørn 6.12.2026): a leaf hung in a corner hangs on a 94 standing on the corner point, the «utforing»
- *  that brings it clear of the wall meeting there; that wall's frame stops against the 94's side. Its centre, or none. */
-export function doorPost(x: Pick<DoorAt, 'door' | 'jambs'>): Point | undefined {
-  const h = hingeJamb(x);
-  return h?.corner ? h.run[h.end] : undefined;
 }
 
 /** Which face of the run the door is stored on its side `s` of a → b (1 left) shows: the run's face whose side it
@@ -130,21 +120,34 @@ export const doorSide = (x: Pick<DoorAt, 'door'>): 1 | -1 => ((x.door.swing ?? 1
 /** Stored swing × this = the side of a → b: a door in a corner stores its side as it is. */
 const swingSign = (d: Pick<TextileDoor, 'end' | 'turn'>): 1 | -1 => (d.turn || d.end === 'to' ? 1 : -1);
 
-/** The run ends that are a jamb of a built door, by run: they stand where they are drawn, as at a corner post; `trim`:
- *  how far in from there the frame ends, m (a wall meeting a door's line at its 94 stops against the 94's side). */
-export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }> {
-  const out = new Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }>();
-  const mark = (x: Jamb, trim: number) => {
-    const e = out.get(x.run.id) ?? { from: false, to: false, trim: { from: 0, to: 0 } };
+/** A run's ends that are a door's jamb; `corner`: in a corner, held there by the door's header as by a 92LTX
+ *  (Bjørn 6.12.2026: it counts as a corner for the foot plate rule; a jamb in line follows the rule as a free end). */
+export interface DoorEnds {
+  from: boolean;
+  to: boolean;
+  trim: { from: number; to: number };
+  corner: { from: boolean; to: boolean };
+}
+
+/** The run ends that are a jamb of a built door, by run: they stand where they are drawn, as at a corner post. In a
+ *  corner the wall meeting there is the jamb itself, its end upright, hinge side or not (Bjørn 6.12.2026: a door gets
+ *  a post of its own only where it cannot couple straight onto the textile wall facing it); its frame reaches half a
+ *  profile past the corner point (`trim` negative), so its end is flush with the faces of the leaf and header. */
+export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, DoorEnds> {
+  const out = new Map<string, DoorEnds>();
+  const mark = (x: Jamb) => {
+    const e = out.get(x.run.id) ?? { from: false, to: false, trim: { from: 0, to: 0 }, corner: { from: false, to: false } };
     e[x.end] = true;
-    e.trim[x.end] = Math.max(e.trim[x.end], trim);
+    if (x.corner) {
+      e.trim[x.end] = -cornerJamb();
+      e.corner[x.end] = true;
+    }
     out.set(x.run.id, e);
   };
   for (const d of textileDoors(v)) {
     const [p, q] = d.jambs;
     if (!q) continue;
-    const post = hingeJamb(d);
-    for (const x of [p, q]) mark(x, x.corner && x === post ? cornerJamb() : 0);
+    for (const x of [p, q]) mark(x);
   }
   return out;
 }
@@ -175,6 +178,7 @@ export function placeTextileDoor(
   step: TextileStep = 'metre',
   aim?: Point | null,
 ): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+  if (id.startsWith(GAP)) return fillDoorGap(v, rules, id, aim);
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Døren settes i en frittstående tekstilvegg' };
   const H = t.height ?? fullTextileHeight(rules);
@@ -239,6 +243,64 @@ export function placeTextileDoor(
   const nid = nextId(v.textiles.map((x) => x.id), 'ft');
   const second = withDoors({ ...t, id: nid, from: at(start + w) }, keepTo);
   return { v: { ...v, textiles: put([first, second]) }, door: doorId(id, 'to'), a: at(start), b: at(start + w) };
+}
+
+const GAP = 'gap:';
+
+/** A door with `door` added to run `t`, as it would stand. */
+function withDoor(v: Variant, t: FreeTextile, door: TextileDoor): DoorAt | undefined {
+  const next = { ...v, textiles: v.textiles.map((o) => (o.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : o)) };
+  return textileDoors(next).find((d) => d.id === doorId(t.id, door.end));
+}
+
+/**
+ * Byggeregel X21 (Bjørn 6.12.2026): an open gap of exactly one door module between two textile wall ends, near q: in
+ * line (the opening 960 between the ends), or in a corner where a wall meets the door's line (1000 c/c), so a door
+ * closes three walls drawn round a 1 × 1. Nothing may stand in it. The pen's target, as `gap:<run>:<end>:<turn>`, and
+ * the opening; a run in line holds the door before a wall in a corner does.
+ */
+export function textileDoorGap(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, q: { x: number; y: number }, within = 0.15): { id: string; a: Point; b: Point } | undefined {
+  const runs = freeTextiles(v);
+  const w = openingWidth();
+  for (const turn of [0, 1, -1] as const) {
+    for (const t of runs) {
+      for (const end of ['from', 'to'] as const) {
+        if ((t.doors ?? []).some((x) => x.end === end)) continue;
+        const x = withDoor(v as Variant, t, { end, ...(turn ? { turn } : {}) });
+        if (!x?.other) continue;
+        const rx = q.x - x.a[0];
+        const ry = q.y - x.a[1];
+        const along = rx * x.dir[0] + ry * x.dir[1];
+        if (along < 0 || along > w || Math.abs(rx * -x.dir[1] + ry * x.dir[0]) > within) continue;
+        // Nothing stands in it: only its jambs touch it, at its ends
+        const seg = { from: x.a, to: x.b };
+        const clear = runs.every((o) => {
+          const c = contact(o, seg);
+          if (c.kind === 'none') return true;
+          if (c.kind === 'line') return c.touchOnly;
+          return near(c.p, x.a) || near(c.p, x.b);
+        });
+        if (clear) return { id: `${GAP}${t.id}:${end}:${turn}`, a: x.a, b: x.b };
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Byggeregel X21: the door put in gap `id` (textileDoorGap), turned toward `aim` as a door put in a wall. */
+function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+  const [runId, end, turn] = id.slice(GAP.length).split(':');
+  const t = freeTextiles(v).find((x) => x.id === runId);
+  if (!t || (end !== 'from' && end !== 'to')) return { error: 'Døren settes i en frittstående tekstilvegg' };
+  const H = t.height ?? fullTextileHeight(rules);
+  if (H < RECIPES.textileDoor.standardTop / 1000 - EPS) return { error: `En tekstildør trenger en vegg på minst ${String(RECIPES.textileDoor.standardTop / 1000).replace('.', ',')} m` };
+  const base: TextileDoor = { end, ...(turn === '1' ? { turn: 1 } : turn === '-1' ? { turn: -1 } : {}) };
+  const x = withDoor(v, t, base);
+  if (!x?.other) return { error: 'Åpningen er ikke én dørmodul' };
+  const aimed = aim ? aimAt(x.a, x.b, { x: aim[0], y: aim[1] }) : null;
+  // The side of a → b, stored as the door counts it
+  const door: TextileDoor = { ...base, swing: aimed ? ((aimed.side * swingSign(base)) as 1 | -1) : 1, ...(aimed?.hinge === -1 ? { hinge: -1 } : {}) };
+  return { v: { ...v, textiles: v.textiles.map((o) => (o.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : o)) }, door: doorId(t.id, end), a: x.a, b: x.b };
 }
 
 /** Byggeregel X21: take door `door` away. The opening fills with textile again: the two runs become one, as drawn; in a

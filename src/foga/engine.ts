@@ -140,8 +140,6 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     },
     s.posts - bare,
   );
-  // Byggeregel X21: a textile door in a corner hangs on a 94 with its foot, up to the wall's top
-  for (const x of s.doorPosts ?? []) put(BOM_GROUP.posts, `post-door|${x.H}`, { artnr: '', name: `Stolpe ${r.wall.post} med justeringsfot`, detail: `${r.wall.post} × ${x.H} mm · hengselstolpe til tekstildør`, preassembled: true }, x.qty);
   put(BOM_GROUP.posts, 'post-bare', { artnr: '', name: `Stolpe ${r.wall.post} uten fot`, detail: `${r.wall.post} × ${z.postLength} mm · til fotplate`, note: 'til fotplate', preassembled: true }, bare);
 
   // Støtteplater under the posts of walls that stand free: the plate with its pin (M8) mounted, one piece, threaded
