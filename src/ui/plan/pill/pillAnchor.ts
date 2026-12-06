@@ -115,6 +115,8 @@ export function pillAnchor(v: Variant, sel: PlanSelection): PillAnchor | null {
     }
     case 'room':
       return over(v, box(c.room.outline))
+    case 'textileRoom':
+      return over(v, box(c.at.area.outline))
     case 'beam':
       return over(v, box([c.beam.from, c.beam.to]))
     case 'fill':

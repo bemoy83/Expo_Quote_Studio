@@ -10,7 +10,7 @@ import { QBtn, QName, Sep } from '../quick/parts'
 import { chosen, deleteSelection } from '../selection'
 import { doorPill, textileDoorPill } from './door'
 import { fillPill, lanePill } from './floor'
-import { beamPill, objectPill, roomPill } from './objects'
+import { beamPill, objectPill, roomPill, textileRoomPill } from './objects'
 import type { Content, PillActions, SecondFace } from './parts'
 import { placePill, type PillPlace } from './pillAnchor'
 import { shelfPill } from './shelf'
@@ -85,6 +85,8 @@ function content(p: PillActions, second: SecondFace): Content | null {
       return lanePill(p, c, del)
     case 'room':
       return roomPill(p, c, del)
+    case 'textileRoom':
+      return textileRoomPill(p, c, del)
     case 'beam':
       return beamPill(p, c, del)
     case 'object':

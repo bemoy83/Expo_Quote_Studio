@@ -1,6 +1,7 @@
 // What an edit stores: the change itself, then decor and free-standing textile fitted to it, the plates' own colours carried along, and walls that close an
 // area turned into a room. App's onEdit stores it; the plan's preview (docs/forhandsvisning.md) shows the same thing
 // before the click, so the two never differ.
+import { closeTextileRooms } from '../domain/textile/rooms'
 import { fitDecor } from '../domain/decor'
 import { facesNeighbour, neighbourDistance, neighbourNotes, whiteToNeighbour } from '../domain/neighbour'
 import { sideOf } from '../domain/faces'
@@ -105,5 +106,6 @@ export const roomsFrom = (x: Variant, areas: Point[][], ratio: (id: string | und
 export function editResult(v: Variant, fn: (v: Variant) => Variant, motifs: Motif[] | undefined): Variant {
   const ratio = ratioFor(motifs)
   const after = guarded(v, fn, ratio)
-  return closeRooms(v, after, ratio)?.v ?? after
+  const rooms = closeRooms(v, after, ratio)?.v ?? after
+  return closeTextileRooms(v, rooms)?.v ?? rooms
 }

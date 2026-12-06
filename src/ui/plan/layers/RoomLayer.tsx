@@ -1,6 +1,7 @@
 // Rooms in the plan: name and floor area fitted into the room. The selected room's grips: Grips.tsx.
 import type { Room, Variant } from '../../../domain/types'
 import { RoomLabel } from '../RoomLabel'
+import { textileRoomName, textileRooms } from '../../../domain/textile/rooms'
 import { roomLabelSize } from '../roomLabelSize'
 import { INK } from '../../colors'
 import { insetOutline, labelRect } from '../../../domain/outline'
@@ -19,6 +20,10 @@ export function RoomLayer({ v, selection }: { v: Variant; selection: PlanSelecti
         <g key={r.id} opacity={gone('room', r.id) ? GONE : undefined}>
           <RoomMark r={r} selected={selection.roomId === r.id} />
         </g>
+      ))}
+      {/* Rooms of textile walls (Byggeregel X22), where their walls close them */}
+      {textileRooms(v).map(({ room, area }) => (
+        <RoomMark key={room.id} r={{ id: room.id, outline: area.outline, label: textileRoomName(room) }} selected={selection.textileRoomId === room.id} />
       ))}
     </g>
   )

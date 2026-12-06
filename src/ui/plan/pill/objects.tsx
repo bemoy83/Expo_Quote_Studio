@@ -1,7 +1,8 @@
 // The pill on what stands on the floor: a room, a drawn takdrager, furniture, a counter and a frittstående tekstilvegg
 // (docs/pille-og-skuff.md).
 import { Move, MoveHorizontal, MoveVertical, RotateCw, Unlink } from 'lucide-react'
-import { roomName, roomSize } from '../../../domain/rooms'
+import { ROOM_LABELS, roomName, roomSize } from '../../../domain/rooms'
+import { nameTextileRoom, textileRoomName } from '../../../domain/textile/rooms'
 import { counterRal, loosenObject, objectFootprint, setMembers, setObjectProduct } from '../../../domain/objects'
 import { paintCounter } from '../../../domain/paint'
 import { podiumHeights } from '../../../domain/podiums'
@@ -27,6 +28,28 @@ export function roomPill(_p: PillActions, c: Of<'room'>, remove: () => void): Co
       </FinBtn>
     ),
     remove,
+  }
+}
+
+/** A room of textile walls (Byggeregel X22): its name, one of the room names, and Delete takes it with its walls. A
+ *  drag on its floor moves it with its walls (M2). */
+export function textileRoomPill(p: PillActions, c: Of<'textileRoom'>, remove: () => void): Content {
+  const { room, area } = c.at
+  const name = textileRoomName(room)
+  return {
+    name,
+    meta: `tekstil · ${roomSize({ outline: area.outline })}`,
+    body: (
+      <>
+        {ROOM_LABELS.map((l) => (
+          <QBtn key={l} on={name === l} setting title={`Kall rommet ${l.toLowerCase()}`} onClick={() => p.onEdit((x) => nameTextileRoom(x, room.id, l))}>
+            {l}
+          </QBtn>
+        ))}
+      </>
+    ),
+    remove,
+    removeLabel: 'Fjern rommet med tekstilveggene (Delete)',
   }
 }
 

@@ -6,6 +6,7 @@
 // never stored, it is read from where they stand like V10. The parts joined that way are a group: walls only, or
 // textile walls only. A group of walls joined to a wall that stands still (a stand wall or a room wall) is anchored. Pure.
 import { doorLinks } from './textile/door';
+import { inOutline, textileRooms } from './textile/rooms';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
 import { ONTO } from './podiumSections';
@@ -121,8 +122,22 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
     [...v.walls.filter((w) => !ws.has(w.id)), ...moved],
   );
   const breaks = new Map(v.walls.filter((w) => ws.has(w.id) && w.breaks).map((w) => [w.id, w.breaks]));
+  // Byggeregel X22: what stands in a room of textile walls goes with it when all its walls go
+  const inRoom = textileRooms(v)
+    .filter((x) => x.area.runs.every((r) => ts.has(r.id)))
+    .map((x) => x.area.outline);
+  const [o0, o1] = [to([0, 0]), to([1, 0])];
+  const turn = Math.round((Math.atan2(o1[1] - o0[1], o1[0] - o0[0]) * 180) / Math.PI);
+  const objects = inRoom.length
+    ? v.objects.map((o) => {
+        if (!inRoom.some((ol) => inOutline(ol, o.x, o.y))) return o;
+        const [x, y] = shift([o.x, o.y]);
+        return { ...o, x, y, rot: (((o.rot + turn) % 360) + 360) % 360 };
+      })
+    : v.objects;
   const next: Variant = {
     ...rest,
+    objects,
     walls: rest.walls.map((w) => (breaks.has(w.id) ? { ...w, breaks: breaks.get(w.id) } : w)),
     openings: [...rest.openings, ...on(v.openings)],
     textiles: [...rest.textiles, ...mounted, ...runs],

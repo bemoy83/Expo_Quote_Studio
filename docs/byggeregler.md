@@ -755,6 +755,16 @@ og flyttes inn i regelen når den bygges.
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
   *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx` · test `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
+- **X22 Rom av tekstilvegger.** Tekstilvegger som lukker et område med en tekstildør, blir et rom, som systemvegger gjør
+  (R3, Bjørn 6.12.2026): du tegner veggene, og appen kjenner igjen rommet. En side kan også være en systemvegg, også en
+  standvegg (R1). Området leses av hvor veggene står, hver gang: linjene til tekstilveggene, dørmodulene mellom
+  karmene og systemveggenes moduler, delt der én ender på en annen. Lagret er bare at det er et rom og navnet, funnet
+  igjen ved døren og siden av den rommet ligger på. Navnet er Lager om ikke et annet er valgt (Bakrom, Lager,
+  Møterom i pillen). Når rommet blir til, settes duken på innsiden av veggene til «ingen duk» (X20) én gang, og døren
+  følger veggen den står i; toasten sier det, og Angre gjør rommet om til vegger igjen. Et klikk på gulvet velger
+  rommet, og et drag flytter det med veggene (M2) og det som står i det. Delete tar rommet bort med tekstilveggene og
+  dørene i dem; systemvegger står. Holdes veggene ikke lenger rundt et lukket område med døren, er det ikke noe rom.
+  *Bjørn 6.12.2026 · kode `src/domain/textile/rooms.ts`, `src/ui/useCloseRooms.ts`, `src/ui/plan/layers/RoomLayer.tsx`, `src/ui/plan/pill/objects.tsx`, `src/domain/joints.ts` · test `src/domain/textile/rooms.test.ts`*
 
 ## M · Magnet og kobling
 
