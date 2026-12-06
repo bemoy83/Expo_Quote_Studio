@@ -10,6 +10,7 @@ import { LibraryBig, Palette } from 'lucide-react'
 import { useState } from 'react'
 import { counterRal, removeObject } from '../../../domain/objects'
 import { podiumDecals, takesDecor, updatePodiumDecal } from '../../../domain/podiumDecor'
+import { framedParts } from '../../../domain/textile/onCounter'
 import { NO_DOOR, setPodiumLight, takesDoor } from '../../../domain/podiumFaces'
 import { heightName, HEIGHTS, outerHeight, podiumSize, setSectionHeight } from '../../../domain/podiums'
 import { SHELF_HEIGHTS, lowered, movePodiumShelf, setPodiumShelf } from '../../../domain/podiumShelves'
@@ -27,7 +28,7 @@ import { usePaintTools } from '../paintTools'
 import { counterPaintAt } from './paint'
 import { PodiumElevation } from './PodiumElevation'
 import { PodiumMap } from './PodiumMap'
-import { chosenSide, coloursShown, counterFrame, drawerSides, printShown, sideDecor, sideElevation, type ElevationPart } from './podiumView'
+import { chosenSide, coloursShown, counterFrame, drawerSides, printShown, sideDecor, sideElevation, sideFrames, type ElevationPart } from './podiumView'
 
 interface Props {
   v: Variant
@@ -88,6 +89,10 @@ export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect,
   const decals = podiumDecals(o.sections ?? [])
   // K20: nothing chosen takes print or a decal (open all over)
   const decorOpen = !parts.some((p) => takesDecor(o.sections!, p.part))
+  // K24: the textile frames on the side, and whether they cover all that is chosen
+  const frames = sideFrames(v, o, S.side)
+  const framed = framedParts(v, o.id)
+  const decorFramed = !decorOpen && parts.every((p) => framed.has(p.key) || !takesDecor(o.sections!, p.part))
   const chosenDecal = decals.find((d) => d.decal.id === sel.podiumDecal)
   // A tool is out on «Farge og profilering» with nothing chosen: the drawing paints instead of choosing
   const painting = page === 'decor' && tool !== null && pi === undefined && !chosenDecal
@@ -140,10 +145,11 @@ export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect,
           )
         : hintLine(
           decorOpen && 'Åpen: ingen print eller dekal',
+          decorFramed && 'Dekket av en tekstilvegg: ingen print eller dekal',
           pi === undefined ? 'Farge og print gjelder hele siden, plater med print står som før' : li === undefined ? 'Farge og print gjelder delen, print som ett bilde' : 'Farge og print gjelder åpningen, også skyvedøren der',
           pi === undefined && 'Velg en farge, så malerspann eller malerkost, og klikk risset',
           chosenDecal ? 'dra dekalen for å flytte, håndtakene for å skalere' : 'klikk en dekal i risset for å flytte og skalere den',
-          'aldri på åpen del',
+          'aldri på åpen del eller bak en tekstilvegg',
         )
 
   return (
@@ -219,6 +225,7 @@ export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect,
         onShelf={(sec, from, to) => edit((x) => movePodiumShelf(x, o.id, sec, from, to))}
         prints={decor.prints}
         decals={decor.decals}
+        frames={frames}
         motifs={motifs}
         decal={sel.podiumDecal}
         onDecal={(id) => select({ podiumPart: pi, podiumLight: li, podiumDecal: id })}

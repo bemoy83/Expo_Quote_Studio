@@ -6,7 +6,8 @@ import { lightsOf, onSide, partKey, partsOn, ralsOf, type PodiumPart } from '../
 import { EPS, lineOf } from '../../../domain/podiumSections'
 import type { Crop } from '../../../domain/print'
 import { podiumSides, type PodiumSide } from '../../../domain/podiums'
-import type { CounterLight, PlacedObject, Point, Side } from '../../../domain/types'
+import { framesOnSide } from '../../../domain/textile/onCounter'
+import type { CounterLight, PlacedObject, Point, Side, TextileFill, Variant } from '../../../domain/types'
 import { RECIPES } from '../../../foga/recipes'
 
 const R = RECIPES.counter
@@ -197,4 +198,24 @@ export function sideDecor(o: PlacedObject, side: PodiumSide, ratio: (motif: stri
         return { id: d.decal.id, motif: d.decal.motif, key: partKey(d.part), x0, x1, y0: d.y0, y1: d.y1 }
       }),
   }
+}
+
+/** A textile frame on the side seen from outside (K24): mm from the outer face at the left end (it may reach past the
+ *  ends, over the frame round a corner), its height from the floor, and the face that looks out. */
+export interface ElevationFrame {
+  id: string
+  x0: number
+  x1: number
+  h: number
+  fill: TextileFill
+  motif?: string
+}
+
+/** The textile frames mounted on a side of counter `o` (K24), as the drawing shows them over its plates. */
+export function sideFrames(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, o: PlacedObject, side: PodiumSide): ElevationFrame[] {
+  const x = fromLeft(side)
+  return framesOnSide(v, o.id, side).map((f) => {
+    const [x0, x1] = [x(f.a), x(f.b)].sort((a, b) => a - b)
+    return { id: f.t.id, x0, x1, h: f.h, fill: f.face.fill ?? 'print', ...(f.face.motif ? { motif: f.face.motif } : {}) }
+  })
 }

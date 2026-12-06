@@ -5,7 +5,8 @@
 // bucket leaves printed plates as they are, the brush is the last stroke.
 import { counterRal } from '../../../domain/objects'
 import { paintCounterPlates, paintCounterSide } from '../../../domain/paint'
-import { printAt, printCounterPlate, printCounterSide, takesDecor } from '../../../domain/podiumDecor'
+import { FRAMED, printAt, printCounterPlate, printCounterSide, takesDecor } from '../../../domain/podiumDecor'
+import { framedParts } from '../../../domain/textile/onCounter'
 import type { Motif, PlacedObject, Variant } from '../../../domain/types'
 import { count } from '../../format'
 import { strokeAt, type PaintTool, type StrokePlate } from '../paintTools'
@@ -34,16 +35,19 @@ export interface CounterPaintDeps {
 export function counterPaintAt({ v, o, side, tool, paint, pm, onEdit, onCheckpoint, onToast }: CounterPaintDeps) {
   const sections = o.sections ?? []
   const ral = counterRal(o)
+  // K24: a part a textile frame covers takes no print
+  const framed = framedParts(v, o.id)
   const deps = { v, tool, paint, motif: pm?.id, kept: partsKept, onEdit, onCheckpoint, onToast }
   const plate = (p: ElevationPart, light: number): StrokePlate => {
     const open = p.lights[light] === 'open'
     return {
       fill: (r) => paintCounterSide(v, o.id, side.map((q) => q.key), r),
       printSide: (m) => {
-        const keys = side.filter((q) => takesDecor(sections, q.part)).map((q) => q.key)
-        return keys.length ? (x) => printCounterSide(x, o.id, keys, m) : 'Ingen del på denne siden kan ha print'
+        const keys = side.filter((q) => takesDecor(sections, q.part) && !framed.has(q.key)).map((q) => q.key)
+        if (keys.length) return (x) => printCounterSide(x, o.id, keys, m)
+        return side.some((q) => framed.has(q.key)) ? 'Siden er dekket av en tekstilvegg' : 'Ingen del på denne siden kan ha print'
       },
-      noPrint: () => (open ? 'Åpen: ingen print' : null),
+      noPrint: () => (open ? 'Åpen: ingen print' : framed.has(p.key) ? FRAMED : null),
       printOne: (m) => {
         const cur = printAt(sections, p.part, light)
         return cur?.motif === m && !cur.run ? null : (x) => printCounterPlate(x, o.id, p.key, light, m)

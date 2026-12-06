@@ -6,6 +6,7 @@
 // bucket leaves the printed plates as they are. Print and decals go only on the parts that take them: not open all over.
 import { Plus, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { framedParts } from '../../../domain/textile/onCounter'
 import { addPodiumDecal, printCounterPlate, printCounterSide, takesDecor, updatePodiumDecal, type PlacedDecal } from '../../../domain/podiumDecor'
 import type { Motif, PlacedObject, Variant } from '../../../domain/types'
 import { counterRal } from '../../../domain/objects'
@@ -45,8 +46,9 @@ export function PodiumDecor(props: Props) {
   const { v, o, parts, part, light, scope, partNav, decal, motifs, tools, pen, onUpload, select, onEdit } = props
   const { tool, setTool, setPaint, motifSel, setMotif } = tools
   const ral = counterRal(o)
-  // K20: print and decals go on the parts that take them: not open all over
-  const decorParts = parts.filter((p) => takesDecor(o.sections!, p.part))
+  // K20: print and decals go on the parts that take them: not open all over, and not covered by a textile frame (K24)
+  const framed = framedParts(v, o.id)
+  const decorParts = parts.filter((p) => takesDecor(o.sections!, p.part) && !framed.has(p.key))
   const scopePrint = printShown(o, parts, light)
   // K6: the colour of what is chosen, of its plates and sliding doors (not of what is open); none when they differ
   const colours = coloursShown(parts, ral, light)
@@ -114,7 +116,7 @@ export function PodiumDecor(props: Props) {
       {decal ? (
         <Section title="Dekal" aside={`${findMotif(motifs, decal.decal.motif)?.name ?? 'motiv'} · ${mm(decal.decal.w / 1000)} × ${mm(decal.decal.h / 1000)}`} tools={<IconButton icon={Trash2} label="Fjern dekalen" size={14} onClick={() => (onEdit((x) => updatePodiumDecal(x, o.id, decal.decal.id, null)), select({ podiumPart: part }))} />} />
       ) : (
-        <Section title="Dekal" aside={decorParts.length ? 'ingen' : 'åpen'} />
+        <Section title="Dekal" aside={decorParts.length ? 'ingen' : parts.some((p) => framed.has(p.key)) ? 'dekket av tekstilvegg' : 'åpen'} />
       )}
       <Shelf title="Profilering" aside={motifAside(motif)} motifs={motifs} value={motif?.id} onPick={pickMotif} onUpload={onUpload}>
         <Button variant="ghost" icon={Plus} disabled={!decorParts.length || !motif} onClick={addDecal}>

@@ -5,7 +5,8 @@
 // the pointer (the part when it has no shelves), a click on what is chosen goes back to the whole side. On top of each
 // section a grip «75 cm» sets its height (K18), on each shelf rail a grip «Hylle 50 cm» moves the shelf (K19): both
 // snap to the 250 grid, show live and are set on release. Print (K20) shows its share of the motif in each window of
-// plate and door; a decal is chosen by a click and moved or scaled by its handles, set on release.
+// plate and door; a decal is chosen by a click and moved or scaled by its handles, set on release. A textile frame on
+// the side (K24) is drawn over the plates as on a wall, the counter's own measures still under and beside it.
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { Motif } from '../../../domain/types'
 import { useSweep, type PaintTool } from '../paintTools'
@@ -21,7 +22,8 @@ import { frame, MIN_VIEW } from '../wallDrawer/elevationMeasure'
 import { findMotif } from '../../motifs'
 import { plateColor } from '../../env'
 import { ElevationGrip, Handles, Print, type Edge } from '../drawerParts'
-import { lightBands, type ElevationDecal, type ElevationPart, type ElevationPrint } from './podiumView'
+import { TextileFace } from '../elevation'
+import { lightBands, type ElevationDecal, type ElevationFrame, type ElevationPart, type ElevationPrint } from './podiumView'
 
 const R = RECIPES.counter
 const RAIL = R.railHeight / 1000
@@ -54,6 +56,8 @@ interface Props {
   prints?: ElevationPrint[]
   decals?: ElevationDecal[]
   motifs?: Motif[]
+  /** The textile frames on the side (K24), over its plates. */
+  frames?: ElevationFrame[]
   /** The decal chosen; a click on a decal chooses it. */
   decal?: string
   onDecal?: (id: string | undefined) => void
@@ -110,7 +114,7 @@ function place(size: { w: number; h: number } | null, Lf: number, L: number, H: 
   return { viewBox: `${b.x0 - (Lf - L) / 2} ${b.y0} ${b.w} ${b.h}`, u: b.u, top: b.top }
 }
 
-export function PodiumElevation({ parts: given, length, h: hTop, title, fill, chosen, onPick, onHeight, onShelf, prints = [], decals = [], motifs = [], decal, onDecal, onDecalBox, fit, map, paint }: Props) {
+export function PodiumElevation({ parts: given, length, h: hTop, title, fill, chosen, onPick, onHeight, onShelf, prints = [], decals = [], motifs = [], frames = [], decal, onDecal, onDecalBox, fit, map, paint }: Props) {
   const sweep = useSweep()
   const box = useRef<HTMLDivElement>(null)
   const mapBox = useRef<HTMLDivElement>(null)
@@ -347,6 +351,14 @@ export function PodiumElevation({ parts: given, length, h: hTop, title, fill, ch
               )
             })}
           {nodes.map(post)}
+          {/* K24: the textile frames outside the plates and posts, as built: a click goes to the part under it */}
+          {!drag && (
+            <g pointerEvents="none">
+              {frames.map((f) => (
+                <TextileFace key={f.id} x={x(f.x0)} y={H - f.h / 1000} w={x(f.x1 - f.x0)} h={f.h / 1000} m={f.fill === 'print' ? findMotif(motifs, f.motif) : undefined} fill={f.fill} u={view.u} />
+              ))}
+            </g>
+          )}
           {/* What is chosen, toned over the print */}
           <g fill={INK} fillOpacity={0.12} pointerEvents="none">
             {tint}

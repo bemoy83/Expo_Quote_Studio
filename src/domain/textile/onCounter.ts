@@ -18,7 +18,7 @@ import { RULES } from '../../rules/rules';
 import { toLocal, toPlan, turn } from '../counterShape';
 import { counterFaces, counterSides, mountOffset, onFace, sidePoint, type CounterSide, type FlexFace } from '../flexFaces';
 import { nextId } from '../ids';
-import { lightsOf, onSide, podiumParts, type PodiumPart } from '../podiumFaces';
+import { lightsOf, onSide, partKey, partsOn, podiumParts, type PodiumPart } from '../podiumFaces';
 import { covered } from '../podiumSections';
 import type { PlacedObject, Point, Textile, TextileFace, Variant } from '../types';
 
@@ -258,6 +258,45 @@ export function carryCounterTextiles<T extends V>(before: T, after: T): T {
     return [{ ...t, from: onto(run.from), to: onto(run.to), counter }];
   });
   return changed ? { ...after, textiles } : after;
+}
+
+/** A frame on a counter side as it stands (K24): along the side from `a` to `b` (mm, counter frame, `a` < `b`), its height
+ *  from the floor (mm) and the face that looks out from the counter. */
+export interface SideFrame {
+  t: Textile;
+  a: number;
+  b: number;
+  h: number;
+  face: TextileFace;
+}
+
+/** Byggeregel K24: the frames mounted on side `side` of counter `id`, along it. */
+export function framesOnSide(v: V, id: string, side: CounterSide): SideFrame[] {
+  const out: SideFrame[] = [];
+  for (const t of v.textiles) {
+    if (t.counter !== id) continue;
+    const m = counterMountOf(v.objects, t);
+    if (!m || !sameSide(m.side, side)) continue;
+    out.push({ t, a: m.t0 * 1000 + side.a, b: m.t1 * 1000 + side.a, h: (t.height ?? 0) * 1000, face: t[outKey(m.face, t.from, t.to)] ?? {} });
+  }
+  return out.sort((p, q) => p.a - q.a);
+}
+
+/** Byggeregel K24, K20: the parts of counter `id` a frame on it covers (partKey), so print and decals on them are never
+ *  seen: a part is covered when its middle is under a frame (a frame reaches a post's width past a closed part only). */
+export function framedParts(v: V, id: string): Set<string> {
+  const c = v.objects.find((o) => o.id === id);
+  const out = new Set<string>();
+  if (!c?.sections?.length || !v.textiles.some((t) => t.counter === id)) return out;
+  for (const side of counterSides(c)) {
+    const frames = framesOnSide(v, id, side);
+    if (!frames.length) continue;
+    for (const p of partsOn(c.sections, side)) {
+      const mid = (p.a + p.b) / 2;
+      if (frames.some((f) => mid > f.a && mid < f.b)) out.add(partKey(p));
+    }
+  }
+  return out;
 }
 
 /** The frames on the same counter side as frame `id` (K24), its own among them; just its own when it is on none. */
