@@ -808,7 +808,12 @@ og flyttes inn i regelen når den bygges.
   linje eller i hjørne, tas døren over av veggen med samme slag og hengsel, og den andre karmen leses av hvor ting
   står, som for alle dører. Tas veggen bort, blir døren stående alene igjen. Pillen sier «frittstående», og Delete tar
   døren bort.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`*
+  **Flytt med grep** (Bjørn 6.12.2026: døren må kunne flyttes): en valgt tekstildør har et flyttegrep midt i åpningen, i
+  Velg og med Tekstildør-pennen. Døren tas ut (åpningen fylles igjen, som Delete), og settes der grepet slippes, slik
+  pennen ville satt den der: i en tekstilvegg, i en åpning, ut fra en fri ende eller alene på gulvet, i hele meter, 250
+  med Fin og 10 mm med Fri. Den beholder slagsiden og hengselenden og følger D7. Planen viser resultatet før slipp, og
+  døren er fortsatt valgt etterpå.
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`*
 
 ## M · Magnet og kobling
 

@@ -54,6 +54,7 @@ export const grip: DragHandlers<'grip'> = {
     if (!r) return
     if ('error' in r) return c.onToast(r.error)
     if (r.v !== c.v) c.onEdit(() => r.v)
+    if (r.select) c.onSelect(r.select)
     if (r.toast) c.onToast(r.toast)
   },
 }

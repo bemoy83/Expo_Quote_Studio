@@ -5,8 +5,8 @@ import { doorBlocked } from '../../../domain/walls'
 import { clearTextileSwing, DOOR_NO_SWING, placeOpening, swingBlocked } from '../../../domain/doors'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
-import { placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap } from '../../../domain/textile/door'
-import type { Variant } from '../../../domain/types'
+import { doorSide, flipTextileDoor, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from '../../../domain/textile/door'
+import type { Point, Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
 import type { P, PointerCtx } from './types'
@@ -44,6 +44,35 @@ export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P, step: T
   // walls drawn to it later (Bjørn 6.12.2026: in any order), as a Flex door on an empty edge
   return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK) ?? textileDoorFloor(c.v, q, step)
 }
+
+/**
+ * Byggeregel X21 (Bjørn 6.12.2026: the door must be movable): textile door `id` moved so its middle is at q. It is
+ * taken out (its opening filled again, as Delete does) and put where q is as the pen would put it there: in a textile
+ * wall, a gap, out from a free end or on open floor (textileDoorRun), its start on `step`. It keeps the side it swings to
+ * and the end it hangs on, then D7 as when it is put. Its id after, its opening, or why it cannot go there.
+ */
+export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+  const d = textileDoors(v).find((x) => x.id === id)
+  if (!d) return { error: 'Døren finnes ikke' }
+  const rest = removeTextileDoor(v, id)
+  const t = textileDoorRun({ v: rest, brush: { kind: 'textileDoor' } }, q, step)
+  if (!t) return { error: NO_TEXTILE_DOOR }
+  const r = placeTextileDoor(rest, rules, t.id, [q.x, q.y], step)
+  if ('error' in r) return r
+  const n = textileDoors(r.v).find((x) => x.id === r.door)
+  if (!n) return { error: NO_TEXTILE_DOOR }
+  // The same side and hinge end in the plan as before
+  const normal = (x: typeof d) => [-x.dir[1] * doorSide(x), x.dir[0] * doorSide(x)]
+  const hingeWay = (x: typeof d) => (x.door.hinge === -1 ? x.dir.map((k) => -k) : x.dir)
+  const dot = (p: readonly number[], o: readonly number[]) => p[0] * o[0] + p[1] * o[1]
+  let out = r.v
+  if (dot(normal(d), normal(n)) < 0) out = flipTextileDoor(out, r.door)
+  if (dot(hingeWay(d), hingeWay(n)) < 0) out = flipTextileHinge(out, r.door)
+  const clear = clearTextileSwing(out, r.door, floorBoxes)
+  return clear ? { v: clear, door: r.door, a: r.a, b: r.b } : { error: DOOR_NO_SWING }
+}
+
+const NO_TEXTILE_DOOR = 'Døren kan ikke stå der'
 
 /** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it
  *  cannot go there. */

@@ -46,6 +46,8 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
       const o = v.openings.find((x) => x.id === on.id)
       return (o && built.wallTop.get(o.wallId)) ?? H
     }
+    case 'textileDoor':
+      return H
     case 'corner':
       return Math.max(part(on.h), part(on.v))
     case 'turn':

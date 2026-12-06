@@ -31,8 +31,8 @@ Sist gått gjennom mot `main` 6.12.2026.
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
-- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: skuff for valgt tekstildør (dør i veggrisset), flytte døren
-  langs veggen, og grep på døren.
+- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: skuff for valgt tekstildør (dør i veggrisset), og grep på
+  døren i 3D.
 - **Tekstildørens blad usynlig mens pekeren er nede** (Bjørn 6.12.2026, iPad): når slagsiden velges ved å trykke og dra,
   vises dørbladet noen ganger ikke før slipp. Bare Fabric-døra, aldri Flex-døra, og bare på iPad (lar seg ikke
   gjenskape i Chromium). Parkert denne runden.
@@ -45,8 +45,7 @@ Sist gått gjennom mot `main` 6.12.2026.
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En
   dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En tekstilvegg som møter åpningen i en
-  T (midt på veggen) er heller ikke karm. En dør som står alene kan ikke flyttes med grep ennå, og flytter ikke med
-  en vegg den bare står inntil.
+  T (midt på veggen) er heller ikke karm. En dør som står alene flytter ikke med en vegg den bare står inntil.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 
 ## Disk og podie

@@ -31,6 +31,8 @@ import type { Box } from './nextArea'
 import type { PlanSelection } from './selection'
 import { freeTextiles, mountedOn } from '../../domain/textile/mounts'
 import { stretchFrame } from '../../domain/textile/inFrame'
+import { textileDoors } from '../../domain/textile/door'
+import { moveTextileDoor } from './pointer/opening'
 
 /** What a grip belongs to, and which of its grips it is. */
 export type GripOn =
@@ -54,6 +56,9 @@ export type GripOn =
   | { type: 'rotate'; id: string }
   /** The middle of a chosen door or curtain: moves it along its wall, whole metres, 250 with Shift or Fin (Byggeregel D8). */
   | { type: 'door'; id: string }
+  /** The middle of a chosen textile door: moves it, along its wall or anywhere the Tekstildør pen can put a door
+   *  (Byggeregel X21, Bjørn 6.12.2026). */
+  | { type: 'textileDoor'; id: string }
 
 /** A grip as the plan shows it: what it moves, its kind (the shape drawn) and where it stands, plan m. */
 export interface PlanGrip {
@@ -67,6 +72,8 @@ export interface PlanGrip {
 export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   const door = doorGrip(v, selection)
   if (door) return [door]
+  const td = selection.textileDoorId ? textileDoors(v).find((x) => x.id === selection.textileDoorId) : undefined
+  if (td) return [{ on: { type: 'textileDoor', id: td.id }, kind: 'move', at: [(td.a[0] + td.b[0]) / 2, (td.a[1] + td.b[1]) / 2] }]
   const ends = endGrips(v, selection)
   if (ends) return ends
   const r = selection.roomId ? v.rooms.find((x) => x.id === selection.roomId) : undefined
@@ -160,6 +167,7 @@ function counterMiddle(v: Variant, o: PlacedObject, grips: PlanGrip[]): Point {
 export function gripWith(on: GripOn, tool: Tool, brush: Brush | null): boolean {
   if (tool === 'select') return on.type !== 'move'
   if (brush?.kind === 'opening') return on.type === 'door'
+  if (brush?.kind === 'textileDoor') return on.type === 'textileDoor'
   if (brush?.kind === 'wall') return on.type === 'room' || (on.type === 'move' && (on.what === 'room' || on.what === 'wall')) || (on.type === 'end' && on.what === 'wall') || groupGripOf(on, 'wall')
   if (brush?.kind === 'textile') return (on.type === 'end' && (on.what === 'textile' || on.what === 'frame')) || (on.type === 'move' && on.what === 'textile') || groupGripOf(on, 'textile')
   if (brush?.kind === 'beam') return on.type === 'end' && on.what === 'beam'
@@ -177,6 +185,7 @@ export function keptFor(selection: PlanSelection, b: Brush, v: Variant): PlanSel
   if (b.kind === 'wall' && selection.roomId) return { roomId: selection.roomId }
   if (b.kind === 'wall' && selection.wallId) return { wallId: selection.wallId }
   if (b.kind === 'opening' && selection.openingId) return { openingId: selection.openingId }
+  if (b.kind === 'textileDoor' && selection.textileDoorId) return { textileDoorId: selection.textileDoorId }
   if (b.kind === 'textile' && selection.textileId) return { textileId: selection.textileId }
   if (b.kind === 'textile' && selection.textileId && mountedOn(v, selection.textileId)) return { wallId: selection.wallId, textileId: selection.textileId }
   if (b.kind === 'beam' && selection.beamId) return { beamId: selection.beamId }
@@ -190,7 +199,7 @@ export const sameGrip = (a: GripOn, b: GripOn) => JSON.stringify(a) === JSON.str
 /** What a grip dragged stores: the sketch after, with the size in the pill and what goes away hatched; or why not, with
  *  where it would stand hatched when it has no room. */
 export type GripDraw =
-  | { v: Variant; key: string; pill: { a: Point; b: Point; text: string }; erased?: Box[]; toast?: string }
+  | { v: Variant; key: string; pill: { a: Point; b: Point; text: string }; erased?: Box[]; toast?: string; select?: PlanSelection }
   | { error: string; key: string; invalid?: Box }
 
 const boxOf = (o: PlacedObject) => footprintBox(o, objectFootprint(place, o)!)
@@ -205,6 +214,7 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
   if (on.type === 'turn') return dragGroupTurn(v, on.part, p0, q)
   if (on.type === 'end') return dragEndGrip(v, on, p0, q, fine, free)
   if (on.type === 'door') return dragDoorGrip(v, on.id, p0, q, fine)
+  if (on.type === 'textileDoor') return dragTextileDoorGrip(v, on.id, p0, q, fine, free)
   const o = v.objects.find((x) => x.id === on.id)
   if (!o) return null
   const r = gripPodium(v, place, o, on.grip, p0, q, fine)
@@ -333,6 +343,18 @@ function dragDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean
   return { v: r.value, key: `${id}:${t}`, pill: { a, b, text: `${mm(back)} fra ${from}` } }
 }
 
+/** Byggeregel X21: a textile door's grip dragged: its middle follows the pointer, put as the Tekstildør pen puts it
+ *  there (moveTextileDoor), its start in whole metres, 250 with Fin, 10 mm with Fri. Still chosen after. */
+function dragTextileDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean, free: boolean): GripDraw | null {
+  const d = textileDoors(v).find((x) => x.id === id)
+  if (!d) return null
+  const mid: Point = [(d.a[0] + d.b[0]) / 2 + q[0] - p0[0], (d.a[1] + d.b[1]) / 2 + q[1] - p0[1]]
+  const r = moveTextileDoor(v, id, { x: mid[0], y: mid[1] }, textileStepOf(fine, free))
+  if ('error' in r) return { error: r.error, key: `${r.error}:${mid.map((k) => k.toFixed(2))}` }
+  const moved = Math.hypot((r.a[0] + r.b[0]) / 2 - (d.a[0] + d.b[0]) / 2, (r.a[1] + r.b[1]) / 2 - (d.a[1] + d.b[1]) / 2)
+  return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.freeDoors)}`, pill: { a: r.a, b: r.b, text: `flyttet ${mm(moved)}` }, select: { textileDoorId: r.door } }
+}
+
 const NO_DOOR_MOVE = 'Døren kan ikke stå der: veggens ende, en annen dør, hylle, print, tekstil eller standvegg er i veien'
 
 const NO_STRETCH = 'Veggen kan ikke gå dit: en dør, en annen vegg eller standkanten er i veien'
@@ -367,6 +389,8 @@ const TEXTILE_STEPS = 'hele meter, Shift eller Fin standardlengder, Alt eller Fr
 export const gripHint = (on: GripOn, v?: Variant) =>
   on.type === 'door'
     ? 'Dra for å flytte døren langs veggen · hele meter, Shift eller Fin 250'
+    : on.type === 'textileDoor'
+    ? 'Dra for å flytte døren · langs veggen, til en åpning eller ut på gulvet · hele meter, Fin 250, Fri 10 mm'
     : on.type === 'end'
     ? on.what === 'beam'
       ? 'Dra for å forlenge eller korte takdrageren · hele meter, Shift eller Fin halve meter'
