@@ -28,7 +28,7 @@ er bygget (moduler, stolper, takdragere, fotplater, produksjon) og hvem som beta
 Rekkefølgen på linjene i tilbudet er rekkefølgen blokkene kjøres i `calc/calc.ts`.
 Hva en tekstilside har i rammen (trykt, hvit, kundens, ingen, X20) leses alltid gjennom `hasFabric` og `madeFabric` i
 `domain/textile/fill.ts`.
-Tekstildør (X21): døren lagres på veggen den står etter (`Textile.doors`); `domain/textile/door.ts` leser dørene og
+Felles dør-kloss (Bjørn 6.12.2026): `domain/doorPose.ts` er hvordan en dør ligger i planen (`DoorPose`: åpning a–b, hengselkarm, slagside, bladbredde), sikte ved trykk og dra (`aimAt`, `DOOR_AIM_MIN`) og slagområdet (`inSwingArea`). Flex-døra lager den med `openingPose` (`domain/doors.ts`), tekstildøra i `doorBuilds` (`calc/textile/door.ts`, `pose`). Planen tegner bladet og slaget for begge med `plan/layers/DoorMark.tsx`; lagring, deler, 3D og kalkyle er hver dørs egne. Tekstildør (X21): døren lagres på veggen den står etter (`Textile.doors`); `domain/textile/door.ts` leser dørene og
 karmene av hvor veggene står (`textileDoors`, `doorEnds`, `doorLinks`) og setter, snur og fjerner dem. Hva blad og
 overstykke bygges av står i `calc/textile/door.ts` (`doorBuilds`, `Production.doors`), linjene i `textileDoorLines`.
 

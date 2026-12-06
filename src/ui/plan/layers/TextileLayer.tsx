@@ -30,6 +30,7 @@ import {
   TUSJ_PRINT,
   TUSJ_TEXTILE,
 } from '../planStyle'
+import { DoorMark } from './DoorMark'
 import { Seg } from './Seg'
 import { WireMark } from './BeamLayer'
 import { GONE, useErasing } from './erasing'
@@ -37,13 +38,6 @@ import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../../do
 import { asBuilt } from '../../../domain/textile/asBuilt'
 
 /** Frittstående tekstilvegger, textile walls on a wall face, and the print and decal bands. */
-/** A strip `w` wide from p along unit n for `r` m. */
-function leafStrip(p: Point, n: Point, r: number, w: number): string {
-  const [ox, oy] = [(-n[1] * w) / 2, (n[0] * w) / 2]
-  const q: Point = [p[0] + n[0] * r, p[1] + n[1] * r]
-  return [[p[0] + ox, p[1] + oy], [q[0] + ox, q[1] + oy], [q[0] - ox, q[1] - oy], [p[0] - ox, p[1] - oy]].map((x) => x.join(',')).join(' ')
-}
-
 export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: CalcResult; selection: PlanSelection; dim: (...layers: Layer[]) => number }) {
   // Tøm: a textile wall about to go is dimmed and hatched; a motif about to go only hatched, on its face
   const { gone, hatch } = useErasing()
@@ -96,26 +90,10 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
         {res.production.doors.map((d) => {
           const t = v.textiles.find((x) => x.id === d.textileId)
           if (!t) return null
-          const g = gone('textile', t.id)
-          const L = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) || 1
-          // From the hinge into the opening, past the air at the jamb; the leaf's width is the swing's radius
-          const other = d.hinge === d.a ? d.b : d.a
-          const ex = (other[0] - d.hinge[0]) / L
-          const ey = (other[1] - d.hinge[1]) / L
-          const air = (L - d.leaf.W / 1000) / 2
-          const h: Point = [d.hinge[0] + ex * air, d.hinge[1] + ey * air]
-          const n = runNormal(t, d.swing === -1 ? 'b' : 'a')
-          const r = d.leaf.W / 1000
-          const cw = ex * n[1] - ey * n[0] > 0
           return (
-            <g key={d.id} opacity={g ? GONE : undefined}>
+            <g key={d.id} opacity={gone('textile', t.id) ? GONE : undefined}>
               <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
-              <g fill="none" stroke={INK}>
-                {/* The leaf as a thin filled strip, not a stroked line: a straight line across the axes has no width to
-                    Safari, which then may leave it out of the dimmed preview while the pen is held (Bjørn 6.12.2026) */}
-                <polygon points={leafStrip(h, n, r, linePx(sc, 1.4))} fill={INK} stroke="none" />
-                <path d={`M${h[0] + ex * r} ${h[1] + ey * r} A${r} ${r} 0 0 ${cw ? 1 : 0} ${h[0] + n[0] * r} ${h[1] + n[1] * r}`} strokeWidth={linePx(sc, 0.6)} strokeDasharray={`${linePx(sc, 3)} ${linePx(sc, 3)}`} />
-              </g>
+              <DoorMark pose={d.pose} />
             </g>
           )
         })}

@@ -5,7 +5,8 @@ import { CURTAIN, DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { calc } from '../calc/calc';
 import { RULES, wallHeight } from '../rules/rules';
 import { r2 } from '../calc/referenceStands';
-import { doorHinge, doorLevels, doorWindows, doorSpots, doorSwing, flipHinge, inDoorArea, moveOpening, paintAllCurtains, placeOpening, removeOpening, setDoorRal, setOpening, setOpeningProduct } from './doors';
+import { doorHinge, doorLevels, doorWindows, doorSpots, doorSwing, flipHinge, moveOpening, paintAllCurtains, placeOpening, removeOpening, setDoorRal, setOpening, setOpeningProduct } from './doors';
+import { inSwingArea } from './doorPose';
 import { paintWalls } from './edit';
 import { replaceWalls } from './replaceWalls';
 import { moduleKey } from './grid';
@@ -179,9 +180,9 @@ describe('placing a door with the pointer (press shows, release stores)', () => 
   });
 
   it('the swing area is the module length and the leaf width to each side', () => {
-    expect(inDoorArea(a, b, { x: 3.9, y: 1.5 }, 0.95)).toBe(true);
-    expect(inDoorArea(a, b, { x: 4.3, y: 1.5 }, 0.95)).toBe(false);
-    expect(inDoorArea(a, b, { x: 3, y: 2.2 }, 0.95)).toBe(false);
+    expect(inSwingArea(a, b, { x: 3.9, y: 1.5 }, 0.95)).toBe(true);
+    expect(inSwingArea(a, b, { x: 4.3, y: 1.5 }, 0.95)).toBe(false);
+    expect(inSwingArea(a, b, { x: 3, y: 2.2 }, 0.95)).toBe(false);
   });
 });
 

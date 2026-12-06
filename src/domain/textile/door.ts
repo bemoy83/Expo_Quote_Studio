@@ -3,7 +3,7 @@
 // all 43TX. The door is stored on the run whose end is one jamb (Textile.doors); the other jamb is read from where the
 // next run in line begins, as every coupling is read from where the parts stand.
 import { RECIPES, doorOpening } from '../../foga/recipes';
-import { DOOR_AIM_MIN } from '../doorAim';
+import { aimAt } from '../doorPose';
 import { nextId } from '../ids';
 import type { FreeTextile, Point, TextileDoor, Variant } from '../types';
 import type { Rules } from '../../rules/rules';
@@ -128,24 +128,14 @@ export function placeTextileDoor(
   return { v: { ...v, textiles }, door: doorId(id, 'to'), a: at(start), b: at(start + w) };
 }
 
-/** Swing and hinge from the pointer dragged out of the opening (start..start + w along t); defaults not stored but
- *  swing, as before. */
+/** Swing and hinge from the pointer dragged out of the opening (start..start + w along t), the shared aim of a door
+ *  (domain/doorPose.ts); the default hinge is not stored, the swing always is. */
 function aimOf(t: FreeTextile, start: number, w: number, aim: Point | null | undefined): Pick<TextileDoor, 'swing' | 'hinge'> {
-  if (!aim) return { swing: 1 };
   const d = dirOf(t);
-  const along = (aim[0] - t.from[0]) * d[0] + (aim[1] - t.from[1]) * d[1] - start;
-  const across = (aim[0] - t.from[0]) * -d[1] + (aim[1] - t.from[1]) * d[0];
-  if (Math.abs(across) < DOOR_AIM_MIN) return { swing: 1 };
-  return { swing: across < 0 ? -1 : 1, ...(along > w / 2 ? { hinge: -1 } : {}) };
-}
-
-/** Inside the area a textile door's leaf can swing in: along the opening a–b and `reach` m to each side. */
-export function inTextileDoorArea(a: Point, b: Point, q: { x: number; y: number }, reach: number): boolean {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  const d: Point = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
-  const along = (q.x - a[0]) * d[0] + (q.y - a[1]) * d[1];
-  const across = (q.x - a[0]) * -d[1] + (q.y - a[1]) * d[0];
-  return along >= -EPS && along <= L + EPS && Math.abs(across) <= reach;
+  const at = (x: number): Point => [t.from[0] + d[0] * x, t.from[1] + d[1] * x];
+  const a = aim && aimAt(at(start), at(start + w), { x: aim[0], y: aim[1] });
+  if (!a) return { swing: 1 };
+  return { swing: a.side, ...(a.hinge === -1 ? { hinge: -1 } : {}) };
 }
 
 /** Byggeregel X21: take door `door` away. The opening fills with textile again: the two runs become one, as drawn. */

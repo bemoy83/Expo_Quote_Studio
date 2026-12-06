@@ -6,14 +6,14 @@
 import { addObject } from '../../../domain/objects'
 import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
 import { textileAt } from '../../../domain/textile/inFrame'
-import { inDoorArea } from '../../../domain/doors'
+import { inSwingArea } from '../../../domain/doorPose'
 import { place, rules } from '../../env'
 import { placedBy } from '../../tools'
 import { decorClick } from './decor'
 import { objectClick } from './object'
 import { isDoor, openingAt, openingEdge, textileDoorAt, textileDoorRun } from './opening'
 import { textileStepOf } from '../../../domain/textile/limits'
-import { inTextileDoorArea, placeTextileDoor } from '../../../domain/textile/door'
+import { placeTextileDoor } from '../../../domain/textile/door'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
 
 export type PlaceWhat = 'opening' | 'textileDoor' | 'decor' | 'object'
@@ -62,8 +62,9 @@ function pressedTextileDoor(c: PointerCtx, q: P, fine: boolean): Extract<Drag, {
  * while the pointer is in the area its leaf can swing in. Anything else holds while the key is the same.
  */
 export function placeHolds(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'>, d: Extract<Drag, { kind: 'place' }>, q: P): boolean {
-  if (d.door && d.module) return inDoorArea(d.module.a, d.module.b, q, rules.door.swing)
-  if (d.tdoor) return inTextileDoorArea(d.tdoor.a, d.tdoor.b, q, rules.door.swing)
+  // A door, Flex or textile: while the pointer is where its leaf can swing (the shared door block, doorPose.ts)
+  const opening = d.door && d.module ? d.module : d.tdoor
+  if (opening) return inSwingArea(opening.a, opening.b, q, rules.door.swing)
   return placeKey({ ...c, fine: d.fine }, d.what, q) === d.key
 }
 
