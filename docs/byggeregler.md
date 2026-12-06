@@ -783,7 +783,8 @@ og flyttes inn i regelen når den bygges.
 - **X23 Stolpe 194.** Der frittstående tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er
   meningen, står en stolpe 194 i stedet for 92LTX (Bjørn 6.12.2026): som 94, 40 × 40 med en Flex-kanal på hver side,
   men med hel flat side, så 43TX ligger flatt mot den; et fireveis koblingspunkt. Den står sentrert på hjørnepunktet,
-  like høy som tekstilen (2540), uten fot, og plukkes som enhet («Stolpe 194», 873 074 22). Hver ramme ender mot
+  like høy som tekstilen (2540), uten fot, og flukter med rammene: de står på fotplatenes tykkelse (5 mm), så stolpen
+  står like høyt (Bjørn 6.12.2026). Den plukkes som enhet («Stolpe 194», 873 074 22). Hver ramme ender mot
   stolpens flate, en halv profil (20 mm) før punktet, med vanlig 43TX-stående og 617, og boltes til den med to
   gjennomgående bolter, hver i en 505 (som overstykket, X21). Stolpen teller som et hjørne i fotplateregelen (X8).
   Hjørnet velges i Velg med et klikk på hjørnepunktet: pillen bytter mellom «Stolpe 194» og «Sømløst hjørne» (92LTX).
