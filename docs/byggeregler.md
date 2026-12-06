@@ -732,7 +732,10 @@ og flyttes inn i regelen når den bygges.
   blad og overstykke følger veggens sider: en side uten duk (X20) er uten duk der også, og hver ramme har sin trykkfil
   (T1dA, T1oA …). De to veggene flyttes som én gruppe gjennom døren (M2), ingen ting kan stå i åpningen, og karmendene
   har ikke endegrep. Tekstildør-pennen i Fabric (tast T, Bjørn 6.12.2026) setter døren i en frittstående tekstilvegg
-  der pekeren er: venstre kant i hele meter, 250 med Fin og 10 mm med Fri, og bladet slår mot siden pekeren er på.
+  der den trykkes: venstre kant i hele meter, 250 med Fin og 10 mm med Fri. Som en Flex-dør (D-regler, «sikte før
+  slipp») dras pekeren ut før slipp: bladet slår mot siden pekeren er på og henger i karmen på halvdelen den er i;
+  nærmere linjen enn 0,15 m gir standard (side A, første karm). Forhåndsvisningen viser døra fra pekeren er over veggen
+  til slipp.
   Dør-pennen i Flex setter bare dører og forheng i systemvegger. Viskelæret tar døren bort, og åpningen fylles
   med tekstil igjen. Døren lagres på veggen den står etter (`Textile.doors`), den andre karmen leses av hvor neste vegg
   i linjen begynner. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere

@@ -65,7 +65,7 @@ export type Drag =
   | { kind: 'textileOff'; id: string; p0: P; v0: Variant; moved: boolean; select: PlanSelection; freeId?: string }
   /** Door, decal or furniture pressed: shown until release, stored on release over the same target (place.ts).
    *  `module`: the door's module, pressed; `door`: a door (not a curtain), turned by where the pointer is dragged. */
-  | { kind: 'place'; what: 'opening' | 'textileDoor' | 'decor' | 'object'; key: string; module?: Module; door?: boolean; /** A door or curtain off the wall's modules, in 250 (D8); a textile door in the textile's Fin steps (X21). */ fine?: boolean }
+  | { kind: 'place'; what: 'opening' | 'textileDoor' | 'decor' | 'object'; key: string; module?: Module; door?: boolean; /** A door or curtain off the wall's modules, in 250 (D8); a textile door in the textile's Fin steps (X21). */ fine?: boolean; /** A textile door (X21): its run, the press it is put at and its opening; the pointer dragged out turns it. */ tdoor?: { id: string; at: P; a: Point; b: Point } }
   /** The wall pen pressed on a plate that stands: colours plates along that wall on release (plates.ts). `as`: the drag
    *  turned across the wall, so it draws a new wall as a stroke. */
   | { kind: 'plates'; wallId: string; i0: number; p0: P; moved: boolean; as?: Extract<Drag, { kind: 'run' }>; fine?: boolean }

@@ -33,7 +33,7 @@ import type { PlanScale } from './planScale'
 import { beamBody, PHANTOM, printBand, textileWidth, wallWidth } from './planStyle'
 import { feltDecor, ratioOf, TEXTILE_NOT, textileUnder } from './pointer/decor'
 import { textileClick, textileRun, type TextileClick, type TextilePen } from './pointer/textile'
-import { textileStepOf } from '../../domain/textile/limits'
+import { textileStepOf, type TextileStep } from '../../domain/textile/limits'
 import type { FloorBrush } from './pointer/floorBrush'
 import type { PlanHits } from './pointer/hits'
 import { isDoor, openingEdge, textileDoorRun } from './pointer/opening'
@@ -213,6 +213,7 @@ function targetOf(p: NextInput): NextTarget | null {
       return placing.what === 'opening' && e && !doorAllowed(v, e.a, e.b) ? target(`door:${e.key}`, () => doorInvalid(v, e)) : null
     }
     if (placing.what === 'opening' && placing.module && brush?.kind === 'opening') return doorTarget(v, placing.module, brush, hover, true)
+    if (placing.tdoor) return textileDoorTarget(v, placing.tdoor.id, placing.tdoor.at, textileStepOf(!!placing.fine, !!p.free), hover)
     if (placing.what === 'decor') return decorTarget(p, hover)
     if (placing.what === 'object') return objectTarget(v, brush, hover)
     return null
@@ -289,11 +290,7 @@ function targetOf(p: NextInput): NextTarget | null {
   if (pens.textileDoorTool) {
     // Byggeregel X21: the Tekstildør pen over a free-standing textile wall puts a textile door in it
     const run = textileDoorRun({ v, brush }, hover)
-    if (!run) return null
-    const step = textileStepOf(!!p.fine, !!p.free)
-    const r = placeTextileDoor(v, rules, run.id, [hover.x, hover.y], step)
-    const key = 'error' in r ? 'none' : JSON.stringify(r.v.textiles.filter((t) => t.id === run.id).map((t) => t.to))
-    return target(`tdoor:${run.id}:${key}`, () => ('error' in r ? line({ hint: r.error }) : line({ edit: () => r.v, hint: null })))
+    return run ? textileDoorTarget(v, run.id, hover, textileStepOf(!!p.fine, !!p.free), null) : null
   }
   if (pens.openingTool && brush?.kind === 'opening') {
     const e = openingEdge({ v, hits }, hover, !!p.fine)
@@ -372,6 +369,17 @@ function doorTarget(v: Variant, e: Module, pen: Extract<Brush, { kind: 'opening'
   return target(`door:${e.key}:${product}:${ral ?? ''}:${fabric ?? ''}:${turn}`, () =>
     line({ edit: (x) => placeOpening(x, e.a, e.b, product, door, door ? q : null, { ral, fabric, floor: floorBoxes }), hint: held && door ? 'Dra mot siden døren skal slå · slipp for å sette inn · Esc avbryter' : null }),
   )
+}
+
+/**
+ * Byggeregel X21: a textile door in run `id` at q, as a release stores it. Held (`aim`), it turns toward the pointer as
+ * a Flex door does: the key follows the side and the half of the opening the pointer is in (the stored door).
+ */
+function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim: P | null): NextTarget {
+  const r = placeTextileDoor(v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
+  if ('error' in r) return target(`tdoor:${id}:none`, () => line({ hint: r.error }))
+  const key = JSON.stringify(r.v.textiles.find((t) => t.id === id))
+  return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? 'Dra mot siden døren skal slå · slipp for å sette inn · Esc avbryter' : null }))
 }
 
 /** Print or Dekal on the wall felt at q; hatched where it cannot go, a textile wall says to use Tekstil. */
