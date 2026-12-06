@@ -45,7 +45,7 @@ Sist gått gjennom mot `main` 6.12.2026.
 - Tekstildør senere: utenpåliggende lås, egen hengselstolpe der døren ikke kan kobles rett på en tekstilvegg (Bjørn
   6.12.2026), som frittstående dør (94 på hengselsiden med fotplate) eller inntil en systemvegg, 94 med glatt kant der
   stolpen er synlig, og forheng i tekstilvegg (på vent). Til da finner Tekstildør-pennen ingenting i tomt rom, ved en
-  vegg-ende uten motstående tekstilvegg eller i en åpning mot en systemvegg. En tekstilvegg som møter åpningen i en T
+  vegg-ende uten motstående tekstilvegg eller Flex-stolpe, eller mot en systemvegg midt i et felt (ingen stolpe der). En tekstilvegg som møter åpningen i en T
   (midt på veggen) er heller ikke karm.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 

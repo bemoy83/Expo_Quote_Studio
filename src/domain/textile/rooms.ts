@@ -7,7 +7,7 @@ import { builtModules } from '../walls';
 import { nextId } from '../ids';
 import type { FreeTextile, Point, TextileRoom, Variant } from '../types';
 import { freeTextiles } from './mounts';
-import { cornerJamb, textileDoors, type DoorAt } from './door';
+import { cornerJamb, doorBuilt, textileDoors, type DoorAt } from './door';
 
 const EPS = 1e-6;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -36,7 +36,7 @@ export interface TextileArea {
 
 /** The ends of a door module: its jambs' drawn points, half a profile out from the opening. */
 function doorLine(d: DoorAt): [Point, Point] | null {
-  if (!d.jambs[1]) return null;
+  if (!doorBuilt(d)) return null;
   const j = cornerJamb();
   return [
     [r3(d.a[0] - d.dir[0] * j), r3(d.a[1] - d.dir[1] * j)],

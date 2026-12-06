@@ -753,7 +753,13 @@ og flyttes inn i regelen når den bygges.
   nærmest der pennen trykkes, og resten fylles med tekstilvegg: veggen i linje forlenges fram til døren, eller en ny
   vegg står mellom døren og hjørnet. En rest kortere enn den korteste tekstilveggen (X17) gir ingen dør der, og
   ingenting kan stå i åpningen. Døren kobles rett på veggen som møter: dens
-  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). En egen
+  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). **Mot Flex** (Bjørn
+  6.12.2026): en Flex-stolpe kan være den andre karmen, hvor som helst den står (veggende, i T eller i linje med
+  veggen), så lenge ingen vegg går fra den inn i åpningen; stolpen står sentrert på sitt punkt, så dørmodulen er 1000
+  c/c der også. Alle kanaler i Flex og Fabric er i praksis like: bladet henger i hengsel 400 og overstykket boltes med
+  505 i stolpens kanal, som mot en tekstilvegg. Det gjelder også arrangørens standvegger (bare kobling i kanal; kunden
+  dekker sitt eget tilskudd). Er åpningen mot stolpen lengre enn én modul, står døren inntil stolpen og tekstilveggen
+  fylles fram til den. På standkanten slår døren alltid inn på standen (D7: det er ikke gulv utenfor). En egen
   hengselstolpe får døren bare der den ikke kan kobles rett på en tekstilvegg (Bjørn 6.12.2026). En karm i hjørne
   holdes av overstykket og teller som et hjørne i fotplateregelen (X8), som et 92LTX; en karm i linje følger regelen
   som en fri ende. Tas døren bort, når

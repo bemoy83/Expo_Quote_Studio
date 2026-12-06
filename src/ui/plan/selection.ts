@@ -16,7 +16,7 @@ import type { FloorTile, Foil, FreeTextile, InnerBeam, Opening, PlacedObject, Po
 import { wallCorners, type WallCorner } from '../../domain/textile/cornerJoin'
 import { freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
 import { removeTextile, seenFaces } from '../../domain/textile/edit'
-import { removeTextileDoor, textileDoors, type DoorAt } from '../../domain/textile/door'
+import { doorBuilt, removeTextileDoor, textileDoors, type DoorAt } from '../../domain/textile/door'
 import { removeTextileRoom, textileRooms, type TextileRoomAt } from '../../domain/textile/rooms'
 
 export interface PlanSelection {
@@ -168,7 +168,7 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
       return tile ? { kind: 'lane', lane, tile } : null
     }
     case 'textileDoor': {
-      const door = textileDoors(v).find((x) => x.id === k.id && x.other)
+      const door = textileDoors(v).find((x) => x.id === k.id && doorBuilt(x))
       return door ? { kind: 'textileDoor', door } : null
     }
     case 'room': {
