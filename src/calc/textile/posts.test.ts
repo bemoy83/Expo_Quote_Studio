@@ -113,9 +113,9 @@ describe('Byggeregel X23: T tatt bort', () => {
     const g = placeTextileDoor(v, RULES, end.id, [3.5, 2.5], 'metre');
     if ('error' in g) throw new Error(g.error);
     const [d] = textileDoors(g.v);
-    expect(d.own).toEqual([4, 2]);
+    expect(d.own).toEqual([[4, 2]]);
     const res = run(g.v);
-    expect(res.production.doors[0].own).toEqual({ p: [4, 2], H: 2540 });
+    expect(res.production.doors[0].own).toEqual([{ p: [4, 2], H: 2540 }]);
     expect(res.production.textilePosts).toEqual([{ p: [4, 2], H: 2540 }]);
     expect(res.bom.lines.find((l) => l.artnr === '873 074 22')).toMatchObject({ qty: 1 });
     // Turned off the end too; nothing in the way

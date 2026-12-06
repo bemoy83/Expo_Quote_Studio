@@ -6,6 +6,8 @@ import type { FreeTextile, TextileFace, Variant } from '../types';
 import { resizeFreeTextile, runLength, runNormal, type FaceKey } from './free';
 import { fullTextileHeight, updateTextile } from './inFrame';
 import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
+import { freeDoorOf, textileDoors } from './door';
+import { nextId } from '../ids';
 
 const EPS = 1e-6;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -14,6 +16,17 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
  *  left alone there has no post. */
 export function removeTextile(v: Variant, id: string): Variant {
   const gone = v.textiles.find((t) => t.id === id);
+  // Its doors stay where they stood, on their own (Bjørn 6.12.2026: draw in any order); a wall at the other jamb takes
+  // them over again (adoptDoors)
+  const ids = (v.freeDoors ?? []).map((f) => f.id);
+  const kept = textileDoors(v)
+    .filter((d) => d.owner?.id === id)
+    .map((d) => {
+      const f = freeDoorOf(d, nextId(ids, 'td'));
+      ids.push(f.id);
+      return f;
+    });
+  if (kept.length) v = { ...v, freeDoors: [...(v.freeDoors ?? []), ...kept] };
   let textiles = v.textiles.filter((t) => t.id !== id);
   for (const p of gone ? [gone.from, gone.to] : []) {
     const at = textiles.filter((t) => !t.counter && (same(t.from, p) || same(t.to, p)));

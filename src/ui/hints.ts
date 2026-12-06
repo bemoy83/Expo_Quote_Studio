@@ -56,7 +56,7 @@ export function hint(tool: Tool, brush: Brush | null, carpet = false): Hint {
       )
     case 'textileDoor':
       return h(
-        'Klikk en frittstående tekstilvegg eller åpningen mellom to for dør · dra for slagside',
+        'Klikk en tekstilvegg, en åpning eller gulvet for dør · dra for slagside',
         'Klikk en frittstående tekstilvegg for tekstildør med overstykke · døra settes der du trykker · dra mot siden og enden den skal slå og henge på før du slipper, som en Flex-dør · hele meter, Fin 250-steg, Fri 10 mm · veggen må være minst 2,54 m høy og ha plass til en kort ramme på hver side',
       )
     case 'motif':

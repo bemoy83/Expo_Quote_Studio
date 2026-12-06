@@ -90,13 +90,12 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
         {/* Byggeregel X21: a door in a textile wall, the header over the opening and the leaf with its swing */}
         {res.production.doors.map((d) => {
           const t = v.textiles.find((x) => x.id === d.textileId)
-          if (!t) return null
           return (
-            <g key={d.id} opacity={gone('textile', t.id) ? GONE : undefined}>
+            <g key={d.id} opacity={gone('textile', t?.id ?? d.id) ? GONE : undefined}>
               {selection.textileDoorId === d.id && <Seg a={d.a} b={d.b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, textileWidth(sc))} />}
               <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
               <DoorMark pose={d.pose} />
-              {d.own && <OwnPost own={d.own.p} a={d.a} b={d.b} sc={sc} />}
+              {d.own.map((o) => <OwnPost key={`${o.p}`} own={o.p} a={d.a} b={d.b} sc={sc} />)}
             </g>
           )
         })}

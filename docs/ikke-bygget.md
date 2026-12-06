@@ -43,9 +43,10 @@ Sist gått gjennom mot `main` 6.12.2026.
   systemvegger. Prisen på 194 er et eksempel.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
-- Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). Tekstildør-pennen finner ingenting i
-  tomt rom uten en tekstilvegg-ende, og en dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En
-  tekstilvegg som møter åpningen i en T (midt på veggen) er heller ikke karm.
+- Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En
+  dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En tekstilvegg som møter åpningen i en
+  T (midt på veggen) er heller ikke karm. En dør som står alene kan ikke flyttes med grep ennå, og flytter ikke med
+  en vegg den bare står inntil.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 
 ## Disk og podie
