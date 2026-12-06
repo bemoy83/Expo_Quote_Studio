@@ -9,7 +9,7 @@ import { roomName } from '../../../domain/rooms'
 import { isStandWall } from '../../../domain/walls'
 import { catalog, floorBoxes, openingProducts, productOf, rules } from '../../env'
 import { flipTextileDoor, flipTextileHinge } from '../../../domain/textile/door'
-import { RECIPES } from '../../../foga/recipes'
+import { doorOpening, RECIPES } from '../../../foga/recipes'
 import { mm } from '../../format'
 import { QBtn, Sep, Sw } from '../quick/parts'
 import { fabricSwatches } from '../swatches'
@@ -81,7 +81,7 @@ export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'text
   const standard = catalog.system.textileDoor.standard
   return {
     name: productOf(standard)?.name ?? 'Tekstildør med overstykke',
-    meta: `i tekstilvegg · ${mm(RECIPES.textileDoor.leaf.w / 1000)}`,
+    meta: `i tekstilvegg · ${mm(doorOpening(RECIPES.textileDoor) / 1000)}`,
     body: (
       <>
         {canFlipTextileDoor(v, id, floorBoxes) && (

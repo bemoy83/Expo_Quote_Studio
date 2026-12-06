@@ -202,7 +202,7 @@ const products: Product[] = [
   one('8042', 'Montering av kundens tekstil', 'system', 'm²', 'prof.tekstil', 170, { dim: 'duk i samme størrelse', pricing: 'sum' }),
   // Byggeregel X21 (Bjørn 6.12.2026): a door in a textile wall, leaf and header in 43TX with hinges and bolts. Sold as a
   // standard set up to 2540; a taller header is not standard and is priced by the cost engine from what it is built of
-  one('8050', 'Tekstildør med overstykke', 'system', 'stk', 'prof.tekstil', 3200, { dim: 'dørblad 940 × 2090, til 2540', pricing: 'fast', short: 'Tekstildør' }),
+  one('8050', 'Tekstildør med overstykke', 'system', 'stk', 'prof.tekstil', 3200, { dim: 'dørblad 950 × 2090, til 2540', pricing: 'fast', short: 'Tekstildør' }),
   one('8051', 'Tekstildør med høyt overstykke', 'system', 'stk', 'prof.tekstil', 0, { dim: 'over 2540, etter mål', pricing: 'sum', engine: true, short: 'Tekstildør' }),
   // Shelf in a wall module, drawn with its own tool (Bjørn 8.11.2026): same price alone or in a row, like a wall.
   // Brackets and board are on the picking list (Byggeregler H1–H3)

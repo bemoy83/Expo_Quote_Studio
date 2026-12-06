@@ -95,6 +95,8 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
               {selection.textileDoorId === d.id && <Seg a={d.a} b={d.b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, textileWidth(sc))} />}
               <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
               <DoorMark pose={d.pose} />
+              {/* In a corner the leaf hangs on a 94 on the corner point, drawn as a post */}
+              {d.post && <CornerPost p={d.post.at} sc={sc} />}
             </g>
           )
         })}

@@ -71,6 +71,13 @@ export const beamSpecs = (b: BeamLayout): BeamSpec[] =>
 /** The half metre of a takdrager, centres, mm (Byggeregel T18). */
 const HALF_MM = 500;
 
+/** Byggeregel X21: the 94s textile doors hang on in corners, by length. */
+function doorPosts(p: Production): { qty: number; H: number }[] {
+  const by = new Map<number, number>();
+  for (const d of p.doors) if (d.post) by.set(d.post.H, (by.get(d.post.H) ?? 0) + 1);
+  return [...by].map(([H, qty]) => ({ qty, H }));
+}
+
 /** Byggeregel X14: the wires holding frames over their wall's top. */
 export const textileWires = (p: Production) => p.textileWires.length;
 
@@ -82,6 +89,7 @@ export function structureOf(d: Derived): FogaStructure {
     beams: beamSpecs(d.beams),
     frames: [...d.production.pieces, ...d.production.free, ...d.production.doors.flatMap((x) => [x.leaf, x.header])].map((f) => ({ pos: f.pos, parts: f.parts })),
     ...(d.production.cornerPosts.length ? { cornerPosts: d.production.cornerPosts } : {}),
+    ...(doorPosts(d.production).length ? { doorPosts: doorPosts(d.production) } : {}),
     ...(d.hooks && d.hooks.oneWay + d.hooks.twoWay ? { beamHooks: d.hooks } : {}),
     ...(d.lift && d.lift.posts + d.lift.hooks + (d.lift.walls ?? 0) ? { beamLift: { posts: d.lift.posts, hooks: d.lift.hooks, ...(d.lift.walls ? { walls: d.lift.walls } : {}), ...(d.lift.length ? { length: d.lift.length } : {}) } } : {}),
     ...(d.swaps?.length ? { swaps: d.swaps } : {}),

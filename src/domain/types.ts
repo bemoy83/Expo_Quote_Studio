@@ -224,6 +224,9 @@ export interface TextileDoor {
   swing?: 1 | -1;
   /** The jamb it hangs on: 1 this run's end, −1 the other run's. Omitted: 1. */
   hinge?: 1 | -1;
+  /** In a corner with no run in line (Bjørn 6.12.2026): the door's line turns off this run's end, 1 to its left, −1
+   *  to its right; the end is the corner point, and the swing is the side of the door's own line. Omitted: in line. */
+  turn?: 1 | -1;
 }
 
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall
