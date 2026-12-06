@@ -87,6 +87,7 @@ export function pillAnchor(v: Variant, sel: PlanSelection): PillAnchor | null {
   if (!c) return null
   switch (c.kind) {
     case 'corner':
+    case 'freeCorner':
       return over(v, box([c.corner.at]))
     case 'opening': {
       const m = moduleStart(c.wall, c.opening.module)

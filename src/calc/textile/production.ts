@@ -8,7 +8,7 @@ import { raiseTop, wallHeight, type InFrameParams, type Rules } from '../../rule
 import { freeTrims, placeFrames, type FreeTrim } from './placement';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
-import { alongRun, cornerPosts, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
+import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
 import { cornerEnds, runDirection, type CornerEnds } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { freeTextiles, mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
@@ -64,6 +64,8 @@ export interface Production {
   doors: TextileDoorBuild[];
   /** 92LTX corner posts, each shared by the two runs meeting there (on walls or foot plates), by length `H` (mm). */
   cornerPosts: { qty: number; H: number }[];
+  /** Byggeregel X23: the 194 posts where textile walls meet without a 92LTX, each where it stands and how tall, mm. */
+  textilePosts: { p: Point; H: number }[];
   /** Textile to produce (printed and white, not the customer's own), including bleed, m². */
   area: number;
   /** Aluminium profile including braces and corner posts, all frames, m. */
@@ -197,6 +199,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   for (const p of cornerPosts(v)) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
   const doors = doorBuilds(v, rules, r, s, customer);
+  const posts194 = textilePostsBuilt(v, fullHeight(s));
   return {
     pieces,
     free,
@@ -204,6 +207,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     freeLm: free.reduce((a, f) => a + f.length, 0) / 1000,
     textileWires: [...wiresAt, ...cornerAt.values()],
     cornerPosts: posts,
+    textilePosts: posts194,
     area:
       pieces.filter((p) => madeFabric(p.fill)).reduce((a, p) => a + p.area, 0) +
       free.flatMap((f) => f.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0) +
@@ -212,7 +216,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
       pieces.reduce((a, p) => a + p.lm, 0) +
       free.reduce((a, f) => a + partsLm(f.parts), 0) +
       doors.reduce((a, d) => a + partsLm(d.leaf.parts) + partsLm(d.header.parts), 0) +
-      posts.reduce((a, p) => a + p.qty * p.H, 0) / 1000,
+      posts.reduce((a, p) => a + p.qty * p.H, 0) / 1000 +
+      posts194.reduce((a, p) => a + p.H, 0) / 1000,
   };
 }
 

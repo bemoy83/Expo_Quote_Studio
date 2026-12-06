@@ -4,6 +4,7 @@ import { createVariant } from '../../domain/variant';
 import { doorEnds, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorGap, textileDoors } from '../../domain/textile/door';
 import type { FreeTextile, Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
+import { clearTextileSwing } from '../../domain/doors';
 import { calc } from '../calc';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
@@ -133,5 +134,53 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     // A rest shorter than a textile wall: no door there
     const tight: Variant = { ...base, textiles: [{ id: 'h', from: [0, 2], to: [1.9, 2] }, { id: 's', from: [3, 0], to: [3, 2] }] };
     expect(textileDoorGap(tight, RULES, { x: 2.5, y: 2 })).toBeUndefined();
+  });
+});
+
+describe('Byggeregel X21: tekstildør mot en Flex-stolpe (Bjørn 6.12.2026)', () => {
+  // A 4 × 3 corner stand: stand walls left (x = 0) and back (y = 0); a textile wall from the back to the front at x = 1
+  const stand: Variant = {
+    ...createVariant('A', { width: 4, depth: 3, type: 'island' }),
+    walls: [
+      { id: 'w1', from: [0, 3], to: [0, 0] },
+      { id: 'w2', from: [0, 0], to: [4, 0] },
+    ],
+    textiles: [{ id: 't', from: [1, 0.06], to: [1, 3] }],
+  };
+  it('the end post of the stand wall is a jamb: the door 1000 c/c from its centre to the textile wall', () => {
+    const g = textileDoorGap(stand, RULES, { x: 0.5, y: 2.8 })!;
+    expect(g).toMatchObject({ a: [0.98, 3], b: [0.02, 3] });
+    const r = placeTextileDoor(stand, RULES, g.id, [0.5, 3], 'metre', [0.5, 3.6]);
+    if ('error' in r) throw new Error(r.error);
+    const [d] = textileDoors(r.v);
+    expect(d).toMatchObject({ post: [0, 3] });
+    expect(d.other).toBeUndefined();
+    const res = run(r.v);
+    // Built, the leaf and header as against a textile wall; the textile wall is a jamb in a corner: no foot plate there
+    expect(res.production.doors).toHaveLength(1);
+    expect(res.production.doors[0].header.W).toBe(960);
+    expect(doorEnds(r.v).get('t')).toMatchObject({ to: true, trim: { to: -0.02 }, corner: { to: true } });
+  });
+  it('on the stand edge it swings into the stand, aimed out or not (D7: no floor outside the stand)', () => {
+    const g = textileDoorGap(stand, RULES, { x: 0.5, y: 3 })!;
+    const r = placeTextileDoor(stand, RULES, g.id, [0.5, 3], 'metre', [0.5, 3.6]);
+    if ('error' in r) throw new Error(r.error);
+    const v = clearTextileSwing(r.v, r.door)!;
+    expect(run(v).production.doors[0].pose.normal[1]).toBeLessThan(0);
+  });
+  it('a post in a T or in line works too, and a longer gap puts the door at the post, the textile wall filling the rest', () => {
+    // An inner Flex wall across the front at x = 3, the textile wall ending 2 m from it: in a T on its end post
+    const t: Variant = { ...stand, walls: [...stand.walls, { id: 'w3', from: [3, 0], to: [3, 3] }] };
+    const r = placeTextileDoor(t, RULES, textileDoorGap(t, RULES, { x: 1.4, y: 3 })!.id, [1.4, 3], 'metre');
+    if ('error' in r) throw new Error(r.error);
+    const [d] = textileDoors(r.v);
+    expect(d).toMatchObject({ a: [2.02, 3], b: [2.98, 3], post: [3, 3] });
+    expect(runs(r.v)).toEqual([['t', [1, 0.06], [1, 3]], ['ft1', [1, 3], [2, 3]]]);
+    // In line: a Flex wall going on beyond the door
+    const line: Variant = { ...base, walls: [{ id: 'w', from: [3, 2], to: [5, 2] }], textiles: [{ id: 'l', from: [0, 2], to: [2, 2] }] };
+    expect(textileDoorGap(line, RULES, { x: 2.5, y: 2 })).toMatchObject({ a: [2.02, 2], b: [2.98, 2] });
+    // A Flex wall across the opening: nothing
+    const across: Variant = { ...line, walls: [...line.walls, { id: 'x', from: [2.5, 1], to: [2.5, 3] }] };
+    expect(textileDoorGap(across, RULES, { x: 2.7, y: 2 })).toBeUndefined();
   });
 });

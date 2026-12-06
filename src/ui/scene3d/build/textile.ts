@@ -132,6 +132,14 @@ export function buildTextile(c: BuildContext) {
 
   cornerPosts(c)
 
+  // Byggeregel X23: a 194 where textile walls meet without a 92LTX, 40 × 40, as tall as the textile, flush with the
+  // frames: they stand on their foot plates' thickness, so it stands as high (Bjørn 6.12.2026)
+  for (const x of res.production.textilePosts) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, x.H / 1000, 0.04), mat('textile', ALU, ALU_FINISH))
+    mesh.position.copy(at(x.p, PLATE + x.H / 2000))
+    add(mesh, { layer: 'textile' })
+  }
+
   function white(glow: THREE.MeshStandardMaterialParameters) {
     return mat('textile', '#ffffff', { roughness: 1, ...glow })
   }

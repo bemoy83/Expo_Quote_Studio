@@ -2,6 +2,7 @@
 // at a right angle at the same height share a corner post there; a 92LTX makes corners, never a T (Bjørn 21.11.2026).
 // Read from where the runs stand, never stored. Pure, and free of how a run is mounted (mounts.ts uses it).
 import type { FreeTextile, Point, Variant } from '../types';
+import { postAt } from './posts';
 
 const EPS = 1e-6;
 export const same = (p: Point, q: Point) => Math.abs(p[0] - q[0]) < EPS && Math.abs(p[1] - q[1]) < EPS;
@@ -59,6 +60,8 @@ export function cornerEnds(v: Pick<Variant, 'textiles'>): Map<string, CornerEnds
         const L = Math.hypot(o.to[0] - o.from[0], o.to[1] - o.from[1]) || 1;
         return [(far[0] - p[0]) / L, (far[1] - p[1]) / L];
       };
+      // A 194 stands there instead (Byggeregel X23)
+      if (postAt(v, c.p)) continue;
       if (same(t.from, c.p) && isEnd(o, c.p)) ends.from = away(c.p);
       if (same(t.to, c.p) && isEnd(o, c.p)) ends.to = away(c.p);
     }

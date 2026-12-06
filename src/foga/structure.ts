@@ -79,6 +79,8 @@ export interface FogaStructure {
   frames: FrameSpec[];
   /** 92LTX corner posts, each shared by the two runs meeting there, by length `H`. */
   cornerPosts?: { qty: number; H: number }[];
+  /** Byggeregel X23: 194 posts where textile walls meet without a 92LTX, by length `H`; picked whole. */
+  textilePosts?: { qty: number; H: number }[];
   /** Støtteplater under the posts of system walls that stand free (calc/wallSupports.ts), and of drawn takdrager. */
   wallFeet?: number;
   /** Of `posts`, those standing on a støtteplate: picked without the adjustable foot (Bjørn 1.11.2026). */

@@ -23,6 +23,7 @@ import { faceName } from '../wallDrawer/face'
 import { withNeighbour } from './notes'
 import { Colours, CornerButton, Motifs, MoveTools, type Content, type PillActions, type SecondFace } from './parts'
 import { joinCorner, letGoCorner } from '../../../domain/textile/cornerJoin'
+import { setTextilePost } from '../../../domain/textile/posts'
 
 type Of<K extends Chosen['kind']> = Extract<Chosen, { kind: K }>
 
@@ -36,6 +37,21 @@ export function cornerPill(p: PillActions, c: Of<'corner'>): Content {
     name: joined ? 'Hjørne · 92LTX' : 'Hjørne · løst opp',
     meta: joined ? 'rammene deler stolpen' : 'rammen står inntil den andre',
     body: <CornerButton joined={joined} onClick={() => p.onEdit((x) => (joined ? letGoCorner(x, at) : joinCorner(x, at)))} />,
+  }
+}
+
+/** Byggeregel X23: the pill on a corner between textile walls on foot plates: a seamless 92LTX, or a 194 post the frames
+ *  end against (a door's jamb there needs the 194). */
+export function freeCornerPill(p: PillActions, c: Of<'freeCorner'>): Content {
+  const { at, post, forced } = c.corner
+  return {
+    name: post ? 'Hjørne · stolpe 194' : 'Hjørne · 92LTX',
+    meta: forced ? 'dørkarm · stolpe 194' : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',
+    body: forced ? null : (
+      <QBtn title={post ? 'Sømløst hjørne · rammene deler en 92LTX' : 'Stolpe 194 · rammene står mot stolpen, fireveis kobling'} label={post ? '92LTX' : 'Stolpe 194'} onClick={() => p.onEdit((x) => setTextilePost(x, at, !post))}>
+        {post ? 'Sømløst hjørne' : 'Stolpe 194'}
+      </QBtn>
+    ),
   }
 }
 

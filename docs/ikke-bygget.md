@@ -40,12 +40,14 @@ Sist gått gjennom mot `main` 6.12.2026.
   gjenskape i Chromium). Parkert denne runden.
 - **Rom av tekstilvegger** (X22, Bjørn 6.12.2026), det som gjenstår: grep på sidene og hjørnene som et Flex-rom (R8),
   skuff for rommet, og rommet på tilbudet. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
+- **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: T og kryss (en tekstilvegg som ender midt på en annen,
+  delt i stolpen), egen hengselstolpe (194 på fotplate med søyle i senterkanalen) for frittstående dør og dør mot
+  systemvegg midt i et felt, og 194 i hjørner mellom rammer på systemvegger. Prisen på 194 er et eksempel.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, egen hengselstolpe der døren ikke kan kobles rett på en tekstilvegg (Bjørn
-  6.12.2026), som frittstående dør (94 på hengselsiden med fotplate) eller inntil en systemvegg, 94 med glatt kant der
-  stolpen er synlig, og forheng i tekstilvegg (på vent). Til da finner Tekstildør-pennen ingenting i tomt rom, ved en
-  vegg-ende uten motstående tekstilvegg eller i en åpning mot en systemvegg. En tekstilvegg som møter åpningen i en T
+  6.12.2026: 194 på fotplate, se Stolpe 194 over), og forheng i tekstilvegg (på vent). Til da finner Tekstildør-pennen ingenting i tomt rom, ved en
+  vegg-ende uten motstående tekstilvegg eller Flex-stolpe, eller mot en systemvegg midt i et felt (ingen stolpe der). En tekstilvegg som møter åpningen i en T
   (midt på veggen) er heller ikke karm.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 

@@ -8,6 +8,7 @@ type Row = [artnr: string, name: string, group: string, pack: number, unit: 'm' 
 
 const ROWS: Row[] = [
   ['873 062 22', 'Profil 94', 'Flex', 50, 'm', 100],
+  ['873 074 22', 'Profil 194', 'Flex', 50, 'm', 110],
   ['873 042 22', 'Profil 91', 'Flex', 100, 'm', 50],
   ['873 043 22', 'Profil 91F', 'Flex', 50, 'm', 70],
   ['873 044 22', 'Profil 91FF', 'Flex', 50, 'm', 90],

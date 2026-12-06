@@ -82,6 +82,7 @@ export function structureOf(d: Derived): FogaStructure {
     beams: beamSpecs(d.beams),
     frames: [...d.production.pieces, ...d.production.free, ...d.production.doors.flatMap((x) => [x.leaf, x.header])].map((f) => ({ pos: f.pos, parts: f.parts })),
     ...(d.production.cornerPosts.length ? { cornerPosts: d.production.cornerPosts } : {}),
+    ...(d.production.textilePosts.length ? { textilePosts: byLength(d.production.textilePosts) } : {}),
     ...(d.hooks && d.hooks.oneWay + d.hooks.twoWay ? { beamHooks: d.hooks } : {}),
     ...(d.lift && d.lift.posts + d.lift.hooks + (d.lift.walls ?? 0) ? { beamLift: { posts: d.lift.posts, hooks: d.lift.hooks, ...(d.lift.walls ? { walls: d.lift.walls } : {}), ...(d.lift.length ? { length: d.lift.length } : {}) } } : {}),
     ...(d.swaps?.length ? { swaps: d.swaps } : {}),
@@ -110,3 +111,10 @@ export function fromVariant(v: Variant, rules: Rules): FogaStructure {
 
 /** Sizes from the rules, mm: post = system wall height without feet (2490), cc 1000. */
 export const bomSizes = (rules: Rules): BomSizes => ({ postLength: Math.round(rules.wall.height * 1000), cc: Math.round(rules.wall.cc * 1000) });
+
+/** Byggeregel X23: posts counted by length. */
+function byLength(posts: readonly { H: number }[]): { qty: number; H: number }[] {
+  const m = new Map<number, number>();
+  for (const p of posts) m.set(p.H, (m.get(p.H) ?? 0) + 1);
+  return [...m].map(([H, qty]) => ({ qty, H }));
+}

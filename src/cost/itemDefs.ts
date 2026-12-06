@@ -49,6 +49,8 @@ export const ITEM = {
    *  per frame (Bjørn 27.11.2026: the incentive to use standard lengths). */
   frameCutSetup: 'kapptillegg-ramme',
   cornerPostM: '92LTX',
+  /** Byggeregel X23: the 194 where textile walls meet without a 92LTX, per metre. */
+  textilePostM: '194-stolpe',
   corner: '617',
   splice: '609',
   spliceSlide: '604',
@@ -197,6 +199,7 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   def(ITEM.frameCut, 'Kapp av 43TX, per kapp', 'stk'),
   def(ITEM.frameCutSetup, 'Kapptillegg per kappet ramme: bestille, kappe, gjære og merke', 'stk'),
   def(ITEM.cornerPostM, '92LTX hjørnestolpe, per meter', 'm'),
+  def(ITEM.textilePostM, 'Stolpe 194 for tekstilvegger, per meter', 'm'),
   def(ITEM.corner, '617 kobling i kanal (hjørner)', 'stk'),
   def(ITEM.splice, '609 skjøtekobling', 'stk'),
   def(ITEM.spliceSlide, '604 forlenger i kanal', 'stk'),
@@ -372,6 +375,7 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.frameCut]: { cuts: 1, dg: 'arbeid' },
   [ITEM.frameCutSetup]: work,
   [ITEM.cornerPostM]: { parts: [['92LTX', 1]], dg: 'utleie' },
+  [ITEM.textilePostM]: { parts: [['194', 1]], dg: 'utleie' },
   [ITEM.corner]: { parts: [['617', 1]], dg: 'utleie' },
   [ITEM.splice]: { parts: [['609', 1]], dg: 'utleie' },
   [ITEM.spliceSlide]: { parts: [['604', 1]], dg: 'utleie' },

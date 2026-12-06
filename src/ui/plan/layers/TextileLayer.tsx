@@ -8,6 +8,7 @@ import { runNormal, type FaceKey } from '../../../domain/textile/free'
 import { cornerEnds, same } from '../../../domain/textile/corners'
 import { wallDirection } from '../../../domain/grid'
 import { alongRun, cornerPosts } from '../../../calc/textile/free'
+import { textilePosts } from '../../../domain/textile/posts'
 import type { Point, Variant } from '../../../domain/types'
 import { INK, INK_MUTED, SURFACE } from '../../colors'
 import { rules } from '../../env'
@@ -124,6 +125,10 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
           .map(({ p: [x, y] }) => (
             <CornerPost key={`${x},${y}`} p={[x, y]} sc={sc} />
           ))}
+        {/* 194 posts where textile walls meet without a 92LTX (X23): drawn as a post */}
+        {[...textilePosts(v).values()].map(({ p: [x, y] }) => (
+          <CornerPost key={`194:${x},${y}`} p={[x, y]} sc={sc} />
+        ))}
       </g>
 
       {/* Textile walls: drawn in front of their face */}

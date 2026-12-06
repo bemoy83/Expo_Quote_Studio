@@ -5,7 +5,7 @@
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
 import { poseOf, type DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { doorFaceOn, doorSide, textileDoors } from '../../domain/textile/door';
+import { doorBuilt, doorFaceOn, doorSide, textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
 import { fullTextileHeight } from '../../domain/textile/inFrame';
 import type { Point, TextileFill, Variant } from '../../domain/types';
@@ -69,7 +69,7 @@ function doorFrame(r: TextileFrameRecipe, pos: string, W: number, H: number, bot
 /** Byggeregel X21: every built textile door: both jambs there (a door with one jamb only is not built). */
 export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: InFrameParams, customer: string, d: TextileDoorRecipe = RECIPES.textileDoor): TextileDoorBuild[] {
   return textileDoors(v).flatMap((x) => {
-    if (!x.other) return [];
+    if (!doorBuilt(x)) return [];
     const t = x.owner;
     const pos = textilePos(v, t.id);
     const top = mm(t.height ?? fullTextileHeight(rules));

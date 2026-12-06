@@ -5,10 +5,11 @@
 // meeting the door's line at a right angle, in a corner. The door module is always 1000 c/c between drawn points, as a
 // Flex door between post centres (Bjørn 6.12.2026): each jamb's end upright stands centred on its drawn point, so the
 // opening begins half a profile past it, in line or in a corner.
-import { RECIPES, doorOpening } from '../../foga/recipes';
-import { fogaPart } from '../../foga/parts';
+import { RECIPES } from '../../foga/recipes';
+import { cornerJamb, doorModule, openingWidth, postAt, postEnds } from './posts';
 import { aimAt } from '../doorPose';
 import { nextId } from '../ids';
+import { wallModules } from '../grid';
 import type { FreeTextile, Point, Textile, TextileDoor, Variant } from '../types';
 import type { Rules } from '../../rules/rules';
 import { fullTextileHeight } from './inFrame';
@@ -25,15 +26,7 @@ const dirOf = (t: Pick<FreeTextile, 'from' | 'to'>): Point => {
 };
 const near = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[1] - b[1]) < 1e-4;
 
-/** The opening between the jambs, m. */
-export const openingWidth = () => doorOpening(RECIPES.textileDoor) / 1000;
-
-/** From a jamb's drawn point to the opening, m: half the profile of the end upright centred on it (Byggeregel X21,
- *  door module 1000 c/c between drawn points). */
-export const cornerJamb = () => (fogaPart(RECIPES.textileFrame.profile).section?.[0] ?? 40) / 2000;
-
-/** The door module between drawn points, m: the opening and half a profile at each jamb (1000 c/c). */
-export const doorModule = () => r3(openingWidth() + 2 * cornerJamb());
+export { cornerJamb, doorModule, openingWidth } from './posts';
 
 /** One jamb of a door: the run whose end it is, which end, and whether it meets the door's line at a right angle
  *  (`corner`). Either way the run's end is half a profile from the opening. */
@@ -52,11 +45,34 @@ export interface DoorAt {
   a: Point;
   b: Point;
   dir: Point;
-  /** The run whose end is the other jamb: in line from `b`, or at a right angle in a corner past `b`. None: the door
-   *  has only one jamb and is not built. */
+  /** The run whose end is the other jamb: in line from `b`, or at a right angle in a corner past `b`. */
   other?: FreeTextile;
+  /** Or a Flex post is the other jamb, standing on this point half a profile past `b` (Bjørn 6.12.2026: any post, a
+   *  wall's end, in a T or in line; all channels of Flex and Fabric are alike). Neither: the door has only one jamb and
+   *  is not built. */
+  post?: Point;
   /** The jambs at `a` and at `b` (the second only when `other` is there). */
   jambs: [Jamb, Jamb?];
+}
+
+/** Is the door built: both jambs there, a textile wall or a Flex post? */
+export const doorBuilt = (d: Pick<DoorAt, 'other' | 'post'>) => !!(d.other || d.post);
+
+/** Is there a Flex post at p a door coming along `out` can end on: an end of a wall module there (every module ends
+ *  on a post), and no wall going from it back into the opening. */
+export function flexPostAt(v: Pick<Variant, 'walls'>, p: Point, out: Point): boolean {
+  let post = false;
+  for (const w of v.walls) {
+    for (const m of wallModules(w)) {
+      for (const [a, b] of [[m.a, m.b], [m.b, m.a]] as const) {
+        if (!near(a, p)) continue;
+        post = true;
+        const u: Point = [b[0] - a[0], b[1] - a[1]];
+        if (Math.abs(u[0] * out[1] - u[1] * out[0]) < EPS && dot(u, out) < 0) return false;
+      }
+    }
+  }
+  return post;
 }
 
 /** A door's id in the selection and the calc: its run and end. */
@@ -88,7 +104,8 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
       // angle in a corner
       const c: Point = [r3(b[0] + out[0] * j), r3(b[1] + out[1] * j)];
       let second: Jamb | undefined;
-      for (const o of runs) {
+      // A 194 there is the jamb itself, whatever runs end at it (Byggeregel X23)
+      for (const o of postAt(v, c) ? [] : runs) {
         if (o.id === t.id) continue;
         const od = dirOf(o);
         const cross = Math.abs(od[0] * out[1] - od[1] * out[0]);
@@ -101,7 +118,9 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
         }
         if (second) break;
       }
-      return { id: doorId(t.id, door.end), owner: t, door, a, b, dir: out, ...(second ? { other: second.run } : {}), jambs: [first, second] as [Jamb, Jamb?] };
+      // Else a Flex post there
+      const post = !second && (postAt(v, c) || flexPostAt(v, c, out)) ? c : undefined;
+      return { id: doorId(t.id, door.end), owner: t, door, a, b, dir: out, ...(second ? { other: second.run } : {}), ...(post ? { post } : {}), jambs: [first, second] as [Jamb, Jamb?] };
     }),
   );
 }
@@ -148,9 +167,9 @@ export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Ma
     out.set(x.run.id, e);
   };
   for (const d of textileDoors(v)) {
-    const [p, q] = d.jambs;
-    if (!q) continue;
-    for (const x of [p, q]) mark(x);
+    if (!doorBuilt(d)) continue;
+    // At a 194 the post is the jamb, the runs end against it (Byggeregel X23)
+    for (const x of d.jambs) if (x && !postAt(v, x.run[x.end])) mark(x);
   }
   return out;
 }
@@ -190,7 +209,10 @@ export function placeTextileDoor(
   const M = doorModule();
   const j = cornerJamb();
   const min = rules.textile.minLength;
-  const corner = cornerEnds(v).get(t.id) ?? {};
+  const posts = postEnds(v, t);
+  const k = cornerEnds(v).get(t.id) ?? {};
+  // A corner with a 92LTX or a 194 (Byggeregel X23)
+  const corner = { from: !!k.from || posts.from > 0, to: !!k.to || posts.to > 0 };
   const d = dirOf(t);
   const along = (q[0] - t.from[0]) * d[0] + (q[1] - t.from[1]) * d[1];
   const at = (x: number): Point => [r3(t.from[0] + d[0] * x), r3(t.from[1] + d[1] * x)];
@@ -263,7 +285,8 @@ interface Gap {
   p: Point;
   out: Point;
   g: number;
-  far: Jamb;
+  /** The far jamb: a run's end, or a Flex post. */
+  far: Jamb | { post: Point };
 }
 
 /** Every open gap at least one door module long between two free textile wall ends, with nothing standing in it, and
@@ -281,7 +304,14 @@ function doorGaps(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, rules: Pic
         const u = outOf(t, end);
         const o: Point = turn === 0 ? u : turn === 1 ? left(u) : [-left(u)[0], -left(u)[1]];
         const p = t[end];
-        let best: { g: number; far: Jamb } | undefined;
+        let best: { g: number; far: Gap['far'] } | undefined;
+        /** The distance out along the gap to point e, when e is on its line at least a module out. */
+        const outTo = (e: Point) => {
+          const rx = e[0] - p[0];
+          const ry = e[1] - p[1];
+          const g = rx * o[0] + ry * o[1];
+          return Math.abs(rx * -o[1] + ry * o[0]) > 1e-4 || g < M - EPS ? null : r3(g);
+        };
         for (const r of runs) {
           if (r.id === t.id) continue;
           const rd = dirOf(r);
@@ -289,13 +319,21 @@ function doorGaps(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, rules: Pic
           if (!inLine && Math.abs(dot(rd, o)) > EPS) continue;
           for (const e of ['from', 'to'] as const) {
             if (hasDoor(r, e)) continue;
-            const rx = r[e][0] - p[0];
-            const ry = r[e][1] - p[1];
-            const g = rx * o[0] + ry * o[1];
-            if (Math.abs(rx * -o[1] + ry * o[0]) > 1e-4 || g < M - EPS) continue;
+            const g = outTo(r[e]);
+            if (g === null) continue;
             // In line it must leave away from the gap: its end looks back along it
             if (inLine && dot(outOf(r, e), o) > 0) continue;
-            if (!best || g < best.g) best = { g: r3(g), far: { run: r, end: e, corner: !inLine } };
+            if (!best || g < best.g) best = { g, far: { run: r, end: e, corner: !inLine } };
+          }
+        }
+        // A Flex post on the line (Bjørn 6.12.2026)
+        for (const w of v.walls) {
+          for (const m of wallModules(w)) {
+            for (const e of [m.a, m.b]) {
+              const g = outTo(e);
+              if (g === null || (best && best.g <= g) || !flexPostAt(v, e, o)) continue;
+              best = { g, far: { post: e } };
+            }
           }
         }
         if (!best) continue;
@@ -304,12 +342,13 @@ function doorGaps(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, rules: Pic
         const q: Point = [r3(p[0] + o[0] * best.g), r3(p[1] + o[1] * best.g)];
         // Nothing stands in it: only its ends touch it
         const seg = { from: p, to: q };
-        const clear = runs.every((r) => {
+        const touches = (r: Pick<FreeTextile, 'from' | 'to'>) => {
           const c = contact(r, seg);
           if (c.kind === 'none') return true;
           if (c.kind === 'line') return c.touchOnly;
           return near(c.p, p) || near(c.p, q);
-        });
+        };
+        const clear = runs.every(touches) && v.walls.every((w) => wallModules(w).every((m) => touches({ from: m.a, to: m.b })));
         if (clear) out.push({ t, end, turn, p, out: o, g: best.g, far: best.far });
       }
     }
@@ -340,8 +379,8 @@ export function textileDoorGap(
     const ry = q.y - x.p[1];
     const along = rx * x.out[0] + ry * x.out[1];
     if (along < 0 || along > x.g || Math.abs(rx * -x.out[1] + ry * x.out[0]) > within) continue;
-    // The door goes to the end of the gap nearest q
-    const side = x.g - M > EPS && along > x.g / 2 ? 'q' : 'p';
+    // The door goes to the end of the gap nearest q; at a Flex post always there, the rest filled from the textile wall
+    const side = x.g - M > EPS && (along > x.g / 2 || 'post' in x.far) ? 'q' : 'p';
     const s = side === 'p' ? 0 : x.g - M;
     return { id: `${GAP}${x.t.id}:${x.end}:${x.turn}:${side}`, a: gapAt(x, s + j), b: gapAt(x, s + M - j) };
   }
@@ -360,7 +399,7 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
   const M = doorModule();
   const j = cornerJamb();
   const rest = x.g - M;
-  const atP = side !== 'q' || rest < EPS;
+  const atP = (side !== 'q' && !('post' in x.far)) || rest < EPS;
   const s = atP ? 0 : rest;
   const a = gapAt(x, s + j);
   const b = gapAt(x, s + M - j);
@@ -377,7 +416,8 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
     textiles = textiles.map((o) => (o.id === x.t.id ? { ...x.t, doors: [...(x.t.doors ?? []), doorOn(base)] } : o));
     if (rest > EPS) {
       const to = gapAt(x, M);
-      textiles = x.far.corner ? [...textiles, newRun(to, gapAt(x, x.g))] : textiles.map((o) => (o.id === x.far.run.id ? { ...o, [x.far.end]: to } : o));
+      const far = x.far as Jamb;
+      textiles = far.corner ? [...textiles, newRun(to, gapAt(x, x.g))] : textiles.map((o) => (o.id === far.run.id ? { ...o, [far.end]: to } : o));
     }
     door = doorId(x.t.id, x.end);
   } else {

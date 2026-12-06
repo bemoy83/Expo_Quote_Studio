@@ -17,7 +17,7 @@ import { startPodiumLink } from './podiumLink'
 import { startRoom } from './room'
 import { nearestSide } from '../podiumDrawer/podiumView'
 import { wallDrag } from '../../drag'
-import { wallCorners } from '../../../domain/textile/cornerJoin'
+import { freeCorners, wallCorners } from '../../../domain/textile/cornerJoin'
 
 /** How near a 92LTX between frames on walls a press picks it, m: about the post and the frames' ends at it. */
 const CORNER_HIT = 0.08
@@ -42,6 +42,9 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   // A corner between frames on walls, its 92LTX or where it was let go (X7, M5): its own pill
   const corner = wallCorners(v).find((k) => Math.hypot(k.at[0] - q.x, k.at[1] - q.y) <= CORNER_HIT)
   if (corner) return { kind: 'click', select: { corner: corner.at } }
+  // A corner between textile walls on foot plates: its 92LTX or 194 (X23)
+  const free = freeCorners(v).find((k) => Math.hypot(k.at[0] - q.x, k.at[1] - q.y) <= CORNER_HIT)
+  if (free) return { kind: 'click', select: { corner: free.at } }
   // A textile door (X21): a click in its opening chooses it, as a door in a wall
   const td = textileDoorAt(v, q, 0.15)
   if (td) return { kind: 'click', select: { textileDoorId: td.id } }

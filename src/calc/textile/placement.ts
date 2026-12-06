@@ -4,6 +4,7 @@
 // (docs/byggeregler.md). The sketch keeps the frames where they were drawn; this is derived, like the beam layout, so
 // a frame comes back when the other one goes. Used by the beam lift (calc/beams/beamLift.ts), the free frames
 // (calc/textile/free.ts), the plan and 3D.
+import { cornerJamb, postEnds } from '../../domain/textile/posts';
 import { doorEnds } from '../../domain/textile/door';
 import { sideOf } from '../../domain/faces';
 import { onSpan, wallDirection, wallLength } from '../../domain/grid';
@@ -188,12 +189,15 @@ export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame
     // An end at a 92LTX with a frame on a wall is joined there, not stopped (Bjørn 21.11.2026, answer 7)
     const k = corners.get(t.id);
     const j = jambs.get(t.id);
-    const c = k || j ? { from: !!k?.from || !!j?.from, to: !!k?.to || !!j?.to } : undefined;
+    // Byggeregel X23: an end at a 194 stops against its face, half a profile short of the point it is centred on
+    const p = postEnds(v, t);
+    const c = k || j || p.from || p.to ? { from: !!k?.from || !!j?.from || p.from > 0, to: !!k?.to || !!j?.to || p.to > 0 } : undefined;
     const stopFrom = c?.from ? 0 : trimAt(t.from, [dx, dy]);
     const stopTo = c?.to ? 0 : trimAt(t.to, [-dx, -dy]);
     // A jamb in a door's corner reaches past the corner point to the door's face (X21)
-    const from = c?.from ? (j?.trim.from ?? 0) : stopFrom || gap;
-    const to = c?.to ? (j?.trim.to ?? 0) : stopTo || gap;
+    const end = (e: 'from' | 'to') => (p[e] ? cornerJamb() : (j?.trim[e] ?? 0));
+    const from = c?.from ? end('from') : stopFrom || gap;
+    const to = c?.to ? end('to') : stopTo || gap;
     if ((from || to) && runLength(t) - from - to > EPS) out.set(t.id, { from, to, held: { from: stopFrom > 0, to: stopTo > 0 } });
   }
   return out;

@@ -120,7 +120,7 @@ export function frameLines(c: CalcContext): CalcLine[] {
       H: f.H,
       mount: f.mount,
       textileId: f.textileId,
-      uses: [...frameUses(f.parts, r), postShare(f.nCorners, f.H)],
+      uses: [...frameUses(f.parts, r), postShare(f.nCorners, f.H), { id: ITEM.textilePostM, qty: ((f.postShare ?? 0) * f.H) / 1000 }],
     })),
   ];
   const groups = new Map<string, FrameBuild[]>();

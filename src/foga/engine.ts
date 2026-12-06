@@ -293,6 +293,13 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     const lm = s.cornerPosts.reduce((a, x) => a + x.qty * x.H, 0) / 1000;
     put(BOM_GROUP.textile, p.code, { artnr: p.artnr, name: `${p.code} · ${p.name}`, detail, preassembled: false, lm }, qty);
   }
+  if (s.textilePosts?.length) {
+    // Byggeregel X23: picked whole, as tall as the textile, no foot (Bjørn 6.12.2026)
+    const p = fogaPart(tf.feet.post);
+    const qty = s.textilePosts.reduce((a, x) => a + x.qty, 0);
+    const detail = s.textilePosts.map((x) => `${x.qty} × ${x.H} mm`).join(', ');
+    put(BOM_GROUP.textile, `${p.code}-stolpe`, { artnr: p.artnr, name: `Stolpe ${p.code}`, detail, note: 'koblingspunkt for tekstilvegger', preassembled: true }, qty);
+  }
   for (const [len, b] of braces) unit(BOM_GROUP.textile, 'Støttestag', tf.brace, len, tf.braceCoupling, b.qty, `til ${b.frames.join(', ')}`);
   // Loose parts in a fixed order (connectors, splices, brackets), then the foot plates as they come
   const first = [tf.corner, tf.splice.thread, tf.splice.slide.code, tf.wall.fixing.code];

@@ -14,7 +14,7 @@ import { beamPill, objectPill, roomPill, textileRoomPill } from './objects'
 import type { Content, PillActions, SecondFace } from './parts'
 import { placePill, type PillPlace } from './pillAnchor'
 import { shelfPill } from './shelf'
-import { cornerPill, foilPill, wallPill } from './wall'
+import { cornerPill, foilPill, freeCornerPill, wallPill } from './wall'
 import { textilePill } from './textile'
 
 export function SelectionPill(p: PillActions & { place: PillPlace }) {
@@ -79,6 +79,8 @@ function content(p: PillActions, second: SecondFace): Content | null {
   switch (c.kind) {
     case 'corner':
       return cornerPill(p, c)
+    case 'freeCorner':
+      return freeCornerPill(p, c)
     case 'fill':
       return fillPill(c, del)
     case 'lane':
