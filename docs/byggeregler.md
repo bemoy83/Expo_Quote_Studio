@@ -742,13 +742,12 @@ og flyttes inn i regelen når den bygges.
   ut fra veggen): snu slag skjules når den andre siden ikke er fri, en plassering der ingen side er fri blir avvist, og
   en endring som stenger slaget snur døren, eller nektes om begge sider stenges.
   **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne. Åpningen står
-  da en halv 94 (20 mm) inn fra hjørnepunktet, så dørmodulen fortsatt er 1000 c/c. Trykkes pennen nærmere et
+  da en halv profil (20 mm) inn fra hjørnepunktet, så dørmodulen fortsatt er 1000 c/c. Trykkes pennen nærmere et
   92LTX-hjørne enn en halv dør, settes døren inntil hjørnet, og biten av veggen mellom går bort; en vegg som er nøyaktig
-  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. Henger bladet i hjørnet, henger det i en 94 med
-  justeringsfot på hjørnepunktet, opp til veggens topp (utforing, så bladet går klar av veggen som møter), og den
-  veggens ramme stopper mot siden av stolpen (20 mm kortere); ellers er den veggens endestolpe i 43TX sluttkarm. «Snu
-  hengsel» bytter mellom de to. Tas døren bort, når veggen hjørnet igjen. Stolpen er med i dørens kost og står i
-  plukklisten under stolper.
+  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. Døren kobles rett på veggen som møter: dens
+  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den, og veggen står på hjørnepunktet. En egen
+  hengselstolpe får døren bare der den ikke kan kobles rett på en tekstilvegg (Bjørn 6.12.2026). Tas døren bort, når
+  veggen hjørnet igjen.
   Dør-pennen i Flex setter bare dører og forheng i systemvegger. Viskelæret tar døren bort, og åpningen fylles
   med tekstil igjen. Døren lagres på veggen den står etter (`Textile.doors`), den andre karmen leses av hvor neste vegg
   i linjen begynner. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere

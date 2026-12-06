@@ -27,12 +27,12 @@ const near = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[
 /** The opening between the jambs, m. */
 export const openingWidth = () => doorOpening(RECIPES.textileDoor) / 1000;
 
-/** From a corner point (where the centre lines cross) to the opening, m: half the 94 that stands there (Byggeregel
- *  X21, door module 1000 c/c). */
-export const cornerJamb = () => (fogaPart(RECIPES.textileDoor.post.code).section?.[0] ?? 40) / 2000;
+/** From a corner point (where the centre lines cross) to the opening, m: half the profile of the wall meeting there,
+ *  whose end upright is the jamb (Byggeregel X21, door module 1000 c/c). */
+export const cornerJamb = () => (fogaPart(RECIPES.textileFrame.profile).section?.[0] ?? 40) / 2000;
 
 /** One jamb of a door: the run whose end it is, which end, and whether it meets the door's line at a right angle
- *  (`corner`: the run's end is the corner point, half a 94 from the opening). */
+ *  (`corner`: the run's end is the corner point, half a profile from the opening). */
 export interface Jamb {
   run: FreeTextile;
   end: 'from' | 'to';
@@ -73,14 +73,14 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
     (t.doors ?? []).map((door) => {
       const end = t[door.end];
       const u = outOf(t, door.end);
-      // In a corner (`turn`) the door's line turns left or right at the run's end, half a 94 out from it
+      // In a corner (`turn`) the door's line turns left or right at the run's end, half a profile out from it
       const out: Point = door.turn ? (door.turn === 1 ? left(u) : [-left(u)[0], -left(u)[1]]) : u;
       const a: Point = door.turn ? [r3(end[0] + out[0] * j), r3(end[1] + out[1] * j)] : end;
       const w = openingWidth();
       const b: Point = [r3(a[0] + out[0] * w), r3(a[1] + out[1] * w)];
       const first: Jamb = { run: t, end: door.end, corner: !!door.turn };
       // The other jamb: a run in line that has an end at b and leaves away from the opening, or one at a right angle
-      // whose end is the corner point half a 94 past b
+      // whose end is the corner point half a profile past b
       const c: Point = [r3(b[0] + out[0] * j), r3(b[1] + out[1] * j)];
       let second: Jamb | undefined;
       for (const o of runs) {
@@ -99,16 +99,6 @@ export function textileDoors(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>)
       return { id: doorId(t.id, door.end), owner: t, door, a, b, dir: out, ...(second ? { other: second.run } : {}), jambs: [first, second] as [Jamb, Jamb?] };
     }),
   );
-}
-
-/** Byggeregel X21: the jamb the leaf hangs on. */
-export const hingeJamb = (x: Pick<DoorAt, 'door' | 'jambs'>): Jamb | undefined => ((x.door.hinge ?? 1) === 1 ? x.jambs[0] : x.jambs[1]);
-
-/** Byggeregel X21 (Bjørn 6.12.2026): a leaf hung in a corner hangs on a 94 standing on the corner point, the «utforing»
- *  that brings it clear of the wall meeting there; that wall's frame stops against the 94's side. Its centre, or none. */
-export function doorPost(x: Pick<DoorAt, 'door' | 'jambs'>): Point | undefined {
-  const h = hingeJamb(x);
-  return h?.corner ? h.run[h.end] : undefined;
 }
 
 /** Which face of the run the door is stored on its side `s` of a → b (1 left) shows: the run's face whose side it
@@ -130,21 +120,20 @@ export const doorSide = (x: Pick<DoorAt, 'door'>): 1 | -1 => ((x.door.swing ?? 1
 /** Stored swing × this = the side of a → b: a door in a corner stores its side as it is. */
 const swingSign = (d: Pick<TextileDoor, 'end' | 'turn'>): 1 | -1 => (d.turn || d.end === 'to' ? 1 : -1);
 
-/** The run ends that are a jamb of a built door, by run: they stand where they are drawn, as at a corner post; `trim`:
- *  how far in from there the frame ends, m (a wall meeting a door's line at its 94 stops against the 94's side). */
-export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }> {
-  const out = new Map<string, { from: boolean; to: boolean; trim: { from: number; to: number } }>();
-  const mark = (x: Jamb, trim: number) => {
-    const e = out.get(x.run.id) ?? { from: false, to: false, trim: { from: 0, to: 0 } };
+/** The run ends that are a jamb of a built door, by run: they stand where they are drawn, as at a corner post. In a
+ *  corner the wall meeting there is the jamb itself, its end upright, hinge side or not (Bjørn 6.12.2026: a door gets
+ *  a post of its own only where it cannot couple straight onto the textile wall facing it). */
+export function doorEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: boolean; to: boolean }> {
+  const out = new Map<string, { from: boolean; to: boolean }>();
+  const mark = (x: Jamb) => {
+    const e = out.get(x.run.id) ?? { from: false, to: false };
     e[x.end] = true;
-    e.trim[x.end] = Math.max(e.trim[x.end], trim);
     out.set(x.run.id, e);
   };
   for (const d of textileDoors(v)) {
     const [p, q] = d.jambs;
     if (!q) continue;
-    const post = hingeJamb(d);
-    for (const x of [p, q]) mark(x, x.corner && x === post ? cornerJamb() : 0);
+    for (const x of [p, q]) mark(x);
   }
   return out;
 }

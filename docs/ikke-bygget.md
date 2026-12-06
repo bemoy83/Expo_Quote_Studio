@@ -42,7 +42,8 @@ Sist gått gjennom mot `main` 6.12.2026.
   skuff for rommet, og rommet på tilbudet. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
-- Tekstildør senere: utenpåliggende lås, frittstående dør (94 på hengselsiden med fotplate), 94 med glatt kant der
+- Tekstildør senere: utenpåliggende lås, egen hengselstolpe der døren ikke kan kobles rett på en tekstilvegg (Bjørn
+  6.12.2026), som frittstående dør (94 på hengselsiden med fotplate) eller inntil en systemvegg, 94 med glatt kant der
   stolpen er synlig, og forheng i tekstilvegg (på vent).
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 

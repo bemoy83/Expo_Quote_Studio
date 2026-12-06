@@ -118,12 +118,6 @@ export function buildTextile(c: BuildContext) {
     }
     part(d.leaf, (L0 * 1000 - d.leaf.W) / 2000, 'leaf')
     part(d.header, 0, 'header')
-    // In a corner the leaf hangs on a 94 on the corner point, up to the wall's top (Byggeregel X21)
-    if (d.post) {
-      const s = 0.04
-      const [px, py] = d.post.at
-      along([px - ux * s / 2, py - uy * s / 2], [px + ux * s / 2, py + uy * s / 2], s, d.top / 1000, s, 0, alu, tag)
-    }
   }
 
   // Byggeregel X14, X18: a tall frame, on a wall or on foot plates, hangs in a V of wire from its top rail, and one at

@@ -5,7 +5,7 @@
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
 import { poseOf, type DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { doorFaceOn, doorPost, doorSide, textileDoors } from '../../domain/textile/door';
+import { doorFaceOn, doorSide, textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
 import { fullTextileHeight } from '../../domain/textile/inFrame';
 import type { Point, TextileFill, Variant } from '../../domain/types';
@@ -56,8 +56,6 @@ export interface TextileDoorBuild {
   standard: boolean;
   leaf: DoorFrame;
   header: DoorFrame;
-  /** In a corner the leaf hangs on a 94 on the corner point (Byggeregel X21): where, and how long, mm. */
-  post?: { at: Point; H: number };
   faces: DoorFace[];
 }
 
@@ -76,7 +74,6 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
     const pos = textilePos(v, t.id);
     const top = mm(t.height ?? fullTextileHeight(rules));
     const hb = headerBottom(d);
-    const post = doorPost(x);
     const leaf = doorFrame(r, `${pos}d`, d.leaf.w, d.leaf.h, d.air.floor, [[d.hinge.code, d.hinge.qty]]);
     const header = doorFrame(r, `${pos}o`, doorOpening(d), top - hb, hb, [
       [d.joint.bolt, 2 * d.joint.perEnd],
@@ -120,7 +117,6 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         standard: top <= d.standardTop,
         leaf,
         header,
-        ...(post ? { post: { at: post, H: top - d.post.foot } } : {}),
         faces,
       },
     ];
