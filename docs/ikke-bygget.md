@@ -23,13 +23,6 @@ Sist gått gjennom mot `main` 6.12.2026.
 - Veggskuffen: velge flere felt samtidig, og velge felt (også øvre felt, V20) ved klikk i plan eller 3D (parkert).
 - Snekret vegg som produkt, også som fysisk hinder for takdrager (T13) og på motoren (prismodell.md § 8).
 
-## Dør og forheng
-
-- **D8** Flex-døra som egen ting, uten vegg under seg (Bjørn 6.12.2026, utredning «Flex-døra som egen ting»). Døren
-  lagres der den står (`Variant.doors`), slett og flytt følger regelen i D8, men på en tom linje står døren fortsatt i
-  sin egen veggmodul (dørseksjon). Bestemt: døren eier sin 1000-modul, vegger slutter i dørens punkter og deler stolpe
-  med den. Flex-dør, tekstildør og forheng i én dørliste. Rom må finne dører på posisjon overalt.
-
 ## Tekstil
 
 - **X7** Hjørne mellom rammer med ulik høyde. I dag kobles bare rammer med samme høyde (Bjørn 21.11.2026); spørsmål til
