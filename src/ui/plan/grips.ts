@@ -2,6 +2,7 @@
 // domain/grips.ts): each kind of thing says here where its grips stand and what a drag of one stores. The pointer
 // (pointer/grip.ts), the hits (pointer/hits.ts), the preview (next.ts) and the drawing (layers/Grips.tsx) go through
 // this file only. To give a new kind of thing grips: add it to GripOn, gripsOf, dragGrip and gripHint.
+import { productGrips } from '../products'
 import { openingsOf } from '../../domain/doorList';
 import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
@@ -192,21 +193,9 @@ function counterMiddle(v: Variant, o: PlacedObject, grips: PlanGrip[]): Point {
 export function gripWith(on: GripOn, tool: Tool, brush: Brush | null): boolean {
   // A door is moved by dragging it (Bjørn 6.12.2026), as furniture: no move grip there either
   if (tool === 'select') return on.type !== 'move' && on.type !== 'door'
-  // Each door with its own pen: its grip, and the turn of what it stands in (DOOR_MOVES)
-  for (const [kind, d] of Object.entries(DOOR_MOVES) as [DoorKind, DoorMove][])
-    if (brush?.kind === d.pen) return (on.type === 'door' && on.door === kind) || (on.type === 'turn' && on.part.kind === d.turns) || (kind === 'textile' && on.type === 'turnDoor')
-  // The ends of a line with its own pen (lineEnds.ts)
-  if (on.type === 'end') return LINE_ENDS[on.what].pen === brush?.kind
-  if (brush?.kind === 'beam') return on.type === 'move' && on.what === 'beam'
-  if (brush?.kind === 'wall') return on.type === 'room' || (on.type === 'move' && (on.what === 'room' || on.what === 'wall')) || groupGripOf(on, 'wall')
-  if (brush?.kind === 'textile') return (on.type === 'move' && on.what === 'textile') || groupGripOf(on, 'textile')
-  if (brush?.kind === 'podium') return on.type === 'podium' || on.type === 'rotate' || (on.type === 'move' && on.what === 'object')
-  return false
+  // With a pen: the grips its product shows (motor 3, ui/products/)
+  return !!brush && productGrips(brush, on)
 }
-
-/** A corner or turn grip (M6) of a group with a part of this kind in it where the grip is. */
-const groupGripOf = (on: GripOn, kind: Part['kind']) =>
-  (on.type === 'corner' && (on.h.kind === kind || on.v.kind === kind)) || (on.type === 'turn' && on.part.kind === kind)
 
 /** What stays chosen when the pen `b` is picked: what it has grips for (a room for Vegg, a counter for Disker og
  *  podier), else nothing. */
@@ -344,25 +333,18 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
 export type DoorKind = 'flex' | 'textile'
 
 /** Motor 1 (Bjørn 7.12.2026): every door is moved by one grip in its middle, its leaf and header as one; what differs is
- *  only where it may stand and its steps. `pen`: the pen that shows its grip; `turns`: what it turns with (the group of
- *  the wall or textile run it stands in, M6; a textile door alone turns on its own, turnDoor). */
+ *  only where it may stand and its steps. Which pen shows it: its product (ui/products/). */
 interface DoorMove {
-  pen: 'opening' | 'textileDoor'
-  turns: Part['kind']
   hint: string
   drag: (v: Variant, id: string, p0: Point, q: Point, fine: boolean, free: boolean) => GripDraw | null
 }
 
 const DOOR_MOVES: Record<DoorKind, DoorMove> = {
   flex: {
-    pen: 'opening',
-    turns: 'wall',
     hint: 'Dra for å flytte døren · langs veggen, til en annen vegg eller en tom standkant · hele meter, Shift eller Fin 250',
     drag: (v, id, p0, q, fine) => dragDoorGrip(v, id, p0, q, fine),
   },
   textile: {
-    pen: 'textileDoor',
-    turns: 'textile',
     hint: 'Dra for å flytte døren · langs veggen, til en åpning eller ut på gulvet · hele meter, Fin 250, Fri 10 mm',
     drag: dragTextileDoorGrip,
   },
