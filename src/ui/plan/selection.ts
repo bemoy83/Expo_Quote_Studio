@@ -1,4 +1,5 @@
 // What is selected in the plan (and 3D): one wall, room, object, frame, decal, shelf, door, beam or lane, and the wall face shown.
+import { openingsOf } from '../../domain/doorList';
 import { removeFoil } from '../../domain/decor'
 import { doorFace, openingById, removeOpening } from '../../domain/doors'
 import type { DoorSurface } from '../../domain/types'
@@ -224,7 +225,7 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
 
 /** The wall a chosen door stands in, on the face its drawer showed: the wall drawer with colour and graphics. */
 export function doorWall(v: Variant, sel: PlanSelection): PlanSelection {
-  const o = v.openings.find((x) => x.id === sel.openingId)
+  const o = openingsOf(v).find((x) => x.id === sel.openingId)
   const w = o && v.walls.find((x) => x.id === o.wallId)
   return o && w ? { wallId: w.id, side: sel.side ?? doorFace(v, w, o) } : {}
 }

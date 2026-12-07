@@ -10,6 +10,7 @@
 // moved as a whole takes its plates along; a wall stretched or cut keeps each plate where it stands along its line;
 // a plate whose wall is gone or turned (split in two, made a room side) keeps its decor where it stands in the plan.
 // Decor on a plate no wall has any more is dropped, so a wall drawn there later starts in its own colour.
+import { openingsOf } from './doorList';
 import { plateLocal, UPPER, upperLocal, wallLength, wallModules } from './grid';
 import type { PlateDecor, Variant, Wall } from './types';
 import { builtModules } from './walls';
@@ -133,7 +134,7 @@ export function carryDecor(before: Variant, after: Variant): Variant {
   const wasAt = new Map<string, string>();
   for (const w of before.walls) for (const m of wallModules(w)) wasAt.set(plateLocal(w, m.a, m.b), m.key);
   for (const m of builtModules(before)) wasAt.set(m.local, m.key);
-  const doors = new Set(after.openings.map((o) => o.id));
+  const doors = new Set(openingsOf(after).map((o) => o.id));
   const wallsBefore = new Map(before.walls.map((w) => [w.id, w]));
   const wallsAfter = new Map(after.walls.map((w) => [w.id, w]));
 

@@ -1,4 +1,5 @@
 // Tøm: what lies on top under the pointer in the example sketches, and that erasing it takes exactly that.
+import { openingsOf } from '../../../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { CELL } from '../../../domain/grid';
 import { roomAt } from '../../../domain/rooms';
@@ -43,7 +44,7 @@ describe('Tøm under the pointer', () => {
     const m = builtModules(v).find((x) => x.opening)!;
     const t = at(v, (m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2)!;
     expect(t.group).toBe('door');
-    expect(t.erase(v).openings.map((o) => o.id)).not.toContain(m.opening!.id);
+    expect(openingsOf(t.erase(v)).map((o) => o.id)).not.toContain(m.opening!.id);
   });
 
   it('stand walls are locked', () => {

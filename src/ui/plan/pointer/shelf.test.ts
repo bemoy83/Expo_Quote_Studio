@@ -1,5 +1,6 @@
 // The shelf pen in the plan, and Velg, Tøm and Delete on a shelf: on a row stand 6 × 3 whose back wall runs from (0,0)
 // to (6,0) with its face toward the stand at y > 0.
+import { withOpenings } from '../../../domain/doorList';
 import { DOOR } from '../../../catalog/defaultCatalog';
 import { describe, expect, it, vi } from 'vitest';
 import { addShelf, addShelfRow } from '../../../domain/shelves/edit';
@@ -21,10 +22,7 @@ import type { PointerCtx } from './types';
  *  in each side wall's corner module closes the corners: the back wall's felts 0 and 5 cannot take a shelf (the side
  *  wall cannot carry the 01 rail, Byggeregel H9). Corner shelves themselves: corners.test.ts. */
 const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
-const row = (): Variant => ({
-  ...open(),
-  openings: (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })),
-});
+const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
 const withShelf = () => {
   const r = addShelf(row(), RULES, 'side-back', 2, 1);
   if ('error' in r) throw new Error(r.error);

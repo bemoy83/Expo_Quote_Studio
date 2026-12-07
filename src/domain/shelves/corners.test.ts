@@ -1,4 +1,5 @@
 // Shelves in inner corners: where they may stand, the boards, brackets and 01 rails (Byggeregler H5, H6, H8, H9–H13).
+import { withOpenings } from '../doorList';
 import { describe, expect, it } from 'vitest';
 import { DOOR } from '../../catalog/defaultCatalog';
 import { RULES } from '../../rules/rules';
@@ -46,7 +47,7 @@ describe('where a corner shelf may stand (Byggeregler H6, H9)', () => {
   });
 
   it('not where the other felt cannot carry the rail', () => {
-    const v: Variant = { ...row(), openings: [{ id: 'o1', wallId: 'side-left', module: 0, product: DOOR }] };
+    const v: Variant = withOpenings(row(), [{ id: 'o1', wallId: 'side-left', module: 0, product: DOOR }]);
     expect(shelfBlocked(v, 'side-back', 0, 1)).toMatch(/01-skinne/);
   });
 

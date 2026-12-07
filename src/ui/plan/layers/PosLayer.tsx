@@ -3,6 +3,7 @@
 // on (calc/positions.ts): beside its wall face, in front of a door or a shelf, on a piece of furniture. Plates in a row
 // that share an article (a plate swap, full-plate print) get one chip for the row, and so do shelves. The chips on one
 // wall face stand in one row (Bjørn 1.12.2026, `lanes`).
+import { openingsOf } from '../../../domain/doorList';
 import type { CalcResult } from '../../../calc/calc'
 import { positionsOf, type Positioned } from '../../../calc/positions'
 import { foilCenter, foilSpan } from '../../../domain/decor'
@@ -125,7 +126,7 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
       case 'door': {
         // In front of the door, on the side its leaf swings to, a little into the module (not in the face's row: it
         // stands where the leaf swings)
-        const o = v.openings.find((x) => x.id === i.id)!
+        const o = openingsOf(v).find((x) => x.id === i.id)!
         const w = wallOf(o.wallId)
         if (!w) break
         const c = onFace(String(i.pos), o.wallId, o.swing ?? defaultFace(v, w), moduleStart(w, o.module) + 0.5, Math.min(0.45, ww / 2 + half + px(10)), layer)

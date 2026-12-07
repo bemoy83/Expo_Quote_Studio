@@ -1,6 +1,6 @@
 {
   "format": "standskisse",
-  "versjon": 7,
+  "versjon": 8,
   "prosjekt": {
     "fields": [
       {
@@ -70,7 +70,7 @@
         }
       ],
       "rooms": [],
-      "openings": [],
+      "doors": [],
       "floor": {
         "tiles": [],
         "protection": false

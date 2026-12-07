@@ -1,6 +1,6 @@
 {
   "format": "standskisse",
-  "versjon": 7,
+  "versjon": 8,
   "prosjekt": {
     "fields": [
       {
@@ -41,7 +41,7 @@
       "defaultPlate": "9010",
       "walls": [],
       "rooms": [],
-      "openings": [],
+      "doors": [],
       "floor": {
         "tiles": [],
         "protection": false

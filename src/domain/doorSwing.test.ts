@@ -1,4 +1,5 @@
 // Byggeregel D7 (Bjørn 15.11.2026): a door needs 1 m² free floor on the side it swings to.
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DOOR } from '../catalog/defaultCatalog';
 import { canFlipDoor, doorFloors, doorSwing, placeOpening, settleSwings, shutsDoor, swingBlocked, swingFree } from './doors';
@@ -27,7 +28,7 @@ describe('free floor on the swing side (D7)', () => {
   it('a door aimed at a closed side swings the other way', () => {
     const v = paintWalls(wall(), [2.5, 1.5], [3.5, 1.5]);
     const placed = placeOpening(v, a, b, DOOR, true, { x: 2.6, y: 1.5 });
-    const o = placed.openings[0];
+    const o = openingsOf(placed)[0];
     expect(o).toBeDefined();
     expect(doorSwing(placed.stand, placed.walls.find((w) => w.id === o.wallId)!, o)).toBe(WEST);
   });
@@ -38,12 +39,12 @@ describe('free floor on the swing side (D7)', () => {
   });
   it('a later wall into its side turns it; one closing both sides is refused', () => {
     const v = placeOpening(wall(), a, b, DOOR, true, { x: 2.6, y: 1.5 });
-    const o = v.openings[0];
+    const o = openingsOf(v)[0];
     const w = v.walls.find((x) => x.id === o.wallId)!;
     expect(doorSwing(v.stand, w, o)).toBe(EAST);
     const east = settleSwings(paintWalls(v, [2.5, 1.5], [3.5, 1.5]), swings);
-    expect(doorSwing(east.stand, east.walls.find((x) => x.id === o.wallId)!, east.openings[0])).toBe(WEST);
-    expect(canFlipDoor(east, east.walls.find((x) => x.id === o.wallId)!, east.openings[0])).toBe(false);
+    expect(doorSwing(east.stand, east.walls.find((x) => x.id === o.wallId)!, openingsOf(east)[0])).toBe(WEST);
+    expect(canFlipDoor(east, east.walls.find((x) => x.id === o.wallId)!, openingsOf(east)[0])).toBe(false);
     expect(shutsDoor(v, east, swings)).toBe(false);
     expect(shutsDoor(east, paintWalls(east, [0.5, 1.5], [1.5, 1.5]), swings)).toBe(true);
   });
@@ -55,7 +56,7 @@ describe('free floor on the swing side (D7)', () => {
     expect(swingFree(wall(), a, b, EAST, () => [{ x0: 3, y0: 1, x1: 3.5, y1: 2 }])).toBe(true);
     const v = placeOpening(wall(), a, b, DOOR, true, { x: 2.6, y: 1.5 });
     const turned = settleSwings(v, swings, chair);
-    expect(doorSwing(turned.stand, turned.walls.find((x) => x.id === turned.openings[0].wallId)!, turned.openings[0])).toBe(WEST);
+    expect(doorSwing(turned.stand, turned.walls.find((x) => x.id === openingsOf(turned)[0].wallId)!, openingsOf(turned)[0])).toBe(WEST);
   });
   it('two doors never share free floor: the second turns, or is not put (Bjørn 15.11.2026: safety)', () => {
     const floor = (v: Variant) => doorFloors(v, swings);
@@ -67,7 +68,7 @@ describe('free floor on the swing side (D7)', () => {
     const d: Point = [3, 1];
     expect(swingFree(v, c, d, 1, floor)).toBe(false);
     const two = placeOpening(v, c, d, DOOR, true, { x: 2.5, y: 1.4 }, { floor });
-    const o2 = two.openings.find((o) => o.id !== v.openings[0].id)!;
+    const o2 = openingsOf(two).find((o) => o.id !== openingsOf(v)[0].id)!;
     expect(doorSwing(two.stand, two.walls.find((w) => w.id === o2.wallId)!, o2)).toBe(-1);
     // With a wall into the square above too, door 2 is not put
     const shut = paintWalls(v, [2.5, 0.5], [3.5, 0.5]);

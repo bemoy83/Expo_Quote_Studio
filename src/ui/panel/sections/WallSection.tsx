@@ -1,4 +1,5 @@
 // Panel tab Vegger: the wall plate for all walls, drawn inner beams, back rooms and openings.
+import { openingsOf } from '../../../domain/doorList';
 import { Blinds, Box, DoorClosed, Paintbrush, Trash2, Ungroup } from 'lucide-react'
 import { bounds } from '../../../domain/outline'
 import { paintAllWalls } from '../../../domain/paint'
@@ -19,7 +20,7 @@ export function WallSection({ v, res, brush, tool, pick, onEdit, onToast, onAddR
   const wallPen = penOn(tool, brush, 'wall')
   const beamPen = penOn(tool, brush, 'beam')
   const wallLm = res.keyFigures.wallLm
-  const openingCount = (a: string) => v.openings.filter((o) => o.product === a).length
+  const openingCount = (a: string) => openingsOf(v).filter((o) => o.product === a).length
   return (
     <>
       <div className="panel-sec eyebrow">Vegger</div>

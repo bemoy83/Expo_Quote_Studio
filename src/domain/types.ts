@@ -70,7 +70,27 @@ export interface Room {
   raise?: { side: number; len: number }[];
 }
 
-/** A door or curtain in one wall module. The header panel (overstykke) is implicit. */
+/**
+ * A door or curtain (Flex), stored where it stands: its module from `from` to `to`, whatever wall it stands in
+ * (Bjørn 6.12.2026: a door is a thing of its own, not a module of a wall). Read it on its wall as an Opening with
+ * openingsOf (domain/doorList.ts). The header panel (overstykke) is implicit.
+ */
+export interface Door {
+  id: string;
+  from: Point;
+  to: Point;
+  /** Art.nr of the door or curtain. */
+  product: string;
+  /** Which side the leaf swings to: 1 = left of from → to, −1 = the other. Omitted: the wall's default (into the stand
+   *  on its edge, out of a room). */
+  swing?: 1 | -1;
+  /** Which end it hangs on: 1 = at `from`, −1 = at `to`. Omitted: 1. */
+  hinge?: 1 | -1;
+  /** A curtain's colour: the key of one of its product's fabrics. Omitted: the first, the default. */
+  fabric?: string;
+}
+
+/** A door or curtain as it stands in a wall module: a view of a Door (openingsOf), never stored. */
 export interface Opening {
   id: string;
   wallId: string;
@@ -391,7 +411,8 @@ export interface Variant {
   textileRooms?: TextileRoom[];
   /** Byggeregel X21: textile doors no textile wall reaches yet. Omitted = none. */
   freeDoors?: FreeDoor[];
-  openings: Opening[];
+  /** Flex doors and curtains, where they stand (read them on their walls with openingsOf). */
+  doors: Door[];
   floor: Floor;
   objects: PlacedObject[];
   /** Textile walls, on system walls and on foot plates alike (read them with onWall/onFeet, domain/textile/mounts.ts). */

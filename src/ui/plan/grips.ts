@@ -2,6 +2,7 @@
 // domain/grips.ts): each kind of thing says here where its grips stand and what a drag of one stores. The pointer
 // (pointer/grip.ts), the hits (pointer/hits.ts), the preview (next.ts) and the drawing (layers/Grips.tsx) go through
 // this file only. To give a new kind of thing grips: add it to GripOn, gripsOf, dragGrip and gripHint.
+import { openingsOf } from '../../domain/doorList';
 import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
 import { textileFrameOf } from '../../foga/recipes'
@@ -74,7 +75,7 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   // A door: moved by dragging it (its grip for the pen and 3D), turned as a wall (Bjørn 6.12.2026: the door section as
   // one): the group of the wall it is in, or itself when it stands alone
   const door = doorGrip(v, selection)
-  const op = selection.openingId ? v.openings.find((x) => x.id === selection.openingId) : undefined
+  const op = selection.openingId ? openingsOf(v).find((x) => x.id === selection.openingId) : undefined
   if (door && op) return [door, ...turnGrips(v, { kind: 'wall', id: op.wallId }, door.at)]
   const td = selection.textileDoorId ? textileDoors(v).find((x) => x.id === selection.textileDoorId) : undefined
   if (td) {
@@ -107,7 +108,7 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
 
 /** The grip of a chosen door or curtain, in the middle of its module on the wall. */
 function doorGrip(v: Variant, s: PlanSelection): PlanGrip | null {
-  const o = s.openingId ? v.openings.find((x) => x.id === s.openingId) : undefined
+  const o = s.openingId ? openingsOf(v).find((x) => x.id === s.openingId) : undefined
   const w = o && v.walls.find((x) => x.id === o.wallId)
   if (!o || !w) return null
   return { on: { type: 'door', id: o.id }, kind: 'move', at: pointAlong(w, moduleStart(w, o.module) + 0.5) }
@@ -356,7 +357,7 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
 /** A door's grip dragged along its wall (Byggeregel D8): whole metres from where it stands, 250 with Shift or Fin; the
  *  furthest step that works, else why not. The pill says how far it stands from the wall's left or back end. */
 function dragDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean): GripDraw | null {
-  const o = v.openings.find((x) => x.id === id)
+  const o = openingsOf(v).find((x) => x.id === id)
   const w = o && v.walls.find((x) => x.id === o.wallId)
   if (!o || !w) return null
   const [a0, b0] = [pointAlong(w, moduleStart(w, o.module)), pointAlong(w, moduleEnd(w, o.module))]

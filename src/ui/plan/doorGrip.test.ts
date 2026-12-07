@@ -1,3 +1,4 @@
+import { openingsOf } from '../../domain/doorList';
 import { describe, expect, it } from 'vitest'
 import { DOOR } from '../../catalog/defaultCatalog'
 import { removeOpening, setOpening } from '../../domain/doors'
@@ -9,7 +10,7 @@ import { dragGrip, gripsOf, gripWith } from './grips'
 /** A 4 m inner wall across a 6 × 4 stand with a door in its second module, x 2–3. */
 function sketch() {
   const v = setOpening(paintWalls(createVariant('A', { width: 6, depth: 4, type: 'row' }), [1, 2], [5, 2]), moduleKey([2, 2], [3, 2]), DOOR)
-  return { v, id: v.openings[0].id }
+  return { v, id: openingsOf(v)[0].id }
 }
 
 describe('the grip of a chosen door (Byggeregel D8)', () => {
@@ -27,13 +28,13 @@ describe('the grip of a chosen door (Byggeregel D8)', () => {
     const start: [number, number] = [2.5, 2]
     const whole = dragGrip(v, { type: 'door', id }, start, [3.4, 2], false)!
     if (!('v' in whole)) throw new Error(whole.error)
-    const ww = whole.v.walls.find((x) => x.id === whole.v.openings[0].wallId)!
-    expect(moduleStart(ww, whole.v.openings[0].module)).toBe(2)
+    const ww = whole.v.walls.find((x) => x.id === openingsOf(whole.v)[0].wallId)!
+    expect(moduleStart(ww, openingsOf(whole.v)[0].module)).toBe(2)
     expect(ww.breaks).toBeUndefined()
     const fine = dragGrip(v, { type: 'door', id }, start, [2.8, 2], true)!
     if (!('v' in fine)) throw new Error(fine.error)
-    const w = fine.v.walls.find((x) => x.id === fine.v.openings[0].wallId)!
-    expect(moduleStart(w, fine.v.openings[0].module)).toBe(1.25)
+    const w = fine.v.walls.find((x) => x.id === openingsOf(fine.v)[0].wallId)!
+    expect(moduleStart(w, openingsOf(fine.v)[0].module)).toBe(1.25)
     expect(w.breaks).toEqual([1.25])
     expect(fine.pill.text).toMatch(/^flyttet 250$/)
   })
@@ -43,7 +44,7 @@ describe('the grip of a chosen door (Byggeregel D8)', () => {
     const v = paintWalls(v0, [1, 3], [5, 3])
     const r = dragGrip(v, { type: 'door', id }, [2.5, 2], [3.5, 3.05], false)!
     if (!('v' in r)) throw new Error(r.error)
-    const o = r.v.openings.find((x) => x.id === id)!
+    const o = openingsOf(r.v).find((x) => x.id === id)!
     const w = r.v.walls.find((x) => x.id === o.wallId)!
     expect(w.from[1]).toBe(3)
     expect(r.select).toEqual({ openingId: id })
@@ -53,7 +54,7 @@ describe('the grip of a chosen door (Byggeregel D8)', () => {
     const { v, id } = sketch()
     const r = dragGrip(v, { type: 'door', id }, [2.5, 2], [20, 2], false)!
     if (!('v' in r)) throw new Error(r.error)
-    const o = r.v.openings.find((x) => x.id === id)!
+    const o = openingsOf(r.v).find((x) => x.id === id)!
     expect(r.v.walls.find((x) => x.id === o.wallId)).toMatchObject({ from: [5, 2], to: [6, 2] })
     // Moved again, its own section goes with it: no wall left behind (Bjørn 6.12.2026)
     const back = dragGrip(r.v, { type: 'door', id }, [5.5, 2], [5.5, 3], false)!

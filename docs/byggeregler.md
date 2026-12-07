@@ -375,7 +375,10 @@ og flyttes inn i regelen når den bygges.
   følger D7. Kan den ikke stå der, stopper den på siste plass bakover langs draget der den kan. Pillen viser «flyttet N».
   Roter gjør det samme som på veggen den står i: snu-grepet til veggens gruppe (M6), når gruppen står fritt.
   Dør-pennen med Shift eller Fin setter en ny dør eller et forheng på en vegg i 250, midt på pekeren, med de samme grensene.
-  *Bjørn 15.11.2026 · `Wall.breaks` · kode `src/domain/grid.ts`, `src/domain/replaceWalls.ts`, `src/domain/rooms.ts`, `src/domain/doors.ts`, `src/ui/plan/grips.ts`, `src/ui/plan/pointer/opening.ts` · test `src/domain/moduleSpans.test.ts`, `src/domain/doorOffMetre.test.ts`, `src/ui/plan/doorGrip.test.ts`*
+  **Lagres der den står** (Bjørn 6.12.2026): en dør eller et forheng lagres med sine to punkter (`Variant.doors`), ikke
+  som modul nr. N i en vegg. Den leses i veggmodulen den står i; skrives veggene på nytt, står den der den sto. En dør
+  ingen vegg står under, slettes når veggene skrives på nytt. Skisser fra før dette åpnes ikke (versjon 8).
+  *Bjørn 15.11.2026 · `Wall.breaks`, `Variant.doors` · kode `src/domain/doorList.ts`, `src/domain/grid.ts`, `src/domain/replaceWalls.ts`, `src/domain/rooms.ts`, `src/domain/doors.ts`, `src/ui/plan/grips.ts`, `src/ui/plan/pointer/opening.ts` · test `src/domain/doorList.test.ts`, `src/domain/moduleSpans.test.ts`, `src/domain/doorOffMetre.test.ts`, `src/ui/plan/doorGrip.test.ts`*
 ## R · Rom
 
 - **R1 Bare det som mangler.** Et rom bygger bare veggene som ikke finnes. Står det inntil en standvegg, gjenbrukes den;

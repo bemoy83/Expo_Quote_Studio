@@ -1,5 +1,6 @@
 // Editing operations on a variant. All pure: they return a new variant and never mutate.
 // Byggeregel V7 (docs/byggeregler.md).
+import { openingsOf, withOpenings } from './doorList';
 import { clipTiles } from './floor/edit';
 import { onSpan, pointAlong, runs, moduleCount, moduleEnd, moduleStart, uncoveredRuns, wallModules } from './grid';
 import { nextId } from './ids';
@@ -208,7 +209,7 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
   const runs = freeTextiles(v);
   const keep = (id: string) => id === w.id;
   const carried = {
-    openings: v.openings.filter((o) => keep(o.wallId)),
+    openings: openingsOf(v).filter((o) => keep(o.wallId)),
     // Frames mounted on it move with it (X13)
     textiles: v.textiles.flatMap((t) => (mountedOn(v, t.id)?.wall.id === w.id ? [{ ...t, from: slide(shift(t.from)), to: slide(shift(t.to)) }] : [])),
     foils: v.foils.filter((f) => keep(f.wallId)),
@@ -217,7 +218,7 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
   const rest = replaceWalls(
     {
       ...v,
-      openings: v.openings.filter((o) => !keep(o.wallId)),
+      doors: v.doors.filter((d) => !carried.openings.some((o) => o.id === d.id)),
       // Mounted frames not on it stay (X13, K24); the free-standing ones are put back below
       textiles: v.textiles.filter((t) => !standsFree(v, t.id) && mountedOn(v, t.id)?.wall.id !== w.id),
       foils: v.foils.filter((f) => !keep(f.wallId)),
@@ -225,15 +226,15 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
     },
     [...others, moved],
   );
-  const next: Variant = {
+  const laid: Variant = {
     ...rest,
     // Moved as a whole, it keeps where its doors split it (Byggeregel D8)
     walls: w.breaks ? rest.walls.map((x) => (x.id === w.id ? { ...x, breaks: w.breaks } : x)) : rest.walls,
-    openings: [...rest.openings, ...carried.openings],
     textiles: [...rest.textiles, ...carried.textiles, ...runs],
     foils: [...rest.foils, ...carried.foils],
     ...(v.shelves ? { shelves: [...(rest.shelves ?? []), ...(carried.shelves ?? [])] } : {}),
   };
+  const next = withOpenings(laid, [...openingsOf(rest), ...carried.openings]);
   // Plates coloured one by one go with it (plateDecor.ts carryDecor, after the edit). A textile wall it would cross,
   // or one that would get too short, stops it.
   const stands = freeTextiles(next).every(

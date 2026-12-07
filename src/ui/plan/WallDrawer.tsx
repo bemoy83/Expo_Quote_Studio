@@ -8,6 +8,7 @@
 // (drag.ts), the paint bucket and brush (paint.ts), the face's name and rooms (face.ts) and the drawer's words (text.ts).
 // What to show for what is chosen is decided in focus.ts, and the tools kept between renders live in useWallTools.ts;
 // this file puts it together.
+import { openingsOf } from '../../domain/doorList';
 import { TextileSettings } from './TextileSettings'
 import { TextileActions } from './TextileActions'
 import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
@@ -131,7 +132,7 @@ export function WallDrawer(p: Props) {
   const pieces = p.res.production.pieces
   const pieceOf = (id: string) => pieces.find((x) => x.textileId === id)
   const piece = T ? pieceOf(T.id) : undefined
-  const openings = v.openings.filter((o) => o.wallId === w.id)
+  const openings = openingsOf(v).filter((o) => o.wallId === w.id)
   const doors = openings.filter((o) => productOf(o.product)?.opening === 'door')
   const ral = wallRal(v, w)
   const flip = fs.length > 1 ? fs.find((x) => x !== s) : undefined

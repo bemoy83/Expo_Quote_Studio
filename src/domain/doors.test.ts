@@ -1,4 +1,5 @@
 // Checks Byggeregler D1, D4 og D6 (docs/byggeregler.md).
+import { openingsOf } from './doorList';
 import { leafRal } from './plateDecor';
 import { describe, expect, it } from 'vitest';
 import { CURTAIN, DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
@@ -21,7 +22,7 @@ const doorKey = (v: Variant) => builtModules(v).find((m) => m.opening)!.key;
 describe('moving a door', () => {
   it('moves along its wall and around the corner of its room, never into a stand wall', () => {
     const v = r2();
-    const id = v.openings[0].id;
+    const id = openingsOf(v)[0].id;
     // R2: 2 × 2 room in the back left corner, door in its front at x 1–2
     const along = moveOpening(v, id, moduleKey([0, 2], [1, 2]));
     expect(doorKey(along)).toBe(moduleKey([0, 2], [1, 2]));
@@ -32,9 +33,9 @@ describe('moving a door', () => {
   });
   it('keeps its swing out of the room on another side of the same room', () => {
     const v = r2();
-    const o = v.openings[0];
+    const o = openingsOf(v)[0];
     const moved = moveOpening(v, o.id, moduleKey([2, 0], [2, 1]));
-    const m = moved.openings[0];
+    const m = openingsOf(moved)[0];
     const w = moved.walls.find((x) => x.id === m.wallId)!;
     // The right side runs top → bottom: out of the room (+x) is the right normal, swing −1
     expect(doorSwing(moved.stand, w, m)).toBe(-1);
@@ -42,15 +43,15 @@ describe('moving a door', () => {
   it('does not land on another door', () => {
     let v = r2();
     v = setOpening(v, moduleKey([2, 0], [2, 1]), DOOR);
-    expect(v.openings).toHaveLength(2);
-    expect(moveOpening(v, v.openings[0].id, moduleKey([2, 0], [2, 1]))).toBe(v);
+    expect(openingsOf(v)).toHaveLength(2);
+    expect(moveOpening(v, openingsOf(v)[0].id, moduleKey([2, 0], [2, 1]))).toBe(v);
   });
 });
 
 describe('mini plan targets', () => {
   it('a room door can go to every own module of the room, not the stand walls', () => {
     const v = r2();
-    const spots = doorSpots(v, v.openings[0].id);
+    const spots = doorSpots(v, openingsOf(v)[0].id);
     // R2's room: front 2 + right 2 own modules; back and left are stand walls
     expect(spots).toHaveLength(4);
     expect(spots.filter((s) => s.current)).toHaveLength(1);
@@ -60,7 +61,7 @@ describe('mini plan targets', () => {
   it('a door in an inner wall stays on that wall', () => {
     let v = paintWalls(row(), [1, 2], [4, 2]);
     v = setOpening(v, moduleKey([2, 2], [3, 2]), DOOR);
-    expect(doorSpots(v, v.openings[0].id)).toHaveLength(3);
+    expect(doorSpots(v, openingsOf(v)[0].id)).toHaveLength(3);
   });
 });
 
@@ -68,26 +69,26 @@ describe('door settings', () => {
   it('hinge flips and survives a wall rewritten the other way', () => {
     let v = paintWalls(row(), [1, 2], [4, 2]);
     v = setOpening(v, moduleKey([2, 2], [3, 2]), DOOR);
-    const id = v.openings[0].id;
+    const id = openingsOf(v)[0].id;
     v = flipHinge(v, id);
-    const w = v.walls.find((x) => x.id === v.openings[0].wallId)!;
-    expect(doorHinge(w, v.openings[0]).a).toEqual([3, 2]);
+    const w = v.walls.find((x) => x.id === openingsOf(v)[0].wallId)!;
+    expect(doorHinge(w, openingsOf(v)[0]).a).toEqual([3, 2]);
     const rev = replaceWalls(v, v.walls.map((x) => (x.id === w.id ? { ...x, from: x.to, to: x.from } : x)));
-    const w2 = rev.walls.find((x) => x.id === rev.openings[0].wallId)!;
-    expect(doorHinge(w2, rev.openings[0]).a).toEqual([3, 2]);
-    expect(flipHinge(v, id).openings[0].hinge).toBeUndefined();
+    const w2 = rev.walls.find((x) => x.id === openingsOf(rev)[0].wallId)!;
+    expect(doorHinge(w2, openingsOf(rev)[0]).a).toEqual([3, 2]);
+    expect(openingsOf(flipHinge(v, id))[0].hinge).toBeUndefined();
   });
   it('colour follows the stand until chosen, and the stand colour clears it', () => {
     const v = r2();
-    const id = v.openings[0].id;
+    const id = openingsOf(v)[0].id;
     const red = setDoorRal(v, id, '3020');
-    expect(leafRal(red, red.openings[0].id)).toBe('3020');
+    expect(leafRal(red, openingsOf(red)[0].id)).toBe('3020');
     expect(setDoorRal(red, id, v.defaultPlate).decor).toBeUndefined();
   });
   it('the calc has a door line per leaf colour', () => {
     let v = r2();
     v = setOpening(v, moduleKey([2, 0], [2, 1]), DOOR);
-    v = setDoorRal(v, v.openings[1].id, '9005');
+    v = setDoorRal(v, openingsOf(v)[1].id, '9005');
     const doors = calc(v, RULES, DEFAULT_CATALOG).groups.flatMap((g) => g.lines).filter((l) => l.artnr === DOOR);
     expect(doors.map((l) => [l.qty, l.meta]).sort()).toEqual([
       [1, 'RAL 9005'],
@@ -96,9 +97,9 @@ describe('door settings', () => {
   });
   it('door ↔ curtain and back to wall', () => {
     const v = r2();
-    const id = v.openings[0].id;
-    expect(setOpeningProduct(v, id, '6131').openings[0].product).toBe('6131');
-    expect(removeOpening(v, id).openings).toHaveLength(0);
+    const id = openingsOf(v)[0].id;
+    expect(setOpeningProduct(v, id, '6131').doors[0].product).toBe('6131');
+    expect(removeOpening(v, id).doors).toHaveLength(0);
   });
 });
 
@@ -125,7 +126,7 @@ describe('placing a door with the pointer (press shows, release stores)', () => 
   const a: [number, number] = [3, 1];
   const b: [number, number] = [3, 2];
   const door = (v: Variant) => {
-    const o = v.openings[0];
+    const o = openingsOf(v)[0];
     return { o, w: v.walls.find((w) => w.id === o.wallId)! };
   };
 
@@ -150,17 +151,17 @@ describe('placing a door with the pointer (press shows, release stores)', () => 
   it('the door pen\'s colour goes on the leaf, also over a door already there; a curtain its fabric', () => {
     const v = inner();
     const red = placeOpening(v, a, b, DOOR, true, null, { ral: '3020' });
-    expect(leafRal(red, red.openings[0].id)).toBe('3020');
-    expect(leafRal(placeOpening(red, a, b, DOOR, true, null, { ral: '7012' }), red.openings[0].id)).toBe('7012');
+    expect(leafRal(red, openingsOf(red)[0].id)).toBe('3020');
+    expect(leafRal(placeOpening(red, a, b, DOOR, true, null, { ral: '7012' }), openingsOf(red)[0].id)).toBe('7012');
     expect(placeOpening(v, a, b, DOOR, true, null, { ral: v.defaultPlate }).decor).toBeUndefined();
     const blue = placeOpening(v, a, b, CURTAIN, false, null, { ral: '3020', fabric: 'bla' });
-    expect([blue.decor, blue.openings[0].fabric]).toEqual([undefined, 'bla']);
+    expect([blue.decor, openingsOf(blue)[0].fabric]).toEqual([undefined, 'bla']);
   });
 
   it('the bucket with a curtain in hand gives every curtain its fabric, not doors', () => {
     const v = placeOpening(placeOpening(inner(), a, b, DOOR, true, null), [3, 2], [3, 3], CURTAIN, false, null);
     const y = paintAllCurtains(v, 'gra', (p) => p === CURTAIN);
-    expect(y.openings.map((o) => [o.product, o.fabric])).toEqual([[DOOR, undefined], [CURTAIN, 'gra']]);
+    expect(openingsOf(y).map((o) => [o.product, o.fabric])).toEqual([[DOOR, undefined], [CURTAIN, 'gra']]);
   });
 
   it('on the stand edge always swings into the stand, the pointer only picks the hinge', () => {

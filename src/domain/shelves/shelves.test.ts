@@ -1,4 +1,5 @@
 // Checks Byggeregel H1 (docs/byggeregler.md).
+import { openingsOf, withOpenings } from '../doorList';
 import { describe, expect, it } from 'vitest';
 import { DOOR } from '../../catalog/defaultCatalog';
 import { RULES } from '../../rules/rules';
@@ -20,17 +21,14 @@ import { wallTextiles } from '../textile/mounts';
  *  in each side wall's corner module closes the corners: the back wall's felts 0 and 5 cannot take a shelf (the side
  *  wall cannot carry the 01 rail, Byggeregel H9). Corner shelves themselves: corners.test.ts. */
 const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
-const row = (): Variant => ({
-  ...open(),
-  openings: (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })),
-});
+const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
 const ok = <T,>(r: T | { error: string }): T => {
   if (typeof r === 'object' && r && 'error' in r) throw new Error(r.error);
   return r as T;
 };
 const door = (v: Variant, a: Point, b: Point): Variant => {
   const m = builtModules(v).find((x) => x.key === moduleKey(a, b))!;
-  return { ...v, openings: [...v.openings, { id: 'o1', wallId: m.wallId, module: m.index, product: DOOR }] };
+  return withOpenings(v, [...openingsOf(v), { id: 'o1', wallId: m.wallId, module: m.index, product: DOOR }]);
 };
 
 describe('where a shelf may stand (Byggeregel H6)', () => {

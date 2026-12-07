@@ -1,4 +1,5 @@
 // Checks Byggeregler R1 og R4 (docs/byggeregler.md).
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { placeContext } from '../catalog/lookup';
@@ -130,7 +131,7 @@ describe('doors and eraser', () => {
   });
   it('a door swings out of the room', () => {
     const v = r2();
-    const o = v.openings[0];
+    const o = openingsOf(v)[0];
     // Sides run clockwise, so the front runs right → left; out of the room is +y = the right normal (−1)
     expect(o.swing ?? defaultSwing(v.stand, v.walls.find((w) => w.id === o.wallId)!)).toBe(-1);
   });
@@ -276,7 +277,7 @@ describe('room doors stay inside the stand', () => {
     // R2's room door is in its front; moved to the open front edge of the stand
     const v = moveRoom(r2(), 'bk', 0, 2);
     expect(rect(v, 0).y).toBe(2);
-    const o = v.openings[0];
+    const o = openingsOf(v)[0];
     const w = v.walls.find((x) => x.id === o.wallId)!;
     // Front side runs right → left: into the room (−y) is the left normal
     expect(doorSwing(v.stand, w, { ...o, swing: -1 })).toBe(1);

@@ -1,3 +1,4 @@
+import { openingsOf } from '../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { r2, r3 } from '../calc/referenceStands';
 import { createProject, fillFloor } from '../domain/variant';
@@ -53,7 +54,7 @@ describe('new sketch', () => {
     const s = newSketch();
     expect(s.variants.map((v) => v.name)).toEqual(['A']);
     const [v] = s.variants;
-    expect([v.objects, wallTextiles(v), v.foils, v.rooms, v.openings]).toEqual([[], [], [], [], []]);
+    expect([v.objects, wallTextiles(v), v.foils, v.rooms, openingsOf(v)]).toEqual([[], [], [], [], []]);
     expect(v.floor.tiles).toEqual([]);
     expect(s.project.fields.every((f) => f.value === '')).toBe(true);
     expect(s.motifs).toEqual([]);

@@ -4,6 +4,7 @@
 // (dragGrip), shown live and kept or undone on release. Over them the height grip of what is chosen (plan/heightGrips.ts,
 // Bjørn 29.11.2026), on the middle of its top, dragged up and down on an upright plane; while it is dragged the height
 // stands beside it.
+import { openingsOf } from '../../domain/doorList';
 import * as THREE from 'three'
 import { objectFootprint } from '../../domain/objects'
 import type { Variant } from '../../domain/types'
@@ -44,7 +45,7 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
     case 'room':
       return built.roomTop.get(on.id) ?? H
     case 'door': {
-      const o = v.openings.find((x) => x.id === on.id)
+      const o = openingsOf(v).find((x) => x.id === on.id)
       return (o && built.wallTop.get(o.wallId)) ?? H
     }
     case 'textileDoor':

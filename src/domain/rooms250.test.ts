@@ -1,4 +1,5 @@
 // Byggeregler R5, R6 and R7 (Bjørn 14.11.2026): rooms on the 250 grid, and walls off the metre lines closing a frihåndsrom.
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DOOR } from '../catalog/defaultCatalog';
 import { paintWalls } from './edit';
@@ -49,7 +50,7 @@ describe('frihåndsrom off the metre lines (R7)', () => {
     const walled = path(before, [2.5, 0], [2.5, 2], [0, 2]);
     // The wall from 2,5 runs whole metres first: 2,5–1,5, 1,5–0,5, then 0,5–0
     const v = setOpening(walled, moduleKey([1.5, 2], [0.5, 2]), DOOR);
-    expect(v.openings).toHaveLength(1);
+    expect(openingsOf(v)).toHaveLength(1);
     const [o] = newlyClosedRooms(before, v);
     expect(o).toEqual([[0, 0], [2.5, 0], [2.5, 2], [0, 2]]);
   });
@@ -57,12 +58,12 @@ describe('frihåndsrom off the metre lines (R7)', () => {
     const before = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
     const walled = path(before, [2, 3], [2, 1], [2.5, 1], [2.5, 2], [3.25, 2], [3.25, 3], [2, 3]);
     const v = setOpening(walled, moduleKey([2, 3], [2, 2]), DOOR);
-    expect(v.openings).toHaveLength(1);
+    expect(openingsOf(v)).toHaveLength(1);
     const [o] = newlyClosedRooms(before, v);
     expect(o).toEqual([[2, 1], [2.5, 1], [2.5, 2], [3.25, 2], [3.25, 3], [2, 3]]);
     const r = wallsToRoom(v, o)!;
     expect(r.rooms).toHaveLength(1);
-    expect(r.openings).toHaveLength(1);
+    expect(openingsOf(r)).toHaveLength(1);
   });
   it('a door in a room side off the metre lines is found on the outline', () => {
     const v = addRoom(row(), { x: 0.5, y: 0, w: 2.25, d: 1.5 }, { side: RECT_SIDE.front, module: 0, product: DOOR })!;

@@ -5,7 +5,8 @@
 // side refer to `<id>.<side>` with offsets from the side's start, so they move with the room. Every side runs
 // clockwise round the room, so the room is always on the left of a side and its outside on the right.
 // Byggeregler R1, R2, R4 (docs/byggeregler.md).
-import { moduleKey, pointAlong, runs, moduleCount, wallModules, moduleEnd, moduleStart, wallLength, moduleEnds } from './grid';
+import { openingOn, openingsOf, withOpenings } from './doorList';
+import { moduleKey, pointAlong, runs, moduleCount, wallModules, moduleEnd, moduleStart, wallLength } from './grid';
 import { ownPlate } from './plateDecor';
 import { replaceWalls, type PlacedOpening } from './replaceWalls';
 import { furthest, stepsOf } from './grips';
@@ -31,7 +32,7 @@ import {
   translate,
   type Rect,
 } from './outline';
-import type { Opening, PlacedObject, Point, Room, Variant, Wall } from './types';
+import type { Door, Opening, PlacedObject, Point, Room, Variant, Wall } from './types';
 import { builtModules, doorAllowed } from './walls';
 import { nextId } from './ids';
 import { mountedOn, wallTextiles, withOnWall } from './textile/mounts';
@@ -115,20 +116,37 @@ function fits(v: Variant, id: string, outline: Point[]): boolean {
  * the nearest module of the room where a door may stand (the handoff's rule: the door follows, the drag is not refused).
  * Null when one of them has nowhere to go. `moved` tells the caller to say so.
  */
+/** The doors standing on a room's sides, read on those sides: one in a module another wall shares counts too. */
+function roomDoors(v: Variant, id: string): Opening[] {
+  const sides = v.walls.filter((w) => w.room?.id === id);
+  return v.doors.flatMap((d) => {
+    for (const w of sides) {
+      const o = openingOn(w, d);
+      if (o) return [o];
+    }
+    return [];
+  });
+}
+
 function settleDoors(v: Variant, id: string): { v: Variant; moved: boolean } | null {
   const sides = v.walls.filter((w) => w.room?.id === id);
-  const mine = (o: Opening) => isRoomWallId(o.wallId, id);
-  const keyOf = (o: Opening) => {
-    const w = v.walls.find((x) => x.id === o.wallId);
-    return w ? moduleKey(...moduleEnds(w, o.module)) : '';
+  // A door is the room's when it stands on one of its sides, also where another wall shares that module
+  const onSide = (d: Door): Opening | null => {
+    for (const w of sides) {
+      const o = openingOn(w, d);
+      if (o) return o;
+    }
+    return null;
   };
-  const taken = new Set(v.openings.filter((o) => !mine(o)).map(keyOf));
+  const taken = new Set(v.doors.filter((d) => !onSide(d)).map((d) => moduleKey(d.from, d.to)));
   const gaps = gapKeys(v);
   let moved = false;
   const openings: Opening[] = [];
-  for (const o of v.openings) {
-    if (!mine(o)) {
-      openings.push(o);
+  for (const d of v.doors) {
+    const o = onSide(d);
+    if (!o) {
+      const other = openingsOf(v).find((x) => x.id === d.id);
+      if (other) openings.push(other);
       continue;
     }
     const w = sides.find((x) => x.id === o.wallId)!;
@@ -145,8 +163,8 @@ function settleDoors(v: Variant, id: string): { v: Variant; moved: boolean } | n
     for (const s of sides) {
       wallModules(s).forEach((m, module) => {
         if (gaps.has(`${s.id}#${module}`) || taken.has(m.key) || !doorAllowed(v, m.a, m.b)) return;
-        const d = Math.hypot((m.a[0] + m.b[0]) / 2 - mid[0], (m.a[1] + m.b[1]) / 2 - mid[1]);
-        if (!best || d < best.d - 1e-9) best = { wallId: s.id, module, key: m.key, d };
+        const dist = Math.hypot((m.a[0] + m.b[0]) / 2 - mid[0], (m.a[1] + m.b[1]) / 2 - mid[1]);
+        if (!best || dist < best.d - 1e-9) best = { wallId: s.id, module, key: m.key, d: dist };
       });
     }
     if (!best) return null;
@@ -155,7 +173,7 @@ function settleDoors(v: Variant, id: string): { v: Variant; moved: boolean } | n
     moved = true;
     openings.push({ ...o, wallId, module });
   }
-  return { v: moved ? { ...v, openings } : v, moved };
+  return { v: moved ? withOpenings(v, openings) : v, moved };
 }
 
 /**
@@ -173,7 +191,7 @@ export function syncRooms(v: Variant): Variant {
   const byId = new Map(walls.map((w) => [w.id, w]));
   const taken = new Set<string>();
   const openings: Opening[] = [];
-  for (const o of v.openings) {
+  for (const o of openingsOf(v)) {
     const w = byId.get(o.wallId);
     if (!w) continue;
     const module = w.room ? Math.min(o.module, moduleCount(w) - 1) : o.module;
@@ -191,7 +209,7 @@ export function syncRooms(v: Variant): Variant {
   };
   const foils = v.foils.filter(onWall);
   const free = v.textiles.filter((t) => !mountedOn(v, t.id));
-  return withOnWall({ ...v, walls, openings, foils, textiles: free, ...(v.shelves ? { shelves: v.shelves.filter(onWall) } : {}) }, textiles);
+  return withOnWall({ ...withOpenings({ ...v, walls }, openings), foils, textiles: free, ...(v.shelves ? { shelves: v.shelves.filter(onWall) } : {}) }, textiles);
 }
 
 /**
@@ -229,10 +247,11 @@ function reshape(v: Variant, r: Room, outline: Point[], shift?: (i: number) => P
     const m = onSide(t.wallId);
     return m ? [{ ...t, wallId: roomWallId(r.id, m.side), from: t.from + m.offset }] : [];
   });
+  const mine = new Set(roomDoors(v, r.id).map((o) => o.id));
   const synced = syncRooms({
     ...v,
     rooms: v.rooms.map((o) => (o.id === r.id ? room : o)),
-    openings: v.openings.filter((o) => !isRoomWallId(o.wallId, r.id)),
+    doors: v.doors.filter((d) => !mine.has(d.id)),
     textiles: v.textiles.filter((t) => !isRoomWallId(mountedOn(v, t.id)?.wall.id ?? '', r.id)),
     foils: v.foils.flatMap((f) => {
       if (!isRoomWallId(f.wallId, r.id)) return [f];
@@ -254,8 +273,8 @@ function reshape(v: Variant, r: Room, outline: Point[], shift?: (i: number) => P
   const next = frames.length ? withOnWall(synced, [...wallTextiles(synced), ...frames]) : synced;
   // Doors and curtains keep their place on the side, off the whole metres too (Byggeregel D8); one left past an end
   // of its side stops at that end
-  const doors: PlacedOpening[] = v.openings.flatMap((o) => {
-    const w = isRoomWallId(o.wallId, r.id) ? v.walls.find((x) => x.id === o.wallId) : undefined;
+  const doors: PlacedOpening[] = roomDoors(v, r.id).flatMap((o) => {
+    const w = v.walls.find((x) => x.id === o.wallId);
     const m = w && onSide(o.wallId);
     if (!w || !m) return [];
     const wallId = roomWallId(r.id, m.side);
@@ -265,8 +284,8 @@ function reshape(v: Variant, r: Room, outline: Point[], shift?: (i: number) => P
   });
   const laid = doors.length ? replaceWalls(next, next.walls, doors) : next;
   // In the order they had
-  const order = new Map(v.openings.map((o, i) => [o.id, i]));
-  const placed = { ...laid, openings: [...laid.openings].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)) };
+  const order = new Map(openingsOf(v).map((o, i) => [o.id, i]));
+  const placed = { ...laid, doors: [...laid.doors].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)) };
   return placed;
 }
 
@@ -279,8 +298,8 @@ export function addRoom(v: Variant, shape: Rect | Point[], door?: { side: number
   if (!fits(v, room.id, outline)) return null;
   const next = syncRooms({ ...v, rooms: [...v.rooms, room] });
   if (!door) return next;
-  const o: Opening = { id: nextId(next.openings.map((x) => x.id), 'o'), wallId: roomWallId(room.id, door.side), module: door.module, product: door.product };
-  return syncRooms({ ...next, openings: [...next.openings, o] });
+  const o: Opening = { id: nextId(openingsOf(next).map((x) => x.id), 'o'), wallId: roomWallId(room.id, door.side), module: door.module, product: door.product };
+  return syncRooms(withOpenings(next, [...openingsOf(next), o]));
 }
 
 interface Corner {
@@ -441,8 +460,8 @@ export function addRoomGaps(v: Variant, wallId: string, modules: number[]): Vari
   const add = modules.filter((m) => !have.has(m));
   if (!add.length) return v;
   const gaps = [...(r.gaps ?? []), ...add.map((module) => ({ side, module }))];
-  const openings = v.openings.filter((o) => !(o.wallId === wallId && add.includes(o.module)));
-  return { ...v, openings, rooms: v.rooms.map((o) => (o.id === r.id ? { ...r, gaps } : o)) };
+  const openings = openingsOf(v).filter((o) => !(o.wallId === wallId && add.includes(o.module)));
+  return { ...withOpenings(v, openings), rooms: v.rooms.map((o) => (o.id === r.id ? { ...r, gaps } : o)) };
 }
 
 /**

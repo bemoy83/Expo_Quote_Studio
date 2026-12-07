@@ -1,3 +1,4 @@
+import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { CURTAIN, DOOR } from '../catalog/defaultCatalog';
 import { RULES } from '../rules/rules';
@@ -64,20 +65,20 @@ describe('the paint bucket on a face: print is a choice made on purpose (V16, Bj
 
   it('colours the door leaves in the wall too, except a printed door; a room wall the whole room', () => {
     const v = r2();
-    const o = v.openings[0];
+    const o = openingsOf(v)[0];
     const painted = paintWallFace(v, o.wallId, 1, '5010').v;
-    expect(doorRal(painted, painted.openings[0])).toBe('5010');
+    expect(doorRal(painted, openingsOf(painted)[0])).toBe('5010');
     // Back to the stand colour: stored as nothing, so the door follows the stand again
     expect(leafRal(paintWallFace(painted, o.wallId, 1, v.defaultPlate).v, o.id)).toBeUndefined();
     const other = v.walls.find((w) => w.room?.id === v.walls.find((x) => x.id === o.wallId)!.room?.id && w.id !== o.wallId)!;
     const y = paintWallFace(v, other.id, 1, '3020').v;
-    expect(doorRal(y, y.openings[0])).toBe('3020');
+    expect(doorRal(y, openingsOf(y)[0])).toBe('3020');
 
     let d = door(inner());
     const w = innerWall(d);
     d = printPlate(d, RULES, w.id, 0, 1, 'logo');
     const kept = paintWallFace(d, w.id, 1, '3020');
-    expect(doorRal(kept.v, kept.v.openings[0])).toBe(d.defaultPlate);
+    expect(doorRal(kept.v, openingsOf(kept.v)[0])).toBe(d.defaultPlate);
     expect(kept.v.foils).toHaveLength(1);
   });
 });
@@ -100,8 +101,8 @@ describe('a colour on what is pointed at: the last stroke wins (V15)', () => {
     let v = door(inner());
     const w = innerWall(v);
     v = printPlate(v, RULES, w.id, 0, 1, 'logo');
-    const x = paintLeaf(v, v.openings[0].id, 1, '3020');
-    expect(doorRal(x, x.openings[0])).toBe('3020');
+    const x = paintLeaf(v, openingsOf(v)[0].id, 1, '3020');
+    expect(doorRal(x, openingsOf(x)[0])).toBe('3020');
     expect(x.foils.map((f) => [f.door, f.width])).toEqual([['header', v.foils[0].width]]);
     // The header painted too: nothing printed is left
     expect(paintPlate(x, w.id, 1, 0, builtModules(x).find((m) => m.opening)!.key, '3020').foils).toHaveLength(0);
@@ -151,12 +152,12 @@ describe('Fyll on the whole stand', () => {
   it('with a door in hand colours every door leaf, not curtains; a printed door stays unless asked', () => {
     let v = placeOpening(placeOpening(inner(), [3, 1], [3, 2], DOOR, true, null), [3, 2], [3, 3], CURTAIN, false, null);
     const isDoor = (p: string) => p === DOOR;
-    expect(((x) => x.openings.map((o) => [o.product, leafRal(x, o.id)]))(paintAllDoors(v, '7012', isDoor).v)).toEqual([[DOOR, '7012'], [CURTAIN, undefined]]);
+    expect(((x) => openingsOf(x).map((o) => [o.product, leafRal(x, o.id)]))(paintAllDoors(v, '7012', isDoor).v)).toEqual([[DOOR, '7012'], [CURTAIN, undefined]]);
     v = printPlate(v, RULES, innerWall(v).id, 0, 1, 'logo');
     const kept = paintAllDoors(v, '7012', isDoor);
-    expect([kept.skipped, leafRal(kept.v, v.openings[0].id), kept.v.foils.length]).toEqual([1, undefined, 1]);
+    expect([kept.skipped, leafRal(kept.v, openingsOf(v)[0].id), kept.v.foils.length]).toEqual([1, undefined, 1]);
     const off = paintAllDoors(v, '7012', isDoor, 'off');
-    expect([leafRal(off.v, v.openings[0].id), off.v.foils.length]).toEqual(['7012', 0]);
+    expect([leafRal(off.v, openingsOf(v)[0].id), off.v.foils.length]).toEqual(['7012', 0]);
   });
 });
 
@@ -213,10 +214,10 @@ describe('«Fjern farge og print»: one way back to plain on every surface (Bjø
   it('a door leaf back to the stand\'s colour, its print off; the header keeps its share', () => {
     let v = door(inner());
     const w = innerWall(v);
-    v = printPlate(paintLeaf(v, v.openings[0].id, 1, '3020'), RULES, w.id, 0, 1, 'logo');
-    const leaf = { kind: 'door' as const, openingId: v.openings[0].id, side: 1 as const, part: 'leaf' as const };
+    v = printPlate(paintLeaf(v, openingsOf(v)[0].id, 1, '3020'), RULES, w.id, 0, 1, 'logo');
+    const leaf = { kind: 'door' as const, openingId: openingsOf(v)[0].id, side: 1 as const, part: 'leaf' as const };
     const x = clearSurface(v, leaf);
-    expect(leafRal(x, x.openings[0].id)).toBeUndefined();
+    expect(leafRal(x, openingsOf(x)[0].id)).toBeUndefined();
     expect(x.foils.map((f) => f.door)).toEqual(['header']);
     expect(hasOwnDecor(x, leaf)).toBe(false);
     // The header: its print off, and the plate over the door loses its own colour

@@ -1,6 +1,7 @@
 // Placed objects (furniture, counters): footprint, collision and placement.
 // They collide with walls (post depth), textile frames (in front of their face, and free-standing ones, Byggeregel F1),
 // door swings and each other.
+import { openingsOf } from './doorList';
 import type { Footprint, SetPiece } from '../catalog/types';
 import type { Rules } from '../rules/rules';
 import { pointAlong, wallDirection, moduleEnd, moduleStart } from './grid';
@@ -114,7 +115,7 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
   for (const t of freeTextiles(v)) out.push({ ...frameRect(t, rules), kind: 'wall', id: t.id });
   // A frame on a counter (K24) the same, except to the counter it is mounted on, which carries it
   for (const t of counterTextiles(v)) if (onCounterOf(v, t.id)?.counter.id !== skipId) out.push({ ...frameRect(t, rules), kind: 'wall', id: t.id });
-  for (const o of v.openings) {
+  for (const o of openingsOf(v)) {
     const w = v.walls.find((x) => x.id === o.wallId);
     if (!w || !ctx.swings(o.product)) continue;
     const [dx, dy] = wallDirection(w);
