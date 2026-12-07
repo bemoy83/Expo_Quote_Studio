@@ -3,9 +3,9 @@ import type { FabricFill, Foil, Point, Textile, TextileFill, TextileWall, Varian
 import { hasFabric, madeFabric } from '../../domain/textile/fill';
 import { wallLabel } from '../../domain/walls';
 import { wallDirection } from '../../domain/grid';
-import { RECIPES, textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
-import { railHeight } from '../../foga/plates';
-import { raiseLen, wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
+import { textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
+import { upperFeltOf } from '../../foga/section';
+import { raiseLen, standardPost, wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
 import { freeTrims, placeFrames, type FreeTrim } from './placement';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
@@ -256,9 +256,9 @@ export function foilRows(v: Variant, plate: { width: number; height: number }, c
     const run = f.run ? runs.get(f.run) : undefined;
     const part = run && run.length > 1 ? ` · ${run.indexOf(f) + 1} av ${run.length}` : '';
     const door = doors.has(`${f.wallId}|${f.module}`) ? (f.door === 'header' ? ', overstykke' : f.door === 'leaf' ? ', dørblad' : ', dør') : '';
-    // On an upper felt (V20) its plate: the 94 less the 292, plus what the plate goes into the rails
+    // On an upper felt (V20) its plate, as the section builds it
     const w = walls.get(f.wallId)!;
-    const up = f.upper && raiseLen(w) ? raiseLen(w) - railHeight(RECIPES.wall.raise.topRail) + (RECIPES.wall.plate.h - plate.height) : 0;
+    const up = f.upper && raiseLen(w) ? upperFeltOf(standardPost(), raiseLen(w)).plate : 0;
     const size = { W: plate.width, H: up || plate.height };
     return { pos, where: `${wallLabel(w)}, ${up ? 'øvre felt' : 'plate'} ${f.module + 1}${up ? '' : door}${part}`, ...size, pw: size.W, ph: size.H, fill: 'print' as const, fileName: printFileName(customer, pos, size), foil: true };
   });

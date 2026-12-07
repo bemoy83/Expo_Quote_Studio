@@ -2,12 +2,10 @@
 // against it, textile frames and shelves (hylle 6311). Frames and decals are moved and resized here, shelves moved up,
 // down and sideways, motifs and frames dropped from the motif library (Profilering), and while a paint tool is out each plate is a
 // target for it.
-import { railHeight } from '../../../foga/plates'
-import { RECIPES } from '../../../foga/recipes'
 import { useEffect, useMemo, useRef, useState, type DragEvent as RDragEvent } from 'react'
 import { foilCenter, foilsOn } from '../../../domain/decor'
 import { doorLevels, doorRal, doorWindows } from '../../../domain/doors'
-import { felt, type FaceSide } from '../../../domain/faces'
+import { felt, upperFelt, type FaceSide } from '../../../domain/faces'
 import { moduleCc, moduleStart, wallDirection } from '../../../domain/grid'
 import { footPlatesAt, platedPosts, raiseDrawing, wiredPosts, WIRE_ROOM } from '../raiseDrawing'
 import type { CalcResult } from '../../../calc/calc'
@@ -347,9 +345,8 @@ export function WallElevation(p: Props) {
           {painting &&
             mods.map((m, i) => {
               if (!m?.raise) return null
-              const f = felt(rules, st(i), ccOf(i))
-              const top = railHeight(RECIPES.wall.raise.topRail) / 1000
-              return <rect key={`up${i}`} x={spanX(f.a, f.b)} y={-m.raise.len / 1000 + top} width={f.w} height={m.raise.len / 1000 - top} fill="transparent" {...paintOn(i, m.key, false, true)} />
+              const f = upperFelt(rules, st(i), ccOf(i), m.raise.len)
+              return <rect key={`up${i}`} x={spanX(f.a, f.b)} y={-f.h} width={f.w} height={f.h} fill="transparent" {...paintOn(i, m.key, false, true)} />
             })}
           {/* The chosen door: marked, with its swing (the point of the triangle is the hinge side) */}
           {O &&
@@ -401,8 +398,8 @@ export function WallElevation(p: Props) {
             const f = felt(rules, st(p.felt), ccOf(p.felt))
             const r = mods[p.felt]!.raise
             if (p.upper && r) {
-              const top = railHeight(RECIPES.wall.raise.topRail) / 1000
-              return <rect x={spanX(f.a, f.b)} y={-r.len / 1000 + top} width={f.w} height={r.len / 1000 - top} fill={INK} fillOpacity={0.1} pointerEvents="none" />
+              const u = upperFelt(rules, st(p.felt), ccOf(p.felt), r.len)
+              return <rect x={spanX(u.a, u.b)} y={-u.h} width={u.w} height={u.h} fill={INK} fillOpacity={0.1} pointerEvents="none" />
             }
             return <rect x={spanX(f.a, f.b)} y={z(H)} width={f.w} height={H - rules.wall.feet} fill={INK} fillOpacity={0.1} pointerEvents="none" />
           })()}

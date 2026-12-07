@@ -2,7 +2,7 @@
 // 18.11.2026): a wall module, the header over a door or curtain, a counter's light openings. What a plate is cut to,
 // and how the picking list counts it. A product (6120, 6560, 6570) is a combination of plates and profiles; the plate
 // is the same HDF 3 mm, cut to size (Byggeregler V1, V5, K4, K11, K16, K17).
-import { fogaPart } from './parts';
+import { railHeight, upperFeltOf } from './section';
 import type { Recipes } from './recipes';
 import type { BomSizes } from './engine';
 import type { ModuleSpec, RaiseSpec } from './structure';
@@ -19,8 +19,7 @@ export interface PlateSpec {
   note?: string;
 }
 
-/** Height a rail takes up in the wall: the long side of its section (92: 40, 91: 30). */
-export const railHeight = (code: string) => Math.max(...(fogaPart(code).section ?? [0]));
+export { railHeight } from './section';
 
 /**
  * The plate of a wall module: a full plate (V5), cut narrower for a shorter module (V1), or the header plate over a door
@@ -44,9 +43,7 @@ export function modulePlate(m: ModuleSpec, r: Recipes, z: BomSizes): PlateSpec {
  */
 export function raisePlate(m: RaiseSpec, r: Recipes, z: BomSizes): PlateSpec {
   const plate = r.wall.plate;
-  const railsH = railHeight(r.wall.topRail) + railHeight(r.wall.bottomRail);
-  const into = plate.h - (z.postLength - railsH);
-  return { group: 'wall', ral: m.plate, w: plate.w - (z.cc - (m.cc ?? z.cc)), h: m.len - railHeight(r.wall.raise.topRail) + into, note: ' · øvre felt' };
+  return { group: 'wall', ral: m.plate, w: plate.w - (z.cc - (m.cc ?? z.cc)), h: upperFeltOf(z.postLength, m.len, r).plate, note: ' · øvre felt' };
 }
 
 /** A plate swapped into a stand wall the organiser builds: the full plate in the exhibitor's colour. */

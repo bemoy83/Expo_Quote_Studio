@@ -2,9 +2,8 @@
 // (felt) inside a module, and the modules decor keeps off. A wall has two faces. `side` follows the door swing
 // convention: 1 = the wall's left normal (−dy, dx), −1 = the other. Perimeter walls only have the face toward the stand.
 import { CURTAIN } from '../catalog/defaultCatalog';
-import { railHeight } from '../foga/plates';
-import { RECIPES } from '../foga/recipes';
-import { raiseLen, wallHeight, type Rules } from '../rules/rules';
+import { raiseLen, standardPost, wallHeight, type Rules } from '../rules/rules';
+import { upperFeltOf } from '../foga/section';
 import { moduleCc, moduleCount, pointAlong, wallDirection, wallModules, moduleStart } from './grid';
 import { OUTSIDE } from './roomKeys';
 import type { Point, Variant, Wall } from './types';
@@ -69,8 +68,9 @@ export function felt(rules: Rules, module: number, cc = rules.wall.cc) {
  */
 export function upperFelt(rules: Rules, module: number, cc: number, len: number) {
   const f = felt(rules, module, cc);
+  const u = upperFeltOf(standardPost(rules), len);
   const y0 = wallHeight(rules);
-  const h = (len - railHeight(RECIPES.wall.raise.topRail)) / 1000;
+  const h = (u.y1 - u.y0) / 1000;
   return { ...f, y0, y1: y0 + h, h };
 }
 

@@ -1,0 +1,63 @@
+// A Flex wall section (motor 2, Bjørn 7.12.2026): one module between two posts at a height, as built from the post's
+// foot up. Every reader of how a wall stands (the plates, the picking list, the kalkyle, the elevation, 3D) takes its
+// posts, rails and felts from here instead of working them out on its own. A standard wall: one post, bottom and top
+// rail, one felt (V2–V5). A raised wall (V18, V20): the standard section with a 94 joined on, the old top rail becoming
+// the middle rail, a 292 top rail and an upper felt. Heights in mm from the top of the post's foot (add the feet for
+// the floor).
+import { fogaPart } from './parts';
+import { RECIPES, type Recipes } from './recipes';
+
+/** A rail across the module, from y0 to y1. */
+export interface SectionRail {
+  profile: string;
+  role: 'bottom' | 'middle' | 'top';
+  y0: number;
+  y1: number;
+}
+
+/** A felt: its light opening between two rails, and the plate cut for it (as tall as the opening plus what the plate
+ *  goes into its rails). */
+export interface SectionFelt {
+  y0: number;
+  y1: number;
+  plate: number;
+  /** Over the middle rail of a raised wall (V20). */
+  upper: boolean;
+}
+
+export interface WallSection {
+  /** From the post's foot to the top of the top rail. */
+  height: number;
+  /** The post pieces from the foot up: the post, and a 94 joined onto it on a raised wall. */
+  posts: number[];
+  rails: SectionRail[];
+  felts: SectionFelt[];
+}
+
+/** Height a rail takes up in the wall: the long side of its section (92: 40, 91: 30). */
+export const railHeight = (code: string) => Math.max(...(fogaPart(code).section ?? [0]));
+
+/**
+ * The section of a wall module `height` mm tall from the post's foot, on posts of `post` mm (the standard wall's,
+ * 2490): the standard section, or raised by a 94 of `height − post` joined on (V18).
+ */
+export function wallSection(height: number, post: number, r: Recipes = RECIPES): WallSection {
+  const bottom = railHeight(r.wall.bottomRail);
+  const top = railHeight(r.wall.topRail);
+  // What a plate goes into its rails: the standard plate over the standard felt's light opening (2440 in 2420)
+  const into = r.wall.plate.h - (post - top - bottom);
+  const rails: SectionRail[] = [{ profile: r.wall.bottomRail, role: 'bottom', y0: 0, y1: bottom }];
+  const felts: SectionFelt[] = [{ y0: bottom, y1: post - top, plate: r.wall.plate.h, upper: false }];
+  const len = height - post;
+  if (len <= 0) return { height: post, posts: [post], rails: [...rails, { profile: r.wall.topRail, role: 'top', y0: post - top, y1: post }], felts };
+  const up = railHeight(r.wall.raise.topRail);
+  return {
+    height,
+    posts: [post, len],
+    rails: [...rails, { profile: r.wall.topRail, role: 'middle', y0: post - top, y1: post }, { profile: r.wall.raise.topRail, role: 'top', y0: height - up, y1: height }],
+    felts: [...felts, { y0: post, y1: height - up, plate: len - up + into, upper: true }],
+  };
+}
+
+/** The upper felt of a module raised with a 94 of `len` mm on posts of `post` mm (V20). */
+export const upperFeltOf = (post: number, len: number, r: Recipes = RECIPES) => wallSection(post + len, post, r).felts.find((f) => f.upper)!;
