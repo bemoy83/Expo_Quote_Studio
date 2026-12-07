@@ -9,7 +9,7 @@ import { production, type Production } from '../calc/textile/production';
 import { builtCounterParts } from '../domain/counters';
 import { shelfBrackets } from '../domain/shelves/brackets';
 import type { Variant } from '../domain/types';
-import { builtModules, lowPostsOf, raisedPosts, wallPoints, type BuiltModule } from '../domain/walls';
+import { beamWalls, builtModules, lowPostsOf, raisedPosts, wallPoints, type BuiltModule } from '../domain/walls';
 import type { Rules } from '../rules/rules';
 import type { CounterParts } from './counter';
 import type { BomSizes } from './engine';
@@ -76,7 +76,7 @@ export const textileWires = (p: Production) => p.textileWires.length;
 
 export function structureOf(d: Derived): FogaStructure {
   const raises = raisesOf(d.all ?? d.mods, d.back);
-  const low = lowPostsOf(d.mods);
+  const low = lowPostsOf(d.mods, d.beams.segments);
   const lowPosts = byLength([...low.values()].map((p) => ({ H: p.len }))).map(({ H, qty }) => ({ len: H, qty })).sort((a, b) => b.len - a.len);
   return {
     posts: d.posts - low.size,
@@ -104,11 +104,12 @@ export function structureOf(d: Derived): FogaStructure {
 export function fromVariant(v: Variant, rules: Rules): FogaStructure {
   const mods = builtModules(v);
   const points = wallPoints(mods);
-  const { all: laid } = variantBeams(v, mods, points, rules.beam.max);
-  const lift = liftBeams(v, rules, laid, points, mods);
+  const tall = beamWalls(mods);
+  const { all: laid } = variantBeams(v, tall.mods, tall.points, rules.beam.max);
+  const lift = liftBeams(v, rules, laid, tall.points, tall.mods);
   const beams = withJoins(laid, lift);
   const posts = new Set([...points.keys(), ...beams.posts.keys()]).size;
-  const hooks = hookCount(beamHooks(beams, points, lift));
+  const hooks = hookCount(beamHooks(beams, tall.points, lift));
   return structureOf({ mods, posts, beams, hooks, lift: liftCount(lift), production: production(v, rules, ''), shelves: shelfBrackets(v, rules), counters: builtCounterParts(v) });
 }
 

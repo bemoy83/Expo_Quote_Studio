@@ -203,13 +203,21 @@ export function wallPoints(mods: readonly Module[]): Map<string, Point> {
   return out;
 }
 
+/** The walls takdrager are laid against (V23): a lav vegg stands under them and holds none, so only the modules of
+ *  standard height or taller, and their posts. */
+export function beamWalls(mods: readonly BuiltModule[]): { mods: BuiltModule[]; points: Map<string, Point> } {
+  const tall = mods.filter((m) => m.low === undefined);
+  return { mods: tall, points: wallPoints(tall) };
+}
+
 /**
  * Byggeregel V23, lav vegg (Bjørn 7.12.2026): the posts only lower walls stand on, by point, mm: the higher where two lower walls meet.
  * Where a standard or raised module meets one, the post is that module's (a step, as V21).
  */
-export function lowPostsOf(mods: readonly BuiltModule[]): Map<string, { at: Point; len: number }> {
+export function lowPostsOf(mods: readonly BuiltModule[], beams: readonly { from: Point; to: Point }[] = []): Map<string, { at: Point; len: number }> {
   const out = new Map<string, { at: Point; len: number }>();
-  const full = new Set<string>();
+  // A takdrager stands only on a whole post (V23): where one ends on a lav vegg's post, the post is a standard one
+  const full = new Set<string>(beams.flatMap((s) => [pointKey(s.from), pointKey(s.to)]));
   for (const m of mods)
     for (const p of [m.a, m.b]) {
       const k = pointKey(p);

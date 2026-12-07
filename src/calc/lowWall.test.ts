@@ -73,4 +73,12 @@ describe('V23 lav vegg', () => {
     expect(setWallTop(shelved.v, id, 1090)).toBe(shelved.v);
     expect(setWallTop(shelved.v, id, 1590)).not.toBe(shelved.v);
   });
+
+  it('takdrager stand only on whole posts: one passes over a lav vegg, and one ending on its post makes that a whole post', () => {
+    const over = { ...low, innerBeams: [{ id: 'b1', from: [2, 1] as [number, number], to: [2, 3] as [number, number] }] };
+    const segs = calc(over, RULES, DEFAULT_CATALOG, EXHIBITOR).beams.segments.filter((x) => x.from[0] === 2 && x.to[0] === 2);
+    expect(segs.map((x) => x.length)).toEqual([2]);
+    const onEnd = { ...low, innerBeams: [{ id: 'b1', from: [1, 0] as [number, number], to: [1, 2] as [number, number] }] };
+    expect(calc(onEnd, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 3 }]);
+  });
 });
