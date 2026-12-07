@@ -10,6 +10,7 @@ import { doorLinks } from './textile/door';
 import { inOutline, textileRooms } from './textile/rooms';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
+import { onStand } from './geom';
 import { ONTO } from './podiumSections';
 import { replaceWalls } from './replaceWalls';
 import { blocked, runLength, textileStep } from './textile/free';
@@ -74,7 +75,6 @@ export function groupOf(v: Variant, start: Part): Group {
 
 export const groupSize = (g: Group) => g.walls.length + g.textiles.length;
 
-const inStand = (v: Variant, p: Point) => p[0] >= -EPS && p[1] >= -EPS && p[0] <= v.stand.width + EPS && p[1] <= v.stand.depth + EPS;
 
 /** True when every free-standing textile wall can stand where it is (none crossed by a wall that moved). */
 function textilesStand(v: Variant, rules: Rules): boolean {
@@ -103,7 +103,7 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
   const ts = new Set(g.textiles);
   const moved = v.walls.filter((w) => ws.has(w.id)).map((w) => ({ ...w, from: shift(w.from), to: shift(w.to) }));
   const runs = freeTextiles(v).map((t) => (ts.has(t.id) ? { ...t, from: shift(t.from), to: shift(t.to) } : t));
-  if (![...moved, ...runs.filter((t) => ts.has(t.id))].every((s) => inStand(v, s.from) && inStand(v, s.to))) return null;
+  if (![...moved, ...runs.filter((t) => ts.has(t.id))].every((s) => onStand(v.stand, s.from, s.to))) return null;
   const locked = standWallKeys(v);
   if (moved.some((w) => wallModules(w).some((m) => locked.has(m.key)))) return null;
   const on = <T extends { wallId: string }>(xs: readonly T[]) => xs.filter((x) => ws.has(x.wallId));
@@ -256,7 +256,7 @@ export function slideTextile(v: Variant, rules: Rules, id: string, ox: number, o
   if (!ox && !oy) return v;
   const shift = (p: Point): Point => [Math.round((p[0] + ox) * 1000) / 1000, Math.round((p[1] + oy) * 1000) / 1000];
   const run: FreeTextile = { ...t, from: shift(t.from), to: shift(t.to) };
-  if (!inStand(v, run.from) || !inStand(v, run.to)) return null;
+  if (!onStand(v.stand, run.from, run.to)) return null;
   // Corners at its ends grow or shrink with it
   const runs = freeTextiles(v).map((o) => {
     if (o.id === id) return run;

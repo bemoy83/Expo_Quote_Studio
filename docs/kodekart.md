@@ -10,7 +10,7 @@ Alt avledes fra modellen (`Variant` i `src/domain/types.ts`). Rekkefølgen er al
 
 | Lag | Mappe | Hva |
 | --- | --- | --- |
-| Modell og redigering | `src/domain/` | Datatypene og rene funksjoner som endrer en variant. Id-er: `ids.ts`. Plangeometri som alle deler (millimeteravrunding `r3`, retning `dirOf`, punkt ut langs en linje `pointOut`, midtpunkt `midOf`, samme punkt `samePoint`, avstand til et stykke `distToSegment`): `geom.ts`, aldri en lokal kopi |
+| Modell og redigering | `src/domain/` | Datatypene og rene funksjoner som endrer en variant. Id-er: `ids.ts`. Plangeometri som alle deler (millimeteravrunding `r3`, retning `dirOf`, punkt ut langs en linje `pointOut`, midtpunkt `midOf`, samme punkt `samePoint`, avstand til et stykke `distToSegment`, står på standen `onStand`): `geom.ts`, aldri en lokal kopi |
 | Regler | `src/rules/rules.ts`, `src/foga/recipes.ts` | Mål, rutenett, oppskrifter og støtteregler |
 | Kalkyle | `src/calc/` | `calc.ts` kjører linjeblokkene per produkt (`lines/*`, `textile/lines.ts`) på felles kontekst (`context.ts`); `summary.ts` gir grupper, margin, nøkkeltall og BOM. Typene i `types.ts`. Posisjonsnummer (ett per artikkel, samme på tilbud og tegning): `positions.ts`, med tester |
 | Stykkliste | `src/foga/` | Foga-strukturen og BOM, grunnlaget for plukklisten |
@@ -54,8 +54,12 @@ grunnen i hintet) og tegningen `layers/Grips.tsx` (rund på side, firkant i hjø
 flytt, rund pil for roter). Hvilke grep pennen i hånden viser og tar, avgjør `gripWith` (Velg alle unntatt flytt;
 Disker og podier diskens, Vegg rommets). Når en penn velges, beholdes det den har grep for (`keptFor`: rom for Vegg,
 disk for Disker og podier), og et rom en redigering eller et drag lukker, velges (`ui/useCloseRooms.ts`, R3). Et flyttegrep (`GripOn` type `move`) starter samme drag som Velg (`room`/`object` med
-`grip: true`, så et klikk ikke velger). Endegrep (`end`) på innervegg (`domain/wallEnds.ts`) og frittstående tekstil
-(`stretchFreeTextile` i `textile/free.ts`) bruker `movedEnd` fra `domain/grips.ts`. I 3D viser `scene3d/grips.ts` de samme
+`grip: true`, så et klikk ikke velger). Endegrep (`end`) på alt som tegnes som en strek (Bjørn 7.12.2026: grepet
+virker på formen, produktet sier hvor det kan stå og stegene) er én tabell, `LINE_ENDS` i `ui/plan/lineEnds.ts`: per
+type (innervegg `domain/wallEnds.ts`, frittstående tekstil `stretchFreeTextile`, ramme på vegg `stretchFrame`,
+takdrager `stretchInnerBeam`) hvilke ender som har grep, finsteget, om Fri gjelder, strekket, nei-teksten, hintet og
+pennen. `dragEndGrip` i `ui/plan/grips.ts` er én drag for alle; strekkene bruker `movedEnd` fra `domain/grips.ts` og
+`onStand` fra `domain/geom.ts`. Ny strek-ting med endegrep: én oppføring i `LINE_ENDS`. I 3D viser `scene3d/grips.ts` de samme
 grepene som Velg (`sceneGrips`: på toppen av det de flytter, like store på skjermen), og en `grip`-drag i
 `scene3d/pointer/drag.ts` lagrer det `dragGrip` gir, direkte, fra skissen ved trykket. Rotergrepet (`rotate`) går gjennom `dragGrip` som de andre: vinkelen rundt
 midten (`turnOf`) i steg av 90 eller 15, lengste lovlige med `furthest`, `rotateObject(v, ctx, id, by)`.
@@ -73,7 +77,7 @@ meldingen onEdit viser, som for D7.
 Av og på vegg (X13) står i `domain/textile/mount.ts`: `mountDrag` (magnet 300 mm), `unmountDrag` og `loosenMounted`
 («Løsne» i pillen på tekstil på vegg). `moveGroup` flytter en fri gruppe som én ting (dører, folie, hyller og tekstil på veggene går med).
 `moveWall` (`domain/edit.ts`) og `moveTextileGroup` (Velg-drag i `pointer/freeMove.ts`) bruker den; en forankret
-gruppe tar flyttet opp i naboene som ender på det som dras. `magnet`/`moveGroupNear` lar en fri gruppe hoppe inn på en del innenfor 300 mm (M4), og `alone` er «Løsne» (M5: `PlanSelection.loose`, `LooseBtn` i `pill/parts.tsx`, Alt + dra i `pointer/usePlanPointer.ts`). Grepene (M6) står i `domain/groupGrips.ts`: hjørnegrep (`cornerGrips`, `dragCorner` skyver hver arm med `slideWall`/`slideTextile`), rotergrep (`turnGroup` via `placeGroup`) og flyttegrep; `ui/plan/grips.ts` viser dem (`groupGrips`) med typene `corner`, `turn` og `move` med `what: 'wall' | 'textile'`; endegrepene `end` med `what: 'wall' | 'textile' | 'frame' | 'beam'`.
+gruppe tar flyttet opp i naboene som ender på det som dras. `magnet`/`moveGroupNear` lar en fri gruppe hoppe inn på en del innenfor 300 mm (M4), og `alone` er «Løsne» (M5: `PlanSelection.loose`, `LooseBtn` i `pill/parts.tsx`, Alt + dra i `pointer/usePlanPointer.ts`). Grepene (M6) står i `domain/groupGrips.ts`: hjørnegrep (`cornerGrips`, `dragCorner` skyver hver arm med `slideWall`/`slideTextile`), rotergrep (`turnGroup` via `placeGroup`) og flyttegrep; `ui/plan/grips.ts` viser dem (`groupGrips`) med typene `corner`, `turn` og `move` med `what: 'wall' | 'textile'`; endegrepene `end` med `what` en nøkkel i `LINE_ENDS` (`LineKind`).
 Dørgrepet (`door`, D8) flytter en valgt dør dit pekeren drar den: den tas ut og settes inn igjen som pennen ville satt den, med `moveFlexDoor` (og `moveTextileDoor` for tekstildøra, `textileDoor`) i `plan/pointer/opening.ts`. `moveOpeningAlong` i `domain/doors.ts` legger en dør utenfor hele meter langs veggen og brukes nå bare av testene for D8.
 
 **Standen i halve meter (V14):** `Stand.width/depth` er hele og halve meter. Rutenettet starter i 0 bak til venstre;
