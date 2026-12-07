@@ -117,6 +117,8 @@ export const doorInset = (r: Rules) => (r.wall.cc - r.door.swing) / 2;
 
 /** Full wall height including feet (2540 mm). */
 export const wallHeight = (r: Rules) => r.wall.height + r.wall.feet;
+/** A standard wall's post without its foot, mm: 2490. */
+export const standardPost = (r: Rules = RULES) => Math.round(r.wall.height * 1000);
 /** Top of a standard wall, mm from the floor: 2540. */
 export const standardTop = (r: Rules = RULES) => Math.round(wallHeight(r) * 1000);
 /** Top of a wall raised with a 94 of `len` mm joined on (Byggeregler V18, V19), mm from the floor: 2540 + len. */
