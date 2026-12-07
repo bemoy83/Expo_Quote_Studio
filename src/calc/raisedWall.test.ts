@@ -39,12 +39,12 @@ describe('V18 the parts of a raised wall', () => {
     expect(named('Toppskinne 292, 960 mm, med 600')!).toMatchObject({ qty: 3, detail: expect.stringContaining('4 × 600') });
   });
 
-  it('V20: the upper plate is the 94 less the 292, plus 20 into the rails', () => {
+  it('V20: the upper plate is the 94 less the 292, plus 16 into the rails (V24)', () => {
     const p = raisePlate({ plate: '9010', len: 540 }, RECIPES, bomSizes(RULES));
-    expect([p.w, p.h]).toEqual([976, 480]);
-    expect(b.lines.find((l) => l.detail === '976 × 480 mm · øvre felt')!.qty).toBe(3);
+    expect([p.w, p.h]).toEqual([976, 476]);
+    expect(b.lines.find((l) => l.detail === '976 × 476 mm · øvre felt')!.qty).toBe(3);
     // A shorter module's upper plate is narrower, as its wall plate (V1)
-    expect(raisePlate({ plate: '9010', len: 2490, cc: 500 }, RECIPES, bomSizes(RULES))).toMatchObject({ w: 476, h: 2430 });
+    expect(raisePlate({ plate: '9010', len: 2490, cc: 500 }, RECIPES, bomSizes(RULES))).toMatchObject({ w: 476, h: 2426 });
   });
 
   it('the top is 2540 plus the stock length', () => {

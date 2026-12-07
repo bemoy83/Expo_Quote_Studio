@@ -135,7 +135,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
       },
       {
         "artnr": "",
-        "detail": "976 × 410 mm · overstykke",
+        "detail": "976 × 406 mm · overstykke",
         "group": "vegg.dorer",
         "name": "Lakkert HDF-plate 3 mm",
         "preassembled": false,
@@ -822,9 +822,9 @@ exports[`01-hjorne-arrangor.json > variant A > picking list 1`] = `
   },
   {
     "code": "RAL 9010",
-    "detail": "976 × 410 mm · overstykke",
+    "detail": "976 × 406 mm · overstykke",
     "group": "vegg.dorer",
-    "key": "Lakkert HDF-plate 3 mm|976 × 410 mm · overstykke",
+    "key": "Lakkert HDF-plate 3 mm|976 × 406 mm · overstykke",
     "lm": undefined,
     "nobb": false,
     "note": undefined,
@@ -1270,7 +1270,7 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
       },
       {
         "artnr": "",
-        "detail": "976 × 410 mm · overstykke",
+        "detail": "976 × 406 mm · overstykke",
         "group": "vegg.dorer",
         "name": "Lakkert HDF-plate 3 mm",
         "preassembled": false,
@@ -1849,9 +1849,9 @@ exports[`02-hjorne-utstiller.json > variant A > picking list 1`] = `
   },
   {
     "code": "RAL 9010",
-    "detail": "976 × 410 mm · overstykke",
+    "detail": "976 × 406 mm · overstykke",
     "group": "vegg.dorer",
-    "key": "Lakkert HDF-plate 3 mm|976 × 410 mm · overstykke",
+    "key": "Lakkert HDF-plate 3 mm|976 × 406 mm · overstykke",
     "lm": undefined,
     "nobb": false,
     "note": undefined,
@@ -2827,7 +2827,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
       },
       {
         "artnr": "",
-        "detail": "976 × 410 mm · overstykke",
+        "detail": "976 × 406 mm · overstykke",
         "group": "vegg.dorer",
         "name": "Lakkert HDF-plate 3 mm",
         "preassembled": false,
@@ -2836,7 +2836,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
       },
       {
         "artnr": "",
-        "detail": "976 × 400 mm · overstykke",
+        "detail": "976 × 396 mm · overstykke",
         "group": "vegg.dorer",
         "name": "Lakkert HDF-plate 3 mm",
         "preassembled": false,
@@ -3433,9 +3433,9 @@ exports[`03-rom.json > variant A > picking list 1`] = `
   },
   {
     "code": "RAL 9010",
-    "detail": "976 × 410 mm · overstykke",
+    "detail": "976 × 406 mm · overstykke",
     "group": "vegg.dorer",
-    "key": "Lakkert HDF-plate 3 mm|976 × 410 mm · overstykke",
+    "key": "Lakkert HDF-plate 3 mm|976 × 406 mm · overstykke",
     "lm": undefined,
     "nobb": false,
     "note": undefined,
@@ -3445,9 +3445,9 @@ exports[`03-rom.json > variant A > picking list 1`] = `
   },
   {
     "code": "RAL 9010",
-    "detail": "976 × 400 mm · overstykke",
+    "detail": "976 × 396 mm · overstykke",
     "group": "vegg.dorer",
-    "key": "Lakkert HDF-plate 3 mm|976 × 400 mm · overstykke",
+    "key": "Lakkert HDF-plate 3 mm|976 × 396 mm · overstykke",
     "lm": undefined,
     "nobb": false,
     "note": undefined,

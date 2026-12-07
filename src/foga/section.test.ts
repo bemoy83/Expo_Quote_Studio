@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { upperFeltOf, wallSection } from './section';
+import { cutInto, upperFeltOf, wallSection } from './section';
 
 describe('wallSection (motor 2): one module at a height, from the post foot up', () => {
   it('a standard wall: post 2490, 91 at the bottom, 92 at the top, one felt with the 2440 plate', () => {
@@ -18,7 +18,7 @@ describe('wallSection (motor 2): one module at a height, from the post foot up',
     const s = wallSection(2490 + 540, 2490);
     expect(s.posts).toEqual([2490, 540]);
     expect(s.rails.map((r) => [r.profile, r.role])).toEqual([['91', 'bottom'], ['92', 'middle'], ['292', 'top']]);
-    expect(s.felts[1]).toEqual({ y0: 2490, y1: 2950, plate: 480, upper: true });
+    expect(s.felts[1]).toEqual({ y0: 2490, y1: 2950, plate: 476, upper: true });
     expect(upperFeltOf(2490, 540)).toEqual(s.felts[1]);
   });
 });
@@ -29,5 +29,15 @@ describe('lav vegg: a shorter post, 92 top and bottom, the counter plate', () =>
     expect(s.posts).toEqual([post]);
     expect(s.rails.map((r) => r.profile)).toEqual(['92', '92']);
     expect(s.felts).toEqual([{ y0: 40, y1: post - 40, plate, upper: false }]);
+  });
+});
+
+describe('V24 plates we cut ourselves: the light opening + 16', () => {
+  it('the standard plate goes 20 (2440 in 2420), a cut plate 16', () => {
+    expect(cutInto()).toBe(16);
+    const s = wallSection(2540, 2490);
+    expect(s.felts[0].plate - (s.felts[0].y1 - s.felts[0].y0)).toBe(20);
+    const up = wallSection(5030, 2490).felts[1];
+    expect(up.plate - (up.y1 - up.y0)).toBe(16);
   });
 });

@@ -24,8 +24,7 @@ Sist gått gjennom mot `main` 7.12.2026.
 - **Lav vegg, resten** (V23, Bjørn 7.12.2026): høyde i veggpennen; hyller under veggens egen topp; print og dekal;
   tekstilramme som følger veggens høyde; ingen takdrager på en stolpe bare lav vegg står på (drager i gjerdehøyde
   kan komme senere); trinn i én vegg (to vegger i linje med ulik høyde som deler stolpe, som på disk); veggrisset
-  tegner bunnskinnen 92 som 91. Plateklaring i høyden for standard vegg (2440 i 2420) og øvre felt (480 mot diskens
-  476) er et åpent spørsmål til Bjørn.
+  tegner bunnskinnen 92 som 91.
 - **Gjerde** (Bjørn 7.12.2026): lav vegg med spenn fra 250 opp til 2000 c/c og én plate per spenn (over 1000 c/c),
   ellers som lav vegg (V23). Regel for å dekke åpne sider av en stand kommer senere.
 - **Felles flytt, strekk og snu for alt som tegnes som en strek** (Bjørn 7.12.2026, «messe-LEGO»): vegg, tekstilvegg,

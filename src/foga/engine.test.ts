@@ -2,7 +2,7 @@
 // (pre-assembled), rails 92/91 at cc − 40 = 960 with a 600 in each end (pre-assembled), HDF 976 × 2440 per walled
 // module, takdrager 292 between posts with two 600 per end (pre-assembled), frames 43TX + 4 × 617 + 2 × 520, braces
 // 90 with a 600 in each end (pre-assembled, listed with their frames), header over door or curtain:
-// 2490 − 20 − 2000 − 10 = 460, plate 976 × 410. Lines go under the subgroups of the shared product grouping (catalog/groups.ts).
+// 2490 − 20 − 2000 − 10 = 460, plate 976 × 406 (V24). Lines go under the subgroups of the shared product grouping (catalog/groups.ts).
 // Checks Byggeregler V2, V3, V4, V5, P1 og P4 (docs/byggeregler.md).
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../domain/variant';
@@ -110,25 +110,25 @@ describe('tekstilvegger', () => {
 });
 
 describe('openings', () => {
-  it('a door or curtain gets a header with the same rails and a plate of 460 − 40 − 30 + 20 = 410, under Dører og forheng', () => {
+  it('a door or curtain gets a header with the same rails and a plate of 460 − 40 − 30 + 16 = 406, under Dører og forheng', () => {
     const s = { ...empty, modules: [{ plate: '9010', opening: false }, { plate: '9010', opening: true }] };
     const b = bom(s, RECIPES, Z);
     expect(group(b, 'plates')).toEqual([expect.objectContaining({ ral: '9010', detail: '976 × 2440 mm', qty: 1 })]);
     expect(line(b, 'rails', 'Toppskinne')?.qty).toBe(1);
     expect(line(b, 'rails', 'Bunnskinne')?.qty).toBe(1);
     expect(group(b, 'header')).toEqual([
-      expect.objectContaining({ ral: '9010', detail: '976 × 410 mm · overstykke', qty: 1 }),
+      expect.objectContaining({ ral: '9010', detail: '976 × 406 mm · overstykke', qty: 1 }),
       expect.objectContaining({ name: 'Toppskinne 92, 960 mm, med 600', detail: '92 × 960 mm · 2 × 600 (871 003 92) · overstykke', qty: 1 }),
       expect.objectContaining({ name: 'Bunnskinne 91, 960 mm, med 600', qty: 1 }),
     ]);
   });
 
-  it('a curtain header has 92 at the bottom for the glider, and a plate of 460 − 40 − 40 + 20 = 400 (D2)', () => {
+  it('a curtain header has 92 at the bottom for the glider, and a plate of 460 − 40 − 40 + 16 = 396 (D2, V24)', () => {
     const s = { ...empty, modules: [{ plate: '9010', opening: true }, { plate: '9010', opening: true, curtain: true }] };
     const b = bom(s, RECIPES, Z);
     expect(group(b, 'header')).toEqual([
-      expect.objectContaining({ detail: '976 × 410 mm · overstykke', qty: 1 }),
-      expect.objectContaining({ detail: '976 × 400 mm · overstykke', qty: 1 }),
+      expect.objectContaining({ detail: '976 × 406 mm · overstykke', qty: 1 }),
+      expect.objectContaining({ detail: '976 × 396 mm · overstykke', qty: 1 }),
       expect.objectContaining({ name: 'Toppskinne 92, 960 mm, med 600', qty: 2 }),
       expect.objectContaining({ name: 'Bunnskinne 91, 960 mm, med 600', qty: 1 }),
       expect.objectContaining({ name: 'Bunnskinne 92, 960 mm, med 600', qty: 1 }),

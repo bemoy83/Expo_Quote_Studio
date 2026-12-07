@@ -34,6 +34,10 @@ export interface WallSection {
   felts: SectionFelt[];
 }
 
+/** Byggeregel V24 (Bjørn 7.12.2026): a plate we cut ourselves for the building system goes into its rails with a little
+ *  play, as the counter's: the light opening + 16 (8 into each channel), where the uncut standard plate (2440) goes 20. */
+export const cutInto = (r: Recipes = RECIPES) => 2 * (r.counter.channel.depth - r.counter.platePlay / 2);
+
 /** Height a rail takes up in the wall: the long side of its section (92: 40, 91: 30). */
 export const railHeight = (code: string) => Math.max(...(fogaPart(code).section ?? [0]));
 
@@ -44,15 +48,12 @@ export const railHeight = (code: string) => Math.max(...(fogaPart(code).section 
 export function wallSection(height: number, post: number, r: Recipes = RECIPES): WallSection {
   const bottom = railHeight(r.wall.bottomRail);
   const top = railHeight(r.wall.topRail);
-  // What a plate goes into its rails: the standard plate over the standard felt's light opening (2440 in 2420)
-  const into = r.wall.plate.h - (post - top - bottom);
   const rails: SectionRail[] = [{ profile: r.wall.bottomRail, role: 'bottom', y0: 0, y1: bottom }];
   const felts: SectionFelt[] = [{ y0: bottom, y1: post - top, plate: r.wall.plate.h, upper: false }];
   // Lav vegg (Bjørn 7.12.2026): a shorter post of the same stock lengths, 92 at the bottom and the top, and the plate
   // the counter has (Disker og podier): the light opening plus what it goes into each 92's channel
   if (height < post) {
     const low = railHeight(r.counter.bottomRail);
-    const inCh = r.counter.channel.depth - r.counter.platePlay / 2;
     return {
       height,
       posts: [height],
@@ -60,7 +61,7 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
         { profile: r.counter.bottomRail, role: 'bottom', y0: 0, y1: low },
         { profile: r.counter.bottomRail, role: 'top', y0: height - low, y1: height },
       ],
-      felts: [{ y0: low, y1: height - low, plate: height - 2 * low + 2 * inCh, upper: false }],
+      felts: [{ y0: low, y1: height - low, plate: height - 2 * low + cutInto(r), upper: false }],
     };
   }
   const len = height - post;
@@ -70,7 +71,7 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
     height,
     posts: [post, len],
     rails: [...rails, { profile: r.wall.topRail, role: 'middle', y0: post - top, y1: post }, { profile: r.wall.raise.topRail, role: 'top', y0: height - up, y1: height }],
-    felts: [...felts, { y0: post, y1: height - up, plate: len - up + into, upper: true }],
+    felts: [...felts, { y0: post, y1: height - up, plate: len - up + cutInto(r), upper: true }],
   };
 }
 

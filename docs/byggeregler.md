@@ -150,8 +150,8 @@ og flyttes inn i regelen når den bygges.
   endrer ingenting her.
   *Bjørn 27.11.2026, grepet 29.11.2026 · `rules.wall.raise.lengths`, `raiseTop` · kode `src/rules/rules.ts`, `src/domain/raise.ts`, `src/ui/plan/heightGrips.ts` · test `src/calc/raisedWall.test.ts`, `src/ui/plan/heightGrips.test.ts`*
 - **V20 Øvre felt.** Lysåpningen mellom mellomskinnen og 292 er stykket − 80 (CC − 40, som i bredden), og platen er
-  10 mm inn i hver skinne, som veggplaten (V5): 976 × (stykket − 60), smalere i en kort modul (V1). Med dagens mål:
-  540 gir 976 × 480 og 2490 gir 976 × 2430. Platene i CC 250-størrelser er lagervarer og kostes som sin andel av en hel
+  8 mm inn i hver skinne, som en plate vi kapper selv (V24): 976 × (stykket − 64), smalere i en kort modul (V1). Med
+  dagens mål: 540 gir 976 × 476 og 2490 gir 976 × 2426. Platene i CC 250-størrelser er lagervarer og kostes som sin andel av en hel
   plate etter flaten, uten kapp. Det tar ikke hyller: H4 setter øverste hylle til 2400, under mellomskinnen.
   Det øvre feltet er en flate for seg, med egen adresse i dekorregisteret (`vegg@a-b/upper`, V15, V17), og velges i
   veggrisset over mellomskinnen, også over en dør. Uten egen farge har det veggens, også når feltet under har sin egen.
@@ -178,11 +178,16 @@ og flyttes inn i regelen når den bygges.
 - **V23 Lav vegg.** En systemvegg kan stå lavere enn 2540: på en kortere stolpe 94 i de samme lagerlengdene som en
   heving (540, 1040, 1540 og 2040), på justeringsfot, så toppen blir 590, 1090, 1590 eller 2090. Høyden velges per vegg i
   veggskuffen («Høyde», under standarden) og med høydegrepet. Den har 92 både nede og oppe, og platen er diskens:
-  lysåpningen (stolpen − 80) pluss 8 inn i hver kanal, altså 476, 976, 1476 og 1976. En stolpe den deler med en høyere
+  lysåpningen (stolpen − 80) pluss 16 (V24), altså 476, 976, 1476 og 1976. En stolpe den deler med en høyere
   vegg er den høyere veggens. Lav vegg er et tillegg, aldri en standvegg, og er alltid utstillerens: egen linje per
   høyde, per løpemeter (6126, plassholder), priset av motoren av stolpene, skinnene, platene og monteringen. Ingen dør
   eller forheng i lav vegg. En vegg som bærer dør, print, dekal, hylle eller tekstilramme senkes ikke.
   *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`lowPostsOf`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
+- **V24 Plater vi kapper selv.** Platehøyden i en standard vegg kommer av standard HDF- og MDF-plater på 2440, som går
+  akkurat i lysåpningen 2420 (10 inn i hver skinne) og gir færre kapp fra leverandøren. En plate vi kapper ned selv til
+  byggesystemet får litt slingringsmonn: lysåpningen + 16 (8 inn i hver kanal), selv om kanalene i teorien tar 20. Det
+  gjelder øvre felt (V20), overstykket (D2), lav vegg (V23) og disken (K11).
+  *Bjørn 7.12.2026 · `cutInto` · kode `src/foga/section.ts`, `src/foga/plates.ts` · test `src/foga/section.test.ts`, `src/foga/engine.test.ts`*
 ## S · Støtte for systemvegg
 
 - **S1 Rammen holder.** Med takdrager på står standveggene i takdragerrammen og får ingen fotplater.
@@ -339,9 +344,9 @@ og flyttes inn i regelen når den bygges.
   950 bredt, sentrert i lysåpningen og hengslet på innsiden av stolpen. Lås og nøkler følger alltid med.
   *Bjørn 31.10.2026 og 1.11.2026 · `RECIPES.door`, `rules.door` · kode `src/foga/recipes.ts` · test `src/domain/doors.test.ts`*
 - **D2 Overstykke.** 20 mm luft under bladet og 10 mm over, regnet fra stolpen på 2490 uten fot: overstykket er
-  2490 − 20 − 2000 − 10 = 460, med toppskinne 92 og bunnskinne 91 (960 med 600) og HDF 976 × 410, bygd som en
+  2490 − 20 − 2000 − 10 = 460, med toppskinne 92 og bunnskinne 91 (960 med 600) og HDF 976 × 406 (lysåpningen 390 + 16, V24), bygd som en
   veggmodul (91 med kanalen opp). Forheng får samme overstykke, men med **92 i bunn**: forhenget henger i en glider i
-  sporet (Bjørn 6.11.2026), så platen blir 460 − 40 − 40 + 20 = 976 × 400.
+  sporet (Bjørn 6.11.2026), så platen blir 460 − 40 − 40 + 16 = 976 × 396.
   *Bjørn 31.10.2026 og 6.11.2026 · `RECIPES.door` · kode `src/foga/engine.ts`, `src/domain/doors.ts`, `src/ui/scene3d/build/walls.ts`, `src/ui/plan/elevation.tsx` · test `src/calc/calc.test.ts`, `src/foga/engine.test.ts`, `src/domain/doors.test.ts`*
 - **D3 Hvor den kan stå.** Aldri i en standvegg. Lov i innervegg, romside, på tom gulvkant og mot åpne sider; mot gangen
   slår bladet alltid inn i standen. En åpning er aldri veggmeter, men teller som vegg for takdragerne.
