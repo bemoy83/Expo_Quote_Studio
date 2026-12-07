@@ -2,7 +2,7 @@
 // 18.11.2026): a wall module, the header over a door or curtain, a counter's light openings. What a plate is cut to,
 // and how the picking list counts it. A product (6120, 6560, 6570) is a combination of plates and profiles; the plate
 // is the same HDF 3 mm, cut to size (Byggeregler V1, V5, K4, K11, K16, K17).
-import { railHeight, upperFeltOf, wallSection } from './section';
+import { cutInto, railHeight, upperFeltOf, wallSection } from './section';
 import type { Recipes } from './recipes';
 import type { BomSizes } from './engine';
 import type { ModuleSpec, RaiseSpec } from './structure';
@@ -31,11 +31,10 @@ export function modulePlate(m: ModuleSpec, r: Recipes, z: BomSizes): PlateSpec {
   // Lav vegg: the felt's plate as the section builds it, as the counter's (Bjørn 7.12.2026)
   if (!m.opening && m.low !== undefined) return { group: 'wall', ral: m.plate, w: plate.w - (z.cc - cc), h: wallSection(m.low, z.postLength, r).felts[0].plate, note: ' · lav vegg' };
   if (!m.opening) return { group: 'wall', ral: m.plate, w: plate.w - (z.cc - cc), h: plate.h };
-  const railsH = railHeight(r.wall.topRail) + railHeight(r.wall.bottomRail);
-  const plateExtra = plate.h - (z.postLength - railsH);
+  // Byggeregel V24: the header's plate is cut by us, the light opening + 16
   const header = z.postLength - r.door.floorGap - r.door.leaf - r.door.topGap;
   const bottom = m.curtain ? r.door.curtainBottomRail : r.wall.bottomRail;
-  return { group: 'header', ral: m.plate, w: plate.w, h: header - railHeight(r.wall.topRail) - railHeight(bottom) + plateExtra, note: ' · overstykke' };
+  return { group: 'header', ral: m.plate, w: plate.w, h: header - railHeight(r.wall.topRail) - railHeight(bottom) + cutInto(r), note: ' · overstykke' };
 }
 
 /**
