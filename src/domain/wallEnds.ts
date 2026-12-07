@@ -7,6 +7,7 @@ import { onSpan, uncoveredRuns, wallDirection, wallLength, wallModules, moduleEn
 import { canMoveWall } from './edit';
 import { replaceWalls } from './replaceWalls';
 import { movedEnd, type RunEnd } from './grips';
+import { onStand } from './geom';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, standWallKeys } from './walls';
 import { freeTextiles, wallTextiles } from './textile/mounts';
@@ -35,8 +36,7 @@ export function stretchWall(v: Variant, id: string, end: RunEnd, d: number): Var
   const run = movedEnd(w, end, d);
   const moved: Wall = { ...w, ...run };
   if (wallLength(moved) < 0.25 - EPS || !same(wallDirection(moved), wallDirection(w))) return null;
-  const inside = (p: Point) => p[0] >= -EPS && p[1] >= -EPS && p[0] <= v.stand.width + EPS && p[1] <= v.stand.depth + EPS;
-  if (!inside(moved.from) || !inside(moved.to)) return null;
+  if (!onStand(v.stand, moved.from, moved.to)) return null;
   if (d > 0) {
     // What it grows over must be free: no other wall along it, no stand wall
     const others = builtModules(v).filter((m) => m.wallId !== w.id);

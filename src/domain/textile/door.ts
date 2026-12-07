@@ -10,7 +10,7 @@ import { cornerJamb, doorModule, doorOut, endOut, openingWidth, postAt, postEnds
 import { aimAt, poseOf, type DoorPose } from '../doorPose';
 import { RUN_UNIT, TEXTILE_UNIT } from '../runDraw';
 import { nextId } from '../ids';
-import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3 } from '../geom';
+import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3, onStand } from '../geom';
 import { wallModules } from '../grid';
 import type { FreeDoor, FreeTextile, Point, Textile, TextileDoor, Variant } from '../types';
 import type { Rules } from '../../rules/rules';
@@ -348,8 +348,7 @@ export function textileDoorFloor(
 /** Can a door stand alone from → to: on the stand, nothing in its module but what ends on its points, no other door's
  *  module over it, and a post to hang on at each point (a Flex post, or open floor for a 194). */
 function freeDoorFits(v: Pick<Variant, 'textiles' | 'walls' | 'objects' | 'stand'> & Partial<Pick<Variant, 'freeDoors'>>, from: Point, to: Point): boolean {
-  const on = (p: Point) => p[0] > -EPS && p[1] > -EPS && p[0] < v.stand.width + EPS && p[1] < v.stand.depth + EPS;
-  if (!on(from) || !on(to)) return false;
+  if (!onStand(v.stand, from, to)) return false;
   const seg = { from, to };
   const endsOnly = (r: Pick<FreeTextile, 'from' | 'to'>) => {
     const k = contact(r, seg);

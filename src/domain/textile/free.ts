@@ -23,7 +23,7 @@ import { postAt } from './posts';
 
 export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
-import { dirOf, lengthOf, r3 } from '../geom';
+import { dirOf, lengthOf, r3, onStand } from '../geom';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
@@ -274,8 +274,7 @@ export function moveFreeTextile(v: Variant, rules: Rules, id: string, dx: number
   const ox = snapTo(dx, g);
   const oy = snapTo(dy, g);
   const run: FreeTextile = { ...t, from: [t.from[0] + ox, t.from[1] + oy], to: [t.to[0] + ox, t.to[1] + oy] };
-  const inside = (p: Point) => p[0] >= -EPS && p[1] >= -EPS && p[0] <= v.stand.width + EPS && p[1] <= v.stand.depth + EPS;
-  if (!inside(run.from) || !inside(run.to)) return null;
+  if (!onStand(v.stand, run.from, run.to)) return null;
   const others = freeTextiles(v).filter((x) => x.id !== id);
   if (blocked(v, rules, run, others)) return null;
   return { ...v, textiles: v.textiles.map((x) => (x.id === id ? run : x)) };
@@ -296,7 +295,7 @@ export function resizeFreeTextile(v: Variant, rules: Rules, id: string, length: 
   const L = Math.max(rules.textile.minLength, snapTo(length, rules.textile.grid));
   const [dx, dy] = runDirection(t);
   const to: Point = [t.from[0] + dx * L, t.from[1] + dy * L];
-  if (to[0] < -EPS || to[1] < -EPS || to[0] > v.stand.width + EPS || to[1] > v.stand.depth + EPS) return null;
+  if (!onStand(v.stand, to)) return null;
   const run = { ...t, to };
   if (blocked(v, rules, run, freeTextiles(v).filter((x) => x.id !== id))) return null;
   return { ...v, textiles: v.textiles.map((x) => (x.id === id ? run : x)) };
@@ -351,8 +350,7 @@ export function stretchFreeTextile(v: Variant, rules: Rules, id: string, end: Ru
   if (step === 'standard') d = r3(onSteps(runLength(t) + d) - runLength(t));
   if (Math.abs(d) < EPS) return { v };
   const run = { ...t, ...movedEnd(t, end, d) };
-  const inside = (p: Point) => p[0] >= -EPS && p[1] >= -EPS && p[0] <= v.stand.width + EPS && p[1] <= v.stand.depth + EPS;
-  if (!inside(run.from) || !inside(run.to)) return { error: 'Tekstilveggen må stå på standen' };
+  if (!onStand(v.stand, run.from, run.to)) return { error: 'Tekstilveggen må stå på standen' };
   if (d < 0 && runLength(t) + d < rules.textile.minLength - EPS) return { error: tooShort(rules) };
   const why = blocked(v, rules, run, freeTextiles(v).filter((x) => x.id !== id));
   if (why) return { error: why };
