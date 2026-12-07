@@ -3,7 +3,7 @@
 // textile on the same face. Faces and felts: domain/faces.ts; textile walls: domain/textile/inFrame.ts (this file
 // imports from there, never the other way).
 import { minSpan } from './textile/limits';
-import { wallHeight, type Rules } from '../rules/rules';
+import { raiseLen, wallHeight, type Rules } from '../rules/rules';
 import { faceNormal, faces, feltCc, wallFelt, wallUpperFelt, feltWall, sideOf, type FaceSide } from './faces';
 import { pointAlong, moduleAt, moduleCount, moduleStart, wallLength } from './grid';
 import { nextId } from './ids';
@@ -46,7 +46,7 @@ export function foilBlocked(v: Variant, rules: Rules, wallId: string, module: nu
   if (!at) return 'Ingen vegg her';
   // The upper felt (V20) stands over a door too, and over every textile frame (they end at 2540)
   // Byggeregel N1: none on the upper felts toward a neighbour closer than 1 m
-  if (upper) return !at.w.raise ? 'Veggen er ikke hevet' : facesNeighbour(v, rules, wallId, s) ? neighbourPrint(rules) : null;
+  if (upper) return !raiseLen(at.w, rules) ? 'Veggen er ikke hevet' : facesNeighbour(v, rules, wallId, s) ? neighbourPrint(rules) : null;
   const { blocked } = at;
   // A print over the whole plate may cover a door (leaf and header); a decal never sits on an opening
   if (blocked.openings.has(module) && !(full && blocked.doors.has(module))) return 'Folie kan ikke ligge på en åpning';
@@ -327,5 +327,5 @@ export function dropMotif(
 
 /** Whether height `y` (m from the floor) on wall `wallId` is over its middle rail, on its upper felts (V20). */
 export function aboveRail(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string, y: number | undefined): boolean {
-  return y !== undefined && !!v.walls.find((x) => x.id === wallId)?.raise && y >= wallHeight(rules);
+  return y !== undefined && !!raiseLen(v.walls.find((x) => x.id === wallId) ?? {}, rules) && y >= wallHeight(rules);
 }

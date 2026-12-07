@@ -4,7 +4,7 @@
 import { CURTAIN } from '../catalog/defaultCatalog';
 import { railHeight } from '../foga/plates';
 import { RECIPES } from '../foga/recipes';
-import { wallHeight, type Rules } from '../rules/rules';
+import { raiseLen, wallHeight, type Rules } from '../rules/rules';
 import { moduleCc, moduleCount, pointAlong, wallDirection, wallModules, moduleStart } from './grid';
 import { OUTSIDE } from './roomKeys';
 import type { Point, Variant, Wall } from './types';
@@ -77,8 +77,8 @@ export function upperFelt(rules: Rules, module: number, cc: number, len: number)
 /** The upper felt of module `module` of the wall `wallId` (V20), or null when the wall is not raised. */
 export function wallUpperFelt(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string, module: number) {
   const w = v.walls.find((x) => x.id === wallId);
-  if (!w?.raise || module >= moduleCount(w)) return null;
-  return upperFelt(rules, moduleStart(w, module), feltCc(v, rules, wallId, module), w.raise);
+  if (!w || !raiseLen(w, rules) || module >= moduleCount(w)) return null;
+  return upperFelt(rules, moduleStart(w, module), feltCc(v, rules, wallId, module), raiseLen(w, rules));
 }
 
 /** The panel of module `module` (an index) of the wall `wallId`, where the wall lays it (moduleStart, D8). */

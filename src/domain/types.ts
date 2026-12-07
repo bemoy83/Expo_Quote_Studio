@@ -36,9 +36,10 @@ export interface Wall {
   /** Where a door or curtain off the whole metres starts its 1000 module, metres from `from` (Byggeregel D8). Kept in
    *  step with the openings on the wall by replaceWalls; omitted when none is off them. */
   breaks?: number[];
-  /** Raised wall (Byggeregel V18): the stock length of 94, mm, joined onto every post of the wall, with an upper felt
-   *  above the old top rail. Omitted: the standard 2540. */
-  raise?: number;
+  /** The wall's top, mm from the floor (one height per wall, Bjørn 7.12.2026). Over the standard it is raised
+   *  (Byggeregel V18): a 94 of top − 2540 joined onto every post, with an upper felt above the old top rail. Omitted:
+   *  the standard 2540. */
+  top?: number;
 }
 
 /** An optional takdrager drawn inside the stand: a straight run on the 1 m grid (calc/beams/innerBeams.ts). */
@@ -66,8 +67,8 @@ export interface Room {
   plate?: string;
   /** Modules taken out with the eraser: open, no wall and no product. */
   gaps?: { side: number; module: number }[];
-  /** Sides raised (Byggeregel V18): the length of the 94 joined onto the posts of that side, as `Wall.raise`. */
-  raise?: { side: number; len: number }[];
+  /** The sides' tops, mm (Byggeregel V18), as `Wall.top`: a room side is a wall like any other. */
+  tops?: { side: number; top: number }[];
 }
 
 /**

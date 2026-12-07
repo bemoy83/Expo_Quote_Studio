@@ -10,7 +10,7 @@ import { calc } from '../calc';
 import { postPieces } from './common';
 import { framePiece } from './inFrame';
 import { production, textileHeightMm } from './production';
-import { setWallRaise } from '../../domain/raise';
+import { setWallTop } from '../../domain/raise';
 import { addFreeTextile } from '../../domain/textile/free';
 import { setTextileSize } from '../../domain/textile/edit';
 import { settleCorners, withOnWall } from '../../domain/textile/mounts';
@@ -73,10 +73,10 @@ describe('X14 a tall textile on a wall', () => {
     expect(wire).toMatchObject({ qty: 3, top: 3040 });
     expect(res.bom.lines.find((l) => l.name === 'Gjennomgående øyebolt')!.qty).toBe(3);
     // Inside a wall raised past it, the wall holds it
-    const raised = { ...tall, walls: tall.walls.map((w) => (w.id === 'side-back' ? { ...w, raise: 540 } : w)) };
+    const raised = { ...tall, walls: tall.walls.map((w) => (w.id === 'side-back' ? { ...w, top: 3080 } : w)) };
     expect(calc(raised, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBeUndefined();
     // Lowered again, the wires are back (Bjørn 28.11.2026)
-    expect(calc(setWallRaise(raised, 'side-back', 0), RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBe(3);
+    expect(calc(setWallTop(raised, 'side-back', undefined), RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBe(3);
   });
 
   it('where the wires hang: along the frame (3D) and along its wall (plan and elevation)', () => {

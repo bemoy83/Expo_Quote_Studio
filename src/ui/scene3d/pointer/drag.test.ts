@@ -8,7 +8,7 @@ import { freeTextiles } from '../../../domain/textile/mounts'
 import { addShelfRow } from '../../../domain/shelves/edit'
 import { wallHeight } from '../../../rules/rules'
 import { calc } from '../../../calc/calc'
-import { setWallRaise } from '../../../domain/raise'
+import { setWallTop } from '../../../domain/raise'
 import { sceneGrips } from '../grips'
 import { createVariant } from '../../../domain/variant'
 import { catalog, rules } from '../../env'
@@ -123,7 +123,7 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
   })
 
   it('on a raised wall the grips stand on its top as built, not at the wall height', () => {
-    const raised = setWallRaise(free, id, 500)
+    const raised = setWallTop(free, id, 3040)
     const g = sceneGrips(raised, calc(raised, rules, catalog).built, { wallId: id })
     expect(g.map((x) => x.y)).toEqual([0, 0, 0, 0].map(() => wallHeight(rules) + 0.5))
   })

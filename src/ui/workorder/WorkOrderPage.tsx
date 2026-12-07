@@ -15,6 +15,7 @@ import { customerName, projectField } from '../../domain/variant'
 import { addTime, type HandlingStep, type Time } from '../../cost/time'
 import { Button } from '../controls'
 import { idx, rules } from '../env'
+import { raiseLen } from '../../rules/rules'
 import { CUT_FOOT, cutRows } from '../cutList'
 import { lanesOf, rollPieces } from '../../domain/floor/lanes'
 import { cornerLayout } from '../../domain/shelves/corners'
@@ -88,7 +89,7 @@ export function WorkOrderPage({ project, variants, current, onSelect, calcOf, mo
   const shelfFacesShown = shown.has('hyll') ? shelfFaces(v, rules) : []
   // Raised walls (Byggeregler V18, S9): one face each with its raise and where the ceiling wires hang, unless the wall is
   // already drawn for its shelves
-  const raisedWalls = shown.has('vegg') ? v.walls.filter((w) => w.raise && !shelfFacesShown.some((f) => f.wallId === w.id)).map((w) => ({ wallId: w.id, s: 1 as const, shelves: [] })) : []
+  const raisedWalls = shown.has('vegg') ? v.walls.filter((w) => raiseLen(w, rules) > 0 && !shelfFacesShown.some((f) => f.wallId === w.id)).map((w) => ({ wallId: w.id, s: 1 as const, shelves: [] })) : []
   const shelfWalls = [...shelfFacesShown, ...raisedWalls]
   const wired = wiredPosts(res)
   const plated = platedPosts(res)

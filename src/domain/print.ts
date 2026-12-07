@@ -8,7 +8,7 @@
 // `hiddenPlates`), so the plate is neither priced nor picked in a colour no one sees.
 // Textile frames are skipped; doors take print on leaf and header; curtains and plates of another wall do not. The
 // bucket also leaves the stretch inside a bakrom that stands against the face; the brush can still print there.
-import type { Rules } from '../rules/rules';
+import { raiseLen, type Rules } from '../rules/rules';
 import { moduleCc, moduleCount, moduleStart, pointAlong, wallLength } from './grid';
 import { fitFoil, foilBlocked, freeFelts, inBand } from './decor';
 import { uncolourPlates } from './plateDecor';
@@ -62,7 +62,7 @@ export const fillPlates = (v: Variant, rules: Rules, w: Wall, s: FaceSide): numb
 /** Upper felts (module indices, V20) of a raised wall's face that the paint bucket prints with its plates: every raised
  *  module, over a door too, except where a bakrom stands against the face. */
 export const fillUppers = (v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] =>
-  w.raise ? Array.from({ length: moduleCount(w) }, (_, i) => i).filter((i) => !foilBlocked(v, rules, w.id, i, s, true, true) && !otherRoom(v, w, s, moduleStart(w, i) + moduleCc(w, i) / 2)) : [];
+  raiseLen(w, rules) ? Array.from({ length: moduleCount(w) }, (_, i) => i).filter((i) => !foilBlocked(v, rules, w.id, i, s, true, true) && !otherRoom(v, w, s, moduleStart(w, i) + moduleCc(w, i) / 2)) : [];
 
 /** A face's print: the foils covering whole plates on it. */
 export const printsOn = (v: Variant, wallId: string, s: FaceSide): Foil[] => v.foils.filter((f) => f.full && f.wallId === wallId && sideOf(v, f) === s);
@@ -101,7 +101,7 @@ export function stretchCropsHigh(rules: Rules, w: Wall, s: FaceSide, plates: num
   const win = (k: string, f: { a: number; b: number; y0: number; y1: number }) => ({ k, x0: s === 1 ? f.a : L - f.b, x1: s === 1 ? f.b : L - f.a, y0: f.y0, y1: f.y1 });
   const all = [
     ...plates.map((i) => win(String(i), felt(rules, moduleStart(w, i), moduleCc(w, i)))),
-    ...uppers.map((i) => win(`${i}/upper`, upperFelt(rules, moduleStart(w, i), moduleCc(w, i), w.raise ?? 0))),
+    ...uppers.map((i) => win(`${i}/upper`, upperFelt(rules, moduleStart(w, i), moduleCc(w, i), raiseLen(w, rules)))),
   ];
   const out = new Map<string, Crop>();
   if (!all.length) return out;
