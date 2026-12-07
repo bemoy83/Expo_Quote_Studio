@@ -1,6 +1,7 @@
 // Tool state of the sketch screen. UI only, never stored in the model.
 import { TILE_FULL, type TileSize } from '../domain/floor/tiles';
 import { type FloorBrushSize } from '../domain/floor/brush';
+import { productTool } from './products';
 
 /** Velg · Pensel · Tøm */
 export type Tool = 'select' | 'brush' | 'erase';
@@ -48,27 +49,8 @@ export type DockTool = 'select' | PenTool | 'erase'
 /** What a drawing tool keeps behind its Pensel buttons, by key: the art.nr or motif last in hand (ui/pens.ts). */
 export type PenPicks = Partial<Record<string, string>>
 
-export function penToolOf(b: Brush): PenTool {
-  switch (b.kind) {
-    case 'wall':
-    case 'opening':
-    case 'beam':
-      return 'wall'
-    case 'floor':
-      return 'floor'
-    case 'textile':
-    case 'textileDoor':
-      return 'fabric'
-    case 'motif':
-      return 'profile'
-    case 'shelf':
-      return 'fitting'
-    case 'podium':
-      return 'podium'
-    case 'object':
-      return 'object'
-  }
-}
+/** The dock tool that draws `b` (its product, motor 3: ui/products/). */
+export const penToolOf = (b: Brush): PenTool => productTool(b)
 
 /** What a pen that places a piece of furniture on the floor puts there. */
 export function placedBy(b: Brush | null): { product: string } | null {
