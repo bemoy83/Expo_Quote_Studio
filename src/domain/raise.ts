@@ -3,6 +3,7 @@
 // against a raised one keep their own. A room's side is a wall like any other (Bjørn 28.11.2026: «en vegg er en vegg»):
 // its height is kept on the room per side, since the room rewrites its walls (rooms.ts). The engine builds per module
 // (BuiltModule.raise), so a step inside a wall can come later.
+import { shelfTop } from './shelves/model';
 import { raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';
 import { syncRooms } from './rooms';
 import { textileHeight, updateTextile } from './textile/inFrame';
@@ -18,9 +19,9 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
   const to = top === standardTop(rules) ? undefined : top;
   // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026)
   if (!w || w.top === to) return v;
-  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); and what stands on a wall today is for its full
-  // height: a wall with a door, print, decal, shelf or textile frame is not lowered (ikke-bygget.md)
-  if (to !== undefined && to < standardTop(rules) && (isStandWall(w) || carries(v, w.id))) return v;
+  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); a wall with a door or curtain, a shelf over the
+  // lower wall's highest (H4), or a textile frame is not lowered. Print and decals are fitted to the lower felt.
+  if (to !== undefined && to < standardTop(rules) && (isStandWall(w) || carries(v, rules, { ...w, top: to }))) return v;
   if (w.room) {
     const { id, side } = w.room;
     const rooms = v.rooms.map((r) => {
@@ -34,9 +35,12 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
   return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
 }
 
-/** Whether anything stands on the wall: a door or curtain, print or decal, a shelf or a textile frame. */
-const carries = (v: Variant, wallId: string) =>
-  openingsOf(v).some((o) => o.wallId === wallId) || v.foils.some((f) => f.wallId === wallId) || (v.shelves ?? []).some((s) => s.wallId === wallId) || wallTextiles(v).some((t) => t.wallId === wallId);
+/** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain, a shelf over
+ *  its highest, or a textile frame. */
+const carries = (v: Variant, rules: Rules, w: Wall) =>
+  openingsOf(v).some((o) => o.wallId === w.id) ||
+  (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6) ||
+  wallTextiles(v).some((t) => t.wallId === w.id);
 
 const withTop = (w: Wall, top: number | undefined): Wall => {
   const { top: _, ...rest } = w;

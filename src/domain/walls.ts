@@ -2,7 +2,7 @@
 import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
 import { gapKeys, OUTSIDE } from './roomKeys';
-import { isLow, raiseLen, wallFeet, wallTop, type Rules } from '../rules/rules';
+import { lowPost, raiseLen, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
 
@@ -42,7 +42,7 @@ export interface BuiltModule extends Module {
  * An opening on a later, overlapping wall still applies to the shared module.
  */
 /** The post of a lower wall (lav vegg), mm, or undefined for a standard or raised one. */
-const lowOf = (w: Wall): number | undefined => (isLow(w) ? wallTop(w) - wallFeet() : undefined);
+const lowOf = (w: Wall) => lowPost(w);
 
 export function builtModules(v: Variant): BuiltModule[] {
   const openingAt = new Map<string, Opening>();

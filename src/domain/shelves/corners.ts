@@ -6,7 +6,7 @@
 import { fogaPart } from '../../foga/parts';
 import { RECIPES } from '../../foga/recipes';
 import type { BoardKind } from '../../foga/structure';
-import { wallHeight, type Rules } from '../../rules/rules';
+import { isLow, wallHeight, type Rules } from '../../rules/rules';
 import { faceNormal, faces, sideOf, type FaceSide } from '../faces';
 import { CHANNEL_TAKEN, channelTakers, feltBlocked, modulePosts } from '../fittings';
 import { moduleStart, pointAlong, pointKey } from '../grid';
@@ -92,6 +92,8 @@ export function shelfBlocked(v: Variant, wallId: string, module: number, s: Face
   const corners = ends.filter((x): x is Corner => typeof x === 'object');
   if (corners.length > 1) return 'Hylle mellom to hjørner kommer senere';
   const c = corners[0];
+  // Lav vegg (V23): the corner's 01 rails hang from a standard wall's top; a corner on a lav vegg is not built yet
+  if (c && [wallId, c.other.wallId].some((id) => isLow(v.walls.find((x) => x.id === id) ?? {}))) return 'Hjørnehylle på lav vegg er ikke bygget ennå';
   if (c && feltBlocked(v, c.other.wallId, c.other.module, c.other.s)) return 'Naboveggen i hjørnet kan ikke ta 01-skinne';
   return null;
 }

@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { setWallTop } from '../domain/raise';
+import { addFoil } from '../domain/decor';
+import { wallFelt } from '../domain/faces';
+import { addShelf } from '../domain/shelves/edit';
+import { shelfFits, shelfTop } from '../domain/shelves/model';
 import { createVariant } from '../domain/variant';
 import { bom } from '../foga/engine';
 import { bomSizes } from '../foga/fromVariant';
@@ -44,5 +48,29 @@ describe('V23 lav vegg', () => {
   it('a stand wall is never lowered', () => {
     const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
     expect(setWallTop(row, row.walls[0].id, 1090)).toBe(row);
+  });
+
+  it('takes print and decal on its own felt (light opening 1040 − 80)', () => {
+    const f = wallFelt(low, RULES, id, 0);
+    expect([f.y0, f.y1].map((y) => Math.round(y * 1000))).toEqual([90, 1050]);
+    const r = addFoil(low, RULES, id, 0, 1, 'm', 1);
+    expect('error' in r).toBe(false);
+    const foil = 'v' in r ? r.v.foils.at(-1)! : null;
+    expect(foil!.y + foil!.height / 2).toBeLessThanOrEqual(1.05 + 1e-9);
+  });
+
+  it('shelves stand under its own top: 2400 under 2540 is 950 under 1090, and a new one takes the highest it can', () => {
+    expect(shelfTop(low, RULES, id)).toBe(0.95);
+    expect(shelfTop(island, RULES, id)).toBe(2.4);
+    const r = addShelf(low, RULES, id, 0, 1);
+    expect('error' in r ? r.error : r.v.shelves!.at(-1)!.y).toBe(0.95);
+    expect(shelfFits(low, RULES, id, 1, 1, 1.3)).toMatch(/Over veggens topp/);
+  });
+
+  it('a wall with a shelf over the lower top is not lowered; under it, it is', () => {
+    const shelved = addShelf(island, RULES, id, 0, 1, 1.3);
+    if ('error' in shelved) throw new Error(shelved.error);
+    expect(setWallTop(shelved.v, id, 1090)).toBe(shelved.v);
+    expect(setWallTop(shelved.v, id, 1590)).not.toBe(shelved.v);
   });
 });

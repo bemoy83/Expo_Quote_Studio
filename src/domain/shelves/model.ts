@@ -2,7 +2,7 @@
 // height (top of the board) above the floor. The shelves on a face and in a felt, heights and clear height, where a shelf
 // may sit (the wall fitting rules, domain/fittings.ts), rows, and the board in the plan. The edits are in edit.ts, filling
 // a face in fill.ts, the brackets in brackets.ts. Byggeregler H1, H2, H4, H5, H6, H8, H9 (docs/byggeregler.md). Values: rules.shelf (m), RECIPES.shelf (parts, mm).
-import type { Rules } from '../../rules/rules';
+import { standardTop, storeyTop, type Rules } from '../../rules/rules';
 import { faceNormal, sideOf, type FaceSide } from '../faces';
 import { pointAlong } from '../grid';
 import { nextId } from '../ids';
@@ -31,6 +31,16 @@ export function shelfStacks(v: Variant): Shelf[][] {
     by.set(k, [...(by.get(k) ?? []), f]);
   }
   return [...by.values()].map((xs) => xs.sort((a, b) => a.y - b.y));
+}
+
+/** The highest a shelf may sit on the wall `wallId` (H4): 2400 on a standard wall, and as far under a lav vegg's own top
+ *  (V23), on the step. */
+export function shelfTop(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string): number {
+  const w = v.walls.find((x) => x.id === wallId);
+  const { max, step } = rules.shelf;
+  if (!w) return max;
+  const under = standardTop(rules) / 1000 - max;
+  return r3(Math.min(max, Math.floor((storeyTop(w, rules) - under) / step + EPS) * step));
 }
 
 /** A height snapped to the step and kept within lowest and highest (H4; above `high` is allowed, with tooHigh's warning). */
@@ -80,6 +90,7 @@ export function fillHeights(rules: Rules, from: number, there: number[]): number
 /** Whether a shelf fits in the felt at height `y` beside the shelves already there (H5), and in a corner beside those
  *  on the other wall's felt there: at the same height they meet, else they keep the clear height (H9). */
 export const fitsIn = (v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, y: number, skipId?: string) =>
+  y <= shelfTop(v, rules, wallId) + EPS &&
   shelvesIn(v, wallId, module, s, skipId).every((o) => apart(rules, o.y, y)) &&
   acrossCorner(v, wallId, module, s, skipId).every((o) => Math.abs(o.y - y) < EPS || apart(rules, o.y, y));
 
@@ -93,6 +104,7 @@ export function shelfFits(v: Variant, rules: Rules, wallId: string, module: numb
   const why = shelfBlocked(v, wallId, module, s);
   if (why) return why;
   const own = shelvesIn(v, wallId, module, s, skipId);
+  if (y > shelfTop(v, rules, wallId) + EPS) return `Over veggens topp · høyst ${Math.round(shelfTop(v, rules, wallId) * 1000)} mm`;
   if (own.some((o) => Math.abs(o.y - y) <= rules.shelf.gap / 2 + EPS)) return 'Hylle her fra før';
   if (!own.every((o) => apart(rules, o.y, y))) return `For nær en annen hylle · ${gapNote(rules)}`;
   if (!acrossCorner(v, wallId, module, s, skipId).every((o) => Math.abs(o.y - y) < EPS || apart(rules, o.y, y)))

@@ -4,8 +4,8 @@ import { hasFabric, madeFabric } from '../../domain/textile/fill';
 import { wallLabel } from '../../domain/walls';
 import { wallDirection } from '../../domain/grid';
 import { textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
-import { upperFeltOf } from '../../foga/section';
-import { raiseLen, standardPost, wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
+import { upperFeltOf, wallSection } from '../../foga/section';
+import { lowPost, raiseLen, standardPost, wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
 import { freeTrims, placeFrames, type FreeTrim } from './placement';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
@@ -259,7 +259,10 @@ export function foilRows(v: Variant, plate: { width: number; height: number }, c
     // On an upper felt (V20) its plate, as the section builds it
     const w = walls.get(f.wallId)!;
     const up = f.upper && raiseLen(w) ? upperFeltOf(standardPost(), raiseLen(w)).plate : 0;
-    const size = { W: plate.width, H: up || plate.height };
+    // On a lav vegg (V23) its light opening, as the standard plate's
+    const low = lowPost(w);
+    const lf = low !== undefined ? wallSection(low, standardPost()).felts[0] : undefined;
+    const size = { W: plate.width, H: up || (lf ? lf.y1 - lf.y0 : plate.height) };
     return { pos, where: `${wallLabel(w)}, ${up ? 'øvre felt' : 'plate'} ${f.module + 1}${up ? '' : door}${part}`, ...size, pw: size.W, ph: size.H, fill: 'print' as const, fileName: printFileName(customer, pos, size), foil: true };
   });
 }

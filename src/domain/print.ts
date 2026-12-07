@@ -76,7 +76,7 @@ export function stretchCrops(rules: Rules, w: Wall, s: FaceSide, modules: number
   const L = wallLength(w);
   // Along the face as seen standing in front of it: left to right
   const span = modules.map((i) => {
-    const f = felt(rules, moduleStart(w, i), moduleCc(w, i));
+    const f = felt(rules, moduleStart(w, i), moduleCc(w, i), w);
     return { i, x0: s === 1 ? f.a : L - f.b, x1: s === 1 ? f.b : L - f.a, h: f.h };
   });
   const out = new Map<number, Crop>();
@@ -100,7 +100,7 @@ export function stretchCropsHigh(rules: Rules, w: Wall, s: FaceSide, plates: num
   const L = wallLength(w);
   const win = (k: string, f: { a: number; b: number; y0: number; y1: number }) => ({ k, x0: s === 1 ? f.a : L - f.b, x1: s === 1 ? f.b : L - f.a, y0: f.y0, y1: f.y1 });
   const all = [
-    ...plates.map((i) => win(String(i), felt(rules, moduleStart(w, i), moduleCc(w, i)))),
+    ...plates.map((i) => win(String(i), felt(rules, moduleStart(w, i), moduleCc(w, i), w))),
     ...uppers.map((i) => win(`${i}/upper`, upperFelt(rules, moduleStart(w, i), moduleCc(w, i), raiseLen(w, rules)))),
   ];
   const out = new Map<string, Crop>();
