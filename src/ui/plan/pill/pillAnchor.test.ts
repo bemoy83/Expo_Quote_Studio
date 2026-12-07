@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { pillAnchor } from '../selected'
 import { parse } from '../../../persistence/file'
 import { stockOf } from '../../../domain/podiumStock'
 import type { Variant } from '../../../domain/types'
-import { PILL_GAP, PILL_PAST_CHAIN, PILL_PAST_NAME, pillAnchor, placePill, type PillAnchor } from './pillAnchor'
+import { PILL_GAP, PILL_PAST_CHAIN, PILL_PAST_NAME, placePill, type PillAnchor } from './pillAnchor'
 
 const TEXTS = import.meta.glob<string>('../../../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true })
 const sketch = (name: string): Variant => {

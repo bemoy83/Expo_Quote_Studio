@@ -19,20 +19,19 @@ import { fmt } from '../../format'
 import { printKept } from '../../fillKeeping'
 import { findMotif } from '../../motifs'
 import { QBtn, Sep } from '../quick/parts'
-import type { Chosen, PlanSelection } from '../selection'
+import type { ChosenOf, PlanSelection } from '../selection'
 import { faceName } from '../wallDrawer/face'
 import { withNeighbour } from './notes'
 import { Colours, CornerButton, Motifs, MoveTools, type Content, type PillActions, type SecondFace } from './parts'
 import { joinCorner, letGoCorner } from '../../../domain/textile/cornerJoin'
 import { setTextilePost } from '../../../domain/textile/posts'
 
-type Of<K extends Chosen['kind']> = Extract<Chosen, { kind: K }>
 
 const ratioOf = (p: PillActions, id?: string | null) => findMotif(p.motifs, id ?? undefined)?.ratio ?? 0
 
 /** Byggeregler X7, X10, M5: the pill on a corner between two frames on system walls: «Løs opp hjørnet» lets the 92LTX
  *  go (the frame on the shorter wall moves against the other's face), «Koble hjørnet» joins them again. */
-export function cornerPill(p: PillActions, c: Of<'corner'>): Content {
+export function cornerPill(p: PillActions, c: ChosenOf<'corner'>): Content {
   const { at, joined } = c.corner
   return {
     name: joined ? 'Hjørne · 92LTX' : 'Hjørne · løst opp',
@@ -43,7 +42,7 @@ export function cornerPill(p: PillActions, c: Of<'corner'>): Content {
 
 /** Byggeregel X23: the pill on a corner between textile walls on foot plates: a seamless 92LTX, or a 194 post the frames
  *  end against (a door's jamb there needs the 194). */
-export function freeCornerPill(p: PillActions, c: Of<'freeCorner'>): Content {
+export function freeCornerPill(p: PillActions, c: ChosenOf<'freeCorner'>): Content {
   const { at, post, forced } = c.corner
   return {
     name: post ? (c.corner.ids.length > 2 ? 'Stolpe 194' : 'Hjørne · stolpe 194') : 'Hjørne · 92LTX',
@@ -56,7 +55,7 @@ export function freeCornerPill(p: PillActions, c: Of<'freeCorner'>): Content {
   }
 }
 
-export function foilPill(p: PillActions, c: Of<'foil'>, remove: () => void): Content {
+export function foilPill(p: PillActions, c: ChosenOf<'foil'>, remove: () => void): Content {
   const F = c.foil
   return {
     name: F.full ? 'Print' : 'Dekal',
@@ -67,7 +66,7 @@ export function foilPill(p: PillActions, c: Of<'foil'>, remove: () => void): Con
   }
 }
 
-export function wallPill(p: PillActions, c: Of<'wall'>, graphics: SecondFace): Content {
+export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFace): Content {
   const { v, onEdit, onSelect } = p
   const { wall: w, side: s } = c
   const stand = isStandWall(w)

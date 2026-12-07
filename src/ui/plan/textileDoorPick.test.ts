@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { RULES } from '../../rules/rules'
 import { placeTextileDoor } from '../../domain/textile/door'
 import { createVariant } from '../../domain/variant'
-import { chosen, deleteSelection, hasDrawer, kindOf } from './selection'
+import { chosen, hasDrawer, kindOf } from './selection'
+import { deleteSelection } from './selected'
 
 describe('a chosen textile door', () => {
   const base = createVariant('A', { width: 6, depth: 5, type: 'island' })
