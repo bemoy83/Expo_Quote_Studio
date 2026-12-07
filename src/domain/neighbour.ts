@@ -11,7 +11,7 @@ import { updateFace } from './textile/edit';
 import type { FaceKey } from './textile/free';
 import type { Point, Side, Variant, Wall } from './types';
 import type { BuiltModule } from './walls';
-import { standardTop, wallHeight, wallTop, type Rules } from '../rules/rules';
+import { raiseLen, standardTop, wallHeight, wallTop, type Rules } from '../rules/rules';
 
 export interface NeighbourNote {
   kind: 'wall' | 'textile';
@@ -57,7 +57,7 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
   const std = standardTop(rules);
   const out: NeighbourNote[] = [];
   for (const w of v.walls) {
-    if (!w.raise) continue;
+    if (!raiseLen(w, rules)) continue;
     const top = wallTop(w, rules);
     for (const side of sides) {
       const d = parallelDistance(v, side, w.from, w.to, rules.wall.post / 2);
@@ -107,7 +107,7 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
  */
 export function facesNeighbour(v: Variant, rules: Rules, wallId: string, s: 1 | -1): boolean {
   const w = v.walls.find((x) => x.id === wallId);
-  if (!w?.raise) return false;
+  if (!w || !raiseLen(w, rules)) return false;
   return neighbourSides(v).some((side) => {
     const d = parallelDistance(v, side, w.from, w.to, rules.wall.post / 2);
     return d !== null && d < rules.neighbour.distance - EPS && faceToward(w, side) === s;

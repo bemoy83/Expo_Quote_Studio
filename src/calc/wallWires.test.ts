@@ -12,7 +12,7 @@ import { RULES } from '../rules/rules';
 import { calc } from './calc';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
-const raise = (v: Variant, ids: string[], len: number): Variant => ({ ...v, walls: v.walls.map((w) => (ids.includes(w.id) ? { ...w, raise: len } : w)) });
+const raise = (v: Variant, ids: string[], len: number): Variant => ({ ...v, walls: v.walls.map((w) => (ids.includes(w.id) ? { ...w, top: 2540 + len } : w)) });
 const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
 const wireLine = (v: Variant) => run(v).groups.flatMap((g) => g.lines).find((l) => l.artnr === '4300');
 
@@ -51,7 +51,7 @@ describe('S9 where the wires go', () => {
   it('a wall held at the top without foot plates holds 3080: a room side in a T, the back wall of a row stand', () => {
     // A 2 × 2 room in the back left corner: its free right side is held by the T against the back wall and the corner
     const room = addRoom(corner, { x: 0, y: 0, w: 2, d: 2 }, undefined, 'r')!;
-    const up = (len: number) => syncRooms({ ...room, rooms: room.rooms.map((r) => ({ ...r, raise: [{ side: RECT_SIDE.right, len }] })) });
+    const up = (len: number) => syncRooms({ ...room, rooms: room.rooms.map((r) => ({ ...r, tops: [{ side: RECT_SIDE.right, top: 2540 + len }] })) });
     expect(wireLine(up(540))).toBeUndefined();
     expect(wireLine(up(1040))!.qty).toBe(2);
     // A row stand: the takdrager hold the side walls, the side walls hold the back wall in the corners

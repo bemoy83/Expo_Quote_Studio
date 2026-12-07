@@ -123,7 +123,9 @@ export const standardTop = (r: Rules = RULES) => Math.round(wallHeight(r) * 1000
 export const raiseTop = (len: number, r: Rules = RULES) => standardTop(r) + len;
 /** The top of a wall, mm from the floor, raised (V18) or standard: the one rule every reader goes through (one height per
  *  wall, Bjørn 7.12.2026). */
-export const wallTop = (w: { raise?: number }, r: Rules = RULES) => (w.raise ? raiseTop(w.raise, r) : standardTop(r));
+export const wallTop = (w: { top?: number }, r: Rules = RULES) => w.top ?? standardTop(r);
+/** How much of a 94 is joined onto a wall's posts (Byggeregel V18), mm: its top over the standard, 0 when not raised. */
+export const raiseLen = (w: { top?: number }, r: Rules = RULES) => Math.max(0, wallTop(w, r) - standardTop(r));
 /** The heights a wall can have (V19), lowest first: its top, mm, and the raise that gives it (0: standard). */
 export const wallTops = (r: Rules = RULES) => [0, ...r.wall.raise.lengths].map((len) => ({ len, top: len ? raiseTop(len, r) : standardTop(r) }));
 

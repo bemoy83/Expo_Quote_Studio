@@ -1,11 +1,12 @@
 // Sketch file: JSON `{ format: 'standskisse', versjon, prosjekt, varianter, egneMotiver }`.
 // Only the current version opens; older ones are refused with an explanation (version 8: Flex doors stored where they
-// stand, Variant.doors, Bjørn 6.12.2026: no code for older sketches).
+// stand, Variant.doors, Bjørn 6.12.2026: no code for older sketches; version 9: a wall's height stored as its top,
+// Wall.top and Room.tops, 7.12.2026).
 import type { Discount, Motif, Project, Variant } from '../domain/types';
 import { createProject, createVariant } from '../domain/variant';
 
 export const FORMAT = 'standskisse';
-export const VERSION = 8;
+export const VERSION = 9;
 
 export interface SketchFile {
   format: typeof FORMAT;

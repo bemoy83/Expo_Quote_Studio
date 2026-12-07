@@ -2,7 +2,7 @@
 import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
 import { gapKeys, OUTSIDE } from './roomKeys';
-import type { Rules } from '../rules/rules';
+import { raiseLen, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
 
@@ -60,7 +60,7 @@ export function builtModules(v: Variant): BuiltModule[] {
         if (existing) {
           if (!existing.opening && opening) existing.opening = opening;
           // Two walls on one module: the higher raise builds it (V18)
-          if (w.raise && w.raise > (existing.raise?.len ?? 0)) existing.raise = { len: w.raise, ral: v.decor?.[upperLocal(existing.local)]?.ral ?? own };
+          if (raiseLen(w) > (existing.raise?.len ?? 0)) existing.raise = { len: raiseLen(w), ral: v.decor?.[upperLocal(existing.local)]?.ral ?? own };
           continue;
         }
         // Only what no earlier wall covers (R6); a stretch cut short is a part of its module too
@@ -70,7 +70,7 @@ export function builtModules(v: Variant): BuiltModule[] {
           // A part keeps the colour of the module it was cut from, and is its own plate for colour and graphics
           const local = plateLocal(w, piece.a, piece.b);
           const plate = v.decor?.[local]?.ral ?? v.decor?.[plateLocal(w, m.a, m.b)]?.ral ?? own;
-          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(w.raise && { raise: { len: w.raise, ral: v.decor?.[upperLocal(local)]?.ral ?? own } }) });
+          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }) });
           built.add(piece);
         }
       }

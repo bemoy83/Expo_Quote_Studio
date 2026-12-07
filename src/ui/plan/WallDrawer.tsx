@@ -24,8 +24,8 @@ import { shelvesOn } from '../../domain/shelves/model'
 import { wallLength, wallModules } from '../../domain/grid'
 import type { DoorSurface, Motif, Variant } from '../../domain/types'
 import { builtModules, isStandWall, wallLabel, wallParts } from '../../domain/walls'
-import { setWallRaise } from '../../domain/raise'
-import { wallHeight, wallTop, wallTops } from '../../rules/rules'
+import { setWallTop } from '../../domain/raise'
+import { raiseLen, wallHeight, wallTop, wallTops } from '../../rules/rules'
 import { needsLift } from '../../cost/model'
 import { wallHeld } from './raiseDrawing'
 import { INK_FAINT, LAYER_COLOR } from '../colors'
@@ -209,7 +209,7 @@ export function WallDrawer(p: Props) {
   }
 
   // How the wall is held, as the calc built it (Byggeregler S2, S9), and whether its top needs the lift (cost rule 6)
-  const held = { ...wallHeld(w, parts, p.res), lift: !!w.raise && needsLift(wallTop(w, rules), pricing.height) }
+  const held = { ...wallHeld(w, parts, p.res), lift: !!raiseLen(w, rules) && needsLift(wallTop(w, rules), pricing.height) }
   const title = wallTitle(v, w, T, F, S)
   return (
     <section className="wall-drawer drawer2" aria-label="Vegg sett forfra">
@@ -276,9 +276,9 @@ export function WallDrawer(p: Props) {
               <Section title="Høyde" aside={`${wallTop(w, rules)} mm`}>
                 <FlatChoice<number>
                   label="Veggens høyde"
-                  value={w.raise ?? 0}
-                  onChange={(len) => p.onEdit((x) => setWallRaise(x, w.id, len || undefined))}
-                  options={wallTops(rules).map(({ len, top }) => ({ value: len, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : 'Standard systemvegg' }))}
+                  value={wallTop(w, rules)}
+                  onChange={(top) => p.onEdit((x) => setWallTop(x, w.id, top, rules))}
+                  options={wallTops(rules).map(({ len, top }) => ({ value: top, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : 'Standard systemvegg' }))}
                 />
               </Section>
             )}

@@ -3,38 +3,40 @@
 // against a raised one keep their own. A room's side is a wall like any other (Bjørn 28.11.2026: «en vegg er en vegg»):
 // its height is kept on the room per side, since the room rewrites its walls (rooms.ts). The engine builds per module
 // (BuiltModule.raise), so a step inside a wall can come later.
-import { raiseTop, wallTop, type Rules } from '../rules/rules';
+import { raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';
 import { syncRooms } from './rooms';
 import { textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
 import type { Variant, Wall } from './types';
 
-/** The wall raised with a 94 of `len` mm joined on, or back to the standard 2540 without `len`. */
-export function setWallRaise(v: Variant, wallId: string, len: number | undefined): Variant {
+/** The wall with its top at `top` mm from the floor (a raise of V19 over the standard), or back to the standard 2540
+ *  without it. The standard is never stored. */
+export function setWallTop(v: Variant, wallId: string, top: number | undefined, rules: Rules = RULES): Variant {
   const w = v.walls.find((x) => x.id === wallId);
-  if (!w || (w.raise ?? undefined) === len) return v;
+  const to = top === standardTop(rules) ? undefined : top;
+  if (!w || w.top === to) return v;
   if (w.room) {
     const { id, side } = w.room;
     const rooms = v.rooms.map((r) => {
       if (r.id !== id) return r;
-      const { raise: _, ...rest } = r;
-      const raise = [...(r.raise ?? []).filter((x) => x.side !== side), ...(len ? [{ side, len }] : [])].sort((a, b) => a.side - b.side);
-      return raise.length ? { ...rest, raise } : rest;
+      const { tops: _, ...rest } = r;
+      const tops = [...(r.tops ?? []).filter((x) => x.side !== side), ...(to ? [{ side, top: to }] : [])].sort((a, b) => a.side - b.side);
+      return tops.length ? { ...rest, tops } : rest;
     });
     return syncRooms({ ...v, rooms });
   }
-  return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withRaise(x, len) : x)) };
+  return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
 }
 
-const withRaise = (w: Wall, len: number | undefined): Wall => {
-  const { raise: _, ...rest } = w;
-  return len ? { ...rest, raise: len } : rest;
+const withTop = (w: Wall, top: number | undefined): Wall => {
+  const { top: _, ...rest } = w;
+  return top ? { ...rest, top } : rest;
 };
 
 
 /**
- * Byggeregel X15: the lowest raise (V19) that takes a textile frame reaching over its wall's top in, or null when the
- * wall already does, or no raise is high enough.
+ * Byggeregel X15: the top of the lowest raise (V19) that takes a textile frame reaching over its wall's top in, mm, or
+ * null when the wall already does, or no raise is high enough.
  */
 export function raiseFor(v: Variant, rules: Rules, textileId: string): number | null {
   const t = wallTextiles(v).find((x) => x.id === textileId);
@@ -46,17 +48,17 @@ export function raiseFor(v: Variant, rules: Rules, textileId: string): number | 
   // The tallest textile (5040, X14) stands 10 over the highest raise (5030): it gets the highest (Bjørn 5.12.2026)
   const highest = rules.wall.raise.lengths[rules.wall.raise.lengths.length - 1];
   const len = rules.wall.raise.lengths.find((l) => raiseTop(l, rules) >= top) ?? highest;
-  return len !== undefined && raiseTop(len, rules) > now ? len : null;
+  return len !== undefined && raiseTop(len, rules) > now ? raiseTop(len, rules) : null;
 }
 
 /** Byggeregel X15: raise the wall a textile frame stands on so it takes the frame in, the frame kept as it is. */
 export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant {
-  const len = raiseFor(v, rules, textileId);
+  const top = raiseFor(v, rules, textileId);
   const m = mountedOn(v, textileId);
-  if (!len || !m) return v;
+  if (!top || !m) return v;
   const t = wallTextiles(v).find((x) => x.id === textileId)!;
   const height = textileHeight(t, rules);
-  const up = setWallRaise(v, m.wall.id, len);
+  const up = setWallTop(v, m.wall.id, top, rules);
   // The frame keeps its size and place: a raise changes nothing on it
   return updateTextile(up, rules, textileId, { height });
 }

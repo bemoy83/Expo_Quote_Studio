@@ -1,7 +1,7 @@
 // What is built, placed (calc/built.ts): made once by the calc and read by 3D (Bjørn 28.11.2026).
 import { describe, expect, it } from 'vitest'
 import { paintWalls } from '../domain/edit'
-import { setWallRaise } from '../domain/raise'
+import { setWallTop } from '../domain/raise'
 import { createVariant } from '../domain/variant'
 import { builtModules } from '../domain/walls'
 import { wallHeight } from '../rules/rules'
@@ -21,7 +21,7 @@ describe('built', () => {
     const b = calc(v, rules, catalog).built
     expect(b.wallTop.get(id)).toBeCloseTo(H)
     expect(b.top).toBeCloseTo(H)
-    const up = calc(setWallRaise(v, id, 500), rules, catalog).built
+    const up = calc(setWallTop(v, id, 3040), rules, catalog).built
     expect(up.wallTop.get(id)).toBeCloseTo(H + 0.5)
     expect(up.wallTop.get('side-back')).toBeCloseTo(H)
     expect(up.top).toBeCloseTo(H + 0.5)

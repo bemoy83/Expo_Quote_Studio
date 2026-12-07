@@ -99,11 +99,11 @@ describe('V19: the height grip of a system wall', () => {
   it('the nearest of the standard height and the raises, and back', () => {
     const on = { what: 'wall', id: w.id } as const
     const up = dragHeight(v0, on, 3.7, true)
-    expect(up.walls[0].raise).toBe(1040)
+    expect(up.walls[0].top).toBe(3580)
     expect(heightOf(up, on)).toBe(3.58)
     expect(heightLabel(up, on)).toBe('3580')
-    expect(dragHeight(up, on, 9, false).walls[0].raise).toBe(2490)
-    expect(dragHeight(up, on, 2, false).walls[0].raise).toBeUndefined()
+    expect(dragHeight(up, on, 9, false).walls[0].top).toBe(5030)
+    expect(dragHeight(up, on, 2, false).walls[0].top).toBeUndefined()
     expect(dragHeight(v0, on, 2.6, false)).toBe(v0)
   })
 })

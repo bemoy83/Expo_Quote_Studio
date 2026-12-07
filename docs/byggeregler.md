@@ -137,7 +137,7 @@ og flyttes inn i regelen når den bygges.
   lang med 2 × 600 i hver ende, som en takdrager) lukker det øvre feltet. Veggen under er uendret, også dører, forheng og
   overstykker. Høyden velges per vegg i veggskuffen («Høyde»); en hevet bakvegg hever ikke et rom. Et roms side er en vegg
   som alle andre og heves på samme måte (Bjørn 28.11.2026: «en vegg er en vegg»): høyden står på rommet per side
-  (`Room.raise`), følger siden når rommet flyttes eller endrer størrelse, og blir med når rommet gjøres om til vanlige
+  (`Room.tops`), følger siden når rommet flyttes eller endrer størrelse, og blir med når rommet gjøres om til vanlige
   vegger. Motoren regner høyden per modul (`BuiltModule.raise`). Stolpeskjøten
   plukkes som ferdig enhet (94 med 609). Veggrisset og 3D viser det øvre feltet, 292 og stolpeskjøtene, med
   høydekjeden 2540 + stykket. Arbeidsordren sier hvor mange meter som er hevet og tegner veggriss av hver hevet vegg.
