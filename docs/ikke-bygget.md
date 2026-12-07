@@ -26,7 +26,8 @@ Sist gått gjennom mot `main` 7.12.2026.
   c/c (plate og skinner per spenn). Skal utredes sammen med felles grep under.
 - **Felles flytt, strekk og snu for alt som tegnes som en strek** (Bjørn 7.12.2026, «messe-LEGO»): vegg, tekstilvegg,
   takdrager, dør og gjerde. Grepene virker på formen (strek, omriss, punkt), produktet sier bare hvor det kan stå og
-  hvilke steg det bruker. I dag har hver strek-ting sin egen flytt og strekk (`ui/plan/grips.ts`).
+  hvilke steg det bruker. Endegrepene er felles (`LINE_ENDS` i `ui/plan/lineEnds.ts`, 7.12.2026). Gjenstår: flytt av
+  takdrager (eget drag `dragBeam`) og flytt og snu av dører (`doorMoved`, `turnFreeDoor`) på samme form-motor.
 - Snekret vegg som produkt, også som fysisk hinder for takdrager (T13) og på motoren (prismodell.md § 8).
 
 ## Tekstil
