@@ -35,10 +35,11 @@ export function buildWalls(c: BuildContext) {
     // colour and its 292 top rail; the 94 joined onto the posts are with the posts (frame.ts)
     if (m.raise) {
       const s = wallSection(standardPost(rules) + m.raise.len, standardPost(rules))
-      const top = s.rails.find((r) => r.role === 'top')!
       const u = s.felts.find((f) => f.upper)!
       const y = (mm: number) => feet + mm / 1000
-      rail(m.a, m.b, len, top.profile, y((top.y0 + top.y1) / 2), frame, wallTag)
+      // Its rails over the joint: the 292, or 91 and 92 as a wall on the floor (V25)
+      for (const r of s.rails.filter((x) => x.y0 >= standardPost(rules)))
+        rail(m.a, m.b, len, r.profile, y((r.y0 + r.y1) / 2), frame, wallTag, r.profile === RECIPES.wall.bottomRail)
       along(m.a, m.b, len + 0.016, (u.y1 - u.y0) / 1000 + 0.02, 0.003, y(u.y0) - 0.01, mat('walls', plateColor(m.raise.ral), selectGlow(selected)), wallTag)
     }
     if (!m.opening) {

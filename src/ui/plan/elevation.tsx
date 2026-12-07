@@ -5,11 +5,11 @@ import { doorLevels, doorWindows } from '../../domain/doors'
 import { felt } from '../../domain/faces'
 import { RAIL_W, railsOn, railT, type CornerLayout } from '../../domain/shelves/corners'
 import type { Motif, TextileFill } from '../../domain/types'
-import { railHeight } from '../../foga/plates'
 import { RECIPES } from '../../foga/recipes'
 import { ALU, ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR, SURFACE } from '../colors'
 import { NOTE_ICON, NOTE_PILL, noteAngle, textileNote, type TextileNote } from '../textileNote'
-import { wallHeight } from '../../rules/rules'
+import { standardPost, wallHeight } from '../../rules/rules'
+import { raiseRails, upperFeltOf } from '../../foga/section'
 import { EM, textPx } from './planScale'
 import { rules } from '../env'
 import { Print } from './drawerParts'
@@ -34,15 +34,21 @@ export function Plate({ at, cc, fill, x, H }: { at: number; cc: number; fill: st
  */
 export function Raise({ felts, posts, wires = [], x }: { felts: { at: number; cc: number; len: number; fill: string }[]; posts: { x: number; len: number }[]; wires?: { x: number; len: number }[]; x: (a: number, b: number) => number }) {
   const { post } = rules.wall
-  const top = railHeight(RECIPES.wall.raise.topRail) / 1000
+  const base = standardPost(rules)
+  // Heights over the joint from the section (V20, V25): the 292 on top, or 91 over the joint and 92 on top
+  const up = (mm: number) => -(mm - base) / 1000
   return (
     <g>
       {felts.map((f) => {
         const fe = felt(rules, f.at, f.cc)
+        const len = Math.round(f.len * 1000)
+        const u = upperFeltOf(base, len)
         return (
           <g key={f.at}>
-            <rect x={x(fe.a, fe.b)} y={-f.len + top} width={fe.w} height={f.len - top} fill={f.fill} />
-            <rect x={x(f.at, f.at + f.cc)} y={-f.len} width={f.cc} height={top} fill={ALU} />
+            <rect x={x(fe.a, fe.b)} y={up(u.y1)} width={fe.w} height={(u.y1 - u.y0) / 1000} fill={f.fill} />
+            {raiseRails(base, len).map((r) => (
+              <rect key={r.y0} x={x(f.at, f.at + f.cc)} y={up(r.y1)} width={f.cc} height={(r.y1 - r.y0) / 1000} fill={ALU} />
+            ))}
           </g>
         )
       })}

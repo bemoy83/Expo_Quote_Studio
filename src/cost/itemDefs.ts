@@ -158,7 +158,7 @@ const WALL_SHORT = WALL_CC.filter((cc) => cc < 1000);
 const railMm = (cc: number) => cc - 40;
 const plateMm = (cc: number) => RECIPES.wall.plate.w - (1000 - cc);
 /** Raised wall (Byggeregler V18, V20): the 94 lengths offered, and the upper plate of each module length and raise: as tall as the 94
- *  less the 292 top rail (80), plus 20 into the rails (plates.ts raisePlate). */
+ *  less the 292 top rail (80), plus 16 (V24); a 2490 raise takes the whole standard plate (V25). From the section (upperFeltOf). */
 const RAISE = RULES.wall.raise.lengths;
 const RAISE_RAIL = RECIPES.wall.raise.topRail;
 const raisePlateH = (len: number) => upperFeltOf(standardPost(RULES), len).plate;

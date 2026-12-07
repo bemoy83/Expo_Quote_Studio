@@ -66,6 +66,20 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
   }
   const len = height - post;
   if (len <= 0) return { height: post, posts: [post], rails: [...rails, { profile: r.wall.topRail, role: 'top', y0: post - top, y1: post }], felts };
+  // Byggeregel V25 (Bjørn 7.12.2026): a 94 as long as the post stacks a whole standard wall on top: 91 over the joint,
+  // 92 at the top and the uncut standard plate, as a wall on the floor (the 292 would not leave room for it)
+  if (len >= post)
+    return {
+      height,
+      posts: [post, len],
+      rails: [
+        ...rails,
+        { profile: r.wall.topRail, role: 'middle', y0: post - top, y1: post },
+        { profile: r.wall.bottomRail, role: 'middle', y0: post, y1: post + bottom },
+        { profile: r.wall.topRail, role: 'top', y0: height - top, y1: height },
+      ],
+      felts: [...felts, { y0: post + bottom, y1: height - top, plate: r.wall.plate.h, upper: true }],
+    };
   const up = railHeight(r.wall.raise.topRail);
   return {
     height,
@@ -74,6 +88,9 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
     felts: [...felts, { y0: post, y1: height - up, plate: len - up + cutInto(r), upper: true }],
   };
 }
+
+/** The rails a raise of `len` mm puts over the post (V18, V25): the 292 at the top, or 91 over the joint and 92 on top. */
+export const raiseRails = (post: number, len: number, r: Recipes = RECIPES) => wallSection(post + len, post, r).rails.filter((x) => x.y0 >= post);
 
 /** The upper felt of a module raised with a 94 of `len` mm on posts of `post` mm (V20). */
 export const upperFeltOf = (post: number, len: number, r: Recipes = RECIPES) => wallSection(post + len, post, r).felts.find((f) => f.upper)!;

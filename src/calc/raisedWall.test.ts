@@ -39,12 +39,21 @@ describe('V18 the parts of a raised wall', () => {
     expect(named('Toppskinne 292, 960 mm, med 600')!).toMatchObject({ qty: 3, detail: expect.stringContaining('4 × 600') });
   });
 
+  it('V25: a 2490 raise is a whole wall on top, 91 over the joint and 92 on top, no 292', () => {
+    const full = bom(calc(raise(island, () => true, 2490), RULES, DEFAULT_CATALOG, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
+    const n = (s: string) => full.lines.filter((l) => l.name.startsWith(s)).reduce((a, l) => a + l.qty, 0);
+    expect(n('Toppskinne 92, 960 mm')).toBe(6);
+    expect(n('Bunnskinne 91, 960 mm')).toBe(6);
+    expect(n('Toppskinne 292')).toBe(0);
+    expect(full.lines.find((l) => l.detail === '976 × 2440 mm · øvre felt')!.qty).toBe(3);
+  });
+
   it('V20: the upper plate is the 94 less the 292, plus 16 into the rails (V24)', () => {
     const p = raisePlate({ plate: '9010', len: 540 }, RECIPES, bomSizes(RULES));
     expect([p.w, p.h]).toEqual([976, 476]);
     expect(b.lines.find((l) => l.detail === '976 × 476 mm · øvre felt')!.qty).toBe(3);
-    // A shorter module's upper plate is narrower, as its wall plate (V1)
-    expect(raisePlate({ plate: '9010', len: 2490, cc: 500 }, RECIPES, bomSizes(RULES))).toMatchObject({ w: 476, h: 2426 });
+    // A shorter module's upper plate is narrower, as its wall plate (V1); a 2490 raise takes the whole standard plate (V25)
+    expect(raisePlate({ plate: '9010', len: 2490, cc: 500 }, RECIPES, bomSizes(RULES))).toMatchObject({ w: 476, h: 2440 });
   });
 
   it('the top is 2540 plus the stock length', () => {

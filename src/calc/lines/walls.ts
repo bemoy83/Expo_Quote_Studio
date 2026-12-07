@@ -3,12 +3,12 @@
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.
 import { lowPostsOf, raisedPosts } from '../../domain/walls';
-import { wallSection } from '../../foga/section';
+import { raiseRails, wallSection } from '../../foga/section';
 import { fogaPart } from '../../foga/parts';
 import { raisePlate } from '../../foga/plates';
 import { RECIPES } from '../../foga/recipes';
 import { ITEM } from '../../pricing/data';
-import { raiseTop } from '../../rules/rules';
+import { raiseTop, standardPost } from '../../rules/rules';
 import type { Use } from '../../pricing/model';
 import { countBy, toOrganiser, type CalcContext } from '../context';
 import type { CalcLine } from '../types';
@@ -122,7 +122,7 @@ export function raiseLines(c: CalcContext): CalcLine[] {
         const cc = Number(mm);
         const plate = raisePlate({ plate: '', len, cc }, RECIPES, c.sizes);
         return [
-          { id: ITEM.rail(r.raise.topRail, cc - postW), qty: n },
+          ...raiseRails(standardPost(c.rules), len).map((x): Use => ({ id: ITEM.rail(x.profile, cc - postW), qty: n })),
           { id: ITEM.raisePlate(plate.w, plate.h), qty: n },
           ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: n }] : []),
         ];
