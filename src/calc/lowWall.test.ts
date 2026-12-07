@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
-import { setWallTop } from '../domain/raise';
+import { setFeltTop, setWallTop } from '../domain/raise';
 import { addFoil } from '../domain/decor';
 import { wallFelt } from '../domain/faces';
 import { addShelf } from '../domain/shelves/edit';
@@ -94,5 +94,24 @@ describe('V23 lav vegg', () => {
     expect(wallTextiles(down).find((t) => t.id === r.id)!.height).toBe(0.59);
     const frame = calc(down, RULES, DEFAULT_CATALOG, EXHIBITOR).production.pieces.find((p) => p.textileId === r.id)!;
     expect(frame.top).toBe(590);
+  });
+
+  it('a step in one wall: one felt lowered parts the wall in line, sharing posts; felts beside at that height join it', () => {
+    const one = setFeltTop(island, id, 2, 1090);
+    const walls = one.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2);
+    expect(walls.map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!)).toEqual([[1, 3, undefined], [3, 4, 1090]]);
+    // The post at 3 is the standard wall's (V21): three whole posts, one low post at the end
+    expect(calc(one, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1 }]);
+    const two = setFeltTop(one, walls.find((w) => w.to[0] === 3)!.id, 1, 1090);
+    const after = two.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2).map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!);
+    expect(after).toEqual([[1, 2, undefined], [2, 4, 1090]]);
+  });
+
+  it('the wall pen draws a lav vegg with its height, never on a stand side', () => {
+    const v = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 1], [3, 1], undefined, 1590);
+    expect(v.walls.at(-1)!.top).toBe(1590);
+    const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
+    const back = paintWalls({ ...row, walls: [] }, [0, 0], [2, 0], undefined, 1590);
+    expect(back.walls.at(-1)!.top).toBeUndefined();
   });
 });

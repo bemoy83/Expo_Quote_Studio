@@ -21,10 +21,8 @@ Sist gått gjennom mot `main` 7.12.2026.
 - **V18** Trinn i én vegg i skuffen (motoren regner allerede høyden per modul, `BuiltModule.raise`), og høy vegg bygget
   fra bunnen (92 i bunn, uten fot, topp 3040).
 - Veggskuffen: velge flere felt samtidig, og velge felt (også øvre felt, V20) ved klikk i plan eller 3D (parkert).
-- **Lav vegg, resten** (V23, Bjørn 7.12.2026): høyde i veggpennen; hyller under veggens egen topp; print og dekal;
-  tekstilramme som følger veggens høyde; ingen takdrager på en stolpe bare lav vegg står på (drager i gjerdehøyde
-  kan komme senere); trinn i én vegg (to vegger i linje med ulik høyde som deler stolpe, som på disk); veggrisset
-  tegner bunnskinnen 92 som 91.
+- **Lav vegg, resten** (V23, Bjørn 7.12.2026): hjørnehylle på lav vegg (01-skinnen henger fra toppen av en standard
+  vegg); takdrager i gjerdehøyde (kan komme senere).
 - **Gjerde** (Bjørn 7.12.2026): lav vegg med spenn fra 250 opp til 2000 c/c og én plate per spenn (over 1000 c/c),
   ellers som lav vegg (V23). Regel for å dekke åpne sider av en stand kommer senere.
 - **Felles flytt, strekk og snu for alt som tegnes som en strek** (Bjørn 7.12.2026, «messe-LEGO»): vegg, tekstilvegg,

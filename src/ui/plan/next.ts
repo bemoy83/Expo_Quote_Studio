@@ -174,7 +174,7 @@ function targetOf(p: NextInput): NextTarget | null {
         const mods = newModules(v, a, b)
         if (!mods.length) return area({ hint: pressed ? 'Veggen finnes allerede' : null })
         const text = `${mm(mods.reduce((s, m) => s + m.cc, 0))} · ${moduleSplit(mods)}`
-        return area({ edit: (x) => paintWalls(x, a, b, wallRal), hint: null, pill: pressed ? { a, b, width: 'wall', text } : undefined })
+        return area({ edit: (x) => paintWalls(x, a, b, wallRal, brush?.kind === 'wall' ? brush.top : undefined), hint: null, pill: pressed ? { a, b, width: 'wall', text } : undefined })
       })
     }
     if (pens.beamTool) {

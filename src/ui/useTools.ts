@@ -61,7 +61,7 @@ export function useTools({ v, res, motifs, onPick, onErase }: ToolsInput) {
   /** The pen a drawing tool starts with: the one it last drew, else the first in use on the stand. */
   const penFor = (t: PenTool): Brush => {
     const last = pens[t]
-    if (last) return last.kind === 'wall' ? { kind: 'wall', ral: wallRal } : last
+    if (last) return last.kind === 'wall' ? { ...last, ral: wallRal } : last
     if (t === 'wall') return { kind: 'wall', ral: wallRal }
     if (t === 'floor') return { kind: 'floor', product: Object.keys(res.keyFigures.floor)[0] ?? '5902' }
     if (t === 'fabric') return { kind: 'textile' }

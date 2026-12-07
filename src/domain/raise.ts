@@ -8,8 +8,12 @@ import { raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rule
 import { syncRooms } from './rooms';
 import { fullTextileHeight, lowFrameHeight, textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
-import type { Variant, Wall } from './types';
-import { isStandWall } from './walls';
+import type { Point, Variant, Wall } from './types';
+import { isStandWall, standWallSide } from './walls';
+import { moduleCount, moduleEnd, moduleStart, pointAlong, wallDirection } from './grid';
+import { nextId } from './ids';
+import { replaceWalls } from './replaceWalls';
+import { dot, samePoint } from './geom';
 import { openingsOf } from './doorList';
 
 /** The wall with its top at `top` mm from the floor (a raise of V19 over the standard), or back to the standard 2540
@@ -85,4 +89,59 @@ export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant
   const up = setWallTop(v, m.wall.id, top, rules);
   // The frame keeps its size and place: a raise changes nothing on it
   return updateTextile(up, rules, textileId, { height });
+}
+
+/**
+ * A step in one wall (Byggeregel V21, V23, Bjørn 7.12.2026): felt `module` of the wall at its own height. The wall is
+ * parted into walls in line round the felt, sharing their posts (the higher wall's post wins, V21); the felt then joins a
+ * wall in line beside it that already has that height (and colour), so a run of felts at one height is one wall.
+ * Everything on the wall keeps its place (replaceWalls). A room's side is the room's, and is not parted.
+ */
+export function setFeltTop(v: Variant, wallId: string, module: number, top: number | undefined, rules: Rules = RULES): Variant {
+  const w = v.walls.find((x) => x.id === wallId);
+  if (!w || w.room || module < 0 || module >= moduleCount(w)) return v;
+  if (moduleCount(w) === 1) return joinInLine(setWallTop(v, wallId, top, rules), wallId, rules);
+  const ids = v.walls.map((x) => x.id);
+  const prefix = isStandWall(w) ? `side-${standWallSide(w)}-` : 'w';
+  const piece = (i0: number, i1: number, id: string): Wall => {
+    const { breaks: _b, ...rest } = w;
+    return { ...rest, id, from: pointAlong(w, moduleStart(w, i0)), to: pointAlong(w, moduleEnd(w, i1 - 1)) };
+  };
+  const fresh = () => {
+    const id = nextId(ids, prefix);
+    ids.push(id);
+    return id;
+  };
+  const n = moduleCount(w);
+  const before = module > 0 ? [piece(0, module, w.id)] : [];
+  const mid = piece(module, module + 1, before.length ? fresh() : w.id);
+  const after = module + 1 < n ? [piece(module + 1, n, fresh())] : [];
+  const parted = replaceWalls(v, v.walls.flatMap((x) => (x.id === wallId ? [...before, mid, ...after] : [x])));
+  const raised = setWallTop(parted, mid.id, top, rules);
+  return raised === parted ? v : joinInLine(raised, mid.id, rules);
+}
+
+/** The wall `wallId` joined with a wall in line touching it end to end, of the same height, colour and kind, both
+ *  running the same way: one wall again. Repeated until none is left. */
+function joinInLine(v: Variant, wallId: string, rules: Rules): Variant {
+  const w = v.walls.find((x) => x.id === wallId);
+  if (!w) return v;
+  const d = wallDirection(w);
+  const same = (p: Point, q: Point) => samePoint(p, q);
+  const x = v.walls.find(
+    (o) =>
+      o.id !== w.id &&
+      !o.room &&
+      !w.room &&
+      isStandWall(o) === isStandWall(w) &&
+      standWallSide(o) === standWallSide(w) &&
+      o.plate === w.plate &&
+      wallTop(o, rules) === wallTop(w, rules) &&
+      dot(wallDirection(o), d) > 1 - 1e-6 &&
+      (same(o.to, w.from) || same(o.from, w.to)),
+  );
+  if (!x) return v;
+  const joined: Wall = { ...x, from: same(x.to, w.from) ? x.from : w.from, to: same(x.to, w.from) ? w.to : x.to };
+  const { breaks: _b, ...plainJoined } = joined;
+  return joinInLine(replaceWalls(v, v.walls.filter((o) => o.id !== w.id).map((o) => (o.id === x.id ? plainJoined : o))), x.id, rules);
 }

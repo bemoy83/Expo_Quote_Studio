@@ -8,7 +8,8 @@ import { felt as feltBox, type FaceSide } from '../../../domain/faces'
 import { printsOn } from '../../../domain/print'
 import { highWarning, offRow, shelfBlocked, tooHigh } from '../../../domain/shelves/model'
 import type { Foil, Opening, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
-import type { Rules } from '../../../rules/rules'
+import { isLow, wallTop, type Rules } from '../../../rules/rules'
+import { rules } from '../../env'
 import { hintLine, REUSE_NOTE } from '../drawerText'
 import { isStandWall, wallLabel } from '../../../domain/walls'
 import { RECIPES } from '../../../foga/recipes'
@@ -25,7 +26,8 @@ export function wallTitle(v: Variant, w: Wall, T?: TextileWall, F?: Foil, S?: Sh
   const room = w.room && v.rooms.find((r) => r.id === w.room!.id)
   if (room) return `${roomName(room)} ${roomSize(room)} · vegg`
   const label = wallLabel(w)
-  return label === 'Innervegg' ? label : `Standvegg · ${label.toLowerCase()}`
+  if (label === 'Innervegg') return isLow(w, rules) ? `Lav vegg ${wallTop(w, rules)}` : label
+  return `Standvegg · ${label.toLowerCase()}`
 }
 
 /** The line under the title: the frame's size and cloth, the decal's plate and size, or what the wall holds. */

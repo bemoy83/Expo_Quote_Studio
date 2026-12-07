@@ -4,7 +4,8 @@
 // with an opening in hand; then a bakrom to add.
 import { Blinds, BrickWall, Box, DoorClosed } from 'lucide-react'
 import { shortName } from '../../../catalog/lookup'
-import { catalog } from '../../env'
+import { catalog, rules } from '../../env'
+import { standardTop, wallFeet, wallTops } from '../../../rules/rules'
 import type { Brush } from '../../tools'
 import { openingLabel, openingPen, openingProducts, openingShown, penColour, withColour, withOpening, type WallPen } from '../../wallPen'
 import { fabricSwatches, ralSwatches } from '../swatches'
@@ -74,6 +75,19 @@ export function WallPicks({ p, head, more }: QuickCtx) {
           title={{ on: 'Fin · 250-steg fra en 250-node · trykk for hele meter igjen', off: 'Fin · tegn vegg i 250-steg fra en 250-node · på desktop også Shift' }}
         />
       )}
+      {/* Lav vegg (V23): the height a new wall gets, the standard or one of the lower; raised in the wall drawer */}
+      {brush.kind === 'wall' &&
+        wallTops(rules)
+          .filter(({ top }) => top <= standardTop(rules))
+          .map(({ top }) => {
+            const on = (brush.top ?? standardTop(rules)) === top
+            const std = top === standardTop(rules)
+            return (
+              <QBtn key={top} on={on} setting title={std ? 'Standard systemvegg, 2540' : `Lav vegg ${top} · stolpe ${top - wallFeet(rules)} på fot, 92 oppe og nede`} label={String(top)} onClick={() => onPick(std ? { kind: 'wall', ral: brush.ral } : { ...brush, top })}>
+                <span className="num">{top}</span>
+              </QBtn>
+            )
+          })}
       {opening && (
         <>
           {openingProducts(products).map((x) => {

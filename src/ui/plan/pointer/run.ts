@@ -83,6 +83,6 @@ export const run: DragHandlers<'run'> = {
     }
     if (brush?.kind !== 'wall') return
     // A room the stroke closes is chosen by App's onEdit, with its grips (R8)
-    c.onEdit(() => paintWalls(v, a, b, brush.ral))
+    c.onEdit(() => paintWalls(v, a, b, brush.ral, brush.top))
   },
 }
