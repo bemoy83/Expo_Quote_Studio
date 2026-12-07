@@ -3,7 +3,7 @@
 // posts, rails and felts from here instead of working them out on its own. A standard wall: one post, bottom and top
 // rail, one felt (V2–V5). A raised wall (V18, V20): the standard section with a 94 joined on, the old top rail becoming
 // the middle rail, a 292 top rail and an upper felt. Heights in mm from the top of the post's foot (add the feet for
-// the floor).
+// the floor). A lower wall (lav vegg): a shorter post with 92 at the bottom and the top, its plate as the counter's.
 import { fogaPart } from './parts';
 import { RECIPES, type Recipes } from './recipes';
 
@@ -48,6 +48,21 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
   const into = r.wall.plate.h - (post - top - bottom);
   const rails: SectionRail[] = [{ profile: r.wall.bottomRail, role: 'bottom', y0: 0, y1: bottom }];
   const felts: SectionFelt[] = [{ y0: bottom, y1: post - top, plate: r.wall.plate.h, upper: false }];
+  // Lav vegg (Bjørn 7.12.2026): a shorter post of the same stock lengths, 92 at the bottom and the top, and the plate
+  // the counter has (Disker og podier): the light opening plus what it goes into each 92's channel
+  if (height < post) {
+    const low = railHeight(r.counter.bottomRail);
+    const inCh = r.counter.channel.depth - r.counter.platePlay / 2;
+    return {
+      height,
+      posts: [height],
+      rails: [
+        { profile: r.counter.bottomRail, role: 'bottom', y0: 0, y1: low },
+        { profile: r.counter.bottomRail, role: 'top', y0: height - low, y1: height },
+      ],
+      felts: [{ y0: low, y1: height - low, plate: height - 2 * low + 2 * inCh, upper: false }],
+    };
+  }
   const len = height - post;
   if (len <= 0) return { height: post, posts: [post], rails: [...rails, { profile: r.wall.topRail, role: 'top', y0: post - top, y1: post }], felts };
   const up = railHeight(r.wall.raise.topRail);

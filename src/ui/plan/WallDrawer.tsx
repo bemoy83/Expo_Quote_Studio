@@ -25,7 +25,7 @@ import { wallLength, wallModules } from '../../domain/grid'
 import type { DoorSurface, Motif, Variant } from '../../domain/types'
 import { builtModules, isStandWall, wallLabel, wallParts } from '../../domain/walls'
 import { setWallTop } from '../../domain/raise'
-import { raiseLen, wallHeight, wallTop, wallTops } from '../../rules/rules'
+import { raiseLen, standardTop, wallFeet, wallHeight, wallTop, wallTops } from '../../rules/rules'
 import { needsLift } from '../../cost/model'
 import { wallHeld } from './raiseDrawing'
 import { INK_FAINT, LAYER_COLOR } from '../colors'
@@ -278,7 +278,7 @@ export function WallDrawer(p: Props) {
                   label="Veggens høyde"
                   value={wallTop(w, rules)}
                   onChange={(top) => p.onEdit((x) => setWallTop(x, w.id, top, rules))}
-                  options={wallTops(rules).map(({ len, top }) => ({ value: top, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : 'Standard systemvegg' }))}
+                  options={wallTops(rules).map(({ len, top }) => ({ value: top, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : top < standardTop(rules) ? `Lav vegg: stolpe ${top - wallFeet(rules)} mm på fot, 92 oppe og nede` : 'Standard systemvegg' }))}
                 />
               </Section>
             )}

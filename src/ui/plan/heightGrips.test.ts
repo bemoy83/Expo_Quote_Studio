@@ -103,7 +103,9 @@ describe('V19: the height grip of a system wall', () => {
     expect(heightOf(up, on)).toBe(3.58)
     expect(heightLabel(up, on)).toBe('3580')
     expect(dragHeight(up, on, 9, false).walls[0].top).toBe(5030)
-    expect(dragHeight(up, on, 2, false).walls[0].top).toBeUndefined()
+    expect(dragHeight(up, on, 2.6, false).walls[0].top).toBeUndefined()
+    // Lav vegg: under the standard the lower walls' tops
+    expect(dragHeight(up, on, 2, false).walls[0].top).toBe(2090)
     expect(dragHeight(v0, on, 2.6, false)).toBe(v0)
   })
 })

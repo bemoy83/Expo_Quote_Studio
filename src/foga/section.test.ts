@@ -22,3 +22,12 @@ describe('wallSection (motor 2): one module at a height, from the post foot up',
     expect(upperFeltOf(2490, 540)).toEqual(s.felts[1]);
   });
 });
+
+describe('lav vegg: a shorter post, 92 top and bottom, the counter plate', () => {
+  it.each([[540, 476], [1040, 976], [1540, 1476], [2040, 1976]])('post %i: plate %i', (post, plate) => {
+    const s = wallSection(post, 2490);
+    expect(s.posts).toEqual([post]);
+    expect(s.rails.map((r) => r.profile)).toEqual(['92', '92']);
+    expect(s.felts).toEqual([{ y0: 40, y1: post - 40, plate, upper: false }]);
+  });
+});

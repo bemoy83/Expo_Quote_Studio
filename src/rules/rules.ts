@@ -128,8 +128,19 @@ export const raiseTop = (len: number, r: Rules = RULES) => standardTop(r) + len;
 export const wallTop = (w: { top?: number }, r: Rules = RULES) => w.top ?? standardTop(r);
 /** How much of a 94 is joined onto a wall's posts (Byggeregel V18), mm: its top over the standard, 0 when not raised. */
 export const raiseLen = (w: { top?: number }, r: Rules = RULES) => Math.max(0, wallTop(w, r) - standardTop(r));
-/** The heights a wall can have (V19), lowest first: its top, mm, and the raise that gives it (0: standard). */
-export const wallTops = (r: Rules = RULES) => [0, ...r.wall.raise.lengths].map((len) => ({ len, top: len ? raiseTop(len, r) : standardTop(r) }));
+/** A wall's feet, mm: 50. */
+export const wallFeet = (r: Rules = RULES) => Math.round(r.wall.feet * 1000);
+/** Lav vegg (Bjørn 7.12.2026): the posts a lower wall stands on, mm, the same stock lengths of 94 as a raise, shorter than
+ *  the standard post; its top is the post on its foot. */
+export const lowPosts = (r: Rules = RULES) => r.wall.raise.lengths.filter((l) => l < standardPost(r));
+/** Whether a wall is lower than the standard (lav vegg). */
+export const isLow = (w: { top?: number }, r: Rules = RULES) => wallTop(w, r) < standardTop(r);
+/** The heights a wall can have, lowest first: lav vegg on each of `lowPosts`, the standard, then each raise of V19. Its
+ *  top, mm, and the raise that gives it (0: none). */
+export const wallTops = (r: Rules = RULES) => [
+  ...lowPosts(r).map((post) => ({ len: 0, top: post + wallFeet(r) })),
+  ...[0, ...r.wall.raise.lengths].map((len) => ({ len, top: len ? raiseTop(len, r) : standardTop(r) })),
+];
 
 /** Only the assumptions set on Kostgrunnlag › Regler: the rest follow the app's current defaults, so a new default reaches a
  *  browser that has stored assumptions (it did not before: the whole set was stored and frozen). */
