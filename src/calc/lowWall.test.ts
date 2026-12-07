@@ -9,6 +9,8 @@ import { addFoil } from '../domain/decor';
 import { wallFelt } from '../domain/faces';
 import { addShelf } from '../domain/shelves/edit';
 import { shelfFits, shelfTop } from '../domain/shelves/model';
+import { addTextile } from '../domain/textile/inFrame';
+import { wallTextiles } from '../domain/textile/mounts';
 import { createVariant } from '../domain/variant';
 import { bom } from '../foga/engine';
 import { bomSizes } from '../foga/fromVariant';
@@ -80,5 +82,17 @@ describe('V23 lav vegg', () => {
     expect(segs.map((x) => x.length)).toEqual([2]);
     const onEnd = { ...low, innerBeams: [{ id: 'b1', from: [1, 0] as [number, number], to: [1, 2] as [number, number] }] };
     expect(calc(onEnd, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 3 }]);
+  });
+
+  it('a textile frame on it follows its height, also when the wall is raised or lowered', () => {
+    const r = addTextile(low, RULES, id, 1, 1.5);
+    if (!r) throw new Error('no frame');
+    expect(wallTextiles(r.v).find((t) => t.id === r.id)!.height).toBe(1.09);
+    const up = setWallTop(r.v, id, 2540);
+    expect(wallTextiles(up).find((t) => t.id === r.id)!.height).toBeUndefined();
+    const down = setWallTop(up, id, 590);
+    expect(wallTextiles(down).find((t) => t.id === r.id)!.height).toBe(0.59);
+    const frame = calc(down, RULES, DEFAULT_CATALOG, EXHIBITOR).production.pieces.find((p) => p.textileId === r.id)!;
+    expect(frame.top).toBe(590);
   });
 });

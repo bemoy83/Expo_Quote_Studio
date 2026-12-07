@@ -6,7 +6,7 @@
 import { shelfTop } from './shelves/model';
 import { raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';
 import { syncRooms } from './rooms';
-import { textileHeight, updateTextile } from './textile/inFrame';
+import { fullTextileHeight, lowFrameHeight, textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
 import type { Variant, Wall } from './types';
 import { isStandWall } from './walls';
@@ -16,11 +16,23 @@ import { openingsOf } from './doorList';
  *  without it. The standard is never stored. */
 export function setWallTop(v: Variant, wallId: string, top: number | undefined, rules: Rules = RULES): Variant {
   const w = v.walls.find((x) => x.id === wallId);
+  const next = topOnly(v, wallId, top, rules);
+  if (next === v || !w) return next;
+  // A frame on a lav vegg follows the wall's height (V23): lowered with it, and back to the full frame when the wall is
+  // standard again
+  const was = lowFrameHeight(w, rules);
+  const now = lowFrameHeight(next.walls.find((x) => x.id === wallId), rules);
+  return wallTextiles(next)
+    .filter((t) => t.wallId === wallId && (now !== undefined || (was !== undefined && Math.abs(textileHeight(t, rules) - was) < 1e-6)))
+    .reduce((x, t) => updateTextile(x, rules, t.id, { height: now ?? fullTextileHeight(rules) }), next);
+}
+
+function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rules): Variant {
+  const w = v.walls.find((x) => x.id === wallId);
   const to = top === standardTop(rules) ? undefined : top;
-  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026)
   if (!w || w.top === to) return v;
-  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); a wall with a door or curtain, a shelf over the
-  // lower wall's highest (H4), or a textile frame is not lowered. Print and decals are fitted to the lower felt.
+  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); a wall with a door or curtain, or a shelf over the
+  // lower wall's highest (H4), is not lowered. Print and decals are fitted to the lower felt, frames follow (setWallTop).
   if (to !== undefined && to < standardTop(rules) && (isStandWall(w) || carries(v, rules, { ...w, top: to }))) return v;
   if (w.room) {
     const { id, side } = w.room;
@@ -35,12 +47,10 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
   return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
 }
 
-/** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain, a shelf over
- *  its highest, or a textile frame. */
+/** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain, or a shelf
+ *  over its highest. */
 const carries = (v: Variant, rules: Rules, w: Wall) =>
-  openingsOf(v).some((o) => o.wallId === w.id) ||
-  (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6) ||
-  wallTextiles(v).some((t) => t.wallId === w.id);
+  openingsOf(v).some((o) => o.wallId === w.id) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6);
 
 const withTop = (w: Wall, top: number | undefined): Wall => {
   const { top: _, ...rest } = w;
