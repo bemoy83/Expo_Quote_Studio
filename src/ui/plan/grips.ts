@@ -7,12 +7,7 @@ import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
 import { textileFrameOf } from '../../foga/recipes'
 import { furthest, stepsOf, turnOf, type GripKind, type RunEnd } from '../../domain/grips'
-import { wallGripEnds, stretchWall } from '../../domain/wallEnds'
-import { stretchInnerBeam } from '../../domain/innerBeams'
-import { BEAM_UNIT, TEXTILE_UNIT } from '../../domain/runDraw'
 import { textileStepOf } from '../../domain/textile/limits'
-import { standardRuns } from '../../calc/beams/beams'
-import { freeGripEnds, stretchFreeTextile } from '../../domain/textile/free'
 import { groupOf, type Part } from '../../domain/joints'
 import { cornerGrips, dragCorner, groupBox, segOf, turnGroup } from '../../domain/groupGrips'
 import { footprintBox, objectBoxes, objectFootprint, rotateObject, setMembers, settleAll, union } from '../../domain/objects'
@@ -30,10 +25,10 @@ import { mm } from './dims'
 import type { Box } from './nextArea'
 import type { PlanSelection } from './selection'
 import { freeTextiles, mountedOn } from '../../domain/textile/mounts'
-import { stretchFrame } from '../../domain/textile/inFrame'
 import { textileDoors, turnFreeDoor } from '../../domain/textile/door'
 import { moveFlexDoor, moveTextileDoor } from './pointer/opening'
 import { midOf } from '../../domain/geom'
+import { LINE_ENDS, type LineEnds, type LineKind } from './lineEnds'
 
 /** What a grip belongs to, and which of its grips it is. */
 export type GripOn =
@@ -51,7 +46,7 @@ export type GripOn =
   /** A free end of a chosen inner wall or free-standing textile wall, either end of a textile frame on a system wall
    *  (`frame`, X12) or of a drawn takdrager: moves along it (wallEnds.ts, textile/free.ts, textile/inFrame.ts,
    *  innerBeams.ts). */
-  | { type: 'end'; what: 'wall' | 'textile' | 'frame' | 'beam'; id: string; end: RunEnd }
+  | { type: 'end'; what: LineKind; id: string; end: RunEnd }
   /** Out from the bottom right corner of a piece of furniture or a counter: turns it round its middle, 90° a step, 15° with
    *  Shift or Fin (furniture only; a counter turns by quarters). */
   | { type: 'rotate'; id: string }
@@ -119,18 +114,23 @@ function doorGrip(v: Variant, s: PlanSelection): PlanGrip | null {
  *  with the grips of its group (M6); else null. */
 function endGrips(v: Variant, s: PlanSelection): PlanGrip[] | null {
   const wall = s.wallId && !s.openingId && !s.textileId && !s.foilId && !s.shelfId && s.felt === undefined ? v.walls.find((w) => w.id === s.wallId) : undefined
-  if (wall && !wall.room && !wall.id.startsWith('side'))
-    return [...wallGripEnds(v, wall).map((end): PlanGrip => ({ on: { type: 'end', what: 'wall', id: wall.id, end }, kind: 'end', at: wall[end] })), ...groupGrips(v, { kind: 'wall', id: wall.id })]
+  if (wall && !wall.room && !wall.id.startsWith('side')) return [...lineEndGrips(v, 'wall', wall.id), ...groupGrips(v, { kind: 'wall', id: wall.id })]
   if (wall) return []
   const t = s.textileId ? freeTextiles(v).find((x) => x.id === s.textileId) : undefined
-  if (t) return [...freeGripEnds(v, t).map((end): PlanGrip => ({ on: { type: 'end', what: 'textile', id: t.id, end }, kind: 'end', at: t[end] })), ...groupGrips(v, { kind: 'textile', id: t.id })]
+  if (t) return [...lineEndGrips(v, 'textile', t.id), ...groupGrips(v, { kind: 'textile', id: t.id })]
   // A frame on a system wall: both ends, also one in a 92LTX corner, which a drag takes out of it (X12)
   const f = s.textileId && mountedOn(v, s.textileId) ? v.textiles.find((x) => x.id === s.textileId) : undefined
-  if (f) return (['from', 'to'] as const).map((end): PlanGrip => ({ on: { type: 'end', what: 'frame', id: f.id, end }, kind: 'end', at: f[end] }))
+  if (f) return lineEndGrips(v, 'frame', f.id)
   // A drawn takdrager: both ends (Byggeregel T8)
   const b = s.beamId ? v.innerBeams?.find((x) => x.id === s.beamId) : undefined
-  if (b) return (['from', 'to'] as const).map((end): PlanGrip => ({ on: { type: 'end', what: 'beam', id: b.id, end }, kind: 'end', at: b[end] }))
+  if (b) return lineEndGrips(v, 'beam', b.id)
   return null
+}
+
+/** The end grips of a line (lineEnds.ts). */
+function lineEndGrips(v: Variant, what: LineKind, id: string): PlanGrip[] {
+  const run = LINE_ENDS[what].run(v, id)
+  return run ? LINE_ENDS[what].ends(v, id).map((end): PlanGrip => ({ on: { type: 'end', what, id, end }, kind: 'end', at: run[end] })) : []
 }
 
 /** Byggeregel M6: the grips of the group a chosen inner wall or textile wall is in: a corner grip where two arms meet,
@@ -310,44 +310,28 @@ function dragGroupTurn(v: Variant, part: Part, p0: Point, q: Point): GripDraw | 
   return { v: r.value, key: `turn:${r.a}`, pill: { a: [after.x0, after.y1], b: [after.x1, after.y1], text: `${(((r.a * 90) % 360) + 360) % 360}°` } }
 }
 
-/** The run an end grip moves: a wall, a textile wall or a drawn takdrager. */
-const runOf = (v: Variant, on: Extract<GripOn, { type: 'end' }>) =>
-  on.what === 'wall'
-    ? v.walls.find((w) => w.id === on.id)
-    : on.what === 'textile'
-    ? freeTextiles(v).find((t) => t.id === on.id)
-    : on.what === 'frame'
-    ? v.textiles.find((t) => t.id === on.id)
-    : v.innerBeams?.find((b) => b.id === on.id)
-
-/** An end grip dragged along its run: whole metres, 250 with Shift or Fin (500 for a takdrager, T8); a textile wall
- *  as its pen draws (Bjørn 29.11.2026): Fin on standard lengths, Fri (Alt) in 10 mm. The furthest step that works,
- *  else why not. */
+/** An end grip dragged along its line (lineEnds.ts): whole metres, the kind's fine step with Shift or Fin, its free
+ *  length with Fri where it has one. The furthest step that works, else why not. */
 function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point, q: Point, fine: boolean, free: boolean): GripDraw | null {
-  const run = runOf(v, on)
+  const line: LineEnds = LINE_ENDS[on.what]
+  const run = line.run(v, on.id)
   if (!run) return null
   // Out from the other end is plus
   const len = Math.hypot(run.to[0] - run.from[0], run.to[1] - run.from[1])
   const sign = on.end === 'to' ? 1 : -1
   const along = (sign * ((q[0] - p0[0]) * (run.to[0] - run.from[0]) + (q[1] - p0[1]) * (run.to[1] - run.from[1]))) / len
-  // With Fin the finest step it is built in (Bjørn 28.11.2026): a takdrager in 500, a wall in 250; a textile wall's end
-  // follows the pointer in 10 mm, Fin putting it on a standard length on the stand's 500 grid (X9), Fri as dragged
-  const textile = on.what === 'textile' || on.what === 'frame'
-  const how = textileStepOf(fine, textile && free)
-  const step = how !== 'metre' ? (on.what === 'beam' ? BEAM_UNIT : textile ? TEXTILE_UNIT : CELL) : 1
-  let why = on.what === 'wall' ? NO_STRETCH : on.what === 'beam' ? NO_BEAM_STRETCH : ''
-  const standard = on.what === 'beam' ? standardRuns(v, rules.beam.max) : []
+  const how = textileStepOf(fine, line.free && free)
+  const step = how !== 'metre' ? line.fine : 1
+  let why = line.no
   const at = (d: number): Variant | null => {
-    if (on.what === 'wall') return stretchWall(v, on.id, on.end, d)
-    if (on.what === 'beam') return stretchInnerBeam(v, on.id, on.end, d, standard)
-    const r = on.what === 'frame' ? stretchFrame(v, rules, on.id, on.end, d, how) : stretchFreeTextile(v, rules, on.id, on.end, d, how === 'standard' ? 'standard' : 'free')
-    if ('error' in r) why = r.error
-    return 'error' in r ? null : r.v
+    const r = line.stretch(v, on.id, on.end, d, how)
+    if (r && 'error' in r) why = r.error
+    return r && 'error' in r ? null : r
   }
   const n = stepsOf(along, step)
   const r = furthest(n, 0, (a) => at(a * step))
   if (!r || (n && !r.a)) return { error: why, key: `${why}:${n}` }
-  const after = runOf(r.value, on)!
+  const after = line.run(r.value, on.id)!
   const L = Math.hypot(after.to[0] - after.from[0], after.to[1] - after.from[1])
   // Byggeregel X9: a free-standing frame says whether it is a standard length or cut
   const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '').find((x) => x.textileId === on.id) : undefined
@@ -407,10 +391,6 @@ function dragTextileDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: 
   if ('error' in r) return r
   return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.freeDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
 }
-const NO_STRETCH = 'Veggen kan ikke gå dit: en dør, en annen vegg eller standkanten er i veien'
-
-const NO_BEAM_STRETCH = 'Takdrageren kan ikke gå dit: en vegg eller takdrager langs linjen, eller standkanten, er i veien'
-
 /** A room's grip dragged (R5): furniture it pushes into moved clear, as a release stores it; what the room gives up
  *  hatched, cell by cell; a door that had to move is told on release. */
 function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Point, q: Point, fine: boolean): GripDraw | null {
@@ -432,9 +412,6 @@ function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Poi
   }
 }
 
-/** How a textile wall's end steps (Byggeregel X9, Bjørn 29.11.2026). */
-const TEXTILE_STEPS = 'hele meter, Shift eller Fin standardlengder, Alt eller Fri fri lengde'
-
 /** The hint on a grip, pointed at or held. */
 export const gripHint = (on: GripOn, v?: Variant) =>
   on.type === 'door'
@@ -442,13 +419,7 @@ export const gripHint = (on: GripOn, v?: Variant) =>
     : on.type === 'textileDoor'
     ? 'Dra for å flytte døren · langs veggen, til en åpning eller ut på gulvet · hele meter, Fin 250, Fri 10 mm'
     : on.type === 'end'
-    ? on.what === 'beam'
-      ? 'Dra for å forlenge eller korte takdrageren · hele meter, Shift eller Fin halve meter'
-      : on.what === 'frame'
-      ? `Dra for å forlenge eller korte rammen · inn i hjørnet gir 92LTX · ${TEXTILE_STEPS}`
-      : on.what === 'wall'
-      ? 'Dra for å forlenge eller korte veggen · hele meter, Shift eller Fin 250'
-      : `Dra for å forlenge eller korte tekstilveggen · ${TEXTILE_STEPS}`
+    ? LINE_ENDS[on.what].hint
     : on.type === 'rotate'
     ? v?.objects.find((o) => o.id === on.id)?.sections
       ? 'Dra for å rotere · 90°'
