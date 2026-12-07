@@ -1,24 +1,17 @@
 // What is selected in the plan (and 3D): one wall, room, object, frame, decal, shelf, door, beam or lane, and the wall face shown.
-import { openingsOf } from '../../domain/doorList';
-import { removeFoil } from '../../domain/decor'
-import { doorFace, openingById, removeOpening } from '../../domain/doors'
+import { openingsOf } from '../../domain/doorList'
+import { doorFace, openingById } from '../../domain/doors'
 import type { DoorSurface } from '../../domain/types'
 import { faces, type FaceSide } from '../../domain/faces'
-import { removeLane } from '../../domain/floor/edit'
-import { removeFill } from '../../domain/floor/rollFill'
-import { removeInnerBeam } from '../../domain/innerBeams'
-import { removeSet } from '../../domain/objects'
-import { removeRoom } from '../../domain/rooms'
-import { removeShelves } from '../../domain/shelves/edit'
 import { shelfRow, shelvesOf } from '../../domain/shelves/model'
 import type { FaceKey } from '../../domain/textile/free'
 
 import type { FloorTile, Foil, FreeTextile, InnerBeam, Opening, PlacedObject, Point, Room, Shelf, TextileWall, Variant, Wall } from '../../domain/types'
 import { freeCorners, wallCorners, type FreeCorner, type WallCorner } from '../../domain/textile/cornerJoin'
 import { freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
-import { removeTextile, seenFaces } from '../../domain/textile/edit'
-import { doorBuilt, removeTextileDoor, textileDoors, type DoorAt } from '../../domain/textile/door'
-import { removeTextileRoom, textileRooms, type TextileRoomAt } from '../../domain/textile/rooms'
+import { seenFaces } from '../../domain/textile/edit'
+import { doorBuilt, textileDoors, type DoorAt } from '../../domain/textile/door'
+import { textileRooms, type TextileRoomAt } from '../../domain/textile/rooms'
 
 export interface PlanSelection {
   wallId?: string
@@ -147,6 +140,9 @@ export type Chosen =
   | { kind: 'textileRoom'; at: TextileRoomAt }
   | OnWall
 
+/** One kind of what is chosen. */
+export type ChosenOf<K extends Chosen['kind']> = Extract<Chosen, { kind: K }>
+
 /**
  * What the selection is about in `v`, or null when it is gone (or nothing is selected). A frame, decal or shelf that is
  * gone (undone) leaves its wall chosen. The face is the one the selection names, else the one a door's drawer shows, else
@@ -228,44 +224,6 @@ export function doorWall(v: Variant, sel: PlanSelection): PlanSelection {
   const o = openingsOf(v).find((x) => x.id === sel.openingId)
   const w = o && v.walls.find((x) => x.id === o.wallId)
   return o && w ? { wallId: w.id, side: sel.side ?? doorFace(v, w, o) } : {}
-}
-
-/** Delete (or Backspace) on the selection: what it removes, and what is selected after. Null when nothing is removed. */
-export function deleteSelection(v: Variant, sel: PlanSelection): { edit: (v: Variant) => Variant; select: PlanSelection } | null {
-  const k = kindOf(sel)
-  // A frame, decal or shelf: the wall drawer stays on its face
-  const onFace = { wallId: sel.wallId, side: sel.side }
-  switch (k?.kind) {
-    case 'fill':
-      return { edit: (x) => removeFill(x, k.id), select: {} }
-    case 'lane':
-      return { edit: (x) => removeLane(x, sel.lane!), select: {} }
-    // On a wall the wall drawer stays on its face; on foot plates nothing is left chosen
-    case 'textileDoor':
-      return { edit: (x) => removeTextileDoor(x, k.id), select: {} }
-    case 'textile': {
-      const on = mountedOn(v, k.id)
-      return { edit: (x) => removeTextile(x, k.id), select: on ? { wallId: on.wall.id, side: on.side } : {} }
-    }
-    case 'foil':
-      return { edit: (x) => removeFoil(x, k.id), select: onFace }
-    case 'shelf':
-      return { edit: (x) => removeShelves(x, chosenShelves(x, sel)), select: onFace }
-    case 'beam':
-      return { edit: (x) => removeInnerBeam(x, k.id), select: {} }
-    case 'room':
-      return { edit: (x) => removeRoom(x, k.id), select: {} }
-    case 'textileRoom':
-      return { edit: (x) => removeTextileRoom(x, k.id), select: {} }
-    // The wall drawer stays open on the wall the door stood in
-    case 'opening':
-      return { edit: (x) => removeOpening(x, k.id), select: doorWall(v, sel) }
-    // A piece of a furniture set takes its set with it, as it moves and turns with it (Bjørn 14.11.2026); Tøm erases one
-    case 'object':
-      return { edit: (x) => removeSet(x, k.id), select: {} }
-    default:
-      return null
-  }
 }
 
 /** The shelves a selection acts on: the chosen shelf's row, or only that shelf with `shelfOnly` (Bjørn 9.11.2026). */

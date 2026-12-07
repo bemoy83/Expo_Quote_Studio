@@ -10,7 +10,7 @@ import { createVariant } from '../../../domain/variant';
 import { builtModules, standWallKeys } from '../../../domain/walls';
 import { RULES } from '../../../rules/rules';
 import { planScale } from '../planScale';
-import { deleteSelection } from '../selection';
+import { deleteSelection } from '../selected';
 import { eraseTargetAt } from './erase';
 import { planHits } from './hits';
 import { startSelect } from './select';

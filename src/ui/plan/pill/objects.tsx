@@ -10,14 +10,13 @@ import { counterName, idx, place } from '../../env'
 import { mm } from '../../format'
 import { objectFamily } from '../../objectFamily'
 import { FinBtn, QBtn, Sep, Sw } from '../quick/parts'
-import type { Chosen } from '../selection'
+import type { ChosenOf } from '../selection'
 import { turnObject } from '../turn'
 import { Colours, type Content, type PillActions } from './parts'
 
-type Of<K extends Chosen['kind']> = Extract<Chosen, { kind: K }>
 
 /** A room: «Fin» (ui/fine.tsx) makes its drags move and stretch it in 250, as Shift + drag on desktop (Byggeregel R5). */
-export function roomPill(_p: PillActions, c: Of<'room'>, remove: () => void): Content {
+export function roomPill(_p: PillActions, c: ChosenOf<'room'>, remove: () => void): Content {
   const r = c.room
   return {
     name: roomName(r),
@@ -33,7 +32,7 @@ export function roomPill(_p: PillActions, c: Of<'room'>, remove: () => void): Co
 
 /** A room of textile walls (Byggeregel X22): its name, one of the room names, and Delete takes it with its walls. A
  *  drag on its floor moves it with its walls (M2). */
-export function textileRoomPill(p: PillActions, c: Of<'textileRoom'>, remove: () => void): Content {
+export function textileRoomPill(p: PillActions, c: ChosenOf<'textileRoom'>, remove: () => void): Content {
   const { room, area } = c.at
   const name = textileRoomName(room)
   return {
@@ -53,7 +52,7 @@ export function textileRoomPill(p: PillActions, c: Of<'textileRoom'>, remove: ()
   }
 }
 
-export function beamPill(_p: PillActions, c: Of<'beam'>, remove: () => void): Content {
+export function beamPill(_p: PillActions, c: ChosenOf<'beam'>, remove: () => void): Content {
   const b = c.beam
   // «Fin» (ui/fine.tsx): drags move it across in 50 mm steps, off the 1 m grid, as Shift + drag on desktop (Byggeregel T15)
   const Across = b.from[1] === b.to[1] ? MoveVertical : MoveHorizontal
@@ -69,7 +68,7 @@ export function beamPill(_p: PillActions, c: Of<'beam'>, remove: () => void): Co
   }
 }
 
-export function objectPill(p: PillActions, c: Of<'object'>, remove: () => void): Content {
+export function objectPill(p: PillActions, c: ChosenOf<'object'>, remove: () => void): Content {
   const { v, onEdit } = p
   const o = c.object
   const f = idx.byArtnr.get(o.product)

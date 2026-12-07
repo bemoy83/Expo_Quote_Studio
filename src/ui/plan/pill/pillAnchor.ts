@@ -1,16 +1,13 @@
 // Where the selection pill stands (docs/pille-og-skuff.md): over the selected object, or under it when there is no
 // room. For a wall (and a door, frame or decal in it) on the side away from the stand's centre, opposite its module
 // chain (arbeidstegning.md A5); on a stand edge it clears the totals and the side name outside. Pure, in model
-// metres and screen pixels, so it can be tested without a plan; SelectionPill.tsx turns it into a place on screen.
-import { footprintBox, objectBoxes, objectFootprint } from '../../../domain/objects'
-import { shelfBox } from '../../../domain/shelves/model'
-import { CELL, moduleStart, pointAlong, wallLength } from '../../../domain/grid'
+// metres and screen pixels, so it can be tested without a plan; SelectionPill.tsx turns it into a place on screen. Which
+// anchor each kind of selection takes: ../selected.ts.
+import { CELL, pointAlong } from '../../../domain/grid'
 import type { FloorTile, Point, Variant, Wall } from '../../../domain/types'
 import { isPerimeterWall } from '../../../domain/walls'
-import { place } from '../../env'
 import { counterDimSides, DIM_NEAR, DIM_TOTAL } from '../dims'
 import { awayFrom } from './pillPlace'
-import { chosen, type PlanSelection } from '../selection'
 
 export type PillDir = 'up' | 'down' | 'left' | 'right'
 
@@ -37,7 +34,7 @@ const opposite: Record<PillDir, PillDir> = { up: 'down', down: 'up', left: 'righ
  * Along a wall from t0 to t1: away from the stand's centre, else on the stand side past the module chain. A vertical
  * wall seldom has room beside it for a wide pill, so it tries over its top end and under its bottom end in between.
  */
-function wallAnchor(v: Variant, w: Wall, t0: number, t1: number): PillAnchor {
+export function wallAnchor(v: Variant, w: Wall, t0: number, t1: number): PillAnchor {
   const a = pointAlong(w, t0)
   const b = pointAlong(w, t1)
   const n = awayFrom(w.from, w.to, [v.stand.width / 2, v.stand.depth / 2])
@@ -56,14 +53,14 @@ function wallAnchor(v: Variant, w: Wall, t0: number, t1: number): PillAnchor {
 /** Past the end of a vertical wall: clear of the totals and side name when the end is on the front or back edge. */
 const endGap = (v: Variant, p: Point) => (p[1] <= 0 || p[1] >= v.stand.depth ? PILL_PAST_NAME : PILL_GAP)
 
-function box(ps: Point[]) {
+export function box(ps: Point[]) {
   const xs = ps.map((p) => p[0])
   const ys = ps.map((p) => p[1])
   return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }
 }
 
 /** Over the box, else under it; clear of the totals and side name where the box meets the back or front edge. */
-const over = (v: Variant, b: { x0: number; y0: number; x1: number; y1: number }): PillAnchor => ({
+export const over = (v: Variant, b: { x0: number; y0: number; x1: number; y1: number }): PillAnchor => ({
   ...b,
   tries: [
     { dir: 'up', gap: b.y0 <= 1e-9 ? PILL_PAST_NAME : PILL_GAP },
@@ -73,7 +70,7 @@ const over = (v: Variant, b: { x0: number; y0: number; x1: number; y1: number })
 
 /** A chosen counter: past its width chain (K8), which stands toward the stand's middle where there is room, so the
  *  pill never covers a measure nor the aisle a counter often stands by (Bjørn 12.11.2026); else on the other side. */
-function counterAnchor(v: Variant, b: { x0: number; y0: number; x1: number; y1: number }): PillAnchor {
+export function counterAnchor(v: Variant, b: { x0: number; y0: number; x1: number; y1: number }): PillAnchor {
   const { dy } = counterDimSides(v, { x: [b.x0, b.x1], y: [b.y0, b.y1] })
   const tries = over(v, b).tries
   const chain = tries.find((t) => t.dir === (dy > 0 ? 'down' : 'up'))!
@@ -81,53 +78,7 @@ function counterAnchor(v: Variant, b: { x0: number; y0: number; x1: number; y1: 
   return { ...b, tries: [{ dir: chain.dir, gap: Math.max(chain.gap, PILL_PAST_CHAIN) }, free] }
 }
 
-/** The pill's anchor for a selection, or null when there is nothing to anchor to (it was removed). */
-export function pillAnchor(v: Variant, sel: PlanSelection): PillAnchor | null {
-  const c = chosen(v, sel)
-  if (!c) return null
-  switch (c.kind) {
-    case 'corner':
-    case 'freeCorner':
-      return over(v, box([c.corner.at]))
-    case 'opening': {
-      const m = moduleStart(c.wall, c.opening.module)
-      return wallAnchor(v, c.wall, m, m + place.rules.wall.cc)
-    }
-    case 'shelf': {
-      const b = shelfBox(v, place.rules, c.shelf)
-      return b ? over(v, b) : null
-    }
-    // A frame or decal: along the whole wall, as the wall
-    case 'textile':
-    case 'foil':
-    case 'wall':
-      return wallAnchor(v, c.wall, 0, wallLength(c.wall))
-    case 'free':
-      return over(v, box([c.textile.from, c.textile.to]))
-    case 'textileDoor':
-      return over(v, box([c.door.a, c.door.b]))
-    case 'object': {
-      const f = objectFootprint(place, c.object)
-      if (!f) return null
-      if (!place.isCounter(c.object.product)) return over(v, footprintBox(c.object, f))
-      // A counter by what it covers, as its measures are (an L's pieces)
-      const bs = objectBoxes(place, c.object)
-      return counterAnchor(v, { x0: Math.min(...bs.map((b) => b.x0)), y0: Math.min(...bs.map((b) => b.y0)), x1: Math.max(...bs.map((b) => b.x1)), y1: Math.max(...bs.map((b) => b.y1)) })
-    }
-    case 'room':
-      return over(v, box(c.room.outline))
-    case 'textileRoom':
-      return over(v, box(c.at.area.outline))
-    case 'beam':
-      return over(v, box([c.beam.from, c.beam.to]))
-    case 'fill':
-      return over(v, tilesBox(c.tiles))
-    case 'lane':
-      return over(v, tilesBox([c.tile]))
-  }
-}
-
-const tilesBox = (tiles: FloorTile[]) => box(tiles.flatMap((t) => [[t.i * CELL, t.j * CELL] as Point, [(t.i + t.w) * CELL, (t.j + t.h) * CELL] as Point]))
+export const tilesBox = (tiles: FloorTile[]) => box(tiles.flatMap((t) => [[t.i * CELL, t.j * CELL] as Point, [(t.i + t.w) * CELL, (t.j + t.h) * CELL] as Point]))
 
 /** The selected object's box on screen, px from the plan's corner, and the plan's size. */
 export interface PillPlace {

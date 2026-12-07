@@ -22,18 +22,17 @@ import { DEFAULT_STAND_WALLS } from '../../../domain/variant'
 import { catalog, pricing, rules } from '../../env'
 import { fmt, mm, signed } from '../../format'
 import { QBtn, Sep, TextileSteps } from '../quick/parts'
-import type { Chosen } from '../selection'
+import type { ChosenOf } from '../selection'
 import { CornerButton, Motifs, MoveTools, type Content, type PillActions } from './parts'
 import { RaiseOffer } from './RaiseOffer'
 import { layerSwitch } from './wall'
 import { withNeighbour } from './notes'
 
-type Of<K extends Chosen['kind']> = Extract<Chosen, { kind: K }>
 
 /** Byggeregel T19: a tall textile that takes the takdrager over it away says so in its pill (the reason is in the drawer). */
 const withBeams = (v: Variant, id: string, meta: string) => (beamGone(v, rules, id) ? `${meta} · uten takdrager` : meta)
 
-export function textilePill(p: PillActions, c: Of<'textile'> | Of<'free'>, remove: () => void): Content | null {
+export function textilePill(p: PillActions, c: ChosenOf<'textile'> | ChosenOf<'free'>, remove: () => void): Content | null {
   const { v, onEdit } = p
   const id = c.textile.id
   const f = builtFrame(p.res.production, id)
