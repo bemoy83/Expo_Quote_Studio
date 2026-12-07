@@ -6,7 +6,7 @@ import { CURTAIN, DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { calc } from '../calc/calc';
 import { RULES, wallHeight } from '../rules/rules';
 import { r2 } from '../calc/referenceStands';
-import { doorHinge, doorLevels, doorWindows, doorSpots, doorSwing, flipHinge, moveOpening, paintAllCurtains, placeOpening, removeOpening, setDoorRal, setOpening, setOpeningProduct } from './doors';
+import { doorHinge, doorLevels, doorWindows, doorSpots, doorSwing, flipHinge, moveOpening, openingRoom, paintAllCurtains, placeOpening, removeOpening, setDoorRal, setOpening, setOpeningProduct } from './doors';
 import { inSwingArea } from './doorPose';
 import { paintWalls } from './edit';
 import { replaceWalls } from './replaceWalls';
@@ -230,5 +230,16 @@ describe('a door taken away (Bjørn 6.12.2026: as the textile door)', () => {
     const v = put(row(), [2, 2], [3, 2]);
     expect(walls(v)).toEqual([[[2, 2], [3, 2]]]);
     expect(walls(removeOpening(v, idOf(v)))).toEqual([]);
+  });
+});
+
+describe('the room a door belongs to is read where it stands', () => {
+  it('a door in a module a drawn wall shares with a room side belongs to the room', () => {
+    let v = paintWalls(row(), [3, 0], [3, 3]);
+    v = addRoom(v, { x: 1, y: 0, w: 2, d: 2 })!;
+    v = placeOpening(v, [3, 0], [3, 1], DOOR, true, null);
+    const o = openingsOf(v)[0];
+    expect(o.wallId.startsWith('rom')).toBe(false);
+    expect(openingRoom(v, o)?.id).toBe(v.rooms[0].id);
   });
 });

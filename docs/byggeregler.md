@@ -340,6 +340,7 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts`, `src/domain/doors.ts` · test `src/domain/edit.test.ts`*
 - **D4 Døren følger rommet.** Flyttes eller endres et rom slik at døren ville havnet i en standvegg, flyttes døren til
   nærmeste modul på rommet der den kan stå. Flyttet nektes bare når rommet ikke har noen slik modul.
+  Hvilket rom en dør hører til, leses av hvor den står: også en dør i en modul en tegnet vegg deler med en romside.
   *Bjørn 2.11.2026 · kode `src/domain/doors.ts` · test `src/domain/doors.test.ts`*
 - **D5 Dørbladets oppbygning.** Rammen er 292 med 80 synlig forfra, så bladet er 20 tykt. Stående profiler går i full
   høyde (2000), liggerne sitter mellom dem. Én veggplate (samme HDF som i veggen) i kanalene, og bare platen har

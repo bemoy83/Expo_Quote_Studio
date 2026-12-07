@@ -28,7 +28,7 @@ Sist gått gjennom mot `main` 6.12.2026.
 - **D8** Flex-døra som egen ting, uten vegg under seg (Bjørn 6.12.2026, utredning «Flex-døra som egen ting»). Døren
   lagres der den står (`Variant.doors`), slett og flytt følger regelen i D8, men på en tom linje står døren fortsatt i
   sin egen veggmodul (dørseksjon). Bestemt: døren eier sin 1000-modul, vegger slutter i dørens punkter og deler stolpe
-  med den. Flex-dør, tekstildør og forheng i én dørliste. Rom må finne dører på posisjon overalt.
+  med den. Flex-dør, tekstildør og forheng i én dørliste.
 
 ## Tekstil
 

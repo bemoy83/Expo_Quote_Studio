@@ -62,6 +62,9 @@ export function roomOpenings(v: Variant, r: Room): Opening[] {
   return builtModules(v).flatMap((m) => (m.opening && onOutline(r.outline, m.a, m.b) ? [m.opening] : []));
 }
 
+/** The room whose outline the module a–b lies on, if any: also where another wall shares that module. */
+export const roomOnSide = (v: Variant, a: Point, b: Point): Room | undefined => v.rooms.find((r) => onOutline(r.outline, a, b));
+
 /** The sides of a room as walls. */
 export function roomWalls(r: Room): Wall[] {
   return outlineSides(r.outline).map(([from, to], side) => ({

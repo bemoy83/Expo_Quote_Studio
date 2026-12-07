@@ -7,9 +7,9 @@ import { paintWalls, splitWall } from './edit';
 import { moduleKey, onSpan, pointAlong, wallDirection, wallLength, wallModules, moduleEnd, moduleStart, moduleEnds } from './grid';
 import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
-import { roomOf } from './rooms';
+import { roomOnSide } from './rooms';
 import { OUTSIDE } from './roomKeys';
-import type { Opening, Point, Stand, Variant, Wall } from './types';
+import type { Opening, Point, Room, Stand, Variant, Wall } from './types';
 import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, isStandWall, type BuiltModule } from './walls';
 import { RECIPES } from '../foga/recipes';
 import { aimAt, poseOf, type DoorPose } from './doorPose';
@@ -51,7 +51,7 @@ export function moveOpening(v: Variant, id: string, key: string): Variant {
   let swing: 1 | -1 | undefined = o.swing;
   let hinge: 1 | -1 | undefined = o.hinge;
   const along = dot(wallDirection(from), wallDirection(to));
-  const sameRoom = !!from.room && from.room.id === to.room?.id;
+  const sameRoom = !!to.room && openingRoom(v, o)?.id === to.room.id;
   if (!sameRoom) {
     if (along !== 0) {
       swing = o.swing === undefined ? undefined : ((o.swing * along) as 1 | -1);
@@ -123,8 +123,11 @@ function held(v: Variant, w: Wall, p: Point): boolean {
   return v.walls.some((x) => x.id !== w.id && onSpan(x.from, x.to, p)) || freeTextiles(v).some((t) => onSpan(t.from, t.to, p));
 }
 
-/** The room the opening's wall belongs to, if any. */
-export const openingRoom = (v: Variant, o: Opening) => roomOf(v, v.walls.find((w) => w.id === o.wallId));
+/** The room the door stands on a side of, if any: read where it stands, also in a module another wall shares. */
+export function openingRoom(v: Variant, o: Opening): Room | undefined {
+  const w = v.walls.find((x) => x.id === o.wallId);
+  return w ? roomOnSide(v, ...moduleEnds(w, o.module)) : undefined;
+}
 
 /** A module the door can be put in from the mini plan in the wall drawer, and the way out of the wall its target cell lies. */
 export interface DoorSpot {
@@ -153,8 +156,9 @@ export function doorSpots(v: Variant, id: string): DoorSpot[] {
   const w = o && v.walls.find((x) => x.id === o.wallId);
   if (!o || !w) return [];
   const built = new Map(builtModules(v).map((m) => [m.key, m]));
-  const walls = w.room ? v.walls.filter((x) => x.room?.id === w.room!.id) : [w];
-  const s = w.room ? OUTSIDE : doorSwing(v.stand, w, o);
+  const room = openingRoom(v, o);
+  const walls = room ? v.walls.filter((x) => x.room?.id === room.id) : [w];
+  const s = room ? OUTSIDE : doorSwing(v.stand, w, o);
   const out: DoorSpot[] = [];
   for (const x of walls) {
     const [dx, dy] = wallDirection(x);
