@@ -14,6 +14,7 @@ import { cornerEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
 import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { minSpan, onSteps, STANDARD_STEP, type TextileStep } from './limits';
+import { dirOf, lengthOf, pointOut, r3 } from '../geom';
 
 const EPS = 1e-6;
 
@@ -86,7 +87,7 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
     const c = addCounterTextile(v, side.counter.id, side.side);
     return 'error' in c ? c : { v: c.v, free: { id: c.id } };
   }
-  if (step === 'standard') b = alongTo(a, b, onSteps(runLength(a, b)));
+  if (step === 'standard') b = alongTo(a, b, onSteps(lengthOf({ from: a, to: b })));
   [a, b] = toFrameEnd(v, a, b);
   const r = addFreeTextile(v, rules, a, b);
   if (!('error' in r)) return { v: r.v, free: { id: r.id } };
@@ -133,14 +134,8 @@ function standardSpan(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kin
   return [standardEnd(v, rules, plan.wall, plan.s, hi, t0, -1), hi];
 }
 
-const runLength = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-
 /** The point `L` m from a toward b. */
-const alongTo = (a: Point, b: Point, L: number): Point => {
-  const d = runLength(a, b);
-  const [ux, uy] = d > EPS ? [(b[0] - a[0]) / d, (b[1] - a[1]) / d] : [1, 0];
-  return [r3(a[0] + ux * L), r3(a[1] + uy * L)];
-};
+const alongTo = (a: Point, b: Point, L: number): Point => pointOut(a, lengthOf({ from: a, to: b }) > EPS ? dirOf({ from: a, to: b }) : [1, 0], L);
 
 /**
  * Byggeregler X11, M4: a free-standing stroke with an end within the magnet of the free end of a frame on a system
@@ -178,7 +173,7 @@ export function toFrameEnd(v: Variant, a: Point, b: Point): [Point, Point] {
  * of it can.
  */
 function longestFree(v: Variant, rules: Rules, a: Point, b: Point, standard: boolean): TextileResult | null {
-  const L = runLength(a, b);
+  const L = lengthOf({ from: a, to: b });
   const step = rules.textile.grid;
   const tries: number[] = [];
   if (standard) for (let d = onSteps(L) - STANDARD_STEP; d >= STANDARD_STEP - EPS; d -= STANDARD_STEP) tries.push(r3(d));
@@ -190,7 +185,6 @@ function longestFree(v: Variant, rules: Rules, a: Point, b: Point, standard: boo
   return null;
 }
 
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** A click on a wall face: a mounted textile filling its free part. */
 export function fillFace(v: Variant, rules: Rules, wallId: string, s: FaceSide, t: number): TextileResult {

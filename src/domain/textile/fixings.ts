@@ -11,6 +11,7 @@ import type { Point, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
 import { STANDARD_STEP, standardFrames } from './limits';
 import { MOUNT_INSET } from './mounts';
+import { r3 } from '../geom';
 
 const EPS = 1e-6;
 
@@ -260,7 +261,6 @@ export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixe
   return r3(fixed + out * (best + gap));
 }
 
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** Byggeregel X9 with Fin: the point of the stand's 500 grid nearest `u` on wall w, the grid the pen shows (Bjørn
  *  29.11.2026: the pen draws what it shows), inside the wall: on a wall that starts on 250 a step in from its end. */

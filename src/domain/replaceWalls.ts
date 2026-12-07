@@ -5,6 +5,7 @@ import type { Door, Opening, Point, Variant, Wall } from './types';
 import { spanOn } from './doorList';
 import { defaultSwing } from './walls';
 import { mountedOn, mountOf } from './textile/mounts';
+import { dot } from './geom';
 
 const EPS = 1e-9;
 
@@ -144,7 +145,6 @@ export function replaceWalls(v: Variant, next: Wall[], add: PlacedOpening[] = []
   return { ...v, walls, doors, textiles, foils, ...(shelves ? { shelves } : {}) };
 }
 
-const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
 /**
  * The walls' `breaks` set again from the openings they carry (Byggeregel D8), after an edit that put, moved or took away

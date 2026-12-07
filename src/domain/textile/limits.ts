@@ -2,6 +2,7 @@
 // build system, not the placement). Pure.
 import { wallHeight, type Rules } from '../../rules/rules';
 import { metreGap, STANDARD_CC, standardLengths } from '../../foga/recipes';
+import { r3 } from '../geom';
 
 /** Byggeregel X17: the shortest span a frame on a wall is drawn in, m: the shortest frame of any textile wall plus the
  *  side deduction and air (X2), so the frame itself is as short as one on foot plates may be. */
@@ -47,7 +48,6 @@ export function standardFrames(rules: Rules): number[] {
 export function textileHeightStep(rules: Rules, h: number, step: TextileStep): number {
   const min = rules.textile.minHeight;
   const max = rules.textile.maxHeight;
-  const r3 = (x: number) => Math.round(x * 1000) / 1000;
   if (step === 'free') return r3(Math.min(max, Math.max(min, Math.round(h * 100) / 100)));
   // The full frame, as high as a wall (2540): the standard heights step from it (X14)
   const base = wallHeight(rules);

@@ -17,8 +17,8 @@ import { fogaPart } from '../foga/parts';
 import { wallHeight, type Rules } from '../rules/rules';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
+import { dot } from './geom';
 
-const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
 export const openingById = (v: Variant, id: string | undefined): Opening | undefined => (id ? openingsOf(v).find((o) => o.id === id) : undefined);
 

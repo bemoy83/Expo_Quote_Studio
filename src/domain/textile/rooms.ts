@@ -5,12 +5,12 @@
 // their jambs and the system wall modules, split where one ends on another.
 import { builtModules } from '../walls';
 import { nextId } from '../ids';
+import { pointOut, r3 } from '../geom';
 import type { FreeTextile, Point, TextileRoom, Variant } from '../types';
 import { freeTextiles } from './mounts';
 import { cornerJamb, doorBuilt, textileDoors, type DoorAt } from './door';
 
 const EPS = 1e-6;
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const key = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 
 /** The name a textile room has when none is chosen. */
@@ -39,8 +39,8 @@ function doorLine(d: DoorAt): [Point, Point] | null {
   if (!doorBuilt(d)) return null;
   const j = cornerJamb();
   return [
-    [r3(d.a[0] - d.dir[0] * j), r3(d.a[1] - d.dir[1] * j)],
-    [r3(d.b[0] + d.dir[0] * j), r3(d.b[1] + d.dir[1] * j)],
+    pointOut(d.a, d.dir, -j),
+    pointOut(d.b, d.dir, j),
   ];
 }
 
@@ -72,7 +72,7 @@ function cross(l: Line, m: Line): Point | null {
   const den = d1[0] * d2[1] - d1[1] * d2[0];
   if (Math.abs(den) < EPS) return null;
   const t = ((m.a[0] - l.a[0]) * d2[1] - (m.a[1] - l.a[1]) * d2[0]) / den;
-  const p: Point = [r3(l.a[0] + d1[0] * t), r3(l.a[1] + d1[1] * t)];
+  const p: Point = pointOut(l.a, d1, t);
   return inside(l.a, l.b, p) && inside(m.a, m.b, p) ? p : null;
 }
 

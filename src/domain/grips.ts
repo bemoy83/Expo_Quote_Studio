@@ -3,6 +3,8 @@
 // with Shift or «Fin». Each thing that has grips says where they stand and what it becomes when one is dragged
 // (podiumGrips.ts, roomGrips.ts); the steps and the search for the furthest step that works are here. Pure.
 
+import { r3 } from './geom';
+
 /** Where a grip stands on its thing: a straight side, a corner of the box round it, an end of a run, its middle (moves
  *  the whole thing, also with a pen in hand), or out from a corner (turns it). */
 export type GripKind = 'side' | 'corner' | 'end' | 'move' | 'rotate';
@@ -43,7 +45,6 @@ export type RunEnd = 'from' | 'to';
 export function movedEnd<R extends { from: readonly [number, number]; to: readonly [number, number] }>(r: R, end: RunEnd, d: number): { from: [number, number]; to: [number, number] } {
   const len = Math.hypot(r.to[0] - r.from[0], r.to[1] - r.from[1]);
   const [dx, dy] = [(r.to[0] - r.from[0]) / len, (r.to[1] - r.from[1]) / len];
-  const r3 = (n: number) => Math.round(n * 1000) / 1000;
   if (end === 'to') return { from: [r.from[0], r.from[1]], to: [r3(r.to[0] + dx * d), r3(r.to[1] + dy * d)] };
   return { from: [r3(r.from[0] - dx * d), r3(r.from[1] - dy * d)], to: [r.to[0], r.to[1]] };
 }

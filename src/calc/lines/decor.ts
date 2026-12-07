@@ -6,6 +6,7 @@ import { podiumDecorAreas } from '../../domain/podiumDecor';
 import { stretchedRuns } from '../../domain/print';
 import type { CalcContext } from '../context';
 import type { CalcLine } from '../types';
+import { r3 } from '../../domain/geom';
 
 /** Foil m², decal and full plate, for the lines and the key figures. */
 export function foilAreas(c: CalcContext): { decal: number; full: number; fullCount: number; upperCount: number } {
@@ -49,7 +50,6 @@ export function decorLines(c: CalcContext): CalcLine[] {
   const foil = foilAreas(c);
   const disk = podiumFoil(c);
   const runs = [...stretchedRuns(c.v).values()];
-  const r3 = (n: number) => Math.round(n * 1000) / 1000;
   const and = (s: string, extra: string | false) => [s, extra].filter(Boolean).join(' · ');
   return [
     c.line(sys.foil, r3(foil.decal + disk.decal), { meta: and(foil.decal > 0 || !disk.decal ? 'innenfor ett veggfelt' : '', disk.decal > 0 && 'dekal på disk') }),
