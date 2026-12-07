@@ -17,6 +17,7 @@ import { cornerEnds, same } from './corners';
 import { removeTextile } from './edit';
 import { counterFaceNear, mountOnCounter } from './onCounter';
 import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
+import { r3 } from '../geom';
 
 const EPS = 1e-6;
 
@@ -160,7 +161,6 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
   if (Math.abs(mx) < EPS && Math.abs(my) < EPS) return null;
   const corners = cornerEnds(v);
   const views = new Map(wallTextiles(v).map((t) => [t.id, t]));
-  const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const moved = ids.map((tid): FreeTextile => {
     const t = v.textiles.find((x) => x.id === tid)!;
     const m = mountedOn(v, tid);

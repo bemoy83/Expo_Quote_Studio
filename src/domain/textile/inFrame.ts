@@ -13,10 +13,10 @@ import type { Point, TextileFill, TextileWall, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
 import { endReach, frameHold, grossPast, standardEnd } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
+import { r3 } from '../geom';
 
 const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
 export const fullTextileHeight = (rules: Rules) => wallHeight(rules);

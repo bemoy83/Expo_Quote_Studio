@@ -9,11 +9,11 @@ import { nextId } from '../ids';
 import type { Shelf, Variant } from '../types';
 import { EPS, shelvesIn, shelvesOf, shelvesOn } from './base';
 import { acrossCorner, cornerLayout, railsOn, shelfBlocked, shelfSpan, type CornerLayout } from './corners';
+import { r3 } from '../geom';
 
 export { shelfBlocked };
 export { EPS, shelvesIn, shelvesOf, shelvesOn };
 
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** A new shelf in felt `module` on face `s` at `y` (snapped and kept within H4), with the next free id. No checks: the
  *  callers have made sure it may stand there (shelfFits). */

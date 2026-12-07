@@ -143,8 +143,5 @@ export function faceToward(t: Pick<Textile, 'from' | 'to'>, normal: Point): 'a' 
 /** Whether a textile face holds anything (fill or motif). */
 export const hasFace = (f?: TextileFace): f is TextileFace => !!f && Object.keys(f).length > 0;
 
-/** The faces of every system wall. */
-export const wallFacesOf = (walls: readonly Wall[]): FlexFace[] => walls.flatMap(wallFaces);
-
 /** The length of face f's host line, m. */
 export const faceLength = (f: FlexFace) => (f.host.kind === 'wall' ? wallLength(f.host.wall) : (f.host.side.b - f.host.side.a) / 1000);

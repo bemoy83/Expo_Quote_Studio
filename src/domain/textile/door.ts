@@ -6,9 +6,11 @@
 // Flex door between post centres (Bjørn 6.12.2026): each jamb's end upright stands centred on its drawn point, so the
 // opening begins half a profile past it, in line or in a corner.
 import { RECIPES } from '../../foga/recipes';
-import { cornerJamb, doorModule, openingWidth, postAt, postEnds } from './posts';
-import { aimAt } from '../doorPose';
+import { cornerJamb, doorModule, doorOut, endOut, openingWidth, postAt, postEnds } from './posts';
+import { aimAt, poseOf, type DoorPose } from '../doorPose';
+import { RUN_UNIT, TEXTILE_UNIT } from '../runDraw';
 import { nextId } from '../ids';
+import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3 } from '../geom';
 import { wallModules } from '../grid';
 import type { FreeDoor, FreeTextile, Point, Textile, TextileDoor, Variant } from '../types';
 import type { Rules } from '../../rules/rules';
@@ -18,13 +20,7 @@ import { contact, cornerEnds } from './corners';
 import { freeTextiles } from './mounts';
 
 const EPS = 1e-6;
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
-const length = (t: Pick<FreeTextile, 'from' | 'to'>) => Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]);
-const dirOf = (t: Pick<FreeTextile, 'from' | 'to'>): Point => {
-  const L = length(t) || 1;
-  return [(t.to[0] - t.from[0]) / L, (t.to[1] - t.from[1]) / L];
-};
-const near = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[1] - b[1]) < 1e-4;
+const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
 
 export { cornerJamb, doorModule, openingWidth } from './posts';
 
@@ -89,12 +85,10 @@ export function flexPostAt(v: Pick<Variant, 'walls'>, p: Point, out: Point): boo
 /** A door's id in the selection and the calc: its run and end. */
 export const doorId = (owner: string, end: TextileDoor['end']) => `${owner}:${end}`;
 
-const left = (u: Point): Point => [-u[1], u[0]];
-const dot = (p: Point, q: Point) => p[0] * q[0] + p[1] * q[1];
-const outOf = (t: FreeTextile, end: 'from' | 'to'): Point => {
-  const d = dirOf(t);
-  return end === 'to' ? d : [-d[0], -d[1]];
-};
+/** The hinge as stored: only −1 (the far jamb) is written. */
+const hingeOf = (hinge: number | undefined): { hinge?: -1 } => (hinge === -1 ? { hinge: -1 } : {});
+/** The other side, or the other jamb. */
+const other = (x: 1 | -1 | undefined): 1 | -1 => (x === -1 ? 1 : -1);
 
 /** Byggeregel X21: every textile door in the variant, on runs standing on foot plates, then those standing on their
  *  own. */
@@ -106,8 +100,8 @@ export function textileDoors(v: DoorScene): DoorAt[] {
 function freeDoorAt(v: DoorScene, f: FreeDoor): DoorAt {
   const j = cornerJamb();
   const out = dirOf(f);
-  const a: Point = [r3(f.from[0] + out[0] * j), r3(f.from[1] + out[1] * j)];
-  const b: Point = [r3(f.to[0] - out[0] * j), r3(f.to[1] - out[1] * j)];
+  const a: Point = pointOut(f.from, out, j);
+  const b: Point = pointOut(f.to, out, -j);
   const own: Point[] = [];
   let open = false;
   for (const [p, toward] of [[f.from, [-out[0], -out[1]]], [f.to, out]] as [Point, Point][]) {
@@ -115,7 +109,7 @@ function freeDoorAt(v: DoorScene, f: FreeDoor): DoorAt {
     if (clearOfWalls(v, p)) own.push(p);
     else open = true;
   }
-  const door: TextileDoor = { end: 'to', swing: f.swing ?? 1, ...(f.hinge === -1 ? { hinge: -1 } : {}) };
+  const door: TextileDoor = { end: 'to', swing: f.swing ?? 1, ...hingeOf(f.hinge) };
   return { id: f.id, free: f, door, a, b, dir: out, own, ...(open ? { open } : {}), jambs: [] };
 }
 
@@ -125,17 +119,16 @@ function runDoors(v: DoorScene): DoorAt[] {
   return runs.flatMap((t) =>
     (t.doors ?? []).map((door) => {
       const end = t[door.end];
-      const u = outOf(t, door.end);
       // In a corner (`turn`) the door's line turns left or right at the run's end; the opening begins half a profile
       // out from the end, in line or turned
-      const out: Point = door.turn ? (door.turn === 1 ? left(u) : [-left(u)[0], -left(u)[1]]) : u;
-      const a: Point = [r3(end[0] + out[0] * j), r3(end[1] + out[1] * j)];
+      const out = doorOut(t, door);
+      const a: Point = pointOut(end, out, j);
       const w = openingWidth();
-      const b: Point = [r3(a[0] + out[0] * w), r3(a[1] + out[1] * w)];
+      const b: Point = pointOut(a, out, w);
       const first: Jamb = { run: t, end: door.end, corner: !!door.turn };
       // The other jamb: a run whose end is half a profile past b, in line leaving away from the opening, or at a right
       // angle in a corner
-      const c: Point = [r3(b[0] + out[0] * j), r3(b[1] + out[1] * j)];
+      const c: Point = pointOut(b, out, j);
       let second: Jamb | undefined;
       // A 194 there is the jamb itself, whatever runs end at it (Byggeregel X23)
       for (const o of postAt(v, c) ? [] : runs) {
@@ -167,11 +160,11 @@ export function doorFaceOn(x: Pick<DoorAt, 'owner' | 'door' | 'dir'>, s: 1 | -1)
   // On its own: face A on the left of its line
   if (!x.owner) return s === 1 ? 'a' : 'b';
   const d = dirOf(x.owner);
-  const nA = left(d);
-  const n: Point = [left(x.dir)[0] * s, left(x.dir)[1] * s];
+  const nA = leftOf(d);
+  const n: Point = [leftOf(x.dir)[0] * s, leftOf(x.dir)[1] * s];
   if (!x.door.turn) return dot(nA, n) > 0 ? 'a' : 'b';
   const toward = dot(nA, x.dir) > 0 ? 'a' : 'b';
-  const runSide = dot(n, outOf(x.owner, x.door.end)) < 0;
+  const runSide = dot(n, endOut(x.owner, x.door.end)) < 0;
   return runSide ? toward : toward === 'a' ? 'b' : 'a';
 }
 
@@ -180,6 +173,9 @@ export function doorFaceOn(x: Pick<DoorAt, 'owner' | 'door' | 'dir'>, s: 1 | -1)
 export const doorSide = (x: Pick<DoorAt, 'door'>): 1 | -1 => ((x.door.swing ?? 1) * swingSign(x.door)) as 1 | -1;
 /** Stored swing × this = the side of a → b: a door in a corner stores its side as it is. */
 const swingSign = (d: Pick<TextileDoor, 'end' | 'turn'>): 1 | -1 => (d.turn || d.end === 'to' ? 1 : -1);
+
+/** How the door lies in the plan: the shared door pose (domain/doorPose.ts), as a Flex door's. */
+export const textileDoorPose = (x: Pick<DoorAt, 'a' | 'b' | 'door'>, leaf = RECIPES.textileDoor.leaf.w / 1000): DoorPose => poseOf(x.a, x.b, x.door.hinge ?? 1, doorSide(x), leaf);
 
 /** A run's ends that are a door's jamb; `corner`: in a corner, held there by the door's header as by a 92LTX
  *  (Bjørn 6.12.2026: it counts as a corner for the foot plate rule; a jamb in line follows the rule as a free end). */
@@ -216,7 +212,7 @@ export const doorLinks = (v: DoorScene): [string, string][] =>
   textileDoors(v).flatMap((d) => (d.owner && d.other ? [[d.owner.id, d.other.id] as [string, string]] : []));
 
 /** The step the door's left edge snaps to along the run, m: whole metres, 250 with Fin, 10 mm with Fri. */
-const stepOf = (step: TextileStep) => (step === 'free' ? 0.01 : step === 'standard' ? 0.25 : 1);
+const stepOf = (step: TextileStep) => (step === 'free' ? TEXTILE_UNIT : step === 'standard' ? RUN_UNIT : 1);
 
 /**
  * Byggeregel X21: put a door in run `id` where q is (the opening centred on it, its start snapped along the run by
@@ -242,9 +238,9 @@ export function placeTextileDoor(
   if (id.startsWith(FLOOR)) return doorOnFloor(v, id, aim);
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Døren settes i en frittstående tekstilvegg' };
-  const H = t.height ?? fullTextileHeight(rules);
-  if (H < RECIPES.textileDoor.standardTop / 1000 - EPS) return { error: `En tekstildør trenger en vegg på minst ${String(RECIPES.textileDoor.standardTop / 1000).replace('.', ',')} m` };
-  const L = length(t);
+  const low = tooLowForDoor(t, rules);
+  if (low) return low;
+  const L = lengthOf(t);
   const M = doorModule();
   const j = cornerJamb();
   const min = rules.textile.minLength;
@@ -254,7 +250,7 @@ export function placeTextileDoor(
   const corner = { from: !!k.from || posts.from > 0, to: !!k.to || posts.to > 0 };
   const d = dirOf(t);
   const along = (q[0] - t.from[0]) * d[0] + (q[1] - t.from[1]) * d[1];
-  const at = (x: number): Point => [r3(t.from[0] + d[0] * x), r3(t.from[1] + d[1] * x)];
+  const at = (x: number): Point => pointOut(t.from, d, x);
   // The door module's start along the run: the module centred on q
   const raw = along - M / 2;
   // Less than half a door from a corner: into the corner
@@ -284,7 +280,7 @@ export function placeTextileDoor(
   const turned = (flip = false): Pick<TextileDoor, 'swing' | 'hinge'> => {
     if (!aimed) return { swing: 1 };
     const hinge = flip ? -aimed.hinge : aimed.hinge;
-    return { swing: aimed.side, ...(hinge === -1 ? { hinge: -1 } : {}) };
+    return { swing: aimed.side, ...hingeOf(hinge) };
   };
   const i = v.textiles.findIndex((x) => x.id === id);
   const keepFrom = (t.doors ?? []).filter((x) => x.end === 'from');
@@ -295,7 +291,7 @@ export function placeTextileDoor(
     const o = freeTextiles(v).find((x) => x.id !== t.id && (near(x.from, t.from) || near(x.to, t.from)));
     if (!o) return short;
     const oe: 'from' | 'to' = near(o.to, t.from) ? 'to' : 'from';
-    const side: 1 | -1 = dot(left(outOf(o, oe)), d) > 0 ? 1 : -1;
+    const side: 1 | -1 = dot(leftOf(endOut(o, oe)), d) > 0 ? 1 : -1;
     const door: TextileDoor = { end: oe, turn: side, ...turned() };
     const runs = v.textiles.filter((x) => x.id !== t.id).map((x) => (x.id === o.id ? { ...x, doors: [...((x as FreeTextile).doors ?? []), door] } : x));
     return { v: { ...v, textiles: runs }, door: doorId(o.id, oe), a: oa, b: ob };
@@ -311,6 +307,13 @@ export function placeTextileDoor(
   const nid = nextId(v.textiles.map((x) => x.id), 'ft');
   const second = withDoors({ ...t, id: nid, from: at(start + M) }, keepTo);
   return { v: { ...v, textiles: put([first, second]) }, door: doorId(id, 'to'), a: oa, b: ob };
+}
+
+/** Byggeregel X21: the wall must be as tall as a standard door's top, so the header has room over the leaf. */
+function tooLowForDoor(t: Pick<FreeTextile, 'height'>, rules: Rules): { error: string } | null {
+  const top = RECIPES.textileDoor.standardTop / 1000;
+  if ((t.height ?? fullTextileHeight(rules)) >= top - EPS) return null;
+  return { error: `En tekstildør trenger en vegg på minst ${String(top).replace('.', ',')} m` };
 }
 
 const GAP = 'gap:';
@@ -339,7 +342,7 @@ export function textileDoorFloor(
   if (!freeDoorFits(v, from, to)) return undefined;
   const j = cornerJamb();
   const u: Point = h ? [1, 0] : [0, 1];
-  return { id: `${FLOOR}${from[0]}:${from[1]}:${h ? 'h' : 'v'}`, a: [r3(from[0] + u[0] * j), r3(from[1] + u[1] * j)], b: [r3(to[0] - u[0] * j), r3(to[1] - u[1] * j)] };
+  return { id: `${FLOOR}${from[0]}:${from[1]}:${h ? 'h' : 'v'}`, a: pointOut(from, u, j), b: pointOut(to, u, -j) };
 }
 
 /** Can a door stand alone from → to: on the stand, nothing in its module but what ends on its points, no other door's
@@ -369,10 +372,10 @@ function doorOnFloor(v: Variant, id: string, aim: Point | null | undefined): { v
   if (!freeDoorFits(v, from, to)) return { error: 'Døren får ikke plass her' };
   const j = cornerJamb();
   const u = dirOf({ from, to });
-  const a: Point = [r3(from[0] + u[0] * j), r3(from[1] + u[1] * j)];
-  const b: Point = [r3(to[0] - u[0] * j), r3(to[1] - u[1] * j)];
+  const a: Point = pointOut(from, u, j);
+  const b: Point = pointOut(to, u, -j);
   const aimed = aim ? aimAt(a, b, { x: aim[0], y: aim[1] }) : null;
-  const door: FreeDoor = { id: nextId((v.freeDoors ?? []).map((f) => f.id), 'td'), from, to, swing: aimed?.side ?? 1, ...(aimed?.hinge === -1 ? { hinge: -1 } : {}) };
+  const door: FreeDoor = { id: nextId((v.freeDoors ?? []).map((f) => f.id), 'td'), from, to, swing: aimed?.side ?? 1, ...hingeOf(aimed?.hinge) };
   return { v: { ...v, freeDoors: [...(v.freeDoors ?? []), door] }, door: door.id, a, b };
 }
 
@@ -388,7 +391,7 @@ export function turnFreeDoor(v: Variant, id: string, quarters: number): Variant 
   if (!q) return v;
   const cx = (f.from[0] + f.to[0]) / 2;
   const cy = (f.from[1] + f.to[1]) / 2;
-  const snap = (x: number) => r3(Math.round(x / 0.25) * 0.25);
+  const snap = (x: number) => r3(Math.round(x / RUN_UNIT) * RUN_UNIT);
   const turn = (p: Point): Point => {
     let r: Point = p;
     for (let i = 0; i < q; i++) r = [cx - (r[1] - cy), cy + (r[0] - cx)];
@@ -406,12 +409,13 @@ export function turnFreeDoor(v: Variant, id: string, quarters: number): Variant 
   return { ...v, freeDoors: v.freeDoors!.map((x) => (x.id === id ? { ...x, from, to } : x)) };
 }
 
+/** A door's drawn points, the centres of its jambs: half a profile out from each side of the opening. */
+export const doorPoints = (d: Pick<DoorAt, 'a' | 'b' | 'dir'>): [Point, Point] => [pointOut(d.a, d.dir, -cornerJamb()), pointOut(d.b, d.dir, cornerJamb())];
+
 /** The door as it would stand on its own, from its drawn points (the jambs' centres), when its wall is taken away. */
 export function freeDoorOf(d: DoorAt, id: string): FreeDoor {
-  const j = cornerJamb();
-  const from: Point = [r3(d.a[0] - d.dir[0] * j), r3(d.a[1] - d.dir[1] * j)];
-  const to: Point = [r3(d.b[0] + d.dir[0] * j), r3(d.b[1] + d.dir[1] * j)];
-  return { id, from, to, swing: doorSide(d), ...(d.door.hinge === -1 ? { hinge: -1 } : {}) };
+  const [from, to] = doorPoints(d);
+  return { id, from, to, swing: doorSide(d), ...hingeOf(d.door.hinge) };
 }
 
 /**
@@ -431,15 +435,15 @@ export function adoptDoors(v: Variant): Variant {
       for (const t of freeTextiles(out)) {
         for (const end of ['from', 'to'] as const) {
           if (taken || !near(t[end], p) || (t.doors ?? []).some((x) => x.end === end)) continue;
-          const o = outOf(t, end);
-          const turn: 0 | 1 | -1 | null = near(o, into) ? 0 : Math.abs(dot(o, into)) < EPS ? (near(left(o), into) ? 1 : -1) : null;
+          const o = endOut(t, end);
+          const turn: 0 | 1 | -1 | null = near(o, into) ? 0 : Math.abs(dot(o, into)) < EPS ? (near(leftOf(o), into) ? 1 : -1) : null;
           if (turn === null) continue;
           // Seen from this end the door runs from p: its side and hinge turn with it at the far point
           const base: TextileDoor = { end, ...(turn ? { turn } : {}) };
           const side = ((f.swing ?? 1) * sign) as 1 | -1;
           const hinge = (f.hinge ?? 1) * sign;
-          const door: TextileDoor = { ...base, swing: (side * swingSign(base)) as 1 | -1, ...(hinge === -1 ? { hinge: -1 } : {}) };
-          out = { ...out, textiles: out.textiles.map((x) => (x.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : x)) };
+          const door: TextileDoor = { ...base, swing: (side * swingSign(base)) as 1 | -1, ...hingeOf(hinge) };
+          out = withDoorAdded(out, t, door);
           taken = true;
         }
       }
@@ -464,13 +468,12 @@ export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within =
       for (const end of ['from', 'to'] as const) {
         const p = t[end];
         if ((t.doors ?? []).some((x) => x.end === end) || runs.some((o) => o !== t && (near(o.from, p) || near(o.to, p)))) continue;
-        const u = outOf(t, end);
-        const o: Point = turn === 0 ? u : turn === 1 ? left(u) : [-left(u)[0], -left(u)[1]];
+        const o = doorOut(t, { end, turn });
         const rx = q.x - p[0];
         const ry = q.y - p[1];
         const along = rx * o[0] + ry * o[1];
         if (along < 0 || along > M || Math.abs(rx * -o[1] + ry * o[0]) > within) continue;
-        const c: Point = [r3(p[0] + o[0] * M), r3(p[1] + o[1] * M)];
+        const c: Point = pointOut(p, o, M);
         const seg = { from: p, to: c };
         const touches = (r: Pick<FreeTextile, 'from' | 'to'>) => {
           const k = contact(r, seg);
@@ -479,8 +482,8 @@ export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within =
           return near(k.p, p);
         };
         if (!runs.every(touches) || !v.walls.every((w) => wallModules(w).every((m) => contact({ from: m.a, to: m.b }, seg).kind === 'none'))) continue;
-        const a: Point = [r3(p[0] + o[0] * j), r3(p[1] + o[1] * j)];
-        return { id: `${END}${t.id}:${end}:${turn}`, a, b: [r3(a[0] + o[0] * openingWidth()), r3(a[1] + o[1] * openingWidth())] };
+        const a: Point = pointOut(p, o, j);
+        return { id: `${END}${t.id}:${end}:${turn}`, a, b: pointOut(a, o, openingWidth()) };
       }
     }
   }
@@ -492,33 +495,22 @@ function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | und
   const [runId, end, turnText] = id.slice(END.length).split(':');
   const t = freeTextiles(v).find((x) => x.id === runId);
   if (!t || (end !== 'from' && end !== 'to')) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
-  const H = t.height ?? fullTextileHeight(rules);
-  if (H < RECIPES.textileDoor.standardTop / 1000 - EPS) return { error: `En tekstildør trenger en vegg på minst ${String(RECIPES.textileDoor.standardTop / 1000).replace('.', ',')} m` };
+  const low = tooLowForDoor(t, rules);
+  if (low) return low;
   const base: TextileDoor = { end, ...(turnText === '1' ? { turn: 1 } : turnText === '-1' ? { turn: -1 } : {}) };
   const x = withDoorOn(v, t, base);
   if (!x) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
-  const aimed = aim ? aimAt(x.a, x.b, { x: aim[0], y: aim[1] }) : null;
-  const door: TextileDoor = { ...base, swing: aimed ? ((aimed.side * swingSign(base)) as 1 | -1) : 1, ...(aimed?.hinge === -1 ? { hinge: -1 } : {}) };
-  return { v: { ...v, textiles: v.textiles.map((o) => (o.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : o)) }, door: doorId(t.id, end), a: x.a, b: x.b };
+  return { v: withDoorAdded(v, t, aimedDoor(base, x.a, x.b, aim)), door: doorId(t.id, end), a: x.a, b: x.b };
 }
 
 /** No system wall module through `p`: a door against a wall mid-felt has no post of its own yet (ikke-bygget). */
 function clearOfWalls(v: Pick<Variant, 'walls'>, p: Point): boolean {
-  return v.walls.every((w) =>
-    wallModules(w).every((m) => {
-      const dx = m.b[0] - m.a[0];
-      const dy = m.b[1] - m.a[1];
-      const l2 = dx * dx + dy * dy || 1;
-      const k = Math.max(0, Math.min(1, ((p[0] - m.a[0]) * dx + (p[1] - m.a[1]) * dy) / l2));
-      return Math.hypot(p[0] - m.a[0] - dx * k, p[1] - m.a[1] - dy * k) > 0.03;
-    }),
-  );
+  return v.walls.every((w) => wallModules(w).every((m) => distToSegment({ x: p[0], y: p[1] }, m.a, m.b) > 0.03));
 }
 
 /** The door `door` on run `t`, as it would stand. */
 function withDoorOn(v: Variant, t: FreeTextile, door: TextileDoor): DoorAt | undefined {
-  const next = { ...v, textiles: v.textiles.map((o) => (o.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : o)) };
-  return textileDoors(next).find((d) => d.id === doorId(t.id, door.end));
+  return textileDoors(withDoorAdded(v, t, door)).find((d) => d.id === doorId(t.id, door.end));
 }
 
 /** An open gap the pen can put a door in: from run `t`'s end `end` (its drawn point `p`), out along `out` (in line, or
@@ -546,8 +538,7 @@ function doorGaps(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, rules: Pic
     for (const t of runs) {
       for (const end of ['from', 'to'] as const) {
         if (hasDoor(t, end)) continue;
-        const u = outOf(t, end);
-        const o: Point = turn === 0 ? u : turn === 1 ? left(u) : [-left(u)[0], -left(u)[1]];
+        const o = doorOut(t, { end, turn });
         const p = t[end];
         let best: { g: number; far: Gap['far'] } | undefined;
         /** The distance out along the gap to point e, when e is on its line at least a module out. */
@@ -567,7 +558,7 @@ function doorGaps(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, rules: Pic
             const g = outTo(r[e]);
             if (g === null) continue;
             // In line it must leave away from the gap: its end looks back along it
-            if (inLine && dot(outOf(r, e), o) > 0) continue;
+            if (inLine && dot(endOut(r, e), o) > 0) continue;
             if (!best || g < best.g) best = { g, far: { run: r, end: e, corner: !inLine } };
           }
         }
@@ -584,7 +575,7 @@ function doorGaps(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, rules: Pic
         if (!best) continue;
         const rest = best.g - M;
         if (rest > EPS && rest < min - EPS) continue;
-        const q: Point = [r3(p[0] + o[0] * best.g), r3(p[1] + o[1] * best.g)];
+        const q: Point = pointOut(p, o, best.g);
         // Nothing stands in it: only its ends touch it
         const seg = { from: p, to: q };
         const touches = (r: Pick<FreeTextile, 'from' | 'to'>) => {
@@ -602,7 +593,7 @@ function doorGaps(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, rules: Pic
 }
 
 /** The point `x` m out from the gap's start. */
-const gapAt = (x: Gap, d: number): Point => [r3(x.p[0] + x.out[0] * d), r3(x.p[1] + x.out[1] * d)];
+const gapAt = (x: Gap, d: number): Point => pointOut(x.p, x.out, d);
 
 /**
  * Byggeregel X21 (Bjørn 6.12.2026): an open gap between two textile wall ends near q (within `within` of its line,
@@ -639,8 +630,8 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
   const [runId, end, turnText, side] = id.slice(GAP.length).split(':');
   const x = doorGaps(v, rules).find((g) => g.t.id === runId && g.end === end && String(g.turn) === turnText);
   if (!x) return { error: 'Døren settes i en åpning mellom to tekstilvegger' };
-  const H = x.t.height ?? fullTextileHeight(rules);
-  if (H < RECIPES.textileDoor.standardTop / 1000 - EPS) return { error: `En tekstildør trenger en vegg på minst ${String(RECIPES.textileDoor.standardTop / 1000).replace('.', ',')} m` };
+  const low = tooLowForDoor(x.t, rules);
+  if (low) return low;
   const M = doorModule();
   const j = cornerJamb();
   const rest = x.g - M;
@@ -648,9 +639,7 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
   const s = atP ? 0 : rest;
   const a = gapAt(x, s + j);
   const b = gapAt(x, s + M - j);
-  const aimed = aim ? aimAt(a, b, { x: aim[0], y: aim[1] }) : null;
-  /** The door on a run's end, its side stored as the door counts it. */
-  const doorOn = (base: TextileDoor): TextileDoor => ({ ...base, swing: aimed ? ((aimed.side * swingSign(base)) as 1 | -1) : 1, ...(aimed?.hinge === -1 ? { hinge: -1 } : {}) });
+  const doorOn = (base: TextileDoor): TextileDoor => aimedDoor(base, a, b, aim);
   const { doors: _d, id: _i, from: _f, to: _t, ...look } = x.t;
   const newRun = (from: Point, to: Point): FreeTextile => ({ ...look, id: nextId(v.textiles.map((o) => o.id), 'ft'), from, to });
   let textiles = v.textiles;
@@ -658,7 +647,7 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
   if (atP) {
     // The door at the gap's start, on run t; the rest from the door to the far end
     const base: TextileDoor = { end: x.end, ...(x.turn ? { turn: x.turn } : {}) };
-    textiles = textiles.map((o) => (o.id === x.t.id ? { ...x.t, doors: [...(x.t.doors ?? []), doorOn(base)] } : o));
+    textiles = withDoorAdded(v, x.t, doorOn(base)).textiles;
     if (rest > EPS) {
       const to = gapAt(x, M);
       const far = x.far as Jamb;
@@ -692,9 +681,8 @@ export function removeTextileDoor(v: Variant, door: string): Variant {
   const [first, second] = d.jambs;
   const mine = (t: Textile) => (t.id === owner.id ? withDoors(t as FreeTextile, rest) : t);
   if (!second) return { ...v, textiles: v.textiles.map(mine) };
-  const j = cornerJamb();
   const startAt: Point = first.corner ? first.run[first.end] : d.a;
-  const endAt: Point = second.corner ? [r3(d.b[0] + d.dir[0] * j), r3(d.b[1] + d.dir[1] * j)] : d.b;
+  const endAt: Point = second.corner ? doorPoints(d)[1] : d.b;
   if (first.corner && second.corner) {
     // Between two corners: a run of its own, as drawn from corner to corner
     const { doors: _d, id: _i, ...base } = owner;
@@ -716,7 +704,7 @@ export function removeTextileDoor(v: Variant, door: string): Variant {
     .map((x): TextileDoor => {
       const moved = { ...x, end: d.door.end };
       if (!flipped) return moved;
-      return x.turn ? { ...moved, turn: (x.turn === 1 ? -1 : 1) as 1 | -1 } : { ...moved, swing: (x.swing === -1 ? 1 : -1) as 1 | -1 };
+      return x.turn ? { ...moved, turn: other(x.turn) } : { ...moved, swing: other(x.swing) };
     });
   const joined = withDoors({ ...owner, [d.door.end]: farEnd }, [...rest, ...carried]);
   return { ...v, textiles: v.textiles.filter((t) => t.id !== o.id).map((t) => (t.id === owner.id ? joined : t)) };
@@ -726,23 +714,35 @@ export function removeTextileDoor(v: Variant, door: string): Variant {
 export function flipTextileDoor(v: Variant, door: string): Variant {
   const d = textileDoors(v).find((x) => x.id === door);
   if (!d) return v;
-  if (!d.owner) return withFree(v, (v.freeDoors ?? []).map((f) => (f.id === door ? { ...f, swing: (f.swing === -1 ? 1 : -1) as 1 | -1 } : f)));
+  if (!d.owner) return withFree(v, (v.freeDoors ?? []).map((f) => (f.id === door ? { ...f, swing: other(f.swing) } : f)));
   const owner = d.owner;
-  return { ...v, textiles: v.textiles.map((t) => (t.id === owner.id ? withDoors(t, (t.doors ?? []).map((x) => (x === d.door ? { ...x, swing: (x.swing === -1 ? 1 : -1) as 1 | -1 } : x))) : t)) };
+  return { ...v, textiles: v.textiles.map((t) => (t.id === owner.id ? withDoors(t, (t.doors ?? []).map((x) => (x === d.door ? { ...x, swing: other(x.swing) } : x))) : t)) };
 }
 
 /** Byggeregel X21: the leaf hangs on the other jamb. */
 export function flipTextileHinge(v: Variant, door: string): Variant {
   const d = textileDoors(v).find((x) => x.id === door);
   if (!d) return v;
-  if (!d.owner) return withFree(v, (v.freeDoors ?? []).map((f) => (f.id === door ? withHinge(f, f.hinge === -1 ? 1 : -1) : f)));
+  if (!d.owner) return withFree(v, (v.freeDoors ?? []).map((f) => (f.id === door ? withHinge(f, other(f.hinge)) : f)));
   const owner = d.owner;
-  return { ...v, textiles: v.textiles.map((t) => (t.id === owner.id ? withDoors(t, (t.doors ?? []).map((x) => (x === d.door ? { ...x, hinge: (x.hinge === -1 ? 1 : -1) as 1 | -1 } : x))) : t)) };
+  return { ...v, textiles: v.textiles.map((t) => (t.id === owner.id ? withDoors(t, (t.doors ?? []).map((x) => (x === d.door ? withHinge(x, other(x.hinge)) : x))) : t)) };
 }
 
-function withHinge(f: FreeDoor, hinge: 1 | -1): FreeDoor {
-  const { hinge: _h, ...rest } = f;
-  return hinge === -1 ? { ...rest, hinge } : rest;
+function withHinge<D extends { hinge?: 1 | -1 }>(d: D, hinge: 1 | -1): D {
+  const { hinge: _h, ...rest } = d;
+  return { ...rest, ...hingeOf(hinge) } as D;
+}
+
+/** v with `door` added to run t. */
+function withDoorAdded<V extends Pick<Variant, 'textiles'>>(v: V, t: FreeTextile, door: TextileDoor): V {
+  return { ...v, textiles: v.textiles.map((o) => (o.id === t.id ? { ...t, doors: [...(t.doors ?? []), door] } : o)) };
+}
+
+/** A door on a run's end, turned toward `aim` in its opening a–b (as a Flex door, D-regler): its side stored as the
+ *  door counts it; no aim, or too close to the line, the defaults (face A, the first jamb). */
+function aimedDoor(base: TextileDoor, a: Point, b: Point, aim: Point | null | undefined): TextileDoor {
+  const aimed = aim ? aimAt(a, b, { x: aim[0], y: aim[1] }) : null;
+  return { ...base, swing: aimed ? ((aimed.side * swingSign(base)) as 1 | -1) : 1, ...hingeOf(aimed?.hinge) };
 }
 
 /** v with these free doors (none: the field left out). */

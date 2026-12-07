@@ -23,20 +23,17 @@ import { postAt } from './posts';
 
 export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
+import { dirOf, lengthOf, r3 } from '../geom';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
 
 const EPS = 1e-6;
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
-export const runLength = (t: Pick<FreeTextile, 'from' | 'to'>) => Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]);
+export const runLength = lengthOf;
 
 /** Unit direction from → to. */
-export function runDirection(t: Pick<FreeTextile, 'from' | 'to'>): Point {
-  const L = runLength(t) || 1;
-  return [(t.to[0] - t.from[0]) / L, (t.to[1] - t.from[1]) / L];
-}
+export const runDirection = dirOf;
 
 /** Unit normal out of face A (side 1, the left normal −dy, dx) or face B. */
 export function runNormal(t: Pick<FreeTextile, 'from' | 'to'>, face: FaceKey): Point {

@@ -10,7 +10,8 @@ import { builtModules } from '../../../domain/walls'
 import { distToSegment } from '../geometry'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
-import { doorSide, flipTextileDoor, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from '../../../domain/textile/door'
+import { flipsToKeep } from '../../../domain/doorPose'
+import { textileDoorPose, flipTextileDoor, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from '../../../domain/textile/door'
 import type { Point, Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
@@ -80,9 +81,9 @@ export function moveFlexDoor(v: Variant, id: string, q: P, fine: boolean): { v: 
     const x = openingById(out, id)!
     return openingPose(out.stand, out.walls.find((y) => y.id === x.wallId)!, x, rules)
   }
-  const dot = (p: readonly number[], r: readonly number[]) => p[0] * r[0] + p[1] * r[1]
-  if (dot(pose().normal, was.normal) < 0) out = flipSwing(out, id)
-  if (dot(pose().hinge.dir, was.hinge.dir) < 0) out = flipHinge(out, id)
+  const flip = flipsToKeep(was, pose())
+  if (flip.side) out = flipSwing(out, id)
+  if (flip.hinge) out = flipHinge(out, id)
   const clear = clearSwing(out, e.key, floorBoxes)
   return clear ? { v: clear, a: e.a, b: e.b } : { error: DOOR_NO_SWING }
 }
@@ -123,12 +124,10 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
   const n = textileDoors(r.v).find((x) => x.id === r.door)
   if (!n) return { error: NO_TEXTILE_DOOR }
   // The same side and hinge end in the plan as before
-  const normal = (x: typeof d) => [-x.dir[1] * doorSide(x), x.dir[0] * doorSide(x)]
-  const hingeWay = (x: typeof d) => (x.door.hinge === -1 ? x.dir.map((k) => -k) : x.dir)
-  const dot = (p: readonly number[], o: readonly number[]) => p[0] * o[0] + p[1] * o[1]
+  const flip = flipsToKeep(textileDoorPose(d), textileDoorPose(n))
   let out = r.v
-  if (dot(normal(d), normal(n)) < 0) out = flipTextileDoor(out, r.door)
-  if (dot(hingeWay(d), hingeWay(n)) < 0) out = flipTextileHinge(out, r.door)
+  if (flip.side) out = flipTextileDoor(out, r.door)
+  if (flip.hinge) out = flipTextileHinge(out, r.door)
   const clear = clearTextileSwing(out, r.door, floorBoxes)
   return clear ? { v: clear, door: r.door, a: r.a, b: r.b } : { error: DOOR_NO_SWING }
 }

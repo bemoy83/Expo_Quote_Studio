@@ -8,9 +8,9 @@ import { fullTextileHeight, updateTextile } from './inFrame';
 import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
 import { freeDoorOf, textileDoors } from './door';
 import { nextId } from '../ids';
+import { r3 } from '../geom';
 
 const EPS = 1e-6;
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 /** Take textile wall `id` away. At a 194 it ended on (Byggeregel X23), two runs left in line are one run again, and a run
  *  left alone there has no post. */

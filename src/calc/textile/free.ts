@@ -16,6 +16,7 @@
 import { cornerEnds, runDirection, runLength, runNormal, type CornerEnds, type FaceKey } from '../../domain/textile/free';
 import { faceToward } from '../../domain/flexFaces';
 import type { FreeTextile, Point, TextileFill, Variant } from '../../domain/types';
+import { samePoint } from '../../domain/geom';
 import { fogaPart } from '../../foga/parts';
 import { RECIPES, minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
@@ -376,10 +377,9 @@ export function cornerPosts(v: Pick<Variant, 'textiles'>, full = fullHeight(RULE
 /** Byggeregel X23: the 194 posts, one per point, as tall as the tallest frame ending at it (full height, no foot:
  *  Bjørn 6.12.2026), mm. */
 export function textilePostsBuilt(v: Pick<Variant, 'textiles'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
-  const same = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[1] - b[1]) < 1e-4;
   return [...textilePosts(v).values()].map(({ p }) => ({
     p,
-    H: Math.max(...v.textiles.filter((t) => same(t.from, p) || same(t.to, p)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
+    H: Math.max(...v.textiles.filter((t) => samePoint(t.from, p, 1e-4) || samePoint(t.to, p, 1e-4)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
   }));
 }
 

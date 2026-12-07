@@ -1,7 +1,7 @@
 // A door or curtain as a thing of its own: chosen in the plan or 3D, edited and moved in the wall drawer (the mini
 // plan in its middle). Every move goes through moveOpening, so a door never lands in a stand wall or on another opening.
 // Byggeregler D3, D4, D7 (docs/byggeregler.md).
-import { openingsOf, withOpenings } from './doorList';
+import { openingsOf, spanOn, withOpenings } from './doorList';
 import { leafRal, setLeafRal } from './plateDecor';
 import { paintWalls, splitWall } from './edit';
 import { moduleKey, onSpan, pointAlong, wallDirection, wallLength, wallModules, moduleEnd, moduleStart, moduleEnds } from './grid';
@@ -17,16 +17,15 @@ import { fogaPart } from '../foga/parts';
 import { wallHeight, type Rules } from '../rules/rules';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
+import { dirOf, dot, leftOf, samePoint } from './geom';
 
-const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
 export const openingById = (v: Variant, id: string | undefined): Opening | undefined => (id ? openingsOf(v).find((o) => o.id === id) : undefined);
 
 /** The end of the module the leaf hangs on (`a`), the other end (`b`) and the direction from hinge to free edge. */
 export function doorHinge(w: Wall, o: Opening): { a: Point; b: Point; dir: Point } {
   const [dx, dy] = wallDirection(w);
-  const s = pointAlong(w, moduleStart(w, o.module));
-  const e = pointAlong(w, moduleEnd(w, o.module));
+  const [s, e] = moduleEnds(w, o.module);
   return o.hinge === -1 ? { a: e, b: s, dir: [-dx, -dy] } : { a: s, b: e, dir: [dx, dy] };
 }
 
@@ -118,8 +117,7 @@ export function removeOpening(v: Variant, id: string): Variant {
 
 /** Something stands on point p of a door in wall w: w goes on past it, or another wall or a textile wall reaches it. */
 function held(v: Variant, w: Wall, p: Point): boolean {
-  const same = (q: Point) => Math.abs(q[0] - p[0]) < 1e-6 && Math.abs(q[1] - p[1]) < 1e-6;
-  if (!same(w.from) && !same(w.to)) return true;
+  if (!samePoint(w.from, p) && !samePoint(w.to, p)) return true;
   return v.walls.some((x) => x.id !== w.id && onSpan(x.from, x.to, p)) || freeTextiles(v).some((t) => onSpan(t.from, t.to, p));
 }
 
@@ -233,13 +231,8 @@ function alongBlocked(v: Variant, w: Wall, t: number, self?: Opening): boolean {
 /** The wall a–b lies on, and how far along it a–b starts (its lower end), m; null when no wall covers it. */
 function wallUnder(v: Variant, a: Point, b: Point): { w: Wall; t: number } | null {
   for (const w of v.walls) {
-    const [dx, dy] = wallDirection(w);
-    const at = (p: Point) => (Math.abs((p[0] - w.from[0]) * dy - (p[1] - w.from[1]) * dx) > 1e-6 ? null : (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy);
-    const ta = at(a);
-    const tb = at(b);
-    if (ta === null || tb === null) continue;
-    const t = Math.min(ta, tb);
-    if (t >= -1e-6 && Math.max(ta, tb) <= wallLength(w) + 1e-6) return { w, t: Math.round(t * 1000) / 1000 };
+    const on = spanOn(w, a, b);
+    if (on) return { w, t: on.t };
   }
   return null;
 }
@@ -297,8 +290,8 @@ export type FloorBoxes = (v: Variant) => readonly FloorBox[];
 
 /** Unit normal of a–b toward side s (1 = left of a → b, as a door's swing). */
 const normalOf = (a: Point, b: Point, s: 1 | -1): Point => {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  return [(-(b[1] - a[1]) / L) * s, ((b[0] - a[0]) / L) * s];
+  const l = leftOf(dirOf({ from: a, to: b }));
+  return [l[0] * s, l[1] * s];
 };
 
 /** The free floor in front of module a–b on side s: the module's width, SWING_CLEAR deep (D7). */
@@ -330,7 +323,7 @@ export function allDoors(v: Variant, swings: (product: string) => boolean): AnyD
   const flex = openingsOf(v).flatMap((o): AnyDoor[] => {
     const w = v.walls.find((x) => x.id === o.wallId);
     if (!w) return [];
-    const [a, b] = doorEnds(w, o);
+    const [a, b] = moduleEnds(w, o.module);
     return [{ kind: 'flex', id: o.id, a, b, side: doorSwing(v.stand, w, o), swings: swings(o.product) }];
   });
   const textile = textileDoors(v).map((x): AnyDoor => ({ kind: 'textile', id: x.id, a: x.a, b: x.b, side: doorSide(x), swings: true }));
@@ -393,8 +386,6 @@ export function swingBlocked(v: Variant, a: Point, b: Point, floor?: FloorBoxes)
 
 export const DOOR_NO_SWING = 'Døren trenger 1 m² fri gulvflate på siden den slår til';
 
-/** The ends of the module a door stands in. */
-const doorEnds = (w: Wall, o: Opening): [Point, Point] => moduleEnds(w, o.module);
 
 /** Doors whose side lost its free floor swing the other way where that is free (D7). `swings`: the product is a door. */
 export function settleSwings(v: Variant, swings: (product: string) => boolean, floor?: FloorBoxes): Variant {
@@ -417,8 +408,14 @@ export function canFlipTextileDoor(v: Variant, id: string, floor?: FloorBoxes): 
 /** Byggeregel D7 for a textile door just put: as it is, turned to the free side, or null when neither side is free. */
 export function clearTextileSwing(v: Variant, id: string, floor?: FloorBoxes): Variant | null {
   const x = textileDoors(v).find((d) => d.id === id);
-  if (!x || swingFree(v, x.a, x.b, doorSide(x), floor)) return v;
-  return canFlipTextileDoor(v, id, floor) ? flipTextileDoor(v, id) : null;
+  return x ? clearAny(v, { kind: 'textile', id, a: x.a, b: x.b, side: doorSide(x), swings: true }, floor) : v;
+}
+
+/** Byggeregel D7 for any door just put or moved: as it is when its side is free, else turned to the other side when
+ *  that may be (canFlipAny), else null. */
+function clearAny(v: Variant, d: AnyDoor, floor?: FloorBoxes): Variant | null {
+  if (swingFree(v, d.a, d.b, d.side, floor)) return v;
+  return canFlipAny(v, d, floor) ? flipAny(v, d, floor) : null;
 }
 
 /** True when `after` has a door with no free floor on either side that `before` did not have (D7): such an edit is refused. */
@@ -485,10 +482,8 @@ export function clearSwing(v: Variant, key: string, floor?: FloorBoxes): Variant
   const o = builtModules(v).find((m) => m.key === key)?.opening;
   const w = o && v.walls.find((x) => x.id === o.wallId);
   if (!o || !w) return v;
-  const a = pointAlong(w, moduleStart(w, o.module));
-  const b = pointAlong(w, moduleEnd(w, o.module));
-  if (swingFree(v, a, b, doorSwing(v.stand, w, o), floor)) return v;
-  return canFlipDoor(v, w, o, floor) ? flipSwing(v, o.id, floor) : null;
+  const [a, b] = moduleEnds(w, o.module);
+  return clearAny(v, { kind: 'flex', id: o.id, a, b, side: doorSwing(v.stand, w, o), swings: true }, floor);
 }
 
 function aimOpening(v: Variant, a: Point, b: Point, product: string, door: boolean, q: { x: number; y: number } | null): Variant {

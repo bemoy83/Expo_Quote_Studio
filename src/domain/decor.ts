@@ -12,10 +12,10 @@ import { faceRoom, freeSpans, spanFor, textileAt, textileHeight, textilesOn, upd
 import type { Foil, TextileWall, Variant, Wall } from './types';
 import { SPAN_REACH, wallTextiles, withOnWall } from './textile/mounts';
 import { facesNeighbour, neighbourPrint } from './neighbour';
+import { r3 } from './geom';
 
 const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
 /** The felt a foil sits in, as long as its module (a shorter last module has a narrower panel, V1): the upper felt of a

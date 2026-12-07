@@ -5,6 +5,7 @@ import type { Door, Opening, Point, Variant, Wall } from './types';
 import { spanOn } from './doorList';
 import { defaultSwing } from './walls';
 import { mountedOn, mountOf } from './textile/mounts';
+import { dot, r3 } from './geom';
 
 const EPS = 1e-9;
 
@@ -67,10 +68,9 @@ const offMetre = (t: number) => Math.abs(t - Math.round(t)) > 1e-6;
  * `breaks`. Undefined when all start on whole metres, so the wall is laid out as without them.
  */
 function breaksFor(starts: number[]): number[] | undefined {
-  return starts.some(offMetre) ? [...new Set(starts.map(round3))].sort((a, b) => a - b) : undefined;
+  return starts.some(offMetre) ? [...new Set(starts.map(r3))].sort((a, b) => a - b) : undefined;
 }
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** The wall without breaks. */
 const plain = (w: Wall): Wall => {
@@ -144,7 +144,6 @@ export function replaceWalls(v: Variant, next: Wall[], add: PlacedOpening[] = []
   return { ...v, walls, doors, textiles, foils, ...(shelves ? { shelves } : {}) };
 }
 
-const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
 /**
  * The walls' `breaks` set again from the openings they carry (Byggeregel D8), after an edit that put, moved or took away

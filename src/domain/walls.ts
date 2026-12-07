@@ -4,6 +4,7 @@ import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, ope
 import { gapKeys, OUTSIDE } from './roomKeys';
 import type { Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
+import { dot } from './geom';
 
 /**
  * A wall's physical ends along it, m: the outside of its end posts, half a post past the post centres it is laid
@@ -261,7 +262,6 @@ export function standardWalls(stand: Stand): Wall[] {
   });
 }
 
-const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
 /** The module keys these walls cover. */
 export const moduleKeys = (walls: Wall[]) => new Set(walls.flatMap((w) => wallModules(w).map((m) => m.key)));

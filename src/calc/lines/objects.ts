@@ -16,6 +16,7 @@ import type { PlacedObject, Variant } from '../../domain/types';
 import { ITEM } from '../../pricing/data';
 import { countBy, type CalcContext } from '../context';
 import type { CalcLine } from '../types';
+import { r3 } from '../../domain/geom';
 
 export function objectLines(c: CalcContext): CalcLine[] {
   const { v } = c;
@@ -72,7 +73,6 @@ export function podiumUses(o: PlacedObject, b: CounterBuild = counterBuildOf(o))
 /** A counter built on site (K9, K13): its parts, and the work for its whole and half parts and its corners. */
 function builtUses(b: CounterBuild, whole: number, half: number, corners: number): Use[] {
   const boards = countBy(b.boards.map((x) => `${Math.max(x.w, x.d)}|${Math.min(x.w, x.d)}`));
-  const r3 = (n: number) => Math.round(n * 1000) / 1000;
   return [
     ...Object.entries(profileMetres(b)).map(([code, m]) => ({ id: ITEM.counterProfile(code), qty: r3(m) })),
     { id: ITEM.counterCoupling, qty: b.couplings },
