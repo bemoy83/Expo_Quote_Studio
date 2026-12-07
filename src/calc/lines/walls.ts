@@ -64,7 +64,7 @@ export function organiserWallLines(c: CalcContext): CalcLine[] {
 }
 
 /**
- * Lav vegg (Bjørn 7.12.2026): one line per height, per metre, priced by the cost engine from what is built (foga/section.ts):
+ * Byggeregel V23, lav vegg (Bjørn 7.12.2026): one line per height, per metre, priced by the cost engine from what is built (foga/section.ts):
  * its own shorter posts (a post it shares with a taller wall is that wall's), 92 at the bottom and the top, the plate of
  * its felt, and putting each module up. Always the exhibitor's: an addition, not a stand wall.
  */

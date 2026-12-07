@@ -175,6 +175,14 @@ og flyttes inn i regelen når den bygges.
   felt, montering per felt og kapp av skinne i en kort modul. Linjen er alltid utstillerens, også over arrangørens
   standvegg, og vår montør bygger den. Arrangørens egen vegglinje er uendret.
   *Bjørn 27.11.2026 · `ITEM.raisePost`, `ITEM.raiseModule` · kode `src/calc/lines/walls.ts`, `src/catalog/defaultCatalog.ts` · test `src/calc/raisedWall.test.ts`*
+- **V23 Lav vegg.** En systemvegg kan stå lavere enn 2540: på en kortere stolpe 94 i de samme lagerlengdene som en
+  heving (540, 1040, 1540 og 2040), på justeringsfot, så toppen blir 590, 1090, 1590 eller 2090. Høyden velges per vegg i
+  veggskuffen («Høyde», under standarden) og med høydegrepet. Den har 92 både nede og oppe, og platen er diskens:
+  lysåpningen (stolpen − 80) pluss 8 inn i hver kanal, altså 476, 976, 1476 og 1976. En stolpe den deler med en høyere
+  vegg er den høyere veggens. Lav vegg er et tillegg, aldri en standvegg, og er alltid utstillerens: egen linje per
+  høyde, per løpemeter (6126, plassholder), priset av motoren av stolpene, skinnene, platene og monteringen. Ingen dør
+  eller forheng i lav vegg. En vegg som bærer dør, print, dekal, hylle eller tekstilramme senkes ikke.
+  *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`lowPostsOf`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
 ## S · Støtte for systemvegg
 
 - **S1 Rammen holder.** Med takdrager på står standveggene i takdragerrammen og får ingen fotplater.

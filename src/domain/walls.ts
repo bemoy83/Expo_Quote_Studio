@@ -204,7 +204,7 @@ export function wallPoints(mods: readonly Module[]): Map<string, Point> {
 }
 
 /**
- * Lav vegg (Bjørn 7.12.2026): the posts only lower walls stand on, by point, mm: the higher where two lower walls meet.
+ * Byggeregel V23, lav vegg (Bjørn 7.12.2026): the posts only lower walls stand on, by point, mm: the higher where two lower walls meet.
  * Where a standard or raised module meets one, the post is that module's (a step, as V21).
  */
 export function lowPostsOf(mods: readonly BuiltModule[]): Map<string, { at: Point; len: number }> {
@@ -336,8 +336,12 @@ export function doorAllowed(v: Variant, a: Point, b: Point): boolean {
 export function doorBlocked(v: Variant, a: Point, b: Point): string | null {
   if (standWallKeys(v).has(moduleKey(a, b))) return DOOR_IN_STAND_WALL;
   if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < 1 - 1e-6) return DOOR_IN_SHORT;
+  // Lav vegg: no door or curtain under 2540 (Bjørn 7.12.2026)
+  if (builtModules(v).some((m) => m.key === moduleKey(a, b) && m.low !== undefined)) return DOOR_IN_LOW;
   return null;
 }
+
+const DOOR_IN_LOW = 'Dører og forheng står ikke i lav vegg'
 
 const DOOR_IN_STAND_WALL = 'Dører og forheng kan ikke stå i standveggen';
 const DOOR_IN_SHORT = 'Dører og forheng står bare i hele moduler';

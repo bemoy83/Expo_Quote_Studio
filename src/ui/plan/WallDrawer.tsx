@@ -25,7 +25,7 @@ import { wallLength, wallModules } from '../../domain/grid'
 import type { DoorSurface, Motif, Variant } from '../../domain/types'
 import { builtModules, isStandWall, wallLabel, wallParts } from '../../domain/walls'
 import { setWallTop } from '../../domain/raise'
-import { raiseLen, standardTop, wallFeet, wallHeight, wallTop, wallTops } from '../../rules/rules'
+import { isLow, raiseLen, standardTop, wallFeet, wallHeight, wallTop, wallTops } from '../../rules/rules'
 import { needsLift } from '../../cost/model'
 import { wallHeld } from './raiseDrawing'
 import { INK_FAINT, LAYER_COLOR } from '../colors'
@@ -75,7 +75,8 @@ export function WallDrawer(p: Props) {
   const O = c.kind === 'opening' ? c.opening : undefined
   const fs = faces(v, w)
   const L = wallLength(w)
-  const H = wallHeight(rules)
+  // Lav vegg is drawn as high as it is (Bjørn 7.12.2026); a raise is drawn over the standard top
+  const H = isLow(w, rules) ? wallTop(w, rules) / 1000 : wallHeight(rules)
 
   const tex = textilesOn(v, w.id, s)
   const foils = foilsOn(v, w.id, s)

@@ -9,6 +9,7 @@ import { textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
 import type { Variant, Wall } from './types';
 import { isStandWall } from './walls';
+import { openingsOf } from './doorList';
 
 /** The wall with its top at `top` mm from the floor (a raise of V19 over the standard), or back to the standard 2540
  *  without it. The standard is never stored. */
@@ -16,7 +17,10 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
   const w = v.walls.find((x) => x.id === wallId);
   const to = top === standardTop(rules) ? undefined : top;
   // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026)
-  if (!w || w.top === to || (isStandWall(w) && to !== undefined && to < standardTop(rules))) return v;
+  if (!w || w.top === to) return v;
+  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); and what stands on a wall today is for its full
+  // height: a wall with a door, print, decal, shelf or textile frame is not lowered (ikke-bygget.md)
+  if (to !== undefined && to < standardTop(rules) && (isStandWall(w) || carries(v, w.id))) return v;
   if (w.room) {
     const { id, side } = w.room;
     const rooms = v.rooms.map((r) => {
@@ -29,6 +33,10 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
   }
   return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
 }
+
+/** Whether anything stands on the wall: a door or curtain, print or decal, a shelf or a textile frame. */
+const carries = (v: Variant, wallId: string) =>
+  openingsOf(v).some((o) => o.wallId === wallId) || v.foils.some((f) => f.wallId === wallId) || (v.shelves ?? []).some((s) => s.wallId === wallId) || wallTextiles(v).some((t) => t.wallId === wallId);
 
 const withTop = (w: Wall, top: number | undefined): Wall => {
   const { top: _, ...rest } = w;

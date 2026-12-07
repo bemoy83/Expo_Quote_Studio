@@ -1,4 +1,4 @@
-// Lav vegg (Bjørn 7.12.2026): a lower system wall on a shorter post of the raise's stock lengths, on its foot, 92 at the
+// Byggeregel V23, lav vegg (Bjørn 7.12.2026): a lower system wall on a shorter post of the raise's stock lengths, on its foot, 92 at the
 // bottom and the top, the counter's plate. Sold per metre on a line of its own per height, priced by the cost engine,
 // always the exhibitor's; never a stand wall.
 import { describe, expect, it } from 'vitest';
@@ -19,7 +19,7 @@ const id = island.walls.at(-1)!.id;
 const low = setWallTop(island, id, 1090);
 const lines = (v: typeof island) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).groups.flatMap((g) => g.lines);
 
-describe('lav vegg', () => {
+describe('V23 lav vegg', () => {
   it('the heights: the raise stock lengths shorter than the standard post, on their foot', () => {
     expect(wallTops(RULES).map((x) => x.top)).toEqual([590, 1090, 1590, 2090, 2540, 3080, 3580, 4080, 4580, 5030]);
   });

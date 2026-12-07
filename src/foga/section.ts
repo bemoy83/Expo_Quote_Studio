@@ -3,7 +3,7 @@
 // posts, rails and felts from here instead of working them out on its own. A standard wall: one post, bottom and top
 // rail, one felt (V2–V5). A raised wall (V18, V20): the standard section with a 94 joined on, the old top rail becoming
 // the middle rail, a 292 top rail and an upper felt. Heights in mm from the top of the post's foot (add the feet for
-// the floor). A lower wall (lav vegg): a shorter post with 92 at the bottom and the top, its plate as the counter's.
+// the floor). A lower wall (lav vegg, Byggeregel V23): a shorter post with 92 at the bottom and the top, its plate as the counter's.
 import { fogaPart } from './parts';
 import { RECIPES, type Recipes } from './recipes';
 
