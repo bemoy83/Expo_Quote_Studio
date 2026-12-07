@@ -21,18 +21,27 @@ export function startGrip(c: PointerCtx, q: P): Drag | null {
   // In Velg a press there is a press on the room or piece itself (select.ts): the same drag, and a click selects as ever
   if (c.tool === 'select') return null
   const { id } = g.on
-  // An inner wall or textile wall with its group (Byggeregel M6): the drag Velg starts on it
-  if (g.on.what === 'wall') {
-    const w = c.v.walls.find((x) => x.id === id)
-    return w ? { kind: 'wall', ...wallDrag(w, q, c.v, c.fine), select: c.selection } : null
-  }
-  if (g.on.what === 'textile') return freeTextiles(c.v).some((t) => t.id === id) ? { kind: 'freeMove', id, p0: q, v0: c.v, moved: false, select: c.selection } : null
+  // A line (an inner wall or textile wall with its group, M6; a drawn takdrager, T8): the drag Velg starts on it
+  if (g.on.what === 'wall' || g.on.what === 'textile' || g.on.what === 'beam') return LINE_MOVES[g.on.what](c, id, q)
   if (g.on.what === 'room') {
     const room = c.v.rooms.find((r) => r.id === id)
     return room ? { ...startRoom(c, room, q, { roomId: id }), grip: true } : null
   }
   const o = c.v.objects.find((x) => x.id === id)
   return o ? { kind: 'object', id, dx: q.x - o.x, dy: q.y - o.y, start: { x: o.x, y: o.y }, moved: false, select: c.selection, grip: true } : null
+}
+
+/** Motor 1 (Bjørn 7.12.2026): how each line is moved by its move grip, the drag Velg starts on the line itself. */
+const LINE_MOVES: Record<'wall' | 'textile' | 'beam', (c: PointerCtx, id: string, q: P) => Drag | null> = {
+  wall: (c, id, q) => {
+    const w = c.v.walls.find((x) => x.id === id)
+    return w ? { kind: 'wall', ...wallDrag(w, q, c.v, c.fine), select: c.selection } : null
+  },
+  textile: (c, id, q) => (freeTextiles(c.v).some((t) => t.id === id) ? { kind: 'freeMove', id, p0: q, v0: c.v, moved: false, select: c.selection } : null),
+  beam: (c, id, q) => {
+    const b = c.v.innerBeams?.find((x) => x.id === id)
+    return b ? { kind: 'beam', ...wallDrag(b, q, c.v, c.fine), select: c.selection } : null
+  },
 }
 
 /** A press that takes hold of `on` at q; `select`: what a click there (no drag) selects instead. */

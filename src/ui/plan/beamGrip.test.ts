@@ -9,9 +9,15 @@ const v: Variant = { ...createVariant('A', { width: 6, depth: 4, type: 'row' }),
 describe('takdrager end grips (Byggeregel T8)', () => {
   it('stand on both ends, in Velg and with the Takdrager pen', () => {
     const gs = gripsOf(v, { beamId: 'td1' })
-    expect(gs.map((g) => g.at)).toEqual([[1, 2], [3, 2]])
+    expect(gs.map((g) => g.at)).toEqual([[1, 2], [3, 2], [2, 2]])
     expect(gripWith(gs[0].on, 'select', null)).toBe(true)
     expect(gripWith(gs[0].on, 'brush', { kind: 'beam' } as never)).toBe(true)
+  })
+  it('motor 1: a move grip in the middle with the Takdrager pen, none in Velg (the beam itself is the grip)', () => {
+    const move = gripsOf(v, { beamId: 'td1' })[2]
+    expect(move.on).toEqual({ type: 'move', what: 'beam', id: 'td1' })
+    expect(gripWith(move.on, 'brush', { kind: 'beam' } as never)).toBe(true)
+    expect(gripWith(move.on, 'select', null)).toBe(false)
   })
   it('drag in whole metres, half metres with Fin', () => {
     const [, to] = gripsOf(v, { beamId: 'td1' })
