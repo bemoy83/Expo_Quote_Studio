@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutInto, upperFeltOf, wallSection } from './section';
+import { cutInto, raiseRails, upperFeltOf, wallSection } from './section';
 
 describe('wallSection (motor 2): one module at a height, from the post foot up', () => {
   it('a standard wall: post 2490, 91 at the bottom, 92 at the top, one felt with the 2440 plate', () => {
@@ -37,7 +37,21 @@ describe('V24 plates we cut ourselves: the light opening + 16', () => {
     expect(cutInto()).toBe(16);
     const s = wallSection(2540, 2490);
     expect(s.felts[0].plate - (s.felts[0].y1 - s.felts[0].y0)).toBe(20);
-    const up = wallSection(5030, 2490).felts[1];
+    const up = wallSection(4530, 2490).felts[1];
     expect(up.plate - (up.y1 - up.y0)).toBe(16);
+  });
+});
+
+describe('V25 a raise as long as the post: a whole wall on top', () => {
+  it('2490 on 2490: 91 over the joint, 92 on top and the uncut standard plate', () => {
+    const s = wallSection(4980, 2490);
+    expect(s.rails.map((r) => [r.profile, r.role, r.y0, r.y1])).toEqual([
+      ['91', 'bottom', 0, 30],
+      ['92', 'middle', 2450, 2490],
+      ['91', 'middle', 2490, 2520],
+      ['92', 'top', 4940, 4980],
+    ]);
+    expect(s.felts[1]).toEqual({ y0: 2520, y1: 4940, plate: 2440, upper: true });
+    expect(raiseRails(2490, 2040).map((r) => r.profile)).toEqual(['292']);
   });
 });

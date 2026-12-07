@@ -134,7 +134,8 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 18.11.2026 (felles plateregel, trinn B1) · kode `src/domain/plateDecor.ts` · test `src/domain/plateDecor.test.ts`, `src/domain/plates.test.ts`*
 - **V18 Hevet vegg.** En systemvegg heves ved å bygge opp fra veggen som står: en 94 i lagerlengde skjøtes oppå hver
   stolpe med 609 inni som avstiving, den gamle toppskinnen 92 blir mellomskinne, og en ny toppskinne 292 (80 høy, CC − 40
-  lang med 2 × 600 i hver ende, som en takdrager) lukker det øvre feltet. Veggen under er uendret, også dører, forheng og
+  lang med 2 × 600 i hver ende, som en takdrager) lukker det øvre feltet; en heving på 2490 bygges som en hel vegg
+  oppå (V25). Veggen under er uendret, også dører, forheng og
   overstykker. Høyden velges per vegg i veggskuffen («Høyde»); en hevet bakvegg hever ikke et rom. Et roms side er en vegg
   som alle andre og heves på samme måte (Bjørn 28.11.2026: «en vegg er en vegg»): høyden står på rommet per side
   (`Room.tops`), følger siden når rommet flyttes eller endrer størrelse, og blir med når rommet gjøres om til vanlige
@@ -151,7 +152,7 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 27.11.2026, grepet 29.11.2026 · `rules.wall.raise.lengths`, `raiseTop` · kode `src/rules/rules.ts`, `src/domain/raise.ts`, `src/ui/plan/heightGrips.ts` · test `src/calc/raisedWall.test.ts`, `src/ui/plan/heightGrips.test.ts`*
 - **V20 Øvre felt.** Lysåpningen mellom mellomskinnen og 292 er stykket − 80 (CC − 40, som i bredden), og platen er
   8 mm inn i hver skinne, som en plate vi kapper selv (V24): 976 × (stykket − 64), smalere i en kort modul (V1). Med
-  dagens mål: 540 gir 976 × 476 og 2490 gir 976 × 2426. Platene i CC 250-størrelser er lagervarer og kostes som sin andel av en hel
+  dagens mål: 540 gir 976 × 476 og 2040 gir 976 × 1976. En heving på 2490 er en hel vegg oppå (V25). Platene i CC 250-størrelser er lagervarer og kostes som sin andel av en hel
   plate etter flaten, uten kapp. Det tar ikke hyller: H4 setter øverste hylle til 2400, under mellomskinnen.
   Det øvre feltet er en flate for seg, med egen adresse i dekorregisteret (`vegg@a-b/upper`, V15, V17), og velges i
   veggrisset over mellomskinnen, også over en dør. Uten egen farge har det veggens, også når feltet under har sin egen.
@@ -183,6 +184,12 @@ og flyttes inn i regelen når den bygges.
   høyde, per løpemeter (6126, plassholder), priset av motoren av stolpene, skinnene, platene og monteringen. Ingen dør
   eller forheng i lav vegg. En vegg som bærer dør, print, dekal, hylle eller tekstilramme senkes ikke.
   *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`lowPostsOf`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
+- **V25 Hevet vegg til 5030.** Standard vegg har 91 i bunn (30) og 92 på toppen (40), så skinnene tar 70 og ikke 80.
+  En 94 på 2490 skjøtt oppå gir derfor ikke plass til 292 (80) over en hel plate. Den hevede seksjonen bygges som en
+  vanlig vegg på gulvet: toppskinnen 92 på veggen under blir der den er, en ny 91 over skjøten, 92 på toppen i stedet
+  for 292, og en hel standardplate 2440 uten kapp i lysåpningen 2420. Skjøten med 609, koblingene 600 og wire over 3080
+  er som ved andre hevinger. Hevingene 540–2040 har fortsatt 292 på toppen og plate kappet etter V24.
+  *Bjørn 7.12.2026 · `raiseRails` · kode `src/foga/section.ts`, `src/foga/engine.ts`, `src/calc/lines/walls.ts` · test `src/foga/section.test.ts`, `src/calc/raisedWall.test.ts`*
 - **V24 Plater vi kapper selv.** Platehøyden i en standard vegg kommer av standard HDF- og MDF-plater på 2440, som går
   akkurat i lysåpningen 2420 (10 inn i hver skinne) og gir færre kapp fra leverandøren. En plate vi kapper ned selv til
   byggesystemet får litt slingringsmonn: lysåpningen + 16 (8 inn i hver kanal), selv om kanalene i teorien tar 20. Det

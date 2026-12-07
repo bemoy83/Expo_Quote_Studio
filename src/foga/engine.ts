@@ -6,6 +6,7 @@ import { resolveGroup } from '../catalog/groups';
 import { fogaPart } from './parts';
 import { modulePlate, raisePlate, swapPlate, type PlateSpec } from './plates';
 import type { Recipes } from './recipes';
+import { raiseRails, type SectionRail } from './section';
 import type { FogaStructure, ModuleSpec } from './structure';
 
 export interface BomLine {
@@ -199,9 +200,17 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
       qty,
       len,
     );
-  const raisedCc = new Map<number, number>();
-  for (const m of s.raises?.modules ?? []) raisedCc.set(m.cc ?? z.cc, (raisedCc.get(m.cc ?? z.cc) ?? 0) + 1);
-  for (const [cc, n] of [...raisedCc].sort(([a], [b]) => b - a)) unit(BOM_GROUP.rails, 'Toppskinne', rz.topRail, between(cc), rz.coupling, n, 'hevet vegg');
+  // The rails over the joint from the section (V25: a raise as long as the post is a whole wall, 91 and 92)
+  const raisedRails = new Map<string, { cc: number; rail: SectionRail; n: number }>();
+  for (const m of s.raises?.modules ?? [])
+    for (const rail of raiseRails(z.postLength, m.len, r)) {
+      const cc = m.cc ?? z.cc;
+      const k = `${rail.profile}|${rail.role}|${cc}`;
+      const was = raisedRails.get(k);
+      raisedRails.set(k, { cc, rail, n: (was?.n ?? 0) + 1 });
+    }
+  for (const { cc, rail, n } of [...raisedRails.values()].sort((a, b) => b.cc - a.cc))
+    unit(BOM_GROUP.rails, rail.role === 'top' ? 'Toppskinne' : 'Bunnskinne', rail.profile, between(cc), rail.profile === rz.topRail ? rz.coupling : r.wall.railCoupling, n, 'hevet vegg');
   for (const m of s.raises?.modules ?? []) {
     putPlate(raisePlate(m, r, z));
     // Byggeregel V20: back to back with it, toward the neighbour, a plate in the organiser's colour
