@@ -32,7 +32,7 @@ import {
   translate,
   type Rect,
 } from './outline';
-import type { Door, Opening, PlacedObject, Point, Room, Variant, Wall } from './types';
+import type { Opening, PlacedObject, Point, Room, Variant, Wall } from './types';
 import { builtModules, doorAllowed } from './walls';
 import { nextId } from './ids';
 import { mountedOn, wallTextiles, withOnWall } from './textile/mounts';
@@ -133,20 +133,13 @@ function roomDoors(v: Variant, id: string): Opening[] {
 
 function settleDoors(v: Variant, id: string): { v: Variant; moved: boolean } | null {
   const sides = v.walls.filter((w) => w.room?.id === id);
-  // A door is the room's when it stands on one of its sides, also where another wall shares that module
-  const onSide = (d: Door): Opening | null => {
-    for (const w of sides) {
-      const o = openingOn(w, d);
-      if (o) return o;
-    }
-    return null;
-  };
-  const taken = new Set(v.doors.filter((d) => !onSide(d)).map((d) => moduleKey(d.from, d.to)));
+  const mine = new Map(roomDoors(v, id).map((o) => [o.id, o]));
+  const taken = new Set(v.doors.filter((d) => !mine.has(d.id)).map((d) => moduleKey(d.from, d.to)));
   const gaps = gapKeys(v);
   let moved = false;
   const openings: Opening[] = [];
   for (const d of v.doors) {
-    const o = onSide(d);
+    const o = mine.get(d.id);
     if (!o) {
       const other = openingsOf(v).find((x) => x.id === d.id);
       if (other) openings.push(other);
