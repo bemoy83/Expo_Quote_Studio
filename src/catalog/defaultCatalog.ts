@@ -1,7 +1,7 @@
 // Example catalog for the PoC. Art.nr are made up, groups are subgroup ids from groups.ts; prices are examples eks. mva. (F1, H6).
 // Later this comes from the OMS export (Bærer, Art.nr, Beskrivelse, Pris).
 import { RECIPES } from '../foga/recipes';
-import { raiseTop, RULES } from '../rules/rules';
+import { lowPosts, raiseTop, RULES } from '../rules/rules';
 import type { Catalog, Product, ProductKind, Unit } from './types';
 
 const one = (
@@ -158,6 +158,18 @@ const products: Product[] = [
     dim: 'skjøtet opp med øvre felt, montert',
     pricing: 'sum',
     variants: RULES.wall.raise.lengths.map((len) => ({ artnr: `6124-${len}`, name: `til ${raiseTop(len)} mm`, price: 600, placeholder: true })),
+  },
+  // Lav vegg (Bjørn 7.12.2026): a lower system wall on the same stock posts, per metre, one product per height, priced by
+  // the cost engine; always the exhibitor's (an addition, not a stand wall). Art.nr 6126 is a placeholder.
+  {
+    id: '6126',
+    name: 'Lav systemvegg',
+    kind: 'system',
+    unit: 'lm',
+    group: 'vegg.vegger',
+    dim: '92 oppe og nede, montert',
+    pricing: 'sum',
+    variants: lowPosts(RULES).map((post) => ({ artnr: `6126-${post}`, name: `${post + Math.round(RULES.wall.feet * 1000)} mm`, price: 900, placeholder: true })),
   },
   // Ceiling wire on a raised wall (Byggeregler S9, S10, Bjørn 27.11.2026): a V from the top rail to two points in the
   // ceiling, per piece, always the exhibitor's
@@ -364,6 +376,7 @@ export const DEFAULT_CATALOG: Catalog = {
     beam: '6110',
     beamLift: '6111',
     wallRaise: '6124',
+    wallLow: '6126',
     wallWire: '4300',
     textile: '8000',
     textileFill: { print: '8040', white: '8041', reuse: '8042' },

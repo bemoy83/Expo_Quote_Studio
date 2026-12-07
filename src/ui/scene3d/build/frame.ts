@@ -5,7 +5,7 @@ import { fogaPart } from '../../../foga/parts'
 import { RECIPES } from '../../../foga/recipes'
 import { pointKey } from '../../../domain/grid'
 import type { Point } from '../../../domain/types'
-import { wallPoints } from '../../../domain/walls'
+import { lowPostsOf, wallPoints } from '../../../domain/walls'
 import { rules } from '../../env'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, BEAM, FOOT_PLATE, PLATE, type BuildContext } from './context'
@@ -37,13 +37,16 @@ export function buildFrame(c: BuildContext) {
     const pts = [at(out[0], top + 1.5), at(f.at, top), at(out[1], top + 1.5)]
     add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: WIRE })), { layer: 'walls' })
   }
+  // Lav vegg (Bjørn 7.12.2026): a post only lower walls stand on is as short as theirs
+  const low = lowPostsOf(mods)
   for (const p of res.posts) {
     const onWall = wallPts.has(pointKey(p))
     const layer = onWall ? 'walls' : 'beams'
     const mesh = new THREE.Mesh(unitProfile('94'), mat(layer, ALU, ALU_FINISH))
-    mesh.scale.x = H - c.feet
+    const top = low.has(pointKey(p)) ? c.feet + low.get(pointKey(p))!.len / 1000 : H
+    mesh.scale.x = top - c.feet
     mesh.rotation.z = Math.PI / 2
-    mesh.position.copy(at(p, c.feet + (H - c.feet) / 2))
+    mesh.position.copy(at(p, c.feet + (top - c.feet) / 2))
     add(mesh, { layer })
     if (onPlate.has(pointKey(p))) continue
     // Adjustable foot (M10 × 65): a tapered rubber pad with a hex on top, the screw up into the post's centre tube

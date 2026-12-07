@@ -9,7 +9,7 @@ import { production, type Production } from '../calc/textile/production';
 import { builtCounterParts } from '../domain/counters';
 import { shelfBrackets } from '../domain/shelves/brackets';
 import type { Variant } from '../domain/types';
-import { builtModules, raisedPosts, wallPoints, type BuiltModule } from '../domain/walls';
+import { builtModules, lowPostsOf, raisedPosts, wallPoints, type BuiltModule } from '../domain/walls';
 import type { Rules } from '../rules/rules';
 import type { CounterParts } from './counter';
 import type { BomSizes } from './engine';
@@ -76,9 +76,12 @@ export const textileWires = (p: Production) => p.textileWires.length;
 
 export function structureOf(d: Derived): FogaStructure {
   const raises = raisesOf(d.all ?? d.mods, d.back);
+  const low = lowPostsOf(d.mods);
+  const lowPosts = byLength([...low.values()].map((p) => ({ H: p.len }))).map(({ H, qty }) => ({ len: H, qty })).sort((a, b) => b.len - a.len);
   return {
-    posts: d.posts,
-    modules: d.mods.map((m) => ({ plate: m.plate, opening: !!m.opening, ...(m.opening && d.curtain?.(m.opening.product) && { curtain: true }), ...(m.cc < 1 - 1e-6 && { cc: Math.round(m.cc * 1000) }) })),
+    posts: d.posts - low.size,
+    ...(lowPosts.length ? { lowPosts } : {}),
+    modules: d.mods.map((m) => ({ plate: m.plate, opening: !!m.opening, ...(m.opening && d.curtain?.(m.opening.product) && { curtain: true }), ...(m.cc < 1 - 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(m.low !== undefined && { low: m.low }) })),
     beams: beamSpecs(d.beams),
     frames: [...d.production.pieces, ...d.production.free, ...d.production.doors.flatMap((x) => [x.leaf, x.header])].map((f) => ({ pos: f.pos, parts: f.parts })),
     ...(d.production.cornerPosts.length ? { cornerPosts: d.production.cornerPosts } : {}),

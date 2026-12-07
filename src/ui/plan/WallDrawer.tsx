@@ -278,7 +278,7 @@ export function WallDrawer(p: Props) {
                   label="Veggens høyde"
                   value={wallTop(w, rules)}
                   onChange={(top) => p.onEdit((x) => setWallTop(x, w.id, top, rules))}
-                  options={wallTops(rules).map(({ len, top }) => ({ value: top, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : top < standardTop(rules) ? `Lav vegg: stolpe ${top - wallFeet(rules)} mm på fot, 92 oppe og nede` : 'Standard systemvegg' }))}
+                  options={wallTops(rules).filter(({ top }) => !isStandWall(w) || top >= standardTop(rules)).map(({ len, top }) => ({ value: top, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : top < standardTop(rules) ? `Lav vegg: stolpe ${top - wallFeet(rules)} mm på fot, 92 oppe og nede` : 'Standard systemvegg' }))}
                 />
               </Section>
             )}

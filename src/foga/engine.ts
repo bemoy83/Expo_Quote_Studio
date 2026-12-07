@@ -140,6 +140,15 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     },
     s.posts - bare,
   );
+  // Lav vegg: a shorter post of the same stock lengths, with its foot (Bjørn 7.12.2026)
+  for (const { len, qty } of s.lowPosts ?? [])
+    put(
+      BOM_GROUP.posts,
+      `post|${len}`,
+      { artnr: '', name: `Stolpe ${r.wall.post}, ${len} mm, med justeringsfot`, detail: [`${r.wall.post} × ${len} mm`, ...r.wall.feet.map((f) => `${f.qty} × ${f.code} (${fogaPart(f.code).artnr})`)].join(' · '), note: 'lav vegg', preassembled: true },
+      qty,
+      len,
+    );
   put(BOM_GROUP.posts, 'post-bare', { artnr: '', name: `Stolpe ${r.wall.post} uten fot`, detail: `${r.wall.post} × ${z.postLength} mm · til fotplate`, note: 'til fotplate', preassembled: true }, bare);
 
   // Støtteplater under the posts of walls that stand free: the plate with its pin (M8) mounted, one piece, threaded
@@ -155,7 +164,14 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   // Skinner: top and bottom rail between the posts with a 600 in each end, for every module. An opening (door or
   // curtain) gets the same rails in its header (overstykke) with a lower plate; the header is listed with the doors.
   // A curtain's header has 92 at the bottom too: the glider runs in its channel.
-  const walled = s.modules.filter((m) => !m.opening);
+  const walled = s.modules.filter((m) => !m.opening && m.low === undefined);
+  // Lav vegg: 92 at the top and the bottom (foga/section.ts), as a counter's rails
+  const lowRails = new Map<number, number>();
+  for (const m of s.modules.filter((x) => !x.opening && x.low !== undefined)) lowRails.set(ccOf(m), (lowRails.get(ccOf(m)) ?? 0) + 1);
+  for (const [cc, n] of [...lowRails].sort(([a], [b]) => b - a)) {
+    unit(BOM_GROUP.rails, 'Toppskinne', r.wall.topRail, between(cc), r.wall.railCoupling, n);
+    unit(BOM_GROUP.rails, 'Bunnskinne', r.counter.bottomRail, between(cc), r.wall.railCoupling, n, 'lav vegg');
+  }
   const headers = s.modules.filter((m) => m.opening);
   const bottomRail = (m: ModuleSpec) => (m.curtain ? r.door.curtainBottomRail : r.wall.bottomRail);
   const byCc = new Map<number, number>();
@@ -168,7 +184,7 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     unit(BOM_GROUP.header, 'Toppskinne', r.wall.topRail, rail, r.wall.railCoupling, 1, 'overstykke');
     unit(BOM_GROUP.header, 'Bunnskinne', bottomRail(m), rail, r.wall.railCoupling, 1, 'overstykke');
   }
-  for (const m of walled) putPlate(modulePlate(m, r, z));
+  for (const m of s.modules.filter((x) => !x.opening)) putPlate(modulePlate(m, r, z));
   for (const ral of s.swaps ?? []) putPlate(swapPlate(ral, r));
   for (const m of headers) putPlate(modulePlate(m, r, z));
 

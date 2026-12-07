@@ -204,6 +204,23 @@ export function wallPoints(mods: readonly Module[]): Map<string, Point> {
 }
 
 /**
+ * Lav vegg (Bjørn 7.12.2026): the posts only lower walls stand on, by point, mm: the higher where two lower walls meet.
+ * Where a standard or raised module meets one, the post is that module's (a step, as V21).
+ */
+export function lowPostsOf(mods: readonly BuiltModule[]): Map<string, { at: Point; len: number }> {
+  const out = new Map<string, { at: Point; len: number }>();
+  const full = new Set<string>();
+  for (const m of mods)
+    for (const p of [m.a, m.b]) {
+      const k = pointKey(p);
+      if (m.low === undefined) full.add(k);
+      else if ((out.get(k)?.len ?? 0) < m.low) out.set(k, { at: p, len: m.low });
+    }
+  for (const k of full) out.delete(k);
+  return out;
+}
+
+/**
  * The 94 joined onto the posts of raised modules (Byggeregler V18, V21), mm, by post: a post between two heights (a step,
  * V21) takes the higher, the lower module's felt ending against it.
  */

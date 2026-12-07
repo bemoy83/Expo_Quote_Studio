@@ -10,7 +10,7 @@ import { hiddenPlates } from '../domain/print';
 import { shelfBrackets } from '../domain/shelves/brackets';
 import { builtCounterParts, counterInserts } from '../domain/counters';
 import type { Point, StandWallTerms, Variant } from '../domain/types';
-import { builtModules, wallKind, wallPoints, type BuiltModule, type WallKind } from '../domain/walls';
+import { builtModules, lowPostsOf, wallKind, wallPoints, type BuiltModule, type WallKind } from '../domain/walls';
 import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
 import { fogaPart } from '../foga/parts';
@@ -226,7 +226,9 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   // Wall posts are shared between modules: each module (door and curtain included) carries an equal share of the
   // posts of its builder
   const share = (nPosts: number, nMods: number) => (nMods ? nPosts / nMods : 0);
-  const ourShare = share(ourPoints.size, ours.length);
+  // Lav vegg stands on its own shorter posts (lowLines): they are not shared with the standard modules
+  const lowPoints = lowPostsOf(ours);
+  const ourShare = share(ourPoints.size - [...lowPoints.keys()].filter((k) => ourPoints.has(k)).length, ours.filter((m) => m.low === undefined).length);
   const rail = (code: string) => ITEM.rail(code, sizes.cc - (fogaPart(RECIPES.wall.post).section?.[0] ?? 0));
   const moduleUses = (n: number, postShare = ourShare): Use[] => [
     { id: rail(RECIPES.wall.topRail), qty: n },

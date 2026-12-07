@@ -8,13 +8,15 @@ import { syncRooms } from './rooms';
 import { textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
 import type { Variant, Wall } from './types';
+import { isStandWall } from './walls';
 
 /** The wall with its top at `top` mm from the floor (a raise of V19 over the standard), or back to the standard 2540
  *  without it. The standard is never stored. */
 export function setWallTop(v: Variant, wallId: string, top: number | undefined, rules: Rules = RULES): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   const to = top === standardTop(rules) ? undefined : top;
-  if (!w || w.top === to) return v;
+  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026)
+  if (!w || w.top === to || (isStandWall(w) && to !== undefined && to < standardTop(rules))) return v;
   if (w.room) {
     const { id, side } = w.room;
     const rooms = v.rooms.map((r) => {

@@ -21,6 +21,15 @@ export function buildWalls(c: BuildContext) {
     const plate = mat('walls', plateColor(m.plate), selectGlow(selected))
     const frame = mat('walls', ALU, ALU_FINISH)
     const len = m.cc - post
+    // Lav vegg (Bjørn 7.12.2026): its rails and plate as the section builds it, on a shorter post
+    if (m.low !== undefined && !m.opening) {
+      const s = wallSection(m.low, standardPost(rules))
+      const y = (mm: number) => feet + mm / 1000
+      for (const r of s.rails) rail(m.a, m.b, len, r.profile, y((r.y0 + r.y1) / 2), frame, wallTag, r.role === 'bottom')
+      const f = s.felts[0]
+      along(m.a, m.b, len + 0.016, (f.y1 - f.y0) / 1000 + 0.02, 0.003, y(f.y0) - 0.01, plate, wallTag)
+      continue
+    }
     rail(m.a, m.b, len, RECIPES.wall.topRail, H - prof.top / 2, frame, wallTag)
     // Raised (Byggeregler V18, V20): over the old top rail, now the middle rail, the upper felt's plate in the wall's
     // colour and its 292 top rail; the 94 joined onto the posts are with the posts (frame.ts)
