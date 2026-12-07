@@ -7,7 +7,7 @@
 // opening begins half a profile past it, in line or in a corner.
 import { RECIPES } from '../../foga/recipes';
 import { cornerJamb, doorModule, doorOut, endOut, openingWidth, postAt, postEnds } from './posts';
-import { aimAt } from '../doorPose';
+import { aimAt, poseOf, type DoorPose } from '../doorPose';
 import { RUN_UNIT, TEXTILE_UNIT } from '../runDraw';
 import { nextId } from '../ids';
 import { dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3 } from '../geom';
@@ -173,6 +173,9 @@ export function doorFaceOn(x: Pick<DoorAt, 'owner' | 'door' | 'dir'>, s: 1 | -1)
 export const doorSide = (x: Pick<DoorAt, 'door'>): 1 | -1 => ((x.door.swing ?? 1) * swingSign(x.door)) as 1 | -1;
 /** Stored swing × this = the side of a → b: a door in a corner stores its side as it is. */
 const swingSign = (d: Pick<TextileDoor, 'end' | 'turn'>): 1 | -1 => (d.turn || d.end === 'to' ? 1 : -1);
+
+/** How the door lies in the plan: the shared door pose (domain/doorPose.ts), as a Flex door's. */
+export const textileDoorPose = (x: Pick<DoorAt, 'a' | 'b' | 'door'>, leaf = RECIPES.textileDoor.leaf.w / 1000): DoorPose => poseOf(x.a, x.b, x.door.hinge ?? 1, doorSide(x), leaf);
 
 /** A run's ends that are a door's jamb; `corner`: in a corner, held there by the door's header as by a 92LTX
  *  (Bjørn 6.12.2026: it counts as a corner for the foot plate rule; a jamb in line follows the rule as a free end). */

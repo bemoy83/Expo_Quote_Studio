@@ -14,6 +14,7 @@ import { textileHeightStep } from '../../domain/textile/limits'
 import { setWallRaise } from '../../domain/raise'
 import { raiseTop, wallHeight } from '../../rules/rules'
 import { rules } from '../env'
+import { midOf } from '../../domain/geom'
 
 /** What a height grip belongs to: a textile wall (X14), a section of a counter or podium of Disker og podier (K18), or a
  *  system wall (its raise, V18, V19). */
@@ -39,10 +40,10 @@ export interface HeightGrip {
 export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
   if (kindOf(s)?.kind === 'wall' && s.felt === undefined) {
     const w = v.walls.find((x) => x.id === s.wallId)
-    return w ? [{ on: { what: 'wall', id: w.id }, at: [(w.from[0] + w.to[0]) / 2, (w.from[1] + w.to[1]) / 2], top: wallTopOf(w.raise) }] : []
+    return w ? [{ on: { what: 'wall', id: w.id }, at: midOf(w.from, w.to), top: wallTopOf(w.raise) }] : []
   }
   const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined
-  if (t) return [{ on: { what: 'textile', id: t.id }, at: [(t.from[0] + t.to[0]) / 2, (t.from[1] + t.to[1]) / 2], top: textileHeight(t, rules) }]
+  if (t) return [{ on: { what: 'textile', id: t.id }, at: midOf(t.from, t.to), top: textileHeight(t, rules) }]
   const o = s.objectId ? v.objects.find((x) => x.id === s.objectId) : undefined
   if (!o?.sections) return []
   return o.sections.map((sec, i) => ({

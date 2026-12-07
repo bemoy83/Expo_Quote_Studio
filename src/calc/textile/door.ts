@@ -3,9 +3,9 @@
 // hinges 400 on one jamb, and over it the header, a 43TX frame from the leaf's top (plus air) to the wall's top, bolted
 // at each end through the jamb into a 505 in its opposite channel. The textile on leaf and header follows the wall's
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
-import { poseOf, type DoorPose } from '../../domain/doorPose';
+import type { DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { doorBuilt, doorFaceOn, doorSide, textileDoors } from '../../domain/textile/door';
+import { doorBuilt, doorFaceOn, textileDoorPose, textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
 import { fullTextileHeight } from '../../domain/textile/inFrame';
 import type { Point, TextileFill, Variant } from '../../domain/types';
@@ -115,7 +115,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         pos,
         a: x.a,
         b: x.b,
-        pose: poseOf(x.a, x.b, x.door.hinge ?? 1, doorSide(x), d.leaf.w / 1000),
+        pose: textileDoorPose(x, d.leaf.w / 1000),
         top,
         standard: top <= d.standardTop,
         leaf,

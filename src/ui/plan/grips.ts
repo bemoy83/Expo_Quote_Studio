@@ -33,6 +33,7 @@ import { freeTextiles, mountedOn } from '../../domain/textile/mounts'
 import { stretchFrame } from '../../domain/textile/inFrame'
 import { textileDoors, turnFreeDoor } from '../../domain/textile/door'
 import { moveFlexDoor, moveTextileDoor } from './pointer/opening'
+import { midOf } from '../../domain/geom'
 
 /** What a grip belongs to, and which of its grips it is. */
 export type GripOn =
@@ -76,11 +77,11 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   // one): the group of the wall it is in, or itself when it stands alone
   const door = doorGrip(v, selection)
   const op = selection.openingId ? openingsOf(v).find((x) => x.id === selection.openingId) : undefined
-  if (door && op) return [door, ...turnGrips(v, { kind: 'wall', id: op.wallId }, door.at)]
+  if (door && op) return [door, ...turnGrips(v, { kind: 'wall', id: op.wallId })]
   const td = selection.textileDoorId ? textileDoors(v).find((x) => x.id === selection.textileDoorId) : undefined
   if (td) {
-    const move: PlanGrip = { on: { type: 'textileDoor', id: td.id }, kind: 'move', at: [(td.a[0] + td.b[0]) / 2, (td.a[1] + td.b[1]) / 2] }
-    if (td.owner) return [move, ...turnGrips(v, { kind: 'textile', id: td.owner.id }, move.at)]
+    const move: PlanGrip = { on: { type: 'textileDoor', id: td.id }, kind: 'move', at: midOf(td.a, td.b) }
+    if (td.owner) return [move, ...turnGrips(v, { kind: 'textile', id: td.owner.id })]
     const b = doorBox(td.a, td.b)
     return [move, { on: { type: 'turnDoor', id: td.id }, kind: 'rotate', at: [b.x1 + ROTATE_OUT, b.y1 + ROTATE_OUT] }]
   }
@@ -143,13 +144,13 @@ function groupGrips(v: Variant, part: Part): PlanGrip[] {
   const b = groupBox(v, g)
   return [
     ...corners,
-    { on: { type: 'move', what: part.kind, id: part.id }, kind: 'move', at: [(s.from[0] + s.to[0]) / 2, (s.from[1] + s.to[1]) / 2] },
+    { on: { type: 'move', what: part.kind, id: part.id }, kind: 'move', at: midOf(s.from, s.to) },
     { on: { type: 'turn', part }, kind: 'rotate', at: [b.x1 + ROTATE_OUT, b.y1 + ROTATE_OUT] },
   ]
 }
 
 /** The turn grip of the group `part` is in (M6), when it stands free. */
-function turnGrips(v: Variant, part: Part, _at: Point): PlanGrip[] {
+function turnGrips(v: Variant, part: Part): PlanGrip[] {
   const g = groupOf(v, part)
   if (g.anchored || !segOf(v, part)) return []
   const b = groupBox(v, g)
@@ -256,7 +257,7 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
 function dragDoorTurn(v: Variant, id: string, p0: Point, q: Point): GripDraw | null {
   const f = v.freeDoors?.find((x) => x.id === id)
   if (!f) return null
-  const n = stepsOf(turnOf([(f.from[0] + f.to[0]) / 2, (f.from[1] + f.to[1]) / 2], p0, q), 90)
+  const n = stepsOf(turnOf(midOf(f.from, f.to), p0, q), 90)
   const r = furthest(n, 0, (a) => (a ? turnFreeDoor(v, id, a) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }
   const after = r.value.freeDoors!.find((x) => x.id === id)!
@@ -361,10 +362,19 @@ function dragDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean
   const w = o && v.walls.find((x) => x.id === o.wallId)
   if (!o || !w) return null
   const [a0, b0] = [pointAlong(w, moduleStart(w, o.module)), pointAlong(w, moduleEnd(w, o.module))]
-  const mid: Point = [(a0[0] + b0[0]) / 2 + q[0] - p0[0], (a0[1] + b0[1]) / 2 + q[1] - p0[1]]
-  const r = backOff(p0, q, (dx, dy) => moveFlexDoor(v, id, { x: (a0[0] + b0[0]) / 2 + dx, y: (a0[1] + b0[1]) / 2 + dy }, fine))
-  if ('error' in r) return { error: r.error, key: `${r.error}:${mid.map((k) => k.toFixed(2))}` }
+  const r = doorMoved(a0, b0, p0, q, (m) => moveFlexDoor(v, id, m, fine))
+  if ('error' in r) return r
   return { v: r.v, key: `${id}:${r.a}:${r.b}`, pill: movedPill(a0, b0, r.a, r.b), select: { openingId: id } }
+}
+
+/** A door with the opening a0–b0 dragged p0 → q: `put` stands it with its middle at a point (backOff); why not, keyed
+ *  by where its middle would be. The same for a Flex door and a textile door. */
+function doorMoved<R extends object>(a0: Point, b0: Point, p0: Point, q: Point, put: (mid: { x: number; y: number }) => R | { error: string }): R | { error: string; key: string } {
+  const m0 = midOf(a0, b0)
+  const r = backOff(p0, q, (dx, dy) => put({ x: m0[0] + dx, y: m0[1] + dy }))
+  if (!('error' in r)) return r
+  const mid = [m0[0] + q[0] - p0[0], m0[1] + q[1] - p0[1]]
+  return { error: r.error, key: `${r.error}:${mid.map((k) => k.toFixed(2))}` }
 }
 
 /** A door dragged p0 → q: where `put` can stand it with its middle moved by the drag, else the furthest back along the
@@ -393,9 +403,8 @@ const movedPill = (a0: Point, b0: Point, a: Point, b: Point) => ({ a, b, text: `
 function dragTextileDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean, free: boolean): GripDraw | null {
   const d = textileDoors(v).find((x) => x.id === id)
   if (!d) return null
-  const mid: Point = [(d.a[0] + d.b[0]) / 2 + q[0] - p0[0], (d.a[1] + d.b[1]) / 2 + q[1] - p0[1]]
-  const r = backOff(p0, q, (dx, dy) => moveTextileDoor(v, id, { x: (d.a[0] + d.b[0]) / 2 + dx, y: (d.a[1] + d.b[1]) / 2 + dy }, textileStepOf(fine, free)))
-  if ('error' in r) return { error: r.error, key: `${r.error}:${mid.map((k) => k.toFixed(2))}` }
+  const r = doorMoved(d.a, d.b, p0, q, (m) => moveTextileDoor(v, id, m, textileStepOf(fine, free)))
+  if ('error' in r) return r
   return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.freeDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
 }
 const NO_STRETCH = 'Veggen kan ikke gå dit: en dør, en annen vegg eller standkanten er i veien'

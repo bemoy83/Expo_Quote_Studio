@@ -19,6 +19,9 @@ export function dirOf(s: { from: Point; to: Point }): Point {
   return [(s.to[0] - s.from[0]) / L, (s.to[1] - s.from[1]) / L];
 }
 
+/** The middle of a–b. */
+export const midOf = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
 /** The point `d` m from p along the unit direction u, rounded to the millimetre. */
 export const pointOut = (p: Point, u: Point, d: number): Point => [r3(p[0] + u[0] * d), r3(p[1] + u[1] * d)];
 
