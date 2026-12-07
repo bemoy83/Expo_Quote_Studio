@@ -6,7 +6,7 @@ import { placeContext } from '../catalog/lookup';
 import { calc } from '../calc/calc';
 import { r2 } from '../calc/referenceStands';
 import { RULES } from '../rules/rules';
-import { eraseWalls, paintWalls, setStand, setWallPlate } from './edit';
+import { eraseWalls, paintWalls, setStand, setWallPlate, slideWall } from './edit';
 import { moduleKey } from './grid';
 import { addObject, addObjectAnywhere, conflicts, moveObject } from './objects';
 import type { Variant } from './types';
@@ -127,5 +127,17 @@ describe('objects', () => {
     const v = addObjectAnywhere(paintWalls(createVariant('A', { width: 4, depth: 4, type: 'row' }), [2, 0], [2, 2]), ctx, '5276')!;
     const moved = moveObject(v, ctx, v.objects[0].id, 2, 1);
     expect(conflicts(moved, ctx).has(v.objects[0].id)).toBe(true);
+  });
+});
+
+describe('a door section in line goes with its wall (Bjørn 6.12.2026: what hangs together moves together)', () => {
+  it('slid sideways, the wall takes the door standing on its own module at its end along', () => {
+    let v = createVariant('A', { width: 6, depth: 4, type: 'row' });
+    v = paintWalls(v, [1, 2], [3, 2]);
+    v = drawOpening(v, [3, 2], [4, 2], DOOR);
+    const id = v.walls.find((w) => w.from[0] === 1 && w.from[1] === 2)!.id;
+    const next = slideWall(v, id, 1);
+    expect(next.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to])).toEqual([[[1, 3], [3, 3]], [[3, 3], [4, 3]]]);
+    expect(next.doors.map((d) => [d.from, d.to])).toEqual([[[3, 3], [4, 3]]]);
   });
 });

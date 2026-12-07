@@ -208,3 +208,27 @@ describe('doorWindows (Byggeregler D2, D5)', () => {
     expect(leaf.y0).toBeCloseTo(0.15);
   });
 });
+
+describe('a door taken away (Bjørn 6.12.2026: as the textile door)', () => {
+  const walls = (v: Variant) => v.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to]);
+  const put = (v: Variant, a: [number, number], b: [number, number]) => placeOpening(v, a, b, DOOR, true, null);
+  const idOf = (v: Variant) => openingsOf(v)[0].id;
+
+  it('in the middle of a wall: the wall closes', () => {
+    const v = put(paintWalls(row(), [1, 2], [4, 2]), [2, 2], [3, 2]);
+    expect(walls(removeOpening(v, idOf(v)))).toEqual([[[1, 2], [4, 2]]]);
+  });
+  it('at a free end of its wall: it leaves nothing, the wall ends where the door began', () => {
+    const v = put(paintWalls(row(), [1, 2], [4, 2]), [3, 2], [4, 2]);
+    expect(walls(removeOpening(v, idOf(v)))).toEqual([[[1, 2], [3, 2]]]);
+  });
+  it('at an end where another wall meets it (a corner): the wall closes', () => {
+    const v = put(paintWalls(paintWalls(row(), [1, 2], [4, 2]), [4, 2], [4, 3]), [3, 2], [4, 2]);
+    expect(walls(removeOpening(v, idOf(v)))).toEqual([[[1, 2], [4, 2]], [[4, 2], [4, 3]]]);
+  });
+  it('standing on its own: nothing is left', () => {
+    const v = put(row(), [2, 2], [3, 2]);
+    expect(walls(v)).toEqual([[[2, 2], [3, 2]]]);
+    expect(walls(removeOpening(v, idOf(v)))).toEqual([]);
+  });
+});
