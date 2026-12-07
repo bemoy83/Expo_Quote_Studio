@@ -7,7 +7,7 @@ Det ene stedet for alt som er bestemt, ønsket eller nevnt, men ikke er i appen.
 - **Når et punkt bygges**, skrives det inn i regelen (eller dokumentet) og strykes her, i samme PR.
 - **Nytt ønske eller ny beslutning som ikke bygges nå**, føres her, ikke som «senere» i en regel.
 
-Sist gått gjennom mot `main` 6.12.2026.
+Sist gått gjennom mot `main` 7.12.2026.
 
 ## Vegg og hevet vegg
 
@@ -21,6 +21,12 @@ Sist gått gjennom mot `main` 6.12.2026.
 - **V18** Trinn i én vegg i skuffen (motoren regner allerede høyden per modul, `BuiltModule.raise`), og høy vegg bygget
   fra bunnen (92 i bunn, uten fot, topp 3040).
 - Veggskuffen: velge flere felt samtidig, og velge felt (også øvre felt, V20) ved klikk i plan eller 3D (parkert).
+- **Gjerde** (Bjørn 7.12.2026): lav systemvegg, 1040 høy (CC 1000 + 40, som disken), spenn fra 250 opp til 2000 c/c,
+  ellers som en vegg. Krever høyde per vegg (i dag er 2540 felles, bare hevet vegg V18 går over) og moduler over 1000
+  c/c (plate og skinner per spenn). Skal utredes sammen med felles grep under.
+- **Felles flytt, strekk og snu for alt som tegnes som en strek** (Bjørn 7.12.2026, «messe-LEGO»): vegg, tekstilvegg,
+  takdrager, dør og gjerde. Grepene virker på formen (strek, omriss, punkt), produktet sier bare hvor det kan stå og
+  hvilke steg det bruker. I dag har hver strek-ting sin egen flytt og strekk (`ui/plan/grips.ts`).
 - Snekret vegg som produkt, også som fysisk hinder for takdrager (T13) og på motoren (prismodell.md § 8).
 
 ## Tekstil
