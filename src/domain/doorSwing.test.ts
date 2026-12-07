@@ -2,7 +2,7 @@
 import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DOOR } from '../catalog/defaultCatalog';
-import { canFlipDoor, doorFloors, doorSwing, placeOpening, settleSwings, shutsDoor, swingBlocked, swingFree } from './doors';
+import { allDoors, canFlipDoor, doorFloors, doorSwing, placeOpening, settleSwings, shutsDoor, swingBlocked, swingFree } from './doors';
 import { paintWalls } from './edit';
 import type { Point, Variant } from './types';
 import { createVariant } from './variant';
@@ -74,5 +74,20 @@ describe('free floor on the swing side (D7)', () => {
     const shut = paintWalls(v, [2.5, 0.5], [3.5, 0.5]);
     expect(swingBlocked(shut, c, d, floor)).not.toBeNull();
     expect(placeOpening(shut, c, d, DOOR, true, null, { floor })).toBe(shut);
+  });
+});
+
+describe('all doors as one list (Bjørn 7.12.2026)', () => {
+  it('a Flex door and a curtain are listed with their module and side; only the door swings', () => {
+    let v: Variant = createVariant('A', { width: 6, depth: 4, type: 'row' });
+    v = paintWalls(v, [1, 2], [4, 2]);
+    v = placeOpening(v, [1, 2], [2, 2], DOOR, true, null);
+    v = placeOpening(v, [3, 2], [4, 2], '6131', false, null);
+    const list = allDoors(v, (p) => p === DOOR);
+    expect(list.map((d) => [d.kind, d.a, d.b, d.swings])).toEqual([
+      ['flex', [1, 2], [2, 2], true],
+      ['flex', [3, 2], [4, 2], false],
+    ]);
+    expect(doorFloors(v, (p) => p === DOOR)).toHaveLength(1);
   });
 });

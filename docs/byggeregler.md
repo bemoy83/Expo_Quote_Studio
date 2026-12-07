@@ -361,7 +361,9 @@ og flyttes inn i regelen når den bygges.
   heller ikke overlappe, av sikkerhetshensyn (Bjørn 15.11.2026). Er siden ikke fri,
   snus dørbladet; er ingen side fri, settes ikke døren. En senere endring som ville stengt begge sider av en dør,
   nektes med melding. Mot gangen slår døren alltid inn (D3), så der må innsiden være fri.
-  *Bjørn 15.11.2026 · kode `src/domain/doors.ts`, `src/domain/objects.ts`, `src/ui/edits.ts` · test `src/domain/doorSwing.test.ts`*
+  Gjelder alle dører likt: Flex-dør, tekstildør og forheng leses som én dørliste (`allDoors`, Bjørn 7.12.2026); hver
+  lagres der den følger med av seg selv (Flex-døren der den står, tekstildøren på tekstilveggen).
+  *Bjørn 15.11.2026, 7.12.2026 · kode `src/domain/doors.ts`, `src/domain/objects.ts`, `src/ui/edits.ts` · test `src/domain/doorSwing.test.ts`*
 - **D8 Dør utenfor hele meter.** En dør eller et forheng kan stå utenfor metrerutenettet (i 250). Døren har alltid sin
   egen 1000-modul; resten av veggen legges i hele moduler med den korte modulen (250, 500 eller 750) nærmest døren, for
   eksempel 1000 · 250 · dør · 1000 · 750. Korte moduler har egne art.nr (6121–6123), plassholderpris som hel meter.
@@ -380,6 +382,8 @@ og flyttes inn i regelen når den bygges.
   alene, blir ingenting igjen: veggen slutter der døren begynte. En romside lukkes alltid.
   **Det som henger sammen, flyttes sammen** (Bjørn 6.12.2026): en dørseksjon (en vegg med bare dør, slik Dør-pennen
   setter den på en tom linje) i linje med en vegg som skyves, følger med veggen.
+  Dørseksjonen er døren sin egen 1000-modul og oppfører seg som døren, ikke som vegg (Bjørn 7.12.2026: godt nok, ingen
+  ombygging til dør helt uten modul).
   **Lagres der den står** (Bjørn 6.12.2026): en dør eller et forheng lagres med sine to punkter (`Variant.doors`), ikke
   som modul nr. N i en vegg. Den leses i veggmodulen den står i; skrives veggene på nytt, står den der den sto. En dør
   ingen vegg står under, slettes når veggene skrives på nytt. Skisser fra før dette åpnes ikke (versjon 8).

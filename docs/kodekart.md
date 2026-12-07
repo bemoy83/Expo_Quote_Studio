@@ -221,7 +221,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
 
 ### Dører og forheng
 
-- Modell: `Door` i `Variant.doors`, lagret der den står, lest i veggen som `Opening` med `openingsOf`/`withOpenings` (`domain/doorList.ts`) · `domain/doors.ts` (sette, tegne, flytte, snu, farge) · hvor en dør kan stå og hvilken vei
+- Modell: `Door` i `Variant.doors`, lagret der den står, lest i veggen som `Opening` med `openingsOf`/`withOpenings` (`domain/doorList.ts`) · alle dører, Flex og tekstil, som én liste: `allDoors` (D7) · `domain/doors.ts` (sette, tegne, flytte, snu, farge) · hvor en dør kan stå og hvilken vei
   den slår som standard: `domain/walls.ts` · `domain/rooms.ts` (dører som følger rommet)
 - Kalkyle: `calc/lines/doors.ts` (også `openingKey`, artikkelen en dør går på, som posisjonsnummerene bruker)
 - Plan, 3D, skuff: `plan/layers/WallLayer.tsx` (OpeningMark), pensel `plan/pointer/opening.ts` · `scene3d/build/walls.ts` · `WallDrawer.tsx` (`DoorPanel` i `plan/wallDrawer/panels.tsx`), `DoorMap.tsx`, `DoorSettings.tsx`
