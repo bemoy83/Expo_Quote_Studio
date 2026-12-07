@@ -144,6 +144,31 @@ function touches(a: Wall, b: Wall): boolean {
   return on(a.from, b) || on(a.to, b) || on(b.from, a) || on(b.to, a);
 }
 
+/**
+ * Door sections standing in line with wall w, end to end from either of its ends (Bjørn 6.12.2026: what hangs together
+ * moves together): walls whose every module holds a door or curtain, as the Dør pen draws one on an empty line.
+ */
+function doorSections(v: Variant, w: Wall): Wall[] {
+  const held = new Map<string, number>();
+  for (const o of openingsOf(v)) held.set(o.wallId, (held.get(o.wallId) ?? 0) + 1);
+  const isSection = (x: Wall) => !x.room && !isStandWall(x) && held.get(x.id) === moduleCount(x);
+  const inLine = (x: Wall) => (x.from[1] === x.to[1]) === (w.from[1] === w.to[1]) && (w.from[1] === w.to[1] ? x.from[1] === w.from[1] : x.from[0] === w.from[0]);
+  const ends = (x: Wall) => [x.from, x.to];
+  const meet = (a: Wall, b: Wall) => ends(a).some((p) => ends(b).some((q) => p[0] === q[0] && p[1] === q[1]));
+  const out: Wall[] = [];
+  const reached = [w];
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const x of v.walls) {
+      if (x.id === w.id || out.includes(x) || !isSection(x) || !inLine(x) || !reached.some((r) => meet(r, x))) continue;
+      out.push(x);
+      reached.push(x);
+      grew = true;
+    }
+  }
+  return out;
+}
+
 /** Walls the user can drag sideways: inner walls, also on the stand's edge. Not stand walls, not room sides. */
 export const canMoveWall = (w: Wall) => !w.room && !isStandWall(w);
 
@@ -179,20 +204,23 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
   const w = v.walls.find((x) => x.id === wallId);
   if (!w || (!delta && !along) || !canMoveWall(w)) return v;
   const horizontal = w.from[1] === w.to[1];
-  if (along && v.walls.some((o) => o.id !== w.id && canMoveWall(o) && touches(w, o))) return v;
+  // Door sections in line with it go with it: they hang together (Bjørn 6.12.2026)
+  const unit = [w, ...doorSections(v, w)];
+  const ids = new Set(unit.map((x) => x.id));
+  if (along && v.walls.some((o) => !ids.has(o.id) && canMoveWall(o) && unit.some((x) => touches(x, o)))) return v;
   const shift = (p: Point): Point => (horizontal ? [p[0], p[1] + delta] : [p[0] + delta, p[1]]);
   const slide = (p: Point): Point => (horizontal ? [p[0] + along, p[1]] : [p[0], p[1] + along]);
-  const moved: Wall = { ...w, from: slide(shift(w.from)), to: slide(shift(w.to)) };
+  const movedAll: Wall[] = unit.map((x) => ({ ...x, from: slide(shift(x.from)), to: slide(shift(x.to)) }));
   const inside = (p: Point) => p[0] >= 0 && p[1] >= 0 && p[0] <= v.stand.width && p[1] <= v.stand.depth;
-  if (!inside(moved.from) || !inside(moved.to)) return v;
+  if (!movedAll.every((x) => inside(x.from) && inside(x.to))) return v;
   const locked = standWallKeys(v);
-  if (wallModules(moved).some((m) => locked.has(m.key))) return v;
+  if (movedAll.some((x) => wallModules(x).some((m) => locked.has(m.key)))) return v;
   const same = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
   // A corner or a T: the end stands on the wall
-  const onIt = (p: Point) => onSpan(w.from, w.to, p);
+  const onIt = (p: Point) => unit.some((x) => onSpan(x.from, x.to, p));
   const others: Wall[] = [];
   for (const o of v.walls) {
-    if (o.id === w.id) continue;
+    if (ids.has(o.id)) continue;
     const perpendicular = (o.from[1] === o.to[1]) !== horizontal;
     if (!perpendicular || !canMoveWall(o)) {
       others.push(o);
@@ -207,11 +235,11 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
   }
   // Textile walls up against it only stand there (M1): they stay, and one it would run into stops it (F1)
   const runs = freeTextiles(v);
-  const keep = (id: string) => id === w.id;
+  const keep = (id: string) => ids.has(id);
   const carried = {
     openings: openingsOf(v).filter((o) => keep(o.wallId)),
     // Frames mounted on it move with it (X13)
-    textiles: v.textiles.flatMap((t) => (mountedOn(v, t.id)?.wall.id === w.id ? [{ ...t, from: slide(shift(t.from)), to: slide(shift(t.to)) }] : [])),
+    textiles: v.textiles.flatMap((t) => (keep(mountedOn(v, t.id)?.wall.id ?? '') ? [{ ...t, from: slide(shift(t.from)), to: slide(shift(t.to)) }] : [])),
     foils: v.foils.filter((f) => keep(f.wallId)),
     shelves: v.shelves?.filter((f) => keep(f.wallId)),
   };
@@ -220,16 +248,19 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
       ...v,
       doors: v.doors.filter((d) => !carried.openings.some((o) => o.id === d.id)),
       // Mounted frames not on it stay (X13, K24); the free-standing ones are put back below
-      textiles: v.textiles.filter((t) => !standsFree(v, t.id) && mountedOn(v, t.id)?.wall.id !== w.id),
+      textiles: v.textiles.filter((t) => !standsFree(v, t.id) && !keep(mountedOn(v, t.id)?.wall.id ?? '')),
       foils: v.foils.filter((f) => !keep(f.wallId)),
       ...(v.shelves ? { shelves: v.shelves.filter((f) => !keep(f.wallId)) } : {}),
     },
-    [...others, moved],
+    [...others, ...movedAll],
   );
   const laid: Variant = {
     ...rest,
     // Moved as a whole, it keeps where its doors split it (Byggeregel D8)
-    walls: w.breaks ? rest.walls.map((x) => (x.id === w.id ? { ...x, breaks: w.breaks } : x)) : rest.walls,
+    walls: rest.walls.map((x) => {
+      const was = unit.find((u) => u.id === x.id);
+      return was?.breaks ? { ...x, breaks: was.breaks } : x;
+    }),
     textiles: [...rest.textiles, ...carried.textiles, ...runs],
     foils: [...rest.foils, ...carried.foils],
     ...(v.shelves ? { shelves: [...(rest.shelves ?? []), ...(carried.shelves ?? [])] } : {}),

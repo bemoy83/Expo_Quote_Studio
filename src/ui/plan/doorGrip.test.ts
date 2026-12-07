@@ -56,10 +56,11 @@ describe('the grip of a chosen door (Byggeregel D8)', () => {
     if (!('v' in r)) throw new Error(r.error)
     const o = openingsOf(r.v).find((x) => x.id === id)!
     expect(r.v.walls.find((x) => x.id === o.wallId)).toMatchObject({ from: [5, 2], to: [6, 2] })
-    // Moved again, its own section goes with it: no wall left behind (Bjørn 6.12.2026)
+    // Moved again: it stood between the wall and the stand's side wall, so that gap closes (Bjørn 6.12.2026, as Delete)
     const back = dragGrip(r.v, { type: 'door', id }, [5.5, 2], [5.5, 3], false)!
     if (!('v' in back)) throw new Error(back.error)
-    expect(back.v.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to])).toEqual([[[1, 2], [5, 2]], [[5, 3], [6, 3]]])
-    expect(removeOpening(back.v, id).walls.filter((w) => !w.id.startsWith('side'))).toHaveLength(1)
+    expect(back.v.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to])).toEqual([[[1, 2], [5, 2]], [[5, 2], [6, 2]], [[5, 3], [6, 3]]])
+    // Free at one end, its own section goes with it: no wall left behind
+    expect(removeOpening(back.v, id).walls.filter((w) => !w.id.startsWith('side'))).toHaveLength(2)
   })
 })

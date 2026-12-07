@@ -369,16 +369,20 @@ og flyttes inn i regelen når den bygges.
   endres et rom, beholder dører og forheng sin plass på siden. Kalkylen teller de korte modulene med sine art.nr.
   **Flytt og roter som en ting** (Bjørn 6.12.2026: en dør er ikke vegg, men blad og overstykke som en enhet, med ett
   felles grep for alle ting): i Velg dras døren selv, som et møbel. Et drag på døren flytter døren, ikke veggen, og et
-  klikk velger den. Med Dør-pennen og i 3D har den et flyttegrep midt på. Døren tas ut (i en vegg blir modulen vegg
-  igjen, som Delete; en dørseksjon som står alene, en vegg på bare dørens modul, går med døren og etterlater ingen vegg) og settes der den slippes, slik Dør-pennen ville satt den: i veggmodulen der, i 250 langs en vegg med Shift
+  klikk velger den. Med Dør-pennen og i 3D har den et flyttegrep midt på. Døren tas ut (som Delete, se under) og settes der den slippes, slik Dør-pennen ville satt den: i veggmodulen der, i 250 langs en vegg med Shift
   eller Fin, eller på en tom rutelinje med sin egen veggmodul. Den beholder id, bladfarge, slagside og hengselende, og
   følger D7. Kan den ikke stå der, stopper den på siste plass bakover langs draget der den kan. Pillen viser «flyttet N».
   Roter gjør det samme som på veggen den står i: snu-grepet til veggens gruppe (M6), når gruppen står fritt.
   Dør-pennen med Shift eller Fin setter en ny dør eller et forheng på en vegg i 250, midt på pekeren, med de samme grensene.
+  **Slett** (Bjørn 6.12.2026, som tekstildøra): står døren mellom to ting (vegg på begge sider, i linje, hjørne eller
+  T, eller enden av en tekstilvegg), blir modulen vegg, så veggen lukkes. Står den ytterst på veggen med fri ende, eller
+  alene, blir ingenting igjen: veggen slutter der døren begynte. En romside lukkes alltid.
+  **Det som henger sammen, flyttes sammen** (Bjørn 6.12.2026): en dørseksjon (en vegg med bare dør, slik Dør-pennen
+  setter den på en tom linje) i linje med en vegg som skyves, følger med veggen.
   **Lagres der den står** (Bjørn 6.12.2026): en dør eller et forheng lagres med sine to punkter (`Variant.doors`), ikke
   som modul nr. N i en vegg. Den leses i veggmodulen den står i; skrives veggene på nytt, står den der den sto. En dør
   ingen vegg står under, slettes når veggene skrives på nytt. Skisser fra før dette åpnes ikke (versjon 8).
-  *Bjørn 15.11.2026 · `Wall.breaks`, `Variant.doors` · kode `src/domain/doorList.ts`, `src/domain/grid.ts`, `src/domain/replaceWalls.ts`, `src/domain/rooms.ts`, `src/domain/doors.ts`, `src/ui/plan/grips.ts`, `src/ui/plan/pointer/opening.ts` · test `src/domain/doorList.test.ts`, `src/domain/moduleSpans.test.ts`, `src/domain/doorOffMetre.test.ts`, `src/ui/plan/doorGrip.test.ts`*
+  *Bjørn 15.11.2026 · `Wall.breaks`, `Variant.doors` · kode `src/domain/doorList.ts`, `src/domain/grid.ts`, `src/domain/replaceWalls.ts`, `src/domain/rooms.ts`, `src/domain/doors.ts`, `src/domain/edit.ts`, `src/ui/plan/grips.ts`, `src/ui/plan/pointer/opening.ts` · test `src/domain/doorList.test.ts`, `src/domain/doors.test.ts`, `src/domain/edit.test.ts`, `src/domain/moduleSpans.test.ts`, `src/domain/doorOffMetre.test.ts`, `src/ui/plan/doorGrip.test.ts`*
 ## R · Rom
 
 - **R1 Bare det som mangler.** Et rom bygger bare veggene som ikke finnes. Står det inntil en standvegg, gjenbrukes den;

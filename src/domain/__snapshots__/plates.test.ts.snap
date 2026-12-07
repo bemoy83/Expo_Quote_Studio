@@ -9,7 +9,7 @@ exports[`A2: how each address survives the edits > the numbers 1`] = `
     "coloursCarried": 86,
     "edit": "Flytt innervegg 1 m",
     "expect": "alle beholdes",
-    "keptId": 71,
+    "keptId": 69,
     "keptLocal": 86,
     "sketches": 7,
   },

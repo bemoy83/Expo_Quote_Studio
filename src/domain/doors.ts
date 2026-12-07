@@ -3,14 +3,14 @@
 // Byggeregler D3, D4, D7 (docs/byggeregler.md).
 import { openingsOf, withOpenings } from './doorList';
 import { leafRal, setLeafRal } from './plateDecor';
-import { paintWalls } from './edit';
-import { moduleKey, pointAlong, wallDirection, wallLength, wallModules, moduleEnd, moduleStart, moduleEnds } from './grid';
+import { paintWalls, splitWall } from './edit';
+import { moduleKey, onSpan, pointAlong, wallDirection, wallLength, wallModules, moduleEnd, moduleStart, moduleEnds } from './grid';
 import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
 import { roomOf } from './rooms';
 import { OUTSIDE } from './roomKeys';
 import type { Opening, Point, Stand, Variant, Wall } from './types';
-import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, type BuiltModule } from './walls';
+import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, isStandWall, type BuiltModule } from './walls';
 import { RECIPES } from '../foga/recipes';
 import { aimAt, poseOf, type DoorPose } from './doorPose';
 import { fogaPart } from '../foga/parts';
@@ -99,16 +99,28 @@ export const doorFace = (v: Variant, w: Wall, o: Opening): 1 | -1 => (w.room ? O
 /** RAL of the door leaf: its own, else the stand's. */
 export const doorRal = (v: Variant, o: Opening): string => leafRal(v, o.id) ?? v.defaultPlate;
 
-/** Take the door or curtain away. In a wall its module turns back into wall; a door section standing on its own (its
- *  wall is only its module, as the Dør pen draws it on an empty line) goes with it (Bjørn 6.12.2026: a door is not a
- *  wall, and leaves none behind). */
+/**
+ * Take the door or curtain away (Bjørn 6.12.2026, as the textile door): standing between two things (wall on both
+ * sides, in line, a corner or a T, or a textile wall's end), its module turns into wall, so the wall closes. At a free
+ * end of its wall, or standing on its own, it leaves nothing: its module goes with it. A room side always closes.
+ */
 export function removeOpening(v: Variant, id: string): Variant {
   const o = openingById(v, id);
   if (!o) return v;
-  const doors = v.doors.filter((x) => x.id !== id);
+  const rest: Variant = { ...v, doors: v.doors.filter((x) => x.id !== id) };
   const w = v.walls.find((x) => x.id === o.wallId);
-  const alone = !!w && !w.room && !w.id.startsWith('side') && Math.abs(wallLength(w) - 1) < 1e-6;
-  return alone ? { ...v, doors, walls: v.walls.filter((x) => x.id !== w.id) } : { ...v, doors };
+  if (!w || w.room || isStandWall(w)) return rest;
+  const [a, b] = moduleEnds(w, o.module);
+  if (held(v, w, a) && held(v, w, b)) return rest;
+  const parts = splitWall(w, (i) => i !== o.module, v.walls.map((x) => x.id));
+  return replaceWalls(rest, v.walls.flatMap((x) => (x.id === w.id ? parts : [x])));
+}
+
+/** Something stands on point p of a door in wall w: w goes on past it, or another wall or a textile wall reaches it. */
+function held(v: Variant, w: Wall, p: Point): boolean {
+  const same = (q: Point) => Math.abs(q[0] - p[0]) < 1e-6 && Math.abs(q[1] - p[1]) < 1e-6;
+  if (!same(w.from) && !same(w.to)) return true;
+  return v.walls.some((x) => x.id !== w.id && onSpan(x.from, x.to, p)) || freeTextiles(v).some((t) => onSpan(t.from, t.to, p));
 }
 
 /** The room the opening's wall belongs to, if any. */
