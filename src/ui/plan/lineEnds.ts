@@ -14,6 +14,7 @@ import { freeTextiles } from '../../domain/textile/mounts'
 import { stretchFrame } from '../../domain/textile/inFrame'
 import type { TextileStep } from '../../domain/textile/limits'
 import { rules } from '../env'
+import type { Brush } from '../tools'
 
 /** A kind of line with end grips. */
 export interface LineEnds {
@@ -31,6 +32,8 @@ export interface LineEnds {
   no: string
   /** The hint on its end grip. */
   hint: string
+  /** The pen whose grips they are (gripWith). */
+  pen: Brush['kind']
 }
 
 /** How a textile wall's end steps (Byggeregel X9, Bjørn 29.11.2026). */
@@ -57,6 +60,7 @@ export const LINE_ENDS = {
     stretch: (v, id, end, d) => stretchWall(v, id, end, d),
     no: 'Veggen kan ikke gå dit: en dør, en annen vegg eller standkanten er i veien',
     hint: 'Dra for å forlenge eller korte veggen · hele meter, Shift eller Fin 250',
+    pen: 'wall',
   },
   /** A free-standing textile wall (X9): Fin on standard lengths, Fri in 10 mm. */
   textile: {
@@ -70,6 +74,7 @@ export const LINE_ENDS = {
     stretch: (v, id, end, d, how) => result(stretchFreeTextile(v, rules, id, end, d, how === 'standard' ? 'standard' : 'free')),
     no: '',
     hint: `Dra for å forlenge eller korte tekstilveggen · ${TEXTILE_STEPS}`,
+    pen: 'textile',
   },
   /** A textile frame on a system wall (X12): both ends, also one in a 92LTX corner, which a drag takes out of it. */
   frame: {
@@ -80,6 +85,7 @@ export const LINE_ENDS = {
     stretch: (v, id, end, d, how) => result(stretchFrame(v, rules, id, end, d, how)),
     no: '',
     hint: `Dra for å forlenge eller korte rammen · inn i hjørnet gir 92LTX · ${TEXTILE_STEPS}`,
+    pen: 'textile',
   },
   /** A drawn takdrager (T8): whole metres, 500 with Fin. */
   beam: {
@@ -90,6 +96,7 @@ export const LINE_ENDS = {
     stretch: (v, id, end, d) => stretchInnerBeam(v, id, end, d, standardOf(v)),
     no: 'Takdrageren kan ikke gå dit: en vegg eller takdrager langs linjen, eller standkanten, er i veien',
     hint: 'Dra for å forlenge eller korte takdrageren · hele meter, Shift eller Fin halve meter',
+    pen: 'beam',
   },
 } satisfies Record<string, LineEnds>
 

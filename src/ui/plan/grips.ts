@@ -195,9 +195,10 @@ export function gripWith(on: GripOn, tool: Tool, brush: Brush | null): boolean {
   if (tool === 'select') return on.type !== 'move' && on.type !== 'door' && on.type !== 'textileDoor'
   if (brush?.kind === 'opening') return on.type === 'door' || (on.type === 'turn' && on.part.kind === 'wall')
   if (brush?.kind === 'textileDoor') return on.type === 'textileDoor' || on.type === 'turnDoor' || (on.type === 'turn' && on.part.kind === 'textile')
-  if (brush?.kind === 'wall') return on.type === 'room' || (on.type === 'move' && (on.what === 'room' || on.what === 'wall')) || (on.type === 'end' && on.what === 'wall') || groupGripOf(on, 'wall')
-  if (brush?.kind === 'textile') return (on.type === 'end' && (on.what === 'textile' || on.what === 'frame')) || (on.type === 'move' && on.what === 'textile') || groupGripOf(on, 'textile')
-  if (brush?.kind === 'beam') return on.type === 'end' && on.what === 'beam'
+  // The ends of a line with its own pen (lineEnds.ts)
+  if (on.type === 'end') return LINE_ENDS[on.what].pen === brush?.kind
+  if (brush?.kind === 'wall') return on.type === 'room' || (on.type === 'move' && (on.what === 'room' || on.what === 'wall')) || groupGripOf(on, 'wall')
+  if (brush?.kind === 'textile') return (on.type === 'move' && on.what === 'textile') || groupGripOf(on, 'textile')
   if (brush?.kind === 'podium') return on.type === 'podium' || on.type === 'rotate' || (on.type === 'move' && on.what === 'object')
   return false
 }
