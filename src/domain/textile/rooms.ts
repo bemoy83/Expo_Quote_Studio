@@ -8,7 +8,7 @@ import { nextId } from '../ids';
 import { pointOut, r3 } from '../geom';
 import type { FreeTextile, Point, TextileRoom, Variant } from '../types';
 import { freeTextiles } from './mounts';
-import { cornerJamb, doorBuilt, textileDoors, type DoorAt } from './door';
+import { doorBuilt, doorPoints, textileDoors, type DoorAt } from './door';
 
 const EPS = 1e-6;
 const key = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
@@ -36,12 +36,7 @@ export interface TextileArea {
 
 /** The ends of a door module: its jambs' drawn points, half a profile out from the opening. */
 function doorLine(d: DoorAt): [Point, Point] | null {
-  if (!doorBuilt(d)) return null;
-  const j = cornerJamb();
-  return [
-    pointOut(d.a, d.dir, -j),
-    pointOut(d.b, d.dir, j),
-  ];
+  return doorBuilt(d) ? doorPoints(d) : null;
 }
 
 function lines(v: Variant): Line[] {

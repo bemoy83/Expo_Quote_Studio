@@ -5,7 +5,7 @@
 // foot. Each frame ends against its face and is bolted to it (two through bolts, each in a 505), as the door's header.
 import { RECIPES, doorOpening } from '../../foga/recipes';
 import { fogaPart } from '../../foga/parts';
-import { dirOf, pointOut, r3 } from '../geom';
+import { dirOf, leftOf, pointOut, r3 } from '../geom';
 import type { Point, Textile, Variant } from '../types';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
@@ -20,17 +20,27 @@ export const cornerJamb = () => (fogaPart(RECIPES.textileFrame.profile).section?
 /** The door module between drawn points, m: the opening and half a profile at each jamb (1000 c/c). */
 export const doorModule = () => r3(openingWidth() + 2 * cornerJamb());
 
+/** The way out of run t at its end `end`. */
+export const endOut = (t: Pick<Textile, 'from' | 'to'>, end: 'from' | 'to'): Point => {
+  const d = dirOf(t);
+  return end === 'to' ? d : [-d[0], -d[1]];
+};
+
+/** The line a door on run t's end runs along, away from the run: on out of the end, or turned a quarter left (`turn`
+ *  1) or right (−1) there, in a corner. */
+export const doorOut = (t: Pick<Textile, 'from' | 'to'>, d: { end: 'from' | 'to'; turn?: 0 | 1 | -1 }): Point => {
+  const u = endOut(t, d.end);
+  const l = leftOf(u);
+  return d.turn === 1 ? l : d.turn === -1 ? [-l[0], -l[1]] : u;
+};
+
 /** Where each door's jambs are drawn: the run's end, and one module out along the door's line. */
 function jambPoints(runs: readonly Textile[]): Point[] {
   const M = doorModule();
   return runs.flatMap((t) =>
     (t.doors ?? []).flatMap((d) => {
       const p = t[d.end];
-      const k = dirOf(t);
-      const u: Point = d.end === 'to' ? k : [-k[0], -k[1]];
-      const left: Point = [-u[1], u[0]];
-      const out: Point = d.turn === 1 ? left : d.turn === -1 ? [-left[0], -left[1]] : u;
-      return [p, pointOut(p, out, M) as Point];
+      return [p, pointOut(p, doorOut(t, d), M)];
     }),
   );
 }
