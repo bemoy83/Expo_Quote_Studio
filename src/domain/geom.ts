@@ -7,6 +7,9 @@ export const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 export const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
+/** The same point, within `tol` m on each axis. */
+export const samePoint = (p: Point, q: Point, tol = 1e-6) => Math.abs(p[0] - q[0]) < tol && Math.abs(p[1] - q[1]) < tol;
+
 /** The unit direction a quarter turn to the left of u (anticlockwise in the plan). */
 export const leftOf = (u: Point): Point => [-u[1], u[0]];
 

@@ -3,9 +3,10 @@
 // Read from where the runs stand, never stored. Pure, and free of how a run is mounted (mounts.ts uses it).
 import type { FreeTextile, Point, Variant } from '../types';
 import { postAt } from './posts';
+import { samePoint } from '../geom';
 
 const EPS = 1e-6;
-export const same = (p: Point, q: Point) => Math.abs(p[0] - q[0]) < EPS && Math.abs(p[1] - q[1]) < EPS;
+export const same = (p: Point, q: Point) => samePoint(p, q, EPS);
 
 const isHorizontal = (t: Pick<FreeTextile, 'from' | 'to'>) => Math.abs(t.from[1] - t.to[1]) < EPS;
 

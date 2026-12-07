@@ -6,6 +6,7 @@ import { alongRun, type FreeFrame } from '../../calc/textile/free'
 import { freeTextiles } from '../../domain/textile/mounts'
 import type { FreeTextile, Point } from '../../domain/types'
 import type { Box, PlanState } from './nextArea'
+import { samePoint } from '../../domain/geom'
 
 /** One consequence: the textile wall, its box in the plan, where it changes and what changes, in words. */
 export interface Follow {
@@ -18,7 +19,7 @@ export interface Follow {
 /** Room around a free-standing textile wall: foot plates, corner posts and its label (as nextArea's FREE_PAD). */
 const PAD = 0.55
 
-const near = (p: Point, q: Point) => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6
+const near = samePoint
 const sameJson = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y)
 
 /** How a frame is built, as the plan draws it and the hint tells it. */

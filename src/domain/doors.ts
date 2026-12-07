@@ -1,7 +1,7 @@
 // A door or curtain as a thing of its own: chosen in the plan or 3D, edited and moved in the wall drawer (the mini
 // plan in its middle). Every move goes through moveOpening, so a door never lands in a stand wall or on another opening.
 // Byggeregler D3, D4, D7 (docs/byggeregler.md).
-import { openingsOf, withOpenings } from './doorList';
+import { openingsOf, spanOn, withOpenings } from './doorList';
 import { leafRal, setLeafRal } from './plateDecor';
 import { paintWalls, splitWall } from './edit';
 import { moduleKey, onSpan, pointAlong, wallDirection, wallLength, wallModules, moduleEnd, moduleStart, moduleEnds } from './grid';
@@ -17,7 +17,7 @@ import { fogaPart } from '../foga/parts';
 import { wallHeight, type Rules } from '../rules/rules';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
-import { dot } from './geom';
+import { dot, samePoint } from './geom';
 
 
 export const openingById = (v: Variant, id: string | undefined): Opening | undefined => (id ? openingsOf(v).find((o) => o.id === id) : undefined);
@@ -118,8 +118,7 @@ export function removeOpening(v: Variant, id: string): Variant {
 
 /** Something stands on point p of a door in wall w: w goes on past it, or another wall or a textile wall reaches it. */
 function held(v: Variant, w: Wall, p: Point): boolean {
-  const same = (q: Point) => Math.abs(q[0] - p[0]) < 1e-6 && Math.abs(q[1] - p[1]) < 1e-6;
-  if (!same(w.from) && !same(w.to)) return true;
+  if (!samePoint(w.from, p) && !samePoint(w.to, p)) return true;
   return v.walls.some((x) => x.id !== w.id && onSpan(x.from, x.to, p)) || freeTextiles(v).some((t) => onSpan(t.from, t.to, p));
 }
 
@@ -233,13 +232,8 @@ function alongBlocked(v: Variant, w: Wall, t: number, self?: Opening): boolean {
 /** The wall a–b lies on, and how far along it a–b starts (its lower end), m; null when no wall covers it. */
 function wallUnder(v: Variant, a: Point, b: Point): { w: Wall; t: number } | null {
   for (const w of v.walls) {
-    const [dx, dy] = wallDirection(w);
-    const at = (p: Point) => (Math.abs((p[0] - w.from[0]) * dy - (p[1] - w.from[1]) * dx) > 1e-6 ? null : (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy);
-    const ta = at(a);
-    const tb = at(b);
-    if (ta === null || tb === null) continue;
-    const t = Math.min(ta, tb);
-    if (t >= -1e-6 && Math.max(ta, tb) <= wallLength(w) + 1e-6) return { w, t: Math.round(t * 1000) / 1000 };
+    const on = spanOn(w, a, b);
+    if (on) return { w, t: on.t };
   }
   return null;
 }

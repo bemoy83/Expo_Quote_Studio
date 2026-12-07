@@ -10,7 +10,7 @@ Alt avledes fra modellen (`Variant` i `src/domain/types.ts`). Rekkefølgen er al
 
 | Lag | Mappe | Hva |
 | --- | --- | --- |
-| Modell og redigering | `src/domain/` | Datatypene og rene funksjoner som endrer en variant. Id-er: `ids.ts`. Plangeometri som alle deler (millimeteravrunding `r3`, retning `dirOf`, punkt ut langs en linje `pointOut`, avstand til et stykke `distToSegment`): `geom.ts`, aldri en lokal kopi |
+| Modell og redigering | `src/domain/` | Datatypene og rene funksjoner som endrer en variant. Id-er: `ids.ts`. Plangeometri som alle deler (millimeteravrunding `r3`, retning `dirOf`, punkt ut langs en linje `pointOut`, midtpunkt `midOf`, samme punkt `samePoint`, avstand til et stykke `distToSegment`): `geom.ts`, aldri en lokal kopi |
 | Regler | `src/rules/rules.ts`, `src/foga/recipes.ts` | Mål, rutenett, oppskrifter og støtteregler |
 | Kalkyle | `src/calc/` | `calc.ts` kjører linjeblokkene per produkt (`lines/*`, `textile/lines.ts`) på felles kontekst (`context.ts`); `summary.ts` gir grupper, margin, nøkkeltall og BOM. Typene i `types.ts`. Posisjonsnummer (ett per artikkel, samme på tilbud og tegning): `positions.ts`, med tester |
 | Stykkliste | `src/foga/` | Foga-strukturen og BOM, grunnlaget for plukklisten |
