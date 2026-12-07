@@ -2,7 +2,7 @@
 import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
 import { gapKeys, OUTSIDE } from './roomKeys';
-import { raiseLen, type Rules } from '../rules/rules';
+import { isLow, raiseLen, wallFeet, wallTop, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
 
@@ -29,6 +29,8 @@ export interface BuiltModule extends Module {
   /** Raised (Byggeregel V18): the 94 joined onto its posts, mm, and the colour of the upper felt (V20: its own, by
    *  `upperLocal`, else the wall's, also when the felt below has its own). */
   raise?: { len: number; ral: string };
+  /** Lav vegg (Bjørn 7.12.2026): the shorter post it stands on, mm (foga/section.ts builds it). */
+  low?: number;
 }
 
 /**
@@ -39,6 +41,9 @@ export interface BuiltModule extends Module {
  * side on a stand wall or a drawn wall shares it.
  * An opening on a later, overlapping wall still applies to the shared module.
  */
+/** The post of a lower wall (lav vegg), mm, or undefined for a standard or raised one. */
+const lowOf = (w: Wall): number | undefined => (isLow(w) ? wallTop(w) - wallFeet() : undefined);
+
 export function builtModules(v: Variant): BuiltModule[] {
   const openingAt = new Map<string, Opening>();
   for (const o of openingsOf(v)) openingAt.set(`${o.wallId}#${o.module}`, o);
@@ -59,8 +64,13 @@ export function builtModules(v: Variant): BuiltModule[] {
         const existing = byKey.get(part.key);
         if (existing) {
           if (!existing.opening && opening) existing.opening = opening;
-          // Two walls on one module: the higher raise builds it (V18)
+          // Two walls on one module: the higher raise builds it (V18), and a lower wall only where both are low
           if (raiseLen(w) > (existing.raise?.len ?? 0)) existing.raise = { len: raiseLen(w), ral: v.decor?.[upperLocal(existing.local)]?.ral ?? own };
+          if (existing.low !== undefined) {
+            const low = lowOf(w);
+            if (low === undefined) delete existing.low;
+            else existing.low = Math.max(existing.low, low);
+          }
           continue;
         }
         // Only what no earlier wall covers (R6); a stretch cut short is a part of its module too
@@ -70,7 +80,7 @@ export function builtModules(v: Variant): BuiltModule[] {
           // A part keeps the colour of the module it was cut from, and is its own plate for colour and graphics
           const local = plateLocal(w, piece.a, piece.b);
           const plate = v.decor?.[local]?.ral ?? v.decor?.[plateLocal(w, m.a, m.b)]?.ral ?? own;
-          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }) });
+          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }), ...(lowOf(w) !== undefined && { low: lowOf(w) }) });
           built.add(piece);
         }
       }
@@ -194,6 +204,23 @@ export function wallPoints(mods: readonly Module[]): Map<string, Point> {
 }
 
 /**
+ * Byggeregel V23, lav vegg (Bjørn 7.12.2026): the posts only lower walls stand on, by point, mm: the higher where two lower walls meet.
+ * Where a standard or raised module meets one, the post is that module's (a step, as V21).
+ */
+export function lowPostsOf(mods: readonly BuiltModule[]): Map<string, { at: Point; len: number }> {
+  const out = new Map<string, { at: Point; len: number }>();
+  const full = new Set<string>();
+  for (const m of mods)
+    for (const p of [m.a, m.b]) {
+      const k = pointKey(p);
+      if (m.low === undefined) full.add(k);
+      else if ((out.get(k)?.len ?? 0) < m.low) out.set(k, { at: p, len: m.low });
+    }
+  for (const k of full) out.delete(k);
+  return out;
+}
+
+/**
  * The 94 joined onto the posts of raised modules (Byggeregler V18, V21), mm, by post: a post between two heights (a step,
  * V21) takes the higher, the lower module's felt ending against it.
  */
@@ -309,8 +336,12 @@ export function doorAllowed(v: Variant, a: Point, b: Point): boolean {
 export function doorBlocked(v: Variant, a: Point, b: Point): string | null {
   if (standWallKeys(v).has(moduleKey(a, b))) return DOOR_IN_STAND_WALL;
   if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < 1 - 1e-6) return DOOR_IN_SHORT;
+  // Lav vegg: no door or curtain under 2540 (Bjørn 7.12.2026)
+  if (builtModules(v).some((m) => m.key === moduleKey(a, b) && m.low !== undefined)) return DOOR_IN_LOW;
   return null;
 }
+
+const DOOR_IN_LOW = 'Dører og forheng står ikke i lav vegg'
 
 const DOOR_IN_STAND_WALL = 'Dører og forheng kan ikke stå i standveggen';
 const DOOR_IN_SHORT = 'Dører og forheng står bare i hele moduler';

@@ -54,7 +54,9 @@ export interface BuiltJoint {
 export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Production, lift: BeamLift, segments: readonly BeamSegment[]): Built {
   const H = wallHeight(rules);
   const wallTop = new Map<string, number>();
-  for (const m of mods) wallTop.set(m.wallId, Math.max(wallTop.get(m.wallId) ?? H, H + (m.raise?.len ?? 0) / 1000));
+  // A lav vegg's module is as high as its post on its foot (Bjørn 7.12.2026)
+  const topOf = (m: BuiltModule) => (m.low !== undefined ? rules.wall.feet + m.low / 1000 : H + (m.raise?.len ?? 0) / 1000);
+  for (const m of mods) wallTop.set(m.wallId, Math.max(wallTop.get(m.wallId) ?? 0, topOf(m)));
   const textileTop = new Map<string, number>();
   for (const p of prod.pieces) textileTop.set(p.textileId, p.top / 1000);
   for (const f of prod.free) textileTop.set(f.textileId, f.H / 1000);

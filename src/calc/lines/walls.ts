@@ -2,7 +2,8 @@
 // ones per piece (Byggeregel V1), except a stand wall's half metre on a stand in half metres: by the metre (V14). The
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.
-import { raisedPosts } from '../../domain/walls';
+import { lowPostsOf, raisedPosts } from '../../domain/walls';
+import { wallSection } from '../../foga/section';
 import { fogaPart } from '../../foga/parts';
 import { raisePlate } from '../../foga/plates';
 import { RECIPES } from '../../foga/recipes';
@@ -49,7 +50,7 @@ function lmLine(c: CalcContext, ral: string, mods: readonly Mod[], extra: Partia
 }
 
 export function wallLines(c: CalcContext): CalcLine[] {
-  const ourWalled = c.ours.filter((m) => !m.opening);
+  const ourWalled = c.ours.filter((m) => !m.opening && m.low === undefined);
   return [true, false].flatMap((stand) => {
     const mods = ourWalled.filter((m) => (c.kindOf(m) === 'stand') === stand);
     return [...countBy(mods.map((m) => m.plate)).keys()].flatMap((ral) => wallLine(c, ral, mods.filter((m) => m.plate === ral), stand ? 'Standvegg' : 'Innervegg', stand));
@@ -60,6 +61,40 @@ export function wallLines(c: CalcContext): CalcLine[] {
 export function organiserWallLines(c: CalcContext): CalcLine[] {
   const { theirs, theirPoints, standWalls } = c;
   return theirs.length ? wallLine(c, standWalls.ral, theirs, 'Standvegg', true, c.share(theirPoints.size, theirs.length)).map(toOrganiser) : [];
+}
+
+/**
+ * Byggeregel V23, lav vegg (Bjørn 7.12.2026): one line per height, per metre, priced by the cost engine from what is built (foga/section.ts):
+ * its own shorter posts (a post it shares with a taller wall is that wall's), 92 at the bottom and the top, the plate of
+ * its felt, and putting each module up. Always the exhibitor's: an addition, not a stand wall.
+ */
+export function lowLines(c: CalcContext): CalcLine[] {
+  const low = c.mods.filter((m) => m.low !== undefined && !m.opening);
+  const id = c.sys.wallLow;
+  if (!low.length || !id) return [];
+  const posts = lowPostsOf(c.mods);
+  const postW = fogaPart(RECIPES.wall.post).section?.[0] ?? 0;
+  const lengths = [...new Set(low.map((m) => m.low!))].sort((a, b) => a - b);
+  return lengths.map((len) => {
+    const mods = low.filter((m) => m.low === len);
+    const nPosts = [...posts.values()].filter((p) => p.len === len).length;
+    const widths = countBy(mods.map((m) => String(Math.round(m.cc * 1000))));
+    const plateH = wallSection(len, c.sizes.postLength).felts[0].plate;
+    const uses: Use[] = [
+      { id: ITEM.lowPost(len), qty: nPosts },
+      ...[...widths].flatMap(([mm, n]): Use[] => {
+        const cc = Number(mm);
+        return [
+          { id: ITEM.rail(RECIPES.wall.topRail, cc - postW), qty: 2 * n },
+          { id: ITEM.lowPlate(RECIPES.wall.plate.w - (c.sizes.cc - cc), plateH), qty: n },
+          ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: 2 * n }, { id: ITEM.plateCut, qty: n }] : []),
+        ];
+      }),
+      { id: ITEM.module, qty: mods.length },
+    ];
+    const lm = mods.reduce((a, m) => a + m.cc, 0);
+    return c.line(`${id}-${len}`, lm, { ...c.built, meta: `${len + Math.round(c.rules.wall.feet * 1000)} mm` }, uses);
+  });
 }
 
 /**

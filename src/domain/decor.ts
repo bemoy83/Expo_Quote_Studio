@@ -3,7 +3,7 @@
 // textile on the same face. Faces and felts: domain/faces.ts; textile walls: domain/textile/inFrame.ts (this file
 // imports from there, never the other way).
 import { minSpan } from './textile/limits';
-import { raiseLen, wallHeight, type Rules } from '../rules/rules';
+import { isLow, raiseLen, wallHeight, type Rules } from '../rules/rules';
 import { faceNormal, faces, feltCc, wallFelt, wallUpperFelt, feltWall, sideOf, type FaceSide } from './faces';
 import { pointAlong, moduleAt, moduleCount, moduleStart, wallLength } from './grid';
 import { nextId } from './ids';
@@ -46,6 +46,7 @@ export function foilBlocked(v: Variant, rules: Rules, wallId: string, module: nu
   if (!at) return 'Ingen vegg her';
   // The upper felt (V20) stands over a door too, and over every textile frame (they end at 2540)
   // Byggeregel N1: none on the upper felts toward a neighbour closer than 1 m
+  if (isLow(at.w, rules)) return 'Print og dekal på lav vegg er ikke bygget ennå';
   if (upper) return !raiseLen(at.w, rules) ? 'Veggen er ikke hevet' : facesNeighbour(v, rules, wallId, s) ? neighbourPrint(rules) : null;
   const { blocked } = at;
   // A print over the whole plate may cover a door (leaf and header); a decal never sits on an opening

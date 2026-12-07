@@ -12,6 +12,8 @@ export interface ModuleSpec {
   curtain?: boolean;
   /** Length c/c, mm, of a shorter module (250, 500 or 750, Byggeregel V1); omitted for a whole one. */
   cc?: number;
+  /** Lav vegg (Bjørn 7.12.2026): the shorter post it stands on, mm; 92 at the bottom and the top (foga/section.ts). */
+  low?: number;
 }
 
 /** The upper felt of a raised module (Byggeregel V18): its 292 top rail and its plate. */
@@ -64,8 +66,10 @@ export interface FrameSpec {
 }
 
 export interface FogaStructure {
-  /** Posts: every wall point and every point a takdrager needs. All are the same post (94 with foot). */
+  /** Posts: every wall point and every point a takdrager needs, of the standard length (94 with foot). */
   posts: number;
+  /** Lav vegg: the shorter posts only lower walls stand on, by length, mm (94 with foot). */
+  lowPosts?: { len: number; qty: number }[];
   modules: ModuleSpec[];
   beams: BeamSpec[];
   /** Hooks in Flex 01 a takdrager hangs on another beam or a wall's top rail 92 with (calc/beams/beamHooks.ts): one leg

@@ -12,7 +12,8 @@ import { setTextileSize } from '../../domain/textile/edit'
 import { textileHeight } from '../../domain/textile/inFrame'
 import { textileHeightStep } from '../../domain/textile/limits'
 import { setWallTop } from '../../domain/raise'
-import { wallTop, wallTops } from '../../rules/rules'
+import { standardTop, wallTop, wallTops } from '../../rules/rules'
+import { isStandWall } from '../../domain/walls'
 import { rules } from '../env'
 import { midOf } from '../../domain/geom'
 
@@ -93,7 +94,9 @@ export const heightHint = (on: HeightOn) =>
  */
 export function dragHeight(v0: Variant, on: HeightOn, h: number, free: boolean): Variant {
   if (on.what === 'wall') {
-    const to = wallSteps().reduce((a, b) => (Math.abs(b.top - h * 1000) < Math.abs(a.top - h * 1000) ? b : a))
+    // Lav vegg is never a stand wall (Bjørn 7.12.2026)
+    const stand = v0.walls.some((w) => w.id === on.id && isStandWall(w))
+    const to = wallSteps().filter((x) => !stand || x.top >= standardTop(rules)).reduce((a, b) => (Math.abs(b.top - h * 1000) < Math.abs(a.top - h * 1000) ? b : a))
     return to.top / 1000 === heightOf(v0, on) ? v0 : setWallTop(v0, on.id, to.top, rules)
   }
   if (on.what === 'podium') {
