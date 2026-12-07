@@ -31,7 +31,7 @@ const GRIP_PX = 14
 export function sceneGrips(v: Variant, built: Built, selection: PlanSelection): SceneGrip[] {
   const plan: SceneGrip[] = gripsOf(v, selection)
     // In 3D a door keeps its grip: it is not dragged there (it moves the wall)
-    .filter((g) => gripWith(g.on, 'select', null) || g.on.type === 'door' || g.on.type === 'textileDoor')
+    .filter((g) => gripWith(g.on, 'select', null) || g.on.type === 'door')
     .map((g) => ({ ...g, y: gripHeight(v, built, g.on) }))
   return [...plan, ...heightGripsOf(v, selection).map((h): SceneGrip => ({ kind: 'height', height: h.on, at: h.at, y: h.top }))]
 }
@@ -45,10 +45,10 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
     case 'room':
       return built.roomTop.get(on.id) ?? H
     case 'door': {
+      if (on.door === 'textile') return H
       const o = openingsOf(v).find((x) => x.id === on.id)
       return (o && built.wallTop.get(o.wallId)) ?? H
     }
-    case 'textileDoor':
     case 'turnDoor':
       return H
     case 'corner':
@@ -61,6 +61,7 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
       return part({ kind: on.what === 'wall' ? 'wall' : 'textile', id: on.id })
     case 'move':
       if (on.what === 'room') return built.roomTop.get(on.id) ?? H
+      if (on.what === 'beam') return Math.max(H, ...built.beams.filter((b) => b.drawn === on.id).map((b) => b.top))
       if (on.what !== 'object') return part({ kind: on.what, id: on.id })
       return objectTop(v, on.id)
     case 'podium':

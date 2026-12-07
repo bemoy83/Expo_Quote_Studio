@@ -27,8 +27,8 @@ Sist gått gjennom mot `main` 7.12.2026.
   ellers som lav vegg (V23). Regel for å dekke åpne sider av en stand kommer senere.
 - **Felles flytt, strekk og snu for alt som tegnes som en strek** (Bjørn 7.12.2026, «messe-LEGO»): vegg, tekstilvegg,
   takdrager, dør og gjerde. Grepene virker på formen (strek, omriss, punkt), produktet sier bare hvor det kan stå og
-  hvilke steg det bruker. Endegrepene er felles (`LINE_ENDS` i `ui/plan/lineEnds.ts`, 7.12.2026). Gjenstår: flytt av
-  takdrager (eget drag `dragBeam`) og flytt og snu av dører (`doorMoved`, `turnFreeDoor`) på samme form-motor.
+  hvilke steg det bruker. Endegrep (`LINE_ENDS`), flyttegrep for streker (`LINE_MOVES`) og ett dørgrep (`DOOR_MOVES`)
+  er felles (7.12.2026). Gjenstår: gjerde (bruker samme tabeller når det bygges).
 - Snekret vegg som produkt, også som fysisk hinder for takdrager (T13) og på motoren (prismodell.md § 8).
 
 ## Tekstil

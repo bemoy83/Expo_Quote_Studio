@@ -36,7 +36,7 @@ export type GripOn =
   | { type: 'room'; id: string; grip: RoomGrip }
   /** The middle of a room or a piece of furniture (a counter too): moves it, as dragging it in Velg does (Bjørn
    *  15.11.2026: also without Velg). */
-  | { type: 'move'; what: 'room' | 'object' | 'wall' | 'textile'; id: string }
+  | { type: 'move'; what: 'room' | 'object' | 'wall' | 'textile' | 'beam'; id: string }
   /** Where two arms of a group of inner walls or textile walls meet (Byggeregel M6): moves the corner, both arms
    *  stretch. */
   | { type: 'corner'; h: Part; v: Part; at: Point }
@@ -50,11 +50,10 @@ export type GripOn =
   /** Out from the bottom right corner of a piece of furniture or a counter: turns it round its middle, 90° a step, 15° with
    *  Shift or Fin (furniture only; a counter turns by quarters). */
   | { type: 'rotate'; id: string }
-  /** The middle of a chosen door or curtain: moves it along its wall, whole metres, 250 with Shift or Fin (Byggeregel D8). */
-  | { type: 'door'; id: string }
-  /** The middle of a chosen textile door: moves it, along its wall or anywhere the Tekstildør pen can put a door
-   *  (Byggeregel X21, Bjørn 6.12.2026). */
-  | { type: 'textileDoor'; id: string }
+  /** The middle of a chosen door (motor 1, Bjørn 7.12.2026: one grip for every door, DOOR_MOVES): a Flex door or curtain
+   *  moves along its wall or to another, whole metres, 250 with Shift or Fin (D8); a textile door anywhere the
+   *  Tekstildør pen can put one (X21). */
+  | { type: 'door'; door: DoorKind; id: string }
   /** Out from the corner of a textile door standing on its own: turns it round its middle, 90° a step (as M6). */
   | { type: 'turnDoor'; id: string }
 
@@ -75,7 +74,7 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   if (door && op) return [door, ...turnGrips(v, { kind: 'wall', id: op.wallId })]
   const td = selection.textileDoorId ? textileDoors(v).find((x) => x.id === selection.textileDoorId) : undefined
   if (td) {
-    const move: PlanGrip = { on: { type: 'textileDoor', id: td.id }, kind: 'move', at: midOf(td.a, td.b) }
+    const move: PlanGrip = { on: { type: 'door', door: 'textile', id: td.id }, kind: 'move', at: midOf(td.a, td.b) }
     if (td.owner) return [move, ...turnGrips(v, { kind: 'textile', id: td.owner.id })]
     const b = doorBox(td.a, td.b)
     return [move, { on: { type: 'turnDoor', id: td.id }, kind: 'rotate', at: [b.x1 + ROTATE_OUT, b.y1 + ROTATE_OUT] }]
@@ -107,7 +106,7 @@ function doorGrip(v: Variant, s: PlanSelection): PlanGrip | null {
   const o = s.openingId ? openingsOf(v).find((x) => x.id === s.openingId) : undefined
   const w = o && v.walls.find((x) => x.id === o.wallId)
   if (!o || !w) return null
-  return { on: { type: 'door', id: o.id }, kind: 'move', at: pointAlong(w, moduleStart(w, o.module) + 0.5) }
+  return { on: { type: 'door', door: 'flex', id: o.id }, kind: 'move', at: pointAlong(w, moduleStart(w, o.module) + 0.5) }
 }
 
 /** The end grips of what is chosen (Byggeregler V13, X12), when it is an inner wall (alone, not a door or felt on it), a textile wall,
@@ -121,9 +120,9 @@ function endGrips(v: Variant, s: PlanSelection): PlanGrip[] | null {
   // A frame on a system wall: both ends, also one in a 92LTX corner, which a drag takes out of it (X12)
   const f = s.textileId && mountedOn(v, s.textileId) ? v.textiles.find((x) => x.id === s.textileId) : undefined
   if (f) return lineEndGrips(v, 'frame', f.id)
-  // A drawn takdrager: both ends (Byggeregel T8)
+  // A drawn takdrager: both ends (Byggeregel T8), and in its middle the move Velg does on it, for the Takdrager pen
   const b = s.beamId ? v.innerBeams?.find((x) => x.id === s.beamId) : undefined
-  if (b) return lineEndGrips(v, 'beam', b.id)
+  if (b) return [...lineEndGrips(v, 'beam', b.id), { on: { type: 'move', what: 'beam', id: b.id }, kind: 'move', at: midOf(b.from, b.to) }]
   return null
 }
 
@@ -192,11 +191,13 @@ function counterMiddle(v: Variant, o: PlacedObject, grips: PlanGrip[]): Point {
  *  with Vegg those of the chosen room (R8). */
 export function gripWith(on: GripOn, tool: Tool, brush: Brush | null): boolean {
   // A door is moved by dragging it (Bjørn 6.12.2026), as furniture: no move grip there either
-  if (tool === 'select') return on.type !== 'move' && on.type !== 'door' && on.type !== 'textileDoor'
-  if (brush?.kind === 'opening') return on.type === 'door' || (on.type === 'turn' && on.part.kind === 'wall')
-  if (brush?.kind === 'textileDoor') return on.type === 'textileDoor' || on.type === 'turnDoor' || (on.type === 'turn' && on.part.kind === 'textile')
+  if (tool === 'select') return on.type !== 'move' && on.type !== 'door'
+  // Each door with its own pen: its grip, and the turn of what it stands in (DOOR_MOVES)
+  for (const [kind, d] of Object.entries(DOOR_MOVES) as [DoorKind, DoorMove][])
+    if (brush?.kind === d.pen) return (on.type === 'door' && on.door === kind) || (on.type === 'turn' && on.part.kind === d.turns) || (kind === 'textile' && on.type === 'turnDoor')
   // The ends of a line with its own pen (lineEnds.ts)
   if (on.type === 'end') return LINE_ENDS[on.what].pen === brush?.kind
+  if (brush?.kind === 'beam') return on.type === 'move' && on.what === 'beam'
   if (brush?.kind === 'wall') return on.type === 'room' || (on.type === 'move' && (on.what === 'room' || on.what === 'wall')) || groupGripOf(on, 'wall')
   if (brush?.kind === 'textile') return (on.type === 'move' && on.what === 'textile') || groupGripOf(on, 'textile')
   if (brush?.kind === 'podium') return on.type === 'podium' || on.type === 'rotate' || (on.type === 'move' && on.what === 'object')
@@ -241,8 +242,7 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
   if (on.type === 'corner') return dragCornerGrip(v, on, p0, q, fine)
   if (on.type === 'turn') return dragGroupTurn(v, on.part, p0, q)
   if (on.type === 'end') return dragEndGrip(v, on, p0, q, fine, free)
-  if (on.type === 'door') return dragDoorGrip(v, on.id, p0, q, fine)
-  if (on.type === 'textileDoor') return dragTextileDoorGrip(v, on.id, p0, q, fine, free)
+  if (on.type === 'door') return DOOR_MOVES[on.door].drag(v, on.id, p0, q, fine, free)
   if (on.type === 'turnDoor') return dragDoorTurn(v, on.id, p0, q)
   const o = v.objects.find((x) => x.id === on.id)
   if (!o) return null
@@ -340,6 +340,34 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
   return { v: r.value, key: `${on.id}:${after.from}:${after.to}`, pill: { a: after.from, b: after.to, text: f ? `${mm(f.length / 1000)}${kind ? ` · ${kind}` : ''}` : mm(L) } }
 }
 
+/** Which door a door grip moves. */
+export type DoorKind = 'flex' | 'textile'
+
+/** Motor 1 (Bjørn 7.12.2026): every door is moved by one grip in its middle, its leaf and header as one; what differs is
+ *  only where it may stand and its steps. `pen`: the pen that shows its grip; `turns`: what it turns with (the group of
+ *  the wall or textile run it stands in, M6; a textile door alone turns on its own, turnDoor). */
+interface DoorMove {
+  pen: 'opening' | 'textileDoor'
+  turns: Part['kind']
+  hint: string
+  drag: (v: Variant, id: string, p0: Point, q: Point, fine: boolean, free: boolean) => GripDraw | null
+}
+
+const DOOR_MOVES: Record<DoorKind, DoorMove> = {
+  flex: {
+    pen: 'opening',
+    turns: 'wall',
+    hint: 'Dra for å flytte døren · langs veggen, til en annen vegg eller en tom standkant · hele meter, Shift eller Fin 250',
+    drag: (v, id, p0, q, fine) => dragDoorGrip(v, id, p0, q, fine),
+  },
+  textile: {
+    pen: 'textileDoor',
+    turns: 'textile',
+    hint: 'Dra for å flytte døren · langs veggen, til en åpning eller ut på gulvet · hele meter, Fin 250, Fri 10 mm',
+    drag: dragTextileDoorGrip,
+  },
+}
+
 /** A door's grip dragged along its wall (Byggeregel D8): whole metres from where it stands, 250 with Shift or Fin; the
  *  furthest step that works, else why not. The pill says how far it stands from the wall's left or back end. */
 function dragDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean): GripDraw | null {
@@ -416,9 +444,7 @@ function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Poi
 /** The hint on a grip, pointed at or held. */
 export const gripHint = (on: GripOn, v?: Variant) =>
   on.type === 'door'
-    ? 'Dra for å flytte døren · langs veggen, til en annen vegg eller en tom standkant · hele meter, Shift eller Fin 250'
-    : on.type === 'textileDoor'
-    ? 'Dra for å flytte døren · langs veggen, til en åpning eller ut på gulvet · hele meter, Fin 250, Fri 10 mm'
+    ? DOOR_MOVES[on.door].hint
     : on.type === 'end'
     ? LINE_ENDS[on.what].hint
     : on.type === 'rotate'
@@ -428,6 +454,8 @@ export const gripHint = (on: GripOn, v?: Variant) =>
     : on.type === 'move'
     ? on.what === 'room'
       ? 'Dra for å flytte rommet · hele meter, Shift eller Fin 250'
+      : on.what === 'beam'
+      ? 'Dra for å flytte takdrageren · hele meter, Shift eller Fin 50 mm på tvers og halve meter langs'
       : on.what === 'wall' || on.what === 'textile'
       ? 'Dra for å flytte med det den er koblet til · hele meter, Shift eller Fin 250'
       : 'Dra for å flytte'

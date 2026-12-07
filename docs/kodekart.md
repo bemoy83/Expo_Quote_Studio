@@ -59,7 +59,10 @@ virker på formen, produktet sier hvor det kan stå og stegene) er én tabell, `
 type (innervegg `domain/wallEnds.ts`, frittstående tekstil `stretchFreeTextile`, ramme på vegg `stretchFrame`,
 takdrager `stretchInnerBeam`) hvilke ender som har grep, finsteget, om Fri gjelder, strekket, nei-teksten, hintet og
 pennen. `dragEndGrip` i `ui/plan/grips.ts` er én drag for alle; strekkene bruker `movedEnd` fra `domain/grips.ts` og
-`onStand` fra `domain/geom.ts`. Ny strek-ting med endegrep: én oppføring i `LINE_ENDS`. I 3D viser `scene3d/grips.ts` de samme
+`onStand` fra `domain/geom.ts`. Ny strek-ting med endegrep: én oppføring i `LINE_ENDS`. Flyttegrepet på en strek (vegg, frittstående tekstil,
+takdrager med Takdrager-pennen) starter Velgs drag gjennom `LINE_MOVES` i `ui/plan/pointer/grip.ts`, og alle dører har
+ett grep (`GripOn` `door` med `door: 'flex' | 'textile'`) med pennen, hintet, hva den snus med og draget i `DOOR_MOVES`
+(`ui/plan/grips.ts`); de deler `doorMoved`/`backOff`. I 3D viser `scene3d/grips.ts` de samme
 grepene som Velg (`sceneGrips`: på toppen av det de flytter, like store på skjermen), og en `grip`-drag i
 `scene3d/pointer/drag.ts` lagrer det `dragGrip` gir, direkte, fra skissen ved trykket. Rotergrepet (`rotate`) går gjennom `dragGrip` som de andre: vinkelen rundt
 midten (`turnOf`) i steg av 90 eller 15, lengste lovlige med `furthest`, `rotateObject(v, ctx, id, by)`.

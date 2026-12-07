@@ -22,7 +22,7 @@ describe('a textile door moved with its grip', () => {
   it('along its wall: the wall joins and splits again, the door keeps its side and hinge, and stays chosen', () => {
     const r = placed({ ...base, textiles: [{ id: 'f1', from: [0, 2], to: [6, 2] }] }, 'f1', [2.5, 2], [2.9, 2.6])
     const [g] = gripsOf(r.v, { textileDoorId: r.door })
-    expect(g).toMatchObject({ on: { type: 'textileDoor' }, at: [2.5, 2] })
+    expect(g).toMatchObject({ on: { type: 'door', door: 'textile' }, at: [2.5, 2] })
     const m = dragGrip(r.v, g.on, [2.5, 2], [3.6, 2.05], false)!
     if ('error' in m) throw new Error(m.error)
     const [d] = textileDoors(m.v)
@@ -37,11 +37,11 @@ describe('a textile door moved with its grip', () => {
   it('a door on its own moves on the floor; into a wall it goes into the wall', () => {
     const t = textileDoorFloor(base, { x: 2.5, y: 2 })!
     const r = placed(base, t.id, [2.5, 2])
-    const m = dragGrip(r.v, { type: 'textileDoor', id: r.door }, [2.5, 2], [3.5, 3], false)!
+    const m = dragGrip(r.v, { type: 'door', door: 'textile', id: r.door }, [2.5, 2], [3.5, 3], false)!
     if ('error' in m) throw new Error(m.error)
     expect(m.v.freeDoors?.map((f) => [f.from, f.to])).toEqual([[[3, 3], [4, 3]]])
     const w: Variant = { ...r.v, textiles: [{ id: 'w', from: [0, 4], to: [6, 4] }] }
-    const n = dragGrip(w, { type: 'textileDoor', id: r.door }, [2.5, 2], [2.5, 4], false)!
+    const n = dragGrip(w, { type: 'door', door: 'textile', id: r.door }, [2.5, 2], [2.5, 4], false)!
     if ('error' in n) throw new Error(n.error)
     expect(n.v.freeDoors).toBeUndefined()
     expect(textileDoors(n.v)[0].owner?.id).toBe('w')
