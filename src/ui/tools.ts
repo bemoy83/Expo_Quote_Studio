@@ -8,7 +8,7 @@ export type Tool = 'select' | 'brush' | 'erase';
 /** What the brush draws. The product chosen in the panel decides it ("produkt styrer pensel"). */
 export type Brush =
   /** Innervegg. «Fin» (ui/fine.tsx), as Shift held for touch: 250 steps from a 250 node (Byggeregel V1). */
-  | { kind: 'wall'; ral: string }
+  | { kind: 'wall'; ral: string; /** Lav vegg (V23): the top a new wall gets, mm; omitted the standard. */ top?: number }
   /** Innvendig takdrager: a straight run on the 1 m grid inside the stand (domain/innerBeams.ts). */
   | { kind: 'beam' }
   | { kind: 'floor'; product: string }

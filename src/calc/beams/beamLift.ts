@@ -6,7 +6,7 @@
 // than `rules.beam.maxTop` (T19): a frame reaching past what a beam that high clears takes the beam away, and the walls
 // it held get their support by the S rules.
 import { pointKey, type Module } from '../../domain/grid';
-import { builtModules, wallPoints } from '../../domain/walls';
+import { beamWalls, builtModules } from '../../domain/walls';
 import { variantBeams } from './beams';
 import { runDirection } from '../../domain/textile/free';
 import type { Point, Variant } from '../../domain/types';
@@ -277,8 +277,7 @@ function liftPoints(all: BeamLayout, segments: Set<BeamSegment>, onPost: (k: str
 
 /** The lift of the sketch's takdrager, or null with none. */
 function sketchLift(v: Variant, rules: Rules): BeamLift | null {
-  const mods = builtModules(v);
-  const points = wallPoints(mods);
+  const { mods, points } = beamWalls(builtModules(v));
   const { all } = variantBeams(v, mods, points, rules.beam.max);
   return all.segments.length ? liftBeams(v, rules, all, points, mods) : null;
 }

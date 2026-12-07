@@ -72,7 +72,7 @@ export function lowLines(c: CalcContext): CalcLine[] {
   const low = c.mods.filter((m) => m.low !== undefined && !m.opening);
   const id = c.sys.wallLow;
   if (!low.length || !id) return [];
-  const posts = lowPostsOf(c.mods);
+  const posts = lowPostsOf(c.mods, c.beams.all.segments);
   const postW = fogaPart(RECIPES.wall.post).section?.[0] ?? 0;
   const lengths = [...new Set(low.map((m) => m.low!))].sort((a, b) => a - b);
   return lengths.map((len) => {

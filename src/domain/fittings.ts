@@ -2,7 +2,6 @@
 // posts (Bjørn 9.11.2026: shelves and heng are fastened to the wall exactly alike; only the Foga profile and the shape
 // differ). Where such a fitting may sit (H1, H6) and the felts of a face in the order fittings fill them. Shelves are
 // the first fitting (domain/shelves/); heng follow the same rules. Byggeregler H1, H6 (docs/byggeregler.md).
-import { isLow } from '../rules/rules';
 import { faceNormal, faces, feltWall, type FaceSide } from './faces';
 import { moduleCc, moduleCount, moduleStart, pointKey, wallModules } from './grid';
 import { textilesOn } from './textile/inFrame';
@@ -40,7 +39,6 @@ export function feltBlocked(v: Variant, wallId: string, module: number, s: FaceS
   const at = feltWall(v, wallId, module);
   if (!at) return 'Ingen vegg her';
   const { w, blocked } = at;
-  if (isLow(w)) return `${what} på lav vegg er ikke bygget ennå`;
   if (!faces(v, w).includes(s)) return `${what} kan ikke stå på denne siden av veggen`;
   if (blocked.openings.has(module)) return `${what} kan ikke stå i en åpning`;
   // A shelf board is 976 long: only in a whole module (Byggeregel V1)

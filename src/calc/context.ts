@@ -10,7 +10,7 @@ import { hiddenPlates } from '../domain/print';
 import { shelfBrackets } from '../domain/shelves/brackets';
 import { builtCounterParts, counterInserts } from '../domain/counters';
 import type { Point, StandWallTerms, Variant } from '../domain/types';
-import { builtModules, lowPostsOf, wallKind, wallPoints, type BuiltModule, type WallKind } from '../domain/walls';
+import { beamWalls, builtModules, lowPostsOf, wallKind, wallPoints, type BuiltModule, type WallKind } from '../domain/walls';
 import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
 import { fogaPart } from '../foga/parts';
@@ -160,14 +160,16 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   // exhibitor's structure, and only their colour, when it is not the organiser's, is the exhibitor's plate swap.
   const mods = builtModules(v);
   const points = wallPoints(mods);
-  const laid = variantBeams(v, mods, points, rules.beam.max);
-  const lift = liftBeams(v, rules, laid.all, points, mods);
+  // Takdrager are laid against the walls they can stand on: a lav vegg holds none (V23)
+  const tall = beamWalls(mods);
+  const laid = variantBeams(v, tall.mods, tall.points, rules.beam.max);
+  const lift = liftBeams(v, rules, laid.all, tall.points, tall.mods);
   // A lifted beam passing another level is one whole length (Byggeregel T16)
   const standard = withJoins(laid.standard, lift);
   const inner = withJoins(laid.inner, lift);
   const all = withJoins(laid.all, lift);
   const support = withJoins(laid.support, lift);
-  const hooks = beamHooks(all, points, lift);
+  const hooks = beamHooks(all, tall.points, lift);
   const wallsById = new Map(v.walls.map((w) => [w.id, w]));
   const kindOf = (m: BuiltModule): WallKind => {
     const w = wallsById.get(m.wallId);
@@ -227,7 +229,7 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   // posts of its builder
   const share = (nPosts: number, nMods: number) => (nMods ? nPosts / nMods : 0);
   // Lav vegg stands on its own shorter posts (lowLines): they are not shared with the standard modules
-  const lowPoints = lowPostsOf(ours);
+  const lowPoints = lowPostsOf(ours, all.segments);
   const ourShare = share(ourPoints.size - [...lowPoints.keys()].filter((k) => ourPoints.has(k)).length, ours.filter((m) => m.low === undefined).length);
   const rail = (code: string) => ITEM.rail(code, sizes.cc - (fogaPart(RECIPES.wall.post).section?.[0] ?? 0));
   const moduleUses = (n: number, postShare = ourShare): Use[] => [

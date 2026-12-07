@@ -14,7 +14,7 @@ import { railsOn, type CornerLayout } from '../../domain/shelves/corners'
 import { shelfStacks, shelvesOf } from '../../domain/shelves/model'
 import type { Shelf, Variant } from '../../domain/types'
 import { builtModules, postOffsets, splitParts, wallLabel, wallParts } from '../../domain/walls'
-import { doorInset, wallHeight } from '../../rules/rules'
+import { doorInset, storeyTop } from '../../rules/rules'
 import { BORDER_STRONG } from '../colors'
 import { plateColor, productOf, rules } from '../env'
 import { FaceRails, Opening as OpeningView, Plate, Posts, Raise, ShelfFront } from '../plan/elevation'
@@ -31,7 +31,7 @@ export function ShelfElevation({ v, wallId, s, shelves, layout, wired, plated }:
   const w = v.walls.find((x) => x.id === wallId)
   if (!w) return null
   const L = wallLength(w)
-  const H = wallHeight(rules)
+  const H = storeyTop(w, rules)
   const u = (t: number) => (s === 1 ? t : L - t)
   const spanX = (a: number, b: number) => Math.min(u(a), u(b))
   const all = builtModules(v)
@@ -69,11 +69,11 @@ export function ShelfElevation({ v, wallId, s, shelves, layout, wired, plated }:
           return (
             <g key={i}>
               {split.map((q) => (
-                <Plate key={q.mod.key} at={q.at} cc={q.cc} fill={plateColor(q.mod.plate)} x={spanX} H={H} />
+                <Plate key={q.mod.key} at={q.at} cc={q.cc} fill={plateColor(q.mod.plate)} x={spanX} H={H} wall={w} />
               ))}
             </g>
           )
-        return <Plate key={i} at={at} cc={cc} fill={plateColor(m?.plate ?? wallRal(v, w))} x={spanX} H={H} />
+        return <Plate key={i} at={at} cc={cc} fill={plateColor(m?.plate ?? wallRal(v, w))} x={spanX} H={H} wall={w} />
       })}
       <Posts xs={posts.map(u)} H={H} plated={footPlatesAt(w, parts, u, plated)} />
       {raise.felts.length > 0 && <Raise felts={raise.felts} posts={raise.posts} wires={raise.wires} x={spanX} />}

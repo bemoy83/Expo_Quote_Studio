@@ -6,7 +6,7 @@ import { sideOf, type FaceSide } from '../faces';
 import { moduleCount } from '../grid';
 import type { Shelf, Variant } from '../types';
 import { acrossCorner } from './corners';
-import { apart, fillHeights, fitsIn, putShelf, shelfBlocked, shelfFits, shelfHeight, shelvesIn, shelvesOf, shelvesOn } from './model';
+import { apart, fillHeights, fitsIn, putShelf, shelfTop, shelfBlocked, shelfFits, shelfHeight, shelvesIn, shelvesOf, shelvesOn } from './model';
 
 /**
  * Put a shelf in a felt at `y` (default the start height). A felt that already has shelves keeps them: the result is the
@@ -26,9 +26,11 @@ export function addShelf(
   const there = shelvesIn(v, wallId, module, s);
   if (there.length) return { v, id: there[0].id, existing: true };
   // In a corner the shelves on the other wall's felt there count too (H9)
-  const no = shelfFits(v, rules, wallId, module, s, shelfHeight(rules, y));
+  // On a lav vegg the start height may be over its top: the highest it takes (V23)
+  const at = Math.min(shelfHeight(rules, y), shelfTop(v, rules, wallId));
+  const no = shelfFits(v, rules, wallId, module, s, at);
   if (no) return { error: no };
-  return { ...putShelf(v, rules, wallId, module, s, y), existing: false };
+  return { ...putShelf(v, rules, wallId, module, s, at), existing: false };
 }
 
 /** A row of shelves at one height over the modules `from` to `to` (either order): felts that are blocked or already have
@@ -211,7 +213,7 @@ export function penHeight(v: Variant, rules: Rules, wallId: string, s: FaceSide,
   const near = shelvesOn(v, wallId, s)
     .filter((x) => x.module >= lo && x.module <= hi)
     .sort((a, b) => Math.abs(a.y - rules.shelf.start) - Math.abs(b.y - rules.shelf.start));
-  return near.length ? near[0].y : rules.shelf.start;
+  return near.length ? near[0].y : Math.min(rules.shelf.start, shelfTop(v, rules, wallId));
 }
 
 /**

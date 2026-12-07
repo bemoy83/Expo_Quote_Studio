@@ -24,8 +24,8 @@ import { shelvesOn } from '../../domain/shelves/model'
 import { wallLength, wallModules } from '../../domain/grid'
 import type { DoorSurface, Motif, Variant } from '../../domain/types'
 import { builtModules, isStandWall, wallLabel, wallParts } from '../../domain/walls'
-import { setWallTop } from '../../domain/raise'
-import { isLow, raiseLen, standardTop, wallFeet, wallHeight, wallTop, wallTops } from '../../rules/rules'
+import { setFeltTop, setWallTop } from '../../domain/raise'
+import { raiseLen, standardTop, storeyTop, wallFeet, wallTop, wallTops } from '../../rules/rules'
 import { needsLift } from '../../cost/model'
 import { wallHeld } from './raiseDrawing'
 import { INK_FAINT, LAYER_COLOR } from '../colors'
@@ -76,7 +76,11 @@ export function WallDrawer(p: Props) {
   const fs = faces(v, w)
   const L = wallLength(w)
   // Lav vegg is drawn as high as it is (Bjørn 7.12.2026); a raise is drawn over the standard top
-  const H = isLow(w, rules) ? wallTop(w, rules) / 1000 : wallHeight(rules)
+  const H = storeyTop(w, rules)
+  /** The heights the wall or a felt of it can have (V18, V23): never lower than the standard for a stand wall. */
+  const heights = wallTops(rules)
+    .filter(({ top }) => !isStandWall(w) || top >= standardTop(rules))
+    .map(({ len, top }) => ({ value: top, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : top < standardTop(rules) ? `Lav vegg: stolpe ${top - wallFeet(rules)} mm på fot, 92 oppe og nede` : 'Standard systemvegg' }))
 
   const tex = textilesOn(v, w.id, s)
   const foils = foilsOn(v, w.id, s)
@@ -272,15 +276,16 @@ export function WallDrawer(p: Props) {
 
             {ui.panel === 'wall-extras' && <WallFittings v={v} w={w} s={s} brush={brushOn} onBrush={takeBrush} onEdit={p.onEdit} onToast={p.onToast} />}
 
-            {/* V18: the whole wall raised with a 94 joined onto its posts, or the standard 2540 */}
+            {/* V18, V23: the whole wall raised with a 94 joined onto its posts, the standard 2540 or a lav vegg */}
             {(ui.panel === 'wall-decor' || ui.panel === 'wall-extras') && (
               <Section title="Høyde" aside={`${wallTop(w, rules)} mm`}>
-                <FlatChoice<number>
-                  label="Veggens høyde"
-                  value={wallTop(w, rules)}
-                  onChange={(top) => p.onEdit((x) => setWallTop(x, w.id, top, rules))}
-                  options={wallTops(rules).filter(({ top }) => !isStandWall(w) || top >= standardTop(rules)).map(({ len, top }) => ({ value: top, label: String(top), title: len ? `Hevet: 94 på ${len} mm skjøtt oppå stolpene` : top < standardTop(rules) ? `Lav vegg: stolpe ${top - wallFeet(rules)} mm på fot, 92 oppe og nede` : 'Standard systemvegg' }))}
-                />
+                <FlatChoice<number> label="Veggens høyde" value={wallTop(w, rules)} onChange={(top) => p.onEdit((x) => setWallTop(x, w.id, top, rules))} options={heights} />
+              </Section>
+            )}
+            {/* A step in the wall (V21, V23): the chosen felt at its own height, the wall parted round it */}
+            {(ui.panel === 'felt-decor' || ui.panel === 'felt-extras') && Fe !== undefined && Up === undefined && !w.room && (
+              <Section title="Feltets høyde" aside={`${wallTop(w, rules)} mm`}>
+                <FlatChoice<number> label="Feltets høyde" value={wallTop(w, rules)} onChange={(top) => p.onEdit((x) => setFeltTop(x, w.id, Fe, top, rules))} options={heights} />
               </Section>
             )}
 

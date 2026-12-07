@@ -135,6 +135,10 @@ export const wallFeet = (r: Rules = RULES) => Math.round(r.wall.feet * 1000);
 export const lowPosts = (r: Rules = RULES) => r.wall.raise.lengths.filter((l) => l < standardPost(r));
 /** Whether a wall is lower than the standard (lav vegg). */
 export const isLow = (w: { top?: number }, r: Rules = RULES) => wallTop(w, r) < standardTop(r);
+/** The post a lav vegg stands on, mm (its top less the foot), or undefined for a wall of standard height or taller. */
+export const lowPost = (w: { top?: number }, r: Rules = RULES) => (isLow(w, r) ? wallTop(w, r) - wallFeet(r) : undefined);
+/** Top of a wall's lowest storey (the felt under any raise), m from the floor: a lav vegg's top, else the standard. */
+export const storeyTop = (w: { top?: number }, r: Rules = RULES) => Math.min(wallTop(w, r), standardTop(r)) / 1000;
 /** The heights a wall can have, lowest first: lav vegg on each of `lowPosts`, the standard, then each raise of V19. Its
  *  top, mm, and the raise that gives it (0: none). */
 export const wallTops = (r: Rules = RULES) => [

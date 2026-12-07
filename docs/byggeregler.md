@@ -177,13 +177,19 @@ og flyttes inn i regelen når den bygges.
   standvegg, og vår montør bygger den. Arrangørens egen vegglinje er uendret.
   *Bjørn 27.11.2026 · `ITEM.raisePost`, `ITEM.raiseModule` · kode `src/calc/lines/walls.ts`, `src/catalog/defaultCatalog.ts` · test `src/calc/raisedWall.test.ts`*
 - **V23 Lav vegg.** En systemvegg kan stå lavere enn 2540: på en kortere stolpe 94 i de samme lagerlengdene som en
-  heving (540, 1040, 1540 og 2040), på justeringsfot, så toppen blir 590, 1090, 1590 eller 2090. Høyden velges per vegg i
-  veggskuffen («Høyde», under standarden) og med høydegrepet. Den har 92 både nede og oppe, og platen er diskens:
+  heving (540, 1040, 1540 og 2040), på justeringsfot, så toppen blir 590, 1090, 1590 eller 2090. Høyden velges i
+  veggpennen (590–2540 i pillen), per vegg i veggskuffen («Høyde», under standarden) og med høydegrepet, og per felt
+  («Feltets høyde»): da deles veggen i vegger i linje rundt feltet som deler stolpe (et trinn, V21), og et felt ved siden
+  av med samme høyde og farge blir én vegg med det. Den har 92 både nede og oppe, og platen er diskens:
   lysåpningen (stolpen − 80) pluss 16 (V24), altså 476, 976, 1476 og 1976. En stolpe den deler med en høyere
   vegg er den høyere veggens. Lav vegg er et tillegg, aldri en standvegg, og er alltid utstillerens: egen linje per
   høyde, per løpemeter (6126, plassholder), priset av motoren av stolpene, skinnene, platene og monteringen. Ingen dør
-  eller forheng i lav vegg. En vegg som bærer dør, print, dekal, hylle eller tekstilramme senkes ikke.
-  *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`lowPostsOf`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
+  eller forheng i lav vegg; en vegg med dør eller forheng senkes ikke. Print og dekal ligger i den lave veggens egen
+  lysåpning (stolpen − 80), og printfila har dens mål. Hyller står under veggens egen topp, like langt under som 2400 er
+  under 2540 (950 i 1090); en vegg med en hylle over det senkes ikke, og hjørnehylle på lav vegg er ikke bygget. En
+  tekstilramme på lav vegg følger veggens høyde, også når veggen heves eller senkes. En takdrager står bare på hel stolpe:
+  lav vegg holder ingen og løfter ingen, og der en takdrager ender på en stolpe til lav vegg blir stolpen hel.
+  *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`lowPostsOf`, `beamWalls`), `src/domain/raise.ts` (`setFeltTop`), `src/domain/shelves/model.ts` (`shelfTop`), `src/domain/textile/inFrame.ts` (`lowFrameHeight`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
 - **V25 Hevet vegg til 5030.** Standard vegg har 91 i bunn (30) og 92 på toppen (40), så skinnene tar 70 og ikke 80.
   En 94 på 2490 skjøtt oppå gir derfor ikke plass til 292 (80) over en hel plate. Den hevede seksjonen bygges som en
   vanlig vegg på gulvet: toppskinnen 92 på veggen under blir der den er, en ny 91 over skjøten, 92 på toppen i stedet

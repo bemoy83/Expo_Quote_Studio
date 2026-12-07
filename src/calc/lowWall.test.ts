@@ -4,7 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
-import { setWallTop } from '../domain/raise';
+import { setFeltTop, setWallTop } from '../domain/raise';
+import { addFoil } from '../domain/decor';
+import { wallFelt } from '../domain/faces';
+import { addShelf } from '../domain/shelves/edit';
+import { shelfFits, shelfTop } from '../domain/shelves/model';
+import { addTextile } from '../domain/textile/inFrame';
+import { wallTextiles } from '../domain/textile/mounts';
 import { createVariant } from '../domain/variant';
 import { bom } from '../foga/engine';
 import { bomSizes } from '../foga/fromVariant';
@@ -44,5 +50,68 @@ describe('V23 lav vegg', () => {
   it('a stand wall is never lowered', () => {
     const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
     expect(setWallTop(row, row.walls[0].id, 1090)).toBe(row);
+  });
+
+  it('takes print and decal on its own felt (light opening 1040 − 80)', () => {
+    const f = wallFelt(low, RULES, id, 0);
+    expect([f.y0, f.y1].map((y) => Math.round(y * 1000))).toEqual([90, 1050]);
+    const r = addFoil(low, RULES, id, 0, 1, 'm', 1);
+    expect('error' in r).toBe(false);
+    const foil = 'v' in r ? r.v.foils.at(-1)! : null;
+    expect(foil!.y + foil!.height / 2).toBeLessThanOrEqual(1.05 + 1e-9);
+  });
+
+  it('shelves stand under its own top: 2400 under 2540 is 950 under 1090, and a new one takes the highest it can', () => {
+    expect(shelfTop(low, RULES, id)).toBe(0.95);
+    expect(shelfTop(island, RULES, id)).toBe(2.4);
+    const r = addShelf(low, RULES, id, 0, 1);
+    expect('error' in r ? r.error : r.v.shelves!.at(-1)!.y).toBe(0.95);
+    expect(shelfFits(low, RULES, id, 1, 1, 1.3)).toMatch(/Over veggens topp/);
+  });
+
+  it('a wall with a shelf over the lower top is not lowered; under it, it is', () => {
+    const shelved = addShelf(island, RULES, id, 0, 1, 1.3);
+    if ('error' in shelved) throw new Error(shelved.error);
+    expect(setWallTop(shelved.v, id, 1090)).toBe(shelved.v);
+    expect(setWallTop(shelved.v, id, 1590)).not.toBe(shelved.v);
+  });
+
+  it('takdrager stand only on whole posts: one passes over a lav vegg, and one ending on its post makes that a whole post', () => {
+    const over = { ...low, innerBeams: [{ id: 'b1', from: [2, 1] as [number, number], to: [2, 3] as [number, number] }] };
+    const segs = calc(over, RULES, DEFAULT_CATALOG, EXHIBITOR).beams.segments.filter((x) => x.from[0] === 2 && x.to[0] === 2);
+    expect(segs.map((x) => x.length)).toEqual([2]);
+    const onEnd = { ...low, innerBeams: [{ id: 'b1', from: [1, 0] as [number, number], to: [1, 2] as [number, number] }] };
+    expect(calc(onEnd, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 3 }]);
+  });
+
+  it('a textile frame on it follows its height, also when the wall is raised or lowered', () => {
+    const r = addTextile(low, RULES, id, 1, 1.5);
+    if (!r) throw new Error('no frame');
+    expect(wallTextiles(r.v).find((t) => t.id === r.id)!.height).toBe(1.09);
+    const up = setWallTop(r.v, id, 2540);
+    expect(wallTextiles(up).find((t) => t.id === r.id)!.height).toBeUndefined();
+    const down = setWallTop(up, id, 590);
+    expect(wallTextiles(down).find((t) => t.id === r.id)!.height).toBe(0.59);
+    const frame = calc(down, RULES, DEFAULT_CATALOG, EXHIBITOR).production.pieces.find((p) => p.textileId === r.id)!;
+    expect(frame.top).toBe(590);
+  });
+
+  it('a step in one wall: one felt lowered parts the wall in line, sharing posts; felts beside at that height join it', () => {
+    const one = setFeltTop(island, id, 2, 1090);
+    const walls = one.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2);
+    expect(walls.map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!)).toEqual([[1, 3, undefined], [3, 4, 1090]]);
+    // The post at 3 is the standard wall's (V21): three whole posts, one low post at the end
+    expect(calc(one, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1 }]);
+    const two = setFeltTop(one, walls.find((w) => w.to[0] === 3)!.id, 1, 1090);
+    const after = two.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2).map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!);
+    expect(after).toEqual([[1, 2, undefined], [2, 4, 1090]]);
+  });
+
+  it('the wall pen draws a lav vegg with its height, never on a stand side', () => {
+    const v = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 1], [3, 1], undefined, 1590);
+    expect(v.walls.at(-1)!.top).toBe(1590);
+    const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
+    const back = paintWalls({ ...row, walls: [] }, [0, 0], [2, 0], undefined, 1590);
+    expect(back.walls.at(-1)!.top).toBeUndefined();
   });
 });

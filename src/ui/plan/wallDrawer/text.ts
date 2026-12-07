@@ -4,11 +4,12 @@ import { textilePos } from '../../../calc/textile/free'
 import { wallModules } from '../../../domain/grid'
 import { roomName, roomSize } from '../../../domain/rooms'
 import { foilBlocked } from '../../../domain/decor'
-import type { FaceSide } from '../../../domain/faces'
+import { felt as feltBox, type FaceSide } from '../../../domain/faces'
 import { printsOn } from '../../../domain/print'
 import { highWarning, offRow, shelfBlocked, tooHigh } from '../../../domain/shelves/model'
 import type { Foil, Opening, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
-import type { Rules } from '../../../rules/rules'
+import { isLow, wallTop, type Rules } from '../../../rules/rules'
+import { rules } from '../../env'
 import { hintLine, REUSE_NOTE } from '../drawerText'
 import { isStandWall, wallLabel } from '../../../domain/walls'
 import { RECIPES } from '../../../foga/recipes'
@@ -25,7 +26,8 @@ export function wallTitle(v: Variant, w: Wall, T?: TextileWall, F?: Foil, S?: Sh
   const room = w.room && v.rooms.find((r) => r.id === w.room!.id)
   if (room) return `${roomName(room)} ${roomSize(room)} · vegg`
   const label = wallLabel(w)
-  return label === 'Innervegg' ? label : `Standvegg · ${label.toLowerCase()}`
+  if (label === 'Innervegg') return isLow(w, rules) ? `Lav vegg ${wallTop(w, rules)}` : label
+  return `Standvegg · ${label.toLowerCase()}`
 }
 
 /** The line under the title: the frame's size and cloth, the decal's plate and size, or what the wall holds. */
@@ -120,7 +122,7 @@ export function wallWhy(
     const printed = printsOn(v, w.id, s).some((f) => f.module === felt.m && !!f.upper === !!felt.upper)
     return foilBlocked(v, rules, w.id, felt.m, s, true, felt.upper) ?? (x.twoFaces && !printed ? 'Fargen gjelder platen på begge sider' : null)
   }
-  if (F?.full) return F.upper ? `Dekker det øvre feltet, ${Math.round(F.width * 1000)} × ${Math.round(F.height * 1000)} mm lysmål` : `Dekker hele platen, ${rules.wall.plate.width} × ${rules.wall.plate.height} mm`
+  if (F?.full) return F.upper ? `Dekker det øvre feltet, ${Math.round(F.width * 1000)} × ${Math.round(F.height * 1000)} mm lysmål` : `Dekker hele platen, ${rules.wall.plate.width} × ${Math.round(feltBox(rules, 0, rules.wall.cc, w).h * 1000)} mm`
   if (T?.fill === 'reuse') return REUSE_NOTE
   if (S) return hintLine(tooHigh(rules, S.y) && highWarning(rules), x.shelves === 1 && offRow(v, S.id) && 'Avviker fra raden') || null
   return null

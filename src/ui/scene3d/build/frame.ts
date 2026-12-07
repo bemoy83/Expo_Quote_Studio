@@ -5,7 +5,7 @@ import { fogaPart } from '../../../foga/parts'
 import { RECIPES } from '../../../foga/recipes'
 import { pointKey } from '../../../domain/grid'
 import type { Point } from '../../../domain/types'
-import { lowPostsOf, wallPoints } from '../../../domain/walls'
+import { wallPoints } from '../../../domain/walls'
 import { rules } from '../../env'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, BEAM, FOOT_PLATE, PLATE, type BuildContext } from './context'
@@ -38,7 +38,7 @@ export function buildFrame(c: BuildContext) {
     add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: WIRE })), { layer: 'walls' })
   }
   // Lav vegg (Bjørn 7.12.2026): a post only lower walls stand on is as short as theirs
-  const low = lowPostsOf(mods)
+  const low = res.built.lowPosts
   for (const p of res.posts) {
     const onWall = wallPts.has(pointKey(p))
     const layer = onWall ? 'walls' : 'beams'

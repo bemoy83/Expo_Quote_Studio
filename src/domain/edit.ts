@@ -11,14 +11,14 @@ import { ownPlate, uncolourPlates, uncolourUpper } from './plateDecor';
 import { replaceWalls } from './replaceWalls';
 import { alone, groupOf, moveGroupNear } from './joints';
 import { blocked, runLength } from './textile/free';
-import { RULES, type Rules } from '../rules/rules';
+import { isLow, RULES, type Rules } from '../rules/rules';
 import { freeTextiles, mountedOn, standsFree } from './textile/mounts';
 
 /**
  * Draw wall modules from a to b. Edges that already have a wall are left as they are. Drawn on a closed side of the
  * stand type (a gap someone erased), the wall is a stand wall again; anywhere else it is an inner wall.
  */
-export function paintWalls(v: Variant, a: Point, b: Point, plate?: string): Variant {
+export function paintWalls(v: Variant, a: Point, b: Point, plate?: string, top?: number): Variant {
   const ids = v.walls.map((w) => w.id);
   const added: Wall[] = [];
   for (const [from, to] of uncoveredRuns(builtModules(v), a, b)) {
@@ -26,7 +26,8 @@ export function paintWalls(v: Variant, a: Point, b: Point, plate?: string): Vari
     const first = wallModules({ id: '', from, to })[0];
     const side = closedSideAt(v.stand, first.a, first.b);
     const id = nextId([...ids, ...added.map((w) => w.id)], side ? `side-${side}-` : 'w');
-    added.push({ id, from, to, ...ownPlate(v, plate) });
+    // Lav vegg from the pen (V23): never on a stand side, which is a stand wall
+    added.push({ id, from, to, ...ownPlate(v, plate), ...(top !== undefined && !side && isLow({ top }) ? { top } : {}) });
   }
   return added.length ? { ...v, walls: [...v.walls, ...added] } : v;
 }

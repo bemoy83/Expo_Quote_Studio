@@ -5,7 +5,7 @@
 // Byggeregel X4 (docs/byggeregler.md).
 import { minSpan, tooShort, type TextileStep } from './limits';
 import type { Rules } from '../../rules/rules';
-import { isLow, wallHeight } from '../../rules/rules';
+import { isLow, wallHeight, wallTop } from '../../rules/rules';
 import { blockedModules, faceNormal, faces, sideOf, type FaceSide } from '../faces';
 import { moduleEnd, moduleStart, wallDirection, wallLength } from '../grid';
 import { nextId } from '../ids';
@@ -26,6 +26,14 @@ export const textileOffset = (rules: Rules) => rules.wall.post / 2 + rules.texti
 
 /** Height of a textile, metres: it stands on the floor, so this is also its top (X14). */
 export const textileHeight = (t: Pick<TextileWall, 'height'>, rules: Rules): number => t.height ?? fullTextileHeight(rules);
+
+/** A frame on a lav vegg follows its height (V23, Bjørn 7.12.2026): the wall's top, m; none on a standard or taller
+ *  wall (the full frame, or taller over it, X14). */
+export const lowFrameHeight = (w: { top?: number } | undefined, rules: Rules): number | undefined => (w && isLow(w, rules) ? wallTop(w, rules) / 1000 : undefined);
+const lowFrame = (w: { top?: number } | undefined, rules: Rules) => {
+  const h = lowFrameHeight(w, rules);
+  return h === undefined ? {} : { height: h };
+};
 
 export type Span = [number, number];
 
@@ -121,14 +129,12 @@ export function spanFor(spans: Span[], t: number): Span | null {
  * span when `at` is not in one (drawer and pill buttons); a pointer only fills the span it is over. Null when there is none.
  */
 export function addTextile(v: Variant, rules: Rules, wallId: string, s: FaceSide, at: number, near = false): { v: Variant; id: string } | null {
-  // Lav vegg: a frame on it is not built yet (ikke-bygget.md)
   const w = v.walls.find((x) => x.id === wallId);
-  if (w && isLow(w, rules)) return null;
   const spans = freeSpans(v, rules, wallId, s);
   const sp = near ? spanFor(spans, at) : (spans.find((x) => at >= x[0] - 1e-6 && at <= x[1] + 1e-6) ?? null);
   if (!sp) return null;
   const id = nextId(v.textiles.map((t) => t.id), 't');
-  const t: TextileWall = { id, wallId, side: s, from: r1(sp[0]), width: r1(sp[1] - sp[0]), fit: true };
+  const t: TextileWall = { id, wallId, side: s, from: r1(sp[0]), width: r1(sp[1] - sp[0]), fit: true, ...lowFrame(w, rules) };
   return { v: putOnWall(v, t), id };
 }
 
@@ -158,7 +164,7 @@ export function addTextileSpan(v: Variant, rules: Rules, wallId: string, s: Face
   const span = most(freeSpans(v, rules, wallId, s));
   const fit = !!span && Math.abs(from - span[0]) < EPS && Math.abs(from + width - span[1]) < EPS;
   const id = nextId(v.textiles.map((t) => t.id), 't');
-  const t: TextileWall = { id, wallId, side: s, from, width, ...(fit ? { fit: true } : {}) };
+  const t: TextileWall = { id, wallId, side: s, from, width, ...(fit ? { fit: true } : {}), ...lowFrame(v.walls.find((x) => x.id === wallId), rules) };
   const why = faceProblem(v, rules, t, textilesOn(v, wallId, s));
   if (why) return { error: why };
   return { v: putOnWall(v, t), id };
@@ -190,8 +196,9 @@ export function updateTextile(v: Variant, rules: Rules, id: string, patch: Texti
   const placed = place(spans, from, width, minSpan(rules), mode);
   if (!placed) return v;
   const full = fullTextileHeight(rules);
-  const max = rules.textile.maxHeight;
-  const minH = rules.textile.minHeight;
+  // On a lav vegg the frame is as high as the wall (V23)
+  const max = lowFrameHeight(w, rules) ?? rules.textile.maxHeight;
+  const minH = Math.min(rules.textile.minHeight, max);
   const height = r3(clamp(patch.height ?? textileHeight(t, rules), minH, max));
   const { motif: _m, height: _h, fill: _fl, ...rest } = t;
   const motif = patch.motif === undefined ? t.motif : patch.motif ?? undefined;

@@ -333,11 +333,11 @@ export function WallElevation(p: Props) {
               return (
                 <g key={i}>
                   {split.map((q) => (
-                    <Plate key={q.mod.key} at={q.at} cc={q.cc} fill={plateColor(q.mod.plate)} x={spanX} H={H} />
+                    <Plate key={q.mod.key} at={q.at} cc={q.cc} fill={plateColor(q.mod.plate)} x={spanX} H={H} wall={w} />
                   ))}
                 </g>
               )
-            return <Plate key={i} at={st(i)} cc={ccOf(i)} fill={plateColor(m?.plate ?? wallRal(v, w))} x={spanX} H={H} />
+            return <Plate key={i} at={st(i)} cc={ccOf(i)} fill={plateColor(m?.plate ?? wallRal(v, w))} x={spanX} H={H} wall={w} />
           })}
           <Posts xs={postsAt.map(u)} H={H} plated={footPlatesAt(w, p.parts, u, plated)} />
           {(raise.felts.length > 0 || wires.length > 0) && <Raise felts={raise.felts} posts={raise.posts} wires={wires} x={spanX} />}
@@ -395,7 +395,7 @@ export function WallElevation(p: Props) {
 
           {/* The chosen felt: a tint over its plate, under the shelves */}
           {p.felt !== undefined && mods[p.felt] && (() => {
-            const f = felt(rules, st(p.felt), ccOf(p.felt))
+            const f = felt(rules, st(p.felt), ccOf(p.felt), w)
             const r = mods[p.felt]!.raise
             if (p.upper && r) {
               const u = upperFelt(rules, st(p.felt), ccOf(p.felt), r.len)
@@ -465,10 +465,10 @@ export function WallElevation(p: Props) {
             mods.map((m, i) => {
               if (!m)
                 return splitParts(p.parts, i).map((q) => {
-                  const f = felt(rules, q.at, q.cc)
+                  const f = felt(rules, q.at, q.cc, w)
                   return <rect key={`hit${q.mod.key}`} x={spanX(f.a, f.b)} y={z(H)} width={f.w} height={H - rules.wall.feet} fill="transparent" {...paintOn(i, q.mod.key)} />
                 })
-              const f = felt(rules, st(i), ccOf(i))
+              const f = felt(rules, st(i), ccOf(i), w)
               if (m.opening) {
                 // A door is part of the wall: the header is a plate, the leaf below it one more for the brush
                 const lv = doorLevels(rules)
