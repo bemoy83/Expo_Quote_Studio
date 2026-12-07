@@ -3,7 +3,7 @@
 // against a raised one keep their own. A room's side is a wall like any other (Bjørn 28.11.2026: «en vegg er en vegg»):
 // its height is kept on the room per side, since the room rewrites its walls (rooms.ts). The engine builds per module
 // (BuiltModule.raise), so a step inside a wall can come later.
-import { raiseTop, type Rules } from '../rules/rules';
+import { raiseTop, wallTop, type Rules } from '../rules/rules';
 import { syncRooms } from './rooms';
 import { textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
@@ -41,7 +41,7 @@ export function raiseFor(v: Variant, rules: Rules, textileId: string): number | 
   const m = mountedOn(v, textileId);
   if (!t || !m) return null;
   const top = Math.round(textileHeight(t, rules) * 1000);
-  const now = m.wall.raise ? raiseTop(m.wall.raise, rules) : Math.round((rules.wall.height + rules.wall.feet) * 1000);
+  const now = wallTop(m.wall, rules);
   if (top <= now) return null;
   // The tallest textile (5040, X14) stands 10 over the highest raise (5030): it gets the highest (Bjørn 5.12.2026)
   const highest = rules.wall.raise.lengths[rules.wall.raise.lengths.length - 1];

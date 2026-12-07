@@ -5,7 +5,7 @@ import { wallLabel } from '../../domain/walls';
 import { wallDirection } from '../../domain/grid';
 import { RECIPES, textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
 import { railHeight } from '../../foga/plates';
-import { raiseTop, wallHeight, type InFrameParams, type Rules } from '../../rules/rules';
+import { wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
 import { freeTrims, placeFrames, type FreeTrim } from './placement';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
@@ -153,7 +153,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     // plate rule along the frame (as S3, S9); a 92LTX corner counts as a wire point and has its own wire (Bjørn
     // 28.11.2026), counted once for the two frames (`cornerWires`)
     const top = H;
-    const over = top > (m.wall.raise ? raiseTop(m.wall.raise, rules) : mm(wallHeight(rules)));
+    const over = top > (wallTop(m.wall, rules));
     const wireAt = over ? supportPoints(x.length, r.feet.support, x.corners) : [];
     const wires = wireAt.length;
     if (over) cornerWire(run, x.corners, top);

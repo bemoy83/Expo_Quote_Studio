@@ -11,7 +11,7 @@ import { updateFace } from './textile/edit';
 import type { FaceKey } from './textile/free';
 import type { Point, Side, Variant, Wall } from './types';
 import type { BuiltModule } from './walls';
-import { raiseTop, wallHeight, type Rules } from '../rules/rules';
+import { standardTop, wallHeight, wallTop, type Rules } from '../rules/rules';
 
 export interface NeighbourNote {
   kind: 'wall' | 'textile';
@@ -54,11 +54,11 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
   const sides = neighbourSides(v);
   if (!sides.length) return [];
   const { distance } = rules.neighbour;
-  const std = Math.round(wallHeight(rules) * 1000);
+  const std = standardTop(rules);
   const out: NeighbourNote[] = [];
   for (const w of v.walls) {
     if (!w.raise) continue;
-    const top = raiseTop(w.raise, rules);
+    const top = wallTop(w, rules);
     for (const side of sides) {
       const d = parallelDistance(v, side, w.from, w.to, rules.wall.post / 2);
       if (d === null || d >= distance - EPS) continue;
@@ -82,8 +82,7 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
       // Toward the neighbour it shows either its textile (white is neutral) or, over its wall, the frame's back: hidden
       // behind a wall raised as high, else not neutral
       const towards = faceToward(m.wall, side) === m.side;
-      const wallTop = m.wall.raise ? raiseTop(m.wall.raise, rules) : std;
-      const neutral = towards ? t.fill === 'white' : top <= wallTop;
+      const neutral = towards ? t.fill === 'white' : top <= wallTop(m.wall, rules);
       out.push({ kind: 'textile', id: t.id, side, distance: d, top, neutral, ...(towards && { face: outFace(run, m.wall, m.side) }) });
     }
   }

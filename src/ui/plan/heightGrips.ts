@@ -3,7 +3,7 @@
 // The drawers' drawings and the 3D view go through this file; a grip shows only on what is chosen, so a press and drag on
 // a thing is always a move. To give a new kind of thing a height grip: add it to HeightOn, heightGripsOf, heightOf,
 // heightLabel, heightHint and dragHeight. Textile walls, sections of Disker og podier and system walls have one.
-import type { Point, Variant } from '../../domain/types'
+import type { Point, Variant, Wall } from '../../domain/types'
 import { kindOf, type PlanSelection } from './selection'
 import { toPlan } from '../../domain/counterShape'
 import { HEIGHTS, heightName, outerHeight, setSectionHeight } from '../../domain/podiums'
@@ -12,7 +12,7 @@ import { setTextileSize } from '../../domain/textile/edit'
 import { textileHeight } from '../../domain/textile/inFrame'
 import { textileHeightStep } from '../../domain/textile/limits'
 import { setWallRaise } from '../../domain/raise'
-import { raiseTop, wallHeight } from '../../rules/rules'
+import { wallTop, wallTops } from '../../rules/rules'
 import { rules } from '../env'
 import { midOf } from '../../domain/geom'
 
@@ -21,9 +21,9 @@ import { midOf } from '../../domain/geom'
 export type HeightOn = { what: 'textile'; id: string } | { what: 'podium'; id: string; section: number } | { what: 'wall'; id: string }
 
 /** The heights a system wall takes, mm from the floor: the standard 2540, then each raise of V19 (0 = not raised). */
-const wallSteps = () => [0, ...rules.wall.raise.lengths].map((len) => ({ len, top: len ? raiseTop(len, rules) : Math.round(wallHeight(rules) * 1000) }))
+const wallSteps = () => wallTops(rules)
 /** A system wall's top, m from the floor. */
-const wallTopOf = (raise: number | undefined) => (raise ? raiseTop(raise, rules) : Math.round(wallHeight(rules) * 1000)) / 1000
+const wallTopOf = (w: Wall) => wallTop(w, rules) / 1000
 
 /** The same thing's height grip. */
 export const sameHeightOn = (a: HeightOn, b: HeightOn) => a.what === b.what && a.id === b.id && (a.what !== 'podium' || (b.what === 'podium' && a.section === b.section))
@@ -40,7 +40,7 @@ export interface HeightGrip {
 export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
   if (kindOf(s)?.kind === 'wall' && s.felt === undefined) {
     const w = v.walls.find((x) => x.id === s.wallId)
-    return w ? [{ on: { what: 'wall', id: w.id }, at: midOf(w.from, w.to), top: wallTopOf(w.raise) }] : []
+    return w ? [{ on: { what: 'wall', id: w.id }, at: midOf(w.from, w.to), top: wallTopOf(w) }] : []
   }
   const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined
   if (t) return [{ on: { what: 'textile', id: t.id }, at: midOf(t.from, t.to), top: textileHeight(t, rules) }]
@@ -57,7 +57,7 @@ export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
 export function heightOf(v: Variant, on: HeightOn): number {
   if (on.what === 'wall') {
     const w = v.walls.find((x) => x.id === on.id)
-    return w ? wallTopOf(w.raise) : 0
+    return w ? wallTopOf(w) : 0
   }
   if (on.what === 'podium') {
     const s = v.objects.find((x) => x.id === on.id)?.sections?.[on.section]

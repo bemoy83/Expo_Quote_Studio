@@ -117,8 +117,15 @@ export const doorInset = (r: Rules) => (r.wall.cc - r.door.swing) / 2;
 
 /** Full wall height including feet (2540 mm). */
 export const wallHeight = (r: Rules) => r.wall.height + r.wall.feet;
+/** Top of a standard wall, mm from the floor: 2540. */
+export const standardTop = (r: Rules = RULES) => Math.round(wallHeight(r) * 1000);
 /** Top of a wall raised with a 94 of `len` mm joined on (Byggeregler V18, V19), mm from the floor: 2540 + len. */
-export const raiseTop = (len: number, r: Rules = RULES) => Math.round(wallHeight(r) * 1000) + len;
+export const raiseTop = (len: number, r: Rules = RULES) => standardTop(r) + len;
+/** The top of a wall, mm from the floor, raised (V18) or standard: the one rule every reader goes through (one height per
+ *  wall, Bjørn 7.12.2026). */
+export const wallTop = (w: { raise?: number }, r: Rules = RULES) => (w.raise ? raiseTop(w.raise, r) : standardTop(r));
+/** The heights a wall can have (V19), lowest first: its top, mm, and the raise that gives it (0: standard). */
+export const wallTops = (r: Rules = RULES) => [0, ...r.wall.raise.lengths].map((len) => ({ len, top: len ? raiseTop(len, r) : standardTop(r) }));
 
 /** Only the assumptions set on Kostgrunnlag › Regler: the rest follow the app's current defaults, so a new default reaches a
  *  browser that has stored assumptions (it did not before: the whole set was stored and frozen). */
