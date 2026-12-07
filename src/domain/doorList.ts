@@ -73,4 +73,3 @@ export function withOpenings<V extends Pick<Variant, 'walls' | 'doors'>>(v: V, o
   return { ...v, doors: openings.flatMap((o) => doorOf(v.walls, o) ?? []) };
 }
 
-export const doorById = (v: Pick<Variant, 'doors'>, id: string | undefined): Door | undefined => (id ? v.doors.find((d) => d.id === id) : undefined);
