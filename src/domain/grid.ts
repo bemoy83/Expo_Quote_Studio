@@ -1,9 +1,9 @@
 import { RULES } from '../rules/rules';
 import type { Point, Side, Stand, Wall } from './types';
+import { r3 } from './geom';
 
-export const pointKey = ([x, y]: Point): string => `${round3(x)},${round3(y)}`;
+export const pointKey = ([x, y]: Point): string => `${r3(x)},${r3(y)}`;
 
-const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 /**
  * One wall module: the edge between two neighbouring grid points.
@@ -21,11 +21,11 @@ export interface Module {
 export function moduleKey(a: Point, b: Point): string {
   const [x, y] = a[0] < b[0] || a[1] < b[1] ? a : b;
   const o = a[1] === b[1] ? 'h' : 'v';
-  return `${o}:${round3(x)}:${round3(y)}`;
+  return `${o}:${r3(x)}:${r3(y)}`;
 }
 
 export function makeModule(a: Point, b: Point): Module {
-  return { key: moduleKey(a, b), a, b, orientation: a[1] === b[1] ? 'h' : 'v', cc: round3(Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])) };
+  return { key: moduleKey(a, b), a, b, orientation: a[1] === b[1] ? 'h' : 'v', cc: r3(Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])) };
 }
 
 /** p lies on the axis-aligned segment a–b, its ends included. */
@@ -86,13 +86,13 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const L = wallLength(w);
   const out: [number, number][] = [];
   const lay = (from: number, to: number) => {
-    for (let t = from; to - t > MODULE_EPS; t = Math.min(t + 1, to)) out.push([round3(t), round3(Math.min(t + 1, to))]);
+    for (let t = from; to - t > MODULE_EPS; t = Math.min(t + 1, to)) out.push([r3(t), r3(Math.min(t + 1, to))]);
   };
   let at = 0;
   for (const b of [...(w.breaks ?? [])].sort((x, y) => x - y)) {
     if (b < at - MODULE_EPS || b + 1 > L + MODULE_EPS) continue;
     lay(at, b);
-    out.push([round3(b), round3(b + 1)]);
+    out.push([r3(b), r3(b + 1)]);
     at = b + 1;
   }
   lay(at, L);
@@ -137,7 +137,7 @@ export function moduleMovedBy(w: Wall, i: number, d: number): number {
 export const moduleEnds = (w: Wall, i: number): [Point, Point] => [pointAlong(w, moduleStart(w, i)), pointAlong(w, moduleEnd(w, i))];
 
 /** Module i's length c/c, m: 1 for a whole module, less for a shorter one. */
-export const moduleCc = (w: Wall, i: number): number => round3(moduleEnd(w, i) - moduleStart(w, i));
+export const moduleCc = (w: Wall, i: number): number => r3(moduleEnd(w, i) - moduleStart(w, i));
 
 /** Modules of a wall in order from `from`. Index i spans [moduleStart, moduleEnd] metres along the wall. */
 /** The owner address of the plate between a and b on wall w (Variant.decor): the wall and mm from its start. */
@@ -189,7 +189,7 @@ export function uncoveredRuns(mods: readonly Pick<Module, 'a' | 'b'>[], a: Point
     at = Math.max(at, t.hi);
   }
   if (s.hi - at > MODULE_EPS) free.push([at, s.hi]);
-  const pt = (t: number): Point => (s.h ? [round3(t), s.c] : [s.c, round3(t)]);
+  const pt = (t: number): Point => (s.h ? [r3(t), s.c] : [s.c, r3(t)]);
   const forward = (b[s.h ? 0 : 1] - a[s.h ? 0 : 1]) > 0;
   const parts = free.map(([lo, hi]): [Point, Point] => (forward ? [pt(lo), pt(hi)] : [pt(hi), pt(lo)]));
   return forward ? parts : parts.reverse();
@@ -207,7 +207,7 @@ export function nearestEdge(stand: Stand, p: { x: number; y: number }, step = 1)
   const on = (v: number, size: number) => {
     const r = Math.round(v / step) * step;
     const c = r <= size + 1e-9 ? r : Math.floor(v / step) * step;
-    return round3(size - v < Math.abs(v - c) ? size : c);
+    return r3(size - v < Math.abs(v - c) ? size : c);
   };
   const hy = on(y, D);
   const vx = on(x, W);
@@ -220,8 +220,8 @@ export function nearestEdge(stand: Stand, p: { x: number; y: number }, step = 1)
  *  starts at 0, and on a stand in half metres the last cell is the rest out to the edge (Byggeregel V14). */
 export function cellAt(v: number, size: number, step = 1): [number, number] {
   const last = (Math.ceil(size / step - 1e-6) - 1) * step;
-  const lo = round3(Math.max(0, Math.min(last, Math.floor(v / step) * step)));
-  return [lo, round3(Math.min(lo + step, size))];
+  const lo = r3(Math.max(0, Math.min(last, Math.floor(v / step) * step)));
+  return [lo, r3(Math.min(lo + step, size))];
 }
 
 export const SIDES: readonly Side[] = ['back', 'left', 'right', 'front'];

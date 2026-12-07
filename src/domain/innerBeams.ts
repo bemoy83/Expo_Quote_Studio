@@ -6,6 +6,7 @@ import { nextId } from './ids';
 import { modulesAlong, onMetreLine, uncoveredRuns } from './grid';
 import type { InnerBeam, Point, Stand, Variant } from './types';
 import { builtModules } from './walls';
+import { r3 } from './geom';
 
 /** A straight run the brush refuses to lie along: a standard beam (from the calc). */
 export interface Run {
@@ -18,7 +19,6 @@ export type BeamEdit = { v: Variant; id: string } | { error: string };
 /** The shortest takdrager, m: a half metre (Byggeregel T8). */
 const HALF = 0.5;
 const EPS = 1e-6;
-const round3 = (x: number) => Math.round(x * 1000) / 1000;
 
 const inStand = (v: Variant, [x, y]: Point) => x >= 0 && y >= 0 && x <= v.stand.width && y <= v.stand.depth;
 
@@ -76,7 +76,7 @@ function relaid(v: Variant, id: string, from: Point, to: Point, standard: readon
 /** The beam moved `across` its direction and `along` it, m. */
 function shifted(x: InnerBeam, across: number, along: number): [Point, Point] {
   const h = x.from[1] === x.to[1];
-  const shift = ([px, py]: Point): Point => (h ? [round3(px + along), round3(py + across)] : [round3(px + across), round3(py + along)]);
+  const shift = ([px, py]: Point): Point => (h ? [r3(px + along), r3(py + across)] : [r3(px + across), r3(py + along)]);
   return [shift(x.from), shift(x.to)];
 }
 
@@ -102,8 +102,8 @@ export const offGrid = (stand: Stand, b: InnerBeam) => !onMetreLine(stand, b.fro
  */
 export function shiftInnerBeam(v: Variant, id: string, offset: number, standard: readonly Run[], along = 0): Variant {
   const x = v.innerBeams?.find((y) => y.id === id);
-  const d = round3(Math.round(offset / FINE_STEP) * FINE_STEP);
-  const t = round3(Math.round(along / HALF) * HALF);
+  const d = r3(Math.round(offset / FINE_STEP) * FINE_STEP);
+  const t = r3(Math.round(along / HALF) * HALF);
   if (!x || (!d && !t)) return v;
   return relaid(v, id, ...shifted(x, d, t), standard) ?? v;
 }
