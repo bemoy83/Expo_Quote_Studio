@@ -1,12 +1,14 @@
 // Counter (bardisk 6560, Byggeregler K1–K8) from the same pieces the kalkyle costs (foga/counter.ts): in each node
 // the profile for the directions it joins (92L, 93, 94), 93 and 92 rails round the outside and 94 between two parts,
 // all from their measured outlines; the wall plates in their own colour or the counter's (K6), the white tops and shelves. The 600 couplings sit inside the profiles and are not drawn. The closed front faces the object's +y.
+import { COUNTER_FACE } from '../../../foga/counter'
 import * as THREE from 'three'
 import { podiumDecals, podiumPrints } from '../../../domain/podiumDecor'
 import type { PodiumPart } from '../../../domain/podiumFaces'
 import type { CounterSection } from '../../../domain/types'
 import type { Box3, CounterBuild, CounterProfile } from '../../../foga/counter'
 import { RECIPES } from '../../../foga/recipes'
+import { turned } from '../../../foga/nodes'
 import { findMotif } from '../../motifs'
 import { cropMaterial, printMaterial } from './motifs'
 import { plateColor } from '../../env'
@@ -17,14 +19,14 @@ import { BOARD } from './shelves'
 const AXIS = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) }
 const mid = (b: Box3) => new THREE.Vector3((b.x[0] + b.x[1]) / 2000, (b.y[0] + b.y[1]) / 2000, (b.z[0] + b.z[1]) / 2000)
 
-/** Outline x and y as directions in the counter (K2, K3): the closed faces outward. */
+/** Outline x and y as directions in the counter (K2, K3): a post turned as the profile library stood it in its node
+ *  (foga/nodes.ts: its channels toward its rails), a rail with its closed face outward. */
 function outward(x: CounterProfile) {
   const [ox, oz] = x.out
   if (x.role === 'post') {
-    // A 94 joins all four ways: any turn. A 93 has one closed face (K8): its channel side inward from it
-    if (!ox && !oz) return { u: new THREE.Vector3(1, 0, 0), v: new THREE.Vector3(0, 0, 1) }
-    if (!ox || !oz) return { u: new THREE.Vector3(-ox, 0, -oz), v: new THREE.Vector3(oz, 0, -ox) }
-    return { u: new THREE.Vector3(-ox, 0, 0), v: new THREE.Vector3(0, 0, oz) }
+    const [ux, uz] = turned([1, 0], x.turns ?? 0)
+    const [vx, vz] = turned([0, 1], x.turns ?? 0)
+    return { u: new THREE.Vector3(ux, 0, uz), v: new THREE.Vector3(vx, 0, vz) }
   }
   // A rail inside the counter (a 94, K8) has no outer face: either side across it
   if (!ox && !oz) return { u: x.axis === 'x' ? AXIS.z.clone() : AXIS.x.clone(), v: AXIS.y.clone() }
@@ -81,12 +83,11 @@ const INSERT = '#1f2023'
 export function buildPodiumDecor(c: BuildContext, g: THREE.Group, sections: readonly CounterSection[], tag: Tag, warn: THREE.MeshStandardMaterialParameters) {
   const { opts, add } = c
   const ratio = (id: string) => findMotif(opts.motifs, id)?.ratio ?? 0
-  const R = RECIPES.counter
   // A sheet on the part's outer face from t0 to t1 along and y0 to y1 up (mm), its local x running left to right as
   // seen from outside
   const sheet = (p: PodiumPart, t0: number, t1: number, y0: number, y1: number, m: THREE.Material) => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry((t1 - t0) / 1000, (y1 - y0) / 1000), m)
-    const across = (p.at + p.out * (R.face + 1)) / 1000
+    const across = (p.at + p.out * (COUNTER_FACE + 1)) / 1000
     const along = (t0 + t1) / 2000
     mesh.position.set(p.axis === 'x' ? across : along, (y0 + y1) / 2000, p.axis === 'x' ? along : across)
     mesh.rotation.y = p.axis === 'z' ? (p.out > 0 ? 0 : Math.PI) : p.out > 0 ? Math.PI / 2 : -Math.PI / 2

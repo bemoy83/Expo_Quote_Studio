@@ -1,7 +1,8 @@
 // Counter 6560 against Bjørn's STL (11.11.2026): 1020 × 520 × 1040, Byggeregler K1–K5, built as one section of
 // Disker og podier (K22): CC 1000, a shelf at CC 750, open at the back.
 import { describe, expect, it } from 'vitest';
-import { counterParts, layoutBuild, profileMetres, type CounterCell, type CounterLayout } from './counter';
+import { COUNTER_FACE, COUNTER_JOINT, counterParts, layoutBuild, profileMetres, type CounterCell, type CounterLayout } from './counter';
+import { channelDirs, nodeFor, nodeReach, type NodeDir } from './nodes';
 import { RECIPES } from './recipes';
 
 const r = RECIPES.counter;
@@ -126,3 +127,45 @@ describe('picking a counter built on site (K7, K12)', () => {
     expect(counterParts(b, '9010').posts).toEqual({ '92L|1040': 4 });
   });
 });
+
+describe('the counter on the profile library (plan step 7)', () => {
+  it('each post stands turned with a channel toward every rail it takes', () => {
+    // An L of three parts: corners, T and in-line nodes, all on the 500 grid
+    const l = layoutBuild(r, { cells: [cell([0, 1000], [0, 500]), cell([1000, 2000], [0, 500]), cell([0, 1000], [500, 1000])], open: [] });
+    const onGrid = (lo: number, hi: number) => Math.round((lo + hi) / 2 / 500) * 500;
+    let checked = 0;
+    for (const p of l.profiles.filter((x) => x.role === 'post')) {
+      const node: Pt = [onGrid(p.box.x[0], p.box.x[1]), onGrid(p.box.z[0], p.box.z[1])];
+      const ways = channelDirs(p.code as never, p.turns);
+      for (const x of l.profiles.filter((y) => y.role !== 'post')) {
+        const k = x.axis === 'x' ? 0 : 1;
+        const run = x.axis === 'x' ? x.box.x : x.box.z;
+        const across = x.axis === 'x' ? x.box.z : x.box.x;
+        if (across[0] > node[1 - k] + 20 || across[1] < node[1 - k] - 20) continue;
+        const way: NodeDir | null = Math.abs(run[0] - COUNTER_JOINT - node[k]) < 1e-6 ? (k ? [0, 1] : [1, 0]) : Math.abs(run[1] + COUNTER_JOINT - node[k]) < 1e-6 ? (k ? [0, -1] : [-1, 0]) : null;
+        if (!way) continue;
+        expect([p.code, node, ways]).toEqual([p.code, node, expect.arrayContaining([way])]);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  it('every node the counter chooses reaches the same toward a rail, and a corner or a T as far out to its closed faces', () => {
+    const all: NodeDir[] = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]
+    for (let m = 1; m < 16; m++) {
+      const dirs = all.filter((_, i) => m & (1 << i))
+      const fit = nodeFor(dirs, r.nodes)
+      for (const d of dirs) expect(nodeReach(fit, d)).toBe(COUNTER_JOINT)
+      // A corner (two ways at a right angle) and a T: the ways they do not join are the counter's outer faces
+      const corner = dirs.length === 2 && dirs[0][0] !== -dirs[1][0];
+      if (corner || dirs.length === 3) for (const d of all.filter((x) => !dirs.includes(x))) expect(nodeReach(fit, d)).toBe(COUNTER_FACE)
+    }
+    expect([COUNTER_JOINT, COUNTER_FACE]).toEqual([20, 10])
+  })
+})

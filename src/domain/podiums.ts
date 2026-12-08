@@ -5,6 +5,7 @@
 // grows it from the section pressed, which stays put, each way on its own in 500 steps (K10: whole metres from the
 // section pressed, the rest last). Pointed by the side of a counter of its own, the section lies against that side and
 // becomes part of the counter when stored (påbygg, PR 3). Pure, plan in m, sections in mm.
+import { COUNTER_FACE } from '../foga/counter';
 import { RECIPES } from '../foga/recipes';
 import { railHeight } from '../foga/profiles';
 import { counterBuildOf, snap, toLocal, toPlan } from './counterShape';
@@ -191,7 +192,7 @@ function ontoAt(v: Variant, q: Point, size: number): { c: PlacedObject; side: Po
     const [u, w] = toLocal(c, q);
     for (const side of podiumSides(c.sections)) {
       const [across, t] = side.axis === 'x' ? [u, w] : [w, u];
-      const d = (across - side.at) * side.out - R.face;
+      const d = (across - side.at) * side.out - COUNTER_FACE;
       if (d <= 0 || d > ONTO || t < side.a - GRID || t > side.b + GRID) continue;
       if (!best || d < best.d) best = { c, side, d, t };
     }

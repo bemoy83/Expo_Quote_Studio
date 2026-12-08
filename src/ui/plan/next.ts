@@ -3,6 +3,7 @@
 // the next variant through its own layers at preview strength (PlanView, nextArea.ts); this file only says what it is.
 // The key changes only when the target does (edge, module, cell, tile, spot), so the next variant and its calc are
 // worked out again only then.
+import { COUNTER_FACE } from '../../foga/counter'
 import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
 import { placeOpening } from '../../domain/doors'
@@ -23,7 +24,7 @@ import { addShelf, addShelfRow, penHeight } from '../../domain/shelves/edit'
 import type { TextileResult } from '../../domain/textile/brush'
 import type { Motif, PlacedObject, Point, Variant } from '../../domain/types'
 import { builtModules, doorAllowed, doorBlocked, type BuiltModule } from '../../domain/walls'
-import { RECIPES, textileFrameOf } from '../../foga/recipes'
+import { textileFrameOf } from '../../foga/recipes'
 import { applyDrop, type DecorDrag } from '../dnd'
 import { floorBoxes, place, pricing, productOf, rules } from '../env'
 import { placedBy, type Brush, type Tool } from '../tools'
@@ -459,7 +460,7 @@ function podiumTarget(r: PodiumDraw, pill = true): NextTarget {
   if ('error' in r) return target(key, () => line({ hint: r.error, invalid: { rect: box(r.cell) } }))
   const size = `${mm(b.x1 - b.x0)} × ${mm(b.y1 - b.y0)} · H ${podiumHeights(r.o).map((x) => mm(x / 1000)).join('/')}`
   const c = box(r.cell)
-  const face = (2 * RECIPES.counter.face) / 1000
+  const face = (2 * COUNTER_FACE) / 1000
   const text = r.onto ? `+ ${mm(c.x1 - c.x0 - face)} × ${mm(c.y1 - c.y0 - face)} · ${size}` : size
   const hint = r.onto && !pill ? ONTO_HINT : null
   return target(key, () => line({ edit: () => r.v, hint, ...(pill && { pill: { a: [b.x0, b.y1], b: [b.x1, b.y1], width: 'wall', text } }) }))

@@ -3,7 +3,7 @@
 // place). A joint, a straight line where sections meet inside a counter, is a link: broken, the counter becomes two
 // standing against each other; two counters standing against each other are linked into one. Pure, mm in a counter's
 // own frame, m on the plan.
-import { RECIPES } from '../foga/recipes';
+import { COUNTER_FACE } from '../foga/counter';
 import { snap, toLocal, toPlan, turn } from './counterShape';
 import { nextId } from './ids';
 import { turnedSides } from './podiumFaces';
@@ -12,9 +12,8 @@ import { centred, hasRoom, NO_ROOM, ONTO, podiumSides, type PodiumDraw, type Pod
 import { covered, edgeRuns, EPS, GRID, groups, meet, overlaps, shared, shifted, type EdgeRun, type Range } from './podiumSections';
 import type { CounterSection, PlacedObject, Point, Variant } from './types';
 
-const FACE = RECIPES.counter.face;
 /** Node lines of two counters standing against each other: face against face. */
-const APART = 2 * FACE;
+const APART = 2 * COUNTER_FACE;
 const mm = (n: number) => snap(n) + 0;
 const isPodium = (o: PlacedObject) => !!o.sections?.length;
 
@@ -157,7 +156,7 @@ export function podiumLinks(v: Variant, o: PlacedObject): PodiumLink[] {
     for (const { side, d, along } of facing(o.sections!, inFrame(o, n))) {
       if (Math.abs(d - APART) > 1 || along[1] - along[0] < GRID - EPS) continue;
       const mid = (along[0] + along[1]) / 2;
-      const across = side.at + side.out * FACE;
+      const across = side.at + side.out * COUNTER_FACE;
       near.push({ kind: 'neighbour', id: n.id, at: toPlan(o, side.axis === 'x' ? [across, mid] : [mid, across]) });
     }
   }

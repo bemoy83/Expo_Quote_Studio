@@ -1,5 +1,6 @@
 // What the drawer for a counter of Disker og podier shows (trinn 2): its sides in order round it, named after the stand
 // side each faces, the side chosen, and that side seen from outside, left to right, part by part. Pure, with tests.
+import { COUNTER_FACE } from '../../../foga/counter'
 import { toPlan, turn } from '../../../domain/counterShape'
 import { podiumDecals, podiumPrints, printOf, rightOf, takesDecor } from '../../../domain/podiumDecor'
 import { lightsOf, onSide, partKey, partsOn, ralsOf, type PodiumPart } from '../../../domain/podiumFaces'
@@ -8,9 +9,7 @@ import type { Crop } from '../../../domain/print'
 import { podiumSides, type PodiumSide } from '../../../domain/podiums'
 import { framesOnSide } from '../../../domain/textile/onCounter'
 import type { CounterLight, PlacedObject, Point, Side, TextileFill, Variant } from '../../../domain/types'
-import { RECIPES } from '../../../foga/recipes'
 
-const R = RECIPES.counter
 
 /** The stand side a direction on the plan faces (front toward +y). */
 const facingOf = (d: [number, number]): Side => (d[1] > 0 ? 'front' : d[1] < 0 ? 'back' : d[0] < 0 ? 'left' : 'right')
@@ -27,7 +26,7 @@ export interface DrawerSide {
 /** A side's key, kept while the side stands where it stands. */
 export const sideKeyOf = (s: PodiumSide) => `${s.axis}${s.out}:${s.at}:${s.a}`
 
-/** A side's ends on the plan, m; `pad` mm past each end and out from its node line (the outer face: R.face). */
+/** A side's ends on the plan, m; `pad` mm past each end and out from its node line (the outer face: COUNTER_FACE). */
 export const sideOnPlan = (o: Pick<PlacedObject, 'x' | 'y' | 'rot'>, s: PodiumSide, pad = 0): [Point, Point] =>
   lineOf(s.axis, s.at + s.out * pad, s.a - pad, s.b + pad).map((p) => toPlan(o, p)) as [Point, Point]
 
@@ -89,7 +88,7 @@ export function nearestSide(o: PlacedObject, q: [number, number]): string | unde
 }
 
 /** Where a point along a side (counter frame, mm) is seen from outside: mm from the outer face at the left end. */
-const fromLeft = (side: PodiumSide) => (t: number) => (rightOf(side.axis, side.out) > 0 ? t - side.a : side.b - t) + R.face
+const fromLeft = (side: PodiumSide) => (t: number) => (rightOf(side.axis, side.out) > 0 ? t - side.a : side.b - t) + COUNTER_FACE
 
 /** One part of the side seen from outside: from x0 to x1 (mm from the outer face at the left end), its node line ends
  *  n0 and n1, how high its section is (CC, the underside of the top rail), its section's shelves (CC, low to high),
@@ -123,9 +122,9 @@ export function sideElevation(o: PlacedObject, side: PodiumSide): { parts: Eleva
   // The ends out to the outer face
   if (parts.length) {
     parts[0].x0 = 0
-    parts[parts.length - 1].x1 = len + 2 * R.face
+    parts[parts.length - 1].x1 = len + 2 * COUNTER_FACE
   }
-  return { parts, length: len + 2 * R.face, h: Math.max(...parts.map((p) => p.h), 0) }
+  return { parts, length: len + 2 * COUNTER_FACE, h: Math.max(...parts.map((p) => p.h), 0) }
 }
 
 /** The motif printed on the plates of the parts that take print (K20), in light opening `light` or in all, as one:
@@ -147,7 +146,7 @@ export const coloursShown = (parts: ElevationPart[], ral: string, light?: number
 export function counterFrame(o: PlacedObject): { length: number; heights: number[] } {
   const sides = podiumSides(o.sections ?? [])
   return {
-    length: Math.max(0, ...sides.map((s) => s.b - s.a + 2 * R.face)),
+    length: Math.max(0, ...sides.map((s) => s.b - s.a + 2 * COUNTER_FACE)),
     heights: (o.sections ?? []).map((s) => s.h),
   }
 }

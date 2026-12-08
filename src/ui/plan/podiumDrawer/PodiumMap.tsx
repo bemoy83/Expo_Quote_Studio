@@ -1,14 +1,13 @@
 // The map that picks a side in the drawer for a counter of Disker og podier (detail only): the counter from above,
 // turned as on the plan, its sides as lines; the chosen one thick, a click on another shows it. Always as large, in
 // the top left corner of the drawing, the counter scaled into it.
+import { COUNTER_FACE } from '../../../foga/counter'
 import { useState } from 'react'
 import { toPlan } from '../../../domain/counterShape'
 import type { PlacedObject } from '../../../domain/types'
-import { RECIPES } from '../../../foga/recipes'
 import { INK, INK_FAINT, SURFACE } from '../../colors'
 import { sideOnPlan, type DrawerSide } from './podiumView'
 
-const F = RECIPES.counter.face
 /** The map's size, px, and the room round the counter in it (for the thick line and the pointer). */
 const BOX = { w: 148, h: 116 }
 const P = 10
@@ -19,8 +18,8 @@ export function PodiumMap({ o, sides, chosen, onPick }: { o: PlacedObject; sides
   // Outer corners of each section on the plan, m, about the counter's middle
   const mid = { ...o, x: 0, y: 0 }
   const rects = sections.map((s) => {
-    const p = toPlan(mid, [s.x[0] - F, s.z[0] - F])
-    const q = toPlan(mid, [s.x[1] + F, s.z[1] + F])
+    const p = toPlan(mid, [s.x[0] - COUNTER_FACE, s.z[0] - COUNTER_FACE])
+    const q = toPlan(mid, [s.x[1] + COUNTER_FACE, s.z[1] + COUNTER_FACE])
     return { x0: Math.min(p[0], q[0]), y0: Math.min(p[1], q[1]), x1: Math.max(p[0], q[0]), y1: Math.max(p[1], q[1]) }
   })
   if (!rects.length) return null
@@ -34,7 +33,7 @@ export function PodiumMap({ o, sides, chosen, onPick }: { o: PlacedObject; sides
   const Y = (m: number) => (m - by[0]) * k + oy
   const { w: W, h: H } = BOX
   const line = (d: DrawerSide) => {
-    const [p, q] = sideOnPlan(mid, d.side, F)
+    const [p, q] = sideOnPlan(mid, d.side, COUNTER_FACE)
     return { x1: X(p[0]), y1: Y(p[1]), x2: X(q[0]), y2: Y(q[1]) }
   }
   return (

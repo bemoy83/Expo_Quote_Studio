@@ -1,6 +1,7 @@
 // Furniture in the plan. A counter (Byggeregel K1) is drawn in its plates' colour (K6) with one outline round it, solid
 // where it is closed and dashed where it is open (the back, the inside of an L), and a line where two parts meet
 // (CounterLines.tsx).
+import { COUNTER_FACE } from '../../../foga/counter'
 import { useId } from 'react'
 import { mainGroupOf } from '../../../catalog/groups'
 import { lightsOf, partKey, podiumParts, type PodiumPart } from '../../../domain/podiumFaces'
@@ -124,7 +125,7 @@ function PrintMarks({ o, motifs }: { o: PlacedObject; motifs?: Motif[] }) {
   if (!o.sections?.some((s) => s.sides) || !motifs?.length) return null
   const ratio = (id: string) => findMotif(motifs, id)?.ratio ?? 0
   const t = linePx(sc, 3) * 1000
-  const { face } = RECIPES.counter
+  const face = COUNTER_FACE
   const band = (key: string, p: PodiumPart, t0: number, t1: number, motif: string, crop?: Crop) => {
     const m = findMotif(motifs, motif)
     if (!m) return null
@@ -148,7 +149,8 @@ function DoorMarks({ o, stroke }: { o: PlacedObject; stroke: string }) {
   const sc = usePlanScale()
   if (!o.sections?.some((s) => s.sides)) return null
   const doors = podiumParts(o.sections).filter((p) => lightsOf(o.sections!, p).includes('door'))
-  const { face, door } = RECIPES.counter
+  const face = COUNTER_FACE
+  const { door } = RECIPES.counter
   return (
     <g stroke={stroke} strokeWidth={linePx(sc, 0.75)}>
       {doors.flatMap((p) => {

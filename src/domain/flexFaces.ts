@@ -5,7 +5,7 @@
 // holds the counter (K24, Textile.counter). A counter of Disker og podier gives one
 // on each straight side of its outline (K24). What differs between wall and counter is held in the face's values (how
 // far out the face stands from the host's line), not in code paths of their own. Pure.
-import { RECIPES } from '../foga/recipes';
+import { COUNTER_FACE } from '../foga/counter';
 import { RULES } from '../rules/rules';
 import { toPlan, turn } from './counterShape';
 import { wallDirection, wallLength } from './grid';
@@ -69,7 +69,7 @@ export function counterFaces(c: PlacedObject): FlexFace[] {
     from: toPlan(c, sidePoint(side, side.a)),
     to: toPlan(c, sidePoint(side, side.b)),
     normal: turn(side.axis === 'x' ? [side.out, 0] : [0, side.out], c.rot),
-    out: RECIPES.counter.face / 1000,
+    out: COUNTER_FACE / 1000,
   }));
 }
 

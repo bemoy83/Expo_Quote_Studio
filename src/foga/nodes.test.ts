@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { channelDirs, cornerNode, nodeFor, nodeHalf, spanBetween, type NodeDir } from './nodes'
+import { channelDirs, cornerNode, nodeFor, nodePoint, nodeReach, spanBetween, type NodeDir } from './nodes'
 import { RECIPES } from './recipes'
 import { openingSection } from './section'
 
@@ -34,8 +34,22 @@ describe('nodes (plan step 3c): the profile in a node is the first the product w
   })
 
   it('a span runs between the faces of its nodes: 1000 c/c between two 94 is 960', () => {
-    expect(nodeHalf('94')).toBe(20)
-    expect(spanBetween(1000, '94')).toBe(960)
+    expect(spanBetween(1000, { profile: '94', turns: 0 })).toBe(960)
+  })
+
+  it('the node point is where the channels cross; the reach to each face from there is read off the outline', () => {
+    expect(nodePoint('94')).toEqual([20, 20])
+    for (const d of [E, W, N, S]) expect(nodeReach({ profile: '94', turns: 0 }, d)).toBe(20)
+    // A counter corner (K8): 20 toward each rail it takes, 10 out to its closed faces, however it is turned
+    for (const dirs of [[E, N], [W, N], [W, S], [E, S]] as NodeDir[][]) {
+      const fit = nodeFor(dirs, ['92L'])
+      for (const d of [E, W, N, S]) expect([d, nodeReach(fit, d)]).toEqual([d, dirs.some((x) => x[0] === d[0] && x[1] === d[1]) ? 20 : 10])
+    }
+    // A T (93): 20 toward its three rails, 10 out
+    const tee = nodeFor([E, W, N], ['93'])
+    expect([E, W, N, S].map((d) => nodeReach(tee, d))).toEqual([20, 20, 20, 10])
+    // The 92LTX reaches 37 toward its frame (the node offset of the textile corner)
+    expect(nodeReach({ profile: '92LTX', turns: 0 }, E)).toBeCloseTo(37, 0)
   })
 })
 

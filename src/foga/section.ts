@@ -41,7 +41,10 @@ export const cutInto = (r: Recipes = RECIPES) => 2 * plateInto(r.counter.platePl
 
 /** Across a module `cc` mm c/c the plate is as wide as the light opening between the posts plus what it goes into
  *  their channels (V24, plan step 5): 1000 gives 960 + 16 = 976, a shorter module as much narrower. */
-export const plateWidth = (cc: number, r: Recipes = RECIPES) => spanBetween(cc, r.wall.post) + cutInto(r);
+export const plateWidth = (cc: number, r: Recipes = RECIPES) => wallSpan(cc, r) + cutInto(r);
+
+/** A wall's rail between two posts `cc` mm apart: the span between the faces of the two 94 (foga/nodes.ts), mm. */
+export const wallSpan = (cc: number, r: Recipes = RECIPES) => spanBetween(cc, { profile: r.wall.post, turns: 0 });
 
 
 /**
