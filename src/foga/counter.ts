@@ -7,6 +7,7 @@
 // (K22). Local coordinates in mm: x along the counter, z across it with the front at +z, y up from the floor. Nodes
 // sit 10 mm in from the outer face, so the outer size is the nodes' c/c + 20.
 import type { CounterRecipe } from './recipes';
+import { FLEX_CHANNEL, railDepth, railHeight } from './profiles';
 
 export type Range = readonly [number, number];
 export interface Box3 {
@@ -169,8 +170,9 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   const { nodes, edges } = edgesOf(l);
   const j = r.joint;
   const f = r.face;
-  const rh = r.railHeight;
-  const { inset, depth: ch } = r.channel;
+  const rh = railHeight(r.rail);
+  const { inset } = r.channel;
+  const ch = FLEX_CHANNEL.depth;
   // K12: a part's top rail stands with its underside at the part's height; a post shared by parts of two heights goes
   // to the higher
   const onEdge = (e: Edge, c: CounterCell) => {
@@ -246,12 +248,12 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   // K3, K11: a top rail on every side of every part, a 94 between two parts carrying the top on both sides (K8), and a
   // bottom rail on every outer side (below). A step (K12): the high part's top rail as on an outer side, facing the
   // low part, and a 94 under the low top
-  const railsAt = (e: Edge, y0: number) => (e.out ? rail(r.rail, 'rail', e, r.postSize, [y0, y0 + rh]) : rail(r.innerRail.code, 'rail', e, r.innerRail.size, [y0, y0 + rh]));
+  const railsAt = (e: Edge, y0: number) => (e.out ? rail(r.rail, 'rail', e, railDepth(r.rail), [y0, y0 + rh]) : rail(r.innerRail, 'rail', e, railDepth(r.innerRail), [y0, y0 + rh]));
   const topRails = (e: Edge) => {
     const s = stepOf(e);
     if (!s) return [railsAt(e, edgeTop(e))];
     const hi = edgeTop(e);
-    return [rail(r.rail, 'rail', { ...e, out: s.out }, r.postSize, [hi, hi + rh]), railsAt(e, s.lo)];
+    return [rail(r.rail, 'rail', { ...e, out: s.out }, railDepth(r.rail), [hi, hi + rh]), railsAt(e, s.lo)];
   };
   // K19: a shelf stands on a rail on each side of its part, as the middle rail of 6560: a 93 outside, a 94 toward a
   // neighbour (one shared by two shelves at the same height); on a step above the low top a 93 facing the low part,
@@ -260,14 +262,14 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     const st = stepOf(e);
     return shelvesOn(e).flatMap((y) => {
       if (st && Math.abs(y - st.lo) < EPS) return [];
-      if (st && y > st.lo) return [rail(r.rail, 'rail', { ...e, out: st.out }, r.postSize, [y, y + rh])];
+      if (st && y > st.lo) return [rail(r.rail, 'rail', { ...e, out: st.out }, railDepth(r.rail), [y, y + rh])];
       return [railsAt(e, y)];
     });
   };
   // K3, K11, K16: a bottom rail on every outer side, also where the part is open from the floor (the back of 6560)
   const rails = [
     ...edges.flatMap((e) => [...topRails(e), ...shelfRails(e)]),
-    ...edges.filter((e) => e.out).map((e) => rail(r.bottomRail, 'bottomRail', e, r.bottomRailDepth, [0, rh])),
+    ...edges.filter((e) => e.out).map((e) => rail(r.bottomRail, 'bottomRail', e, railDepth(r.bottomRail), [0, rh])),
   ];
 
   // K4, K11, K16: the wall plate in the channels of the closed sides, one in each light opening, from the rail under it
@@ -316,7 +318,7 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   ];
 
   // K5, K19: a top on each part and its own shelves, in the rails' notch, short of the rail body by the play
-  const body = r.postSize - ch + r.boardPlay - f;
+  const body = railDepth(r.nodes.corner) - ch + r.boardPlay - f;
   const boards = l.cells.flatMap((c) =>
     [...(c.shelves ?? []).map((y) => ['shelf', y] as const), ['top', cellTop(c)] as const].map(([role, at]): CounterBoard => {
       const y0 = at + rh - ch;

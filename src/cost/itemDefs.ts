@@ -138,7 +138,7 @@ const READY = STOCK_COUNTERS.map((s) => {
  *  250 to 1000 c/c each way (K10) (long × short). */
 const C = RECIPES.counter;
 const BRIDGE = RECIPES.textileFrame.counter.bridge;
-const COUNTER_PROFILES = [...new Set([...Object.values(C.nodes), C.rail, C.innerRail.code, C.bottomRail])];
+const COUNTER_PROFILES = [...new Set([...Object.values(C.nodes), C.rail, C.innerRail, C.bottomRail])];
 const SECTION_CC = [250, 500, 750, 1000];
 const COUNTER_BOARDS = [
   ...new Map(

@@ -1,0 +1,43 @@
+// The profile library (Bjørn 8.12.2026): the channels read off each measured outline, checked against what Bjørn
+// confirmed in «Plan: Foga-bibliotek og robust motor» (Kanaler per profil).
+import { describe, expect, it } from 'vitest'
+import { channelCount, channelsOf, OUTLINES, plateInto, profileSize, type ProfileName } from './profiles'
+import { fogaPart } from './parts'
+
+describe('the profile library', () => {
+  it('reads the Flex channels and textile grooves of every measured profile off its outline', () => {
+    const table: Record<ProfileName, [number, number]> = {
+      '94': [4, 0],
+      '194': [4, 0],
+      '01': [1, 0],
+      '91': [1, 0],
+      '92': [2, 0],
+      '43TX': [3, 2],
+      '92LTX': [2, 4],
+      '90': [0, 0],
+      '91F': [1, 0],
+      '91FF': [1, 0],
+      '92L': [2, 0],
+      '93': [3, 0],
+      '292': [2, 0],
+    }
+    for (const name of Object.keys(OUTLINES) as ProfileName[]) expect([name, channelCount(name)]).toEqual([name, { flex: table[name][0], textile: table[name][1] }])
+  })
+
+  it('a channel lies in the middle of a 20 mm side, so on the 20 mm grid', () => {
+    expect(channelsOf('94').map((c) => [c.side, c.at])).toEqual([['y0', 20], ['y1', 20], ['x0', 20], ['x1', 20]])
+    expect(channelsOf('92').map((c) => [c.side, c.at])).toEqual([['y0', 10], ['y1', 10]])
+  })
+
+  it('the outline is the size the parts list gives', () => {
+    for (const name of Object.keys(OUTLINES) as ProfileName[]) {
+      const s = fogaPart(name).section!
+      const { w, h } = profileSize(name)
+      expect([name, ...[w, h].map(Math.round).sort()]).toEqual([name, ...[...s].map(Math.round).sort()])
+    }
+  })
+
+  it('a plate cut with 4 mm play goes 8 into each channel, an uncut one with none the whole 10 (V24)', () => {
+    expect([plateInto(4), plateInto(0)]).toEqual([8, 10])
+  })
+})

@@ -6,6 +6,7 @@
 // section pressed, the rest last). Pointed by the side of a counter of its own, the section lies against that side and
 // becomes part of the counter when stored (påbygg, PR 3). Pure, plan in m, sections in mm.
 import { RECIPES } from '../foga/recipes';
+import { railHeight } from '../foga/profiles';
 import { counterBuildOf, snap, toLocal, toPlan } from './counterShape';
 import { prunedSides } from './podiumFaces';
 import { lowered } from './podiumShelves';
@@ -305,7 +306,7 @@ export function drawPodium(v: Variant, ctx: PlaceContext, d: PodiumDrag, q: Poin
 export const heightName = (cc: number) => `${cc / 10} cm`;
 /** A section's (or a shelf's, K19) height over the floor as measured, mm (K12): the top of the rail, CC + the rail. CC
  *  is hard to measure on site, so neither the drawer nor the work order shows it (Bjørn 15.11.2026). */
-export const outerHeight = (cc: number) => cc + R.railHeight;
+export const outerHeight = (cc: number) => cc + railHeight(R.rail);
 
 export const podiumHeights = (o: Pick<PlacedObject, 'sections'>): number[] => [...new Set((o.sections ?? []).map((s) => outerHeight(s.h)))].sort((a, b) => a - b);
 

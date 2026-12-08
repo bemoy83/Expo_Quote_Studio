@@ -13,6 +13,7 @@ import { useSweep, type PaintTool } from '../paintTools'
 import { heightName, HEIGHTS, outerHeight } from '../../../domain/podiums'
 import { shelfStop } from '../../../domain/podiumShelves'
 import { RECIPES } from '../../../foga/recipes'
+import { railDepth, railHeight } from '../../../foga/profiles'
 import { ALU, ALU_POST, BORDER_STRONG, INK, INK_MUTED, SUNKEN } from '../../colors'
 import { useElementSize } from '../../useElementSize'
 import { Chain } from '../DimChain'
@@ -26,8 +27,8 @@ import { TextileFace } from '../elevation'
 import { lightBands, type ElevationDecal, type ElevationFrame, type ElevationPart, type ElevationPrint } from './podiumView'
 
 const R = RECIPES.counter
-const RAIL = R.railHeight / 1000
-const POST = R.postSize / 1000
+const RAIL = railHeight(R.rail) / 1000
+const POST = railDepth(R.nodes.corner) / 1000
 /** How far a door leaf goes past the middle, m (K17). */
 const DOOR = R.door.overlap / 1000
 
@@ -238,7 +239,7 @@ export function PodiumElevation({ parts: given, length, h: hTop, title, fill, ch
     grip(
       `t${t.section}`,
       t.x,
-      yAt(t.h + R.railHeight / 2),
+      yAt(t.h + railHeight(R.rail) / 2),
       heightName(t.h),
       drag?.kind === 'top' && drag.section === t.section,
       (y0) => ({ kind: 'top', section: t.section, y0, h0: t.h, h: t.h }),
@@ -255,7 +256,7 @@ export function PodiumElevation({ parts: given, length, h: hTop, title, fill, ch
       return grip(
         `s${t.section}:${from}`,
         t.x,
-        yAt(y + R.railHeight / 2),
+        yAt(y + railHeight(R.rail) / 2),
         `Hylle ${heightName(y)}`,
         live,
         (y0) => ({ kind: 'shelf', section: t.section, y0, from: y, to: y, h: t.h, shelves: [...t.shelves] }),
