@@ -233,7 +233,7 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   // posts of its builder
   const share = (nPosts: number, nMods: number) => (nMods ? nPosts / nMods : 0);
   // Lav vegg stands on its own shorter posts (lowLines): they are not shared with the standard modules
-  const lowPoints = lowPostsIn(wallPosts(ours, all.segments));
+  const lowPoints = lowPostsIn(wallPosts(ours, all.posts.values()));
   const ourShare = share(ourPoints.size - lowPoints.filter((p) => ourPoints.has(pointKey(p.at))).length, ours.filter((m) => m.low === undefined).length);
   // The standard module's section, from the post's foot (foga/section.ts)
   const standardSection = wallSection(sizes.postLength, sizes.postLength);

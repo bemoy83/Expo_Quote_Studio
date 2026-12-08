@@ -206,10 +206,11 @@ og flyttes inn i regelen når den bygges.
   lysåpning (stolpen − 80), og printfila har dens mål. Hyller står under veggens egen topp, like langt under som 2400 er
   under 2540 (950 i 1090); en vegg med en hylle over det senkes ikke, og hjørnehylle på lav vegg er ikke bygget. En
   tekstilramme på lav vegg følger veggens høyde, også når veggen heves eller senkes. En takdrager står bare på hel stolpe:
-  lav vegg holder ingen og løfter ingen, og der en takdrager ender på en stolpe til lav vegg blir stolpen hel. En
+  lav vegg holder ingen og løfter ingen, og der en takdrager står på en stolpe til lav vegg blir stolpen hel. En
+  takdrager som ender over stolpen men henger i krok på en drager over veggen (T15), lar stolpen være lav (Bjørn 8.12.2026). En
   takdrager som går over en lav vegg (som rammen langs en åpen side mot gangen) holder den ikke: lav vegg får fotplater
   etter S2–S4 som en fri vegg, og teller aldri som en side i fire låste sider (S6).
-  *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`wallPosts`, `beamWalls`), `src/domain/raise.ts` (`setFeltTop`), `src/domain/shelves/model.ts` (`shelfTop`), `src/domain/textile/inFrame.ts` (`lowFrameHeight`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
+  *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`wallPosts`, `beamWalls`), `src/domain/raise.ts` (`setFeltTop`), `src/domain/shelves/model.ts` (`shelfTop`), `src/domain/textile/inFrame.ts` (`lowFrameHeight`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/calc/fence.test.ts`, `src/foga/section.test.ts`*
 - **V25 Hevet vegg til 5030.** Standard vegg har 91 i bunn (30) og 92 på toppen (40), så skinnene tar 70 og ikke 80.
   En 94 på 2490 skjøtt oppå gir derfor ikke plass til 292 (80) over en hel plate. Den hevede seksjonen bygges som en
   vanlig vegg på gulvet: toppskinnen 92 på veggen under blir der den er, en ny 91 over skjøten, 92 på toppen i stedet

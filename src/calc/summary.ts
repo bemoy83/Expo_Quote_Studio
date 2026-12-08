@@ -82,7 +82,7 @@ export function summary(c: CalcContext, lines: CalcLine[], organiserLines: CalcL
     ...(c.wires.length ? { wires: c.wires } : {}),
     ...(c.inserts.size ? { inserts: c.inserts } : {}),
     production: prod,
-    built: builtOf(v, c.rules, mods, prod, c.lift, laid.segments),
+    built: builtOf(v, c.rules, mods, prod, c.lift, laid),
     foga,
     bom: bom(foga, RECIPES, c.sizes),
     organiser: { lines: organiserLines, sum: organiserLines.reduce((a, l) => a + l.sum, 0), cost: organiserLines.reduce((a, l) => a + (l.cost ?? 0), 0) },

@@ -69,7 +69,7 @@ export function organiserWallLines(c: CalcContext): CalcLine[] {
  * its felt, and putting each module up. Always the exhibitor's: an addition, not a stand wall.
  */
 export function lowLines(c: CalcContext): CalcLine[] {
-  const posts = lowPostsIn(wallPosts(c.mods, c.beams.all.segments));
+  const posts = lowPostsIn(wallPosts(c.mods, c.beams.all.posts.values()));
   const all = c.mods.filter((m) => m.low !== undefined && !m.opening);
   // Gjerde (V26, Bjørn 8.12.2026) is its own product, built as lav vegg: a line per height of each. A post they share is the
   // fence's

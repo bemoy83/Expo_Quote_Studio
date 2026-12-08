@@ -90,7 +90,7 @@ export const moduleSpecOf = (m: BuiltModule, curtain: boolean): ModuleSpec => ({
 
 export function structureOf(d: Derived): FogaStructure {
   const raises = raisesOf(d.all ?? d.mods, d.back);
-  const low = lowPostsIn(wallPosts(d.mods, d.beams.segments));
+  const low = lowPostsIn(wallPosts(d.mods, d.beams.posts.values()));
   // A post on a støtteplate is picked without its foot, a lav vegg's or a fence's shorter one too
   const lowAt = new Map(low.map((p) => [pointKey(p.at), p.post]));
   const bareLow = (d.bareAt ?? []).flatMap((p) => lowAt.get(pointKey(p)) ?? []);
