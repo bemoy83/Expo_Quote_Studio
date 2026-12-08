@@ -2,7 +2,8 @@
 // 18.11.2026): a wall module, the header over a door or curtain, a counter's light openings. What a plate is cut to,
 // and how the picking list counts it. A product (6120, 6560, 6570) is a combination of plates and profiles; the plate
 // is the same HDF 3 mm, cut to size (Byggeregler V1, V5, K4, K11, K16, K17).
-import { cutInto, railHeight, upperFeltOf, wallSection } from './section';
+import { railHeight } from './profiles';
+import { cutInto, upperFeltOf, wallSection } from './section';
 import type { Recipes } from './recipes';
 import type { BomSizes } from './engine';
 import type { ModuleSpec, RaiseSpec } from './structure';

@@ -368,17 +368,21 @@ Bjørn sendte 100 mm utsnitt fra Shapr3D (STL, enhet cm, uten koblinger) av 94, 
 
 Felles for alle: gods **1,5 mm**, Flex-kanal **9 mm åpning, 10 mm dyp** med **3 mm lepper**, og et **midtrør 17 × 17**
 innvendig (der koblinger og fotinnsats sitter). Kanalene ligger midt på en 20 mm-side, så de havner i 20 mm-rasteret.
+Flex og Fabric har samme kanal, og derfor passer de sammen (Bjørn 8.12.2026). Omrisset av hver profil og kanalene
+lest av det ligger i profilbiblioteket `src/foga/profiles.ts` (`OUTLINES`, `channelsOf`, `channelCount`, `railHeight`,
+`railDepth`, `plateInto`), som veggen, disken, overstykket og 3D leser.
 
 | Profil | Art.nr | Ytre mål | Kanaler og kamre |
 | --- | --- | --- | --- |
-| 94 stolpe | 873 062 22 | 40 × 40 | Én Flex-kanal på hver av de fire sidene. Midtrør 17 × 17 (innsats 700 for foten) |
+| 94 stolpe | 873 062 22 | 40 × 40 | Én Flex-kanal på hver av de fire sidene, fals 10 × 10 i hvert ytterhjørne. Midtrør 17 × 17 (innsats 700 for foten) |
+| 194 stolpe | 873 074 22 | 40 × 40 | Som 94, én Flex-kanal på hver side, men helt flate sider uten fals i hjørnene, så en 43TX ligger flatt mot den. Midtrør 17 × 17 og fire hjørnekamre 7,5 × 7,5. STL 8.12.2026 |
 | 92 toppskinne | 873 051 22 | 20 × 40 | Kanal i begge kortender: ned mot platen, opp. Midtrør og to kamre |
 | 91 bunnskinne | 873 042 22 | 20 × 30 | Én kanal, opp mot platen. Midtrør over kanalen |
 | 01 krok | 873 001 22 | 20 × 11,5 | Én kanal (kammer 17 × 7), lukket flat rygg, uten midtrør. STL 10.11.2026 |
 | 292 takdrager | 873 080 22 | 20 × 80 | Kanal i over- og underkant. Tre kamre 17 × 17 over hverandre (de to ytterste tar 600-koblingene) |
 | 90 stag | 873 040 22 | 20 × 20 | Firkantrør uten kanal, midtrør 17 × 17 for 600 |
 | 43TX | 873 805 22 | 40 × 40 | Ytterst (mot rammens utside) en 1,5 mm flens med **tekstilspor på begge flater** (4 mm åpning, 14 mm dypt, 1,5–5,5 mm fra ytterkanten): silikonlisten trykkes inn fra hver side, dukene står 40 mm fra hverandre. Flex-kanal på begge flater (senter 20 mm inn) og på innerkanten (mot rammens midte). Midtrør + to små kamre |
-| 92LTX | 873 809 22 | 57 × 57 | To ben, 20 mm brede, som ender i en Flex-kanal mot hver vegg. Utvendig hjørne avfaset med **tre 45°-spor** der duken svinger rundt hjørnet. Flere kanaler og kamre innvendig |
+| 92LTX | 873 809 22 | 57 × 57 | To ben, 20 mm brede, som ender i en Flex-kanal mot hver vegg. **Fire tekstilspor**: to i det avfasede utvendige hjørnet der duken svinger rundt, og to i det innvendige hjørnet (Bjørn 8.12.2026). Flere kamre innvendig |
 | 92L hjørne | 873 050 22 | 30 × 30 | L-form: lukket på de to yttersidene, kanal på hver innerside, fals 10 × 10 i innerhjørnet. Midtrør 17 × 17. Hjørnestolpe i disken (K2). STL 11.11.2026 |
 | 93 | 873 060 22 | 30 × 40 | T-form: kroppen til 92 (20 × 40, kanal i begge ender) og en kanal på langsiden, mellom to falser 10 × 10. Skinne i disken (K3): kanal opp og ned mot platene, fals inn mot topp og hylle. STL 11.11.2026 |
 | Endelokk | 876 900 92 | 57 × 57 × 7 | Plate over hele fotavtrykket til 92LTX, to skruehull (Ø ca. 3,8). Under og over 92LTX. STL-en er tegnet i tre lag, men det er én del (Bjørn 6.11.2026); appen viser den som én plate |

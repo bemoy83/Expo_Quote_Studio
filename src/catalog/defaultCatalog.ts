@@ -1,6 +1,7 @@
 // Example catalog for the PoC. Art.nr are made up, groups are subgroup ids from groups.ts; prices are examples eks. mva. (F1, H6).
 // Later this comes from the OMS export (Bærer, Art.nr, Beskrivelse, Pris).
 import { RECIPES } from '../foga/recipes';
+import { railHeight } from '../foga/profiles';
 import { lowPosts, raiseTop, RULES } from '../rules/rules';
 import type { Catalog, Product, ProductKind, Unit } from './types';
 
@@ -36,7 +37,7 @@ const counter = (id: string, name: string, price: number): Product => {
  *  section of 500 × 500, as the pen starts. */
 const podium = (id: string, name: string, group: string, pricePerM2: number): Product => {
   const side = 500 + 2 * RECIPES.counter.face;
-  const h = 1000 + RECIPES.counter.railHeight;
+  const h = 1000 + railHeight(RECIPES.counter.rail);
   return one(id, name, 'object', 'stk', group, pricePerM2, {
     dim: 'bygget på stedet',
     footprint: { w: side / 1000, d: side / 1000, h: h / 1000 },
@@ -51,7 +52,7 @@ const podium = (id: string, name: string, group: string, pricePerM2: number): Pr
  *  last and has the last art.nr, so 5450-1, -2 and -3 keep meaning 50, 75 and 100 cm. Placeholder prices. */
 const podie = (id: string, name: string, heights: [suffix: number, cm: number, price: number][]): Product => {
   const side = 500 + 2 * RECIPES.counter.face;
-  const top = Math.max(...heights.map(([, cm]) => cm)) * 10 + RECIPES.counter.railHeight;
+  const top = Math.max(...heights.map(([, cm]) => cm)) * 10 + railHeight(RECIPES.counter.rail);
   return {
     ...one(id, name, 'object', 'stk', 'disk.podier', heights[0][2], {
       dim: `${side / 10} × ${side / 10}`,

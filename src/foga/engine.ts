@@ -398,7 +398,7 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   }
   for (const [k, qty] of of(cp?.rails).sort(([a], [b]) => split(a)[0].localeCompare(split(b)[0]) || +split(b)[1] - +split(a)[1])) {
     const [code, len] = split(k);
-    const name = code === dk.bottomRail ? 'Bunnskinne' : code === dk.innerRail.code ? 'Tverrskinne' : 'Skinne';
+    const name = code === dk.bottomRail ? 'Bunnskinne' : code === dk.innerRail ? 'Tverrskinne' : 'Skinne';
     unit(BOM_GROUP.counters, `Disk ${name.toLowerCase()}`, code, +len, dk.coupling, qty);
   }
   for (const [k, qty] of of(cp?.plates).sort(([a], [b]) => split(a)[0].localeCompare(split(b)[0]) || larger(split(a)[1], split(b)[1]))) {

@@ -6,6 +6,7 @@
 // neither, as a felt behind a textile wall on a wall: what is there comes off when the frame is put on
 // (`clearFramedDecor`). Pure, mm in the counter's frame.
 import { RECIPES } from '../foga/recipes';
+import { railHeight } from '../foga/profiles';
 import { nextId } from './ids';
 import { lightsOf, partKey, podiumParts, sideKey, withAt, withSide, withSideField, type PodiumPart } from './podiumFaces';
 import { coverCrop, cropWindow, type Crop } from './print';
@@ -35,7 +36,7 @@ export function partWindows(sections: readonly CounterSection[], p: PodiumPart):
   const kinds = lightsOf(sections, p);
   const t0 = p.a + R.joint;
   const t1 = p.b - R.joint;
-  return cuts.slice(1).flatMap((c1, i) => (kinds[i] === 'open' ? [] : [{ t0, t1, y0: cuts[i] + R.railHeight, y1: c1, light: i }]));
+  return cuts.slice(1).flatMap((c1, i) => (kinds[i] === 'open' ? [] : [{ t0, t1, y0: cuts[i] + railHeight(R.rail), y1: c1, light: i }]));
 }
 
 /** Whether a part can take print or a decal: not open in every light opening (K20). */
@@ -105,7 +106,7 @@ export function podiumPrints(sections: readonly CounterSection[], ratio: (motif:
     const box = {
       x0: Math.min(...ws.map(({ w }) => Math.min(sx(w.t0), sx(w.t1)))),
       x1: Math.max(...ws.map(({ w }) => Math.max(sx(w.t0), sx(w.t1)))),
-      y0: ws.length > 1 ? R.railHeight : ws[0].w.y0,
+      y0: ws.length > 1 ? railHeight(R.rail) : ws[0].w.y0,
       y1: Math.max(...ws.map(({ w }) => w.y1)),
     };
     const crop = coverCrop((box.x1 - box.x0) / (box.y1 - box.y0), ratio(motif));
@@ -304,7 +305,7 @@ export function updatePodiumDecal(v: Variant, id: string, decal: string, patch: 
  *  posts and the part's middle as a decal's `x` (from the middle of the section's side, seen from outside). */
 function decalRoom(sections: readonly CounterSection[], p: PodiumPart) {
   const hi = Math.max(...partWindows(sections, p).map((w) => w.y1));
-  return { lo: R.railHeight, hi, span: p.b - p.a - 2 * R.joint, mid: rightOf(p.axis, p.out) * ((p.a + p.b) / 2 - sideMid(sections, p)) };
+  return { lo: railHeight(R.rail), hi, span: p.b - p.a - 2 * R.joint, mid: rightOf(p.axis, p.out) * ((p.a + p.b) / 2 - sideMid(sections, p)) };
 }
 
 /** A decal held within its part's plates, mm: no smaller than 50, no bigger than the part. */

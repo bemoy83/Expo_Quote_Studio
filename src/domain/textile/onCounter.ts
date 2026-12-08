@@ -14,6 +14,7 @@
 // Which parts of a side carry textile is read from the frames standing there: a frame covers the stretch it overlaps.
 // Pure; mm in the counter's own coordinates, m in the plan.
 import { RECIPES } from '../../foga/recipes';
+import { railHeight } from '../../foga/profiles';
 import { RULES } from '../../rules/rules';
 import { counterBuildOf, toLocal, toPlan, turn, type Bare } from '../counterShape';
 import type { CounterBuild } from '../../foga/counter';
@@ -80,7 +81,7 @@ function stretchesOf(c: PlacedObject, side: CounterSide): Stretch[] {
   const out: Stretch[] = [];
   let cur: Stretch | null = null;
   for (const p of parts) {
-    const h = sections[p.section].h + R.railHeight;
+    const h = sections[p.section].h + railHeight(R.rail);
     if (!closed(sections, p)) {
       cur = null;
       continue;

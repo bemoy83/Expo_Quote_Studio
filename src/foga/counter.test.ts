@@ -88,7 +88,7 @@ describe('drawn counters: nodes 500 or 1000 apart, the profile in a node by the 
     const outer = x.profiles.filter((p) => p.role === 'rail' && p.code === '93').map((p) => p.len).sort((a, b) => a - b);
     expect(outer).toEqual([460, 460, 460, 460, 460, 460, 460, 460, 960, 960, 960, 960]);
     // Inside, between the two parts: a rail that carries a top and a shelf on both sides
-    expect(x.profiles.filter((p) => p.code === r.innerRail.code && p.role === 'rail').map((p) => p.len)).toEqual([460, 460]);
+    expect(x.profiles.filter((p) => p.code === r.innerRail && p.role === 'rail').map((p) => p.len)).toEqual([460, 460]);
     expect(sorted(x.plates.map((p) => `${sideOf(p.out)} ${p.w}`))).toEqual(['front 476', 'front 476', 'front 976', 'front 976', 'left 476', 'left 476', 'right 476', 'right 476']);
     expect(sorted(x.boards.map((b) => `${b.role} ${b.w} × ${b.d}`))).toEqual(['shelf 476 × 476', 'shelf 976 × 476', 'top 476 × 476', 'top 976 × 476']);
     expect(x.profiles.filter((p) => p.role === 'bottomRail').map((p) => p.len).sort((a, b) => a - b)).toEqual([460, 460, 460, 460, 960, 960]);

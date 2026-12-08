@@ -4,7 +4,7 @@
 // rail, one felt (V2–V5). A raised wall (V18, V20): the standard section with a 94 joined on, the old top rail becoming
 // the middle rail, a 292 top rail and an upper felt. Heights in mm from the top of the post's foot (add the feet for
 // the floor). A lower wall (lav vegg, Byggeregel V23): a shorter post with 92 at the bottom and the top, its plate as the counter's.
-import { fogaPart } from './parts';
+import { plateInto, railHeight } from './profiles';
 import { RECIPES, type Recipes } from './recipes';
 
 /** A rail across the module, from y0 to y1. */
@@ -36,10 +36,8 @@ export interface WallSection {
 
 /** Byggeregel V24 (Bjørn 7.12.2026): a plate we cut ourselves for the building system goes into its rails with a little
  *  play, as the counter's: the light opening + 16 (8 into each channel), where the uncut standard plate (2440) goes 20. */
-export const cutInto = (r: Recipes = RECIPES) => 2 * (r.counter.channel.depth - r.counter.platePlay / 2);
+export const cutInto = (r: Recipes = RECIPES) => 2 * plateInto(r.counter.platePlay);
 
-/** Height a rail takes up in the wall: the long side of its section (92: 40, 91: 30). */
-export const railHeight = (code: string) => Math.max(...(fogaPart(code).section ?? [0]));
 
 /**
  * The section of a wall module `height` mm tall from the post's foot, on posts of `post` mm (the standard wall's,

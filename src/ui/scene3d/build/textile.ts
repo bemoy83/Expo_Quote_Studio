@@ -14,7 +14,8 @@ import { WIRE } from './frame'
 import { textileNote } from '../../textileNote'
 import { ALU, ALU_FINISH, PLATE, selectGlow, type BuildContext, type Tag } from './context'
 import { counterLift } from './counter'
-import { CAP_92LTX, CAP_THICKNESS, CORNER_92LTX, OUTLINES, mitredProfile, shared, unitProfile } from './profiles'
+import { OUTLINES } from '../../../foga/profiles'
+import { CAP_92LTX, CAP_THICKNESS, CORNER_92LTX, mitredProfile, shared, unitProfile } from './profiles'
 import { mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
 
 export function buildTextile(c: BuildContext) {
@@ -138,10 +139,12 @@ export function buildTextile(c: BuildContext) {
 
   cornerPosts(c)
 
-  // Byggeregel X23: a 194 where textile walls meet without a 92LTX, 40 × 40, as tall as the textile, flush with the
+  // Byggeregel X23: a 194 where textile walls meet without a 92LTX, its own profile (STL 8.12.2026), as tall as the textile, flush with the
   // frames: they stand on their foot plates' thickness, so it stands as high (Bjørn 6.12.2026)
   for (const x of res.production.textilePosts) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, x.H / 1000, 0.04), mat('textile', ALU, ALU_FINISH))
+    const mesh = new THREE.Mesh(unitProfile('194'), mat('textile', ALU, ALU_FINISH))
+    mesh.scale.x = x.H / 1000
+    mesh.rotation.z = Math.PI / 2
     mesh.position.copy(at(x.p, PLATE + x.H / 2000))
     add(mesh, { layer: 'textile' })
   }

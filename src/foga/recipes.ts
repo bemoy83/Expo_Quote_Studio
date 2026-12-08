@@ -202,8 +202,8 @@ export interface CounterRecipe {
   insert: { code: string; lift: number; block: number };
   rail: string;
   /** A rail inside the counter, between two parts: a 94, carrying a top and a shelf on both sides, no plate (K8). Its
-   *  section across, mm. */
-  innerRail: { code: string; size: number };
+   *  section is the profile library's (foga/profiles.ts). */
+  innerRail: string;
   /** Nodes c/c along a run: whole metres, and a half to make up the length (K7), mm. */
   module: { whole: number; half: number };
   /** From a node to the outer face where it joins nothing, and to the end of a rail it joins (K8), mm: outer size is
@@ -215,16 +215,12 @@ export interface CounterRecipe {
   plate: string;
   board: { code: string; t: number };
   height: number;
-  /** Post section (92L), rail height (93 and 92) and the rail's depth into the box (93 is 30, 92 is 20), mm. */
-  postSize: number;
-  railHeight: number;
-  bottomRailDepth: number;
   middle: number;
   top: number;
-  /** Channel: its centre in from the outer face and its depth. A plate (`plateThickness`) goes to the channel's bottom,
+  /** Channel: its centre in from the outer face; its depth is the one Flex channel's (foga/profiles.ts). A plate (`plateThickness`) goes to the channel's bottom,
    *  `platePlay` shorter in all along and at its top end. A board lies in the notch, as deep as a channel, so its top
    *  is the notch less its thickness under the rail's top, and stops `boardPlay` short of the rail's body. */
-  channel: { inset: number; depth: number };
+  channel: { inset: number };
   plateThickness: number;
   platePlay: number;
   /** A sliding door of Disker og podier (K17): each leaf half the light opening, + `overlap` past the middle and + `track`
@@ -371,7 +367,7 @@ export const RECIPES: Recipes = {
     nodes: { corner: '92L', tee: '93', cross: '94' },
     insert: { code: '700', lift: 7, block: 20 },
     rail: '93',
-    innerRail: { code: '94', size: 40 },
+    innerRail: '94',
     module: { whole: 1000, half: 500 },
     face: 10,
     joint: 20,
@@ -380,12 +376,9 @@ export const RECIPES: Recipes = {
     plate: 'HDF',
     board: { code: 'FIBRAPLAST6', t: 6 },
     height: 1040,
-    postSize: 30,
-    railHeight: 40,
-    bottomRailDepth: 20,
     middle: 750,
     top: 1000,
-    channel: { inset: 10, depth: 10 },
+    channel: { inset: 10 },
     plateThickness: 3,
     platePlay: 4,
     door: { overlap: 10, track: 10 },
