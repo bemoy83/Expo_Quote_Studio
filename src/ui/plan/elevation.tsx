@@ -6,6 +6,7 @@ import { felt } from '../../domain/faces'
 import { RAIL_W, railsOn, railT, type CornerLayout } from '../../domain/shelves/corners'
 import type { Motif, TextileFill } from '../../domain/types'
 import { RECIPES } from '../../foga/recipes'
+import { profileSize } from '../../foga/profiles'
 import { ALU, ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR, SURFACE } from '../colors'
 import { NOTE_ICON, NOTE_PILL, noteAngle, textileNote, type TextileNote } from '../textileNote'
 import { standardPost, wallHeight } from '../../rules/rules'
@@ -142,7 +143,7 @@ const LOCK = '#1d1e20'
  * dashed; `splices`: x where the rails are spliced, marked across them. `u`: metres per screen pixel, for the note.
  */
 export function TextileFace({ x, y, w, h, m, fill, u, braces = [], splices = [] }: { x: number; y: number; w: number; h: number; m?: Motif; fill: TextileFill; u: number; braces?: number[]; splices?: number[] }) {
-  const fr = 0.04
+  const fr = rules.textile.depth
   const note = textileNote(fill, !!m)
   return (
     <>
@@ -235,7 +236,8 @@ export function ShelfFront({
   const t = Math.max(thickness, 3 * u)
   const z = H - y
   const inset = (rules.wall.span.max - rules.shelf.board.width) / 2
-  const bracket = 0.03
+  // The bracket's body seen from in front (91F, from the profile library)
+  const bracket = profileSize(RECIPES.shelf.end).h / 1000
   const half = rules.wall.post / 2
   const spans = brackets ?? [x - inset, x + width + inset].map((px): [number, number] => [px - half, px + half])
   const g0 = Math.min(x, ...spans.map((b) => b[0]))

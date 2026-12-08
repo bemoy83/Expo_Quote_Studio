@@ -3,15 +3,18 @@
 import * as THREE from 'three'
 import type { Point } from '../../../domain/types'
 import { RECIPES } from '../../../foga/recipes'
-import { openingSection, wallSection } from '../../../foga/section'
+import { openingSection, plateWidth, wallSection, type SectionFelt, type SectionRail } from '../../../foga/section'
 import { standardPost } from '../../../rules/rules'
 import { plateColor, productOf, rules } from '../../env'
 import { buildOpening } from './doors'
 import { profile, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
 
+/** A wall plate's thickness, m: the same 3 mm HDF as the counter's (V5, K4). */
+const PLATE_T = RECIPES.counter.plateThickness / 1000
+
 export function buildWalls(c: BuildContext) {
-  const { H, post, feet, prof, at, mat, add, along, mods, sel } = c
+  const { post, feet, at, mat, add, along, mods, sel } = c
   // Walls: plate, top and bottom profile per module. Openings get a header and a door or curtain.
   for (const m of mods) {
     const tag: Tag = m.opening ? { layer: 'openings', pick: { wallId: m.wallId, openingId: m.opening.id } } : { layer: 'walls', pick: { wallId: m.wallId } }
@@ -20,39 +23,30 @@ export function buildWalls(c: BuildContext) {
     const plate = mat('walls', plateColor(m.plate), selectGlow(selected))
     const frame = mat('walls', ALU, ALU_FINISH)
     const len = m.cc - post
-    // Lav vegg (Bjørn 7.12.2026): its rails and plate as the section builds it, on a shorter post
-    if (m.low !== undefined && !m.opening) {
-      const s = wallSection(m.low, standardPost(rules))
-      const y = (mm: number) => feet + mm / 1000
-      for (const r of s.rails) rail(m.a, m.b, len, r.profile, y((r.y0 + r.y1) / 2), frame, wallTag, r.role === 'bottom')
-      const f = s.felts[0]
-      along(m.a, m.b, len + 0.016, (f.y1 - f.y0) / 1000 + 0.02, 0.003, y(f.y0) - 0.01, plate, wallTag)
-      continue
+    const cc = Math.round(m.cc * 1000)
+    const y = (mm: number) => feet + mm / 1000
+    // Every rail and plate as its section builds it, rails with their open channel toward the plate (foga/section.ts): the plate centred on its felt, as tall and wide
+    // as it is cut (V5, V24)
+    const rails = (rs: readonly SectionRail[], t: Tag) => {
+      for (const r of rs) rail(m.a, m.b, len, r.profile, y((r.y0 + r.y1) / 2), frame, t, r.profile === RECIPES.wall.bottomRail || (r.role === 'bottom' && r.y0 === 0))
     }
-    rail(m.a, m.b, len, RECIPES.wall.topRail, H - prof.top / 2, frame, wallTag)
-    // Raised (Byggeregler V18, V20): over the old top rail, now the middle rail, the upper felt's plate in the wall's
-    // colour and its 292 top rail; the 94 joined onto the posts are with the posts (frame.ts)
-    if (m.raise) {
-      const s = wallSection(standardPost(rules) + m.raise.len, standardPost(rules))
-      const u = s.felts.find((f) => f.upper)!
-      const y = (mm: number) => feet + mm / 1000
-      // Its rails over the joint: the 292, or 91 and 92 as a wall on the floor (V25)
-      for (const r of s.rails.filter((x) => x.y0 >= standardPost(rules)))
-        rail(m.a, m.b, len, r.profile, y((r.y0 + r.y1) / 2), frame, wallTag, r.profile === RECIPES.wall.bottomRail)
-      along(m.a, m.b, len + 0.016, (u.y1 - u.y0) / 1000 + 0.02, 0.003, y(u.y0) - 0.01, mat('walls', plateColor(m.raise.ral), selectGlow(selected)), wallTag)
-    }
+    const felt = (f: SectionFelt, material: THREE.Material, t: Tag) =>
+      along(m.a, m.b, plateWidth(cc) / 1000, f.plate / 1000, PLATE_T, y((f.y0 + f.y1) / 2 - f.plate / 2), material, t)
+    // Lav vegg (V23) on its shorter post, the rest on the standard one, raised (V18, V20, V25) with the upper felt in its
+    // own colour over the joint; the 94 joined onto the posts are with the posts (frame.ts)
+    const s = wallSection(m.low ?? standardPost(rules) + (m.raise?.len ?? 0), standardPost(rules))
+    const lower = s.felts.filter((f) => !f.upper)
+    rails(m.opening ? s.rails.filter((r) => r.role !== 'bottom' || r.y0 > 0) : s.rails, wallTag)
+    if (m.raise) for (const f of s.felts.filter((x) => x.upper)) felt(f, mat('walls', plateColor(m.raise.ral), selectGlow(selected)), wallTag)
     if (!m.opening) {
-      rail(m.a, m.b, len, RECIPES.wall.bottomRail, feet + prof.bottom / 2, frame, wallTag, true)
-      along(m.a, m.b, len + 0.016, H - prof.top - feet - prof.bottom + 0.02, 0.003, feet + prof.bottom - 0.01, plate, wallTag)
+      for (const f of lower) felt(f, plate, wallTag)
       continue
     }
-    // Header (overstykke): a small wall over the opening, 91 at the bottom, or 92 over a curtain for its glider. Its
+    // Header (overstykke): a small wall over the opening, 91 at the bottom, or 92 over a curtain for its glider (D2). Its
     // plate belongs to the door: a click on it chooses the door.
-    const curtain = productOf(m.opening.product)?.opening !== 'door'
-    const hs = openingSection(standardPost(rules), curtain)
-    const [hr, hf] = [hs.rails[0], hs.felts[0]]
-    rail(m.a, m.b, len, hr.profile, feet + (hr.y0 + hr.y1) / 2000, frame, wallTag, !curtain)
-    along(m.a, m.b, len + 0.016, (hf.y1 - hf.y0) / 1000 + 0.02, 0.003, feet + hf.y0 / 1000 - 0.01, plate, tag)
+    const hs = openingSection(standardPost(rules), productOf(m.opening.product)?.opening !== 'door')
+    rails(hs.rails.filter((r) => r.role === 'bottom'), wallTag)
+    for (const f of hs.felts) felt(f, plate, tag)
     buildOpening(c, m, tag)
   }
 

@@ -14,7 +14,8 @@ import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, isStandWall, 
 import { RECIPES } from '../foga/recipes';
 import { aimAt, poseOf, type DoorPose } from './doorPose';
 import { railHeight } from '../foga/profiles';
-import { wallHeight, type Rules } from '../rules/rules';
+import { standardPost, type Rules } from '../rules/rules';
+import { openingSection, wallSpan } from '../foga/section';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
 import { dirOf, dot, leftOf, samePoint } from './geom';
@@ -510,7 +511,7 @@ function aimOpening(v: Variant, a: Point, b: Point, product: string, door: boole
 export function doorLevels(r: Rules) {
   const d = RECIPES.door;
   const leaf = r.wall.feet + d.floorGap / 1000;
-  return { leaf, top: leaf + d.leaf / 1000, header: leaf + (d.leaf + d.topGap) / 1000 };
+  return { leaf, top: leaf + d.leaf / 1000, header: r.wall.feet + openingSection(standardPost(r), false).rails[0].y0 / 1000 };
 }
 
 /** A window in an opening module, m: `w` wide centred on the module, from `y0` to `y1` above the floor. */
@@ -527,10 +528,11 @@ export interface DoorWindow {
  */
 export function doorWindows(r: Rules): { header: DoorWindow; leaf: DoorWindow; frame: number } {
   const lv = doorLevels(r);
-  const { top, bottom } = r.wall.profile;
   const frame = railHeight(RECIPES.door.frame) / 1000;
+  // The header's plate shows between its rails: the section's felt (foga/section.ts), a whole module wide
+  const felt = openingSection(standardPost(r), false).felts[0];
   return {
-    header: { w: r.wall.span.max - r.wall.post, y0: lv.header + bottom, y1: wallHeight(r) - top },
+    header: { w: wallSpan(Math.round(r.wall.span.max * 1000)) / 1000, y0: r.wall.feet + felt.y0 / 1000, y1: r.wall.feet + felt.y1 / 1000 },
     leaf: { w: r.door.swing - 2 * frame, y0: lv.leaf + frame, y1: lv.top - frame },
     frame,
   };
