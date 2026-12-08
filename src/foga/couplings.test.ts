@@ -5,6 +5,7 @@ import { COUPLINGS, endSeats } from './couplings'
 import { fogaPart } from './parts'
 import { channelCount, type ProfileName } from './profiles'
 import { RECIPES } from './recipes'
+import { cornerNode } from './nodes'
 
 const R = RECIPES
 const hasChannel = (code: string) => channelCount(code as ProfileName).flex > 0
@@ -35,8 +36,7 @@ describe('the coupling library', () => {
     // Wall and beam rails on the wall post, counter rails on its nodes, a frame's brace in the 43TX
     const joints: [string[], string][] = [
       [[R.wall.topRail, R.wall.bottomRail, R.wall.raise.topRail, R.beam.profile], R.wall.post],
-      [[R.counter.rail, R.counter.bottomRail, R.counter.innerRail], R.counter.nodes.corner],
-      [[R.counter.rail], R.counter.nodes.tee],
+      [[R.counter.rail, R.counter.bottomRail, R.counter.innerRail], cornerNode(R.counter.nodes)],
       [[R.textileFrame.brace], R.textileFrame.profile],
       [[R.shelf.end, R.shelf.twin], R.wall.post],
     ]

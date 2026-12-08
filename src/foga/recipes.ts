@@ -1,10 +1,12 @@
 // How each element is built from parts, as confirmed by Bjørn 31.10.2026. Background and sources: docs/foga-system.md.
 // Byggeregler D1, D5, X9 (docs/byggeregler.md).
 import { RULES, type InFrameParams } from '../rules/rules';
+import type { ProfileName } from './profiles';
 
 export interface WallRecipe {
-  /** Post profile for every wall post (end, straight, corner, T, cross). Cut to the wall height without feet. */
-  post: string;
+  /** Post profile for every wall post (end, straight, corner, T, cross): the 94, a channel on every face so shelves
+   *  and more can hang anywhere (foga/nodes.ts). Cut to the wall height without feet. */
+  post: ProfileName;
   /** Feet per post: threaded insert + set screw, 50 mm from the floor, adjustable. Stored mounted: the post with feet is picked as one piece. */
   feet: { code: string; qty: number }[];
   /** What the adjustable foot takes on the floor, mm, under the post (Byggeregel F2, Bjørn 21.11.2026: 40 × 40). */
@@ -196,8 +198,9 @@ export interface ShelfRecipe {
  * that draws counters of any length and with corners is a later step (K1), with the joints it needs. mm.
  */
 export interface CounterRecipe {
-  /** The profile standing in a node, by the directions it joins (K8): two at a right angle, three, four. */
-  nodes: { corner: string; tee: string; cross: string };
+  /** The profiles a node may be, in the order the counter wants them (K8): the first with a channel toward every
+   *  rail it joins stands there (foga/nodes.ts), so the faces out stay smooth. */
+  nodes: readonly ProfileName[];
   /** In the centre tube of each upright of a counter over a foot plate, without its set screw (K23): it lifts the
    *  counter `lift` mm on a black block `block` × `block` mm. */
   insert: { code: string; lift: number; block: number };
@@ -365,7 +368,7 @@ export const RECIPES: Recipes = {
   // Bjørn 11.11.2026 (STL «6560 barinformasjonsdisk»): 92L corners, 93 top and middle, 92 at the bottom all round (also at the open back, Bjørn 26.11.2026), 600 in the
   // rail ends, wall plate 3 mm, Fibraplast 6 mm top and shelf, straight on the floor (no feet)
   counter: {
-    nodes: { corner: '92L', tee: '93', cross: '94' },
+    nodes: ['92L', '93', '94'],
     insert: { code: '700', lift: 7, block: 20 },
     rail: '93',
     innerRail: '94',
