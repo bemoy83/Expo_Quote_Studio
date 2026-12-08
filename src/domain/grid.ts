@@ -81,6 +81,16 @@ const MODULE_EPS = 1e-6;
  * (`breaks`: where its 1000 module starts) splits the wall there: the stretch before it is laid in whole metres with its
  * rest last, next to the door; the door's module; then on again from its end.
  */
+/** Where the posts `w.posts` stand along `w`, m from `from`, inside it, in order. */
+function postsAlong(w: Wall, L: number): number[] {
+  if (!w.posts?.length) return [];
+  const [dx, dy] = wallDirection(w);
+  return w.posts
+    .map(([x, y]) => (x - w.from[0]) * dx + (y - w.from[1]) * dy)
+    .filter((t) => t > MODULE_EPS && t < L - MODULE_EPS)
+    .sort((a, b) => a - b);
+}
+
 export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const have = SPANS.get(w);
   if (have) return have;
@@ -89,8 +99,15 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const span = spanOf(w).max;
   const door = RULES.wall.span.max;
   const out: [number, number][] = [];
-  const lay = (from: number, to: number) => {
+  const run = (from: number, to: number) => {
     for (let t = from; to - t > MODULE_EPS; t = Math.min(t + span, to)) out.push([r3(t), r3(Math.min(t + span, to))]);
+  };
+  // A takdrager's post in a fence's line (V26): a span ends on it, the stretch on each side laid as a wall of its own
+  const fixed = postsAlong(w, L);
+  const lay = (from: number, to: number) => {
+    let at = from;
+    for (const t of fixed) if (t > at + MODULE_EPS && t < to - MODULE_EPS) (run(at, t), (at = t));
+    run(at, to);
   };
   let at = 0;
   for (const b of [...(w.breaks ?? [])].sort((x, y) => x - y)) {
