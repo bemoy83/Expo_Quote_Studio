@@ -15,6 +15,7 @@ import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
 import { fogaPart } from '../foga/parts';
 import { RECIPES } from '../foga/recipes';
+import { wallSection } from '../foga/section';
 import type { FogaStructure } from '../foga/structure';
 import { catalogOwn, ITEM, type PricingData } from '../pricing/data';
 import { priceLine, type Use } from '../pricing/model';
@@ -232,9 +233,10 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   const lowPoints = lowPostsIn(wallPosts(ours, all.segments));
   const ourShare = share(ourPoints.size - lowPoints.filter((p) => ourPoints.has(pointKey(p.at))).length, ours.filter((m) => m.low === undefined).length);
   const rail = (code: string) => ITEM.rail(code, sizes.cc - (fogaPart(RECIPES.wall.post).section?.[0] ?? 0));
+  // The rails of a standard module, top first, as its section has them (foga/section.ts)
+  const standardRails = wallSection(sizes.postLength, sizes.postLength).rails.map((x) => x.profile).toReversed();
   const moduleUses = (n: number, postShare = ourShare): Use[] => [
-    { id: rail(RECIPES.wall.topRail), qty: n },
-    { id: rail(RECIPES.wall.bottomRail), qty: n },
+    ...standardRails.map((code) => ({ id: rail(code), qty: n })),
     { id: ITEM.post, qty: n * postShare },
     { id: ITEM.module, qty: n },
   ];
@@ -246,13 +248,12 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
       const cc = Number(k);
       return [
       { id: ITEM.cutPlate(RECIPES.wall.plate.w - (sizes.cc - cc)), qty: n },
-      { id: ITEM.rail(RECIPES.wall.topRail, cc - postW), qty: n },
-      { id: ITEM.rail(RECIPES.wall.bottomRail, cc - postW), qty: n },
+      ...standardRails.map((code) => ({ id: ITEM.rail(code, cc - postW), qty: n })),
       ];
     });
     const nShort = list.length - whole;
     return [
-      ...(whole ? [{ id: ITEM.plate, qty: whole }, { id: rail(RECIPES.wall.topRail), qty: whole }, { id: rail(RECIPES.wall.bottomRail), qty: whole }] : []),
+      ...(whole ? [{ id: ITEM.plate, qty: whole }, ...standardRails.map((code) => ({ id: rail(code), qty: whole }))] : []),
       ...cut,
       { id: ITEM.post, qty: list.length * postShare },
       { id: ITEM.module, qty: list.length },

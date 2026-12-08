@@ -85,7 +85,7 @@ export function lowLines(c: CalcContext): CalcLine[] {
       ...[...widths].flatMap(([mm, n]): Use[] => {
         const cc = Number(mm);
         return [
-          { id: ITEM.rail(RECIPES.wall.topRail, cc - postW), qty: 2 * n },
+          ...[...countBy(wallSection(len, c.sizes.postLength).rails.map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, cc - postW), qty: k * n })),
           { id: ITEM.lowPlate(RECIPES.wall.plate.w - (c.sizes.cc - cc), plateH), qty: n },
           ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: 2 * n }, { id: ITEM.plateCut, qty: n }] : []),
         ];
