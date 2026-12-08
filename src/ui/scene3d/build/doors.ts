@@ -8,16 +8,17 @@ import { doorHinge, doorLevels, doorRal, doorSwing, doorWindows } from '../../..
 import { wallDirection } from '../../../domain/grid'
 import type { BuiltModule } from '../../../domain/walls'
 import { RECIPES } from '../../../foga/recipes'
-import { openingSection } from '../../../foga/section'
+import { cutInto, openingSection } from '../../../foga/section'
+import { railDepth } from '../../../foga/profiles'
 import { standardPost } from '../../../rules/rules'
 import { plateColor, productOf, rules } from '../../env'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, CHROME, CURTAIN, INK, LOCK, selectGlow, type BuildContext, type Tag } from './context'
 
-/** The 292's depth across the leaf, m (its 80 face is `doorWindows().frame`). */
-const DEPTH = 0.02
-/** How far the plate goes into the channel on each side, m (as in the wall). */
-const IN_CHANNEL = 0.008
+/** The frame profile's depth across the leaf, m (its 80 face is `doorWindows().frame`). */
+const DEPTH = railDepth(RECIPES.door.frame) / 1000
+/** How far the plate goes into the channel on each side, m (as a plate we cut in the wall, V24). */
+const IN_CHANNEL = cutInto() / 2000
 
 export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag) {
   const { v, at, mat, add, root, post, sel } = c

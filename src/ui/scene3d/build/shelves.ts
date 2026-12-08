@@ -11,6 +11,7 @@ import { pointAlong } from '../../../domain/grid'
 import { chosenShelves } from '../../plan/selection'
 import type { Point } from '../../../domain/types'
 import { RECIPES } from '../../../foga/recipes'
+import { flangeTop, profileSize } from '../../../foga/profiles'
 import { wallHeight } from '../../../rules/rules'
 import { rules } from '../../env'
 import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
@@ -19,10 +20,10 @@ import { profile, unitProfile } from './profiles'
 /** Melamine white. */
 export const BOARD = '#f2f1ec'
 
-/** Height of the bracket's top over the board's top, and of the flange the board lies on, m (from the STL: the body is
- *  30 high, the flange top 10,5 over its bottom, so an 18 mm board ends 1,5 under the bracket's top). */
-const BODY = 0.03
-const FLANGE_TOP = 0.0105
+/** Height of the bracket's body and of the flange the board lies on over its bottom, m, from the profile library (91F:
+ *  30 and 10,5, so an 18 mm board ends 1,5 under the bracket's top). */
+const BODY = profileSize(RECIPES.shelf.end).h / 1000
+const FLANGE_TOP = flangeTop(RECIPES.shelf.end) / 1000
 /** Height of the unseen grip around a board, m: the least clear height between two shelves (rules.shelf.gap). */
 const GRIP = 0.1
 

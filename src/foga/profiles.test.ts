@@ -1,7 +1,7 @@
 // The profile library (Bjørn 8.12.2026): the channels read off each measured outline, checked against what Bjørn
 // confirmed in «Plan: Foga-bibliotek og robust motor» (Kanaler per profil).
 import { describe, expect, it } from 'vitest'
-import { channelCount, channelsOf, OUTLINES, plateInto, profileSize, type ProfileName } from './profiles'
+import { channelCount, channelsOf, flangeTop, OUTLINES, plateInto, profileSize, type ProfileName } from './profiles'
 import { fogaPart } from './parts'
 
 describe('the profile library', () => {
@@ -34,6 +34,10 @@ describe('the profile library', () => {
     expect(Object.fromEntries((['92', '91', '94', '292', '01', '43TX'] as const).map((n) => [n, profileSize(n)]))).toEqual({
       '92': { w: 20, h: 40 }, '91': { w: 20, h: 30 }, '94': { w: 40, h: 40 }, '292': { w: 20, h: 80 }, '01': { w: 20, h: 11.5 }, '43TX': { w: 40, h: 40 },
     })
+  })
+
+  it('a shelf bracket\'s flange the board lies on is read off its outline (91F, 91FF: 10,5 over the bottom)', () => {
+    expect([flangeTop('91F'), flangeTop('91FF')]).toEqual([10.5, 10.5])
   })
 
   it('a plate cut with 4 mm play goes 8 into each channel, an uncut one with none the whole 10 (V24)', () => {

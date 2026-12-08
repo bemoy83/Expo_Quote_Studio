@@ -209,8 +209,10 @@ function drawnFrames(v: Variant, res: CalcResult, sc: PlanScale) {
       const f = v.textiles.find((x) => x.id === id)!
       return corners.get(id) && (same(f.from, p) || same(f.to, p))
     })
-    const lo = c.lo ? (toFree(lowP) ? along(lowP) : t.from + c.lo * o) : t.from + shift + 0.02
-    const hi = c.hi ? (toFree(highP) ? along(highP) : t.from + t.width - c.hi * o) : t.from + shift + t.width - 0.02
+    // A free end stops at the post's face (X2: `inFrame.side` from its centre)
+    const face = rules.textile.inFrame.side / 1000
+    const lo = c.lo ? (toFree(lowP) ? along(lowP) : t.from + c.lo * o) : t.from + shift + face
+    const hi = c.hi ? (toFree(highP) ? along(highP) : t.from + t.width - c.hi * o) : t.from + shift + t.width - face
     const [a, b] = faceSegment(w, sideOf(v, t), lo, hi, o)
     const joined: [string, Point][] = [
       ...(c.lo && toFree(lowP) ? [[`${lowP[0]},${lowP[1]}`, a] as [string, Point]] : []),

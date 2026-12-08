@@ -103,5 +103,12 @@ export const railHeight = (name: ProfileName) => Math.max(profileSize(name).w, p
 /** How deep a profile is across, mm: the short side of its outline (92 20, 93 30, 94 40, 92L 30). */
 export const railDepth = (name: ProfileName) => Math.min(profileSize(name).w, profileSize(name).h)
 
+/** The top of the flange a shelf board lies on (91F, 91FF): the outline's highest point at its outer end, mm. */
+export function flangeTop(name: ProfileName): number {
+  const pts = OUTLINES[name] as readonly (readonly number[])[]
+  const x0 = Math.min(...pts.map((p) => p[0]))
+  return Math.max(...pts.filter((p) => p[0] === x0).map((p) => p[1]))
+}
+
 /** How far a plate goes into a channel: to its bottom, less half the play it is cut with (Byggeregel V24), mm. */
 export const plateInto = (play: number) => FLEX_CHANNEL.depth - play / 2
