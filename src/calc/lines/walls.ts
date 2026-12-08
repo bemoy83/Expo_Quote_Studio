@@ -2,7 +2,7 @@
 // ones per piece (Byggeregel V1), except a stand wall's half metre on a stand in half metres: by the metre (V14). The
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.
-import { lowPostsOf, raisedPosts } from '../../domain/walls';
+import { lowPostsIn, raisedPostsIn, wallPosts } from '../../domain/walls';
 import { raiseRails, wallSection } from '../../foga/section';
 import { fogaPart } from '../../foga/parts';
 import { raisePlate } from '../../foga/plates';
@@ -72,12 +72,12 @@ export function lowLines(c: CalcContext): CalcLine[] {
   const low = c.mods.filter((m) => m.low !== undefined && !m.opening);
   const id = c.sys.wallLow;
   if (!low.length || !id) return [];
-  const posts = lowPostsOf(c.mods, c.beams.all.segments);
+  const posts = lowPostsIn(wallPosts(c.mods, c.beams.all.segments));
   const postW = fogaPart(RECIPES.wall.post).section?.[0] ?? 0;
   const lengths = [...new Set(low.map((m) => m.low!))].sort((a, b) => a - b);
   return lengths.map((len) => {
     const mods = low.filter((m) => m.low === len);
-    const nPosts = [...posts.values()].filter((p) => p.len === len).length;
+    const nPosts = posts.filter((p) => p.post === len).length;
     const widths = countBy(mods.map((m) => String(Math.round(m.cc * 1000))));
     const plateH = wallSection(len, c.sizes.postLength).felts[0].plate;
     const uses: Use[] = [
@@ -107,13 +107,13 @@ export function raiseLines(c: CalcContext): CalcLine[] {
   const raised = c.mods.filter((m) => m.raise);
   const id = c.sys.wallRaise;
   if (!raised.length || !id) return [];
-  const posts = raisedPosts(raised);
+  const posts = raisedPostsIn(wallPosts(raised));
   const r = RECIPES.wall;
   const postW = fogaPart(r.post).section?.[0] ?? 0;
   const lengths = [...new Set(raised.map((m) => m.raise!.len))].sort((a, b) => a - b);
   return lengths.map((len) => {
     const mods = raised.filter((m) => m.raise!.len === len);
-    const nPosts = [...posts.values()].filter((p) => p.len === len).length;
+    const nPosts = posts.filter((p) => p.raise === len).length;
     // Per module width (mm): its 292 top rail, upper plate, and the rail's cut in a short module (V1)
     const widths = countBy(mods.map((m) => String(Math.round(m.cc * 1000))));
     const uses: Use[] = [

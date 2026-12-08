@@ -170,7 +170,7 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 27.11.2026 og 28.11.2026 · `RECIPES.wall.raise.topRail`, `ITEM.raisePlate`, `ITEM.plateSwap`, `Foil.upper` · kode `src/foga/plates.ts`, `src/cost/itemDefs.ts`, `src/domain/plateDecor.ts`, `src/domain/print.ts`, `src/domain/neighbour.ts`, `src/calc/lines/walls.ts` · test `src/calc/raisedWall.test.ts`, `src/domain/upperFelt.test.ts`, `src/domain/neighbour.test.ts`*
 - **V21 Trinn.** Der høyden skifter, står den høye delens stolpe skjøtt i stolpen under som ellers: en stolpe mellom to
   høyder får stykket til den høyeste, og det trengs ikke noe ekstra.
-  *Bjørn 27.11.2026 · kode `src/domain/walls.ts` (`raisedPosts`) · test `src/calc/raisedWall.test.ts`*
+  *Bjørn 27.11.2026 · kode `src/domain/walls.ts` (`wallPosts`) · test `src/calc/raisedWall.test.ts`*
 - **V22 Forhøyning i tilbudet.** Egen linje per høyde, per løpemeter hevet vegg (6124, plassholder), priset av motoren
   av det som bygges: stolpeskjøtene (en stolpe mellom to høyder med den høyeste), toppskinne 292 og platen per øvre
   felt, montering per felt og kapp av skinne i en kort modul. Linjen er alltid utstillerens, også over arrangørens
@@ -191,7 +191,7 @@ og flyttes inn i regelen når den bygges.
   lav vegg holder ingen og løfter ingen, og der en takdrager ender på en stolpe til lav vegg blir stolpen hel. En
   takdrager som går over en lav vegg (som rammen langs en åpen side mot gangen) holder den ikke: lav vegg får fotplater
   etter S2–S4 som en fri vegg, og teller aldri som en side i fire låste sider (S6).
-  *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`lowPostsOf`, `beamWalls`), `src/domain/raise.ts` (`setFeltTop`), `src/domain/shelves/model.ts` (`shelfTop`), `src/domain/textile/inFrame.ts` (`lowFrameHeight`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
+  *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`wallPosts`, `beamWalls`), `src/domain/raise.ts` (`setFeltTop`), `src/domain/shelves/model.ts` (`shelfTop`), `src/domain/textile/inFrame.ts` (`lowFrameHeight`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
 - **V25 Hevet vegg til 5030.** Standard vegg har 91 i bunn (30) og 92 på toppen (40), så skinnene tar 70 og ikke 80.
   En 94 på 2490 skjøtt oppå gir derfor ikke plass til 292 (80) over en hel plate. Den hevede seksjonen bygges som en
   vanlig vegg på gulvet: toppskinnen 92 på veggen under blir der den er, en ny 91 over skjøten, 92 på toppen i stedet

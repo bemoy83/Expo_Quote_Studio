@@ -1,7 +1,7 @@
 // Støtteplater, per piece: the plate and putting it on. Under walls that stand free and under drawn takdrager's own
 // posts (calc/wallSupports.ts, calc/beams/innerBeams.ts), always the exhibitor's.
 import { pointKey } from '../../domain/grid';
-import { raisedPosts } from '../../domain/walls';
+import { wallPosts } from '../../domain/walls';
 import { fogaPart } from '../../foga/parts';
 import { RECIPES } from '../../foga/recipes';
 import { ITEM } from '../../pricing/data';
@@ -31,8 +31,8 @@ export function wireLines(c: CalcContext): CalcLine[] {
   const n = nWall + nTextile;
   if (!n || !c.sys.wallWire) return [];
   // Hung from the top of what they hold, the highest one: worked from the lift above the limit (cost rule 6)
-  const posts = raisedPosts(c.mods);
-  const top = Math.max(...c.wires.map((w) => raiseTop(posts.get(pointKey(w.at))?.len ?? 0, c.rules)), ...frames.map((p) => p.top));
+  const posts = wallPosts(c.mods);
+  const top = Math.max(...c.wires.map((w) => raiseTop(posts.get(pointKey(w.at))?.raise ?? 0, c.rules)), ...frames.map((p) => p.top));
   const uses = [
     { id: ITEM.wire, qty: nWall },
     { id: ITEM.textileWire, qty: nTextile },
