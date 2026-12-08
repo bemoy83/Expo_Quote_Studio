@@ -24,7 +24,7 @@ function beamLine(c: CalcContext, b: BeamLayout, posts: number, hooks: number, w
     ...specs.map((x) => ({ id: ITEM.beam(x.lengthMm - 40), qty: 1 })),
     // Byggeregel T18: the joint of each half metre
     ...(specs.some((x) => x.joined) ? [{ id: ITEM.beamHalf, qty: specs.filter((x) => x.joined).length }] : []),
-    { id: ITEM.post, qty: posts },
+    { id: ITEM.post(), qty: posts },
     { id: ITEM.beamLm, qty: lm },
     { id: ITEM.beamPost, qty: posts },
   ];

@@ -32,13 +32,13 @@ describe('price items from the cost engine', () => {
     expect(c.missing).toEqual(['92LL', 'NOPE']);
   });
   it('an item that cannot be costed is left out and named, never given a number to stand in', () => {
-    const recipes = { ...B.recipes, [ITEM.post]: { parts: [['92LL', 1]], dg: 'utleie' } } as typeof B.recipes;
+    const recipes = { ...B.recipes, [ITEM.post()]: { parts: [['92LL', 1]], dg: 'utleie' } } as typeof B.recipes;
     const { [ITEM.module]: _gone, ...rest } = recipes;
     const r = costItems(ITEM_DEFS, { ...B, recipes: rest });
-    expect(r.items.has(ITEM.post)).toBe(false);
+    expect(r.items.has(ITEM.post())).toBe(false);
     expect(r.items.has(ITEM.module)).toBe(false);
     expect(r.missing).toEqual([
-      { id: ITEM.post, name: 'Stolpe 94 med justeringsfot', parts: ['92LL'] },
+      { id: ITEM.post(), name: 'Stolpe 94, 2490 mm, med justeringsfot', parts: ['92LL'] },
       { id: ITEM.module, name: 'Montering per veggmodul', parts: [] },
     ]);
   });
@@ -52,10 +52,10 @@ describe('price items from the cost engine', () => {
       expect((t.direct * (1 + t.indirect)) / (1 - t.dg), it.id).toBeCloseTo(it.price, 2);
       expect(t.rows.every((r) => r.from.length > 0), it.id).toBe(true);
     }
-    const post = DEFAULT_PRICING.items.get(ITEM.post)!.trace!;
+    const post = DEFAULT_PRICING.items.get(ITEM.post())!.trace!;
     expect(post.rows.map((r) => r.label)).toEqual(['Stolpe eller skinne, fire kanaler (94)', 'Innsats for 90-serien, M10 (700)', 'Settskrue M10 × 65, sort (M10x65)', 'Arbeid']);
-    expect(post.rows[0].from).toContain('oppskrifter.stolpe-94');
-    expect(post.rows[3].from).toContain('tider.stolpe-94');
+    expect(post.rows[0].from).toContain('oppskrifter.stolpe-94-2490');
+    expect(post.rows[3].from).toContain('tider.stolpe-94-2490');
   });
   it('the example basis costs every price item', () => {
     expect(DEFAULT_PRICING.missing).toEqual([]);

@@ -33,7 +33,7 @@ export function doorLines(c: CalcContext): CalcLine[] {
     const [a, meta] = k.split('|');
     const curtain = isCurtain(a);
     const leaf = curtain ? ITEM.curtain : ITEM.door;
-    const l = c.line(a, n, meta ? { meta } : {}, [{ id: leaf, qty: n }, { id: ITEM.headerPlate, qty: n }, ...c.moduleUses(n)]);
+    const l = c.line(a, n, meta ? { meta } : {}, [{ id: leaf, qty: n }, ...c.openingUses(n, curtain)]);
     const colour = curtain ? meta : meta && idx.wallByRal.get(meta.slice('RAL '.length))?.variant.name;
     return colour ? { ...l, name: `${l.name} · ${colour.toLowerCase()}` } : l;
   });

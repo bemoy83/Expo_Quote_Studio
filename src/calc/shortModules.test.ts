@@ -31,13 +31,13 @@ describe('a wall of 1 750 (V1)', () => {
 
   it('costs a whole module, a cut one and the cutting', () => {
     const uses: [string, number][] = [
-      [ITEM.plate, 1],
+      [ITEM.plate(976, 2440), 1],
       [ITEM.rail('92', 960), 1],
       [ITEM.rail('91', 960), 1],
-      [ITEM.cutPlate(726), 1],
+      [ITEM.plate(726, 2440), 1],
       [ITEM.rail('92', 710), 1],
       [ITEM.rail('91', 710), 1],
-      [ITEM.post, 3],
+      [ITEM.post(), 3],
       [ITEM.module, 2],
       [ITEM.railCut, 2],
       [ITEM.plateCut, 1],
@@ -52,8 +52,8 @@ describe('a wall of 1 750 (V1)', () => {
     const r210 = item(ITEM.rail('92', 210)).cost;
     expect(r960 - r460).toBeCloseTo((r460 - r210) * 2);
     // The plate as its width's share of a whole one; handling the same
-    const hdf = item(ITEM.plate).trace!.rows[0].each;
-    expect(item(ITEM.plate).cost - item(ITEM.cutPlate(476)).cost).toBeCloseTo(hdf * (1 - 476 / 976), 1);
+    const hdf = item(ITEM.plate(976, 2440)).trace!.rows[0].each;
+    expect(item(ITEM.plate(976, 2440)).cost - item(ITEM.plate(476, 2440)).cost).toBeCloseTo(hdf * (1 - 476 / 976), 1);
   });
 
   it('the picking list has the cut rails and plate', () => {
