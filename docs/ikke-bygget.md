@@ -58,9 +58,7 @@ Sist gått gjennom mot `main` 8.12.2026.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En
   dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En tekstilvegg som møter åpningen i en
   T (midt på veggen) er heller ikke karm. Heller ikke en tekstilramme på systemvegg (Bjørn 8.12.2026: dør i hjørnet
-  der en frittstående tekstilvegg møter rammen på standveggen); pennen avviser det i dag. Ved 194 mot veggen (X23)
-  står en ramme på veggen som slutter 15 mm forbi stolpen, 5 mm inn i siden på 194-en: skal måles eller løses
-  (kortere ramme, eller 194 koblet til rammens ende). En dør som står alene flytter ikke med en vegg den bare står inntil.
+  der en frittstående tekstilvegg møter rammen på standveggen); pennen avviser det i dag. En dør som står alene flytter ikke med en vegg den bare står inntil.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 
 ## Disk og podie

@@ -13,11 +13,10 @@ import { nextId } from '../ids';
 import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3, onStand } from '../geom';
 import { wallDirection, wallModules } from '../grid';
 import type { FreeDoor, FreeTextile, Point, Textile, TextileDoor, Variant } from '../types';
-import type { Rules } from '../../rules/rules';
-import { fullTextileHeight } from './inFrame';
+import { wallHeight, type Rules } from '../../rules/rules';
 import { tooShort, type TextileStep } from './limits';
 import { contact, cornerEnds } from './corners';
-import { freeTextiles, putOnWall, runOnWall, standsFree, wallTextiles } from './mounts';
+import { freeTextiles, mountedOn, putOnWall, runOnWall, standsFree, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
@@ -251,12 +250,10 @@ const NO_JAMB = 'Døren har ingen karm å henge i her';
 const fixedRuns = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Textile[] => v.textiles.filter((t) => !standsFree(v, t.id));
 
 /** Does a frame on a system wall or a counter end at p, or run through it? */
+export const ownPosts = (v: DoorScene): Point[] => textileDoors(v).flatMap((d) => d.own ?? []);
+
 const onFixed = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, p: Point, reach = 0.03) =>
   fixedRuns(v).some((t) => distToSegment({ x: p[0], y: p[1] }, t.from, t.to) < reach - EPS);
-
-/** How near a 194's centre a frame on a wall may end: a frame's end 15 mm past a post centre (X13) may stand 5 mm into
- *  the side of a 194 against the wall there (Bjørn 8.12.2026, to be measured). */
-const POST_IN_FRAME = 0.015;
 
 function putTextileDoor(
   v: Variant,
@@ -348,7 +345,7 @@ function putTextileDoor(
 /** Byggeregel X21: the wall must be as tall as a standard door's top, so the header has room over the leaf. */
 function tooLowForDoor(t: Pick<FreeTextile, 'height'>, rules: Rules): { error: string } | null {
   const top = RECIPES.textileDoor.standardTop / 1000;
-  if ((t.height ?? fullTextileHeight(rules)) >= top - EPS) return null;
+  if ((t.height ?? wallHeight(rules)) >= top - EPS) return null;
   return { error: `En tekstildør trenger en vegg på minst ${String(top).replace('.', ',')} m` };
 }
 
@@ -620,8 +617,20 @@ function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | und
 
 /** No system wall module through `p`: a door against a wall mid-felt has no post of its own yet (ikke-bygget). */
 function clearOfWalls(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles' | 'objects'>>, p: Point): boolean {
-  // Nor a frame on a system wall or a counter: a 194 cannot stand in it
-  if (v.textiles && v.objects && onFixed({ textiles: v.textiles, walls: v.walls, objects: v.objects }, p, POST_IN_FRAME)) return false;
+  // Nor in a frame on a system wall or a counter. Only the end of a frame on the wall it stands against may reach into
+  // it: the frame is then as long as its free span up to the 194's face (Bjørn 8.12.2026, inFrame.ts spansOn)
+  if (v.textiles && v.objects) {
+    const scene = { textiles: v.textiles, walls: v.walls, objects: v.objects };
+    const h = cornerJamb();
+    const inIt = fixedRuns(scene).some((t) => {
+      if (distToSegment({ x: p[0], y: p[1] }, t.from, t.to) >= 0.03 - EPS) return false;
+      if (!mountedOn(scene, t.id)) return true;
+      const u = dirOf(t);
+      const along = (p[0] - t.from[0]) * u[0] + (p[1] - t.from[1]) * u[1];
+      return along > h + EPS && along < lengthOf(t) - h - EPS;
+    });
+    if (inIt) return false;
+  }
   return v.walls.every((w) => wallModules(w).every((m) => distToSegment({ x: p[0], y: p[1] }, m.a, m.b) > 0.03));
 }
 

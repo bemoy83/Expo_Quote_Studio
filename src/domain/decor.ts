@@ -15,7 +15,8 @@ import { facesNeighbour, neighbourPrint } from './neighbour';
 import { r3 } from './geom';
 
 const EPS = 1e-6;
-const r1 = (n: number) => Math.round(n * 10) / 10;
+// To the millimetre: a span may end at a 194's face (Bjørn 8.12.2026: lengths from the free span)
+const r1 = (n: number) => r3(n);
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
 /** The felt a foil sits in, as long as its module (a shorter last module has a narrower panel, V1): the upper felt of a

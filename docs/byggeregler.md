@@ -890,9 +890,10 @@ og flyttes inn i regelen når den bygges.
   **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): går døren fra en fri ende mot en systemvegg, står den egne 194
   med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Mangler det inntil 50 mm, gir
   enden etter: i linje blir veggen kortere, og en vegg døren svinger av flyttes ut, med hjørnet sitt og rammen på
-  standveggen det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040. En ramme på veggen som
-  slutter 15 mm forbi en stolpe, kan stå 5 mm inn i siden på 194-en (ikke målt). Rommet leses med standveggene som
-  sider (X22).
+  standveggen det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040. Ingen ramme står inn i en
+  annen ramme eller stolpe (Bjørn 8.12.2026): en ramme på veggen bak 194-en er så lang som det ledige spennet, og
+  slutter mot 194-ens side. Spennet regnes av hvor stolpen står og hvor bred den er, ikke av et fast mål; står 194-en
+  midt foran en ramme, avvises døren. Rommet leses med standveggene som sider (X22).
   **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm

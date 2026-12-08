@@ -7,6 +7,8 @@ import { createVariant } from '../variant';
 import { drawTextile } from './brush';
 import { placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoors } from './door';
 import { textileAreas } from './rooms';
+import { cornerJamb } from './posts';
+import { settle } from '../../ui/edits';
 import type { Variant } from '../types';
 
 /** 4 × 3 corner stand: a frame on the left stand wall from the front to 1 m, and a textile wall `arm` m to the right. */
@@ -62,6 +64,21 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     const d = textileDoors(r.v)[0];
     expect(d.own).toEqual([[1, 0.04]]);
     expect([d.a, d.b]).toEqual([[1, 1.02], [1, 0.06]]);
+  });
+  it('the frame on the back wall ends at the 194\'s side: its length from the free span, never into the post', () => {
+    const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
+    if ('error' in r) throw new Error(r.error);
+    const s = settle(r.v, () => 0);
+    const post = textileDoors(s)[0].own![0];
+    const back = s.textiles.find((t) => t.id === 't2')!;
+    expect(back.from[0]).toBeCloseTo(post[0] + cornerJamb(), 6);
+  });
+  it('no 194 in the middle of a frame on the wall', () => {
+    const r = drawTextile(lager(), RULES, [2.5, 2], [2.5, 1.04], { x: 2.5, y: 2 }, 'free');
+    if ('error' in r) throw new Error(r.error);
+    const id = 'free' in r ? r.free.id : '';
+    expect(id).not.toBe('');
+    expect(placeTextileDoor(r.v, RULES, `end:${id}:to:0`, [2.5, 0.5])).toHaveProperty('error');
   });
   it('is read as a room with the stand walls as sides', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
