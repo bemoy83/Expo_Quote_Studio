@@ -5,13 +5,12 @@
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
 import type { DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { doorBuilt, doorFaceOn, textileDoorPose, textileDoors } from '../../domain/textile/door';
+import { doorBuilt, textileDoorPose, textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
 import { fullTextileHeight } from '../../domain/textile/inFrame';
 import type { Point, TextileFill, Variant } from '../../domain/types';
 import type { InFrameParams, Rules } from '../../rules/rules';
 import { frameParts, printFileName, type FrameParts } from './common';
-import { textilePos } from './free';
 
 /** One textile face of a leaf or header. */
 export interface DoorFace {
@@ -43,7 +42,7 @@ export interface DoorFrame {
 
 export interface TextileDoorBuild {
   id: string;
-  /** The run the door is stored on, and its position (T1); a door on its own: its own id and position (TD1). */
+  /** The door's own id and position (TD1): a section of its own (Bjørn 8.12.2026). */
   textileId: string;
   pos: string;
   /** The opening in plan: from the stored run's end (`a`) to the other jamb (`b`), m. */
@@ -73,9 +72,10 @@ function doorFrame(r: TextileFrameRecipe, pos: string, W: number, H: number, bot
 export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: InFrameParams, customer: string, d: TextileDoorRecipe = RECIPES.textileDoor): TextileDoorBuild[] {
   return textileDoors(v).flatMap((x) => {
     if (!doorBuilt(x)) return [];
-    const t = x.owner;
-    const pos = t ? textilePos(v, t.id) : `TD${(v.freeDoors ?? []).findIndex((f) => f.id === x.id) + 1}`;
-    const top = mm(t?.height ?? fullTextileHeight(rules));
+    // A section of its own (Bjørn 8.12.2026), numbered TD1, TD2 …; as tall as the lower textile wall it hangs in
+    const pos = `TD${(v.textileDoors ?? []).findIndex((f) => f.id === x.id) + 1}`;
+    const tall = x.jambs.map((j) => j.run.height ?? fullTextileHeight(rules));
+    const top = mm(tall.length ? Math.min(...tall) : fullTextileHeight(rules));
     const hb = headerBottom(d);
     const leaf = doorFrame(r, `${pos}d`, d.leaf.w, d.leaf.h, d.air.floor, [[d.hinge.code, d.hinge.qty]]);
     const header = doorFrame(r, `${pos}o`, doorOpening(d), top - hb, hb, [
@@ -86,8 +86,8 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
     const r1 = (n: number) => Math.round(n * k * 10) / 10;
     const faces = ([1, -1] as const).flatMap((side) =>
       [leaf, header].map((f): DoorFace => {
-        const face = doorFaceOn(x, side);
-        const fill = t?.[face]?.fill ?? 'print';
+        const face = side === 1 ? 'a' : 'b';
+        const fill = x.door[face]?.fill ?? 'print';
         const p = `${f.pos}${face.toUpperCase()}`;
         const pw = f.W + 2 * s.bleed;
         const ph = f.H + 2 * s.bleed;
@@ -103,7 +103,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
           fw: r1(pw),
           fh: r1(ph),
           fill,
-          motif: fill === 'print' ? (t?.[face]?.motif ?? null) : null,
+          motif: fill === 'print' ? (x.door[face]?.motif ?? null) : null,
           fileName: fill === 'print' ? printFileName(customer, p, f) : null,
         };
       }),
@@ -111,7 +111,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
     return [
       {
         id: x.id,
-        textileId: t?.id ?? x.id,
+        textileId: x.id,
         pos,
         a: x.a,
         b: x.b,
@@ -121,7 +121,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         leaf,
         header,
         faces,
-        own: (x.own ?? []).map((p) => ({ p, H: top })),
+        own: x.own.map((p) => ({ p, H: top })),
       },
     ];
   });

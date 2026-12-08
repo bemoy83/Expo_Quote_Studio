@@ -386,7 +386,7 @@ function doorTarget(v: Variant, e: Module, pen: Extract<Brush, { kind: 'opening'
 function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim: P | null): NextTarget {
   const r = placeTextileDoorClear(v, id, q, step, aim)
   if ('error' in r) return target(`tdoor:${id}:none`, () => line({ hint: r.error }))
-  const key = JSON.stringify([r.v.textiles.find((t) => t.id === id), r.v.freeDoors?.find((f) => f.id === r.door)])
+  const key = JSON.stringify([r.v.textiles.find((t) => t.id === id), r.v.textileDoors?.find((f) => f.id === r.door)])
   return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? DOOR_HELD : null }))
 }
 

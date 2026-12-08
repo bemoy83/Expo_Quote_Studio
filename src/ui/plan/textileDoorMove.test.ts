@@ -39,12 +39,12 @@ describe('a textile door moved with its grip', () => {
     const r = placed(base, t.id, [2.5, 2])
     const m = dragGrip(r.v, { type: 'door', door: 'textile', id: r.door }, [2.5, 2], [3.5, 3], false)!
     if ('error' in m) throw new Error(m.error)
-    expect(m.v.freeDoors?.map((f) => [f.from, f.to])).toEqual([[[3, 3], [4, 3]]])
+    expect(m.v.textileDoors?.map((f) => [f.from, f.to])).toEqual([[[3, 3], [4, 3]]])
     const w: Variant = { ...r.v, textiles: [{ id: 'w', from: [0, 4], to: [6, 4] }] }
     const n = dragGrip(w, { type: 'door', door: 'textile', id: r.door }, [2.5, 2], [2.5, 4], false)!
     if ('error' in n) throw new Error(n.error)
-    expect(n.v.freeDoors).toBeUndefined()
-    expect(textileDoors(n.v)[0].owner?.id).toBe('w')
+    expect(textileDoors(n.v)[0].jambs.map((j) => j.run.id)).toEqual(['w', n.v.textiles[1].id])
+    expect(n.v.textileDoors?.[0].id).toBe(r.door)
   })
   it('turns as a wall: alone round its middle, in a wall with the wall (Bjørn 6.12.2026)', () => {
     const t = textileDoorFloor(base, { x: 2.5, y: 2 })!
@@ -56,7 +56,7 @@ describe('a textile door moved with its grip', () => {
     expect(grips.filter((g) => gripWith(g.on, 'select', null)).map((g) => g.on.type)).toEqual(['turnDoor'])
     const m = dragGrip(r.v, turn.on, [3.25, 2.75], [2.0, 3.25], false)!
     if ('error' in m) throw new Error(m.error)
-    expect(m.v.freeDoors?.map((f) => [f.from, f.to])).toEqual([[[2.5, 1.5], [2.5, 2.5]]])
+    expect(m.v.textileDoors?.map((f) => [f.from, f.to])).toEqual([[[2.5, 1.5], [2.5, 2.5]]])
     // A Flex door in a free inner wall: the wall's turn grip
     const w = setOpening(paintWalls(base, [1, 2], [4, 2]), moduleKey([2, 2], [3, 2]), DOOR)
     expect(gripsOf(w, { openingId: openingsOf(w)[0].id }).map((g) => g.on.type)).toEqual(['door', 'turn'])

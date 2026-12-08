@@ -78,7 +78,7 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   const td = selection.textileDoorId ? textileDoors(v).find((x) => x.id === selection.textileDoorId) : undefined
   if (td) {
     const move: PlanGrip = { on: { type: 'door', door: 'textile', id: td.id }, kind: 'move', at: midOf(td.a, td.b) }
-    if (td.owner) return [move, ...turnGrips(v, { kind: 'textile', id: td.owner.id })]
+    if (td.jambs.length) return [move, ...turnGrips(v, { kind: 'textile', id: td.jambs[0].run.id })]
     const b = doorBox(td.a, td.b)
     return [move, { on: { type: 'turnDoor', id: td.id }, kind: 'rotate', at: [b.x1 + ROTATE_OUT, b.y1 + ROTATE_OUT] }]
   }
@@ -247,12 +247,12 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
 
 /** Byggeregel M6 for a textile door standing alone: its turn grip dragged round its middle, 90° a step. */
 function dragDoorTurn(v: Variant, id: string, p0: Point, q: Point): GripDraw | null {
-  const f = v.freeDoors?.find((x) => x.id === id)
+  const f = v.textileDoors?.find((x) => x.id === id)
   if (!f) return null
   const n = stepsOf(turnOf(midOf(f.from, f.to), p0, q), 90)
   const r = furthest(n, 0, (a) => (a ? turnFreeDoor(v, id, a) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }
-  const after = r.value.freeDoors!.find((x) => x.id === id)!
+  const after = r.value.textileDoors!.find((x) => x.id === id)!
   return { v: r.value, key: `turnDoor:${r.a}`, pill: { a: after.from, b: after.to, text: `${(((r.a * 90) % 360) + 360) % 360}°` }, select: { textileDoorId: id } }
 }
 
@@ -402,7 +402,7 @@ function dragTextileDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: 
   if (!d) return null
   const r = doorMoved(d.a, d.b, p0, q, (m) => moveTextileDoor(v, id, m, textileStepOf(fine, free)))
   if ('error' in r) return r
-  return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.freeDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
+  return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.textileDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
 }
 /** A room's grip dragged (R5): furniture it pushes into moved clear, as a release stores it; what the room gives up
  *  hatched, cell by cell; a door that had to move is told on release. */

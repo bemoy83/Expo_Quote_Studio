@@ -44,6 +44,10 @@ describe('Byggeregel X22: rom av tekstilvegger', () => {
       expect(x[inFace]?.fill).toBe('none');
       expect(x[inFace === 'a' ? 'b' : 'a']?.fill).toBeUndefined();
     }
+    // The door, a section of its own, too: its face toward the room
+    const [d] = made.v.textileDoors!;
+    expect(d[r.room.side === 1 ? 'a' : 'b']?.fill).toBe('none');
+    expect(d[r.room.side === 1 ? 'b' : 'a']?.fill).not.toBe('none');
     // Once: the same edit again makes no new room
     expect(closeTextileRooms(made.v, made.v)).toBeNull();
     expect(textileRoomAt(made.v, 2, 2)?.room.id).toBe(r.room.id);

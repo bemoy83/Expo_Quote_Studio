@@ -174,14 +174,13 @@ function onPost(t: Pick<FreeTextile, 'from' | 'to' | 'posts'>, o: Pick<FreeTexti
   return flagged(t) || flagged(o);
 }
 
-/** A run split at p into the part before (its id) and after (a new id), each holding its doors and posts at its own
- *  ends, and a 194 at p (Byggeregel X23). */
+/** A run split at p into the part before (its id) and after (a new id), each holding its posts at its own ends, and a
+ *  194 at p (Byggeregel X23). */
 function splitRun(t: FreeTextile, p: Point, id: string): [FreeTextile, FreeTextile] {
   const keep = (e: 'from' | 'to', x: FreeTextile): FreeTextile => {
-    const doors = (t.doors ?? []).filter((d) => d.end === e);
     const posts = [...(t.posts ?? []).filter((x) => x === e), e === 'from' ? 'to' : 'from'] as ('from' | 'to')[];
-    const { doors: _d, posts: _p, ...base } = x;
-    return { ...base, ...(doors.length ? { doors } : {}), posts };
+    const { posts: _p, ...base } = x;
+    return { ...base, posts };
   };
   return [keep('from', { ...t, to: p }), keep('to', { ...t, id, from: p })];
 }

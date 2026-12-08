@@ -5,7 +5,7 @@
 // foot. Each frame ends against its face and is bolted to it (two through bolts, each in a 505), as the door's header.
 import { RECIPES, doorOpening } from '../../foga/recipes';
 import { nodeReach } from '../../foga/nodes';
-import { dirOf, leftOf, pointOut, r3 } from '../geom';
+import { dirOf, leftOf, r3 } from '../geom';
 import { onFace, wallFaces } from '../flexFaces';
 import type { Point, Textile, Variant, Wall } from '../types';
 import { hasFabric } from './fill';
@@ -37,16 +37,8 @@ export const doorOut = (t: Pick<Textile, 'from' | 'to'>, d: { end: 'from' | 'to'
   return d.turn === 1 ? l : d.turn === -1 ? [-l[0], -l[1]] : u;
 };
 
-/** Where each door's jambs are drawn: the run's end, and one module out along the door's line. */
-function jambPoints(runs: readonly Textile[]): Point[] {
-  const M = doorModule();
-  return runs.flatMap((t) =>
-    (t.doors ?? []).flatMap((d) => {
-      const p = t[d.end];
-      return [p, pointOut(p, doorOut(t, d), M)];
-    }),
-  );
-}
+/** Where each door's jambs are drawn: its two points. */
+const jambPoints = (v: Partial<Pick<Variant, 'textileDoors'>>): Point[] => (v.textileDoors ?? []).flatMap((d) => [d.from, d.to]);
 
 /** Why a corner cannot be a 92LTX and gets a 194 (Byggeregel X7, X23), or null where the seamless 92LTX may stand. */
 export type PostReason = 'wall' | 'oneSided' | 'height' | 'door' | 'tee';
@@ -85,8 +77,8 @@ export interface TextilePost {
   forced?: PostReason;
 }
 
-type V = Pick<Variant, 'textiles' | 'walls' | 'objects'>;
-const cache = new WeakMap<readonly Textile[], { walls: readonly Wall[]; objects: Variant['objects']; out: Map<string, TextilePost & { ids: string[] }> }>();
+type V = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
+const cache = new WeakMap<readonly Textile[], { walls: readonly Wall[]; objects: Variant['objects']; doors: Variant['textileDoors']; out: Map<string, TextilePost & { ids: string[] }> }>();
 
 /** Where two lines cross: through a along u, and through b along w; null when parallel. */
 function crossing(a: Point, u: Point, b: Point, w: Point): Point | null {
@@ -108,7 +100,7 @@ export function textilePosts(v: V): Map<string, TextilePost> {
 
 function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
   const hit = cache.get(v.textiles);
-  if (hit && hit.walls === v.walls && hit.objects === v.objects) return hit.out;
+  if (hit && hit.walls === v.walls && hit.objects === v.objects && hit.doors === v.textileDoors) return hit.out;
   const drawn = nodeEnds(v);
   const runs = v.textiles.filter((t) => !t.counter);
   const end = (t: Textile, e: 'from' | 'to') => drawn.get(t.id)?.[e] ?? t[e];
@@ -126,7 +118,7 @@ function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
     const why = cornerReason(v.walls, a, b);
     if (why) want.set(k, why);
   }
-  for (const p of jambPoints(runs)) want.set(keyOf(p), 'door');
+  for (const p of jambPoints(v)) want.set(keyOf(p), 'door');
   const out = new Map<string, TextilePost & { ids: string[] }>();
   for (const [k, forced] of want) {
     const here = at.get(k) ?? [];
@@ -138,7 +130,7 @@ function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
     const p = node ?? (mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
     out.set(k, { p, ends: here.length, ids: here.map((x) => x.t.id), ...(forced ? { forced } : {}) });
   }
-  cache.set(v.textiles, { walls: v.walls, objects: v.objects, out });
+  cache.set(v.textiles, { walls: v.walls, objects: v.objects, doors: v.textileDoors, out });
   return out;
 }
 
@@ -165,7 +157,7 @@ export function postNode(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>, e: 'from'
 export const postRuns = (v: V): { p: Point; ids: string[] }[] => [...posts(v).values()].map(({ p, ids }) => ({ p, ids }));
 
 /** Is the 194 at p forced by a door's jamb (it cannot be a 92LTX there)? */
-export const doorPostAt = (v: Pick<Variant, 'textiles'>, p: Point) => jambPoints(v.textiles.filter((t) => !t.counter)).some((q) => keyOf(q) === keyOf(p));
+export const doorPostAt = (v: Partial<Pick<Variant, 'textileDoors'>>, p: Point) => jambPoints(v).some((q) => keyOf(q) === keyOf(p));
 
 /** Byggeregel X23: a 194 at the corner p (`on`), or the seamless 92LTX again: set on every run ending there. */
 export function setTextilePost(v: Variant, p: Point, on: boolean): Variant {

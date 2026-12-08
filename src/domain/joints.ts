@@ -6,7 +6,7 @@
 // never stored, it is read from where they stand like V10. The parts joined that way are a group: walls only, or
 // textile walls only. A group of walls joined to a wall that stands still (a stand wall or a room wall) is anchored. Pure.
 import { openingsOf, withOpenings } from './doorList';
-import { doorLinks } from './textile/door';
+import { doorLinks, textileDoors } from './textile/door';
 import { inOutline, textileRooms } from './textile/rooms';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
@@ -136,8 +136,12 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
         return { ...o, x, y, rot: (((o.rot + turn) % 360) + 360) % 360 };
       })
     : v.objects;
+  // Byggeregel X21: a textile door goes with the textile walls that are its jambs
+  const carried = new Set(textileDoors(v).filter((d) => d.jambs.some((j) => ts.has(j.run.id))).map((d) => d.id));
+  const doors = v.textileDoors?.map((d) => (carried.has(d.id) ? { ...d, from: shift(d.from), to: shift(d.to) } : d));
   const laid: Variant = {
     ...rest,
+    ...(doors ? { textileDoors: doors } : {}),
     objects,
     walls: rest.walls.map((w) => (breaks.has(w.id) ? { ...w, breaks: breaks.get(w.id) } : w)),
     textiles: [...rest.textiles, ...mounted, ...runs],

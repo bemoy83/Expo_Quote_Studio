@@ -819,10 +819,12 @@ og flyttes inn i regelen når den bygges.
   boltes i hver ende med to gjennomgående bolter i forborrede hull, hver i en 505 (876 505 22) skjøvet inn i karmens
   motstående kanal (boltens art.nr er en plassholder). Karmrammen går en halv profil forbi det tegnede punktet (ikke
   15 mm inn som en fri ende), så den flukter med blad og overstykke; har karmen ingen vegg som møter, får den fotplate etter X8, og
-  bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy. Duken på
-  blad og overstykke følger veggens sider: en side uten duk (X20) er uten duk der også, og hver ramme har sin trykkfil
-  (T1dA, T1oA …). De to veggene flyttes som én gruppe gjennom døren (M2), ingen ting kan stå i åpningen, og karmendene
-  har ikke endegrep. Tekstildør-pennen i Fabric (tast T, Bjørn 6.12.2026) setter døren i en frittstående tekstilvegg
+  bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy. Døren er
+  en egen seksjon med egen dekor på blad og overstykke (Bjørn 8.12.2026): når den settes i en vegg, tar den veggens
+  sider med seg (en side uten duk, X20, er uten duk der også), og siden endres så for seg. Hver ramme har sin trykkfil
+  (TD1dA, TD1oA …), og døren er like høy som den laveste veggen den henger i. De to veggene flyttes som én gruppe
+  gjennom døren (M2), og døren følger med; en vegg som strekkes bort fra døren, tar den med seg når ingen annen vegg
+  ender i punktet. Ingenting kan stå i åpningen, og karmendene har ikke endegrep. Tekstildør-pennen i Fabric (tast T, Bjørn 6.12.2026) setter døren i en frittstående tekstilvegg
   der den trykkes: dørmodulens start i hele meter, 250 med Fin og 10 mm med Fri. Pennen finner veggen eller åpningen
   innen 40 cm, som Flex-døra finner sin modul. Som en Flex-dør (D-regler, «sikte før
   slipp») dras pekeren ut før slipp: bladet slår mot siden pekeren er på og henger i karmen på halvdelen den er i;
@@ -856,8 +858,9 @@ og flyttes inn i regelen når den bygges.
   som en fri ende. Tas døren bort, når
   veggen hjørnet igjen.
   Dør-pennen i Flex setter bare dører og forheng i systemvegger. Viskelæret tar døren bort, og åpningen fylles
-  med tekstil igjen. Døren lagres på veggen den står etter (`Textile.doors`), den andre karmen leses av hvor neste vegg
-  i linjen begynner, en halv profil forbi åpningen. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
+  med tekstil igjen. Døren lagres for seg (`Variant.textileDoors`) med sine to tegnede punkter, og karmene leses av hva
+  som står i punktene, som alle koblinger: en tekstilvegg som ender der i linje eller i hjørne, en 194, en Flex-stolpe
+  eller en egen 194 (X23). Skisser fra filversjon 9, der døren sto på enden av en vegg, åpnes og gjøres om. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
   *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx` · test `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
@@ -867,10 +870,9 @@ og flyttes inn i regelen når den bygges.
   karmene og systemveggenes moduler, delt der én ender på en annen. Lagret er bare at det er et rom og navnet, funnet
   igjen ved døren og siden av den rommet ligger på. En ende som står med flaten mot en systemvegg (en ramme på
   standveggen eller en 194, inntil 40 mm fra linjen) lukker mot veggens linje. Navnet er Lager om ikke et annet er valgt (Bakrom, Lager,
-  Møterom i pillen). Når rommet blir til, settes duken på innsiden av veggene til «ingen duk» (X20) én gang, og døren
-  følger veggen den står i; toasten sier det, og Angre gjør rommet om til vegger igjen. Et klikk på gulvet velger
-  rommet, og et drag flytter det med veggene (M2) og det som står i det. Delete tar rommet bort med tekstilveggene og
-  dørene i dem; systemvegger står. Holdes veggene ikke lenger rundt et lukket område med døren, er det ikke noe rom.
+  Møterom i pillen). Når rommet blir til, settes duken på innsiden av veggene og døren til «ingen duk» (X20) én gang; toasten sier det, og Angre gjør rommet om til vegger igjen. Et klikk på gulvet velger
+  rommet, og et drag flytter det med veggene (M2), døren og det som står i det. Delete tar rommet bort med
+  tekstilveggene og døren; systemvegger står. Holdes veggene ikke lenger rundt et lukket område med døren, er det ikke noe rom.
   *Bjørn 6.12.2026 · kode `src/domain/textile/rooms.ts`, `src/ui/useCloseRooms.ts`, `src/ui/plan/layers/RoomLayer.tsx`, `src/ui/plan/pill/objects.tsx`, `src/domain/joints.ts` · test `src/domain/textile/rooms.test.ts`*
 - **X23 Stolpe 194.** Der tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er meningen eller
   mulig (X7), står en stolpe 194 i stedet for 92LTX (Bjørn 6.12.2026 og 8.12.2026): som 94, 40 × 40 med en Flex-kanal på
@@ -906,15 +908,14 @@ og flyttes inn i regelen når den bygges.
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm
   med Fri. Hver karm er en Flex-stolpe der, ellers en egen 194 på fotplate. Ingenting kan stå i modulen, og den må stå
-  på standen. Døren lagres for seg (`Variant.freeDoors`). Tegnes en tekstilvegg som ender i et av dørens punkter, i
-  linje eller i hjørne, tas døren over av veggen med samme slag og hengsel, og den andre karmen leses av hvor ting
-  står, som for alle dører. Tas veggen bort, blir døren stående alene igjen. Pillen sier «frittstående», og Delete tar
+  på standen. Tegnes en tekstilvegg som ender i et av dørens punkter, i linje eller i hjørne, er den karmen der fra da
+  av; døren er den samme seksjonen, med samme slag, hengsel og dekor. Tas veggen bort, står døren alene igjen. Pillen sier «frittstående», og Delete tar
   døren bort.
   **Flytt og roter** (Bjørn 6.12.2026, som Flex-døra i D8): i Velg dras tekstildøren selv; med Tekstildør-pennen har den
   et flyttegrep midt i åpningen. Døren tas ut (åpningen fylles igjen, som Delete), og settes der den slippes, slik
   pennen ville satt den der: i en tekstilvegg, i en åpning, ut fra en fri ende eller alene på gulvet, i hele meter, 250
   med Fin og 10 mm med Fri. Den beholder slagsiden og hengselenden og følger D7; kan den ikke stå der, stopper den på
-  siste plass bakover langs draget. Planen viser resultatet før slipp, og døren er fortsatt valgt etterpå. Roter gjør
+  siste plass bakover langs draget. Den er den samme seksjonen etterpå, med sin egen dekor. Planen viser resultatet før slipp, og døren er fortsatt valgt etterpå. Roter gjør
   det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
   *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`*
 

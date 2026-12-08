@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
-import { placeTextileDoor, removeTextileDoor, textileDoors } from '../../domain/textile/door';
-import { groupOf } from '../../domain/joints';
+import { carryDoors, placeTextileDoor, removeTextileDoor, textileDoors } from '../../domain/textile/door';
+import { groupOf, moveTextileGroup } from '../../domain/joints';
 import type { Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
@@ -24,26 +24,31 @@ describe('Byggeregel X21: tekstildør', () => {
     const turned = (aim: [number, number]) => {
       const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2], 'metre', aim);
       if ('error' in r) throw new Error(r.error);
-      return r.v.textiles[0].doors;
+      const { swing, hinge } = r.v.textileDoors![0];
+      return { swing, hinge };
     };
     // Module 2–3, opening 2,02–2,98: under 0,15 m from the line the defaults, else the side and the jamb of the pointer's half
-    expect(turned([2.2, 2.1])).toEqual([{ end: 'to', swing: 1 }]);
-    expect(turned([2.2, 2.6])).toEqual([{ end: 'to', swing: 1 }]);
-    expect(turned([2.2, 1.4])).toEqual([{ end: 'to', swing: -1 }]);
-    expect(turned([2.8, 1.4])).toEqual([{ end: 'to', swing: -1, hinge: -1 }]);
+    expect(turned([2.2, 2.1])).toEqual({ swing: 1 });
+    expect(turned([2.2, 2.6])).toEqual({ swing: 1 });
+    expect(turned([2.2, 1.4])).toEqual({ swing: -1 });
+    expect(turned([2.8, 1.4])).toEqual({ swing: -1, hinge: -1 });
     // Where it goes is the press, not the pointer
     const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2], 'metre', [4, 1]);
     expect('error' in r ? null : [r.a, r.b]).toEqual([[2.02, 2], [2.98, 2]]);
   });
-  it('splits the wall at the door: two runs with the opening between, the door on the first', () => {
+  it('splits the wall at the door: two runs with the door, a section of its own, between', () => {
     const v = placed(wall);
     expect(v.textiles.map((t) => [t.from, t.to])).toEqual([
       [[1, 2], [2, 2]],
       [[3, 2], [5, 2]],
     ]);
     const [d] = textileDoors(v);
-    expect(d).toMatchObject({ a: [2.02, 2], b: [2.98, 2], other: { id: v.textiles[1].id } });
-    expect(d.door.swing).toBe(1);
+    expect(d).toMatchObject({ a: [2.02, 2], b: [2.98, 2] });
+    expect(d.door).toEqual({ id: 'td1', from: [2, 2], to: [3, 2], swing: 1 });
+    expect(d.jambs.map((j) => [j.run.id, j.end, j.corner])).toEqual([
+      ['f1', 'to', false],
+      [v.textiles[1].id, 'from', false],
+    ]);
   });
   it('the side frames end exactly at the opening; leaf and header are 43TX frames with hinges and bolts', () => {
     const res = run(placed(wall));
@@ -72,17 +77,36 @@ describe('Byggeregel X21: tekstildør', () => {
     expect(t.qty).toBe(1);
     expect(t.price).toBeGreaterThan(0);
   });
-  it('a print file per face of leaf and header; an inside without textile has none (X20)', () => {
+  it('a print file per face of leaf and header, from the wall it was put in; an inside without textile has none (X20)', () => {
     const v = placed({ ...wall, textiles: [{ ...wall.textiles[0], b: { fill: 'none' } }] });
+    expect(v.textileDoors![0].b).toEqual({ fill: 'none' });
     const rows = textileRows(run(v).production).map((r) => r.pos);
-    expect(rows).toEqual(expect.arrayContaining(['T1dA', 'T1oA']));
-    expect(rows).not.toContain('T1dB');
+    expect(rows).toEqual(expect.arrayContaining(['TD1dA', 'TD1oA']));
+    expect(rows).not.toContain('TD1dB');
+  });
+  it('is a section of its own: its decor changes on its own, not with the walls (Bjørn 8.12.2026)', () => {
+    const v = placed(wall);
+    const own: Variant = { ...v, textileDoors: [{ ...v.textileDoors![0], a: { fill: 'print', motif: 'm1' } }] };
+    const [d] = run(own).production.doors;
+    expect(d.faces.filter((f) => f.face === 'a').map((f) => f.motif)).toEqual(['m1', 'm1']);
+    expect(own.textiles.every((t) => !t.a)).toBe(true);
   });
   it('the two runs move as one group through the door, and taking the door away joins them again', () => {
     const v = placed(wall);
     expect(groupOf(v, { kind: 'textile', id: 'f1' }).textiles).toHaveLength(2);
     const back = removeTextileDoor(v, textileDoors(v)[0].id);
     expect(back.textiles).toEqual([{ id: 'f1', from: [1, 2], to: [5, 2] }]);
+  });
+  it('goes with its walls: moved with the group, or one wall stretched away from it (carryDoors)', () => {
+    const v = placed(wall);
+    const moved = moveTextileGroup(v, RULES, 'f1', 0, 1)!;
+    expect(moved.textileDoors!.map((d) => [d.from, d.to])).toEqual([[[2, 3], [3, 3]]]);
+    // The first wall drawn shorter from its far end: the door stays, the wall still ends at it
+    const kept = carryDoors(v, { ...v, textiles: v.textiles.map((t) => (t.id === 'f1' ? { ...t, from: [1.5, 2] as [number, number] } : t)) });
+    expect(kept.textileDoors![0].from).toEqual([2, 2]);
+    // Its door end pulled back with nothing else there: the door goes along
+    const pulled = carryDoors(v, { ...v, textiles: v.textiles.filter((t) => t.id !== 'f1').concat({ id: 'f1', from: [1, 2], to: [1.5, 2] }) });
+    expect(pulled.textileDoors![0]).toMatchObject({ from: [1.5, 2], to: [2.5, 2] });
   });
   it('refused where a side would be shorter than the shortest wall, or the wall is too low', () => {
     expect(placeTextileDoor({ ...wall, textiles: [{ id: 'f1', from: [1, 2], to: [2.2, 2] }] }, RULES, 'f1', [1.6, 2])).toHaveProperty('error');

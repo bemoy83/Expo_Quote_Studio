@@ -6,8 +6,7 @@ import type { FreeTextile, TextileFace, Variant } from '../types';
 import { resizeFreeTextile, runLength, runNormal, type FaceKey } from './free';
 import { fullTextileHeight, updateTextile } from './inFrame';
 import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
-import { freeDoorOf, textileDoors } from './door';
-import { nextId } from '../ids';
+import { doorAtPoint } from './door';
 import { r3 } from '../geom';
 
 const EPS = 1e-6;
@@ -15,34 +14,23 @@ const EPS = 1e-6;
 /** Take textile wall `id` away. At a 194 it ended on (Byggeregel X23), two runs left in line are one run again, and a run
  *  left alone there has no post. */
 export function removeTextile(v: Variant, id: string): Variant {
+  // Its doors stay where they stand, sections of their own (Bjørn 6.12.2026: draw in any order)
   const gone = v.textiles.find((t) => t.id === id);
-  // Its doors stay where they stood, on their own (Bjørn 6.12.2026: draw in any order); a wall at the other jamb takes
-  // them over again (adoptDoors)
-  const ids = (v.freeDoors ?? []).map((f) => f.id);
-  const kept = textileDoors(v)
-    .filter((d) => d.owner?.id === id)
-    .map((d) => {
-      const f = freeDoorOf(d, nextId(ids, 'td'));
-      ids.push(f.id);
-      return f;
-    });
-  if (kept.length) v = { ...v, freeDoors: [...(v.freeDoors ?? []), ...kept] };
   let textiles = v.textiles.filter((t) => t.id !== id);
   for (const p of gone ? [gone.from, gone.to] : []) {
     const at = textiles.filter((t) => !t.counter && (same(t.from, p) || same(t.to, p)));
     const flagged = at.some((t) => (t.posts ?? []).some((e) => same(t[e], p)));
     if (!flagged) continue;
     const [x, y] = at;
-    if (at.length === 2 && inLine(x, y) && !hasDoorAt(x, p) && !hasDoorAt(y, p)) {
-      // One run again, as drawn: the first keeps its id, faces and the far ends' doors and posts
+    if (at.length === 2 && inLine(x, y) && !doorAtPoint(v, p)) {
+      // One run again, as drawn: the first keeps its id, faces and the far ends' posts
       const xFar: 'from' | 'to' = same(x.from, p) ? 'to' : 'from';
       const yFar: 'from' | 'to' = same(y.from, p) ? 'to' : 'from';
       const joined = { ...x, [xFar === 'from' ? 'to' : 'from']: y[yFar] };
       const keep = (e: 'from' | 'to') => (e === xFar ? (x.posts ?? []).includes(xFar) : (y.posts ?? []).includes(yFar));
       const posts = (['from', 'to'] as const).filter(keep);
-      const doors = [...(x.doors ?? []).filter((d) => d.end === xFar), ...(y.doors ?? []).filter((d) => d.end === yFar).map((d) => ({ ...d, end: xFar === 'from' ? ('to' as const) : ('from' as const) }))];
-      const { posts: _p, doors: _d, ...base } = joined;
-      const one = { ...base, ...(posts.length ? { posts } : {}), ...(doors.length ? { doors } : {}) };
+      const { posts: _p, ...base } = joined;
+      const one = { ...base, ...(posts.length ? { posts } : {}) };
       textiles = textiles.filter((t) => t.id !== y.id).map((t) => (t.id === x.id ? one : t));
     } else if (at.length < 2) {
       textiles = textiles.map((t) => {
@@ -62,7 +50,6 @@ const inLine = (a: FreeTextile, b: FreeTextile) => {
   const [bx, by] = [b.to[0] - b.from[0], b.to[1] - b.from[1]];
   return Math.abs(ax * by - ay * bx) < 1e-9;
 };
-const hasDoorAt = (t: FreeTextile, p: readonly number[]) => (t.doors ?? []).some((d) => same(t[d.end], p));
 
 /** Byggeregel X18 (43TX always has two faces; where it stands decides which are seen): the faces of textile wall `id` that are
  *  seen, A and B on foot plates, only the one out from the wall when it is mounted. */
