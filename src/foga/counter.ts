@@ -8,6 +8,7 @@
 // sit 10 mm in from the outer face, so the outer size is the nodes' c/c + 20.
 import type { CounterRecipe } from './recipes';
 import { FLEX_CHANNEL, railDepth, railHeight } from './profiles';
+import { endSeats } from './couplings';
 
 export type Range = readonly [number, number];
 export interface Box3 {
@@ -336,7 +337,7 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     profiles: [...posts, ...rails],
     plates,
     boards,
-    couplings: rails.length * 2 * r.coupling.perEnd,
+    couplings: rails.reduce((a, x) => a + 2 * endSeats(x.code), 0),
   };
 }
 

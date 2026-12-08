@@ -6,6 +6,7 @@ import { RECIPES, type TextileFrameRecipe } from '../../foga/recipes';
 import type { FrameParts } from '../../foga/structure';
 import type { InFrameParams } from '../../rules/rules';
 import type { FramePiece } from './inFrame';
+import { endSeats } from '../../foga/couplings';
 
 export type { FrameParts };
 
@@ -32,7 +33,7 @@ export function frameParts(r: TextileFrameRecipe, railCuts: readonly number[], s
     ...(spliced.size ? { spliced: [...spliced] } : {}),
     braces,
     loose: kept,
-    couplings: kept.filter(([c]) => connectors.has(c)).reduce((a, [, q]) => a + q, 0) + braces.qty * 2 * r.braceCoupling.perEnd,
+    couplings: kept.filter(([c]) => connectors.has(c)).reduce((a, [, q]) => a + q, 0) + braces.qty * 2 * endSeats(r.brace),
   };
 }
 

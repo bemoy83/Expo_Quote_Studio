@@ -12,8 +12,9 @@ export interface WallRecipe {
   /** Rails sit between two posts: length = cc − post width. */
   topRail: string;
   bottomRail: string;
-  /** Coupling at each end of a top or bottom rail, into the post channel. Stored mounted: rail + couplings is one piece. */
-  railCoupling: { code: string; perEnd: number };
+  /** Coupling in each end of a top or bottom rail, into the post channel, as many as the rail's end takes
+   *  (foga/couplings.ts endSeats). Stored mounted: rail + couplings is one piece. */
+  railCoupling: string;
   /** Plate per walled module, ordered per RAL. Size is the order size (lysåpning 960 × 2420 + channel). */
   plate: { code: string; w: number; h: number };
   /** Støtteplate under a post of a wall that stands free (no takdrager frame), across the wall, by the same rule as
@@ -24,7 +25,7 @@ export interface WallRecipe {
    *  `joint` inside, the old top rail stays as the middle rail, and a new `topRail` (292, 80 high) with `coupling` at
    *  each end tops the upper felt. Stored mounted: the piece with its 609, and the rail with its couplings. `wire`: a
    *  ceiling wire is fixed in the top rail's channel with an eyebolt in a bevel nut 503 (Byggeregel S10). */
-  raise: { joint: string; topRail: string; coupling: { code: string; perEnd: number }; wire: { eyebolt: string; nut: string } };
+  raise: { joint: string; topRail: string; coupling: string; wire: { eyebolt: string; nut: string } };
 }
 
 /** Foot plate, size along and across the wall it holds, mm. */
@@ -65,7 +66,7 @@ export interface TextileFrameRecipe {
   /** A frame reaching over the wall it hangs on is held from the ceiling (Byggeregel X14): a wire per support, fixed
    *  in the top rail with a through-eyebolt (placeholder until the article is known). */
   wire: { eyebolt: string };
-  braceCoupling: { code: string; perEnd: number };
+  braceCoupling: string;
   /** On a system wall: brackets fixing the frame to the wall post (one side in 43TX, the other in 94). Supplied with
    *  screw and 503. As many as foot plates by the same rule (Bjørn 21.11.2026), except that a frame on a wall always
    *  has two of its own: one bracket cannot hold it upright the way one wide foot plate holds a short frame; a 92LTX
@@ -115,9 +116,9 @@ export const minLength = (s: SupportRule) => s.minFrom - (s.slack ?? 0);
 export interface BeamRecipe {
   /** Takdrager profile; one piece per beam length (max 6 m, see rules.beam.max), cut between the posts. */
   profile: string;
-  /** Couplings at each end into the post channel. 292 is 80 high: one in the top and one in the bottom chamber.
+  /** Couplings at each end into the post channel, one in each outer chamber of the 292 (foga/couplings.ts endSeats).
    *  Stored mounted: each beam length + its couplings is one piece. */
-  coupling: { code: string; perEnd: number };
+  coupling: string;
   /** Hook a beam end hangs on another beam or a wall's top rail 92 with (Bjørn 10.11.2026, calc/beams/beamHooks.ts): `profile`
    *  set as a T over the beam or rail, a `top` mm piece lying on it fixed with `screw` into a `nut` in its top channel,
    *  and a `leg` mm piece down its side per side a beam hangs from, its channel taking that beam's couplings. Picked
@@ -158,7 +159,7 @@ export interface ShelfRecipe {
   end: string;
   twin: string;
   bracket: number;
-  coupling: { code: string; perBracket: number };
+  coupling: string;
   board: { code: string; w: number; d: number; t: number };
   /** In an inner corner (Byggeregler H9–H12): the post's face channel there is taken by the other wall, so the corner
    *  end rests on `rail` (01) hung on the other wall's face with `hook` over its top rail. Alone: a `short` piece of
@@ -211,7 +212,7 @@ export interface CounterRecipe {
   face: number;
   joint: number;
   bottomRail: string;
-  coupling: { code: string; perEnd: number };
+  coupling: string;
   plate: string;
   board: { code: string; t: number };
   height: number;
@@ -299,10 +300,10 @@ export const RECIPES: Recipes = {
     footprint: { along: 40, across: 40 },
     topRail: '92',
     bottomRail: '91',
-    railCoupling: { code: '600', perEnd: 1 },
+    railCoupling: '600',
     plate: { code: 'HDF', w: 976, h: 2440 },
     support: { foot: { code: '750', along: 80, across: 500 }, pin: '795', rule: SUPPORT },
-    raise: { joint: '609', topRail: '292', coupling: { code: '600', perEnd: 2 }, wire: { eyebolt: 'Øyebolt M5', nut: '503' } },
+    raise: { joint: '609', topRail: '292', coupling: '600', wire: { eyebolt: 'Øyebolt M5', nut: '503' } },
   },
   textileDoor: {
     leaf: { w: 950, h: 2090 },
@@ -322,7 +323,7 @@ export const RECIPES: Recipes = {
     brace: '90',
     spliceBrace: 150,
     wire: { eyebolt: 'Gjennomgående øyebolt' },
-    braceCoupling: { code: '600', perEnd: 1 },
+    braceCoupling: '600',
     // Byggeregel X19 (Bjørn 29.11.2026): 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
     wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 } }, placeholder: 'kobling-tbd' },
     counter: { fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 }, bridge: { profile: '01', length: 60, holes: [20, 10], screw: 'M5 × 10', nut: '503' } },
@@ -336,10 +337,10 @@ export const RECIPES: Recipes = {
       support: { ...SUPPORT, slack: metreGap(RULES.textile.inFrame) },
     },
   },
-  beam: { profile: '292', coupling: { code: '600', perEnd: 2 }, hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' }, lift: { profile: '94', length: 80, post: '609', hook: '600' }, half: { profile: '92', length: 80 } },
+  beam: { profile: '292', coupling: '600', hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' }, lift: { profile: '94', length: 80, post: '609', hook: '600' }, half: { profile: '92', length: 80 } },
   door: { leaf: 2000, floorGap: 20, topGap: 10, curtainBottomRail: '92', frame: '292', hinge: { code: '403', fromEnd: 150 }, lock: { code: '410', height: 1000 } },
   // Bjørn 8.11.2026: 91F at the ends, 91FF between, 290 mm, one 600 into the post; board 18 × 300 × 976 into the post's inner corner
-  shelf: { end: '91F', twin: '91FF', bracket: 290, coupling: { code: '600', perBracket: 1 }, board: { code: 'HYLLEPLATE', w: 976, d: 300, t: 18 },
+  shelf: { end: '91F', twin: '91FF', bracket: 290, coupling: '600', board: { code: 'HYLLEPLATE', w: 976, d: 300, t: 18 },
     // Bjørn 10.11.2026 (STL «enkel hylle» and «hjørnehyller» in a system corner): 01 with 01-kanal-krok, 91 × 80 or
     // 91FF; boards 960 × 290 («hjørne hylleplate», Bjørn 25.11.2026: its back rail stands behind it), 655 × 300 («2/3»)
     corner: {
@@ -372,7 +373,7 @@ export const RECIPES: Recipes = {
     face: 10,
     joint: 20,
     bottomRail: '92',
-    coupling: { code: '600', perEnd: 1 },
+    coupling: '600',
     plate: 'HDF',
     board: { code: 'FIBRAPLAST6', t: 6 },
     height: 1040,
