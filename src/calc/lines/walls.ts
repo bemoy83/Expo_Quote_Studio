@@ -3,10 +3,7 @@
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.
 import { lowPostsIn, raisedPostsIn, wallPosts } from '../../domain/walls';
-import { plateWidth, raiseRails, wallSection } from '../../foga/section';
-import { raisePlate } from '../../foga/plates';
-import { RECIPES } from '../../foga/recipes';
-import { spanBetween } from '../../foga/nodes';
+import { plateWidth, raiseRails, upperFeltOf, wallSection } from '../../foga/section';
 import { ITEM } from '../../pricing/data';
 import { raiseTop, standardPost } from '../../rules/rules';
 import type { Use } from '../../pricing/model';
@@ -78,17 +75,10 @@ export function lowLines(c: CalcContext): CalcLine[] {
     const mods = low.filter((m) => m.low === len);
     const nPosts = posts.filter((p) => p.post === len).length;
     const widths = countBy(mods.map((m) => String(Math.round(m.cc * 1000))));
-    const plateH = wallSection(len, c.sizes.postLength).felts[0].plate;
+    const section = wallSection(len, c.sizes.postLength);
     const uses: Use[] = [
-      { id: ITEM.lowPost(len), qty: nPosts },
-      ...[...widths].flatMap(([mm, n]): Use[] => {
-        const cc = Number(mm);
-        return [
-          ...[...countBy(wallSection(len, c.sizes.postLength).rails.map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: k * n })),
-          { id: ITEM.lowPlate(plateWidth(cc), plateH), qty: n },
-          ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: 2 * n }, { id: ITEM.plateCut, qty: n }] : []),
-        ];
-      }),
+      { id: ITEM.post(len), qty: nPosts },
+      ...[...widths].flatMap(([mm, n]) => c.sectionUses(section, Number(mm), n)),
       { id: ITEM.module, qty: mods.length },
     ];
     const lm = mods.reduce((a, m) => a + m.cc, 0);
@@ -111,27 +101,18 @@ export function raiseLines(c: CalcContext): CalcLine[] {
   return lengths.map((len) => {
     const mods = raised.filter((m) => m.raise!.len === len);
     const nPosts = posts.filter((p) => p.raise === len).length;
-    // Per module width (mm): its 292 top rail, upper plate, and the rail's cut in a short module (V1)
+    // Per module width (mm): what the section builds over the joint, its rails and upper plate (V18, V20, V25)
     const widths = countBy(mods.map((m) => String(Math.round(m.cc * 1000))));
+    const post = standardPost(c.rules);
+    const upper = { rails: raiseRails(post, len), felts: [upperFeltOf(post, len)] };
     const uses: Use[] = [
       { id: ITEM.raisePost(len), qty: nPosts },
-      ...[...widths].flatMap(([mm, n]): Use[] => {
-        const cc = Number(mm);
-        const plate = raisePlate({ plate: '', len, cc }, RECIPES, c.sizes);
-        return [
-          ...raiseRails(standardPost(c.rules), len).map((x): Use => ({ id: ITEM.rail(x.profile, spanBetween(cc, RECIPES.wall.post)), qty: n })),
-          { id: ITEM.raisePlate(plate.w, plate.h), qty: n },
-          ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: n }] : []),
-        ];
-      }),
+      ...[...widths].flatMap(([mm, n]) => c.sectionUses(upper, Number(mm), n)),
       { id: ITEM.raiseModule, qty: mods.length },
     ];
     // Byggeregel V20: toward a neighbour, the organiser's plate back to back with a coloured one, a plate swap each
     const back = mods.filter((m) => c.back.has(m));
-    for (const m of back) {
-      const plate = raisePlate({ plate: '', len, cc: Math.round(m.cc * 1000) }, RECIPES, c.sizes);
-      uses.push({ id: ITEM.raisePlate(plate.w, plate.h), qty: 1 });
-    }
+    for (const m of back) uses.push({ id: ITEM.plate(plateWidth(Math.round(m.cc * 1000)), upper.felts[0].plate), qty: 1 });
     if (back.length) uses.push({ id: ITEM.plateSwap, qty: back.length });
     const lm = mods.reduce((a, m) => a + m.cc, 0);
     const top = raiseTop(len, c.rules);

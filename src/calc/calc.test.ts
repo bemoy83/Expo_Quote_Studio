@@ -26,10 +26,10 @@ const item = (id: string) => DEFAULT_PRICING.items.get(id)!;
 const sumOf = (uses: [string, number][], k: 'cost' | 'price') => uses.reduce((a, [id, n]) => a + item(id)[k] * n, 0);
 /** R1's back wall: 9 modules on 10 posts, each module a plate, a top and a bottom rail, and montering. */
 const R1_WALL: [string, number][] = [
-  [ITEM.plate, 9],
+  [ITEM.plate(976, 2440), 9],
   [ITEM.rail('92', 960), 9],
   [ITEM.rail('91', 960), 9],
-  [ITEM.post, 10],
+  [ITEM.post(), 10],
   [ITEM.module, 9],
 ];
 /** Catalog products sell at their fixed OMS price; the cost engine gives cost and time (Bjørn 7.11.2026). */
@@ -428,7 +428,7 @@ describe('stand walls the organiser pays (docs/vegger.md)', () => {
     // Platebytte at its catalog price; cost is a plate and the swap per metre
     const l = lines(res).find((x) => x.artnr === '6125-5007')!;
     expect(l).toMatchObject({ qty: 3, price: 400, payer: 'utstiller', foga: true });
-    expect(l.cost).toBeCloseTo(3 * (item(ITEM.plate).cost + item(ITEM.plateSwap).cost));
+    expect(l.cost).toBeCloseTo(3 * (item(ITEM.plate(976, 2440)).cost + item(ITEM.plateSwap).cost));
     expect(res.keyFigures.swapLm).toBe(3);
     // The picker takes the three blue plates, nothing of the wall itself
     expect(picked(res, '5007')).toBe(3);

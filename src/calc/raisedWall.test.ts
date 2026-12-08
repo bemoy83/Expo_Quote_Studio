@@ -71,7 +71,7 @@ describe('V22 the raise on the quote', () => {
     const line = lines(raised).find((l) => l.artnr === '6124-540')!;
     expect(line).toMatchObject({ qty: 3, unit: 'lm', strategy: 'sum', payer: 'utstiller' });
     const plate = raisePlate({ plate: '', len: 540 }, RECIPES, bomSizes(RULES));
-    const cost = item(ITEM.raisePost(540)).cost * 4 + (item(ITEM.rail('292', 960)).cost + item(ITEM.raisePlate(plate.w, plate.h)).cost + item(ITEM.raiseModule).cost) * 3;
+    const cost = item(ITEM.raisePost(540)).cost * 4 + (item(ITEM.rail('292', 960)).cost + item(ITEM.plate(plate.w, plate.h)).cost + item(ITEM.raiseModule).cost) * 3;
     expect(line.cost!).toBeCloseTo(cost);
     // The wall line below is as before
     expect(lines(raised).find((l) => l.artnr === '6120-9010')!.sum).toBe(lines(island).find((l) => l.artnr === '6120-9010')!.sum);

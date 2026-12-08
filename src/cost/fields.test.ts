@@ -29,7 +29,7 @@ describe('kostgrunnlag fields', () => {
     expect(fields.find((f) => f.path === 'parametere.owned.groups.profile.usesPerYear')).toMatchObject({ status: 'kalibrert' });
     expect(fields.find((f) => f.path === 'parametere.cut.waste')).toMatchObject({ rule: 2 });
     expect(fields.find((f) => f.path === 'parametere.cut.waste')?.unused).toBeFalsy();
-    expect(fields.find((f) => f.path === 'tider.stolpe-94.plukk')).toMatchObject({ status: 'kalibrert', value: 0.34 });
+    expect(fields.find((f) => f.path === 'tider.stolpe-94-2490.plukk')).toMatchObject({ status: 'kalibrert', value: 0.34 });
   });
 
   it('a row filled into an older own list is example numbers until given a price, then the owner\'s', () => {
@@ -52,9 +52,9 @@ describe('kostgrunnlag fields', () => {
       B,
       [
         { field: at('parametere.indirect'), value: 0.12, note: { status: 'Bjørn', kilde: 'Regnskap 2026', dato: '2026-11-08' } },
-        { field: at('tider.stolpe-94.plukk'), value: 0.5 },
+        { field: at('tider.stolpe-94-2490.plukk'), value: 0.5 },
         { field: at('prisliste Egne innkjøp (eksempelpriser) TRYKK-BLACKBACK'), value: 224 },
-        { field: at('oppskrifter.stolpe-94.parts.0'), value: 2.5 },
+        { field: at('oppskrifter.stolpe-94-2490.parts.0'), value: 2.5 },
         { field: at('katalog.kost.mob.'), value: 0.5 },
         { field: at('ordrekost.administrasjon.personMinutes'), value: 30 },
       ],
@@ -64,16 +64,16 @@ describe('kostgrunnlag fields', () => {
     const b = r.basis;
     expect(b.version).toBe('2026-11 B');
     expect(b.params.indirect).toBe(0.12);
-    expect(b.times['stolpe-94']).toEqual({ plukk: 0.5, vask: 0.34, transport: 0.34 });
-    expect(b.recipes['stolpe-94'].parts![0]).toEqual(['94', 2.5]);
+    expect(b.times['stolpe-94-2490']).toEqual({ plukk: 0.5, vask: 0.34, transport: 0.34 });
+    expect(b.recipes['stolpe-94-2490'].parts![0]).toEqual(['94', 2.5]);
     expect(b.catalog.cost['mob.']).toBe(0.5);
     expect(b.orderCosts.find((o) => o.id === 'administrasjon')!.personMinutes).toBe(30);
     const after = basisFields(b);
     const f = (path: string) => after.find((x) => x.path === path)!;
     expect(f('parametere.indirect')).toMatchObject({ own: true, status: 'Bjørn', source: 'Regnskap 2026' });
     expect(f('parametere.owned.interest').own).toBe(false);
-    expect(f('tider.stolpe-94.vask').own).toBe(true);
-    expect(f('tider.veggplate.vask').own).toBe(false);
+    expect(f('tider.stolpe-94-2490.vask').own).toBe(true);
+    expect(f('tider.veggplate-976x2440.vask').own).toBe(false);
     expect(pricingFrom(b).code).not.toBe(DEFAULT_PRICING.code);
     // Stored and read again, the same
     const again = parseBasis(serializeBasis(b));

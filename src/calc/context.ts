@@ -15,7 +15,8 @@ import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
 import { RECIPES } from '../foga/recipes';
 import { spanBetween } from '../foga/nodes';
-import { plateWidth, wallSection } from '../foga/section';
+import { openingSection, plateWidth, wallSection, type WallSection } from '../foga/section';
+import { fromStock } from '../foga/plateBank';
 import type { FogaStructure } from '../foga/structure';
 import { catalogOwn, ITEM, type PricingData } from '../pricing/data';
 import { priceLine, type Use } from '../pricing/model';
@@ -91,8 +92,11 @@ export interface CalcContext {
   /** A wall module's share of the posts of its builder. */
   share: (nPosts: number, nMods: number) => number;
   ourShare: number;
-  /** Rails, posts and handling of `n` wall modules. */
-  moduleUses: (n: number, postShare?: number) => Use[];
+  /** What `n` modules `cc` mm c/c of a section are built of (plan step 6, one builder for every wall height and the
+   *  header): its rails between the posts, the plate of each felt, and the cutting of both in a shorter module. */
+  sectionUses: (s: Pick<WallSection, 'rails' | 'felts'>, cc: number, n: number) => Use[];
+  /** The header over `n` doors or curtains with its share of the posts and putting each up (D2). */
+  openingUses: (n: number, curtain: boolean) => Use[];
   /** Plates, rails, posts and handling of these walled modules, a shorter one (Byggeregel V1) with its rails and plate
    *  cut, and the cutting. */
   wallUses: (mods: readonly { cc: number }[], postShare?: number) => Use[];
@@ -232,33 +236,29 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   // Lav vegg stands on its own shorter posts (lowLines): they are not shared with the standard modules
   const lowPoints = lowPostsIn(wallPosts(ours, all.segments));
   const ourShare = share(ourPoints.size - lowPoints.filter((p) => ourPoints.has(pointKey(p.at))).length, ours.filter((m) => m.low === undefined).length);
-  const rail = (code: string) => ITEM.rail(code, spanBetween(sizes.cc, RECIPES.wall.post));
-  // The rails of a standard module, top first, as its section has them (foga/section.ts)
-  const standardRails = wallSection(sizes.postLength, sizes.postLength).rails.map((x) => x.profile).toReversed();
-  const moduleUses = (n: number, postShare = ourShare): Use[] => [
-    ...standardRails.map((code) => ({ id: rail(code), qty: n })),
-    { id: ITEM.post, qty: n * postShare },
-    { id: ITEM.module, qty: n },
-  ];
-  const wallUses = (list: readonly { cc: number }[], postShare = ourShare): Use[] => {
-    const whole = list.filter((m) => m.cc >= rules.wall.span.max - 1e-6).length;
-    const short = countBy(list.filter((m) => m.cc < rules.wall.span.max - 1e-6).map((m) => String(Math.round(m.cc * 1000))));
-    const cut = [...short].flatMap(([k, n]): Use[] => {
-      const cc = Number(k);
-      return [
-      { id: ITEM.cutPlate(plateWidth(cc)), qty: n },
-      ...standardRails.map((code) => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: n })),
-      ];
-    });
-    const nShort = list.length - whole;
+  // The standard module's section, from the post's foot (foga/section.ts)
+  const standardSection = wallSection(sizes.postLength, sizes.postLength);
+  const sectionUses = (s: Pick<WallSection, 'rails' | 'felts'>, cc: number, n: number): Use[] => {
+    const short = cc < sizes.cc;
+    const cut = s.felts.filter((f) => fromStock(plateWidth(cc), f.plate)?.cut).length;
     return [
-      ...(whole ? [{ id: ITEM.plate, qty: whole }, ...standardRails.map((code) => ({ id: rail(code), qty: whole }))] : []),
-      ...cut,
-      { id: ITEM.post, qty: list.length * postShare },
-      { id: ITEM.module, qty: list.length },
-      ...(nShort ? [{ id: ITEM.railCut, qty: 2 * nShort }, { id: ITEM.plateCut, qty: nShort }] : []),
+      ...[...countBy(s.rails.toReversed().map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: k * n })),
+      ...s.felts.map((f): Use => ({ id: ITEM.plate(plateWidth(cc), f.plate), qty: n })),
+      // A shorter module (V1): every rail cut, and each plate not in stock at its size cut from one (foga/plateBank.ts)
+      ...(short ? [{ id: ITEM.railCut, qty: s.rails.length * n }] : []),
+      ...(short && cut ? [{ id: ITEM.plateCut, qty: cut * n }] : []),
     ];
   };
+  const openingUses = (n: number, curtain: boolean): Use[] => [
+    ...sectionUses(openingSection(sizes.postLength, curtain), sizes.cc, n),
+    { id: ITEM.post(), qty: n * ourShare },
+    { id: ITEM.module, qty: n },
+  ];
+  const wallUses = (list: readonly { cc: number }[], postShare = ourShare): Use[] => [
+    ...[...countBy(list.map((m) => String(Math.round(m.cc * 1000))))].flatMap(([k, n]) => sectionUses(standardSection, Number(k), n)),
+    { id: ITEM.post(), qty: list.length * postShare },
+    { id: ITEM.module, qty: list.length },
+  ];
 
   return {
     v,
@@ -296,7 +296,8 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
     foga,
     share,
     ourShare,
-    moduleUses,
+    sectionUses,
+    openingUses,
     wallUses,
     lmOf: (b) => beamSpecs(b).reduce((a, x) => a + x.lengthMm, 0) / 1000,
   };

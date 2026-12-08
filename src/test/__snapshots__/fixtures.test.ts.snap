@@ -195,7 +195,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
   "gross": 10990,
   "groups": [
     {
-      "cost": 1268.1,
+      "cost": 1266.8000000000002,
       "id": "vegg",
       "lines": [
         {
@@ -217,15 +217,11 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
             "montering": 12.24,
             "plukk": 2.04,
             "transport": 2.04,
-            "vask": 3.4,
+            "vask": 3.4000000000000004,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 2,
-            },
             {
               "id": "skinne-92-960",
               "qty": 2,
@@ -235,7 +231,11 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
               "qty": 2,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 2,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 2,
             },
             {
@@ -303,7 +303,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
           "unit": "lm",
           "uses": [
             {
-              "id": "veggplate",
+              "id": "veggplate-976x2440",
               "qty": 2,
             },
             {
@@ -337,7 +337,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
           "unit": "lm",
           "uses": [
             {
-              "id": "veggplate",
+              "id": "veggplate-976x2440",
               "qty": 4,
             },
             {
@@ -348,8 +348,8 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6130",
-          "cost": 318.02,
-          "dg": 0.878618320610687,
+          "cost": 316.72,
+          "dg": 0.8791145038167938,
           "group": "vegg.dorer",
           "meta": "RAL 9010",
           "name": "Dør med overstykke · hvit",
@@ -374,10 +374,6 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-overstykke",
-              "qty": 1,
-            },
-            {
               "id": "skinne-92-960",
               "qty": 1,
             },
@@ -386,7 +382,11 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-406x976",
+              "qty": 1,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 1,
             },
             {
@@ -485,15 +485,15 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
       "montering": 199.62,
       "plukk": 17.78,
       "transport": 17.78,
-      "vask": 35.9,
+      "vask": 35.900000000000006,
     },
     "wallLm": 12,
     "wallSupports": 1,
   },
   "margin": {
-    "cost": 4184.2663118479995,
-    "db": 6805.7336881520005,
-    "dg": 0.619266031678981,
+    "cost": 4182.966311848,
+    "db": 6807.033688152,
+    "dg": 0.6193843210329391,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -537,15 +537,11 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
           "montering": 61.2,
           "plukk": 10.540000000000001,
           "transport": 10.540000000000001,
-          "vask": 17.339999999999996,
+          "vask": 17.34,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 10,
-          },
           {
             "id": "skinne-92-960",
             "qty": 10,
@@ -555,7 +551,11 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
             "qty": 10,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 10,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 11,
           },
           {
@@ -597,7 +597,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -880,7 +880,7 @@ exports[`01-hjorne-arrangor.json > variant A > production: textile and print row
 exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 1268.1,
+    "cost": 1266.8000000000002,
     "id": "vegg",
     "lines": [
       {
@@ -902,15 +902,11 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
           "montering": 12.24,
           "plukk": 2.04,
           "transport": 2.04,
-          "vask": 3.4,
+          "vask": 3.4000000000000004,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 2,
-          },
           {
             "id": "skinne-92-960",
             "qty": 2,
@@ -920,7 +916,11 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
             "qty": 2,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 2,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 2,
           },
           {
@@ -988,7 +988,7 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
+            "id": "veggplate-976x2440",
             "qty": 2,
           },
           {
@@ -1022,7 +1022,7 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
+            "id": "veggplate-976x2440",
             "qty": 4,
           },
           {
@@ -1033,8 +1033,8 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6130",
-        "cost": 318.02,
-        "dg": 0.878618320610687,
+        "cost": 316.72,
+        "dg": 0.8791145038167938,
         "group": "vegg.dorer",
         "meta": "RAL 9010",
         "name": "Dør med overstykke · hvit",
@@ -1059,10 +1059,6 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-overstykke",
-            "qty": 1,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 1,
           },
@@ -1071,7 +1067,11 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-406x976",
+            "qty": 1,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -1371,7 +1371,7 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
   "gross": 13775,
   "groups": [
     {
-      "cost": 3316.73,
+      "cost": 3315.4300000000003,
       "id": "vegg",
       "lines": [
         {
@@ -1399,10 +1399,6 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
           "unit": "lm",
           "uses": [
             {
-              "id": "veggplate",
-              "qty": 6,
-            },
-            {
               "id": "skinne-92-960",
               "qty": 6,
             },
@@ -1411,7 +1407,11 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
               "qty": 6,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 6,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 6,
             },
             {
@@ -1439,15 +1439,11 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
             "montering": 24.48,
             "plukk": 4.08,
             "transport": 4.08,
-            "vask": 6.8,
+            "vask": 6.800000000000001,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 4,
-            },
             {
               "id": "skinne-92-960",
               "qty": 4,
@@ -1457,7 +1453,11 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
               "qty": 4,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 4,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 4,
             },
             {
@@ -1491,10 +1491,6 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
           "unit": "lm",
           "uses": [
             {
-              "id": "veggplate",
-              "qty": 3,
-            },
-            {
               "id": "skinne-92-960",
               "qty": 3,
             },
@@ -1503,7 +1499,11 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
               "qty": 3,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 3,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 3,
             },
             {
@@ -1545,7 +1545,7 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
+              "id": "stolpe-94-2490",
               "qty": 1,
             },
             {
@@ -1560,8 +1560,8 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6130",
-          "cost": 318.02,
-          "dg": 0.878618320610687,
+          "cost": 316.72,
+          "dg": 0.8791145038167938,
           "group": "vegg.dorer",
           "meta": "RAL 9010",
           "name": "Dør med overstykke · hvit",
@@ -1586,10 +1586,6 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-overstykke",
-              "qty": 1,
-            },
-            {
               "id": "skinne-92-960",
               "qty": 1,
             },
@@ -1598,7 +1594,11 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-406x976",
+              "qty": 1,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 1,
             },
             {
@@ -1645,9 +1645,9 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
     "wallSupports": 0,
   },
   "margin": {
-    "cost": 3832.896311848,
-    "db": 9942.103688152,
-    "dg": 0.7217498140219237,
+    "cost": 3831.5963118480004,
+    "db": 9943.403688152,
+    "dg": 0.7218441878876225,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -1907,7 +1907,7 @@ exports[`02-hjorne-utstiller.json > variant A > production: textile and print ro
 exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 3316.73,
+    "cost": 3315.4300000000003,
     "id": "vegg",
     "lines": [
       {
@@ -1935,10 +1935,6 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 6,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 6,
           },
@@ -1947,7 +1943,11 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
             "qty": 6,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 6,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 6,
           },
           {
@@ -1975,15 +1975,11 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
           "montering": 24.48,
           "plukk": 4.08,
           "transport": 4.08,
-          "vask": 6.8,
+          "vask": 6.800000000000001,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 4,
-          },
           {
             "id": "skinne-92-960",
             "qty": 4,
@@ -1993,7 +1989,11 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
             "qty": 4,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 4,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 4,
           },
           {
@@ -2027,10 +2027,6 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 3,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 3,
           },
@@ -2039,7 +2035,11 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
             "qty": 3,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 3,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 3,
           },
           {
@@ -2081,7 +2081,7 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -2096,8 +2096,8 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6130",
-        "cost": 318.02,
-        "dg": 0.878618320610687,
+        "cost": 316.72,
+        "dg": 0.8791145038167938,
         "group": "vegg.dorer",
         "meta": "RAL 9010",
         "name": "Dør med overstykke · hvit",
@@ -2122,10 +2122,6 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-overstykke",
-            "qty": 1,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 1,
           },
@@ -2134,7 +2130,11 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-406x976",
+            "qty": 1,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -2300,15 +2300,11 @@ exports[`02-hjorne-utstiller.json > variant B > calculation 1`] = `
             "montering": 61.2,
             "plukk": 10.540000000000001,
             "transport": 10.540000000000001,
-            "vask": 17.339999999999996,
+            "vask": 17.34,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 10,
-            },
             {
               "id": "skinne-92-960",
               "qty": 10,
@@ -2318,7 +2314,11 @@ exports[`02-hjorne-utstiller.json > variant B > calculation 1`] = `
               "qty": 10,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 10,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 11,
             },
             {
@@ -2393,7 +2393,7 @@ exports[`02-hjorne-utstiller.json > variant B > calculation 1`] = `
       "montering": 64.26,
       "plukk": 11.05,
       "transport": 11.05,
-      "vask": 17.849999999999998,
+      "vask": 17.85,
     },
     "wallLm": 10,
     "wallSupports": 3,
@@ -2634,15 +2634,11 @@ exports[`02-hjorne-utstiller.json > variant B > quote lines 1`] = `
           "montering": 61.2,
           "plukk": 10.540000000000001,
           "transport": 10.540000000000001,
-          "vask": 17.339999999999996,
+          "vask": 17.34,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 10,
-          },
           {
             "id": "skinne-92-960",
             "qty": 10,
@@ -2652,7 +2648,11 @@ exports[`02-hjorne-utstiller.json > variant B > quote lines 1`] = `
             "qty": 10,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 10,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 11,
           },
           {
@@ -2924,7 +2924,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
   "gross": 9610,
   "groups": [
     {
-      "cost": 2121.7799999999997,
+      "cost": 2120.1,
       "id": "vegg",
       "lines": [
         {
@@ -2946,15 +2946,11 @@ exports[`03-rom.json > variant A > calculation 1`] = `
             "montering": 48.96,
             "plukk": 7.6160000000000005,
             "transport": 7.6160000000000005,
-            "vask": 13.056,
+            "vask": 13.056000000000001,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 8,
-            },
             {
               "id": "skinne-92-960",
               "qty": 8,
@@ -2964,7 +2960,11 @@ exports[`03-rom.json > variant A > calculation 1`] = `
               "qty": 8,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 8,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 6.4,
             },
             {
@@ -2975,8 +2975,8 @@ exports[`03-rom.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6130",
-          "cost": 310.546,
-          "dg": 0.8814709923664122,
+          "cost": 309.246,
+          "dg": 0.881967175572519,
           "group": "vegg.dorer",
           "meta": "RAL 5007",
           "name": "Dør med overstykke · mørk blå",
@@ -3001,10 +3001,6 @@ exports[`03-rom.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-overstykke",
-              "qty": 1,
-            },
-            {
               "id": "skinne-92-960",
               "qty": 1,
             },
@@ -3013,7 +3009,11 @@ exports[`03-rom.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-406x976",
+              "qty": 1,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 0.8,
             },
             {
@@ -3024,8 +3024,8 @@ exports[`03-rom.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6131",
-          "cost": 227.346,
-          "dg": 0.7386827586206897,
+          "cost": 226.966,
+          "dg": 0.739119540229885,
           "group": "vegg.dorer",
           "meta": "Sort",
           "name": "Forheng med overstykke · sort",
@@ -3050,19 +3050,15 @@ exports[`03-rom.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-overstykke",
-              "qty": 1,
-            },
-            {
               "id": "skinne-92-960",
+              "qty": 2,
+            },
+            {
+              "id": "veggplate-396x976",
               "qty": 1,
             },
             {
-              "id": "skinne-91-960",
-              "qty": 1,
-            },
-            {
-              "id": "stolpe-94",
+              "id": "stolpe-94-2490",
               "qty": 0.8,
             },
             {
@@ -3109,9 +3105,9 @@ exports[`03-rom.json > variant A > calculation 1`] = `
     "wallSupports": 0,
   },
   "margin": {
-    "cost": 2637.946311848,
-    "db": 6972.053688152,
-    "dg": 0.7254998634913632,
+    "cost": 2636.266311848,
+    "db": 6973.7336881520005,
+    "dg": 0.7256746813893861,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -3155,15 +3151,11 @@ exports[`03-rom.json > variant A > calculation 1`] = `
           "montering": 110.16,
           "plukk": 18.700000000000003,
           "transport": 18.700000000000003,
-          "vask": 30.939999999999998,
+          "vask": 30.94,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 18,
-          },
           {
             "id": "skinne-92-960",
             "qty": 18,
@@ -3173,7 +3165,11 @@ exports[`03-rom.json > variant A > calculation 1`] = `
             "qty": 18,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 18,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 19,
           },
           {
@@ -3219,7 +3215,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -3515,7 +3511,7 @@ exports[`03-rom.json > variant A > production: textile and print rows 1`] = `
 exports[`03-rom.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 2121.7799999999997,
+    "cost": 2120.1,
     "id": "vegg",
     "lines": [
       {
@@ -3537,15 +3533,11 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
           "montering": 48.96,
           "plukk": 7.6160000000000005,
           "transport": 7.6160000000000005,
-          "vask": 13.056,
+          "vask": 13.056000000000001,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 8,
-          },
           {
             "id": "skinne-92-960",
             "qty": 8,
@@ -3555,7 +3547,11 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
             "qty": 8,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 8,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 6.4,
           },
           {
@@ -3566,8 +3562,8 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6130",
-        "cost": 310.546,
-        "dg": 0.8814709923664122,
+        "cost": 309.246,
+        "dg": 0.881967175572519,
         "group": "vegg.dorer",
         "meta": "RAL 5007",
         "name": "Dør med overstykke · mørk blå",
@@ -3592,10 +3588,6 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-overstykke",
-            "qty": 1,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 1,
           },
@@ -3604,7 +3596,11 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-406x976",
+            "qty": 1,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 0.8,
           },
           {
@@ -3615,8 +3611,8 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6131",
-        "cost": 227.346,
-        "dg": 0.7386827586206897,
+        "cost": 226.966,
+        "dg": 0.739119540229885,
         "group": "vegg.dorer",
         "meta": "Sort",
         "name": "Forheng med overstykke · sort",
@@ -3641,19 +3637,15 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-overstykke",
-            "qty": 1,
-          },
-          {
             "id": "skinne-92-960",
+            "qty": 2,
+          },
+          {
+            "id": "veggplate-396x976",
             "qty": 1,
           },
           {
-            "id": "skinne-91-960",
-            "qty": 1,
-          },
-          {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 0.8,
           },
           {
@@ -3984,7 +3976,7 @@ exports[`04-oy-takdrager.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
+              "id": "stolpe-94-2490",
               "qty": 6,
             },
             {
@@ -4392,7 +4384,7 @@ exports[`04-oy-takdrager.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 6,
           },
           {
@@ -4681,10 +4673,6 @@ exports[`05-takdrager-av.json > variant A > calculation 1`] = `
           "unit": "lm",
           "uses": [
             {
-              "id": "veggplate",
-              "qty": 13,
-            },
-            {
               "id": "skinne-92-960",
               "qty": 13,
             },
@@ -4693,7 +4681,11 @@ exports[`05-takdrager-av.json > variant A > calculation 1`] = `
               "qty": 13,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 13,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 14.733333333333333,
             },
             {
@@ -4721,15 +4713,11 @@ exports[`05-takdrager-av.json > variant A > calculation 1`] = `
             "montering": 12.24,
             "plukk": 2.130666666666667,
             "transport": 2.130666666666667,
-            "vask": 3.4906666666666664,
+            "vask": 3.490666666666667,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 2,
-            },
             {
               "id": "skinne-92-960",
               "qty": 2,
@@ -4739,7 +4727,11 @@ exports[`05-takdrager-av.json > variant A > calculation 1`] = `
               "qty": 2,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 2,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 2.2666666666666666,
             },
             {
@@ -5131,10 +5123,6 @@ exports[`05-takdrager-av.json > variant A > quote lines 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 13,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 13,
           },
@@ -5143,7 +5131,11 @@ exports[`05-takdrager-av.json > variant A > quote lines 1`] = `
             "qty": 13,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 13,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 14.733333333333333,
           },
           {
@@ -5171,15 +5163,11 @@ exports[`05-takdrager-av.json > variant A > quote lines 1`] = `
           "montering": 12.24,
           "plukk": 2.130666666666667,
           "transport": 2.130666666666667,
-          "vask": 3.4906666666666664,
+          "vask": 3.490666666666667,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 2,
-          },
           {
             "id": "skinne-92-960",
             "qty": 2,
@@ -5189,7 +5177,11 @@ exports[`05-takdrager-av.json > variant A > quote lines 1`] = `
             "qty": 2,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 2,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 2.2666666666666666,
           },
           {
@@ -5494,10 +5486,6 @@ exports[`06-stottedrager.json > variant A > calculation 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 22,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 22,
           },
@@ -5506,7 +5494,11 @@ exports[`06-stottedrager.json > variant A > calculation 1`] = `
             "qty": 22,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 22,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 23,
           },
           {
@@ -5564,7 +5556,7 @@ exports[`06-stottedrager.json > variant A > calculation 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 2,
           },
           {
@@ -5969,10 +5961,6 @@ exports[`07-engangsteppe.json > variant A > calculation 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 5,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 5,
           },
@@ -5981,7 +5969,11 @@ exports[`07-engangsteppe.json > variant A > calculation 1`] = `
             "qty": 5,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 5,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 6,
           },
           {
@@ -6027,7 +6019,7 @@ exports[`07-engangsteppe.json > variant A > calculation 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 2,
           },
           {
@@ -6499,15 +6491,11 @@ exports[`07-engangsteppe.json > variant B > calculation 1`] = `
           "montering": 97.92,
           "plukk": 16.66,
           "transport": 16.66,
-          "vask": 27.54,
+          "vask": 27.540000000000003,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 16,
-          },
           {
             "id": "skinne-92-960",
             "qty": 16,
@@ -6517,7 +6505,11 @@ exports[`07-engangsteppe.json > variant B > calculation 1`] = `
             "qty": 16,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 16,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 17,
           },
           {
@@ -7807,10 +7799,6 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 11,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 11,
           },
@@ -7819,7 +7807,11 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             "qty": 11,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 11,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 12,
           },
           {
@@ -7865,7 +7857,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -9356,15 +9348,11 @@ exports[`09-dekor.json > variant A > calculation 1`] = `
             "montering": 48.96,
             "plukk": 8.5,
             "transport": 8.5,
-            "vask": 13.94,
+            "vask": 13.940000000000001,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 8,
-            },
             {
               "id": "skinne-92-960",
               "qty": 8,
@@ -9374,7 +9362,11 @@ exports[`09-dekor.json > variant A > calculation 1`] = `
               "qty": 8,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 8,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 9,
             },
             {
@@ -9416,7 +9408,7 @@ exports[`09-dekor.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
+              "id": "stolpe-94-2490",
               "qty": 1,
             },
             {
@@ -9529,7 +9521,7 @@ exports[`09-dekor.json > variant A > calculation 1`] = `
       "montering": 290.01,
       "plukk": 9.14,
       "transport": 9.14,
-      "vask": 14.58,
+      "vask": 14.580000000000002,
     },
     "wallLm": 8,
     "wallSupports": 0,
@@ -9832,15 +9824,11 @@ exports[`09-dekor.json > variant A > quote lines 1`] = `
           "montering": 48.96,
           "plukk": 8.5,
           "transport": 8.5,
-          "vask": 13.94,
+          "vask": 13.940000000000001,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 8,
-          },
           {
             "id": "skinne-92-960",
             "qty": 8,
@@ -9850,7 +9838,11 @@ exports[`09-dekor.json > variant A > quote lines 1`] = `
             "qty": 8,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 8,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 9,
           },
           {
@@ -9892,7 +9884,7 @@ exports[`09-dekor.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -10292,15 +10284,11 @@ exports[`10-mobler-utstyr.json > variant A > calculation 1`] = `
           "montering": 61.2,
           "plukk": 10.540000000000001,
           "transport": 10.540000000000001,
-          "vask": 17.339999999999996,
+          "vask": 17.34,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 10,
-          },
           {
             "id": "skinne-92-960",
             "qty": 10,
@@ -10310,7 +10298,11 @@ exports[`10-mobler-utstyr.json > variant A > calculation 1`] = `
             "qty": 10,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 10,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 11,
           },
           {
@@ -10862,15 +10854,11 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
             "montering": 24.48,
             "plukk": 4.42,
             "transport": 4.42,
-            "vask": 7.14,
+            "vask": 7.140000000000001,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 4,
-            },
             {
               "id": "skinne-92-960",
               "qty": 4,
@@ -10880,7 +10868,11 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
               "qty": 4,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 4,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 5,
             },
             {
@@ -11006,7 +10998,7 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
       "montering": 38.519999999999996,
       "plukk": 14.76,
       "transport": 4.76,
-      "vask": 7.4799999999999995,
+      "vask": 7.48,
     },
     "wallLm": 16,
     "wallSupports": 2,
@@ -11064,10 +11056,6 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 12,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 12,
           },
@@ -11076,7 +11064,11 @@ exports[`11-hyller.json > variant A > calculation 1`] = `
             "qty": 12,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 12,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 13,
           },
           {
@@ -11389,15 +11381,11 @@ exports[`11-hyller.json > variant A > quote lines 1`] = `
           "montering": 24.48,
           "plukk": 4.42,
           "transport": 4.42,
-          "vask": 7.14,
+          "vask": 7.140000000000001,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 4,
-          },
           {
             "id": "skinne-92-960",
             "qty": 4,
@@ -11407,7 +11395,11 @@ exports[`11-hyller.json > variant A > quote lines 1`] = `
             "qty": 4,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 4,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 5,
           },
           {
@@ -11751,15 +11743,11 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
             "montering": 12.24,
             "plukk": 2.04,
             "transport": 2.04,
-            "vask": 3.4,
+            "vask": 3.4000000000000004,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 2,
-            },
             {
               "id": "skinne-92-960",
               "qty": 2,
@@ -11769,7 +11757,11 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
               "qty": 2,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 2,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 2,
             },
             {
@@ -11923,7 +11915,7 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
       "montering": 26.759999999999998,
       "plukk": 12.21,
       "transport": 2.21,
-      "vask": 3.57,
+      "vask": 3.5700000000000003,
     },
     "wallLm": 14,
     "wallSupports": 1,
@@ -11981,10 +11973,6 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 12,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 12,
           },
@@ -11993,7 +11981,11 @@ exports[`12-hjornehyller.json > variant A > calculation 1`] = `
             "qty": 12,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 12,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 13,
           },
           {
@@ -12367,15 +12359,11 @@ exports[`12-hjornehyller.json > variant A > quote lines 1`] = `
           "montering": 12.24,
           "plukk": 2.04,
           "transport": 2.04,
-          "vask": 3.4,
+          "vask": 3.4000000000000004,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 2,
-          },
           {
             "id": "skinne-92-960",
             "qty": 2,
@@ -12385,7 +12373,11 @@ exports[`12-hjornehyller.json > variant A > quote lines 1`] = `
             "qty": 2,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 2,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 2,
           },
           {
@@ -13915,15 +13907,11 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             "montering": 6.12,
             "plukk": 1.19,
             "transport": 1.19,
-            "vask": 1.8699999999999999,
+            "vask": 1.87,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 1,
-            },
             {
               "id": "skinne-92-960",
               "qty": 1,
@@ -13933,7 +13921,11 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 1,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 1.5,
             },
             {
@@ -13962,15 +13954,11 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             "montering": 6.12,
             "plukk": 1.19,
             "transport": 1.19,
-            "vask": 1.8699999999999999,
+            "vask": 1.87,
           },
           "transfer": "leie",
           "unit": "stk",
           "uses": [
-            {
-              "id": "veggplate-476",
-              "qty": 1,
-            },
             {
               "id": "skinne-92-460",
               "qty": 1,
@@ -13980,11 +13968,7 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "stolpe-94",
-              "qty": 1.5,
-            },
-            {
-              "id": "montering-modul",
+              "id": "veggplate-476x2440",
               "qty": 1,
             },
             {
@@ -13993,6 +13977,14 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             },
             {
               "id": "kapp-veggplate",
+              "qty": 1,
+            },
+            {
+              "id": "stolpe-94-2490",
+              "qty": 1.5,
+            },
+            {
+              "id": "montering-modul",
               "qty": 1,
             },
           ],
@@ -14056,7 +14048,7 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
           "unit": "lm",
           "uses": [
             {
-              "id": "veggplate",
+              "id": "veggplate-976x2440",
               "qty": 2,
             },
             {
@@ -14195,12 +14187,12 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
     "unknown": 0,
   },
   "organiser": {
-    "cost": 2271.5699999999997,
+    "cost": 2271.57,
     "lines": [
       {
         "artnr": "6120-9010",
-        "cost": 1955.4699999999998,
-        "dg": 0.6804787581699347,
+        "cost": 1955.47,
+        "dg": 0.6804787581699346,
         "foga": true,
         "group": "vegg.vegger",
         "meta": "Standvegg · RAL 9010",
@@ -14217,15 +14209,11 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
           "montering": 55.08,
           "plukk": 9.52,
           "transport": 9.52,
-          "vask": 15.639999999999999,
+          "vask": 15.640000000000002,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 7,
-          },
           {
             "id": "skinne-92-960",
             "qty": 7,
@@ -14235,8 +14223,8 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             "qty": 7,
           },
           {
-            "id": "veggplate-476",
-            "qty": 2,
+            "id": "veggplate-976x2440",
+            "qty": 7,
           },
           {
             "id": "skinne-92-460",
@@ -14247,12 +14235,8 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             "qty": 2,
           },
           {
-            "id": "stolpe-94",
-            "qty": 10,
-          },
-          {
-            "id": "montering-modul",
-            "qty": 9,
+            "id": "veggplate-476x2440",
+            "qty": 2,
           },
           {
             "id": "kapp-skinne",
@@ -14261,6 +14245,14 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
           {
             "id": "kapp-veggplate",
             "qty": 2,
+          },
+          {
+            "id": "stolpe-94-2490",
+            "qty": 10,
+          },
+          {
+            "id": "montering-modul",
+            "qty": 9,
           },
         ],
       },
@@ -14309,7 +14301,7 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             "qty": 2,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -14612,15 +14604,11 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
           "montering": 6.12,
           "plukk": 1.19,
           "transport": 1.19,
-          "vask": 1.8699999999999999,
+          "vask": 1.87,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 1,
-          },
           {
             "id": "skinne-92-960",
             "qty": 1,
@@ -14630,7 +14618,11 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 1,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 1.5,
           },
           {
@@ -14659,15 +14651,11 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
           "montering": 6.12,
           "plukk": 1.19,
           "transport": 1.19,
-          "vask": 1.8699999999999999,
+          "vask": 1.87,
         },
         "transfer": "leie",
         "unit": "stk",
         "uses": [
-          {
-            "id": "veggplate-476",
-            "qty": 1,
-          },
           {
             "id": "skinne-92-460",
             "qty": 1,
@@ -14677,11 +14665,7 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
-            "qty": 1.5,
-          },
-          {
-            "id": "montering-modul",
+            "id": "veggplate-476x2440",
             "qty": 1,
           },
           {
@@ -14690,6 +14674,14 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
           },
           {
             "id": "kapp-veggplate",
+            "qty": 1,
+          },
+          {
+            "id": "stolpe-94-2490",
+            "qty": 1.5,
+          },
+          {
+            "id": "montering-modul",
             "qty": 1,
           },
         ],
@@ -14753,7 +14745,7 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
+            "id": "veggplate-976x2440",
             "qty": 2,
           },
           {
@@ -15330,15 +15322,11 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "montering": 12.24,
             "plukk": 2.04,
             "transport": 2.04,
-            "vask": 3.4,
+            "vask": 3.4000000000000004,
           },
           "transfer": "leie",
           "unit": "lm",
           "uses": [
-            {
-              "id": "veggplate",
-              "qty": 2,
-            },
             {
               "id": "skinne-92-960",
               "qty": 2,
@@ -15348,7 +15336,11 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 2,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 2,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 2,
             },
             {
@@ -16019,15 +16011,11 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "montering": 61.2,
           "plukk": 10.540000000000001,
           "transport": 10.540000000000001,
-          "vask": 17.339999999999996,
+          "vask": 17.34,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 10,
-          },
           {
             "id": "skinne-92-960",
             "qty": 10,
@@ -16037,7 +16025,11 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "qty": 10,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 10,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 11,
           },
           {
@@ -16079,7 +16071,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "qty": 1,
           },
           {
-            "id": "stolpe-94",
+            "id": "stolpe-94-2490",
             "qty": 1,
           },
           {
@@ -17730,15 +17722,11 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "montering": 12.24,
           "plukk": 2.04,
           "transport": 2.04,
-          "vask": 3.4,
+          "vask": 3.4000000000000004,
         },
         "transfer": "leie",
         "unit": "lm",
         "uses": [
-          {
-            "id": "veggplate",
-            "qty": 2,
-          },
           {
             "id": "skinne-92-960",
             "qty": 2,
@@ -17748,7 +17736,11 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
             "qty": 2,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 2,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 2,
           },
           {
@@ -18430,10 +18422,6 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
           "unit": "lm",
           "uses": [
             {
-              "id": "veggplate",
-              "qty": 4,
-            },
-            {
               "id": "skinne-92-960",
               "qty": 4,
             },
@@ -18442,7 +18430,11 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
               "qty": 4,
             },
             {
-              "id": "stolpe-94",
+              "id": "veggplate-976x2440",
+              "qty": 4,
+            },
+            {
+              "id": "stolpe-94-2490",
               "qty": 7,
             },
             {
@@ -19571,10 +19563,6 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
         "unit": "lm",
         "uses": [
           {
-            "id": "veggplate",
-            "qty": 4,
-          },
-          {
             "id": "skinne-92-960",
             "qty": 4,
           },
@@ -19583,7 +19571,11 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
             "qty": 4,
           },
           {
-            "id": "stolpe-94",
+            "id": "veggplate-976x2440",
+            "qty": 4,
+          },
+          {
+            "id": "stolpe-94-2490",
             "qty": 7,
           },
           {
