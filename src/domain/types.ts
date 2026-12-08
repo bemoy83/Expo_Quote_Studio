@@ -40,6 +40,8 @@ export interface Wall {
    *  (Byggeregel V18): a 94 of top − 2540 joined onto every post, with an upper felt above the old top rail. Omitted:
    *  the standard 2540. */
   top?: number;
+  /** What product the wall is (Bjørn 8.12.2026): a fence (gjerde) spans up to 2000 c/c on short posts. Omitted: a wall. */
+  product?: 'fence';
 }
 
 /** An optional takdrager drawn inside the stand: a straight run on the 1 m grid (calc/beams/innerBeams.ts). */

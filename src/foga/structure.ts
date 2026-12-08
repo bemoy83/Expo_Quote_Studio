@@ -10,10 +10,13 @@ export interface ModuleSpec {
   opening: boolean;
   /** The opening is a curtain: its header has 92 at the bottom for the glider (Byggeregel D2). */
   curtain?: boolean;
-  /** Length c/c, mm, of a shorter module (250, 500 or 750, Byggeregel V1); omitted for a whole one. */
+  /** Length c/c, mm, of a module other than the whole 1000: a shorter one (250, 500 or 750, Byggeregel V1) or a fence's
+   *  longer (V26, up to 2000); omitted for a whole one. */
   cc?: number;
   /** Lav vegg (Bjørn 7.12.2026): the shorter post it stands on, mm; 92 at the bottom and the top (foga/section.ts). */
   low?: number;
+  /** Gjerde (V26): a fence's module, named so on the picking list. */
+  fence?: true;
 }
 
 /** The upper felt of a raised module (Byggeregel V18): its 292 top rail and its plate. */
@@ -68,8 +71,9 @@ export interface FrameSpec {
 export interface FogaStructure {
   /** Posts: every wall point and every point a takdrager needs, of the standard length (94 with foot). */
   posts: number;
-  /** Lav vegg: the shorter posts only lower walls stand on, by length, mm (94 with foot). */
-  lowPosts?: { len: number; qty: number }[];
+  /** Lav vegg and gjerde: the shorter posts only lower walls stand on, by length, mm (94 with foot); `bare` of them on a
+   *  støtteplate, picked without it. */
+  lowPosts?: { len: number; qty: number; bare?: number }[];
   modules: ModuleSpec[];
   beams: BeamSpec[];
   /** Hooks in Flex 01 a takdrager hangs on another beam or a wall's top rail 92 with (calc/beams/beamHooks.ts): one leg

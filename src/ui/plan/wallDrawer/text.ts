@@ -8,10 +8,11 @@ import { felt as feltBox, type FaceSide } from '../../../domain/faces'
 import { printsOn } from '../../../domain/print'
 import { highWarning, offRow, shelfBlocked, tooHigh } from '../../../domain/shelves/model'
 import type { Foil, Opening, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
-import { isLow, wallTop, type Rules } from '../../../rules/rules'
+import type { Rules } from '../../../rules/rules'
 import { rules } from '../../env'
 import { hintLine, REUSE_NOTE } from '../drawerText'
 import { isStandWall, wallLabel } from '../../../domain/walls'
+import { innerWallName } from '../../../domain/wallProducts'
 import { RECIPES } from '../../../foga/recipes'
 import { count, fmt, mm } from '../../format'
 import type { RoomRun } from './face'
@@ -26,7 +27,7 @@ export function wallTitle(v: Variant, w: Wall, T?: TextileWall, F?: Foil, S?: Sh
   const room = w.room && v.rooms.find((r) => r.id === w.room!.id)
   if (room) return `${roomName(room)} ${roomSize(room)} · vegg`
   const label = wallLabel(w)
-  if (label === 'Innervegg') return isLow(w, rules) ? `Lav vegg ${wallTop(w, rules)}` : label
+  if (label === 'Innervegg') return innerWallName(w, rules)
   return `Standvegg · ${label.toLowerCase()}`
 }
 

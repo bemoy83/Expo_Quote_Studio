@@ -7,6 +7,7 @@ import { moduleCc, moduleCount, moduleStart, pointKey, wallModules } from './gri
 import { textilesOn } from './textile/inFrame';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, type BuiltModule } from './walls';
+import { isFence } from './wallProducts';
 
 const EPS = 1e-6;
 
@@ -41,6 +42,8 @@ export function feltBlocked(v: Variant, wallId: string, module: number, s: FaceS
   const { w, blocked } = at;
   if (!faces(v, w).includes(s)) return `${what} kan ikke stå på denne siden av veggen`;
   if (blocked.openings.has(module)) return `${what} kan ikke stå i en åpning`;
+  // A fence takes no fittings (V26): its spans are longer than a shelf board
+  if (isFence(w)) return `${what} står ikke på gjerde`;
   // A shelf board is 976 long: only in a whole module (Byggeregel V1)
   if (moduleCc(w, module) < 1 - EPS) return `${what} står bare i hele moduler`;
   // A textile on the face covers the felt, or holds the post's face channel with its bracket (520)

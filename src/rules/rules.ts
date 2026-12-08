@@ -43,6 +43,10 @@ export interface Rules {
      *  takdrager, a raised wall whose top is higher than this (mm) gets ceiling wires (Byggeregel S9). */
     raise: { lengths: number[]; wireAbove: number };
   };
+  /** Gjerde (Bjørn 8.12.2026): the same system wall as lav vegg, with spans up to `span.max` c/c (one plate across, so
+   *  only as tall as a plate of that width can be cut: one side at most a whole plate's 976), on posts of `post` mm.
+   *  Drawn with its own pen. */
+  fence: { span: { max: number; min: number; step: number }; post: number };
   /** `max`: longest beam length (byggeregel T2); `supportSpan`: a free stand-wall span this long gets a støttedrager (T7);
    *  `maxTop`: the highest a lifted beam's top goes, m (T19). A textile frame may reach `maxTop − height` under it; a
    *  taller one takes the beam away. A new value needs no code. */
@@ -104,6 +108,7 @@ export const RULES: Rules = {
     plate: { width: LIGHT.w, height: LIGHT.h },
     raise: { lengths: [540, 1040, 1540, 2040, 2490], wireAbove: 3080 },
   },
+  fence: { span: { max: 2, min: 0.25, step: 0.25 }, post: 1040 },
   // Bjørn 28.11.2026: a whole 3040 post on a 40 mm foot; beams are as a rule not lifted higher
   beam: { max: 6, height: railHeight(SYSTEM.beam) / 1000, thickness: railDepth(SYSTEM.beam) / 1000, supportSpan: 6, maxTop: 3.08 },
   textile: {
@@ -143,20 +148,22 @@ export const standardTop = (r: Rules = RULES) => Math.round(wallHeight(r) * 1000
 export const raiseTop = (len: number, r: Rules = RULES) => standardTop(r) + len;
 /** The top of a wall, mm from the floor, raised (V18) or standard: the one rule every reader goes through (one height per
  *  wall, Bjørn 7.12.2026). */
-export const wallTop = (w: { top?: number }, r: Rules = RULES) => w.top ?? standardTop(r);
+/** A wall's top, mm from the floor: its own, else its product's (a fence on its post and foot, Bjørn 8.12.2026), else
+ *  the standard. */
+export const wallTop = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => w.top ?? (w.product === 'fence' ? r.fence.post + wallFeet(r) : standardTop(r));
 /** How much of a 94 is joined onto a wall's posts (Byggeregel V18), mm: its top over the standard, 0 when not raised. */
-export const raiseLen = (w: { top?: number }, r: Rules = RULES) => Math.max(0, wallTop(w, r) - standardTop(r));
+export const raiseLen = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => Math.max(0, wallTop(w, r) - standardTop(r));
 /** A wall's feet, mm: 50. */
 export const wallFeet = (r: Rules = RULES) => Math.round(r.wall.feet * 1000);
 /** Lav vegg (Bjørn 7.12.2026): the posts a lower wall stands on, mm, the same stock lengths of 94 as a raise, shorter than
  *  the standard post; its top is the post on its foot. */
 export const lowPosts = (r: Rules = RULES) => r.wall.raise.lengths.filter((l) => l < standardPost(r));
 /** Whether a wall is lower than the standard (lav vegg). */
-export const isLow = (w: { top?: number }, r: Rules = RULES) => wallTop(w, r) < standardTop(r);
+export const isLow = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => wallTop(w, r) < standardTop(r);
 /** The post a lav vegg stands on, mm (its top less the foot), or undefined for a wall of standard height or taller. */
-export const lowPost = (w: { top?: number }, r: Rules = RULES) => (isLow(w, r) ? wallTop(w, r) - wallFeet(r) : undefined);
+export const lowPost = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => (isLow(w, r) ? wallTop(w, r) - wallFeet(r) : undefined);
 /** Top of a wall's lowest storey (the felt under any raise), m from the floor: a lav vegg's top, else the standard. */
-export const storeyTop = (w: { top?: number }, r: Rules = RULES) => Math.min(wallTop(w, r), standardTop(r)) / 1000;
+export const storeyTop = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => Math.min(wallTop(w, r), standardTop(r)) / 1000;
 /** The heights a wall can have, lowest first: lav vegg on each of `lowPosts`, the standard, then each raise of V19. Its
  *  top, mm, and the raise that gives it (0: none). */
 export const wallTops = (r: Rules = RULES) => [

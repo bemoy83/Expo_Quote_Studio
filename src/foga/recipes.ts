@@ -112,6 +112,9 @@ export interface SupportRule {
   /** Byggeregel X8: a run free at both ends this much shorter than `minFrom` still counts as `minFrom` for `min` (a
    *  standard 1 m frame is 970), mm. Out from a corner (S4) `minFrom` stands as it is. */
   slack?: number;
+  /** Byggeregel S3 (Bjørn 8.12.2026): two whole spans this long in a row (a fence's 2000) may stand without a plate on
+   *  the post between, though more than `maxGap` apart: no post lies where the gap rule wants one. mm. */
+  pair?: number;
 }
 
 /** From what length a run free at both ends gets `min` supports, mm (Byggeregel S3, X8). */
@@ -303,7 +306,7 @@ export const RECIPES: Recipes = {
     bottomRail: SYSTEM.bottomRail,
     railCoupling: '600',
     plate: { code: 'HDF', w: 976, h: 2440 },
-    support: { foot: { code: '750', along: 80, across: 500 }, pin: '795', rule: SUPPORT },
+    support: { foot: { code: '750', along: 80, across: 500 }, pin: '795', rule: { ...SUPPORT, pair: 2000 } },
     raise: { joint: '609', topRail: '292', coupling: '600', wire: { eyebolt: 'Øyebolt M5', nut: '503' } },
   },
   textileDoor: {

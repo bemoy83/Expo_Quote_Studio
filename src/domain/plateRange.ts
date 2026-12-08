@@ -1,7 +1,7 @@
 // The plate range (sortiment, Bjørn 8.12.2026): every plate a product builds by its steps, read from the products, not
 // a list kept by hand. A plate side is the light opening + 16 (V24): across a wall every span step from the shortest to
 // the longest module (cc 250–1000: 226, 476, 726, 976), up it every felt the wall's sections build (whole, low, raised,
-// the header over a door and a curtain); a counter (Disker og podier) adds what it builds at each height with each set
+// the header over a door and a curtain); a fence its spans up to cc 2000 across its felts; a counter (Disker og podier) adds what it builds at each height with each set
 // of shelves, its sliding doors' leaves included (K17: outside the building steps, but fixed sizes, never cut each time).
 // A plate has no way up, so a size is its two sides, the short first. Anything else is outside the range.
 import { RECIPES } from '../foga/recipes';
@@ -11,6 +11,7 @@ import { counterBuildOf } from './counterShape';
 import { HEIGHTS } from './podiums';
 import { SHELF_HEIGHTS } from './podiumShelves';
 import type { CounterSection, SectionSide } from './types';
+import { fencePosts, spanSteps } from './wallProducts';
 
 export type PlateSize = readonly [short: number, long: number];
 const sized = (w: number, h: number): PlateSize => [Math.min(w, h), Math.max(w, h)];
@@ -27,6 +28,13 @@ function wallSizes(): PlateSize[] {
     ...[false, true].flatMap((curtain) => openingSection(post, curtain).felts.map((f) => f.plate)),
   ];
   return widths.flatMap((w) => heights.map((h) => sized(w, h)));
+}
+
+/** A fence (gjerde): every span step up to 2000 across each felt its posts build. */
+function fenceSizes(): PlateSize[] {
+  const post = standardPost(RULES);
+  const heights = fencePosts(RULES).flatMap((len) => wallSection(len, post).felts.map((f) => f.plate));
+  return spanSteps(RULES.fence.span).flatMap((cc) => heights.map((h) => sized(plateWidth(cc), h)));
 }
 
 /** Every set of shelves a counter of height `h` can have (K19). */
@@ -48,7 +56,7 @@ function counterSizes(): PlateSize[] {
 }
 
 /** The plate range: every size, once, small to large. */
-export const PLATE_RANGE: readonly PlateSize[] = [...new Map([...wallSizes(), ...counterSizes()].map((s) => [key(s), s])).values()].sort(
+export const PLATE_RANGE: readonly PlateSize[] = [...new Map([...wallSizes(), ...fenceSizes(), ...counterSizes()].map((s) => [key(s), s])).values()].sort(
   (a, b) => a[0] * a[1] - b[0] * b[1] || a[0] - b[0],
 );
 const IN_RANGE = new Set(PLATE_RANGE.map(key));

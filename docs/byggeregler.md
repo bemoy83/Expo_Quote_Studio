@@ -26,7 +26,7 @@ og flyttes inn i regelen når den bygges.
 
 - **V1 Modul.** En systemvegg (standvegg, innervegg, romvegg) bygges i moduler på cc 1000 mellom stolpesentrene. Spennet
   er produktets, ikke profilenes (Bjørn 8.12.2026): veggen har største spenn 1000 og kortere i steg på 250 ned til 250
-  (`rules.wall.span`); et annet produkt av de samme profilene (gjerde) får sitt eget.
+  (`rules.wall.span`); gjerdet, et annet produkt av de samme profilene, har sitt eget opptil 2000 (V26).
   Fysisk lengde er cc pluss én stolpe: 4000 c/c er 4040. Veggpenselen viser modulen et klikk lagrer, og et drag vokser fra
   den i hele meter (samme tegneverktøy som disk, `domain/runDraw.ts`); Shift («Fin» på iPad) bytter tegnestørrelsen til 250
   (Bjørn 14.11.2026): penselen viser 250 under pekeren, et klikk legger den og et drag vokser fra den i 250-steg, på
@@ -56,7 +56,8 @@ og flyttes inn i regelen når den bygges.
   cc 2000 på 1040 bruker samme plate, dreid.
   Sortimentet (Bjørn 8.12.2026) er alle plater produktene bygger etter trinnene, lest av produktene og ikke ført for
   hånd: på tvers hver modulbredde cc 250–1000 (226, 476, 726, 976), opp hvert felt veggens seksjoner bygger (hel, lav,
-  hevet, overstykket over dør og forheng), og det disken bygger i hver høyde med hvert hyllesett, skyvedørenes blader
+  hevet, overstykket over dør og forheng), gjerdets spenn opptil cc 2000 (1226, 1476, 1726, 1976) over feltene det står
+  på (V26), og det disken bygger i hver høyde med hvert hyllesett, skyvedørenes blader
   med (utenfor byggetrinnene, men faste størrelser som ikke kappes hver gang). Platene i sortimentet kappes aldri på
   jobben. En plate utenfor sortimentet (av trinnene, eller begge sider over 976) er lov i byggesystemet, bestilles i
   mål og står som «utenfor sortimentet» i plukklisten.
@@ -220,6 +221,18 @@ og flyttes inn i regelen når den bygges.
   byggesystemet får litt slingringsmonn: lysåpningen + 16 (8 inn i hver kanal), selv om kanalene i teorien tar 20. Det
   gjelder øvre felt (V20), overstykket (D2), lav vegg (V23) og disken (K11).
   *Bjørn 7.12.2026 · `cutInto` · kode `src/foga/section.ts`, `src/foga/plates.ts` · test `src/foga/section.test.ts`, `src/foga/engine.test.ts`*
+- **V26 Gjerde.** Samme bygg som lav vegg (V23): stolpe 94 på justeringsfot, 92 nede og oppe, platen lysåpningen + 16 og
+  én plate per spenn. Spennet er produktets (V1): helt opptil cc 2000 og kortere i steg på 250 ned til 250
+  (`rules.fence.span`); gjerdet legges i hele 2000-spenn med resten sist, skinnen i et helt spenn er 1960. Høyden følger
+  platen: gjerdet står på de lave stolpene der feltplaten over et helt 2000-spenn fortsatt har én side på høyst 976, altså
+  540 og 1040 (topp 590 og 1090), og tegnes på 1040; høydevalget er skjult foreløpig (Bjørn 8.12.2026). Gjerdet har egen
+  knapp «Gjerde» under Flex, lagres som en vegg med produkt (`Wall.product`), og får veggens grep, skjøter og delte
+  stolper. Det slås aldri sammen med en vegg i linje, står aldri som standvegg (tegnet på en standside blir det
+  standveggen igjen), og tar ingen dør, forheng eller takdrager (som lav vegg), og ingen hylle eller tekstilramme
+  (spennet er lengre enn hyllebordet); print og dekal ligger i feltet som på lav vegg. Det er alltid
+  utstillerens: egen linje per løpemeter (6127, plassholder, priset av motoren), og en stolpe det deler med en lav vegg
+  er gjerdets. Fotplater etter S2–S4, med unntaket i S3 for to hele 2000-spenn.
+  *Bjørn 8.12.2026 · `rules.fence` · kode `src/domain/wallProducts.ts`, `src/domain/grid.ts` (`moduleSpans`), `src/calc/lines/walls.ts` (`lowLines`), `src/domain/fittings.ts`, `src/domain/textile/inFrame.ts`, `src/ui/plan/quick/wall.tsx` · test `src/calc/fence.test.ts`, `src/domain/plateRange.test.ts`*
 ## S · Støtte for systemvegg
 
 - **S1 Rammen holder.** Med takdrager på står standveggene i takdragerrammen og får ingen fotplater.
@@ -232,6 +245,8 @@ og flyttes inn i regelen når den bygges.
   hele stolper (maks 1 m) bare så langt avstanden krever. Minst 2 gjelder bare en rett vegg fri i begge ender, fra 1 m.
   3 m: endene. 4 m: den ene 1 m inn. 5 m: begge 1 m inn. 6 m: tre. Avstandene regnes i meter langs veggen, så en kort
   modul (V1, V10, D8) teller med sin lengde, og en vegg delt i korte moduler er fortsatt én strekning (Bjørn 15.11.2026).
+  3 m er hovedregelen. Den brytes bare der den ikke kan følges: to hele spenn på 2000 med én stolpe mellom (gjerde, V26)
+  kan stå 4 m mellom platene (Bjørn 8.12.2026, `pair`); ellers gjelder 3 m, også i et gjerde med kortere spenn.
   *Bjørn 1.11.2026 · `RECIPES.wall.support.rule` · kode `src/calc/supports.ts`, `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S4 Ut fra hjørne.** Ut fra et hjørne eller en T står veggen av seg selv opptil 1 m (1 × 1 trenger ingen plate). Over
   1 m får den én plate, deretter gjelder S3.
@@ -247,7 +262,8 @@ og flyttes inn i regelen når den bygges.
 - **S7 Uten takdrager.** Er takdragerne valgt bort, gjelder S3 også mellom to hjørner: en bakvegg på 6 m får én plate
   midt på.
   *Bjørn 1.11.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
-- **S8 Stolpe på plate.** En stolpe over en fotplate plukkes uten justeringsfot («Stolpe 94 uten fot»). Står platen
+- **S8 Stolpe på plate.** En stolpe over en fotplate plukkes uten justeringsfot («Stolpe 94 uten fot»), en kortere
+  stolpe til lav vegg eller gjerde også («Stolpe 94, 1040 mm, uten fot»). Står platen
   under arrangørens stolpe, skrus foten ut på stedet.
   *Bjørn 1.11.2026 · kode `src/foga/engine.ts` · test `src/calc/wallSupports.test.ts`*
 - **S9 Vaier på hevet vegg.** Hver støtte holder veggen sideveis opp til en høyde: en fotplate veggens egen høyde

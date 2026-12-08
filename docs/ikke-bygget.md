@@ -23,12 +23,12 @@ Sist gått gjennom mot `main` 7.12.2026.
 - Veggskuffen: velge flere felt samtidig, og velge felt (også øvre felt, V20) ved klikk i plan eller 3D (parkert).
 - **Lav vegg, resten** (V23, Bjørn 7.12.2026): hjørnehylle på lav vegg (01-skinnen henger fra toppen av en standard
   vegg); takdrager i gjerdehøyde (kan komme senere).
-- **Gjerde** (Bjørn 7.12.2026): lav vegg med spenn fra 250 opp til 2000 c/c og én plate per spenn (over 1000 c/c),
-  ellers som lav vegg (V23). Regel for å dekke åpne sider av en stand kommer senere.
+- **Gjerde, resten** (V26, Bjørn 8.12.2026): høydevalg i pennen og skuffen (motoren bygger 590 og 1090, bare 1090
+  tegnes nå); ekte art.nr og pris (6127 er plassholder); regel for å dekke åpne sider av en stand.
 - **Felles flytt, strekk og snu for alt som tegnes som en strek** (Bjørn 7.12.2026, «messe-LEGO»): vegg, tekstilvegg,
   takdrager, dør og gjerde. Grepene virker på formen (strek, omriss, punkt), produktet sier bare hvor det kan stå og
   hvilke steg det bruker. Endegrep (`LINE_ENDS`), flyttegrep for streker (`LINE_MOVES`) og ett dørgrep (`DOOR_MOVES`)
-  er felles (7.12.2026). Gjenstår: gjerde (bruker samme tabeller når det bygges).
+  er felles (7.12.2026); gjerdet er en vegg med produkt og bruker dem som de er (V26, 8.12.2026).
 - Snekret vegg som produkt, også som fysisk hinder for takdrager (T13) og på motoren (prismodell.md § 8).
 
 ## Tekstil
