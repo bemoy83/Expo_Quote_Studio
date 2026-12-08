@@ -6,7 +6,7 @@ import { resolveGroup } from '../catalog/groups';
 import { fogaPart } from './parts';
 import { modulePlate, raisePlate, swapPlate, type PlateSpec } from './plates';
 import type { Recipes } from './recipes';
-import { raiseRails, type SectionRail } from './section';
+import { raiseRails, wallSection, type SectionRail } from './section';
 import type { FogaStructure, ModuleSpec } from './structure';
 import { endSeats } from './couplings';
 
@@ -163,25 +163,27 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     s.wallFeet ?? 0,
   );
 
-  // Skinner: top and bottom rail between the posts with a 600 in each end, for every module. An opening (door or
-  // curtain) gets the same rails in its header (overstykke) with a lower plate; the header is listed with the doors.
-  // A curtain's header has 92 at the bottom too: the glider runs in its channel.
-  const walled = s.modules.filter((m) => !m.opening && m.low === undefined);
-  // Lav vegg: 92 at the top and the bottom (foga/section.ts), as a counter's rails
-  const lowRails = new Map<number, number>();
-  for (const m of s.modules.filter((x) => !x.opening && x.low !== undefined)) lowRails.set(ccOf(m), (lowRails.get(ccOf(m)) ?? 0) + 1);
-  for (const [cc, n] of [...lowRails].sort(([a], [b]) => b - a)) {
-    unit(BOM_GROUP.rails, 'Toppskinne', r.wall.topRail, between(cc), r.wall.railCoupling, n);
-    unit(BOM_GROUP.rails, 'Bunnskinne', r.counter.bottomRail, between(cc), r.wall.railCoupling, n, 'lav vegg');
-  }
+  // Skinner: the rails of every module's section (foga/section.ts), each between the posts with a coupling in each end:
+  // a standard wall's 91 and 92, a lav vegg's 92 and 92 (V23), and over the joint of a raised wall its own (below). An
+  // opening (door or curtain) gets the same rails in its header (overstykke) with a lower plate; the header is listed
+  // with the doors. A curtain's header has 92 at the bottom too: the glider runs in its channel.
+  const railName = (x: SectionRail) => (x.role === 'top' ? 'Toppskinne' : 'Bunnskinne');
+  const sectionRails = (rails: { cc: number; rail: SectionRail; note: string }[]) => {
+    const byKey = new Map<string, { cc: number; rail: SectionRail; note: string; n: number }>();
+    for (const x of rails) {
+      const k = `${x.rail.profile}|${x.rail.role}|${x.cc}`;
+      byKey.set(k, { ...x, n: (byKey.get(k)?.n ?? 0) + 1 });
+    }
+    for (const { cc, rail, note, n } of [...byKey.values()].sort((a, b) => b.cc - a.cc)) unit(BOM_GROUP.rails, railName(rail), rail.profile, between(cc), r.wall.railCoupling, n, note);
+  };
+  // Top rail first, as the picking list has always had it
+  sectionRails(
+    s.modules
+      .filter((m) => !m.opening)
+      .flatMap((m) => wallSection(m.low ?? z.postLength, z.postLength, r).rails.toReversed().map((rail) => ({ cc: ccOf(m), rail, note: m.low !== undefined && rail.role === 'bottom' ? 'lav vegg' : '' }))),
+  );
   const headers = s.modules.filter((m) => m.opening);
   const bottomRail = (m: ModuleSpec) => (m.curtain ? r.door.curtainBottomRail : r.wall.bottomRail);
-  const byCc = new Map<number, number>();
-  for (const m of walled) byCc.set(ccOf(m), (byCc.get(ccOf(m)) ?? 0) + 1);
-  for (const [cc, n] of [...byCc].sort(([a], [b]) => b - a)) {
-    unit(BOM_GROUP.rails, 'Toppskinne', r.wall.topRail, between(cc), r.wall.railCoupling, n);
-    unit(BOM_GROUP.rails, 'Bunnskinne', r.wall.bottomRail, between(cc), r.wall.railCoupling, n);
-  }
   for (const m of headers) {
     unit(BOM_GROUP.header, 'Toppskinne', r.wall.topRail, rail, r.wall.railCoupling, 1, 'overstykke');
     unit(BOM_GROUP.header, 'Bunnskinne', bottomRail(m), rail, r.wall.railCoupling, 1, 'overstykke');
@@ -201,17 +203,8 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
       qty,
       len,
     );
-  // The rails over the joint from the section (V25: a raise as long as the post is a whole wall, 91 and 92)
-  const raisedRails = new Map<string, { cc: number; rail: SectionRail; n: number }>();
-  for (const m of s.raises?.modules ?? [])
-    for (const rail of raiseRails(z.postLength, m.len, r)) {
-      const cc = m.cc ?? z.cc;
-      const k = `${rail.profile}|${rail.role}|${cc}`;
-      const was = raisedRails.get(k);
-      raisedRails.set(k, { cc, rail, n: (was?.n ?? 0) + 1 });
-    }
-  for (const { cc, rail, n } of [...raisedRails.values()].sort((a, b) => b.cc - a.cc))
-    unit(BOM_GROUP.rails, rail.role === 'top' ? 'Toppskinne' : 'Bunnskinne', rail.profile, between(cc), rail.profile === rz.topRail ? rz.coupling : r.wall.railCoupling, n, 'hevet vegg');
+  // The rails over the joint from the section (V18; V25: a raise as long as the post is a whole wall, 91 and 92)
+  sectionRails((s.raises?.modules ?? []).flatMap((m) => raiseRails(z.postLength, m.len, r).map((rail) => ({ cc: m.cc ?? z.cc, rail, note: 'hevet vegg' }))));
   for (const m of s.raises?.modules ?? []) {
     putPlate(raisePlate(m, r, z));
     // Byggeregel V20: back to back with it, toward the neighbour, a plate in the organiser's colour

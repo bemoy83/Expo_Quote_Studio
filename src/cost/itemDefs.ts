@@ -7,6 +7,7 @@ import { layoutBuild, profileMetres, type CounterBuild } from '../foga/counter';
 import { counterBuildOf } from '../domain/counterShape';
 import { outerHeight } from '../domain/podiums';
 import { STOCK_COUNTERS, stockSize } from '../domain/podiumStock';
+import { endSeats } from '../foga/couplings';
 import { RECIPES } from '../foga/recipes';
 import { lowPosts, RULES, standardPost } from '../rules/rules';
 import { upperFeltOf, wallSection } from '../foga/section';
@@ -345,7 +346,11 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
 const POST_M = RULES.wall.height;
 /** A rail of one module: profile cut to cc − post width, with a 600 in each end; priced by its metres of profile, so a
  *  shorter one costs its share of the whole (Bjørn 14.11.2026). */
-const rail = (code: string, mm = 960): ItemRecipe => ({ parts: [[code, mm / 1000], ['600', 2]], dg: 'utleie' });
+/** A profile cut to `mm` with its end couplings mounted, as many as its ends take (foga/couplings.ts). */
+const ends = (code: string): [string, number] => [RECIPES.wall.railCoupling, 2 * endSeats(code)];
+/** A shelf bracket: its coupling in the one end that goes into the post. */
+const oneEnd = (code: string): [string, number] => [RECIPES.shelf.coupling, endSeats(code)];
+const rail = (code: string, mm = 960): ItemRecipe => ({ parts: [[code, mm / 1000], ends(code)], dg: 'utleie' });
 const work: ItemRecipe = { dg: 'arbeid' };
 
 /** What each price item is made of, per unit. Foga parts by code in the list's unit (m or stk), own purchases by
@@ -365,7 +370,7 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(RAISE.map((len): [string, ItemRecipe] => [ITEM.raisePost(len), { parts: [['94', len / 1000], ['609', 1]], dg: 'utleie' }])),
   ...Object.fromEntries(LOW.map((len): [string, ItemRecipe] => [ITEM.lowPost(len), { parts: [['94', len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
   ...Object.fromEntries(LOW_PLATES.map(([w, h]): [string, ItemRecipe] => [ITEM.lowPlate(w, h), { own: [['HDF-976x2440', Math.round(((w * h) / (RECIPES.wall.plate.w * RECIPES.wall.plate.h)) * 1000) / 1000, 'plate']], dg: 'utleie' }])),
-  ...Object.fromEntries(WALL_CC.map((cc): [string, ItemRecipe] => [ITEM.rail(RAISE_RAIL, railMm(cc)), { parts: [[RAISE_RAIL, railMm(cc) / 1000], ['600', 4]], dg: 'utleie' }])),
+  ...Object.fromEntries(WALL_CC.map((cc): [string, ItemRecipe] => [ITEM.rail(RAISE_RAIL, railMm(cc)), rail(RAISE_RAIL, railMm(cc))])),
   ...Object.fromEntries(RAISE_PLATES.map(([w, h]): [string, ItemRecipe] => [ITEM.raisePlate(w, h), { own: [['HDF-976x2440', Math.round(((w * h) / (RECIPES.wall.plate.w * RECIPES.wall.plate.h)) * 1000) / 1000, 'plate']], dg: 'utleie' }])),
   [ITEM.raiseModule]: work,
   // The V of wire and the eyebolt are own purchases (placeholders), the 503 Foga's
@@ -376,7 +381,7 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.heightDemontering]: work,
   [ITEM.door]: { own: [['DOR-292-410', 1, 'accessory']], dg: 'utleie' },
   [ITEM.curtain]: { own: [['FORHENG', 1, 'accessory']], dg: 'utleie' },
-  ...Object.fromEntries(BEAM_M.map((m): [string, ItemRecipe] => [ITEM.beam(beamLen(m)), { parts: [['292', m - 0.04], ['600', 4]], dg: 'utleie' }])),
+  ...Object.fromEntries(BEAM_M.map((m): [string, ItemRecipe] => [ITEM.beam(beamLen(m)), { parts: [[RECIPES.beam.profile, m - 0.04], ends(RECIPES.beam.profile)], dg: 'utleie' }])),
   [ITEM.foot('750')]: { parts: [['750', 1], ['795', 1]], dg: 'utleie' },
   [ITEM.beamLift]: { parts: [['94', 0.08], ['609', 1]], dg: 'utleie' },
   [ITEM.beamHalf]: { parts: [['92', 0.08]], dg: 'utleie' },
@@ -397,7 +402,7 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.doorHinge]: { parts: [['400', 1]], dg: 'utleie' },
   [ITEM.doorBolt]: { own: [['BOLT-M8-GJENNOM', 1, 'accessory']], parts: [['505', 1]], dg: 'utleie' },
   [ITEM.braceM]: { parts: [['90', 1]], dg: 'utleie' },
-  [ITEM.bracePiece]: { parts: [['600', 2]], dg: 'utleie' },
+  [ITEM.bracePiece]: { parts: [ends(RECIPES.textileFrame.brace)], dg: 'utleie' },
   [ITEM.foot('740')]: { parts: [['740', 1]], dg: 'utleie' },
   [ITEM.foot('730')]: { parts: [['730', 1]], dg: 'utleie' },
   [ITEM.print]: { bought: [['TRYKK-BLACKBACK', 1]], dg: 'salg' },
@@ -410,10 +415,10 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.plateSwap]: work,
   [ITEM.beamLm]: work,
   [ITEM.beamPost]: work,
-  [ITEM.shelfEnd]: { parts: [['91F', 0.29], ['600', 1]], dg: 'utleie' },
-  [ITEM.shelfTwin]: { parts: [['91FF', 0.29], ['600', 1]], dg: 'utleie' },
+  [ITEM.shelfEnd]: { parts: [['91F', 0.29], oneEnd('91F')], dg: 'utleie' },
+  [ITEM.shelfTwin]: { parts: [['91FF', 0.29], oneEnd('91FF')], dg: 'utleie' },
   [ITEM.shelfBoard]: { own: [['HYLLEPLATE-976x300', 1, 'plate']], dg: 'utleie' },
-  [ITEM.shelfShort]: { parts: [['91', 0.08], ['600', 1]], dg: 'utleie' },
+  [ITEM.shelfShort]: { parts: [['91', 0.08], oneEnd('91')], dg: 'utleie' },
   ...Object.fromEntries(railLengths(RULES).map((l): [string, ItemRecipe] => [ITEM.shelfRail(l), { parts: [['01', l / 1000]], dg: 'utleie' }])),
   [ITEM.shelfBoardCorner]: { own: [['HYLLEPLATE-960x300', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfBoardNarrow]: { own: [['HYLLEPLATE-960x290', 1, 'plate']], dg: 'utleie' },
