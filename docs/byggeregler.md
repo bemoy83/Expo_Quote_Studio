@@ -831,7 +831,9 @@ og flyttes inn i regelen når den bygges.
   **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne, med
   hjørnepunktet som tegnet punkt. Trykkes pennen nærmere et
   92LTX-hjørne enn en halv dør, settes døren inntil hjørnet, og biten av veggen mellom går bort; en vegg som er nøyaktig
-  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. **I en åpning** (Bjørn 6.12.2026): pennen treffer
+  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. En ramme på systemvegg (eller på disk) er ikke
+  karm (Bjørn 8.12.2026): et hjørne mot en slik ramme avvises med beskjed, og ingen del av døren, heller ikke en egen
+  194, kan stå i rammen. En vegg kortere enn dørmodulen inn mot et hjørne avvises. **I en åpning** (Bjørn 6.12.2026): pennen treffer
   også en åpen side mellom to tekstilvegg-ender, i linje eller i hjørne, på minst én dørmodul (1000 mellom de tegnede
   punktene), så tre vegger tegnet rundt en 1 × 1 lukkes med døren. Er åpningen lengre, settes døren inntil enden
   nærmest der pennen trykkes, og resten fylles med tekstilvegg: veggen i linje forlenges fram til døren, eller en ny
