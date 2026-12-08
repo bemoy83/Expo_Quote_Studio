@@ -188,7 +188,9 @@ og flyttes inn i regelen når den bygges.
   lysåpning (stolpen − 80), og printfila har dens mål. Hyller står under veggens egen topp, like langt under som 2400 er
   under 2540 (950 i 1090); en vegg med en hylle over det senkes ikke, og hjørnehylle på lav vegg er ikke bygget. En
   tekstilramme på lav vegg følger veggens høyde, også når veggen heves eller senkes. En takdrager står bare på hel stolpe:
-  lav vegg holder ingen og løfter ingen, og der en takdrager ender på en stolpe til lav vegg blir stolpen hel.
+  lav vegg holder ingen og løfter ingen, og der en takdrager ender på en stolpe til lav vegg blir stolpen hel. En
+  takdrager som går over en lav vegg (som rammen langs en åpen side mot gangen) holder den ikke: lav vegg får fotplater
+  etter S2–S4 som en fri vegg, og teller aldri som en side i fire låste sider (S6).
   *Bjørn 7.12.2026 · kode `src/foga/section.ts` (`wallSection`), `src/domain/walls.ts` (`lowPostsOf`, `beamWalls`), `src/domain/raise.ts` (`setFeltTop`), `src/domain/shelves/model.ts` (`shelfTop`), `src/domain/textile/inFrame.ts` (`lowFrameHeight`), `src/calc/lines/walls.ts` (`lowLines`) · test `src/calc/lowWall.test.ts`, `src/foga/section.test.ts`*
 - **V25 Hevet vegg til 5030.** Standard vegg har 91 i bunn (30) og 92 på toppen (40), så skinnene tar 70 og ikke 80.
   En 94 på 2490 skjøtt oppå gir derfor ikke plass til 292 (80) over en hel plate. Den hevede seksjonen bygges som en
@@ -218,7 +220,7 @@ og flyttes inn i regelen når den bygges.
   1 m får den én plate, deretter gjelder S3.
   *Bjørn 3.11.2026 · kode `src/calc/supports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S5 Hva som holder.** Et hjørne, en T eller et kryss med en annen systemvegg (et rom holder veggene det står
-  inntil), og en stolpe under en takdrager.
+  inntil), og en stolpe under en takdrager. En takdrager over en lav vegg holder ikke dens stolper (V23).
   *Bjørn 1.11.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S6 Fire låste sider.** Med takdrager på får en strekning som er holdt i begge ender, og der endene henger sammen
   rundt en annen vei med vegger og takdragere (en lukket firkant), ingen plater. Det gjelder også vegger og dragere
