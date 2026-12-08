@@ -15,7 +15,13 @@ import { textileNote } from '../../textileNote'
 import { ALU, ALU_FINISH, PLATE, selectGlow, type BuildContext, type Tag } from './context'
 import { counterLift } from './counter'
 import { OUTLINES } from '../../../foga/profiles'
-import { CAP_92LTX, CAP_THICKNESS, CORNER_92LTX, mitredProfile, shared, unitProfile } from './profiles'
+import { CAP_92LTX, CAP_THICKNESS, mitredProfile, shared, unitProfile } from './profiles'
+import { nodePoint } from '../../../foga/nodes'
+import { RECIPES } from '../../../foga/recipes'
+
+/** The textile corner post, and its node point (where the two runs' centre lines meet), from the profile library. */
+const CORNER_POST = RECIPES.textileFrame.feet.cornerPost
+const corner = nodePoint(CORNER_POST)
 import { mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
 
 export function buildTextile(c: BuildContext) {
@@ -175,7 +181,7 @@ export function buildTextile(c: BuildContext) {
   /** 43TX: top and bottom rail from x0 to x1, and an upright at each end that has one (mitred into the rails). */
   function profiles(g: THREE.Group, L: number, h: number, y0: number, up: { from: boolean; to: boolean }, x0: number, x1: number, m: THREE.Material, tag: Tag) {
     const piece = (len: number, mitre: { from: boolean; to: boolean }, x: number, y: number, rz: number, rx = 0) => {
-      const mesh = new THREE.Mesh(mitredProfile('43TX', len, mitre), m)
+      const mesh = new THREE.Mesh(mitredProfile(RECIPES.textileFrame.profile, len, mitre), m)
       mesh.position.set(x, y, 0)
       mesh.rotation.set(rx, 0, rz)
       add(mesh, tag, g)
@@ -257,12 +263,12 @@ function cornerPosts(c: BuildContext) {
 function cornerGeometry(part: 'post' | 'cap', a: readonly number[], b: readonly number[]) {
   return shared(`92LTX-${part}-${a.map((x) => x.toFixed(3))}-${b.map((x) => x.toFixed(3))}`, () => {
     const plan = (q: readonly number[]): THREE.Vector2 => {
-      const ox = (q[0] - CORNER_92LTX[0]) / 1000
-      const oy = (q[1] - CORNER_92LTX[1]) / 1000
+      const ox = (q[0] - corner[0]) / 1000
+      const oy = (q[1] - corner[1]) / 1000
       // Shape (x, y) → world (x, −z) after turning it upright, and plan y is world z
       return new THREE.Vector2(a[0] * ox - b[0] * oy, -(a[1] * ox - b[1] * oy))
     }
-    let pts = (part === 'cap' ? CAP_92LTX : OUTLINES['92LTX']).map(plan)
+    let pts = (part === 'cap' ? CAP_92LTX : OUTLINES[CORNER_POST]).map(plan)
     if (THREE.ShapeUtils.isClockWise(pts)) pts = pts.reverse()
     return new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2)
   })

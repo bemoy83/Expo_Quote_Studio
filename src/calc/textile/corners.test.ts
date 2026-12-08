@@ -15,7 +15,6 @@ import { joinCorner, letGoCorner, wallCorners } from '../../domain/textile/corne
 import { fillTextile, stretchFrame } from '../../domain/textile/inFrame';
 import { cornerEnds } from '../../domain/textile/corners';
 import { RECIPES } from '../../foga/recipes';
-import { fogaPart } from '../../foga/parts';
 import { RULES } from '../../rules/rules';
 import { production } from './production';
 import { overlaps, placeFrames, freeTrims } from './placement';
@@ -46,7 +45,8 @@ describe('92LTX between frames on system walls (X7)', () => {
 
   it('the rails stop at the post’s leg, worked out from the profiles; the textile inside the corner is half a frame shorter', () => {
     const p = production(inner(), RULES, '').pieces;
-    const leg = (fogaPart('92LTX').section![0]) - (fogaPart('43TX').section![0]) / 2;
+    // The 43TX's channel meets the 92LTX's node point 37 mm in from its outer face (foga/nodes.ts)
+    const leg = 37;
     expect(cornerLeg()).toBe(leg);
     const back = p.find((x) => x.textileId === 't1')!;
     // Run 40 → 1 985 mm along the back wall: 1 945; rails from the leg

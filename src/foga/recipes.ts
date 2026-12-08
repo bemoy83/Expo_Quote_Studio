@@ -2,6 +2,7 @@
 // Byggeregler D1, D5, X9 (docs/byggeregler.md).
 import { RULES, type InFrameParams } from '../rules/rules';
 import type { ProfileName } from './profiles';
+import { SYSTEM } from './system';
 
 export interface WallRecipe {
   /** Post profile for every wall post (end, straight, corner, T, cross): the 94, a channel on every face so shelves
@@ -12,8 +13,8 @@ export interface WallRecipe {
   /** What the adjustable foot takes on the floor, mm, under the post (Byggeregel F2, Bjørn 21.11.2026: 40 × 40). */
   footprint: { along: number; across: number };
   /** Rails sit between two posts: length = cc − post width. */
-  topRail: string;
-  bottomRail: string;
+  topRail: ProfileName;
+  bottomRail: ProfileName;
   /** Coupling in each end of a top or bottom rail, into the post channel, as many as the rail's end takes
    *  (foga/couplings.ts endSeats). Stored mounted: rail + couplings is one piece. */
   railCoupling: string;
@@ -29,7 +30,7 @@ export interface WallRecipe {
    *  `joint` inside, the old top rail stays as the middle rail, and a new `topRail` (292, 80 high) with `coupling` at
    *  each end tops the upper felt. Stored mounted: the piece with its 609, and the rail with its couplings. `wire`: a
    *  ceiling wire is fixed in the top rail's channel with an eyebolt in a bevel nut 503 (Byggeregel S10). */
-  raise: { joint: string; topRail: string; coupling: string; wire: { eyebolt: string; nut: string } };
+  raise: { joint: string; topRail: ProfileName; coupling: string; wire: { eyebolt: string; nut: string } };
 }
 
 /** Foot plate, size along and across the wall it holds, mm. */
@@ -46,7 +47,7 @@ export interface FootPlate {
  */
 export interface TextileFrameRecipe {
   /** Frame profile: top and bottom rail, the sides on a wall, the uprights at free ends on foot plates. Cut mitred. */
-  profile: string;
+  profile: ProfileName;
   /** In-channel connector in every frame corner, and where a rail meets a corner post (4 per frame on a wall). */
   corner: string;
   /** Joins a top or bottom rail in its length (Bjørn 7.11.2026). `thread`: one per rail and splice (609), the profile
@@ -87,7 +88,7 @@ export interface TextileFrameRecipe {
   feet: {
     /** Shared upright where two runs meet at a right angle. It replaces both runs' uprights there, and is a support
      *  in both runs like a foot. */
-    cornerPost: string;
+    cornerPost: ProfileName;
     /** Byggeregel X23: the four-way post where textile walls meet without a 92LTX (Bjørn 6.12.2026). */
     post: string;
     /** End cap under and over the corner post (876 900 92), mm thick: the post is cut this much shorter at each end.
@@ -119,7 +120,7 @@ export const minLength = (s: SupportRule) => s.minFrom - (s.slack ?? 0);
 
 export interface BeamRecipe {
   /** Takdrager profile; one piece per beam length (max 6 m, see rules.beam.max), cut between the posts. */
-  profile: string;
+  profile: ProfileName;
   /** Couplings at each end into the post channel, one in each outer chamber of the 292 (foga/couplings.ts endSeats).
    *  Stored mounted: each beam length + its couplings is one piece. */
   coupling: string;
@@ -127,7 +128,7 @@ export interface BeamRecipe {
    *  set as a T over the beam or rail, a `top` mm piece lying on it fixed with `screw` into a `nut` in its top channel,
    *  and a `leg` mm piece down its side per side a beam hangs from, its channel taking that beam's couplings. Picked
    *  whole, screw and nut mounted; no art.nr. and no cost of its own. */
-  hook: { profile: string; top: number; leg: number; screw: string; nut: string };
+  hook: { profile: ProfileName; top: number; leg: number; screw: string; nut: string };
   /** Lifting a beam over a textile wall (Bjørn 6.11.2026, calc/beams/beamLift.ts): a piece of `profile` `length` mm on top of
    *  every post the lifted beam rests on, with `post` down into the post, and at a hook point between a lifted beam and
    *  one that is not, the same piece with `hook` into the other beam. */
@@ -145,10 +146,10 @@ export interface DoorRecipe {
   floorGap: number;
   topGap: number;
   /** Header bottom rail over a curtain: 92 instead of 91, its channel holds the curtain glider (Byggeregel D2). */
-  curtainBottomRail: string;
+  curtainBottomRail: ProfileName;
   /** The leaf as drawn in 3D (Byggeregel D5): 292 frame (stiles full height, rails between), hinges 403 a little in
    *  from top and bottom, lock 410 at handle height, mm. */
-  frame: string;
+  frame: ProfileName;
   hinge: { code: string; fromEnd: number };
   lock: { code: string; height: number };
 }
@@ -160,8 +161,8 @@ export interface DoorRecipe {
  * The board is not Foga (bought elsewhere), mm.
  */
 export interface ShelfRecipe {
-  end: string;
-  twin: string;
+  end: ProfileName;
+  twin: ProfileName;
   bracket: number;
   coupling: string;
   board: { code: string; w: number; d: number; t: number };
@@ -175,9 +176,9 @@ export interface ShelfRecipe {
    *  `behind`: the board's back lies this far behind the post's face (H1, into its inner corner). The twin's flange top
    *  is `flange` above the bottom of its `body`. mm. */
   corner: {
-    rail: string;
+    rail: ProfileName;
     hook: string;
-    bracket: string;
+    bracket: ProfileName;
     short: number;
     single: number;
     play: number;
@@ -206,13 +207,13 @@ export interface CounterRecipe {
   /** In the centre tube of each upright of a counter over a foot plate, without its set screw (K23): it lifts the
    *  counter `lift` mm on a black block `block` × `block` mm. */
   insert: { code: string; lift: number; block: number };
-  rail: string;
+  rail: ProfileName;
   /** A rail inside the counter, between two parts: a 94, carrying a top and a shelf on both sides, no plate (K8). Its
    *  section is the profile library's (foga/profiles.ts). */
-  innerRail: string;
+  innerRail: ProfileName;
   /** Nodes c/c along a run: whole metres, and a half to make up the length (K7), mm. */
   module: { whole: number; half: number };
-  bottomRail: string;
+  bottomRail: ProfileName;
   coupling: string;
   plate: string;
   board: { code: string; t: number };
@@ -278,7 +279,7 @@ export const metreGap = (s: Pick<InFrameParams, 'side' | 'air'>) => s.side + s.a
 /** Byggeregel X9: Flex c/c steps the 43TX standard lengths follow, mm (Bjørn 29.11.2026). */
 export const STANDARD_CC = { step: 500, max: 5000 };
 const MAX_RAIL = 5000;
-const FRAME_PROFILE = '43TX';
+const FRAME_PROFILE = SYSTEM.frame;
 
 /**
  * Byggeregel X9 (Bjørn 29.11.2026): standard textile walls on Flex follow Flex's standards. Every c/c step gives two
@@ -293,14 +294,14 @@ export function standardLengths(cc: { step: number; max: number }, gap: number, 
 
 export const RECIPES: Recipes = {
   wall: {
-    post: '94',
+    post: SYSTEM.post,
     feet: [
       { code: '700', qty: 1 },
       { code: 'M10x65', qty: 1 },
     ],
     footprint: { along: 40, across: 40 },
-    topRail: '92',
-    bottomRail: '91',
+    topRail: SYSTEM.topRail,
+    bottomRail: SYSTEM.bottomRail,
     railCoupling: '600',
     plate: { code: 'HDF', w: 976, h: 2440, stock: [[976, 476], [976, 976], [976, 1476], [976, 1976], [976, 2440]] },
     support: { foot: { code: '750', along: 80, across: 500 }, pin: '795', rule: SUPPORT },
@@ -329,7 +330,7 @@ export const RECIPES: Recipes = {
     wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 } }, placeholder: 'kobling-tbd' },
     counter: { fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 }, bridge: { profile: '01', length: 60, holes: [20, 10], screw: 'M5 × 10', nut: '503' } },
     feet: {
-      cornerPost: '92LTX',
+      cornerPost: SYSTEM.cornerPost,
       post: '194',
       cornerPostCap: 7,
       foot: { code: '740', along: 400, across: 400 },
@@ -338,7 +339,7 @@ export const RECIPES: Recipes = {
       support: { ...SUPPORT, slack: metreGap(RULES.textile.inFrame) },
     },
   },
-  beam: { profile: '292', coupling: '600', hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' }, lift: { profile: '94', length: 80, post: '609', hook: '600' }, half: { profile: '92', length: 80 } },
+  beam: { profile: SYSTEM.beam, coupling: '600', hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' }, lift: { profile: '94', length: 80, post: '609', hook: '600' }, half: { profile: '92', length: 80 } },
   door: { leaf: 2000, floorGap: 20, topGap: 10, curtainBottomRail: '92', frame: '292', hinge: { code: '403', fromEnd: 150 }, lock: { code: '410', height: 1000 } },
   // Bjørn 8.11.2026: 91F at the ends, 91FF between, 290 mm, one 600 into the post; board 18 × 300 × 976 into the post's inner corner
   shelf: { end: '91F', twin: '91FF', bracket: 290, coupling: '600', board: { code: 'HYLLEPLATE', w: 976, d: 300, t: 18 },

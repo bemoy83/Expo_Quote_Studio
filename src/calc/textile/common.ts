@@ -1,12 +1,13 @@
 // What the textile frame is whatever it is mounted on (on a wall with 520, or on foot plates; Bjørn 7.11.2026: one
 // product): the full frame height, the rails spliced past maxRail, the upright braces, the parts it is built of
 // (counted once, here), and the print file name (also on the quote and the work order).
-import { fogaPart } from '../../foga/parts';
+import { profileSize } from '../../foga/profiles';
 import { RECIPES, type TextileFrameRecipe } from '../../foga/recipes';
 import type { FrameParts } from '../../foga/structure';
 import type { InFrameParams } from '../../rules/rules';
 import type { FramePiece } from './inFrame';
 import { endSeats } from '../../foga/couplings';
+import { nodeReach } from '../../foga/nodes';
 
 export type { FrameParts };
 
@@ -54,10 +55,9 @@ export const partsLm = (p: FrameParts) => (p.cuts.reduce((a, [l, q]) => a + l * 
 export const fullHeight = (s: InFrameParams) => s.wallH + s.feet;
 
 /** Byggeregel X7: from a corner point (where the runs' centre lines cross) to where the rails start, mm: the 92LTX's
- *  leg reaches this far from the outer corner, which is half a frame depth outside the centre line (57 − 20 today). */
+ *  reach toward its frames from its node point (foga/nodes.ts: 37). */
 export function cornerLeg(r: TextileFrameRecipe = RECIPES.textileFrame): number {
-  const depth = fogaPart(r.profile).section?.[0] ?? 40;
-  return (fogaPart(r.feet.cornerPost).section?.[0] ?? depth) - depth / 2;
+  return Math.round(nodeReach({ profile: r.feet.cornerPost, turns: 0 }, [1, 0]));
 }
 
 /** A 92LTX between frames `frameH` mm tall: it stands on an end cap and has one on top (X7). */
@@ -98,7 +98,7 @@ export function splitRail(len: number, max: number, standard: readonly number[] 
 /** Byggeregel X9: the shortest splice piece, measured like every rail piece, over its two mitred ends: `minSplice`
  *  without the mitres, plus one frame depth for each (Bjørn 27.11.2026: about 50 mm, not counting the mitre). */
 export function shortestSplice(r: TextileFrameRecipe = RECIPES.textileFrame): number {
-  return r.minSplice + 2 * (fogaPart(r.profile).section?.[0] ?? 40);
+  return r.minSplice + 2 * profileSize(r.profile).w;
 }
 
 /** Byggeregel X9: a 43TX piece of this length is on the shelf; any other is cut for the job. */

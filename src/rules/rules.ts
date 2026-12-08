@@ -1,6 +1,9 @@
 // Build rules as data. Approved by the owner 30.10.2026 (F2). Change values here, never in calc code. The rules
 // themselves, numbered, are in docs/byggeregler.md.
 // Lengths in metres unless the field says mm.
+import { nodeReach, spanBetween } from '../foga/nodes';
+import { profileSize, railDepth, railHeight } from '../foga/profiles';
+import { SYSTEM } from '../foga/system';
 
 export interface InFrameParams {
   /** Deduction for wall or beam on both sides, total mm (2 × 10). */
@@ -78,21 +81,33 @@ export interface Rules {
   vat: number;
 }
 
+/** Measures of the profiles, from the library (plan step 7b): never written down here. mm. */
+const mm = (n: number) => Math.round(n * 10) / 10;
+const POST = { profile: SYSTEM.post, turns: 0 } as const;
+const POST_LEN = 2490;
+const SPAN = 1000;
+/** From a post's centre to its face, where a rail or a frame's side ends (94: 20). */
+const POST_REACH = mm(nodeReach(POST, [1, 0]));
+const TOP = railHeight(SYSTEM.topRail);
+const BOTTOM = railHeight(SYSTEM.bottomRail);
+const LIGHT = { w: mm(spanBetween(SPAN, POST)), h: POST_LEN - TOP - BOTTOM };
+const FRAME = profileSize(SYSTEM.frame).w;
+
 export const RULES: Rules = {
   approved: '30.10.2026',
   wall: {
-    span: { max: 1, min: 0.25, step: 0.25 },
-    height: 2.49,
+    span: { max: SPAN / 1000, min: 0.25, step: 0.25 },
+    height: POST_LEN / 1000,
     feet: 0.05,
-    post: 0.04,
-    profile: { length: 0.96, top: 0.04, bottom: 0.03, thickness: 0.02 },
-    plate: { width: 960, height: 2420 },
+    post: profileSize(SYSTEM.post).w / 1000,
+    profile: { length: LIGHT.w / 1000, top: TOP / 1000, bottom: BOTTOM / 1000, thickness: railDepth(SYSTEM.topRail) / 1000 },
+    plate: { width: LIGHT.w, height: LIGHT.h },
     raise: { lengths: [540, 1040, 1540, 2040, 2490], wireAbove: 3080 },
   },
   // Bjørn 28.11.2026: a whole 3040 post on a 40 mm foot; beams are as a rule not lifted higher
-  beam: { max: 6, height: 0.08, thickness: 0.02, supportSpan: 6, maxTop: 3.08 },
+  beam: { max: 6, height: railHeight(SYSTEM.beam) / 1000, thickness: railDepth(SYSTEM.beam) / 1000, supportSpan: 6, maxTop: 3.08 },
   textile: {
-    depth: 0.04,
+    depth: FRAME / 1000,
     // Bjørn 28.11.2026: one shortest frame for every textile wall, from the build system, not where it stands (X17)
     minLength: 0.25,
     // Bjørn 5.12.2026: the lowest frame follows the build system, 290 as the lowest counter (X17, K24), for every textile wall
@@ -100,7 +115,7 @@ export const RULES: Rules = {
     grid: 0.25,
     // Bjørn 5.12.2026: 5040, the next standard height over 4540 (5000 c/c + 40), so Fin's 500 steps reach it (X14)
     maxHeight: 5.04,
-    inFrame: { side: 20, air: 10, wallH: 2490, feet: 50, bleed: 20, scale: 10, prof: 40, stag: 3000 },
+    inFrame: { side: POST_REACH, air: 10, wallH: POST_LEN, feet: 50, bleed: 20, scale: 10, prof: FRAME, stag: 3000 },
   },
   // Bjørn 28.11.2026: the hall's rule, 1000 mm from a parallel stand boundary
   neighbour: { distance: 1 },

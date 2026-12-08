@@ -4,7 +4,7 @@
 // 194 stands there instead: 40 × 40 with a Flex channel and a whole flat face on each side, as tall as the textile, no
 // foot. Each frame ends against its face and is bolted to it (two through bolts, each in a 505), as the door's header.
 import { RECIPES, doorOpening } from '../../foga/recipes';
-import { fogaPart } from '../../foga/parts';
+import { nodeReach } from '../../foga/nodes';
 import { dirOf, leftOf, pointOut, r3 } from '../geom';
 import type { Point, Textile, Variant } from '../types';
 
@@ -13,9 +13,9 @@ const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 /** The opening between a textile door's jambs, m. */
 export const openingWidth = () => doorOpening(RECIPES.textileDoor) / 1000;
 
-/** From a jamb's drawn point to the opening, m: half the profile of the upright centred on it (43TX, 94 or 194 alike,
- *  Bjørn 6.12.2026: the door module is 1000 c/c between drawn points). */
-export const cornerJamb = () => (fogaPart(RECIPES.textileFrame.profile).section?.[0] ?? 40) / 2000;
+/** From a jamb's drawn point to the opening, m: the reach of the upright standing on it, from its node point to its
+ *  face (foga/nodes.ts; 43TX, 94 or 194 alike: 20, Bjørn 6.12.2026: the door module is 1000 c/c between drawn points). */
+export const cornerJamb = () => nodeReach({ profile: RECIPES.textileFrame.profile, turns: 0 }, [1, 0]) / 1000;
 
 /** The door module between drawn points, m: the opening and half a profile at each jamb (1000 c/c). */
 export const doorModule = () => r3(openingWidth() + 2 * cornerJamb());

@@ -17,7 +17,7 @@ import { cornerEnds, runDirection, runLength, runNormal, type CornerEnds, type F
 import { faceToward } from '../../domain/flexFaces';
 import type { FreeTextile, Point, TextileFill, Variant } from '../../domain/types';
 import { samePoint } from '../../domain/geom';
-import { fogaPart } from '../../foga/parts';
+import { profileSize } from '../../foga/profiles';
 import { RECIPES, minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
@@ -195,7 +195,7 @@ export function runFrame(
   /** Ends held otherwise, counted as a corner by the support rule: a door's jamb in a corner (X21). */
   braced?: { from: boolean; to: boolean },
 ): RunFrame {
-  const depth = fogaPart(r.profile).section?.[0] ?? 40;
+  const depth = profileSize(r.profile).w;
   const leg = cornerLeg(r);
   const H = mount.H;
   const k = s.scale / 100;

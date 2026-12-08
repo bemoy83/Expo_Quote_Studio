@@ -5,7 +5,6 @@
 // outer edge in mm, measured from Bjørn's STL files (docs/foga-system.md, «Tverrsnitt»); the inner chambers never show.
 // The channels are read off it: an opening inside a side 9 mm wide is a Flex channel, 4 mm a textile groove; one at the
 // end of a side is a notch (fals) or the room under a flange.
-import { fogaPart } from './parts'
 
 /** The one Flex channel (also on the Fabric profiles): its opening, its depth from the face and the lips either side, mm. */
 export const FLEX_CHANNEL = { open: 9, depth: 10, lip: 3 } as const
@@ -99,10 +98,10 @@ export function channelCount(name: ProfileName): { flex: number; textile: number
   return { flex: cs.filter((c) => c.kind === 'flex').length, textile: cs.filter((c) => c.kind === 'textile').length + (UNSEEN[name] ?? 0) }
 }
 
-/** How tall a rail stands in a wall or a counter, mm: the long side of its section (92 40, 91 30, 93 40). */
-export const railHeight = (code: string) => Math.max(...(fogaPart(code).section ?? [0]))
-/** How deep a profile is across, mm: the short side of its section (92 20, 93 30, 94 40, 92L 30). */
-export const railDepth = (code: string) => Math.min(...(fogaPart(code).section ?? [0]))
+/** How tall a rail stands in a wall or a counter, mm: the long side of its outline (92 40, 91 30, 93 40, 292 80). */
+export const railHeight = (name: ProfileName) => Math.max(profileSize(name).w, profileSize(name).h)
+/** How deep a profile is across, mm: the short side of its outline (92 20, 93 30, 94 40, 92L 30). */
+export const railDepth = (name: ProfileName) => Math.min(profileSize(name).w, profileSize(name).h)
 
 /** How far a plate goes into a channel: to its bottom, less half the play it is cut with (Byggeregel V24), mm. */
 export const plateInto = (play: number) => FLEX_CHANNEL.depth - play / 2
