@@ -15,6 +15,7 @@ import { COUNTER_STOCK_RAL, counterRal } from '../../domain/objects';
 import type { PlacedObject, Variant } from '../../domain/types';
 import { ITEM } from '../../pricing/data';
 import { countBy, type CalcContext } from '../context';
+import { plateUses } from '../plates';
 import type { CalcLine } from '../types';
 import { r3 } from '../../domain/geom';
 
@@ -76,7 +77,8 @@ function builtUses(b: CounterBuild, whole: number, half: number, corners: number
   return [
     ...Object.entries(profileMetres(b)).map(([code, m]) => ({ id: ITEM.counterProfile(code), qty: r3(m) })),
     { id: ITEM.counterCoupling, qty: b.couplings },
-    { id: ITEM.counterPlateM2, qty: r3(b.plates.reduce((s, p) => s + p.w * p.h, 0) / 1e6) },
+    // K4: each plate by its size, as the wall's (calc/plates.ts)
+    ...[...countBy(b.plates.map((p) => `${p.w}|${p.h}`))].flatMap(([k, n]) => plateUses(+k.split('|')[0], +k.split('|')[1], n)),
     ...[...boards].map(([k, n]) => ({ id: ITEM.counterBoard(+k.split('|')[0], +k.split('|')[1]), qty: n })),
     { id: ITEM.counterWhole, qty: whole },
     { id: ITEM.counterHalf, qty: half },

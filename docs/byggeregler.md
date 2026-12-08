@@ -55,7 +55,12 @@ og flyttes inn i regelen når den bygges.
   1976 og 2440, og et felt tar den det passer i, dreid hvilken vei som helst (lav vegg cc 1000 på 2040 og et gjerde cc 2000
   på 1040 bruker samme plate). Et felt ingen lagerplate dekker (begge sider over 976) er lov i byggesystemet, men platen
   står som «ikke lagerført» i plukklisten.
-  *Bjørn 31.10.2026 · `RECIPES.wall.plate`, `rules.wall.plate` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
+  Pris (Bjørn 8.12.2026): en plate prises etter størrelsen, likt i vegg, disk og gjerde. Alle plater deles av en innkjøpt
+  976 × 2440, og hele platen utnyttes, så en plate koster sin andel av den etter areal, uten svinn. Størrelsene i
+  sortimentet (lagerplatene over) har hver sin pris i kostgrunnlaget, en annen størrelse som en hel plate dekker prises
+  per m², og en plate utenfor sortimentet (begge sider over 976) bestilles i mål, per m² og med et tillegg per plate.
+  Håndteringen er per plate i sortimentet og per m² ellers; en kort modul har i tillegg kappet (V1).
+  *Bjørn 31.10.2026, 8.12.2026 · `RECIPES.wall.plate`, `rules.wall.plate`, `ITEM.plate`, `plateM2`, `plateSpecialM2`, `plateSpecial` · kode `src/foga/engine.ts`, `src/calc/plates.ts`, `src/cost/itemDefs.ts` · test `src/foga/engine.test.ts`, `src/calc/plates.test.ts`*
 - **V6 Standvegg er låst.** Veggene standtypen gir er standvegger: de kan ikke viskes, flyttes eller få dør. En vegg er
   standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts` · test `src/domain/standWalls.test.ts`*
@@ -1107,7 +1112,8 @@ K22 standardvarene og K23 disker over en fotplate.
   *Bjørn 12.11.2026 · `RECIPES.counter.nodes`, `innerRail` · kode `src/foga/counter.ts` · test `src/foga/counter.test.ts`*
 - **K9 Tid for disk bygget på stedet.** Plassholder til Bjørn har målt: 24 min i alt per hel meter (plukk, vask og
   transport 2 + 2 + 2, montering 12, demontering 6; 13 og 7 før bunnskinnen bak kom til, Bjørn 26.11.2026), omtrent
-  halvparten per halv meter (1 + 1 + 1, 6, 4) og 6 til per hjørne (4, 2), så en disk på 1,0 m bygget på stedet koster
+  halvparten per halv meter (1 + 1 + 1, 6, 4) og 6 til per hjørne (4, 2). Platene prises som veggens (V5, Bjørn
+  8.12.2026) med sin egen håndtering, så den er trukket fra meteren (1,7 + 0,8 + 1,7 per hel, halvparten per halv), og en disk på 1,0 m bygget på stedet koster
   omtrent 1320 som 6560 (20–30 min på 1 m, Bjørn). Tiden er lik i alle farger. Hvordan den telles per seksjon, står i K13.
   *Bjørn 12.11.2026 (tid forslag) · `ITEM.counterProfile`, `counterWhole`, `counterHalf`, `counterCorner` · kode `src/calc/lines/objects.ts`, `src/cost/itemDefs.ts`, `src/foga/counter.ts`, `src/foga/engine.ts`, `src/domain/counters.ts` · test `src/calc/podium.test.ts`*
 - **K10 Seksjoner og pennen.** En disk eller et podie er satt sammen av seksjoner (K7), med et knutepunkt i hvert hjørne

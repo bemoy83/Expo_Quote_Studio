@@ -10,6 +10,7 @@ import type { Use } from '../../pricing/model';
 import { countBy, toOrganiser, type CalcContext } from '../context';
 import type { CalcLine } from '../types';
 import { atHeight } from '../height';
+import { plateUses } from '../plates';
 
 /** Wall in one colour: whole modules per metre, a shorter module (Byggeregel V1) per piece of its own product, priced as
  *  a whole metre (Bjørn 14.11.2026), its cut parts and the cutting in the cost. A module with a door or curtain is never
@@ -112,7 +113,7 @@ export function raiseLines(c: CalcContext): CalcLine[] {
     ];
     // Byggeregel V20: toward a neighbour, the organiser's plate back to back with a coloured one, a plate swap each
     const back = mods.filter((m) => c.back.has(m));
-    for (const m of back) uses.push({ id: ITEM.plate(plateWidth(Math.round(m.cc * 1000)), upper.felts[0].plate), qty: 1 });
+    for (const m of back) uses.push(...plateUses(plateWidth(Math.round(m.cc * 1000)), upper.felts[0].plate));
     if (back.length) uses.push({ id: ITEM.plateSwap, qty: back.length });
     const lm = mods.reduce((a, m) => a + m.cc, 0);
     const top = raiseTop(len, c.rules);

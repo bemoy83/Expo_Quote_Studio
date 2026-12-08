@@ -81,7 +81,7 @@ const EXAMPLE_NOTES: Readonly<Record<string, Required<Pick<FieldNote, 'status' |
 };
 
 /** Wall and takdrager items: their times are calibrated against three stands (7.11.2026); textile frame work too. */
-const CALIBRATED_TIMES = new Set(['stolpe-94-2490', 'skinne-92-960', 'skinne-91-960', 'veggplate-976x2440', 'veggplate-406x976', 'veggplate-396x976', 'dor', 'forheng', 'montering-modul', 'montering-stotteplate', 'platebytte', 'fotplate-750', 'montering-takdrager', 'montering-takdragerstolpe', 'skjot-takdrager', 'handtering-ramme', 'montering-ramme-kobling', 'montering-tekstil-omkrets', 'stag-90-stk'])
+const CALIBRATED_TIMES = new Set(['stolpe-94-2490', 'skinne-92-960', 'skinne-91-960', 'veggplate-976x2440', 'veggplate-476x976', 'dor', 'forheng', 'montering-modul', 'montering-stotteplate', 'platebytte', 'fotplate-750', 'montering-takdrager', 'montering-takdragerstolpe', 'skjot-takdrager', 'handtering-ramme', 'montering-ramme-kobling', 'montering-tekstil-omkrets', 'stag-90-stk'])
 
 function exampleNote(path: string): Required<Pick<FieldNote, 'status' | 'kilde'>> {
   if (path.startsWith('tider.') && CALIBRATED_TIMES.has(path.split('.')[1])) return { status: 'kalibrert', kilde: 'Kalibrert mot tre stander 7.11.2026' };
