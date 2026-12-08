@@ -104,11 +104,12 @@ export const upperFeltOf = (post: number, len: number, r: Recipes = RECIPES) => 
 /**
  * The header (overstykke) over a door or curtain in a module on posts of `post` mm (Byggeregel D2): the top rail at
  * the top of the post as on the wall, its bottom rail (91, or 92 over a curtain for the glider) above the leaf and the
- * gaps round it, and the plate between them, cut by us (V24).
+ * gaps round it, and the plate between them, cut by us (V24). Door and curtain take the same header plate (Bjørn
+ * 8.12.2026): the curtain's 92 is taller than the door's 91, so it hangs that much lower.
  */
 export function openingSection(post: number, curtain: boolean, r: Recipes = RECIPES): WallSection {
   const bottomRail = curtain ? r.door.curtainBottomRail : r.wall.bottomRail;
-  const y0 = r.door.floorGap + r.door.leaf + r.door.topGap;
+  const y0 = r.door.floorGap + r.door.leaf + r.door.topGap + railHeight(r.wall.bottomRail) - railHeight(bottomRail);
   const bottom = y0 + railHeight(bottomRail);
   const top = post - railHeight(r.wall.topRail);
   return {

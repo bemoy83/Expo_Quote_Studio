@@ -36,10 +36,11 @@ og flyttes inn i regelen når den bygges.
   hel, er den siste modulen kortere (1750 = 1000 + 750); står en dør utenfor hele meter, ligger den korte modulen nærmest døren (D8). Delene er de samme, kappet: skinnene c/c − 40 (210, 460, 710),
   platen c/c − 24 (226, 476, 726) og lysåpningen c/c − 40. Dør, forheng og hyller står bare i hele moduler. Tilbudet
   selger hele moduler per meter og hver kortere modul som eget produkt per stykk, priset som en hel meter (6121 for 750,
-  6122 for 500, 6123 for 250; art.nr er plassholdere): jobben er den samme, og en kort plate brukes sjeldnere igjen. Kostnaden er de kappede skinnene og platen som sin andel av de hele
-  (profilen per meter, platen etter bredde) og kappingen, plassholder 2 min per skinne og 3 per plate. Plukklisten
+  6122 for 500, 6123 for 250; art.nr er plassholdere): jobben er den samme, og en kort plate brukes sjeldnere igjen. Kostnaden er de kappede skinnene som sin andel av de hele
+  (profilen per meter) og kappingen, plassholder 2 min per skinne; platen er en størrelse i sortimentet (V5), ikke
+  kappet på jobben. Plukklisten
   viser de kappede lengdene.
-  *Bjørn 31.10.2026, 6.11.2026 og 14.11.2026 · `rules.wall.cc`, `rules.wall.post`, `ITEM.rail`, `ITEM.cutPlate`, `ITEM.railCut`, `ITEM.plateCut` · kode `src/domain/walls.ts`, `src/domain/grid.ts`, `src/domain/faces.ts`, `src/calc/lines/walls.ts`, `src/calc/context.ts`, `src/cost/itemDefs.ts`, `src/foga/engine.ts`, `src/domain/runDraw.ts`, `src/ui/plan/pointer/run.ts` · test `src/foga/engine.test.ts`, `src/domain/shortModules.test.ts`, `src/calc/shortModules.test.ts`, `src/domain/runDraw.test.ts`*
+  *Bjørn 31.10.2026, 6.11.2026 og 14.11.2026 · `rules.wall.cc`, `rules.wall.post`, `ITEM.rail`, `ITEM.plate`, `ITEM.railCut` · kode `src/domain/walls.ts`, `src/domain/grid.ts`, `src/domain/faces.ts`, `src/calc/lines/walls.ts`, `src/calc/context.ts`, `src/cost/itemDefs.ts`, `src/foga/engine.ts`, `src/domain/runDraw.ts`, `src/ui/plan/pointer/run.ts` · test `src/foga/engine.test.ts`, `src/domain/shortModules.test.ts`, `src/calc/shortModules.test.ts`, `src/domain/runDraw.test.ts`*
 - **V2 Stolpe.** Profil 94 (40 × 40) på 2490 mm i hvert stolpepunkt: ende, rett, hjørne, T og kryss. Moduler som møtes
   deler stolpe. Stolper som bare bærer takdrager er den samme stolpen.
   *Bjørn 31.10.2026 · `rules.wall.height`, `RECIPES.wall.post` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
@@ -51,16 +52,18 @@ og flyttes inn i regelen når den bygges.
 - **V5 Veggplate.** Ikke Foga: lakkert HDF 3 mm, bestilt 976 × 2440 per RAL, én per modul. Lysåpningen er 960 × 2420
   (2490 − 40 − 30); platen står 8 mm inn i hver stolpe og 10 mm inn i skinnene. Én plate har samme farge på begge sider.
   Bredden er lysåpningen mellom stolpene pluss 16, som en plate vi kapper (V24): 976 ved cc 1000, like mye smalere i en
-  kortere modul. En plate er en del med to mål og ingen vei opp (Bjørn 8.12.2026): lagerplatene er 976 × 476, 976, 1476,
-  1976 og 2440, og et felt tar den det passer i, dreid hvilken vei som helst (lav vegg cc 1000 på 2040 og et gjerde cc 2000
-  på 1040 bruker samme plate). Et felt ingen lagerplate dekker (begge sider over 976) er lov i byggesystemet, men platen
-  står som «ikke lagerført» i plukklisten.
-  Pris (Bjørn 8.12.2026): en plate prises etter størrelsen, likt i vegg, disk og gjerde. Alle plater deles av en innkjøpt
-  976 × 2440, og hele platen utnyttes, så en plate koster sin andel av den etter areal, uten svinn. Størrelsene i
-  sortimentet (lagerplatene over) har hver sin pris i kostgrunnlaget, en annen størrelse som en hel plate dekker prises
-  per m², og en plate utenfor sortimentet (begge sider over 976) bestilles i mål, per m² og med et tillegg per plate.
-  Håndteringen er per plate i sortimentet og per m² ellers; en kort modul har i tillegg kappet (V1).
-  *Bjørn 31.10.2026, 8.12.2026 · `RECIPES.wall.plate`, `rules.wall.plate`, `ITEM.plate`, `plateM2`, `plateSpecialM2`, `plateSpecial` · kode `src/foga/engine.ts`, `src/calc/plates.ts`, `src/cost/itemDefs.ts` · test `src/foga/engine.test.ts`, `src/calc/plates.test.ts`*
+  kortere modul. En plate er en del med to mål og ingen vei opp (Bjørn 8.12.2026): lav vegg cc 1000 på 2040 og et gjerde
+  cc 2000 på 1040 bruker samme plate, dreid.
+  Sortimentet (Bjørn 8.12.2026) er alle plater produktene bygger etter trinnene, lest av produktene og ikke ført for
+  hånd: på tvers hver modulbredde cc 250–1000 (226, 476, 726, 976), opp hvert felt veggens seksjoner bygger (hel, lav,
+  hevet, overstykket over dør og forheng), og det disken bygger i hver høyde med hvert hyllesett, skyvedørenes blader
+  med (utenfor byggetrinnene, men faste størrelser som ikke kappes hver gang). Platene i sortimentet kappes aldri på
+  jobben. En plate utenfor sortimentet (av trinnene, eller begge sider over 976) er lov i byggesystemet, bestilles i
+  mål og står som «utenfor sortimentet» i plukklisten.
+  Pris: hver størrelse i sortimentet har sin pris i kostgrunnlaget. Alle plater deles av en innkjøpt 976 × 2440, og
+  hele platen utnyttes, så en plate koster sin andel av den etter areal, uten svinn, og håndteringen (plukk, vask,
+  transport) følger arealet (plassholder). En plate utenfor sortimentet prises per m² med et tillegg per plate.
+  *Bjørn 31.10.2026, 8.12.2026 · `RECIPES.wall.plate`, `rules.wall.plate`, `ITEM.plate`, `plateSpecialM2`, `plateSpecial` · kode `src/domain/plateRange.ts`, `src/foga/engine.ts`, `src/calc/plates.ts`, `src/cost/itemDefs.ts` · test `src/domain/plateRange.test.ts`, `src/foga/engine.test.ts`, `src/calc/plates.test.ts`*
 - **V6 Standvegg er låst.** Veggene standtypen gir er standvegger: de kan ikke viskes, flyttes eller få dør. En vegg er
   standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts` · test `src/domain/standWalls.test.ts`*
@@ -375,8 +378,10 @@ og flyttes inn i regelen når den bygges.
 - **D2 Overstykke.** 20 mm luft under bladet og 10 mm over, regnet fra stolpen på 2490 uten fot: overstykket er
   2490 − 20 − 2000 − 10 = 460, med toppskinne 92 og bunnskinne 91 (960 med 600) og HDF 976 × 406 (lysåpningen 390 + 16, V24), bygd som en
   veggmodul (91 med kanalen opp). Forheng får samme overstykke, men med **92 i bunn**: forhenget henger i en glider i
-  sporet (Bjørn 6.11.2026), så platen blir 460 − 40 − 40 + 16 = 976 × 396.
-  *Bjørn 31.10.2026 og 6.11.2026 · `RECIPES.door` · kode `src/foga/engine.ts`, `src/domain/doors.ts`, `src/ui/scene3d/build/walls.ts`, `src/ui/plan/elevation.tsx` · test `src/calc/calc.test.ts`, `src/foga/engine.test.ts`, `src/domain/doors.test.ts`*
+  sporet (Bjørn 6.11.2026). Dør og forheng har samme overstykkeplate, 976 × 406 (Bjørn 8.12.2026): 92-en er 10 høyere
+  enn 91-en, så den henger 10 lavere, og forhenget slutter 10 lavere enn døråpningen. Seksjonen `openingSection` gir
+  skinner og plate; stykklisten, kalkylen og 3D leser den.
+  *Bjørn 31.10.2026, 6.11.2026 og 8.12.2026 · `RECIPES.door` · kode `src/foga/section.ts`, `src/foga/engine.ts`, `src/ui/scene3d/build/doors.ts`, `src/domain/doors.ts`, `src/ui/scene3d/build/walls.ts`, `src/ui/plan/elevation.tsx` · test `src/calc/calc.test.ts`, `src/foga/engine.test.ts`, `src/domain/doors.test.ts`*
 - **D3 Hvor den kan stå.** Aldri i en standvegg. Lov i innervegg, romside, på tom gulvkant og mot åpne sider; mot gangen
   slår bladet alltid inn i standen. En åpning er aldri veggmeter, men teller som vegg for takdragerne.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts`, `src/domain/doors.ts` · test `src/domain/edit.test.ts`*

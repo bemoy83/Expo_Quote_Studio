@@ -6,7 +6,7 @@ import { resolveGroup } from '../catalog/groups';
 import { fogaPart } from './parts';
 import { modulePlate, raisePlate, swapPlate, type PlateSpec } from './plates';
 import type { Recipes } from './recipes';
-import { fromStock } from './plateBank';
+import { inRange } from '../domain/plateRange';
 import { openingSection, raiseRails, wallSection, wallSpan, type SectionRail } from './section';
 import type { FogaStructure, ModuleSpec } from './structure';
 import { endSeats } from './couplings';
@@ -118,8 +118,8 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   const rail = between(z.cc);
   /** Every plate goes through here, a wall's, a header's and a counter's (plates.ts): by colour and cut size, in its group. */
   const putPlate = (p: PlateSpec) => {
-    // Plan step 5: a felt no plate in stock covers is ordered (foga/plateBank.ts), a counter's as a wall's
-    const stock = fromStock(p.w, p.h, r) ? '' : ' · ikke lagerført';
+    // A plate outside the range is ordered to size (domain/plateRange.ts, Bjørn 8.12.2026), a counter's as a wall's
+    const stock = inRange(p.w, p.h) ? '' : ' · utenfor sortimentet';
     if (p.group === 'counter') {
       const k = `${p.ral}|${p.w}×${p.h}`;
       return put(BOM_GROUP.counters, `plate|${k}`, { artnr: '', name: `Diskplate, ${fogaPart(r.counter.plate).name}`, detail: `${p.w} × ${p.h} mm${stock}`, preassembled: false, ral: p.ral }, 1);

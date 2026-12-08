@@ -5,6 +5,7 @@ import type { ItemRecipe, PriceItem } from './items';
 import { railLengths } from '../domain/shelves/corners';
 import { layoutBuild, profileMetres, type CounterBuild } from '../foga/counter';
 import { counterBuildOf } from '../domain/counterShape';
+import { PLATE_RANGE } from '../domain/plateRange';
 import { outerHeight } from '../domain/podiums';
 import { STOCK_COUNTERS, stockSize } from '../domain/podiumStock';
 import { endSeats } from '../foga/couplings';
@@ -19,15 +20,13 @@ export const ITEM = {
   post: (lengthMm: number = standardPost(RULES)) => `stolpe-94-${lengthMm}`,
   rail: (code: string, lengthMm: number) => `skinne-${code}-${lengthMm}`,
   /** A plate of the range by its two measures, either way round (Bjørn 8.12.2026: a plate has no way up, and is priced
-   *  by its size): wall, counter and fence take the same plates (RECIPES.wall.plate.stock). Any other size by its m²
-   *  (`plateM2`); both cut from a whole 976 × 2440 with nothing wasted (calc/plates.ts). */
+   *  by its size): wall, counter and fence take the same plates (domain/plateRange.ts), each cut from a whole
+   *  976 × 2440 with nothing wasted (calc/plates.ts). */
   plate: (w: number, h: number) => `veggplate-${Math.min(w, h)}x${Math.max(w, h)}`,
-  /** Cutting a rail or a plate for a shorter module, per piece (Bjørn 14.11.2026, placeholders). */
+  /** Cutting a rail for a shorter module, per piece (Bjørn 14.11.2026, placeholder). */
   railCut: 'kapp-skinne',
-  plateCut: 'kapp-veggplate',
-  /** A plate no stock plate covers (both sides over 976): ordered to size, by its m², and a surcharge per plate
-   *  (Bjørn 8.12.2026: allowed by the building system, priced outside the range). */
-  plateM2: 'veggplate-m2',
+  /** A plate outside the range: ordered to size, by its m², and a surcharge per plate (Bjørn 8.12.2026: allowed by the
+   *  building system, priced outside the range). */
   plateSpecialM2: 'veggplate-utenfor-sortiment-m2',
   plateSpecial: 'tillegg-veggplate-utenfor-sortiment',
   /** Raised wall (Byggeregel V18): the 94 joined onto a post with its 609, by length; putting up and taking down one
@@ -166,9 +165,9 @@ const RAISE_RAIL = RECIPES.wall.raise.topRail;
 /** Lav vegg (Bjørn 7.12.2026): its posts. */
 const LOW = lowPosts(RULES);
 /** The plates in stock, priced by size (Bjørn 8.12.2026), the long side last. */
-const STOCK_PLATES = RECIPES.wall.plate.stock.map(([w, h]) => [Math.min(w, h), Math.max(w, h)] as const);
 const WALL_PLATE_AREA = RECIPES.wall.plate.w * RECIPES.wall.plate.h;
-const SMALLEST_PLATE = Math.min(...STOCK_PLATES.map(([w, h]) => w * h));
+/** A plate's share of a whole one by area. */
+const shareOf = (w: number, h: number) => Math.round(((w * h) / WALL_PLATE_AREA) * 1000) / 1000;
 /** All the wall posts with a foot: the standard and lav vegg's (V23). */
 const POSTS = [standardPost(RULES), ...LOW];
 
@@ -184,10 +183,8 @@ export const ITEM_DEFS: readonly ItemDef[] = [
     def(ITEM.rail(W.topRail, railMm(cc)), `Toppskinne ${W.topRail}, ${railMm(cc)} mm, med 600`, 'stk'),
     def(ITEM.rail(W.bottomRail, railMm(cc)), `Bunnskinne ${W.bottomRail}, ${railMm(cc)} mm, med 600`, 'stk'),
   ]),
-  ...STOCK_PLATES.map(([w, h]) => def(ITEM.plate(w, h), `Veggplate ${w} × ${h} mm`, 'stk')),
+  ...PLATE_RANGE.map(([w, h]) => def(ITEM.plate(w, h), `Veggplate ${w} × ${h} mm`, 'stk')),
   def(ITEM.railCut, 'Kapp av skinne til kort modul', 'stk'),
-  def(ITEM.plateCut, 'Kapp av veggplate til kort modul', 'stk'),
-  def(ITEM.plateM2, 'Veggplate i annen størrelse, per m²', 'm²'),
   def(ITEM.plateSpecialM2, 'Veggplate utenfor sortimentet, per m²', 'm²'),
   def(ITEM.plateSpecial, 'Tillegg veggplate utenfor sortimentet, per plate', 'stk'),
   ...RAISE.map((len) => def(ITEM.raisePost(len), `Stolpeskjøt 94, ${len} mm, med 609`, 'stk')),
@@ -265,6 +262,8 @@ export const ITEM_DEFS: readonly ItemDef[] = [
 /** Minutes per handling step. Picking, washing and transport of one article; on site up (montering) and down (demontering). */
 const pvt = (plukk: number, vask: number, transport: number): Time => ({ plukk, vask, transport });
 const onSite = (montering: number, demontering: number): Time => ({ montering, demontering });
+/** A plate's handling: a whole one's (0,34 + 1,02 + 0,34 min, calibrated) times its share of the area. */
+const plateTime = (share: number): Time => pvt(Math.round(0.34 * share * 100) / 100, Math.round(1.02 * share * 100) / 100, Math.round(0.34 * share * 100) / 100);
 /** The time of a counter's whole set of plates, per plate. */
 const perPlate = (b: CounterBuild, t: Time): Time => Object.fromEntries(Object.entries(t).map(([k, n]) => [k, Math.round(((n as number) / b.plates.length) * 100) / 100])) as Time;
 
@@ -278,14 +277,12 @@ const perPlate = (b: CounterBuild, t: Time): Time => Object.fromEntries(Object.e
 export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   ...Object.fromEntries(POSTS.map((len) => [ITEM.post(len), pvt(0.34, 0.34, 0.34)])),
   ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code) => [ITEM.rail(code, railMm(cc)), pvt(0.17, 0.17, 0.17)]))),
-  // Every stock plate as one, the smallest (476, a header's) half
-  ...Object.fromEntries(STOCK_PLATES.map(([w, h]) => [ITEM.plate(w, h), w * h === SMALLEST_PLATE ? pvt(0.17, 0.51, 0.17) : pvt(0.34, 1.02, 0.34)])),
-  // Cutting for a shorter module (V1), placeholders agreed with Bjørn 14.11.2026: 2 min a rail, 3 a plate
+  // Picking, washing and carrying a plate: a whole one's by its share of the area (placeholder, Bjørn 8.12.2026)
+  ...Object.fromEntries(PLATE_RANGE.map(([w, h]) => [ITEM.plate(w, h), plateTime(shareOf(w, h))])),
+  // Cutting for a shorter module (V1), placeholder agreed with Bjørn 14.11.2026: 2 min a rail
   [ITEM.railCut]: { forhåndsmontering: 2 },
-  [ITEM.plateCut]: { forhåndsmontering: 3 },
-  // A plate of another size per m² as a whole one's time by area; outside the range ordering it 15 min a plate (placeholder)
-  [ITEM.plateM2]: pvt(0.14, 0.42, 0.14),
-  [ITEM.plateSpecialM2]: pvt(0.14, 0.42, 0.14),
+  // Outside the range per m² as a whole one by area, and ordering it 15 min a plate (placeholder)
+  [ITEM.plateSpecialM2]: plateTime(1e6 / WALL_PLATE_AREA),
   [ITEM.plateSpecial]: { forhåndsmontering: 15 },
   // Raised wall (V18), placeholders until Bjørn gives his: a joined post as a post, the 292 rail as a rail, the upper
   // plate as a wall plate, and an upper felt up and down as a module
@@ -361,14 +358,12 @@ const work: ItemRecipe = { dg: 'arbeid' };
 export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(POSTS.map((len): [string, ItemRecipe] => [ITEM.post(len), { parts: [[W.post, len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
   ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
-  // Every plate is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026): a size of the range, any other
-  // size per m², and one outside it per m² with the surcharge as work
-  ...Object.fromEntries(STOCK_PLATES.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', Math.round(((w * h) / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' }])),
-  [ITEM.plateM2]: { own: [['HDF-976x2440', Math.round((1e6 / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' },
+  // Every plate is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026): each size of the range, and one
+  // outside it per m² with the surcharge as work
+  ...Object.fromEntries(PLATE_RANGE.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', shareOf(w, h), 'plate']], dg: 'utleie' }])),
   [ITEM.plateSpecialM2]: { own: [['HDF-976x2440', Math.round((1e6 / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' },
   [ITEM.plateSpecial]: work,
   [ITEM.railCut]: work,
-  [ITEM.plateCut]: work,
   // Raised wall (V18): the 94 piece by its metres and its 609; the 292 rail with two 600 in each end; the upper plate its
   // share of a whole one by area, no cutting (a stock size, Bjørn 27.11.2026)
   ...Object.fromEntries(RAISE.map((len): [string, ItemRecipe] => [ITEM.raisePost(len), { parts: [[W.post, len / 1000], [W.raise.joint, 1]], dg: 'utleie' }])),

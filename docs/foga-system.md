@@ -291,7 +291,7 @@ romvegger som takdragerne ikke holder, også når takdragerne er på (`calc/wall
   stolpe 94 på 2490, uten fot).
 - **Overstykke** (over dør, og forenklet også over forheng) = 2490 − 20 − 2000 − 10 = **460 mm**, en liten vegg: toppskinne 92 og bunnskinne 91 (960, med
   600 i hver ende) og HDF-plate. Lysåpning 460 − 40 − 30 = 390, plate 390 + 20 = **976 × 410 mm** (samme
-  tillegg som veggplaten). Over et forheng er bunnskinnen 92 (glideren går i sporet), så platen blir 976 × 400.
+  tillegg som veggplaten). Over et forheng er bunnskinnen 92 (glideren går i sporet); platen er den samme, og 92-en henger 10 lavere (Bjørn 8.12.2026).
 - **Dørbladet** er en ramme i 292 (80 forfra, 20 tykk), stående i full høyde og liggere imellom, én veggplate i
   dørfargen, to hengsler 403 og lås 410 (byggeregel D5).
 - **Lås og nøkler** følger med alle dører. Dørbladet har **standens farge** (RAL) til veggen farges: døren er en del av veggen, så malerspannet farger plater, overstykke og dørblad, og malerkosten tar overstykket og bladet hver for seg (Bjørn 03.11.2026);
