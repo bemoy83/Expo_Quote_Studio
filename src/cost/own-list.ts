@@ -12,7 +12,6 @@ const ROWS: Row[] = [
   // Shelf board, not from Foga (Bjørn 8.11.2026): placeholder until the supplier is chosen
   ['HYLLEPLATE-976x300', 'Hobbyplate melamin hvit 18 × 300 × 976 mm', 'Plater', 'stk', 120],
   // Corner boards (Bjørn 10.11.2026), cut from the same board: placeholders too
-  ['HYLLEPLATE-960x300', 'Hjørne hylleplate, hobbyplate melamin hvit 18 × 300 × 960 mm', 'Plater', 'stk', 120],
   ['HYLLEPLATE-960x290', 'Hjørne hylleplate smal, hobbyplate melamin hvit 18 × 290 × 960 mm', 'Plater', 'stk', 120],
   ['HYLLEPLATE-655x300', '2/3 hylleplate, hobbyplate melamin hvit 18 × 300 × 655 mm', 'Plater', 'stk', 90],
   // Counter top and shelf (Bjørn 11.11.2026): placeholder until the real price is in the kostgrunnlag

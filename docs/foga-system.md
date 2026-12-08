@@ -118,11 +118,15 @@ Bakgrunn og detaljer for reglene i [byggeregler.md](byggeregler.md). Nummeret i 
 | Bunnskinne | **91** (873 042 22), 20 × 30 | 960 mm, én per modul |
 | Kobling skinne–stolpe | **600** (871 003 92), kobling med justerbart hode | 1 i hver ende av hver 92 og 91 = 4 per modul |
 | Fot | Innsats **700** (876 700 95, M10) i stolpen + settskrue **M10 × 65** (896 232 95) som fot | 1 + 1 per stolpe. Standard 50 mm fra gulv, justerbar |
-| Veggplate | **Ikke Foga.** Lakkert HDF 3 mm, bestilles **2440 × 976 mm** per RAL | Én per modul |
+| Veggplate | **Ikke Foga.** Lakkert HDF 3 mm, bestilles **2440 × 976 mm** per RAL; andre størrelser deles av den (sortimentet, V5) | Én per modul |
 
 Lysåpning i veggfeltet er 960 × 2420 mm: 2490 − 40 (92) − 30 (91) = 2420, og 1000 − 40 (94) = 960.
 Platen er 16 mm bredere og 20 mm høyere enn lysåpningen og står i kanalene.
 Systemhøyde fra gulv: 2490 + 50 = 2540 mm.
+
+Det samme bygget gir flere produkter (Bjørn 7.–8.12.2026): lav vegg på en kortere stolpe med 92 nede og oppe (V23),
+hevet vegg med 94 skjøtt oppå (V18, V25), og gjerde på 1040-stolpe med spenn opptil cc 2000 (V26). Spennet og hva
+produktet tar (dør, takdrager, hylle) står på produktet, ikke på profilene.
 
 ### Takdrager · T1–T7
 
@@ -260,7 +264,7 @@ romvegger som takdragerne ikke holder, også når takdragerne er på (`calc/wall
 - Regelen per rett veggstrekning er den samme som for frittstående tekstilvegg (under), men platene står bare på
   stolper (cc 1000): en plate i hver fri ende, trukket inn én stolpe (1 m) bare der avstanden ellers ville blitt over
   3 m. 3 m vegg: to plater, én i hver ende. 4 m: to, den ene 1 m inn. 5 m: to, begge 1 m inn. 6 m: tre, i endene og
-  midt på.
+  midt på. Et gjerde (V26) kan stå 4 m mellom platene over to hele 2000-spenn, ellers gjelder 3 m.
 - **Ut fra et hjørne eller en T** (Bjørn 3.11.2026): opptil 1 m står veggen av seg selv, så et hjørne på 1 × 1 trenger
   ingen plate. Over 1 m får den én plate, deretter gjelder 3 m-regelen. Kravet om minst 2 plater gjelder bare en rett
   vegg som er fri i begge ender. Et hjørne i den andre enden teller som støtte. Det samme gjelder frittstående tekstilvegg ut fra en

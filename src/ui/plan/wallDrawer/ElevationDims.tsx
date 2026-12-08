@@ -11,7 +11,7 @@
 import type { Wall } from '../../../domain/types'
 import type { FaceSide } from '../../../domain/faces'
 import { physicalEnds } from '../../../domain/walls'
-import { moduleCount } from '../../../domain/grid'
+import { moduleCount, moduleStart } from '../../../domain/grid'
 import { rules } from '../../env'
 import { INK_MUTED } from '../../colors'
 import { Chain } from '../DimChain'
@@ -26,10 +26,11 @@ const HEAD_FONT = 11.5
 export function ElevationDims({ w, s, name, L, H, posts, items, leaders, top, width, right, sc, fields, fieldCc, shelves = [], above = 0, headroom = above }: { w: Wall; s: FaceSide; name: string; L: number; H: number; /** Post centres along the wall, when another wall split a module (V10); else every module's start. */ posts?: number[]; items: ElevationItem[]; leaders: Leader[]; top: number; width: number; /** The drawing's right edge, x: a leader text that would run past it goes to the left of its line. */ right: number; sc: PlanScale; /** Print being laid on the wall: where each plate field starts, for its lysmål. */ fields?: number[]; /** Each field's module c/c, m (a whole one where none). */ fieldCc?: number[]; /** Shelves on the face, a height chain per felt. */ shelves?: ShelfChain[]; /** How far a raise goes over the wall's top, m (V18): the height chain goes on to it. */ above?: number; /** Room drawn over the wall's top, m (the raise and its wire marks): the leaders over the wall stand over it. */ headroom?: number }) {
   const px = (n: number) => sizePx(sc, n)
   const head = elevationHeading(w, s, name)
-  // Post centres, as seen from the face: whole metres from the wall's start, a shorter last module (Byggeregel V1),
-  // and where another wall split one (V10)
-  const modules = (posts ?? [...Array.from({ length: moduleCount(w) }, (_, i) => i), L]).map((t) => (s === 1 ? t : L - t)).sort((a, b) => a - b)
-  const wall = rules.wall.height
+  // Post centres, as seen from the face: each module's start (a fence's 2000, V26; a shorter last module, V1), and where
+  // another wall split one (V10)
+  const modules = (posts ?? [...Array.from({ length: moduleCount(w) }, (_, i) => moduleStart(w, i)), L]).map((t) => (s === 1 ? t : L - t)).sort((a, b) => a - b)
+  // The post over its foot: a lav vegg's or a fence's own (V23, V26), the standard 2490 under a raise
+  const wall = H - rules.wall.feet
   const mode = items.length > 0 ? 'item' : fields ? 'lys' : 'wall'
   // From the outside of the end posts, so the row over the wall adds up to the total (6 040 for a 6 000 c/c wall)
   const outer = physicalEnds(rules, L)

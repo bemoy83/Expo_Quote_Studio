@@ -7,7 +7,9 @@ import { moduleSpans } from '../domain/grid';
 import { setWallTop } from '../domain/raise';
 import { addShelf } from '../domain/shelves/edit';
 import { addTextile } from '../domain/textile/inFrame';
+import { wallPlates } from '../domain/plates';
 import { createVariant } from '../domain/variant';
+import { ITEM } from '../pricing/data';
 import { fencePosts, innerWallName } from '../domain/wallProducts';
 import { bom } from '../foga/engine';
 import { bomSizes } from '../foga/fromVariant';
@@ -46,6 +48,16 @@ describe('V26 gjerde', () => {
     expect(named('Stolpe 94')).toEqual([['Stolpe 94, 1040 mm, med justeringsfot', 1], ['Stolpe 94, 1040 mm, uten fot', 2]]);
     expect(named('Bunnskinne 92').map(([n, q]) => [String(n).includes('1960'), q])).toEqual([[true, 2]]);
     expect(b.lines.filter((l) => l.detail.startsWith('1976 × 976')).reduce((a, l) => a + l.qty, 0)).toBe(2);
+  });
+
+  it('a span shorter than its whole 2000 has its rails cut; a whole one not (V1)', () => {
+    const line = result(fence([1, 2], [6, 2])).groups.flatMap((g) => g.lines).find((l) => l.artnr === '6127-1040')!;
+    expect(line.uses?.find((u) => u.id === ITEM.railCut)?.qty).toBe(2);
+  });
+
+  it('its plates in the plate register are its own size, as a lav vegg\'s (V5, V23)', () => {
+    const v = paintWalls(fence([1, 2], [3, 2]), [1, 4], [2, 4], undefined, 1090);
+    expect(wallPlates(v, RULES, () => false).map((p) => [p.w, p.h])).toEqual([[1976, 976], [976, 976]]);
   });
 
   it('is sold on its own line per metre, apart from lav vegg; a post shared with one goes to the fence', () => {

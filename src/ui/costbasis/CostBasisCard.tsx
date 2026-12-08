@@ -16,7 +16,7 @@ function missingText(paths: readonly string[]): string {
   const counts = new Map<string, number>()
   for (const p of paths) {
     const root = p.split('.')[0]
-    // A row filled into a saved list (prisliste Egne innkjøp HYLLEPLATE-960x300): counted by list
+    // A row filled into a saved list (prisliste Egne innkjøp HYLLEPLATE-960x290): counted by list
     const row = /^(prisliste \S+ \S+) \S/.exec(p)
     if (row) counts.set(row[1], (counts.get(row[1]) ?? 0) + 1)
     else if (!PARTS[root]) out.push(p)

@@ -206,7 +206,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   fotplater, stag `bracePoints`, skjøt 609 eller 604), holdte ender i `heldEnds` (`calc/textile/production.ts`), `calc/textile/standard.ts` (X9: standard eller kapp, og nærmeste standardlengder til pillen), `calc/textile/common.ts` (full høyde, filnavn, og `FrameParts`: hva én ramme er bygget av, telt én gang og lest av både plukklisten i `foga/engine.ts` og kalkylen i `calc/textile/lines.ts`; oppskriften `RECIPES.textileFrame` har monteringene `wall` og `feet`) · linjene: `calc/textile/lines.ts`, kost og pris fra motoren via oppskriftene i kostgrunnlaget (`cost/itemDefs.ts`) · produksjonsrader:
   `calc/textile/production.ts` (lager også folierader)
 - Plan, 3D: `plan/layers/TextileLayer.tsx`, pensel `plan/pointer/run.ts` (det tekstilen lagrer: `plan/pointer/textile.ts`), flytte frittstående `pointer/freeMove.ts` · `scene3d/build/textile.ts`, dra i 3D `scene3d/pointer/drag.ts`
-- Skuff: `WallDrawer.tsx` med `plan/wallDrawer/panels.tsx` (`TextilePanel`) og `drag.ts` (InFrame), `FreeTextileDrawer.tsx` (frittstående)
+- Skuff: `WallDrawer.tsx` med `plan/TextileActions.tsx` (knappene for en valgt ramme) og `plan/wallDrawer/drag.ts` (InFrame), `FreeTextileDrawer.tsx` (frittstående)
 - Grep i skuffens tegning og i 3D (X12, X14): `plan/heightGrips.ts` (høydegrepet for alt som tegnes, tekstilvegg, diskseksjon og systemvegg (V19): hvor det står, hva det endrer, stegene, `dragHeight`), `plan/elevationGrips.tsx` (`useElevationGrips`: høydegrep og endegrep for en valgt tekstilvegg, endene er planens `dragGrip`; `heightGrip` alene for veggen i veggrisset; mens det dras følger tegningen høyden etter skuffenes ene zoomregel i `frame` i `wallDrawer/elevationMeasure.ts`: fyll høyden, bredden som tak, gulvet stille, og hver skuffs minste høyde `minView`/`MIN_VIEW` oppå), `ElevationGrip` i `plan/drawerParts.tsx` (ett grep for alle skuffer, også diskskuffen), i 3D `scene3d/grips.ts` (`SceneGrip` kind `height`) og draget `height` i `scene3d/pointer/drag.ts`; stegene `textileHeightStep` i `domain/textile/limits.ts`
 
 ### Print, dekal og farge
@@ -311,7 +311,7 @@ og kalkyle med 6560, som er et ferdig oppsett i det (K22).
   `sectionRects` i `domain/counterShape.ts` (én boks per seksjon i `objectBoxes`)
 - Pennen, ren og testet: `domain/podiums.ts` (`podiumAt`: én seksjon under pekeren, inntil vegg og standkant innen 10 cm;
   `drawPodium` og `dragSpan`: et drag fra seksjonen man trykket i; `rectSections`/`runNodes` (i `podiumSections.ts`): hele
-  meter først, resten lengst unna; Shift og Fin: `grabOf`/`podiumGrab` (hvilken kant et trykk tar), `axisSpan` (rektangelet et drag gir,
+  meter først, resten lengst unna; Shift og Fin: `grabOf` i `domain/drawAxis.ts` (hvilken kant et trykk tar), `axisSpan` (rektangelet et drag gir,
   bestillingens referanse), `startDrag`, `rebaseDrag` (Shift midt i et drag); `funcByShape` (K13: disk eller podie etter fasongen), `innerCorners`, `podiumSize`).
   Påbygg (PR 3): `podiumSides` (omrisset som rette sider), `ontoAt` (siden innen `ONTO` og plassen langs den), og
   `PodiumDraw.cell`/`onto`: det som legges til, i en ramme dreid som disken med knutepunkter på hele rasterenheter, og
@@ -335,10 +335,10 @@ og kalkyle med 6560, som er et ferdig oppsett i det (K22).
 - Sider (K16, trinn 2): valget per del står på seksjonen (`CounterSection.sides`, nøklet `x-`/`x+`/`z-`/`z+`, en liste
   per lysåpning fra gulvet). `domain/podiumFaces.ts`: `podiumParts` (delene, knutepunkt til knutepunkt), `partsOn`/`onSide`,
   `withSideField` (ett felt på en side: lysåpningene, print, dekaler),
-  `setLight`/`setPodiumLight`, `openStretches` (de åpne strekkene byggeren og omrisset leser via `sectionsLayout`),
+  `setLight`/`setPodiumLight`, `podiumLights` (de åpne strekkene og lysåpningene byggeren og omrisset leser via `sectionsLayout`),
   `prunedSides` (i `centred`: en side som blir innvendig mister valget), `turnedSides` (`inFrame`), `keptSides` (grep:
   en del som flyttes til en ny linje blir plate), `podiumHas` (tilbudslinjen). `joined` slår bare sammen like sider.
-  Skyvedør (K17): `CounterLayout.doors` (`doorStretches`), to plater `level: 'door'` i `layoutBuild` (`doorLeaves`),
+  Skyvedør (K17): `CounterLayout.lights` (`podiumLights`), to plater `level: 'door'` i `layoutBuild` (`doorLeaves`),
   `takesDoor` (ikke på 250), dørstrekene i planen `DoorMarks` i `layers/ObjectLayer.tsx`, `ITEM.counterDoor` i kalkylen.
 - Høyde per seksjon (K18): `setSectionHeight` i `domain/podiums.ts`, fra skuffen og grepet øverst i risset
   (`PodiumElevation`, `onHeight`, snapper til `HEIGHTS`).

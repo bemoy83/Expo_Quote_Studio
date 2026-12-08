@@ -7,7 +7,7 @@ Det ene stedet for alt som er bestemt, ønsket eller nevnt, men ikke er i appen.
 - **Når et punkt bygges**, skrives det inn i regelen (eller dokumentet) og strykes her, i samme PR.
 - **Nytt ønske eller ny beslutning som ikke bygges nå**, føres her, ikke som «senere» i en regel.
 
-Sist gått gjennom mot `main` 7.12.2026.
+Sist gått gjennom mot `main` 8.12.2026.
 
 ## Vegg og hevet vegg
 
@@ -18,17 +18,21 @@ Sist gått gjennom mot `main` 7.12.2026.
 - **V14** Andre mål enn hele og halve meter, og diagonaler, på standarealet.
 - **V15** Print, dekaler og diskfarger inn i dekorregisteret (trinn B1b og B2). Høydeadressen finnes for fargen på øvre
   felt (`/upper`, V20); print og dekaler ligger fortsatt per modul, med `Foil.upper` for øvre felt.
-- **V18** Trinn i én vegg i skuffen (motoren regner allerede høyden per modul, `BuiltModule.raise`), og høy vegg bygget
-  fra bunnen (92 i bunn, uten fot, topp 3040).
+- **V18** Høy vegg bygget fra bunnen (92 i bunn, uten fot, topp 3040). Trinn i én vegg er bygget («Feltets høyde», V21,
+  V23).
 - Veggskuffen: velge flere felt samtidig, og velge felt (også øvre felt, V20) ved klikk i plan eller 3D (parkert).
 - **Lav vegg, resten** (V23, Bjørn 7.12.2026): hjørnehylle på lav vegg (01-skinnen henger fra toppen av en standard
   vegg); takdrager i gjerdehøyde (kan komme senere).
 - **Gjerde, resten** (V26, Bjørn 8.12.2026): høydevalg i pennen og skuffen (motoren bygger 590 og 1090, bare 1090
-  tegnes nå); ekte art.nr og pris (6127 er plassholder); regel for å dekke åpne sider av en stand.
+  tegnes nå); regel for å dekke åpne sider av en stand.
 - **Felles flytt, strekk og snu for alt som tegnes som en strek** (Bjørn 7.12.2026, «messe-LEGO»): vegg, tekstilvegg,
   takdrager, dør og gjerde. Grepene virker på formen (strek, omriss, punkt), produktet sier bare hvor det kan stå og
   hvilke steg det bruker. Endegrep (`LINE_ENDS`), flyttegrep for streker (`LINE_MOVES`) og ett dørgrep (`DOOR_MOVES`)
   er felles (7.12.2026); gjerdet er en vegg med produkt og bruker dem som de er (V26, 8.12.2026).
+- **Foga-biblioteket, resten** (plan «Foga-bibliotek og robust motor», Bjørn 8.12.2026): rå lagerlengder som kappes
+  til mål ved siden av ferdige standardlengder med koblinger (trenger Bjørns liste); profiler som ikke er målt ennå har
+  bare et tverrsnitt i `foga/parts.ts` (92B, 92R, 92LL, 66, 82, 84, 85, 88, 101, 92TX, 03TX, 80TX) og får omriss når
+  de tas i bruk.
 - Snekret vegg som produkt, også som fysisk hinder for takdrager (T13) og på motoren (prismodell.md § 8).
 
 ## Tekstil
@@ -83,6 +87,8 @@ Bygget med en plassholder; regelen står, men tallet eller art.nr. er ikke kjent
 - Art.nr: skrue M5 × 10 i bruen mellom tekstilramme og disk (K24), øyebolt M5 (S9), gjennomgående øyebolt for 43TX (X14), korte moduler 6121–6123 (V1), forhøyning 6124 (V22).
 - Tider til de er målt: K9 (disk bygget på stedet), K17 (skyvedør), K19.
 - Tillegget for en veggplate utenfor sortimentet (V5): 15 min per plate er en plassholder til Bjørn har et tall.
+- Håndteringstiden per plate (V5): en hel plates tid (plukk, vask, transport) delt etter areal er en plassholder.
+- Gjerde 6127 (V26) og lav vegg 6126 (V23): art.nr og eksempelpris er plassholdere.
 
 ## Kost og pris
 
