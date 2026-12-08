@@ -3,10 +3,9 @@
 import * as THREE from 'three'
 import type { Point } from '../../../domain/types'
 import { RECIPES } from '../../../foga/recipes'
-import { wallSection } from '../../../foga/section'
+import { openingSection, wallSection } from '../../../foga/section'
 import { standardPost } from '../../../rules/rules'
 import { plateColor, productOf, rules } from '../../env'
-import { doorLevels } from '../../../domain/doors'
 import { buildOpening } from './doors'
 import { profile, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
@@ -49,12 +48,11 @@ export function buildWalls(c: BuildContext) {
     }
     // Header (overstykke): a small wall over the opening, 91 at the bottom, or 92 over a curtain for its glider. Its
     // plate belongs to the door: a click on it chooses the door.
-    const hb = doorLevels(rules).header
     const curtain = productOf(m.opening.product)?.opening !== 'door'
-    const bottom = curtain ? RECIPES.door.curtainBottomRail : RECIPES.wall.bottomRail
-    const bh = curtain ? prof.top : prof.bottom
-    rail(m.a, m.b, len, bottom, hb + bh / 2, frame, wallTag, !curtain)
-    along(m.a, m.b, len + 0.016, H - prof.top - hb - bh + 0.02, 0.003, hb + bh - 0.01, plate, tag)
+    const hs = openingSection(standardPost(rules), curtain)
+    const [hr, hf] = [hs.rails[0], hs.felts[0]]
+    rail(m.a, m.b, len, hr.profile, feet + (hr.y0 + hr.y1) / 2000, frame, wallTag, !curtain)
+    along(m.a, m.b, len + 0.016, (hf.y1 - hf.y0) / 1000 + 0.02, 0.003, feet + hf.y0 / 1000 - 0.01, plate, tag)
     buildOpening(c, m, tag)
   }
 

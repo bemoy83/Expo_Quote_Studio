@@ -29,18 +29,17 @@ describe('a wall of 1 750 (V1)', () => {
     expect(res.keyFigures).toMatchObject({ wallLm: 1.75, innerWallLm: 1.75, modules: 2 });
   });
 
-  it('costs a whole module, a cut one and the cutting', () => {
+  it('costs a whole module, a cut one and the cutting of its rails; its plate is a size of the range', () => {
     const uses: [string, number][] = [
       [ITEM.plate(976, 2440), 1],
       [ITEM.rail('92', 960), 1],
       [ITEM.rail('91', 960), 1],
-      [ITEM.plateM2, 1.771], // 726 × 2440 by its m²
+      [ITEM.plate(726, 2440), 1],
       [ITEM.rail('92', 710), 1],
       [ITEM.rail('91', 710), 1],
       [ITEM.post(), 3],
       [ITEM.module, 2],
       [ITEM.railCut, 2],
-      [ITEM.plateCut, 1],
     ];
     expect(wall.cost! + short.cost!).toBeCloseTo(sumOf(uses));
   });
@@ -51,8 +50,8 @@ describe('a wall of 1 750 (V1)', () => {
     const r460 = item(ITEM.rail('92', 460)).cost;
     const r210 = item(ITEM.rail('92', 210)).cost;
     expect(r960 - r460).toBeCloseTo((r460 - r210) * 2);
-    // A plate of another size is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026)
-    expect(item(ITEM.plateM2).cost * 0.976 * 2.44).toBeCloseTo(item(ITEM.plate(976, 2440)).cost, 0);
+    // A plate is its share of a whole one by area, nothing wasted, its handling too (Bjørn 8.12.2026)
+    expect(item(ITEM.plate(726, 2440)).cost).toBeCloseTo((item(ITEM.plate(976, 2440)).cost * 726) / 976, 0);
   });
 
   it('the picking list has the cut rails and plate', () => {

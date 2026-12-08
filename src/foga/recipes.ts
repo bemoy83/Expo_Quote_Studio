@@ -19,9 +19,8 @@ export interface WallRecipe {
    *  (foga/couplings.ts endSeats). Stored mounted: rail + couplings is one piece. */
   railCoupling: string;
   /** Plate per walled module, ordered per RAL. Size is the order size (lysåpning 960 × 2420 + channel). */
-  /** The standard wall plate (V5), and the plates in stock (Bjørn 8.12.2026), mm: each felt takes the one its size
-   *  fits, turned either way (foga/plateBank.ts). */
-  plate: { code: string; w: number; h: number; stock: readonly (readonly [number, number])[] };
+  /** The standard wall plate (V5), mm: the whole one every plate is cut from (the range: domain/plateRange.ts). */
+  plate: { code: string; w: number; h: number };
   /** Støtteplate under a post of a wall that stands free (no takdrager frame), across the wall, by the same rule as
    *  the free-standing textile wall (Bjørn 1.11.2026). calc/wallSupports.ts. `pin` is mounted on the plate (M8) and
    *  threads into the post's centre channel: stored mounted, plate + pin is one piece. */
@@ -303,7 +302,7 @@ export const RECIPES: Recipes = {
     topRail: SYSTEM.topRail,
     bottomRail: SYSTEM.bottomRail,
     railCoupling: '600',
-    plate: { code: 'HDF', w: 976, h: 2440, stock: [[976, 476], [976, 976], [976, 1476], [976, 1976], [976, 2440]] },
+    plate: { code: 'HDF', w: 976, h: 2440 },
     support: { foot: { code: '750', along: 80, across: 500 }, pin: '795', rule: SUPPORT },
     raise: { joint: '609', topRail: '292', coupling: '600', wire: { eyebolt: 'Øyebolt M5', nut: '503' } },
   },

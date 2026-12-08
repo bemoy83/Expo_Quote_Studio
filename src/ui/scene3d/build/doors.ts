@@ -8,6 +8,8 @@ import { doorHinge, doorLevels, doorRal, doorSwing, doorWindows } from '../../..
 import { wallDirection } from '../../../domain/grid'
 import type { BuiltModule } from '../../../domain/walls'
 import { RECIPES } from '../../../foga/recipes'
+import { openingSection } from '../../../foga/section'
+import { standardPost } from '../../../rules/rules'
 import { plateColor, productOf, rules } from '../../env'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, CHROME, CURTAIN, INK, LOCK, selectGlow, type BuildContext, type Tag } from './context'
@@ -33,7 +35,7 @@ export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag) {
   const product = productOf(o.product)
   if (product?.opening !== 'door') {
     // Curtain: a folded sheet from the glider down to just above the floor
-    const h = lv.header - 0.02
+    const h = rules.wall.feet + openingSection(standardPost(rules), true).rails[0].y0 / 1000 - 0.02
     // As wide as its module as built (a curtain in a shorter module is shorter)
     const geo = new THREE.PlaneGeometry(m.cc - post - 0.02, h, 24, 1)
     const pos = geo.attributes.position
