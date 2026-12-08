@@ -183,7 +183,9 @@ og flyttes inn i regelen når den bygges.
   av med samme høyde og farge blir én vegg med det. Den har 92 både nede og oppe, og platen er diskens:
   lysåpningen (stolpen − 80) pluss 16 (V24), altså 476, 976, 1476 og 1976. En stolpe den deler med en høyere
   vegg er den høyere veggens. Lav vegg er et tillegg, aldri en standvegg, og er alltid utstillerens: egen linje per
-  høyde, per løpemeter (6126, plassholder), priset av motoren av stolpene, skinnene, platene og monteringen. Ingen dør
+  høyde, per løpemeter (6126, plassholder), priset av motoren av stolpene, skinnene, platene og monteringen. Grensene
+  under er produktenes, ikke profilenes (Bjørn 8.12.2026): en 292 eller 94 kan monteres hvor som helst i hvilken høyde som
+  helst, men takdrageren ligger på toppen av en hel stolpe og døren trenger en hel modul under overstykket. Ingen dør
   eller forheng i lav vegg; en vegg med dør eller forheng senkes ikke. Print og dekal ligger i den lave veggens egen
   lysåpning (stolpen − 80), og printfila har dens mål. Hyller står under veggens egen topp, like langt under som 2400 er
   under 2540 (950 i 1090); en vegg med en hylle over det senkes ikke, og hjørnehylle på lav vegg er ikke bygget. En

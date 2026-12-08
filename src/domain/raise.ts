@@ -4,7 +4,8 @@
 // its height is kept on the room per side, since the room rewrites its walls (rooms.ts). The engine builds per module
 // (BuiltModule.raise), so a step inside a wall can come later.
 import { shelfTop } from './shelves/model';
-import { raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';
+import { lowPost, raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';
+import { takes } from './wallNeeds';
 import { syncRooms } from './rooms';
 import { fullTextileHeight, lowFrameHeight, textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
@@ -51,10 +52,10 @@ function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rul
   return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
 }
 
-/** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain, or a shelf
- *  over its highest. */
+/** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain it no longer
+ *  takes (domain/wallNeeds.ts), or a shelf over its highest. */
 const carries = (v: Variant, rules: Rules, w: Wall) =>
-  openingsOf(v).some((o) => o.wallId === w.id) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6);
+  (openingsOf(v).some((o) => o.wallId === w.id) && !takes({ low: lowPost(w, rules) }, 'door', rules)) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6);
 
 const withTop = (w: Wall, top: number | undefined): Wall => {
   const { top: _, ...rest } = w;

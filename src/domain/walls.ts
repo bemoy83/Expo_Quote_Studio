@@ -5,6 +5,7 @@ import { gapKeys, OUTSIDE } from './roomKeys';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
+import { takes, WALL_NEEDS } from './wallNeeds';
 
 /**
  * A wall's physical ends along it, m: the outside of its end posts, half a post past the post centres it is laid
@@ -200,10 +201,9 @@ export function wallPoints(mods: readonly Module[]): Map<string, Point> {
   return out;
 }
 
-/** The walls takdrager are laid against (V23): a lav vegg stands under them and holds none, so only the modules of
- *  standard height or taller, and their posts. */
+/** The walls takdrager are laid against: the modules that carry one (domain/wallNeeds.ts, V23), and their posts. */
 export function beamWalls(mods: readonly BuiltModule[]): { mods: BuiltModule[]; points: Map<string, Point> } {
-  const tall = mods.filter((m) => m.low === undefined);
+  const tall = mods.filter((m) => takes(m, 'beam'));
   return { mods: tall, points: wallPoints(tall) };
 }
 
@@ -338,12 +338,10 @@ export function doorAllowed(v: Variant, a: Point, b: Point): boolean {
 export function doorBlocked(v: Variant, a: Point, b: Point): string | null {
   if (standWallKeys(v).has(moduleKey(a, b))) return DOOR_IN_STAND_WALL;
   if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < 1 - 1e-6) return DOOR_IN_SHORT;
-  // Lav vegg: no door or curtain under 2540 (Bjørn 7.12.2026)
-  if (builtModules(v).some((m) => m.key === moduleKey(a, b) && m.low !== undefined)) return DOOR_IN_LOW;
+  // What the door needs of the module (domain/wallNeeds.ts)
+  if (builtModules(v).some((m) => m.key === moduleKey(a, b) && !takes(m, 'door'))) return WALL_NEEDS.door.why;
   return null;
 }
-
-const DOOR_IN_LOW = 'Dører og forheng står ikke i lav vegg'
 
 const DOOR_IN_STAND_WALL = 'Dører og forheng kan ikke stå i standveggen';
 const DOOR_IN_SHORT = 'Dører og forheng står bare i hele moduler';
