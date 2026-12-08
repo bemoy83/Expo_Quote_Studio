@@ -1,5 +1,6 @@
 // Example catalog for the PoC. Art.nr are made up, groups are subgroup ids from groups.ts; prices are examples eks. mva. (F1, H6).
 // Later this comes from the OMS export (Bærer, Art.nr, Beskrivelse, Pris).
+import { COUNTER_FACE } from '../foga/counter';
 import { RECIPES } from '../foga/recipes';
 import { railHeight } from '../foga/profiles';
 import { lowPosts, raiseTop, RULES } from '../rules/rules';
@@ -36,7 +37,7 @@ const counter = (id: string, name: string, price: number): Product => {
  *  price is a placeholder per m² of top, used only when the cost basis lacks a price. Footprint and `counter`: one
  *  section of 500 × 500, as the pen starts. */
 const podium = (id: string, name: string, group: string, pricePerM2: number): Product => {
-  const side = 500 + 2 * RECIPES.counter.face;
+  const side = 500 + 2 * COUNTER_FACE;
   const h = 1000 + railHeight(RECIPES.counter.rail);
   return one(id, name, 'object', 'stk', group, pricePerM2, {
     dim: 'bygget på stedet',
@@ -51,7 +52,7 @@ const podium = (id: string, name: string, group: string, pricePerM2: number): Pr
  *  500 × 500, each height its own variant and price (domain/podiumStock.ts builds them). Listed by height; 25 cm came
  *  last and has the last art.nr, so 5450-1, -2 and -3 keep meaning 50, 75 and 100 cm. Placeholder prices. */
 const podie = (id: string, name: string, heights: [suffix: number, cm: number, price: number][]): Product => {
-  const side = 500 + 2 * RECIPES.counter.face;
+  const side = 500 + 2 * COUNTER_FACE;
   const top = Math.max(...heights.map(([, cm]) => cm)) * 10 + railHeight(RECIPES.counter.rail);
   return {
     ...one(id, name, 'object', 'stk', 'disk.podier', heights[0][2], {

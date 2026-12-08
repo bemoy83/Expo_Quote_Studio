@@ -5,6 +5,7 @@
 // (`SectionSide.print`, `decals`), so it follows the part as the lights do. A part a textile frame covers (K24) takes
 // neither, as a felt behind a textile wall on a wall: what is there comes off when the frame is put on
 // (`clearFramedDecor`). Pure, mm in the counter's frame.
+import { COUNTER_JOINT } from '../foga/counter';
 import { RECIPES } from '../foga/recipes';
 import { railHeight } from '../foga/profiles';
 import { nextId } from './ids';
@@ -34,8 +35,8 @@ export function partWindows(sections: readonly CounterSection[], p: PodiumPart):
   const s = sections[p.section];
   const cuts = [0, ...(s.shelves ?? []), s.h];
   const kinds = lightsOf(sections, p);
-  const t0 = p.a + R.joint;
-  const t1 = p.b - R.joint;
+  const t0 = p.a + COUNTER_JOINT;
+  const t1 = p.b - COUNTER_JOINT;
   return cuts.slice(1).flatMap((c1, i) => (kinds[i] === 'open' ? [] : [{ t0, t1, y0: cuts[i] + railHeight(R.rail), y1: c1, light: i }]));
 }
 
@@ -305,7 +306,7 @@ export function updatePodiumDecal(v: Variant, id: string, decal: string, patch: 
  *  posts and the part's middle as a decal's `x` (from the middle of the section's side, seen from outside). */
 function decalRoom(sections: readonly CounterSection[], p: PodiumPart) {
   const hi = Math.max(...partWindows(sections, p).map((w) => w.y1));
-  return { lo: railHeight(R.rail), hi, span: p.b - p.a - 2 * R.joint, mid: rightOf(p.axis, p.out) * ((p.a + p.b) / 2 - sideMid(sections, p)) };
+  return { lo: railHeight(R.rail), hi, span: p.b - p.a - 2 * COUNTER_JOINT, mid: rightOf(p.axis, p.out) * ((p.a + p.b) / 2 - sideMid(sections, p)) };
 }
 
 /** A decal held within its part's plates, mm: no smaller than 50, no bigger than the part. */

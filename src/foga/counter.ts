@@ -6,9 +6,9 @@
 // split its plates into light openings (K16), each a plate, open or a sliding door (K17). Bardisk 6560 is one such part
 // (K22). Local coordinates in mm: x along the counter, z across it with the front at +z, y up from the floor. Nodes
 // sit 10 mm in from the outer face, so the outer size is the nodes' c/c + 20.
-import type { CounterRecipe } from './recipes';
-import { FLEX_CHANNEL, railDepth, railHeight } from './profiles';
-import { cornerNode, nodeFor } from './nodes';
+import { RECIPES, type CounterRecipe } from './recipes';
+import { FLEX_CHANNEL, plateInto, railDepth, railHeight } from './profiles';
+import { cornerNode, nodeFor, nodeReach, type NodeDir, type NodeFit } from './nodes';
 import { endSeats } from './couplings';
 
 export type Range = readonly [number, number];
@@ -63,6 +63,8 @@ export interface CounterProfile {
   len: number;
   /** Which way it runs: posts up (y), rails along their side. */
   axis: 'x' | 'y' | 'z';
+  /** A post: how its outline is turned in the plan, quarter turns (foga/nodes.ts), so its channels face its rails. */
+  turns?: number;
   /** Its closed faces: −1 or 1 along x and z, 0 where it joins both ways or has none (a 94, a rail inside the
    *  counter). A rail on the outside has one, outward. */
   out: readonly [number, number];
@@ -101,6 +103,19 @@ export interface CounterBuild {
 }
 
 const EPS = 1e-6;
+
+const CORNER: NodeDir[] = [
+  [1, 0],
+  [0, 1],
+];
+/** How far a counter's outer faces stand out from its node lines, mm: a corner node's closed face (K8, foga/nodes.ts). */
+export const counterFace = (r: CounterRecipe) => nodeReach(nodeFor(CORNER, r.nodes), [-1, 0]);
+/** How far a rail between two of a counter's nodes stops short of each node line, mm: a node's reach toward a rail it
+ *  takes, the same for every node the counter chooses (K8; foga/counter.test.ts holds them to it). */
+export const counterJoint = (r: CounterRecipe) => nodeReach(nodeFor(CORNER, r.nodes), [1, 0]);
+/** The counters of Disker og podier, from their recipe. */
+export const COUNTER_FACE = counterFace(RECIPES.counter);
+export const COUNTER_JOINT = counterJoint(RECIPES.counter);
 const key = (p: Pt) => `${Math.round(p[0] * 1000) / 1000},${Math.round(p[1] * 1000) / 1000}`;
 
 interface Edge {
@@ -164,8 +179,8 @@ function edgesOf(l: CounterLayout): { nodes: Map<string, Pt>; edges: Edge[] } {
  *  where it has one (K19), one plate in each light opening (K16). 6560 is one such part (K22). */
 export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   const { nodes, edges } = edgesOf(l);
-  const j = r.joint;
-  const f = r.face;
+  // The outer faces stand as far out from the node lines as a corner node's closed faces (foga/nodes.ts: 10)
+  const f = counterFace(r);
   const rh = railHeight(r.rail);
   const { inset } = r.channel;
   const ch = FLEX_CHANNEL.depth;
@@ -199,7 +214,9 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   };
   const nodeTop = (p: Pt) => Math.max(...l.cells.filter((c) => p[0] > c.x[0] - EPS && p[0] < c.x[1] + EPS && p[1] > c.z[0] - EPS && p[1] < c.z[1] + EPS).map(cellTop));
 
-  // K2, K8: a post in each node, full height, reaching `joint` toward each rail it takes and `face` elsewhere
+  // K2, K8: a post in each node, full height, the profile the library gives for the ways it joins, reaching from the
+  // node point to its faces as its outline does (foga/nodes.ts)
+  const fits = new Map<string, NodeFit>();
   const posts = [...nodes.values()].map((p): CounterProfile => {
     const dirs: Dir[] = [];
     for (const e of edges) {
@@ -207,29 +224,36 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
       if (other) dirs.push([Math.sign(other[0] - p[0]), Math.sign(other[1] - p[1])]);
     }
     const has = (d: Dir) => dirs.some((x) => x[0] === d[0] && x[1] === d[1]);
+    const fit = nodeFor(dirs, r.nodes);
+    fits.set(key(p), fit);
     const reach = (axis: 0 | 1): Range => {
       const lo: Dir = axis ? [0, -1] : [-1, 0];
       const hi: Dir = axis ? [0, 1] : [1, 0];
-      return [p[axis] - (has(lo) ? j : f), p[axis] + (has(hi) ? j : f)];
+      return [p[axis] - nodeReach(fit, lo), p[axis] + nodeReach(fit, hi)];
     };
     // Closed faces: the way it does not join (both for a 92L, one for a 93, none for a 94)
     const ox = has([1, 0]) && has([-1, 0]) ? 0 : has([1, 0]) ? -1 : 1;
     const oz = has([0, 1]) && has([0, -1]) ? 0 : has([0, 1]) ? -1 : 1;
     const len = nodeTop(p) + rh;
-    return { code: nodeFor(dirs, r.nodes).profile, role: 'post', len, axis: 'y', out: [ox, oz], box: { x: reach(0), y: [0, len], z: reach(1) } };
+    return { code: fit.profile, role: 'post', len, axis: 'y', turns: fit.turns, out: [ox, oz], box: { x: reach(0), y: [0, len], z: reach(1) } };
   });
+  /** From node `p` to its face toward node `q`: where the rail between them ends. */
+  const toward = (p: Pt, q: Pt): NodeDir => [Math.sign(q[0] - p[0]), Math.sign(q[1] - p[1])];
+  const reachAt = (p: Pt, q: Pt) => nodeReach(fits.get(key(p))!, toward(p, q));
 
-  /** The band from `a` to `b` in from the outer face of edge `e` (centred on it inside), along it less `end` each end. */
-  const band = (e: Edge, a: number, b: number, end: number): Pick<Box3, 'x' | 'z'> => {
+  /** The band from `a` to `b` in from the outer face of edge `e` (centred on it inside), along it between the faces of
+   *  its two nodes, `past` further into each. */
+  const band = (e: Edge, a: number, b: number, past: number): Pick<Box3, 'x' | 'z'> => {
     const alongX = Math.abs(e.a[1] - e.b[1]) < EPS;
     const i = alongX ? 0 : 1;
-    const along: Range = [Math.min(e.a[i], e.b[i]) + end, Math.max(e.a[i], e.b[i]) - end];
+    const [lo, hi] = e.a[i] < e.b[i] ? [e.a, e.b] : [e.b, e.a];
+    const along: Range = [lo[i] + reachAt(lo, hi) - past, hi[i] - reachAt(hi, lo) + past];
     const c = e.a[1 - i];
     const o = e.out ? e.out[1 - i] : 0;
     const across: Range = o > 0 ? [c + f - b, c + f - a] : o < 0 ? [c - f + a, c - f + b] : [c - (b - a) / 2, c + (b - a) / 2];
     return alongX ? { x: along, z: across } : { x: across, z: along };
   };
-  const lenOf = (e: Edge) => Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) - 2 * j;
+  const lenOf = (e: Edge) => Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) - reachAt(e.a, e.b) - reachAt(e.b, e.a);
   const axisOf = (e: Edge): 'x' | 'z' => (Math.abs(e.a[1] - e.b[1]) < EPS ? 'x' : 'z');
   const outOf = (e: Edge): [number, number] => (e.out ? [e.out[0], e.out[1]] : [0, 0]);
   const rail = (code: string, role: CounterProfile['role'], e: Edge, deep: number, y: Range): CounterProfile => ({
@@ -238,7 +262,7 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     len: lenOf(e),
     axis: axisOf(e),
     out: outOf(e),
-    box: { ...band(e, 0, deep, j), y },
+    box: { ...band(e, 0, deep, 0), y },
   });
 
   // K3, K11: a top rail on every side of every part, a 94 between two parts carrying the top on both sides (K8), and a
@@ -271,7 +295,7 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   // K4, K11, K16: the wall plate in the channels of the closed sides, one in each light opening, from the rail under it
   // to the rail over it; without shelves one the whole height
   const t = r.plateThickness / 2;
-  const into = ch - r.platePlay / 2;
+  const into = plateInto(r.platePlay);
   /** The plate's height between two rails with their undersides at CC y0 and y1 (y0 0: the bottom rail). */
   const between = (y0: number, y1: number): Range => [y0 + rh - ch, y1 + ch - r.platePlay];
   const plateLevels = (e: Edge): { y: Range; kind: LightKind; ral?: string }[] => {
@@ -283,7 +307,7 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     level,
     w: lenOf(e) + 2 * into,
     h: y[1] - y[0],
-    box: { ...band(e, inset - t, inset + t, j - into), y },
+    box: { ...band(e, inset - t, inset + t, into), y },
     ...(ral && { ral }),
   });
   // K12: a step is closed with a plate on the high side, from the low top rail up to the high one, split at a shelf's

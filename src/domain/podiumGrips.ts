@@ -3,7 +3,7 @@
 // sides that meet there) in 500 steps, 250 with Shift. Out, the section by the side is stretched to 1000 before a new
 // one is laid; in, the sections are shrunk and taken away, and what is left joined again where two fit in one. Pure,
 // sections in the counter's own frame, mm.
-import { RECIPES } from '../foga/recipes';
+import { COUNTER_FACE } from '../foga/counter';
 import { stepsOf } from './grips';
 import { keptSides, sideKey, withSide } from './podiumFaces';
 import { toLocal, toPlan } from './counterShape';
@@ -12,7 +12,6 @@ import { centred, hasRoom, NO_ROOM, podiumSides, type PodiumSide } from './podiu
 import { along, bounds as box, EPS, GRID, groups, meet, overlaps, runNodes, SECTION_MAX, shared, withAlong, withAxis, type Axis } from './podiumSections';
 import type { CounterSection, PlacedObject, Point, Variant } from './types';
 
-const FACE = RECIPES.counter.face;
 type Range = readonly [number, number];
 
 /** A grip: a side of the outline, or a corner of the box round it (the box's x side `x` and z side `z`, −1 low, 1 high). */
@@ -30,7 +29,7 @@ export function podiumGrips(o: PlacedObject): { grip: PodiumGrip; at: Point }[] 
   const sections = o.sections ?? [];
   if (!sections.length) return [];
   const sides = podiumSides(sections).map((side) => {
-    const across = side.at + side.out * FACE;
+    const across = side.at + side.out * COUNTER_FACE;
     const mid = (side.a + side.b) / 2;
     return { grip: { kind: 'side', side } as PodiumGrip, at: toPlan(o, side.axis === 'x' ? [across, mid] : [mid, across]) };
   });
@@ -38,7 +37,7 @@ export function podiumGrips(o: PlacedObject): { grip: PodiumGrip; at: Point }[] 
   const corners = ([-1, 1] as const).flatMap((x) =>
     ([-1, 1] as const).map((z) => ({
       grip: { kind: 'corner', x, z } as PodiumGrip,
-      at: toPlan(o, [(x < 0 ? b.x[0] : b.x[1]) + x * FACE, (z < 0 ? b.z[0] : b.z[1]) + z * FACE]),
+      at: toPlan(o, [(x < 0 ? b.x[0] : b.x[1]) + x * COUNTER_FACE, (z < 0 ? b.z[0] : b.z[1]) + z * COUNTER_FACE]),
     })),
   );
   return [...sides, ...corners];

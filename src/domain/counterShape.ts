@@ -1,7 +1,7 @@
 // A counter's shape: the sections of Disker og podier (`PlacedObject.sections`, K10–K12, mm, front toward +y unturned)
 // as parts and open stretches, the build of every piece of it, its footprint, and the way between its own coordinates
 // and the plan's. Its pen is in podiums.ts. A counter without sections is the counter in stock, 6560 (K1, K22).
-import { layoutBuild, type CounterBuild, type CounterLayout } from '../foga/counter';
+import { COUNTER_FACE, layoutBuild, type CounterBuild, type CounterLayout } from '../foga/counter';
 import { RECIPES } from '../foga/recipes';
 import type { Footprint } from '../catalog/types';
 import { podiumLights } from './podiumFaces';
@@ -44,7 +44,7 @@ export function counterBuildOf(o: Pick<PlacedObject, 'sections'>, bare: Bare = [
 /** What a counter of Disker og podier covers, one rectangle per section in its own coordinates, mm: node to node and out
  *  to the outer faces (K10). Sections that meet overlap by twice the face, which is the same counter. */
 export function sectionRects(o: Pick<PlacedObject, 'sections'>): { x0: number; y0: number; x1: number; y1: number }[] {
-  return (o.sections ?? []).map((c) => ({ x0: c.x[0] - R.face, x1: c.x[1] + R.face, y0: c.z[0] - R.face, y1: c.z[1] + R.face }));
+  return (o.sections ?? []).map((c) => ({ x0: c.x[0] - COUNTER_FACE, x1: c.x[1] + COUNTER_FACE, y0: c.z[0] - COUNTER_FACE, y1: c.z[1] + COUNTER_FACE }));
 }
 
 /** A counter's footprint: the box round its sections, m; the catalog's for the counter in stock. */

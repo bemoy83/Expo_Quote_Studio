@@ -13,6 +13,7 @@
 //     so the post is covered and the light opening is free.
 // Which parts of a side carry textile is read from the frames standing there: a frame covers the stretch it overlaps.
 // Pure; mm in the counter's own coordinates, m in the plan.
+import { COUNTER_FACE, COUNTER_JOINT } from '../../foga/counter';
 import { RECIPES } from '../../foga/recipes';
 import { railHeight } from '../../foga/profiles';
 import { RULES } from '../../rules/rules';
@@ -68,9 +69,9 @@ interface Stretch {
 const depthMm = () => RULES.textile.depth * 1000;
 
 /** Whether a frame from `a` to `b` along a side covers the stretch or part from node `n0` to `n1` (mm): it overlaps it by
- *  more than a frame ever reaches past a node (to a post's edge at an opening, R.joint). The one test for which parts and
+ *  more than a frame ever reaches past a node (to a post's edge at an opening, COUNTER_JOINT). The one test for which parts and
  *  stretches carry textile, never a tolerance of its own. */
-const covers = (a: number, b: number, n0: number, n1: number) => Math.min(b, n1) - Math.max(a, n0) > R.joint + EPS;
+const covers = (a: number, b: number, n0: number, n1: number) => Math.min(b, n1) - Math.max(a, n0) > COUNTER_JOINT + EPS;
 const closed = (sections: Parameters<typeof lightsOf>[0], p: PodiumPart) => lightsOf(sections, p).every((k) => k === null);
 
 /** The stretches of a side that a frame can cover (K24): closed parts of one height in a row, split at a light opening
@@ -121,7 +122,7 @@ const sameSide = (p: CounterSide, q: CounterSide) => p.axis === q.axis && p.out 
 
 /** The run of a frame on a counter side, from `a` to `b` mm along, on its centre line (K24, X13). */
 function runOf(c: PlacedObject, side: CounterSide, a: number, b: number): [Point, Point] {
-  const across = mountOffset({ out: R.face / 1000 }) * 1000;
+  const across = mountOffset({ out: COUNTER_FACE / 1000 }) * 1000;
   const p = (t: number) => {
     const q = toPlan(c, sidePoint(side, t, across));
     return [r6(q[0]), r6(q[1])] as Point;
@@ -164,12 +165,12 @@ export function settleCounterTextiles<T extends V>(v: T): T {
         const n = d < 0 ? s.n0 : s.n1;
         const next = neighbour(c, s.side, n, d);
         let at = n;
-        if (next) at = closed(c.sections!, next) ? n : n + d * R.joint;
+        if (next) at = closed(c.sections!, next) ? n : n + d * COUNTER_JOINT;
         else {
           const other = roundCorner(sides, s.side, n);
           const both = !!other && hasAt(other, s.side.at);
-          if (inner(c, s.side, n, d)) at = n - d * R.face - (both && !outside(s.side, other!) ? d * depthMm() : 0);
-          else at = n + d * R.face + (both && outside(s.side, other!) ? d * depthMm() : 0);
+          if (inner(c, s.side, n, d)) at = n - d * COUNTER_FACE - (both && !outside(s.side, other!) ? d * depthMm() : 0);
+          else at = n + d * COUNTER_FACE + (both && outside(s.side, other!) ? d * depthMm() : 0);
         }
         if (d < 0) s.a = at;
         else s.b = at;
@@ -345,7 +346,7 @@ export function counterSideAt(v: Pick<Variant, 'objects'>, q: Point): { counter:
     const [u, w] = toLocal(c, q);
     for (const side of counterSides(c)) {
       const [across, t] = side.axis === 'x' ? [u, w] : [w, u];
-      const d = (across - side.at) * side.out - R.face;
+      const d = (across - side.at) * side.out - COUNTER_FACE;
       if (d > SIDE_REACH.out || d < -SIDE_REACH.in || t < side.a || t > side.b) continue;
       if (!best || Math.abs(d) < Math.abs(best.d)) best = { counter: c, side, d };
     }

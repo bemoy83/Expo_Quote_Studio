@@ -1,10 +1,10 @@
 // A counter's outline in the plan (Byggeregler K8, K16): one figure round the whole counter, made from the boxes of its
 // sections, each stretch closed (plates) or open (where its layout leaves it open). Pure, in plan metres,
 // so ObjectLayer only draws it.
+import { COUNTER_FACE } from '../../foga/counter'
 import { counterLayoutOf, toLocal, unturn } from '../../domain/counterShape'
 import { objectBoxes, type PlaceContext } from '../../domain/objects'
 import type { PlacedObject, Point } from '../../domain/types'
-import { RECIPES } from '../../foga/recipes'
 
 export interface OutlineSide {
   a: Point
@@ -60,7 +60,7 @@ export function counterOutline(ctx: Pick<PlaceContext, 'footprint'>, o: PlacedOb
 /** Whether the outer side at plan point `m`, facing `out`, lies on an open stretch of the counter's layout: the
  *  stretch runs through the nodes, `face` in from the outer side (K7). Disker og podier: its open sides (K16). */
 function openAt(o: PlacedObject) {
-  const { face } = RECIPES.counter
+  const face = COUNTER_FACE
   const stretches = counterLayoutOf(o).open
   return (m: Point, out: Point): boolean => {
     const n = unturn(out, o.rot)

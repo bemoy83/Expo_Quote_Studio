@@ -4,6 +4,7 @@
 // any turn and place, it is that stock product: the catalog price, picked whole as one piece. Colour (K6), print and
 // decals (K20), turning and moving keep it; another size, height or shelf,
 // a sliding door, another open side or a fusion makes it built on site (K13). Pure, mm in the counter's frame.
+import { COUNTER_FACE } from '../foga/counter';
 import { RECIPES } from '../foga/recipes';
 import { turnedSides } from './podiumFaces';
 import { bounds } from './podiumSections';
@@ -46,8 +47,8 @@ export const STOCK_COUNTERS: readonly StockCounter[] = [
 /** A standard counter's outer size, mm: length and depth out to the faces, and its height CC (K10, K12). */
 export function stockSize(s: StockCounter): { length: number; depth: number; h: number } {
   const b = bounds(s.sections);
-  const length = b.x[1] - b.x[0] + 2 * R.face;
-  const depth = b.z[1] - b.z[0] + 2 * R.face;
+  const length = b.x[1] - b.x[0] + 2 * COUNTER_FACE;
+  const depth = b.z[1] - b.z[0] + 2 * COUNTER_FACE;
   return { length: Math.max(length, depth), depth: Math.min(length, depth), h: Math.max(...s.sections.map((x) => x.h)) };
 }
 

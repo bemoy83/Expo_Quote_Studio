@@ -1,6 +1,7 @@
 // Placed objects (furniture, counters): footprint, collision and placement.
 // They collide with walls (post depth), textile frames (in front of their face, and free-standing ones, Byggeregel F1),
 // door swings and each other.
+import { COUNTER_FACE } from '../foga/counter';
 import { openingsOf } from './doorList';
 import type { Footprint, SetPiece } from '../catalog/types';
 import type { Rules } from '../rules/rules';
@@ -188,13 +189,13 @@ export const COUNTER_SNAP = 0.1;
 /**
  * Where `o`, a counter of Disker og podier, stands near where it is (Byggeregel K10, Bjørn 16.11.2026): on each axis
  * against the nearest wall, counter or stand edge within COUNTER_SNAP where it has room there, else with its node lines
- * on whole NODE_GRID (the outer face RECIPES.counter.face out from the node line). Kept inside the stand. Other objects
+ * on whole NODE_GRID (the outer face COUNTER_FACE out from the node line). Kept inside the stand. Other objects
  * as they are. Without `ctx`, the grid alone.
  */
 export function counterSpot(v: Variant, o: PlacedObject, f: Footprint, ctx?: PlaceContext): PlacedObject {
   if (!o.sections?.length) return o;
   const h = footprintBox({ ...o, x: 0, y: 0 }, f);
-  const face = RECIPES.counter.face / 1000;
+  const face = COUNTER_FACE / 1000;
   const bl = ctx ? blockers(v, ctx, o.id) : [];
   const boxes = ctx ? objectBoxes(ctx, { ...o, x: 0, y: 0 }) : [];
   const free = (x: number, y: number) => !hitsAny(boxes.map((b) => shifted(b, x, y)), bl, gapOf(o));

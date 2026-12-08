@@ -1095,7 +1095,9 @@ K22 standardvarene og K23 disker over en fotplate.
   93, fire i kors gir 94. Regelen er fysikk først og så utseende (Bjørn 8.12.2026): profilen må ha en Flex-kanal mot hver
   skinne den tar, lest av tverrsnittet, og blant dem som kan, velger disken den med færrest kanaler, så flatene ut blir
   glatte. To retninger i rett linje gir derfor 93 (92L har ikke kanal rett over). Veggen velger alltid 94, så hyller og
-  annet kan henges på alle sider (V2). Skinnene blir like lange uansett profil; bare antall retninger profilen kan kobles i er
+  annet kan henges på alle sider (V2). Hvor langt profilen rekker fra nodepunktet (der kanalenes senterlinjer krysser)
+  til hver flate, leses av omrisset: 20 mot hver skinne den tar og 10 ut til en lukket flate (92L, 93), så skinnene er
+  c/c − 40 og ytterflaten 10 utenfor nodelinjen. Profilen står dreid så kanalene vender mot skinnene, også i 3D. Skinnene blir like lange uansett profil; bare antall retninger profilen kan kobles i er
   forskjellig. En skjøt i en rett disk er derfor en 93 foran og en bak, og en L av 500 × 500 med to ben på 1000 har 94 i
   innerhjørnet. **I planen** har disken ett omriss rundt hele seg, innenfor ytterkanten: hel strek der den er lukket og en
   tynn, lys hårstrek der den er åpen (Bjørn 13.11.2026: stiplet i planen hører til gangside og takdrager, og uten strek

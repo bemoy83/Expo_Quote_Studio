@@ -13,9 +13,7 @@ import type { Point, StandWallTerms, Variant } from '../domain/types';
 import { beamWalls, builtModules, lowPostsIn, wallKind, wallPosts, wallPoints, type BuiltModule, type WallKind } from '../domain/walls';
 import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
-import { RECIPES } from '../foga/recipes';
-import { spanBetween } from '../foga/nodes';
-import { openingSection, plateWidth, wallSection, type WallSection } from '../foga/section';
+import { openingSection, plateWidth, wallSection, wallSpan, type WallSection } from '../foga/section';
 import { fromStock } from '../foga/plateBank';
 import type { FogaStructure } from '../foga/structure';
 import { catalogOwn, ITEM, type PricingData } from '../pricing/data';
@@ -242,7 +240,7 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
     const short = cc < sizes.cc;
     const cut = s.felts.filter((f) => fromStock(plateWidth(cc), f.plate)?.cut).length;
     return [
-      ...[...countBy(s.rails.toReversed().map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: k * n })),
+      ...[...countBy(s.rails.toReversed().map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, wallSpan(cc)), qty: k * n })),
       ...s.felts.map((f): Use => ({ id: ITEM.plate(plateWidth(cc), f.plate), qty: n })),
       // A shorter module (V1): every rail cut, and each plate not in stock at its size cut from one (foga/plateBank.ts)
       ...(short ? [{ id: ITEM.railCut, qty: s.rails.length * n }] : []),

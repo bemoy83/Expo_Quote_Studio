@@ -1,8 +1,8 @@
 // The dividing lines of a counter in the plan (K8, Bjørn 12.11.2026): a thin line across it where two parts meet, over
 // the rail between them. Its outline, closed and open sides, is ObjectLayer's CounterShape. In the counter's own
 // coordinates, placed and turned like the object it is (front toward +y unturned).
+import { COUNTER_FACE, COUNTER_JOINT } from '../../../foga/counter'
 import type { CounterBuild } from '../../../foga/counter'
-import { RECIPES } from '../../../foga/recipes'
 import { INK } from '../../colors'
 
 export function CounterLines({ b, at, divide, opacity }: { b: CounterBuild; at: { x: number; y: number; rot: number }; divide: number; opacity?: number }) {
@@ -10,7 +10,7 @@ export function CounterLines({ b, at, divide, opacity }: { b: CounterBuild; at: 
   // The rails inside the counter (no closed face), once each where they lie (6560 has one at the middle and one at the
   // top; between two heights of Disker og podier, K12, it is under the low top), drawn on through the nodes to the
   // outer faces
-  const reach = RECIPES.counter.joint + RECIPES.counter.face
+  const reach = COUNTER_JOINT + COUNTER_FACE
   const seen = new Set<string>()
   const inner = b.profiles.filter((p) => {
     if (p.role !== 'rail' || p.out[0] !== 0 || p.out[1] !== 0) return false

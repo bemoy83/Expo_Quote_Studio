@@ -212,10 +212,6 @@ export interface CounterRecipe {
   innerRail: string;
   /** Nodes c/c along a run: whole metres, and a half to make up the length (K7), mm. */
   module: { whole: number; half: number };
-  /** From a node to the outer face where it joins nothing, and to the end of a rail it joins (K8), mm: outer size is
-   *  c/c + 2 × face, a rail c/c − 2 × joint, whatever profile stands in the node. */
-  face: number;
-  joint: number;
   bottomRail: string;
   coupling: string;
   plate: string;
@@ -375,8 +371,6 @@ export const RECIPES: Recipes = {
     rail: '93',
     innerRail: '94',
     module: { whole: 1000, half: 500 },
-    face: 10,
-    joint: 20,
     bottomRail: '92',
     coupling: '600',
     plate: 'HDF',
