@@ -38,10 +38,10 @@ describe('kostgrunnlag fields', () => {
     if (!r.ok) throw new Error(r.error);
     const at = (b: typeof B, path: string) => basisFields(b).find((f) => f.path === path)!;
     expect(at(r.basis, 'prisliste Egne innkjøp FORHENG').own).toBe(true);
-    expect(at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x300')).toMatchObject({ own: false, value: 120 });
-    const next = withValues(r.basis, [{ field: at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x300'), value: 150 }], { version: '2026-11 B', date: '2026-11-10' });
+    expect(at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290')).toMatchObject({ own: false, value: 120 });
+    const next = withValues(r.basis, [{ field: at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290'), value: 150 }], { version: '2026-11 B', date: '2026-11-10' });
     if (!next.ok) throw new Error(next.error);
-    expect(at(next.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x300')).toMatchObject({ own: true, value: 150 });
+    expect(at(next.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290')).toMatchObject({ own: true, value: 150 });
     expect(at(next.basis, 'prisliste Egne innkjøp HYLLEPLATE-655x300').own).toBe(false);
   });
 

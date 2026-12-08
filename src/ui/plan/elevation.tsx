@@ -128,7 +128,7 @@ export function Opening({ x, H, plate, door, print }: { x: number; H: number; pl
           <circle cx={door.free + (door.free > door.hinge ? -1 : 1) * frame / 2} cy={z(RECIPES.door.lock.height / 1000)} r={0.028} fill={LOCK} />
         </>
       ) : (
-        <rect x={x + 0.04} y={z(lv.header)} width={0.92} height={lv.header - 0.02} fill="none" stroke={BORDER_STRONG} strokeWidth={0.012} strokeDasharray=".05 .04" />
+        <rect x={x + post} y={z(lv.header)} width={1 - 2 * post} height={lv.header - 0.02} fill="none" stroke={BORDER_STRONG} strokeWidth={0.012} strokeDasharray=".05 .04" />
       )}
     </>
   )

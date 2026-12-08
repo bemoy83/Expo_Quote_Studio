@@ -13,6 +13,7 @@ import { counterBuildIn } from './textile/onCounter';
 import type { CounterBuild } from '../foga/counter';
 import { doorRal, doorWindows } from './doors';
 import { faces, type FaceSide } from './faces';
+import { moduleSpecOf } from '../foga/fromVariant';
 import { modulePlate } from '../foga/plates';
 import { RECIPES } from '../foga/recipes';
 import type { Rules } from '../rules/rules';
@@ -54,7 +55,7 @@ export function wallPlates(v: Variant, rules: Rules, isCurtain: (product: string
     const base = { owner: { wall: m.wallId }, faces: faces(v, w) };
     const local = m.local;
     const curtain = !!m.opening && isCurtain(m.opening.product);
-    const spec = modulePlate({ plate: m.plate, opening: !!m.opening, ...(curtain && { curtain: true }), ...(m.cc < 1 - 1e-6 && { cc: mm(m.cc) }) }, RECIPES, z);
+    const spec = modulePlate(moduleSpecOf(m, curtain), RECIPES, z);
     if (!m.opening) {
       // V10: a part of a split module takes no print yet
       const split = m.whole ? 'Delte plater kan ikke ha print ennå' : null;

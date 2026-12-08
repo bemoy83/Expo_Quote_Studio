@@ -309,13 +309,6 @@ export const CELL = RULES.floor.cell;
 
 export const cellKey = (i: number, j: number) => `${i},${j}`;
 
-/** Modules on the straight grid line from a to b (axis-aligned, whole metres). */
-export function segmentKeys(a: Point, b: Point): string[] {
-  const n = Math.round(Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]));
-  const w: Wall = { id: '', from: a, to: b };
-  return n ? wallModules(w).map((m) => m.key) : [];
-}
-
 /** Where along wall `on` the line of wall `o` crosses it, m from its `from` (walls at a right angle). */
 export function crossingOn(on: Wall, o: Wall): number {
   const [dx, dy] = wallDirection(on);

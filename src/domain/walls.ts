@@ -6,6 +6,7 @@ import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
 import { takes, WALL_NEEDS } from './wallNeeds';
+import { isFence } from './wallProducts';
 
 /**
  * A wall's physical ends along it, m: the outside of its end posts, half a post past the post centres it is laid
@@ -266,10 +267,11 @@ export const standWallSide = (w: Wall): Side | null => (isStandWall(w) ? (w.id.s
 
 const SIDE_NAMES = { back: 'Bak', front: 'Front', left: 'Venstre', right: 'Høyre' } as const;
 
-/** Bak / Venstre / Høyre / Front for the stand walls, otherwise Innervegg: an inner wall on the edge is still one. */
+/** Bak / Venstre / Høyre / Front for the stand walls, Gjerde for a fence (V26), otherwise Innervegg: an inner wall on the
+ *  edge is still one. */
 export function wallLabel(w: Wall): string {
   const side = standWallSide(w);
-  return side ? SIDE_NAMES[side] : 'Innervegg';
+  return side ? SIDE_NAMES[side] : isFence(w) ? 'Gjerde' : 'Innervegg';
 }
 
 /** The closed side of the stand type that the module a–b lies on: there only stand walls stand. */

@@ -55,9 +55,9 @@ describe('kostgrunnlag', () => {
     if (!r.ok) throw new Error(r.error);
     const items = supplierList(r.basis, 'Egne innkjøp').items;
     expect(items[0]).toMatchObject({ artnr: 'FORHENG', price: 1000 });
-    expect(items.find((x) => x.artnr === 'HYLLEPLATE-960x300')).toMatchObject({ price: 120 });
+    expect(items.find((x) => x.artnr === 'HYLLEPLATE-960x290')).toMatchObject({ price: 120 });
     expect(items).toHaveLength(EXAMPLE_OWN_LIST.items.length);
-    expect(r.basis.fromExample).toContain('prisliste Egne innkjøp HYLLEPLATE-960x300');
+    expect(r.basis.fromExample).toContain('prisliste Egne innkjøp HYLLEPLATE-960x290');
     expect(r.basis.fromExample).not.toContain('prisliste Egne innkjøp FORHENG');
     // Stored, the filled rows stay out, and come back from the example when read
     const stored = JSON.parse(serializeBasis(r.basis));

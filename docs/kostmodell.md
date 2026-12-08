@@ -41,8 +41,8 @@ med annen kode, sier appen fra. Nye tall for kalibrering er en ny fil med ny ver
   "prislister": [{ "supplier": "Foga", "name": "Prislista A", "date": "2022-06", "currency": "SEK",
                    "items": [{ "artnr": "873 805 22", "name": "43TX", "group": "Fabric", "pack": 50, "unit": "m",
                                "price": 0, "broken": 0 }] }],
-  "tider": { "stolpe-94": { "plukk": 0.34, "vask": 0.34, "transport": 0.34 } },
-  "oppskrifter": { "veggplate": { "own": [["HDF-976x2440", 1, "plate"]], "dg": "utleie" } },
+  "tider": { "stolpe-94-2490": { "plukk": 0.34, "vask": 0.34, "transport": 0.34 } },
+  "oppskrifter": { "veggplate-976x2440": { "own": [["HDF-976x2440", 1, "plate"]], "dg": "utleie" } },
   "katalog": { "kost": { "mob.": 0.55 }, "tider": { "mob.": { "plukk": 1, "montering": 1 } } }
 }
 ```
@@ -142,7 +142,9 @@ Kosten regnes for året i kostgrunnlagets dato, så samme kostgrunnlag gir samme
 kostgrunnlaget pris på en del, eller artikkelen oppskrift, får den ingen kost: den er ute av prislisten, linjer som
 bruker den står med «kost mangler», og kalkylen sier øverst hvilke artikler det gjelder. Ingen tall står i stedet.
 
-Med oppskrift i dag (trinn 3): stolpe 94 med fot, topp- og bunnskinne, HDF-plate og overstykke, dør, forheng,
+Med oppskrift i dag (trinn 3): stolpe 94 med fot i hver lengde (standard, lav vegg og gjerde), topp- og bunnskinne i
+hver modullengde (også gjerdets opptil 1960), hver plate i sortimentet (V5: sin andel av en 976 × 2440 etter areal,
+utenfor sortimentet per m² med tillegg), dør, forheng,
 takdrager i alle lengder, fotplate 750 med 795 og skjøt over tekstilvegg (utleie), og montering per modul,
 støtteplate, platebytte, takdrager per meter og takdragerstolpe (arbeid). Plater, dører og forheng er egne
 innkjøp utenfor Foga, i en egen eksempelliste (`src/cost/own-list.ts`).

@@ -92,7 +92,8 @@ export interface CalcContext {
   ourShare: number;
   /** What `n` modules `cc` mm c/c of a section are built of (plan step 6, one builder for every wall height and the
    *  header): its rails between the posts, the plate of each felt, and the cutting of both in a shorter module. */
-  sectionUses: (s: Pick<WallSection, 'rails' | 'felts'>, cc: number, n: number) => Use[];
+  /** `whole`: the product's whole span, mm (a fence's 2000, V26); a shorter module has its rails cut. */
+  sectionUses: (s: Pick<WallSection, 'rails' | 'felts'>, cc: number, n: number, whole?: number) => Use[];
   /** The header over `n` doors or curtains with its share of the posts and putting each up (D2). */
   openingUses: (n: number, curtain: boolean) => Use[];
   /** Plates, rails, posts and handling of these walled modules, a shorter one (Byggeregel V1) with its rails and plate
@@ -179,8 +180,8 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
     return w ? wallKind(w) : 'inner';
   };
   const organiserPays = standWalls.payer === 'arrangør';
-  // An opening in a stand wall (only in old sketches) stays the exhibitor's door
-  const standOf = (m: BuiltModule) => organiserPays && !m.opening && kindOf(m) === 'stand';
+  // A stand wall never carries a door (D1), so every module of one is the organiser's when they pay
+  const standOf = (m: BuiltModule) => organiserPays && kindOf(m) === 'stand';
   // A stand wall module split by a wall meeting it between its posts (Byggeregel V10, V11): the organiser keeps and bills the
   // whole module it was, the exhibitor pays the split, its parts and the post between them (Bjørn 14.11.2026)
   const theirs = [...mods.filter((m) => standOf(m) && !m.whole), ...splitWholes(mods.filter((m) => standOf(m) && m.whole), standWalls.ral)];
@@ -236,8 +237,8 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   const ourShare = share(ourPoints.size - lowPoints.filter((p) => ourPoints.has(pointKey(p.at))).length, ours.filter((m) => m.low === undefined).length);
   // The standard module's section, from the post's foot (foga/section.ts)
   const standardSection = wallSection(sizes.postLength, sizes.postLength);
-  const sectionUses = (s: Pick<WallSection, 'rails' | 'felts'>, cc: number, n: number): Use[] => {
-    const short = cc < sizes.cc;
+  const sectionUses = (s: Pick<WallSection, 'rails' | 'felts'>, cc: number, n: number, whole = sizes.cc): Use[] => {
+    const short = cc < whole;
     return [
       ...[...countBy(s.rails.toReversed().map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, wallSpan(cc)), qty: k * n })),
       // Each felt's plate by its size (calc/plates.ts)

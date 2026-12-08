@@ -14,7 +14,7 @@ import { beamWalls, builtModules, lowPostsIn, raisedPostsIn, wallPoints, wallPos
 import type { Rules } from '../rules/rules';
 import type { CounterParts } from './counter';
 import type { BomSizes } from './engine';
-import type { BeamSpec, FogaStructure, ShelfSpec } from './structure';
+import type { BeamSpec, FogaStructure, ModuleSpec, ShelfSpec } from './structure';
 
 export interface Derived {
   mods: BuiltModule[];
@@ -77,6 +77,17 @@ const HALF_MM = 500;
 /** Byggeregel X14: the wires holding frames over their wall's top. */
 export const textileWires = (p: Production) => p.textileWires.length;
 
+/** A built module as the Foga engine counts it: its plate colour, an opening, its length when not the whole 1000 (a
+ *  shorter one, V1, or a fence's longer, V26), a lav vegg's or fence's post. */
+export const moduleSpecOf = (m: BuiltModule, curtain: boolean): ModuleSpec => ({
+  plate: m.plate,
+  opening: !!m.opening,
+  ...(curtain && { curtain: true }),
+  ...(Math.abs(m.cc - 1) > 1e-6 && { cc: Math.round(m.cc * 1000) }),
+  ...(m.low !== undefined && { low: m.low }),
+  ...(m.product === 'fence' && { fence: true as const }),
+});
+
 export function structureOf(d: Derived): FogaStructure {
   const raises = raisesOf(d.all ?? d.mods, d.back);
   const low = lowPostsIn(wallPosts(d.mods, d.beams.segments));
@@ -90,7 +101,7 @@ export function structureOf(d: Derived): FogaStructure {
   return {
     posts: d.posts - low.length,
     ...(lowPosts.length ? { lowPosts } : {}),
-    modules: d.mods.map((m) => ({ plate: m.plate, opening: !!m.opening, ...(m.opening && d.curtain?.(m.opening.product) && { curtain: true }), ...(Math.abs(m.cc - 1) > 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(m.low !== undefined && { low: m.low }), ...(m.product === 'fence' && { fence: true as const }) })),
+    modules: d.mods.map((m) => moduleSpecOf(m, !!m.opening && !!d.curtain?.(m.opening.product))),
     beams: beamSpecs(d.beams),
     frames: [...d.production.pieces, ...d.production.free, ...d.production.doors.flatMap((x) => [x.leaf, x.header])].map((f) => ({ pos: f.pos, parts: f.parts })),
     ...(d.production.cornerPosts.length ? { cornerPosts: d.production.cornerPosts } : {}),

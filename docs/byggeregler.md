@@ -40,7 +40,7 @@ og flyttes inn i regelen når den bygges.
   (profilen per meter) og kappingen, plassholder 2 min per skinne; platen er en størrelse i sortimentet (V5), ikke
   kappet på jobben. Plukklisten
   viser de kappede lengdene.
-  *Bjørn 31.10.2026, 6.11.2026 og 14.11.2026 · `rules.wall.cc`, `rules.wall.post`, `ITEM.rail`, `ITEM.plate`, `ITEM.railCut` · kode `src/domain/walls.ts`, `src/domain/grid.ts`, `src/domain/faces.ts`, `src/calc/lines/walls.ts`, `src/calc/context.ts`, `src/cost/itemDefs.ts`, `src/foga/engine.ts`, `src/domain/runDraw.ts`, `src/ui/plan/pointer/run.ts` · test `src/foga/engine.test.ts`, `src/domain/shortModules.test.ts`, `src/calc/shortModules.test.ts`, `src/domain/runDraw.test.ts`*
+  *Bjørn 31.10.2026, 6.11.2026 og 14.11.2026 · `rules.wall.span`, `rules.wall.post`, `ITEM.rail`, `ITEM.plate`, `ITEM.railCut` · kode `src/domain/walls.ts`, `src/domain/grid.ts`, `src/domain/faces.ts`, `src/calc/lines/walls.ts`, `src/calc/context.ts`, `src/cost/itemDefs.ts`, `src/foga/engine.ts`, `src/domain/runDraw.ts`, `src/ui/plan/pointer/run.ts` · test `src/foga/engine.test.ts`, `src/domain/shortModules.test.ts`, `src/calc/shortModules.test.ts`, `src/domain/runDraw.test.ts`*
 - **V2 Stolpe.** Profil 94 (40 × 40) på 2490 mm i hvert stolpepunkt: ende, rett, hjørne, T og kryss. Moduler som møtes
   deler stolpe. Stolper som bare bærer takdrager er den samme stolpen.
   *Bjørn 31.10.2026 · `rules.wall.height`, `RECIPES.wall.post` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
@@ -183,7 +183,7 @@ og flyttes inn i regelen når den bygges.
   farge rygg i rygg med den, mot naboen. I praksis er det et platebytte: arrangørens plate blir stående mot naboen, og
   bare kundens side byttes. Kalkylen tar med den andre platen og ett platebytte per felt, og plukklisten har platen
   «mot nabo» (Bjørn 28.11.2026). Print på øvre felt prises etter flaten (lysmålet), og printfila har det øvre feltets mål.
-  *Bjørn 27.11.2026 og 28.11.2026 · `RECIPES.wall.raise.topRail`, `ITEM.raisePlate`, `ITEM.plateSwap`, `Foil.upper` · kode `src/foga/plates.ts`, `src/cost/itemDefs.ts`, `src/domain/plateDecor.ts`, `src/domain/print.ts`, `src/domain/neighbour.ts`, `src/calc/lines/walls.ts` · test `src/calc/raisedWall.test.ts`, `src/domain/upperFelt.test.ts`, `src/domain/neighbour.test.ts`*
+  *Bjørn 27.11.2026 og 28.11.2026 · `RECIPES.wall.raise.topRail`, `raisePlate`, `ITEM.plateSwap`, `Foil.upper` · kode `src/foga/plates.ts`, `src/cost/itemDefs.ts`, `src/domain/plateDecor.ts`, `src/domain/print.ts`, `src/domain/neighbour.ts`, `src/calc/lines/walls.ts` · test `src/calc/raisedWall.test.ts`, `src/domain/upperFelt.test.ts`, `src/domain/neighbour.test.ts`*
 - **V21 Trinn.** Der høyden skifter, står den høye delens stolpe skjøtt i stolpen under som ellers: en stolpe mellom to
   høyder får stykket til den høyeste, og det trengs ikke noe ekstra.
   *Bjørn 27.11.2026 · kode `src/domain/walls.ts` (`wallPosts`) · test `src/calc/raisedWall.test.ts`*
@@ -1091,7 +1091,7 @@ K22 standardvarene og K23 disker over en fotplate.
 - **K2 Hjørnestolpe.** 92L (873 050 22, 30 × 30, kanal på de to innersidene) i hvert hjørne, hele høyden 1040 mm, med de
   lukkede sidene ut. Disken står rett på gulvet uten justeringsfot, så disker kan settes helt inntil hverandre. Over en
   fotplate står den på innsats 700 (K23).
-  *Bjørn 11.11.2026 · `RECIPES.counter.post`, `height`, `postSize` · kode `src/foga/counter.ts` · test `src/foga/counter.test.ts`*
+  *Bjørn 11.11.2026 · `RECIPES.counter.nodes`, `height`, `profileSize` · kode `src/foga/counter.ts` · test `src/foga/counter.test.ts`*
 - **K3 Skinner.** 93 (873 060 22, 30 × 40, kanal i begge ender og på innsiden) rundt alle fire sidene i midten (750–790)
   og øverst (1000–1040), og 92 på gulvet rundt alle fire sidene, også bak der disken er åpen (Bjørn 26.11.2026, rettet
   fra 11.11.2026). Skinnene står mellom stolpene: sidens lengde − 2 × 30, altså 960 og 460. Én 600 i hver skinneende,
@@ -1341,7 +1341,7 @@ K22 standardvarene og K23 disker over en fotplate.
     rammen tas av (se over). Diskens
     skuff og «Disker sett utenfra» på arbeidsordren tegner rammen utenpå platene, med duken og motivet som vender ut
     (Bjørn 6.12.2026).
-  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `RECIPES.counter.face` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts`, `src/domain/podiumDecor.ts` (`clearFramedDecor`), `src/domain/textile/mount.ts` (`counterMountDrag`), `src/ui/plan/podiumDrawer/podiumView.ts` (`elevationFrames`) · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`, `src/ui/counterFrameDecor.test.ts`, `src/domain/textile/counterMount.test.ts`*
+  *Bjørn 5.12.2026 · `RECIPES.textileFrame.counter`, `COUNTER_FACE` · kode `src/domain/flexFaces.ts` (`counterFaces`), `src/domain/textile/onCounter.ts`, `src/domain/textile/mounts.ts`, `src/calc/textile/free.ts` (`counterFrames`), `src/ui/edits.ts`, `src/ui/plan/FreeTextileDrawer.tsx`, `src/ui/plan/pill/textile.tsx`, `src/ui/scene3d/build/textile.ts`, `src/domain/podiumDecor.ts` (`clearFramedDecor`), `src/domain/textile/mount.ts` (`counterMountDrag`), `src/ui/plan/podiumDrawer/podiumView.ts` (`elevationFrames`) · test `src/domain/textile/onCounter.test.ts`, `src/calc/textile/counterFrame.test.ts`, `src/ui/counterTextile.test.ts`, `src/ui/counterFrameDecor.test.ts`, `src/domain/textile/counterMount.test.ts`*
 
 ## P · Plukkliste og arbeidsordre
 

@@ -96,8 +96,6 @@ export const ITEM = {
    *  with its 01-kanal-krok, and the boards cut for the corner. */
   shelfShort: 'hylleknekt-91-80',
   shelfRail: (lengthMm: number) => `hylleskinne-01-${lengthMm}`,
-  /** 960 × 300: no longer used since every corner board is 960 × 290 (H13); kept so saved kostgrunnlag files load. */
-  shelfBoardCorner: 'hylleplate-hjorne',
   shelfBoardNarrow: 'hylleplate-hjorne-smal',
   shelfBoardTwoThirds: 'hylleplate-2-3',
   /** Putting up and taking down one shelf, direct time (Bjørn 10.11.2026: 1,5 min up, 1 min down). */
@@ -243,7 +241,6 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   def(ITEM.shelfBoard, 'Hylleplate melamin hvit 18 × 300 × 976 mm', 'stk'),
   def(ITEM.shelfShort, 'Hylleknekt 91, 80 mm, med 600', 'stk'),
   ...railLengths(RULES).map((l) => def(ITEM.shelfRail(l), `Hylleskinne 01, ${l} mm, med 01-kanal-krok`, 'stk')),
-  def(ITEM.shelfBoardCorner, 'Hjørne hylleplate 18 × 300 × 960 mm', 'stk'),
   def(ITEM.shelfBoardNarrow, 'Hjørne hylleplate, smal, 18 × 290 × 960 mm', 'stk'),
   def(ITEM.shelfBoardTwoThirds, '2/3 hylleplate 18 × 300 × 655 mm', 'stk'),
   def(ITEM.shelfMount, 'Montering per hylle', 'stk'),
@@ -354,7 +351,7 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
 const ends = (code: string): [string, number] => [RECIPES.wall.railCoupling, 2 * endSeats(code)];
 /** A shelf bracket: its coupling in the one end that goes into the post. */
 const oneEnd = (code: string): [string, number] => [RECIPES.shelf.coupling, endSeats(code)];
-const rail = (code: string, mm = 960): ItemRecipe => ({ parts: [[code, mm / 1000], ends(code)], dg: 'utleie' });
+const rail = (code: string, mm: number): ItemRecipe => ({ parts: [[code, mm / 1000], ends(code)], dg: 'utleie' });
 const work: ItemRecipe = { dg: 'arbeid' };
 
 /** What each price item is made of, per unit. Foga parts by code in the list's unit (m or stk), own purchases by
@@ -368,8 +365,8 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.plateSpecialM2]: { own: [['HDF-976x2440', Math.round((1e6 / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' },
   [ITEM.plateSpecial]: work,
   [ITEM.railCut]: work,
-  // Raised wall (V18): the 94 piece by its metres and its 609; the 292 rail with two 600 in each end; the upper plate its
-  // share of a whole one by area, no cutting (a stock size, Bjørn 27.11.2026)
+  // Raised wall (V18): the 94 piece by its metres and its 609; the 292 rail with two 600 in each end (its upper plate is a
+  // size of the range, above)
   ...Object.fromEntries(RAISE.map((len): [string, ItemRecipe] => [ITEM.raisePost(len), { parts: [[W.post, len / 1000], [W.raise.joint, 1]], dg: 'utleie' }])),
   ...Object.fromEntries(WALL_CC.map((cc): [string, ItemRecipe] => [ITEM.rail(RAISE_RAIL, railMm(cc)), rail(RAISE_RAIL, railMm(cc))])),
   [ITEM.raiseModule]: work,
@@ -420,7 +417,6 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.shelfBoard]: { own: [['HYLLEPLATE-976x300', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfShort]: { parts: [[RECIPES.shelf.corner.bracket, RECIPES.shelf.corner.short / 1000], oneEnd(RECIPES.shelf.corner.bracket)], dg: 'utleie' },
   ...Object.fromEntries(railLengths(RULES).map((l): [string, ItemRecipe] => [ITEM.shelfRail(l), { parts: [['01', l / 1000]], dg: 'utleie' }])),
-  [ITEM.shelfBoardCorner]: { own: [['HYLLEPLATE-960x300', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfBoardNarrow]: { own: [['HYLLEPLATE-960x290', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfBoardTwoThirds]: { own: [['HYLLEPLATE-655x300', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfMount]: work,

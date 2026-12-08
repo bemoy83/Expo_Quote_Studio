@@ -40,8 +40,6 @@ export const COUPLINGS = {
   '795': { sits: 'floor', locks: 'tube', joins: 'stolpefeste fra fotplate i midtrøret' },
 } as const satisfies Record<string, Coupling>
 
-export type CouplingCode = keyof typeof COUPLINGS
-
 /** The chambers at a profile's end that each take a coupling (600): one in the centre tube, two in a 292's outer
  *  chambers (measured 6.11.2026). A profile not here takes none: asking for its couplings is a mistake. */
 const END_SEATS: Partial<Record<string, number>> = { '90': 1, '91': 1, '91F': 1, '91FF': 1, '92': 1, '93': 1, '94': 1, '292': 2 }

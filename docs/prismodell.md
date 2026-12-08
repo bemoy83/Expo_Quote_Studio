@@ -28,7 +28,7 @@ en ferdig enhet). De får da kost og pris som en artikkel.
 
 Kost regnes i appens kostmotor, og reglene står i [kostmodell.md](kostmodell.md). Kort fortalt:
 
-- Kost er **direkte kost per enhet**: profiler per meter, plater og trykk per m², resten per stk. Indirekte kost er ett
+- Kost er **direkte kost per enhet**: profiler per meter, plater per størrelse i sortimentet (andel av en hel plate etter areal, byggeregel V5), trykk per m², resten per stk. Indirekte kost er ett
   påslag i prosent, vist som egen linje i kalkylen.
 - **Eie** (profiler, plater, koblinger): innkjøp fordelt på levetid og bruk per år per artikkelgruppe, rente og tap per
   jobb. **Kjøp** (trykk, folie): innkjøp med svinn.

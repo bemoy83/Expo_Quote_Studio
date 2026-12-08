@@ -26,9 +26,8 @@ export function wallTitle(v: Variant, w: Wall, T?: TextileWall, F?: Foil, S?: Sh
   if (F) return F.full ? (F.upper ? 'Print på øvre felt' : 'Print på hel plate') : 'Foliedekal'
   const room = w.room && v.rooms.find((r) => r.id === w.room!.id)
   if (room) return `${roomName(room)} ${roomSize(room)} · vegg`
-  const label = wallLabel(w)
-  if (label === 'Innervegg') return innerWallName(w, rules)
-  return `Standvegg · ${label.toLowerCase()}`
+  if (!isStandWall(w)) return innerWallName(w, rules)
+  return `Standvegg · ${wallLabel(w).toLowerCase()}`
 }
 
 /** The line under the title: the frame's size and cloth, the decal's plate and size, or what the wall holds. */

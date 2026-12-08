@@ -4,6 +4,7 @@
 // when it pays them, are a line of their own for the organiser.
 import { lowPostsIn, raisedPostsIn, wallPosts, type BuiltModule, type WallPost } from '../../domain/walls';
 import { samePoint } from '../../domain/geom';
+import { spanOf } from '../../domain/wallProducts';
 import { plateWidth, raiseRails, upperFeltOf, wallSection } from '../../foga/section';
 import { ITEM } from '../../pricing/data';
 import { raiseTop, standardPost } from '../../rules/rules';
@@ -88,9 +89,11 @@ function lowLine(c: CalcContext, id: string | undefined, low: readonly BuiltModu
     const nPosts = posts.filter((p) => p.post === len).length;
     const widths = countBy(mods.map((m) => String(Math.round(m.cc * 1000))));
     const section = wallSection(len, c.sizes.postLength);
+    // A module shorter than its product's whole span has its rails cut (V1, V26)
+    const whole = Math.round(spanOf(mods[0]).max * 1000);
     const uses: Use[] = [
       { id: ITEM.post(len), qty: nPosts },
-      ...[...widths].flatMap(([mm, n]) => c.sectionUses(section, Number(mm), n)),
+      ...[...widths].flatMap(([mm, n]) => c.sectionUses(section, Number(mm), n, whole)),
       { id: ITEM.module, qty: mods.length },
     ];
     const lm = mods.reduce((a, m) => a + m.cc, 0);
