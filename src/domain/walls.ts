@@ -2,7 +2,7 @@
 import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
 import { gapKeys, OUTSIDE } from './roomKeys';
-import { lowPost, raiseLen, type Rules } from '../rules/rules';
+import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
 
@@ -207,39 +207,36 @@ export function beamWalls(mods: readonly BuiltModule[]): { mods: BuiltModule[]; 
   return { mods: tall, points: wallPoints(tall) };
 }
 
-/**
- * Byggeregel V23, lav vegg (Bjørn 7.12.2026): the posts only lower walls stand on, by point, mm: the higher where two lower walls meet.
- * Where a standard or raised module meets one, the post is that module's (a step, as V21).
- */
-export function lowPostsOf(mods: readonly BuiltModule[], beams: readonly { from: Point; to: Point }[] = []): Map<string, { at: Point; len: number }> {
-  const out = new Map<string, { at: Point; len: number }>();
-  // A takdrager stands only on a whole post (V23): where one ends on a lav vegg's post, the post is a standard one
-  const full = new Set<string>(beams.flatMap((s) => [pointKey(s.from), pointKey(s.to)]));
-  for (const m of mods)
-    for (const p of [m.a, m.b]) {
-      const k = pointKey(p);
-      if (m.low === undefined) full.add(k);
-      else if ((out.get(k)?.len ?? 0) < m.low) out.set(k, { at: p, len: m.low });
-    }
-  for (const k of full) out.delete(k);
-  return out;
+/** The post at a wall point (motor 2, one post count): the post itself, mm from its foot (a lav vegg's shorter one,
+ *  V23, else the standard), and the 94 joined onto it on a raised wall (V18), mm. */
+export interface WallPost {
+  at: Point;
+  post: number;
+  raise?: number;
 }
 
 /**
- * The 94 joined onto the posts of raised modules (Byggeregler V18, V21), mm, by post: a post between two heights (a step,
- * V21) takes the higher, the lower module's felt ending against it.
+ * Byggeregler V18, V21, V23: the post at every wall point, from one rule. The highest module standing there decides (a
+ * step between two heights takes the higher, the lower felt ending against it); where a takdrager ends on it, it is at
+ * least a whole post, as a beam stands only on one (V23).
  */
-export function raisedPosts(mods: readonly BuiltModule[]): Map<string, { at: Point; len: number }> {
-  const out = new Map<string, { at: Point; len: number }>();
-  for (const m of mods) {
-    if (!m.raise) continue;
-    for (const p of [m.a, m.b]) {
-      const k = pointKey(p);
-      if ((out.get(k)?.len ?? 0) < m.raise.len) out.set(k, { at: p, len: m.raise.len });
-    }
-  }
+export function wallPosts(mods: readonly BuiltModule[], beams: readonly { from: Point; to: Point }[] = [], standard = standardPost()): Map<string, WallPost> {
+  const height = new Map<string, { at: Point; h: number }>();
+  const up = (p: Point, h: number) => {
+    const k = pointKey(p);
+    if ((height.get(k)?.h ?? -1) < h) height.set(k, { at: p, h });
+  };
+  for (const m of mods) for (const p of [m.a, m.b]) up(p, m.low ?? standard + (m.raise?.len ?? 0));
+  const out = new Map<string, WallPost>();
+  for (const s of beams) for (const p of [s.from, s.to]) if (height.has(pointKey(p))) up(p, standard);
+  for (const [k, { at, h }] of height) out.set(k, { at, post: Math.min(h, standard), ...(h > standard && { raise: h - standard }) });
   return out;
 }
+
+/** The posts in `posts` shorter than a whole one: lav vegg's own (V23). */
+export const lowPostsIn = (posts: ReadonlyMap<string, WallPost>, standard = standardPost()) => [...posts.values()].filter((p) => p.post < standard);
+/** The posts in `posts` with a 94 joined on: a raised wall's (V18). */
+export const raisedPostsIn = (posts: ReadonlyMap<string, WallPost>) => [...posts.values()].filter((p): p is WallPost & { raise: number } => p.raise !== undefined);
 
 /**
  * True for a wall the stand type itself brings (standvegg, see standardWalls), or a piece of one. These follow the

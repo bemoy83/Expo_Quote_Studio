@@ -2,7 +2,7 @@
 // Bjørn 28.11.2026: the stand is built once and 3D only shows what was built, never works a rule out again.
 import { onSpan, pointKey } from '../domain/grid';
 import { placedBrackets, type PlacedBracket } from '../domain/shelves/brackets';
-import { lowPostsOf, raisedPosts, wallPoints, type BuiltModule } from '../domain/walls';
+import { wallPoints, wallPosts, type BuiltModule, type WallPost } from '../domain/walls';
 import type { Point, Shelf, Variant } from '../domain/types';
 import { wallHeight, type Rules } from '../rules/rules';
 import type { BeamLift } from './beams/beamLift';
@@ -12,10 +12,9 @@ import type { Production } from './textile/production';
 export interface Built {
   /** Every wall module on the sketch, the organiser's stand walls too. */
   mods: BuiltModule[];
-  /** Posts of raised walls, by point key, and the 94 joined on top of each, mm: the higher at a step (Byggeregler V18, V21). */
-  raisedPosts: ReadonlyMap<string, { at: Point; len: number }>;
-  /** Posts only lav vegg stands on, by point (V23): no takdrager ends on them. */
-  lowPosts: ReadonlyMap<string, { at: Point; len: number }>;
+  /** The post at every wall point, by point key (domain/walls.ts wallPosts): a lav vegg's shorter one (V23), and the
+   *  94 joined on a raised wall's (V18), the higher at a step (V21). */
+  wallPosts: ReadonlyMap<string, WallPost>;
   /** Top of each wall from the floor, m: its highest module, raised or not. */
   wallTop: ReadonlyMap<string, number>;
   /** Top of each textile frame from the floor, m, by textile id: on a wall (X14 can be over the wall's top) or free. */
@@ -70,7 +69,7 @@ export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Pro
   const lifted = lift.segments.size ? H + lift.length / 1000 : H;
   const top = Math.max(H, lifted, ...wallTop.values(), ...textileTop.values());
   const pieces = beamPieces(v, rules, segments, lift);
-  return { mods, raisedPosts: raisedPosts(mods), lowPosts: lowPostsOf(mods, segments), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules) };
+  return { mods, wallPosts: wallPosts(mods, segments), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules) };
 }
 
 /** Half a metre of takdrager, centres, m (Byggeregel T18). */

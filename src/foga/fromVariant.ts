@@ -9,7 +9,7 @@ import { production, type Production } from '../calc/textile/production';
 import { builtCounterParts } from '../domain/counters';
 import { shelfBrackets } from '../domain/shelves/brackets';
 import type { Variant } from '../domain/types';
-import { beamWalls, builtModules, lowPostsOf, raisedPosts, wallPoints, type BuiltModule } from '../domain/walls';
+import { beamWalls, builtModules, lowPostsIn, raisedPostsIn, wallPoints, wallPosts, type BuiltModule } from '../domain/walls';
 import type { Rules } from '../rules/rules';
 import type { CounterParts } from './counter';
 import type { BomSizes } from './engine';
@@ -51,7 +51,7 @@ export function raisesOf(mods: readonly BuiltModule[], back: ReadonlyMap<BuiltMo
   const raised = mods.filter((m) => m.raise);
   if (!raised.length) return undefined;
   const byLen = new Map<number, number>();
-  for (const { len } of raisedPosts(raised).values()) byLen.set(len, (byLen.get(len) ?? 0) + 1);
+  for (const { raise: len } of raisedPostsIn(wallPosts(raised))) byLen.set(len, (byLen.get(len) ?? 0) + 1);
   return {
     modules: raised.map((m) => ({ plate: m.raise!.ral, len: m.raise!.len, ...(m.cc < 1 - 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(back.has(m) && { back: back.get(m) }) })),
     posts: [...byLen].sort(([a], [b]) => b - a).map(([len, qty]) => ({ len, qty })),
@@ -76,10 +76,10 @@ export const textileWires = (p: Production) => p.textileWires.length;
 
 export function structureOf(d: Derived): FogaStructure {
   const raises = raisesOf(d.all ?? d.mods, d.back);
-  const low = lowPostsOf(d.mods, d.beams.segments);
-  const lowPosts = byLength([...low.values()].map((p) => ({ H: p.len }))).map(({ H, qty }) => ({ len: H, qty })).sort((a, b) => b.len - a.len);
+  const low = lowPostsIn(wallPosts(d.mods, d.beams.segments));
+  const lowPosts = byLength(low.map((p) => ({ H: p.post }))).map(({ H, qty }) => ({ len: H, qty })).sort((a, b) => b.len - a.len);
   return {
-    posts: d.posts - low.size,
+    posts: d.posts - low.length,
     ...(lowPosts.length ? { lowPosts } : {}),
     modules: d.mods.map((m) => ({ plate: m.plate, opening: !!m.opening, ...(m.opening && d.curtain?.(m.opening.product) && { curtain: true }), ...(m.cc < 1 - 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(m.low !== undefined && { low: m.low }) })),
     beams: beamSpecs(d.beams),

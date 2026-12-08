@@ -5,7 +5,7 @@ import { fogaPart } from '../../../foga/parts'
 import { RECIPES } from '../../../foga/recipes'
 import { pointKey } from '../../../domain/grid'
 import type { Point } from '../../../domain/types'
-import { wallPoints } from '../../../domain/walls'
+import { raisedPostsIn, wallPoints } from '../../../domain/walls'
 import { rules } from '../../env'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, BEAM, FOOT_PLATE, PLATE, type BuildContext } from './context'
@@ -20,8 +20,7 @@ export function buildFrame(c: BuildContext) {
   // A post over a foot plate is picked without its adjustable foot
   const onPlate = new Set(res.wallSupports.map((f) => pointKey(f.at)))
   // Raised walls (Byggeregler V18, V21): a 94 joined on top of each of their posts, the higher at a step
-  const raised = res.built.raisedPosts
-  for (const { at: p, len } of raised.values()) {
+  for (const { at: p, raise: len } of raisedPostsIn(res.built.wallPosts)) {
     const mesh = new THREE.Mesh(unitProfile('94'), mat('walls', ALU, ALU_FINISH))
     mesh.scale.x = len / 1000
     mesh.rotation.z = Math.PI / 2
@@ -31,19 +30,19 @@ export function buildFrame(c: BuildContext) {
   // Ceiling wires (Byggeregel S9, Bjørn 27.11.2026): a V from the eyebolt on the post's top to two points in the ceiling,
   // one on each side of the wall (the ceiling's height is not known: drawn 1.5 m up, 1 m out)
   for (const f of res.wires ?? []) {
-    const top = H + (raised.get(pointKey(f.at))?.len ?? 0) / 1000
+    const top = H + (res.built.wallPosts.get(pointKey(f.at))?.raise ?? 0) / 1000
     const [x, y] = f.at
     const out: [Point, Point] = f.orientation === 'h' ? [[x, y - 1], [x, y + 1]] : [[x - 1, y], [x + 1, y]]
     const pts = [at(out[0], top + 1.5), at(f.at, top), at(out[1], top + 1.5)]
     add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: WIRE })), { layer: 'walls' })
   }
   // Lav vegg (Bjørn 7.12.2026): a post only lower walls stand on is as short as theirs
-  const low = res.built.lowPosts
   for (const p of res.posts) {
     const onWall = wallPts.has(pointKey(p))
     const layer = onWall ? 'walls' : 'beams'
     const mesh = new THREE.Mesh(unitProfile('94'), mat(layer, ALU, ALU_FINISH))
-    const top = low.has(pointKey(p)) ? c.feet + low.get(pointKey(p))!.len / 1000 : H
+    const post = res.built.wallPosts.get(pointKey(p))?.post
+    const top = post !== undefined ? c.feet + post / 1000 : H
     mesh.scale.x = top - c.feet
     mesh.rotation.z = Math.PI / 2
     mesh.position.copy(at(p, c.feet + (top - c.feet) / 2))

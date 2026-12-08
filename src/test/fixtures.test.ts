@@ -4,6 +4,7 @@
 // keeps every snapshot. Never update them (vitest -u) as part of a refactor: a difference is a bug until explained.
 // The work order and the drawings are covered by the screenshot script (scripts/shots.mjs).
 import { describe, expect, it } from 'vitest';
+import { raisedPostsIn } from '../domain/walls';
 import { calc } from '../calc/calc';
 import { foilRows, production, textileRows } from '../calc/textile/production';
 import { quoteGroups } from '../calc/quoteLines';
@@ -49,7 +50,7 @@ describe.each(FILES.map((f) => [f.replace('./fixtures/', ''), f]))('%s', (_name,
     });
     it('built: tops', () => {
       const { built } = res;
-      expect({ modules: built.mods.length, raisedPosts: built.raisedPosts.size, wallTop: Object.fromEntries(built.wallTop), textileTop: Object.fromEntries(built.textileTop), roomTop: Object.fromEntries(built.roomTop), top: built.top }).toMatchSnapshot();
+      expect({ modules: built.mods.length, raisedPosts: raisedPostsIn(built.wallPosts).length, wallTop: Object.fromEntries(built.wallTop), textileTop: Object.fromEntries(built.textileTop), roomTop: Object.fromEntries(built.roomTop), top: built.top }).toMatchSnapshot();
     });
     it('quote lines', () => {
       expect(quoteGroups(res.groups)).toMatchSnapshot();

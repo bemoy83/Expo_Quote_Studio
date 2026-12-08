@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { paintWalls } from '../domain/edit'
 import { setWallTop } from '../domain/raise'
 import { createVariant } from '../domain/variant'
-import { builtModules } from '../domain/walls'
+import { builtModules, raisedPostsIn } from '../domain/walls'
 import { wallHeight } from '../rules/rules'
 import { catalog, rules } from '../ui/env'
 import { calc } from './calc'
@@ -26,7 +26,7 @@ describe('built', () => {
     expect(up.wallTop.get('side-back')).toBeCloseTo(H)
     expect(up.top).toBeCloseTo(H + 0.5)
     // The 94 joined on top of each of its posts
-    expect([...up.raisedPosts.values()].map((p) => p.len)).toEqual([500, 500, 500])
+    expect(raisedPostsIn(up.wallPosts).map((p) => p.raise)).toEqual([500, 500, 500])
   })
 
   it('lays a takdrager out as its 292 pieces, a half metre joined on with a standing 92 on the metre line (T18)', () => {
