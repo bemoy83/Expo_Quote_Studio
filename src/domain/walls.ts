@@ -223,7 +223,7 @@ export interface WallPost {
  * step between two heights takes the higher, the lower felt ending against it); where a takdrager ends on it, it is at
  * least a whole post, as a beam stands only on one (V23).
  */
-export function wallPosts(mods: readonly BuiltModule[], beams: readonly { from: Point; to: Point }[] = [], standard = standardPost()): Map<string, WallPost> {
+export function wallPosts(mods: readonly BuiltModule[], beamPosts: Iterable<Point> = [], standard = standardPost()): Map<string, WallPost> {
   const height = new Map<string, { at: Point; h: number }>();
   const up = (p: Point, h: number) => {
     const k = pointKey(p);
@@ -231,7 +231,9 @@ export function wallPosts(mods: readonly BuiltModule[], beams: readonly { from: 
   };
   for (const m of mods) for (const p of [m.a, m.b]) up(p, m.low ?? standard + (m.raise?.len ?? 0));
   const out = new Map<string, WallPost>();
-  for (const s of beams) for (const p of [s.from, s.to]) if (height.has(pointKey(p))) up(p, standard);
+  // Only where a takdrager stands on the post (its layout's `posts`): an end hanging on a hook on a beam running over a
+  // lower wall leaves the post as it is (Bjørn 8.12.2026)
+  for (const p of beamPosts) if (height.has(pointKey(p))) up(p, standard);
   for (const [k, { at, h }] of height) out.set(k, { at, post: Math.min(h, standard), ...(h > standard && { raise: h - standard }) });
   return out;
 }

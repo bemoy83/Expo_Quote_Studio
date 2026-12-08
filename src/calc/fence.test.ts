@@ -82,6 +82,16 @@ describe('V26 gjerde', () => {
     expect(addTextile(v, RULES, id, 1, 1, true)).toBeNull();
   });
 
+  it('toward the aisle: a drawn takdrager hanging on a hook on the beam over it leaves its post low (T15, V23)', () => {
+    const row = fence([0, 6], [8, 6], createVariant('A', { width: 8, depth: 6, type: 'row' }));
+    const beam = (x: number) => ({ ...row, innerBeams: [{ id: 'b1', from: [x, 0] as [number, number], to: [x, 6] as [number, number] }] });
+    const low = (v: typeof row) => result(v).foga.lowPosts?.reduce((a, p) => a + p.qty, 0);
+    // The beam frame runs over the fence on its own posts (0, 4, 8, whole); the drawn beam ends on the fence post at 2
+    // and hangs on the frame there, so that post stays 1040
+    expect(low(beam(2))).toBe(low(row));
+    expect(result(beam(2)).hooks.length).toBeGreaterThan(0);
+  });
+
   it('foot plates: two whole 2000 spans may stand 4 m apart, otherwise 3 m (S3)', () => {
     expect(plates(fence([1, 2], [5, 2]))).toEqual([1, 5]);
     expect(plates(fence([1, 2], [9, 2]))).toEqual([1, 5, 9]);

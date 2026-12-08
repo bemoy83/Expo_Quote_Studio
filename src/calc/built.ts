@@ -6,7 +6,7 @@ import { wallPoints, wallPosts, type BuiltModule, type WallPost } from '../domai
 import type { Point, Shelf, Variant } from '../domain/types';
 import { wallHeight, type Rules } from '../rules/rules';
 import type { BeamLift } from './beams/beamLift';
-import type { BeamSegment } from './beams/beamSegments';
+import type { BeamLayout, BeamSegment } from './beams/beamSegments';
 import type { Production } from './textile/production';
 
 export interface Built {
@@ -52,7 +52,8 @@ export interface BuiltJoint {
   drawn?: string;
 }
 
-export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Production, lift: BeamLift, segments: readonly BeamSegment[]): Built {
+export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Production, lift: BeamLift, laid: Pick<BeamLayout, 'segments' | 'posts'>): Built {
+  const { segments } = laid;
   const H = wallHeight(rules);
   const wallTop = new Map<string, number>();
   // A lav vegg's module is as high as its post on its foot (Bjørn 7.12.2026)
@@ -69,7 +70,7 @@ export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Pro
   const lifted = lift.segments.size ? H + lift.length / 1000 : H;
   const top = Math.max(H, lifted, ...wallTop.values(), ...textileTop.values());
   const pieces = beamPieces(v, rules, segments, lift);
-  return { mods, wallPosts: wallPosts(mods, segments), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules) };
+  return { mods, wallPosts: wallPosts(mods, laid.posts.values()), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules) };
 }
 
 /** Half a metre of takdrager, centres, m (Byggeregel T18). */

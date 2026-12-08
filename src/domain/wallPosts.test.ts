@@ -21,7 +21,7 @@ describe('one post count', () => {
   })
 
   it('a takdrager ending on a lav vegg post makes it whole (V23)', () => {
-    const posts = wallPosts(builtModules(low), [{ from: [1, 2], to: [1, 0] }])
+    const posts = wallPosts(builtModules(low), [[1, 2]])
     expect(posts.get('1,2')?.post).toBe(2490)
     expect(lowPostsIn(posts)).toHaveLength(3)
   })
