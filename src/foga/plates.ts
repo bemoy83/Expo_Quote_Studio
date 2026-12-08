@@ -19,7 +19,6 @@ export interface PlateSpec {
   note?: string;
 }
 
-export { railHeight } from './section';
 
 /**
  * The plate of a wall module: a full plate (V5), cut narrower for a shorter module (V1), or the header plate over a door

@@ -3,8 +3,6 @@ import type { Brush, Tool } from './tools'
 import { productHint } from './products'
 import { hint as h, type Hint } from './products/types'
 
-export type { Hint }
-
 export const HINT_3D = h(
   'Dra for å rotere · rull for å zoome',
   'Dra for å rotere · rull for å zoome · klikk en dør for å endre den · dra møbler, en innervegg eller grafikk for å flytte · dra et rom i veggen eller taket, toppkanten av en romvegg endrer størrelsen · dra grafikk eller tekstilvegg fra Profilering i panelet til en vegg',

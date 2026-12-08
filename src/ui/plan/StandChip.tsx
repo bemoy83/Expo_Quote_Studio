@@ -8,7 +8,7 @@ import { useDismiss } from '../useDismiss'
 import { fmt } from '../format'
 import { standSize, TYPE_NAME } from '../names'
 import { StandSettings, type StandSettingsProps } from '../panel/StandSettings'
-import type { Hint } from '../hints'
+import type { Hint } from '../products/types'
 
 type View = 'plan' | '3d'
 const VIEWS: { value: View; label: string }[] = [

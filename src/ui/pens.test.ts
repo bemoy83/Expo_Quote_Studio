@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog'
-import { penName, unitPrice } from './penName'
+import { penName } from './penName'
+import { unitPrice } from './products/parts'
 import { rememberPick } from './pens'
 
 const products = DEFAULT_CATALOG.products
