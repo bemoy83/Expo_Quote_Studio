@@ -6,13 +6,14 @@ import { wallDirection } from '../../domain/grid';
 import { textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../foga/recipes';
 import { upperFeltOf, wallSection } from '../../foga/section';
 import { lowPost, raiseLen, standardPost, wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
-import { freeTrims, placeFrames, type FreeTrim } from './placement';
+import { placeFrames } from './placement';
+import { runEnds } from './ends';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
-import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame, type HeldEnds } from './free';
+import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
 import { cornerEnds, runDirection, type CornerEnds } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
-import { freeTextiles, mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
+import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
 import { frameHold, type Fixing } from '../../domain/textile/fixings';
 import { bestPosts } from '../wallSupports';
 import { doorBuilds, type TextileDoorBuild } from './door';
@@ -184,8 +185,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     });
   }
   // Free-standing runs stop at a frame on the wall they end at (byggeregel X11)
-  const trims = freeTrims(v, rules, placed);
-  const free = freeFrames(v, r, s, customer, trims, heldEnds(v, trims)).map((f) => {
+  const free = freeFrames(v, r, s, customer, runEnds(v, rules, placed)).map((f) => {
     // Byggeregel X14, X18: on foot plates over the standard wall top it always hangs in wire, by the foot plate rule
     // along the frame, its 92LTX corners with their own (Bjørn 28.11.2026: as on a wall, one product)
     if (f.top <= mm(wallHeight(rules))) return f;
@@ -282,28 +282,6 @@ export function textileRows(P: Production): TextileRow[] {
     ...P.doors.flatMap((d) => d.faces.map((x) => ({ pos: x.pos, where: `${d.pos} ${x.part === 'leaf' ? 'dørblad' : 'overstykke'}, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
   ];
   return rows.flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill }] : [])).sort((a, b) => n(a.pos) - n(b.pos));
-}
-
-/** A point on a wall line, ends included. */
-function onWallLine(w: Wall, p: readonly [number, number]): boolean {
-  const [ax, ay] = w.from;
-  const [bx, by] = w.to;
-  const len = Math.hypot(bx - ax, by - ay);
-  if (!len) return false;
-  const cross = ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) / len;
-  const along = ((bx - ax) * (p[0] - ax) + (by - ay) * (p[1] - ay)) / len;
-  return Math.abs(cross) < 1e-6 && along > -1e-6 && along < len + 1e-6;
-}
-
-/** Ends of free-standing runs that stand against a wall or a frame on it: a splice there has no room to be threaded. */
-function heldEnds(v: Variant, trims: ReadonlyMap<string, FreeTrim>): HeldEnds {
-  const out = new Map<string, { from: boolean; to: boolean }>();
-  for (const t of freeTextiles(v)) {
-    const held = trims.get(t.id)?.held;
-    const at = (p: readonly [number, number], stop = false) => stop || v.walls.some((w) => onWallLine(w, p));
-    out.set(t.id, { from: at(t.from, held?.from), to: at(t.to, held?.to) });
-  }
-  return out;
 }
 
 /** Byggeregel X18: what the calc built for textile wall `id`, read the same way whatever it stands on: its position,

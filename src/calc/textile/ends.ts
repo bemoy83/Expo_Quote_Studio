@@ -1,0 +1,124 @@
+// How each end of a free-standing textile wall is built (plan «Tekstilmotoren fra grunnen», step 1, Bjørn 8.12.2026):
+// one place that reads what the drawn end meets and says what stands there and where the frame ends. Before this the
+// same question was answered in four places (freeTrims, freeFrames, runFrame's corners, heldEnds), and the plan's pill
+// asked it without the walls, so it showed other lengths than the calc. The profile at the end comes from the profile
+// library (foga/nodes.ts): a 43TX upright at a free end and at a door's jamb, a 92LTX in a corner (X7), a 194 where it
+// is chosen or a door needs it (X23). Byggeregler X2, X7, X8, X11, X21, X23.
+import { nodeReach } from '../../foga/nodes';
+import { SYSTEM } from '../../foga/system';
+import type { ProfileName } from '../../foga/profiles';
+import { cornerEnds } from '../../domain/textile/corners';
+import { doorEnds } from '../../domain/textile/door';
+import { postEnds } from '../../domain/textile/posts';
+import { freeTextiles } from '../../domain/textile/mounts';
+import { runDirection, runLength } from '../../domain/textile/free';
+import { textileOffset } from '../../domain/textile/inFrame';
+import { onSpan, wallDirection } from '../../domain/grid';
+import { builtModules } from '../../domain/walls';
+import type { Point, Variant, Wall } from '../../domain/types';
+import type { Rules } from '../../rules/rules';
+import { frameInset } from './common';
+import type { PlacedFrame } from './placement';
+
+const EPS = 1e-6;
+
+/** What stands at an end of a free-standing frame. */
+export type EndKind =
+  /** Its own 43TX upright, half the side deduction and the air in from the drawn point (X8). */
+  | 'free'
+  /** A 92LTX shared with the run meeting it at a right angle; the frame runs to the corner point (X7). */
+  | 'corner'
+  /** A 194; the frame ends against its face (X23). */
+  | 'post'
+  /** A door's jamb: the end upright centred on the drawn point, the frame half a profile past it (X21). */
+  | 'jamb'
+  /** Up against a system wall or a frame on it: it only stands there, stopped where their volume begins (X11, F1). */
+  | 'stop';
+
+export interface RunEnd {
+  kind: EndKind;
+  /** The profile standing at the end: the run's own upright, or the post it shares. None when it only stands against. */
+  profile: ProfileName | null;
+  /** How far in from the drawn point the frame ends, m; negative where it reaches past it (a jamb). */
+  trim: number;
+  /** 92LTX: the way the other run leaves the corner, which tells the inner face from the outer (X7). */
+  away?: Point;
+  /** Held there, so a rail splice cannot be threaded on (X9): a corner, a post, a wall or a frame, a stand wall line. */
+  held: boolean;
+  /** Counted as a support by the foot plate rule, as a corner post is (X8): a 92LTX, a 194, a door's jamb in a corner. */
+  braced: boolean;
+  /** A 194: how many runs end at it, who share its cost (X23). */
+  shared?: number;
+}
+
+export interface RunEnds {
+  from: RunEnd;
+  to: RunEnd;
+}
+
+/**
+ * Every free-standing run's two ends as they are built. `frames`: the frames on walls where they stand (placement.ts),
+ * so an end up against one stops at its face. Read from the rules, so a changed side or air moves the free ends too.
+ */
+export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]): Map<string, RunEnds> {
+  const out = new Map<string, RunEnds>();
+  const gap = frameInset(rules.textile.inFrame) / 1000;
+  // Up against a frame on a wall: its face, half a post plus a frame depth out from the wall line
+  const reach = textileOffset(rules) + rules.textile.depth / 2;
+  // Up against the wall itself: its posts' and adjustable feet's face, half a post
+  const post = rules.wall.post / 2;
+  const mods = builtModules(v);
+  const stopAt = (p: Point, away: Point): number => {
+    for (const f of frames) {
+      const [dx, dy] = wallDirection(f.w);
+      const rx = p[0] - f.w.from[0];
+      const ry = p[1] - f.w.from[1];
+      // On the wall line, inside the frame's length, and the run leaving toward the frame's face
+      if (Math.abs(rx * dy - ry * dx) > EPS) continue;
+      const along = rx * dx + ry * dy;
+      if (along < f.lo - EPS || along > f.hi + EPS) continue;
+      const n: Point = [-dy * f.side, dx * f.side];
+      if (away[0] * n[0] + away[1] * n[1] <= EPS) continue;
+      return reach;
+    }
+    return mods.some((m) => onSpan(m.a, m.b, p)) ? post : 0;
+  };
+  const corners = cornerEnds(v);
+  const jambs = doorEnds(v);
+  // The 194's face, from its centre toward the frame (X23)
+  const postFace = nodeReach({ profile: '194', turns: 0 }, [1, 0]) / 1000;
+  for (const t of freeTextiles(v)) {
+    const [dx, dy] = runDirection(t);
+    const k = corners.get(t.id);
+    const j = jambs.get(t.id);
+    const p = postEnds(v, t);
+    const end = (e: 'from' | 'to', away: Point): RunEnd => {
+      const onStandLine = v.walls.some((w) => onWallLine(w, t[e]));
+      if (p[e] > 0) return { kind: 'post', profile: '194', trim: postFace, held: true, braced: true, shared: p[e] };
+      if (k?.[e]) return { kind: 'corner', profile: SYSTEM.cornerPost, trim: 0, away: k[e], held: true, braced: true };
+      if (j?.[e]) return { kind: 'jamb', profile: SYSTEM.frame, trim: j.trim[e], held: onStandLine, braced: !!j.corner[e] };
+      const stop = stopAt(t[e], away);
+      if (stop > 0) return { kind: 'stop', profile: null, trim: stop, held: true, braced: false };
+      return { kind: 'free', profile: SYSTEM.frame, trim: gap, held: onStandLine, braced: false };
+    };
+    const ends = { from: end('from', [dx, dy]), to: end('to', [-dx, -dy]) };
+    // A run with no length left between its ends is drawn as it is (it cannot stand: free.ts refuses it)
+    if (runLength(t) - ends.from.trim - ends.to.trim <= EPS) {
+      ends.from = { ...ends.from, trim: 0 };
+      ends.to = { ...ends.to, trim: 0 };
+    }
+    out.set(t.id, ends);
+  }
+  return out;
+}
+
+/** A point on a wall line, ends included: a frame end there has no room to thread a splice. */
+function onWallLine(w: Wall, p: Point): boolean {
+  const [ax, ay] = w.from;
+  const [bx, by] = w.to;
+  const len = Math.hypot(bx - ax, by - ay);
+  if (!len) return false;
+  const cross = ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) / len;
+  const along = ((bx - ax) * (p[0] - ax) + (by - ay) * (p[1] - ay)) / len;
+  return Math.abs(cross) < EPS && along > -EPS && along < len + EPS;
+}

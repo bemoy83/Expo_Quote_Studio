@@ -23,8 +23,8 @@ import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
 import { counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
-import { doorEnds } from '../../domain/textile/door';
-import { postEnds, textilePosts } from '../../domain/textile/posts';
+import type { RunEnds } from './ends';
+import { textilePosts } from '../../domain/textile/posts';
 import { RULES } from '../../rules/rules';
 
 export { bracePoints, splitRail };
@@ -138,8 +138,6 @@ function supportParts(mount: RunMount, n: number): [string, number][] {
   return [...by];
 }
 
-/** Which ends of each run are held (a corner post, a wall or a frame on a wall), so a splice there cannot be threaded. */
-export type HeldEnds = ReadonlyMap<string, { from: boolean; to: boolean }>;
 
 /** What one run's frame is, mounted on a wall or on foot plates: the parts common to both (Bjørn 7.11.2026: one product). */
 export interface RunFrame {
@@ -292,42 +290,40 @@ export function freeFrames(
   r: TextileFrameRecipe,
   s: InFrameParams,
   customer: string,
-  trims: ReadonlyMap<string, { from: number; to: number; held?: { from: boolean; to: boolean } }> = new Map(),
-  held: HeldEnds = new Map(),
+  /** How each end is built (ends.ts); by default with the app's rules. The calc passes the project's. */
+  built: ReadonlyMap<string, RunEnds>,
 ): FreeFrame[] {
-  const corners = cornerEnds(v);
-  // Byggeregel X21: a wall that is a door's jamb in a corner is held there by the header, as by a 92LTX
-  const jambs = doorEnds(v);
   const f = r.feet;
   const full = fullHeight(s);
   return freeTextiles(v).map((t) => {
     // Byggeregel X18: the frame's own height, as on a wall (one product); on foot plates it stands on the floor
     const H = t.height !== undefined ? mm(t.height) : full;
     const pos = textilePos(v, t.id);
-    const trim = trims.get(t.id);
+    const e = built.get(t.id);
+    const trim = e && { from: e.from.trim, to: e.to.trim };
     const length = mm(runLength(t) - (trim ? trim.from + trim.to : 0));
     const foot = length < minLength(f.support) - 1e-6 ? f.smallFoot : f.foot;
     const faces = (['a', 'b'] as const).map((key) => ({ key, pos: `${pos}${key.toUpperCase()}` }));
     // A foot at a free end stands flush with the frame end, not past it (Bjørn 1.11.2026)
     const mount: RunMount = { kind: 'fotplater', faces, support: f.support, supportCode: foot.code, inset: foot.along / 2, H };
-    // Byggeregel X23: an end at a 194 is held by it as by a corner, and bolted to it, two bolts each in a 505
-    const p = postEnds(v, t);
-    const j = jambs.get(t.id)?.corner;
-    const h = held.get(t.id);
-    const at = { from: p.from > 0, to: p.to > 0 };
-    const braced = { from: !!j?.from || at.from, to: !!j?.to || at.to };
-    const x = runFrame(t, mount, r, s, customer, corners.get(t.id), trim, { from: !!h?.from || at.from, to: !!h?.to || at.to }, braced);
-    const n = (at.from ? 1 : 0) + (at.to ? 1 : 0);
+    const corners = { from: e?.from.away, to: e?.to.away };
+    const held = { from: !!e?.from.held, to: !!e?.to.held };
+    const braced = { from: !!e?.from.braced, to: !!e?.to.braced };
+    const x = runFrame(t, mount, r, s, customer, corners, trim, held, braced);
+    // Byggeregel X23: an end at a 194 is bolted to it, two bolts each in a 505
+    const posts = (['from', 'to'] as const).filter((k) => e?.[k].kind === 'post');
     const joint = RECIPES.textileDoor.joint;
+    const n = posts.length;
     const parts = n ? { ...x.parts, loose: [...x.parts.loose, [joint.bolt, n * joint.perEnd], [joint.nut, n * joint.perEnd]] as [string, number][] } : x.parts;
-    const share = (p.from ? 1 / p.from : 0) + (p.to ? 1 / p.to : 0);
+    const share = posts.reduce((a, k) => a + 1 / (e?.[k].shared ?? 1), 0);
+    const stopped = { from: e?.from.kind === 'stop', to: e?.to.kind === 'stop' };
     return {
       ...x,
       parts,
       ...(share ? { postShare: share } : {}),
       pos,
       ...(trim?.from ? { start: mm(trim.from) } : {}),
-      ...(trim?.held && (trim.held.from || trim.held.to) ? { stopped: trim.held } : {}),
+      ...(stopped.from || stopped.to ? { stopped } : {}),
       foot,
       uprights: 2 - x.nCorners,
       faces: x.faces,

@@ -70,7 +70,9 @@ midten (`turnOf`) i steg av 90 eller 15, lengste lovlige med `furthest`, `rotate
 Kobling mellom innervegger og frittstående tekstilvegger (byggeregler M1–M5): `domain/joints.ts`. `groupOf` leser
 gruppen av hvor delene står (en ende på den andre, bare vegg med vegg og tekstil med tekstil), og om en veggruppe er
 forankret i en standvegg eller romvegg; ingenting lagres. Hva som kan stå hvor er fysisk volum (F1, F2): `blocked` og
-`wallClearance` i `domain/textile/free.ts`, endene mot vegg kortes i `freeTrims` (`calc/textile/placement.ts`).
+`wallClearance` i `domain/textile/free.ts`. Hva hver ende av en frittstående tekstilvegg står mot (fri, 92LTX, 194,
+dørkarm, stopp mot vegg) og hvor langt rammen kortes eller går forbi punktet, står ett sted: `runEnds` i
+`calc/textile/ends.ts` (`RunEnd`). Kalkylen, pillen og grepene leser rammen gjennom den, så de viser samme lengde.
 Fotplater mot støtteplater, føtter og andre tekstilveggers fotplater (F2) leses av kalkylens utlegg: `calcContext`
 lager én `Floor` (`floorOf` i `calc/footPlates.ts`), og `footClashes`/`newFootClash` er rene funksjoner over den; i
 appen gir `floorOfVariant` (`ui/env.ts`) den fra samme hurtigbuffer som fotplatene møbler holder seg unna. En

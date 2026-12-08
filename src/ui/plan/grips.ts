@@ -2,6 +2,8 @@
 // domain/grips.ts): each kind of thing says here where its grips stand and what a drag of one stores. The pointer
 // (pointer/grip.ts), the hits (pointer/hits.ts), the preview (next.ts) and the drawing (layers/Grips.tsx) go through
 // this file only. To give a new kind of thing grips: add it to GripOn, gripsOf, dragGrip and gripHint.
+import { runEnds } from '../../calc/textile/ends';
+import { placeFrames } from '../../calc/textile/placement';
 import { productGrips } from '../products'
 import { openingsOf } from '../../domain/doorList';
 import { lengthKind } from '../../calc/textile/standard'
@@ -324,7 +326,7 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
   const after = line.run(r.value, on.id)!
   const L = Math.hypot(after.to[0] - after.from[0], after.to[1] - after.from[1])
   // Byggeregel X9: a free-standing frame says whether it is a standard length or cut
-  const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '').find((x) => x.textileId === on.id) : undefined
+  const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '', runEnds(r.value, rules, placeFrames(r.value, rules))).find((x) => x.textileId === on.id) : undefined
   const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))
   return { v: r.value, key: `${on.id}:${after.from}:${after.to}`, pill: { a: after.from, b: after.to, text: f ? `${mm(f.length / 1000)}${kind ? ` · ${kind}` : ''}` : mm(L) } }
 }

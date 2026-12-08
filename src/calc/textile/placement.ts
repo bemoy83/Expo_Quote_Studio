@@ -4,20 +4,15 @@
 // (docs/byggeregler.md). The sketch keeps the frames where they were drawn; this is derived, like the beam layout, so
 // a frame comes back when the other one goes. Used by the beam lift (calc/beams/beamLift.ts), the free frames
 // (calc/textile/free.ts), the plan and 3D.
-import { cornerJamb, postEnds } from '../../domain/textile/posts';
-import { doorEnds } from '../../domain/textile/door';
 import { sideOf } from '../../domain/faces';
-import { onSpan, wallDirection, wallLength } from '../../domain/grid';
-import { builtModules } from '../../domain/walls';
-import { runDirection, runLength } from '../../domain/textile/free';
+import { wallDirection, wallLength } from '../../domain/grid';
 import { textileHeight, textileOffset } from '../../domain/textile/inFrame';
 import type { Point, TextileWall, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import { asBuilt } from '../../domain/textile/asBuilt';
-import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts';
-import { cornerEnds } from '../../domain/textile/corners';
+import { frameCorners, mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { cornerLeg } from './common';
-import { frameInset } from './inFrame';
+import { runEnds } from './ends';
 
 export interface Box {
   x0: number;
@@ -153,52 +148,12 @@ export interface FreeTrim {
 
 /**
  * Where each end of a free-standing frame stands on its drawn run (Bjørn 29.11.2026: the pen stores the stroke, the calc
- * builds the frame). A free end stands half the side deduction and the air in (X8, X9: a 2 m stroke is a 1970 frame,
- * 15 mm in at each end, whatever way it was drawn), as a frame at a post does (X2). An end at a 92LTX stays on the corner
- * point (X7). An end up against a system wall stops where its volume begins (Byggeregel F1): at the face of a frame on
- * that face of the wall (X11), else at the face of its posts and adjustable feet, half a post (20 mm) from the wall
- * line; it only stands there, it is not coupled (M1). Read from the rules, so a changed side or air moves free ends too.
+ * builds the frame), as `runEnds` (ends.ts) builds it: only the runs with an end that stands in from or past its point.
  */
 export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame[]): Map<string, FreeTrim> {
   const out = new Map<string, FreeTrim>();
-  const gap = frameInset(rules.textile.inFrame) / 1000;
-  const reach = textileOffset(rules) + rules.textile.depth / 2;
-  // Half a post, as the frame on a wall stands out from (textileOffset)
-  const post = rules.wall.post / 2;
-  const mods = builtModules(v);
-  const trimAt = (p: Point, away: Point): number => {
-    for (const f of frames) {
-      const [dx, dy] = wallDirection(f.w);
-      const rx = p[0] - f.w.from[0];
-      const ry = p[1] - f.w.from[1];
-      // On the wall line, inside the frame's length, and the run leaving toward the frame's face
-      if (Math.abs(rx * dy - ry * dx) > EPS) continue;
-      const along = rx * dx + ry * dy;
-      if (along < f.lo - EPS || along > f.hi + EPS) continue;
-      const n: Point = [-dy * f.side, dx * f.side];
-      if (away[0] * n[0] + away[1] * n[1] <= EPS) continue;
-      return reach;
-    }
-    return mods.some((m) => onSpan(m.a, m.b, p)) ? post : 0;
-  };
-  const corners = cornerEnds(v);
-  // Byggeregel X21: an end that is a door's jamb stands where it is drawn, as at a corner post: the opening is exact
-  const jambs = doorEnds(v);
-  for (const t of freeTextiles(v)) {
-    const [dx, dy] = runDirection(t);
-    // An end at a 92LTX with a frame on a wall is joined there, not stopped (Bjørn 21.11.2026, answer 7)
-    const k = corners.get(t.id);
-    const j = jambs.get(t.id);
-    // Byggeregel X23: an end at a 194 stops against its face, half a profile short of the point it is centred on
-    const p = postEnds(v, t);
-    const c = k || j || p.from || p.to ? { from: !!k?.from || !!j?.from || p.from > 0, to: !!k?.to || !!j?.to || p.to > 0 } : undefined;
-    const stopFrom = c?.from ? 0 : trimAt(t.from, [dx, dy]);
-    const stopTo = c?.to ? 0 : trimAt(t.to, [-dx, -dy]);
-    // A jamb in a door's corner reaches past the corner point to the door's face (X21)
-    const end = (e: 'from' | 'to') => (p[e] ? cornerJamb() : (j?.trim[e] ?? 0));
-    const from = c?.from ? end('from') : stopFrom || gap;
-    const to = c?.to ? end('to') : stopTo || gap;
-    if ((from || to) && runLength(t) - from - to > EPS) out.set(t.id, { from, to, held: { from: stopFrom > 0, to: stopTo > 0 } });
+  for (const [id, e] of runEnds(v, rules, frames)) {
+    if (e.from.trim || e.to.trim) out.set(id, { from: e.from.trim, to: e.to.trim, held: { from: e.from.kind === 'stop', to: e.to.kind === 'stop' } });
   }
   return out;
 }
