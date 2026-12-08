@@ -7,11 +7,14 @@ import { textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../f
 import { upperFeltOf, wallSection } from '../../foga/section';
 import { lowPost, raiseLen, standardPost, wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
 import { placeFrames } from './placement';
-import { runEnds } from './ends';
+import { postFace, runEnds } from './ends';
+import { samePoint } from '../../domain/geom';
+import { RECIPES } from '../../foga/recipes';
+import { postEnds } from '../../domain/textile/posts';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
-import { cornerEnds, runDirection, type CornerEnds } from '../../domain/textile/free';
+import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
 import { frameHold, type Fixing } from '../../domain/textile/fixings';
@@ -33,6 +36,10 @@ export interface ProductionPiece extends FramePiece {
   railStart: number;
   /** Where the run's from end is, mm along the wall from its start: braces, rails and textile are measured from it. */
   runAt: number;
+  /** Byggeregel X23: how far each end stands in from the drawn run, at a 194, mm. Only when it does. */
+  trim?: { from: number; to: number };
+  /** Byggeregel X23: its share of the 194 posts its ends stand at (one post shared by the frames ending there). */
+  postShare?: number;
   fill: TextileFill;
   motif: string | null;
   /** Print file name, for a printed textile only. */
@@ -67,7 +74,9 @@ export interface Production {
   /** 92LTX corner posts, each shared by the two runs meeting there (on walls or foot plates), by length `H` (mm). */
   cornerPosts: { qty: number; H: number }[];
   /** Byggeregel X23: the 194 posts where textile walls meet without a 92LTX, each where it stands and how tall, mm. */
-  textilePosts: { p: Point; H: number }[];
+  /** Byggeregel X23: the 194 posts; `floor` where only frames on walls end at it (they stand on the floor, not on foot
+   *  plates), so it stands flush with them. */
+  textilePosts: { p: Point; H: number; floor?: true }[];
   /** Textile to produce (printed and white, not the customer's own), including bleed, m². */
   area: number;
   /** Aluminium profile including braces and corner posts, all frames, m. */
@@ -99,7 +108,7 @@ export function textileHeightMm(t: TextileWall, s: InFrameParams): number | unde
  * post; a 92LTX corner counting as one), the post holding a part past the wall's end always among them, and the foot
  * plates under that part. `fixings` lists both, as the supports of the frame.
  */
-function wallFixings(v: Variant, rules: Rules, r: TextileFrameRecipe, run: Textile, m: MountedOn, ends: CornerEnds | undefined): { fixings: Fixing[]; feetAt: number[]; foot: FootPlate } {
+function wallFixings(v: Variant, rules: Rules, r: TextileFrameRecipe, run: Textile, m: MountedOn, ends: { from: unknown; to: unknown } | undefined): { fixings: Fixing[]; feetAt: number[]; foot: FootPlate } {
   const [dx, dy] = wallDirection(m.wall);
   const fwd = (run.to[0] - run.from[0]) * dx + (run.to[1] - run.from[1]) * dy >= 0;
   const held = fwd ? { from: !!ends?.from, to: !!ends?.to } : { from: !!ends?.to, to: !!ends?.from };
@@ -143,13 +152,24 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   // One frame calc for every run (X1): on a wall it has one face with textile and 520 to the posts
   for (const t of wallTextiles(v)) {
     const m = mountedOn(v, t.id);
-    const run = runs.get(t.id);
-    if (!m || !run) continue;
+    const drawn = runs.get(t.id);
+    if (!m || !drawn) continue;
+    // Byggeregel X23: an end at a 194 (a corner with another frame on a wall, X7) stops against its face
+    const pe = postEnds(v, drawn);
+    const cut = { from: pe.from > 0 ? postFace() : 0, to: pe.to > 0 ? postFace() : 0 };
+    const run = cut.from || cut.to ? trimRun(drawn, cut) : drawn;
+    const atPost = { from: pe.from > 0, to: pe.to > 0 };
     const pos = textilePos(v, t.id);
     const H = textileHeightMm(t, s) ?? fullHeight(s);
-    const hold = wallFixings(v, rules, r, run, m, corners.get(t.id));
-    const x = runFrame(run, { ...onWallMount(r, outFace(run, m.wall, m.side), pos, H), fixings: hold.fixings }, r, s, customer, corners.get(t.id));
+    const k = corners.get(t.id);
+    const hold = wallFixings(v, rules, r, run, m, { from: !!k?.from || atPost.from, to: !!k?.to || atPost.to });
+    const x = runFrame(run, { ...onWallMount(r, outFace(run, m.wall, m.side), pos, H), fixings: hold.fixings }, r, s, customer, k, undefined, atPost, atPost);
     const f = x.faces[0];
+    // Byggeregel X23: an end at a 194 is bolted to it, two bolts each in a 505, and shares the post's cost
+    const nPost = (atPost.from ? 1 : 0) + (atPost.to ? 1 : 0);
+    const joint = RECIPES.textileDoor.joint;
+    const parts = nPost ? { ...x.parts, loose: [...x.parts.loose, [joint.bolt, nPost * joint.perEnd], [joint.nut, nPost * joint.perEnd]] as [string, number][] } : x.parts;
+    const postShare = (atPost.from ? 1 / pe.from : 0) + (atPost.to ? 1 / pe.to : 0);
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot
     // plate rule along the frame (as S3, S9); a 92LTX corner counts as a wire point and has its own wire (Bjørn
     // 28.11.2026), counted once for the two frames (`cornerWires`)
@@ -167,7 +187,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     const wireAlong = [...wireAt, ...ends].sort((a, b) => a - b).map((a) => start + sign * a);
     for (const a of wireAt) wiresAt.push({ at: wallPoint(m.wall, m.side, start + sign * a), top, dir: [wx * sign, wy * sign], textileId: t.id });
     pieces.push({
-      ...wallPiece(x, mm(t.width)),
+      ...wallPiece({ ...x, parts }, mm(t.width)),
+      ...(postShare ? { postShare } : {}),
       pos,
       textileId: t.id,
       wall: wallLabel(m.wall),
@@ -176,6 +197,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
       corners: x.corners,
       railStart: x.railStart,
       runAt: mm(alongWall(m.wall, run.from)),
+      ...(cut.from || cut.to ? { trim: { from: mm(cut.from), to: mm(cut.to) } } : {}),
       fill: f.fill,
       motif: f.motif,
       fileName: f.fileName,
@@ -200,7 +222,12 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   for (const p of cornerPosts(v)) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
   const doors = doorBuilds(v, rules, r, s, customer);
-  const posts194 = textilePostsBuilt(v, fullHeight(s));
+  const mountedIds = new Set(pieces.map((p) => p.textileId));
+  const onlyWalls = (p: Point) => {
+    const at = v.textiles.filter((t) => samePoint(t.from, p, 1e-4) || samePoint(t.to, p, 1e-4));
+    return at.length > 0 && at.every((t) => mountedIds.has(t.id));
+  };
+  const posts194 = textilePostsBuilt(v, fullHeight(s)).map((x) => (onlyWalls(x.p) ? { ...x, floor: true as const } : x));
   return {
     pieces,
     free,
@@ -282,6 +309,12 @@ export function textileRows(P: Production): TextileRow[] {
     ...P.doors.flatMap((d) => d.faces.map((x) => ({ pos: x.pos, where: `${d.pos} ${x.part === 'leaf' ? 'dørblad' : 'overstykke'}, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
   ];
   return rows.flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill }] : [])).sort((a, b) => n(a.pos) - n(b.pos));
+}
+
+/** Run t with its ends moved in along it by `cut` (m), as the frame stands. */
+function trimRun(t: Textile, cut: { from: number; to: number }): Textile {
+  const [dx, dy] = runDirection(t);
+  return { ...t, from: [t.from[0] + dx * cut.from, t.from[1] + dy * cut.from], to: [t.to[0] - dx * cut.to, t.to[1] - dy * cut.to] };
 }
 
 /** Byggeregel X18: what the calc built for textile wall `id`, read the same way whatever it stands on: its position,

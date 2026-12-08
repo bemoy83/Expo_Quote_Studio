@@ -37,8 +37,11 @@ export function buildTextile(c: BuildContext) {
     // where two frames would clash (X10)
     const [dx, dy] = wallDirection(on.wall)
     const shift = (p.shift ?? 0) / 1000
-    const moved = (q: Point): Point => [q[0] + dx * shift, q[1] + dy * shift]
-    const L = runLength(t)
+    // At a 194 the frame ends against its face (X23), in from the drawn run
+    const [rx, ry] = runDirection(t)
+    const cut = { from: (p.trim?.from ?? 0) / 1000, to: (p.trim?.to ?? 0) / 1000 }
+    const moved = (q: Point, by = 0): Point => [q[0] + dx * shift + rx * by, q[1] + dy * shift + ry * by]
+    const L = runLength(t) - cut.from - cut.to
     // The frame as the calc builds it (its height can be over the wall top, X14), never worked out again here
     const h = p.H / 1000
     const bottom = p.top / 1000 - h
@@ -47,7 +50,7 @@ export function buildTextile(c: BuildContext) {
     const m = p.fill === 'print' ? findMotif(opts.motifs, p.motif ?? undefined) : undefined
     const W = p.W / 1000
     const print = m ? printMaterial(m, W / h, opts.onLoad, glow) : p.fill === 'white' ? white(glow) : bare(p.fill, W, h, glow)
-    const g = frame(moved(t.from), moved(t.to), 0)
+    const g = frame(moved(t.from, cut.from), moved(t.to, -cut.to), 0)
     const tag: Tag = { layer: 'textile', pick: { wallId: on.wall.id, textileId: t.id } }
     // Rails run between the uprights at free ends, or stop at a 92LTX's leg (X7)
     const railFrom = -L / 2 + p.railStart / 1000
@@ -59,10 +62,9 @@ export function buildTextile(c: BuildContext) {
     for (const at of p.braceAt) brace(g, -L / 2 + at / 1000, h, bottom, alu, tag)
     // Byggeregel X19: foot plates under the part past the wall's end, where the calc puts them
     if (p.foot) {
-      const [rx, ry] = runDirection(t)
       const half = p.foot.along / 2000
       for (const a of p.feetAt ?? []) {
-        const [x, y] = moved([t.from[0] + (rx * a) / 1000, t.from[1] + (ry * a) / 1000])
+        const [x, y] = moved([t.from[0] + (rx * a) / 1000, t.from[1] + (ry * a) / 1000], cut.from)
         along([x - rx * half, y - ry * half], [x + rx * half, y + ry * half], 2 * half, PLATE, p.foot.across / 1000, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
       }
     }
@@ -146,12 +148,13 @@ export function buildTextile(c: BuildContext) {
   cornerPosts(c)
 
   // Byggeregel X23: a 194 where textile walls meet without a 92LTX, its own profile (STL 8.12.2026), as tall as the textile, flush with the
-  // frames: they stand on their foot plates' thickness, so it stands as high (Bjørn 6.12.2026)
+  // frames: they stand on their foot plates' thickness, so it stands as high (Bjørn 6.12.2026); between frames on walls
+  // on the floor, as they do
   for (const x of res.production.textilePosts) {
     const mesh = new THREE.Mesh(unitProfile('194'), mat('textile', ALU, ALU_FINISH))
     mesh.scale.x = x.H / 1000
     mesh.rotation.z = Math.PI / 2
-    mesh.position.copy(at(x.p, PLATE + x.H / 2000))
+    mesh.position.copy(at(x.p, (x.floor ? 0 : PLATE) + x.H / 2000))
     add(mesh, { layer: 'textile' })
   }
 

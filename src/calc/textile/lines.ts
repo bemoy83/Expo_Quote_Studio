@@ -114,7 +114,7 @@ export function frameLines(c: CalcContext): CalcLine[] {
   const { prod, sys, idx } = c;
   const r = textileFrameOf(c.rules.textile.inFrame);
   const builds: FrameBuild[] = [
-    ...prod.pieces.map((p) => ({ size: sizeOf([p]), H: p.H, mount: p.mount, textileId: p.textileId, uses: [...frameUses(p.parts, r), postShare(nCorners(p.corners), p.H)] })),
+    ...prod.pieces.map((p) => ({ size: sizeOf([p]), H: p.H, mount: p.mount, textileId: p.textileId, uses: [...frameUses(p.parts, r), postShare(nCorners(p.corners), p.H), ...(p.postShare ? [{ id: ITEM.textilePostM, qty: (p.postShare * p.H) / 1000 }] : [])] })),
     ...prod.free.map((f) => ({
       size: sizeOf(f.faces),
       H: f.H,

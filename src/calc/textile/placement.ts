@@ -12,7 +12,8 @@ import type { Rules } from '../../rules/rules';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { frameCorners, mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { cornerLeg } from './common';
-import { runEnds } from './ends';
+import { postFace, runEnds } from './ends';
+import { postEnds } from '../../domain/textile/posts';
 
 export interface Box {
   x0: number;
@@ -91,8 +92,10 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
     const side = sideOf(v, t);
     const height = textileHeight(t, rules);
     const c = frameCorners(v, t.id);
-    const lo = c.lo ? m.t0 + leg : m.t0;
-    const hi = c.hi ? m.t1 - leg : m.t1;
+    // Byggeregel X23: an end at a 194 stops against its face
+    const p = framePosts(v, t.id);
+    const lo = c.lo ? m.t0 + leg : p.lo ? m.t0 + postFace() : m.t0;
+    const hi = c.hi ? m.t1 - leg : p.hi ? m.t1 - postFace() : m.t1;
     frames.push({ t, w, side, shift: 0, lo, hi, top: height, box: frameBox(rules, w, side, lo, hi), corner: !!(c.lo || c.hi) });
   }
   const move = (f: PlacedFrame, by: number) => {
@@ -136,6 +139,19 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
     }
   }
   return frames;
+}
+
+/** Byggeregel X23: which ends of mounted frame `id` stand at a 194 (a corner with another frame on a wall, X7), by the
+ *  low and high end of its span along the wall. */
+export function framePosts(v: Variant, id: string): { lo: boolean; hi: boolean } {
+  const m = mountedOn(v, id);
+  const t = v.textiles.find((x) => x.id === id);
+  if (!m || !t) return { lo: false, hi: false };
+  const [dx, dy] = wallDirection(m.wall);
+  const along = (q: Point) => (q[0] - m.wall.from[0]) * dx + (q[1] - m.wall.from[1]) * dy;
+  const p = postEnds(v, t);
+  const fromLow = along(t.from) <= along(t.to);
+  return { lo: (fromLow ? p.from : p.to) > 0, hi: (fromLow ? p.to : p.from) > 0 };
 }
 
 /** How far in from the drawn run each end of a free-standing frame stands, m, and whether it stops against a wall or a

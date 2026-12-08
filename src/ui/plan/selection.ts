@@ -7,7 +7,7 @@ import { shelfRow, shelvesOf } from '../../domain/shelves/model'
 import type { FaceKey } from '../../domain/textile/free'
 
 import type { FloorTile, Foil, FreeTextile, InnerBeam, Opening, PlacedObject, Point, Room, Shelf, TextileWall, Variant, Wall } from '../../domain/types'
-import { freeCorners, wallCorners, type FreeCorner, type WallCorner } from '../../domain/textile/cornerJoin'
+import { freeCorners, type FreeCorner } from '../../domain/textile/cornerJoin'
 import { freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain/textile/mounts'
 import { seenFaces } from '../../domain/textile/edit'
 import { doorBuilt, textileDoors, type DoorAt } from '../../domain/textile/door'
@@ -25,8 +25,7 @@ export interface PlanSelection {
   /** With `textileId` on foot plates: the face shown in its drawer. */
   face?: FaceKey
   foilId?: string
-  /** A corner between two frames on system walls, joined by a 92LTX or let go (Byggeregel X7, M5): where their centre
-   *  lines cross. */
+  /** A corner where textile walls end, on walls or foot plates: its 92LTX or 194 (Byggeregel X7, X23). */
   corner?: Point
   /** «Løsne» on the chosen inner wall or free-standing textile wall (Byggeregel M5): its drags move it alone, out of
    *  the group it is joined to. */
@@ -91,7 +90,7 @@ export function kindOf(s: PlanSelection): { kind: Kind; id: string } | null {
 }
 
 /** The kinds that open in the wall drawer: the wall, and a door, frame, decal or shelf on it. */
-const ON_WALL: ReadonlySet<Chosen['kind']> = new Set<Chosen['kind']>(['opening', 'textile', 'foil', 'shelf', 'wall'])
+const ON_WALL: ReadonlySet<string> = new Set<Chosen['kind']>(['opening', 'textile', 'foil', 'shelf', 'wall'])
 
 /** The object a selection is about, so a second click on it can be told apart: the face shown does not count. */
 export function selectionKey(s: PlanSelection): string {
@@ -123,8 +122,7 @@ export const isOnWall = (c: Chosen | null): c is OnWall => !!c && ON_WALL.has(c.
 
 /** What is selected, looked up in the sketch: one place that reads a selection, for the pill, its anchor and the drawers. */
 export type Chosen =
-  | { kind: 'corner'; corner: WallCorner }
-  /** A corner between textile walls on foot plates: its 92LTX or 194 (Byggeregel X23). */
+  /** A corner where textile walls end: its 92LTX or 194 (Byggeregel X7, X23). */
   | { kind: 'freeCorner'; corner: FreeCorner }
   | { kind: 'fill'; fill: string; tiles: FloorTile[] }
   | { kind: 'lane'; lane: { i: number; j: number }; tile: FloorTile }
@@ -155,8 +153,6 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
     case 'corner': {
       const at = sel.corner!
       const here = (c: { at: Point }) => Math.abs(c.at[0] - at[0]) < 1e-6 && Math.abs(c.at[1] - at[1]) < 1e-6
-      const corner = wallCorners(v).find(here)
-      if (corner) return { kind: 'corner', corner }
       const free = freeCorners(v).find(here)
       return free ? { kind: 'freeCorner', corner: free } : null
     }

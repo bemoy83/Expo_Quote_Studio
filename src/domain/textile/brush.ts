@@ -10,7 +10,7 @@ import { addFreeTextile } from './free';
 import { wallDirection, wallLength } from '../grid';
 import type { Point, Variant, Wall } from '../types';
 import { MAGNET } from '../joints';
-import { cornerEnds } from './corners';
+import { joinedEnds } from './corners';
 import { MOUNT_INSET, wallTextiles } from './mounts';
 import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { minSpan, onSteps, STANDARD_STEP, type TextileStep } from './limits';
@@ -139,12 +139,12 @@ const alongTo = (a: Point, b: Point, L: number): Point => pointOut(a, lengthOf({
 
 /**
  * Byggeregler X11, M4: a free-standing stroke with an end within the magnet of the free end of a frame on a system
- * wall, at a right angle to it, drawn onto that end so the two meet at a 92LTX (X7). The stroke keeps its direction;
+ * wall, at a right angle to it, drawn onto that end so the two meet at a 194 (X7, X23). The stroke keeps its direction;
  * the other end only moves across with it. As drawn when no such end is near.
  */
 export function toFrameEnd(v: Variant, a: Point, b: Point): [Point, Point] {
   const h = Math.abs(a[1] - b[1]) < EPS;
-  const corners = cornerEnds(v);
+  const corners = joinedEnds(v);
   let best: [Point, Point] | null = null;
   let bd = Infinity;
   for (const t of wallTextiles(v)) {

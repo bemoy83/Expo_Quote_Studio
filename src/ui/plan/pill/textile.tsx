@@ -10,7 +10,6 @@ import { calc } from '../../../calc/calc'
 import { builtFrame, type BuiltFrame } from '../../../calc/textile/production'
 import { lengthKind, standardChoices } from '../../../calc/textile/standard'
 import { textileFrameOf } from '../../../foga/recipes'
-import { joinCorner, letGoCorner, wallCorners } from '../../../domain/textile/cornerJoin'
 import { resizeTextile, seenFaces, updateFace } from '../../../domain/textile/edit'
 import { stretchFreeTextile } from '../../../domain/textile/free'
 import { fillTextile } from '../../../domain/textile/inFrame'
@@ -23,7 +22,7 @@ import { catalog, pricing, rules } from '../../env'
 import { fmt, mm, signed } from '../../format'
 import { QBtn, Sep, TextileSteps } from '../quick/parts'
 import type { ChosenOf } from '../selection'
-import { CornerButton, Motifs, MoveTools, type Content, type PillActions } from './parts'
+import { Motifs, MoveTools, type Content, type PillActions } from './parts'
 import { RaiseOffer } from './RaiseOffer'
 import { layerSwitch } from './wall'
 import { withNeighbour } from './notes'
@@ -76,7 +75,6 @@ function OnWall({ p, id }: { p: PillActions; id: string }) {
   const view = wallTextiles(v).find((x) => x.id === id)
   const filled = fillTextile(v, rules, id)
   const fills = wallTextiles(filled).find((x) => x.id === id)?.width === view?.width
-  const corners = wallCorners(v).filter((k) => k.ids.includes(id))
   return (
     <>
       {!fills && (
@@ -88,12 +86,6 @@ function OnWall({ p, id }: { p: PillActions; id: string }) {
           </QBtn>
         </>
       )}
-      {corners.map((k) => (
-        <span key={`${k.at[0]},${k.at[1]}`} style={{ display: 'contents' }}>
-          <Sep />
-          <CornerButton joined={k.joined} onClick={() => onEdit((x) => (k.joined ? letGoCorner(x, k.at) : joinCorner(x, k.at)))} />
-        </span>
-      ))}
     </>
   )
 }

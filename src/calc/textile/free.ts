@@ -357,7 +357,7 @@ export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParam
 
 /** Byggeregel X7: the 92LTX corner posts, one per corner, shared by the two runs meeting there (on walls or foot
  *  plates), with the height of the frames they join, mm. */
-export function cornerPosts(v: Pick<Variant, 'textiles'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
+export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
   const out = new Map<string, { p: Point; H: number }>();
   const corners = cornerEnds(v);
   for (const t of v.textiles) {
@@ -370,12 +370,12 @@ export function cornerPosts(v: Pick<Variant, 'textiles'>, full = fullHeight(RULE
   return [...out.values()];
 }
 
-/** Byggeregel X23: the 194 posts, one per point, as tall as the tallest frame ending at it (full height, no foot:
- *  Bjørn 6.12.2026), mm. */
-export function textilePostsBuilt(v: Pick<Variant, 'textiles'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
+/** Byggeregel X23: the 194 posts, one per point, as tall as the lowest frame ending at it (no foot, Bjørn 6.12.2026;
+ *  it only links the frames where they meet, Bjørn 8.12.2026), mm. */
+export function textilePostsBuilt(v: Pick<Variant, 'textiles' | 'walls'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
   return [...textilePosts(v).values()].map(({ p }) => ({
     p,
-    H: Math.max(...v.textiles.filter((t) => samePoint(t.from, p, 1e-4) || samePoint(t.to, p, 1e-4)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
+    H: Math.min(...v.textiles.filter((t) => samePoint(t.from, p, 1e-4) || samePoint(t.to, p, 1e-4)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
   }));
 }
 

@@ -51,8 +51,7 @@ Sist gått gjennom mot `main` 8.12.2026.
 - **Rom av tekstilvegger** (X22, Bjørn 6.12.2026), det som gjenstår: grep på sidene og hjørnene som et Flex-rom (R8),
   skuff for rommet, og rommet på tilbudet. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
 - **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: T mot en ramme på systemvegg (i dag stopper den mot
-  rammens flate, X11), egen hengselstolpe for dør mot systemvegg midt i et felt, og 194 i hjørner mellom rammer på
-  systemvegger. Prisen på 194 er et eksempel.
+  rammens flate, X11) og egen hengselstolpe for dør mot systemvegg midt i et felt. Prisen på 194 er et eksempel.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En

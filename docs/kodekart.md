@@ -177,10 +177,13 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   Prosjektets side og luft: `domain/textile/asBuilt.ts` (`asBuilt`) flytter rammeender ved en stolpe; kalkylen
   (`calcContext`, `production`, `placeFrames`) og planen leser standen gjennom den. Skissen lagrer rammen med standardinnstikket
   (`MOUNT_INSET`). Standardlengder, 1 m-gapet og X8-slakken etter reglene: `textileFrameOf` i `foga/recipes.ts`.
-- 92LTX-hjørner (X7): `cornerEnds` i `domain/textile/corners.ts` for alle løp; rammer på vegg kobles i `coupleCorners`
-  (i `withOnWall`) og leses tilbake i `cornerLine`, `settleCorners` i `ui/edits.ts` `settle`. «Løs opp hjørnet» og
-  «Koble hjørnet» (X10, M5): `domain/textile/cornerJoin.ts` (`wallCorners`, `letGoCorner`, `joinCorner`), pillen
-  `cornerPill` i `plan/pill/wall.tsx`, knappen `CornerButton` i `pill/parts.tsx`, valget `corner` i `selection.ts`
+- Hjørner (X7, X23): hvilke hjørner som er 92LTX og hvilke som er 194, avgjøres ett sted: `cornerReason` og
+  `textilePosts` i `domain/textile/posts.ts` (ramme på vegg, side uten duk, ulik høyde, dørkarm, T). `cornerEnds` i
+  `domain/textile/corners.ts` er endene i en 92LTX, `joinedEnds` alle ender som er koblet i et hjørne uansett profil
+  (grupper som dras sammen). Rammer på vegg kobles i `coupleCorners` (i `withOnWall`) og leses tilbake i `cornerLine`,
+  `settleCorners` i `ui/edits.ts` `settle`; enden mot en 194 kortes i `placeFrames`/`framePosts` og i `production`
+  (`ProductionPiece.trim`). Hjørnepillen: `freeCorners` i `domain/textile/cornerJoin.ts`, `freeCornerPill` i
+  `plan/pill/wall.tsx`, valget `corner` i `selection.ts`.
 - InFrame på systemvegg: `domain/textile/inFrame.ts` (ledige spenn, legge til, endre, flytte, `stretchFrame` for
   endegrepene, X12)
 - Høy tekstil (X14, X15): høyden opp til `rules.textile.maxHeight` i `updateTextile`; rammen i høyden (skjøtet stolpe,

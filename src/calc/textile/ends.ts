@@ -85,8 +85,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   };
   const corners = cornerEnds(v);
   const jambs = doorEnds(v);
-  // The 194's face, from its centre toward the frame (X23)
-  const postFace = nodeReach({ profile: '194', turns: 0 }, [1, 0]) / 1000;
+  const face = postFace();
   for (const t of freeTextiles(v)) {
     const [dx, dy] = runDirection(t);
     const k = corners.get(t.id);
@@ -94,7 +93,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
     const p = postEnds(v, t);
     const end = (e: 'from' | 'to', away: Point): RunEnd => {
       const onStandLine = v.walls.some((w) => onWallLine(w, t[e]));
-      if (p[e] > 0) return { kind: 'post', profile: '194', trim: postFace, held: true, braced: true, shared: p[e] };
+      if (p[e] > 0) return { kind: 'post', profile: '194', trim: face, held: true, braced: true, shared: p[e] };
       if (k?.[e]) return { kind: 'corner', profile: SYSTEM.cornerPost, trim: 0, away: k[e], held: true, braced: true };
       if (j?.[e]) return { kind: 'jamb', profile: SYSTEM.frame, trim: j.trim[e], held: onStandLine, braced: !!j.corner[e] };
       const stop = stopAt(t[e], away);
@@ -111,6 +110,9 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   }
   return out;
 }
+
+/** From a 194's centre to its face, toward a frame ending against it, m (X23). */
+export const postFace = () => nodeReach({ profile: '194', turns: 0 }, [1, 0]) / 1000;
 
 /** A point on a wall line, ends included: a frame end there has no room to thread a splice. */
 function onWallLine(w: Wall, p: Point): boolean {

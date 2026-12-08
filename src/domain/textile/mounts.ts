@@ -205,14 +205,13 @@ interface SpanEnd {
   at: number;
   /** +1 when the frame goes on up the wall from this end, −1 down. */
   into: 1 | -1;
-  /** Frames meet in a corner only at the same height (Bjørn 21.11.2026, for now). */
-  height: string;
 }
 
 /**
- * Byggeregel X7: the runs of the frames in `list`, two frames that meet at a right angle in a corner of system walls
- * (inside or outside, both sides of a T) joined there with a 92LTX: each runs to where the two centre lines cross.
- * They meet when each one's span ends at the other's wall line, on faces that make one corner, at the same height.
+ * Byggeregel X7, X23: the runs of the frames in `list`, two frames that meet at a right angle in a corner of system
+ * walls (inside or outside, both sides of a T) joined there on a 194: each runs to where the two centre lines cross,
+ * and the post stands there (posts.ts; a frame on a wall is seen from one side only, Bjørn 8.12.2026). They meet when
+ * each one's span ends at the other's wall line, on faces that make one corner, whatever their heights.
  * Every other end stops `MOUNT_INSET` short of its span, the default rules' half side deduction and air; the project's
  * own are put on by `asBuilt` (X2).
  */
@@ -225,11 +224,10 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
     if (!r || !w) continue;
     const i = runs.push(r) - 1;
     const side = t.side ?? (w.room ? OUTSIDE : defaultSwing(v.stand, w));
-    const height = `${t.height ?? ''}`;
     const lo = Math.max(-SPAN_REACH, t.from);
     const hi = Math.min(wallLength(w) + SPAN_REACH, t.from + t.width);
     // The run goes the wall's way (runOnWall): its from end is the span's low end
-    ends.push({ i, key: 'from', w, side, at: lo, into: 1, height }, { i, key: 'to', w, side, at: hi, into: -1, height });
+    ends.push({ i, key: 'from', w, side, at: lo, into: 1 }, { i, key: 'to', w, side, at: hi, into: -1 });
   }
   // Where a corner would put this end: on its centre line, half a post and half a frame into the frame from the other
   // wall's line (inside the corner), or as far out past it (round the outside)
@@ -238,7 +236,7 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
   for (let a = 0; a < ends.length; a++) {
     for (let b = a + 1; b < ends.length; b++) {
       const [e, f] = [ends[a], ends[b]];
-      if (e.i === f.i || e.height !== f.height) continue;
+      if (e.i === f.i) continue;
       const [ex, ey] = wallDirection(e.w);
       const [fx, fy] = wallDirection(f.w);
       if (Math.abs(ex * fx + ey * fy) > EPS) continue;

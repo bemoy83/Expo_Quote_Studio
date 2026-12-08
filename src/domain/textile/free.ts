@@ -17,7 +17,7 @@ import { builtModules } from '../walls';
 import { movedEnd, type RunEnd } from '../grips';
 import { MOUNT_INSET, MOUNT_OFFSET, counterTextiles, freeTextiles, mountedOn, standsFree, wallTextiles, withOnFeet } from './mounts';
 import { onSpan, wallDirection } from '../grid';
-import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
+import { contact, cornerEnds, joinedEnds, isEnd, same, span, type CornerEnds } from './corners';
 import { doorEnds, textileDoors } from './door';
 import { postAt } from './posts';
 
@@ -359,16 +359,15 @@ export function stretchFreeTextile(v: Variant, rules: Rules, id: string, end: Ru
 
 /**
  * Byggeregler X7, X11: a free-standing run that ends up against a system wall, at a right angle, where a frame on that
- * face has a free end (its span ends on the run's line, as drawn on the same grid), meets that frame at a 92LTX
- * instead of stopping at the wall: the run moves across onto the frame's end, and its end comes out to it. Either may
+ * face has a free end (its span ends on the run's line, as drawn on the same grid), meets that frame at a 194 (X23:
+ * a frame on a wall is seen from one side only) instead of stopping at the wall: the run moves across onto the frame's end, and its end comes out to it. Either may
  * have been drawn first. v itself when no run meets a frame so.
  */
 export function joinFreeToFrames(v: Variant): Variant {
   const frames = wallTextiles(v);
   if (frames.length === 0) return v;
-  const corners = cornerEnds(v);
+  const corners = joinedEnds(v);
   let changed = false;
-  const height = (t: { height?: number }) => t.height ?? null;
   const runs = freeTextiles(v).map((t) => {
     for (const key of ['from', 'to'] as const) {
       if (corners.get(t.id)?.[key]) continue;
@@ -378,7 +377,7 @@ export function joinFreeToFrames(v: Variant): Variant {
       for (const f of frames) {
         const m = mountedOn(v, f.id);
         const run = v.textiles.find((x) => x.id === f.id);
-        if (!m || !run || height(run) !== height(t) || corners.get(f.id)?.from && corners.get(f.id)?.to) continue;
+        if (!m || !run || (corners.get(f.id)?.from && corners.get(f.id)?.to)) continue;
         const [wx, wy] = wallDirection(m.wall);
         const n: Point = [-wy * m.side, wx * m.side];
         // The run leaves the face straight out, its end between the wall line and the frame's centre line

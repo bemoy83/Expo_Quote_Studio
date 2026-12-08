@@ -23,7 +23,7 @@ import type { Content, PillActions, SecondFace } from './pill/parts'
 import { box, counterAnchor, over, tilesBox, wallAnchor, type PillAnchor } from './pill/pillAnchor'
 import { shelfPill } from './pill/shelf'
 import { textilePill } from './pill/textile'
-import { cornerPill, foilPill, freeCornerPill, wallPill } from './pill/wall'
+import { foilPill, freeCornerPill, wallPill } from './pill/wall'
 import { chosen, chosenShelves, doorWall, type Chosen, type ChosenOf, type PlanSelection } from './selection'
 
 /** What Delete does: the edit, and what is selected after. */
@@ -47,7 +47,6 @@ type SelectedKinds = { [K in Chosen['kind']]: Selected<ChosenOf<K>> }
 const onFace = (sel: PlanSelection): PlanSelection => ({ wallId: sel.wallId, side: sel.side })
 
 export const SELECTED: SelectedKinds = {
-  corner: { anchor: (v, c) => over(v, box([c.corner.at])), pill: (p, c) => cornerPill(p, c) },
   freeCorner: { anchor: (v, c) => over(v, box([c.corner.at])), pill: (p, c) => freeCornerPill(p, c) },
   fill: {
     anchor: (v, c) => over(v, tilesBox(c.tiles)),

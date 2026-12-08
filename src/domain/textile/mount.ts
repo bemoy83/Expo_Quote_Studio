@@ -13,7 +13,7 @@ import type { FreeTextile, Point, TextileFace, TextileWall, Variant, Wall } from
 import { addFreeTextile, blocked, runLength, textileStep, wallClearance, type FaceKey } from './free';
 import { addTextileSpan, fitsFace, fullTextileHeight } from './inFrame';
 import { MOUNT_OFFSET, freeTextiles, mountedOn, onLine, wallTextiles, withOnWall } from './mounts';
-import { cornerEnds, same } from './corners';
+import { joinedEnds, same } from './corners';
 import { removeTextile } from './edit';
 import { counterFaceNear, mountOnCounter } from './onCounter';
 import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
@@ -123,9 +123,9 @@ export function unmountDrag(v: Variant, rules: Rules, id: string, dx: number, dy
   return moveCornerGroup(v, rules, id, ox, oy) ?? takeOff(v, rules, id, ox, oy);
 }
 
-/** The textile walls joined to `id` through 92LTX corners, mounted or not, `id` first (X7). */
+/** The textile walls joined to `id` through corners (92LTX or 194), mounted or not, `id` first (X7). */
 function cornerGroup(v: Variant, id: string): string[] {
-  const corners = cornerEnds(v);
+  const corners = joinedEnds(v);
   const out = [id];
   for (let i = 0; i < out.length; i++) {
     const t = v.textiles.find((x) => x.id === out[i])!;
@@ -159,7 +159,7 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
     else my = 0;
   }
   if (Math.abs(mx) < EPS && Math.abs(my) < EPS) return null;
-  const corners = cornerEnds(v);
+  const corners = joinedEnds(v);
   const views = new Map(wallTextiles(v).map((t) => [t.id, t]));
   const moved = ids.map((tid): FreeTextile => {
     const t = v.textiles.find((x) => x.id === tid)!;

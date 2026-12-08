@@ -14965,20 +14965,20 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       },
       {
         "artnr": "873 805 22",
-        "detail": "2 × 2846 · 6 × 2540 · 10 × 1908 · 2 × 1871 · 2 × 933 mm · 10 × 1908 og 2 × 933 har én butt ende · 2 × 2846 og 2 × 1871 har to butte ender, resten gjæret",
+        "detail": "2 × 2880 · 16 × 2540 · 10 × 1925 · 2 × 1905 · 2 × 950 mm",
         "group": "prof.tekstil",
-        "lm": 45.62,
+        "lm": 71.36000000000001,
         "name": "43TX · Tekstilprofil",
         "preassembled": false,
-        "qty": 22,
+        "qty": 32,
       },
       {
-        "artnr": "873 809 22",
-        "detail": "5 × 2526 mm",
+        "artnr": "873 074 22",
+        "detail": "5 × 2540 mm",
         "group": "prof.tekstil",
-        "lm": 12.63,
-        "name": "92LTX · Tekstilprofil, hjørne",
-        "preassembled": false,
+        "name": "Stolpe 194",
+        "note": "koblingspunkt for tekstilvegger",
+        "preassembled": true,
         "qty": 5,
       },
       {
@@ -14998,6 +14998,22 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "qty": 4,
       },
       {
+        "artnr": "",
+        "detail": "",
+        "group": "prof.tekstil",
+        "name": "bolt-m8-tbd · Gjennomgående bolt M8 (art.nr avklares)",
+        "preassembled": false,
+        "qty": 20,
+      },
+      {
+        "artnr": "876 505 22",
+        "detail": "",
+        "group": "prof.tekstil",
+        "name": "505 · Mutter M8 for standard kanal, med fjærkule",
+        "preassembled": false,
+        "qty": 20,
+      },
+      {
         "artnr": "876 740 92",
         "detail": "",
         "group": "prof.tekstil",
@@ -15011,12 +15027,6 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
   "foga": {
     "barePosts": 1,
     "beams": [],
-    "cornerPosts": [
-      {
-        "H": 2526,
-        "qty": 5,
-      },
-    ],
     "frames": [
       {
         "parts": {
@@ -15024,22 +15034,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -15051,6 +15054,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "pos": "T1",
@@ -15061,23 +15072,28 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              2846,
-              2,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              2846,
+              2880,
+              2,
+            ],
+            [
+              2540,
               2,
             ],
           ],
           "loose": [
             [
               "617",
+              4,
+            ],
+            [
+              "bolt-m8-tbd",
+              4,
+            ],
+            [
+              "505",
               4,
             ],
           ],
@@ -15090,23 +15106,28 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1871,
-              2,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1871,
+              1905,
+              2,
+            ],
+            [
+              2540,
               2,
             ],
           ],
           "loose": [
             [
               "617",
+              4,
+            ],
+            [
+              "bolt-m8-tbd",
+              4,
+            ],
+            [
+              "505",
               4,
             ],
           ],
@@ -15119,22 +15140,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -15145,6 +15159,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             [
               "520",
               1,
+            ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
             ],
           ],
         },
@@ -15156,22 +15178,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -15182,6 +15197,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             [
               "520",
               1,
+            ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
             ],
           ],
         },
@@ -15193,22 +15216,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              933,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              933,
+              950,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -15220,6 +15236,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "pos": "T7",
@@ -15230,22 +15254,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -15256,6 +15273,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             [
               "740",
               1,
+            ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
             ],
           ],
         },
@@ -15267,22 +15292,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -15293,6 +15311,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             [
               "740",
               1,
+            ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
             ],
           ],
         },
@@ -15310,9 +15336,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       },
     ],
     "posts": 2,
+    "textilePosts": [
+      {
+        "H": 2540,
+        "qty": 5,
+      },
+    ],
     "wallFeet": 1,
   },
-  "gross": 52208.7,
+  "gross": 55001.299999999996,
   "groups": [
     {
       "cost": 457.36,
@@ -15403,13 +15435,13 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       "sum": 1650,
     },
     {
-      "cost": 25114.743499999997,
+      "cost": 25754.2956,
       "id": "prof",
       "lines": [
         {
           "artnr": "8000",
-          "cost": 4102.857029999999,
-          "dg": 0.5714136602945786,
+          "cost": 4308.903299999999,
+          "dg": 0.5869136899626115,
           "drawn": [
             "t1",
             "t4",
@@ -15420,7 +15452,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 1925 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3191,
+          "price": 3477,
           "qty": 3,
           "quote": {
             "key": "tekstil:1925 × 2540 mm",
@@ -15428,7 +15460,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 1925 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 9573,
+          "sum": 10431,
           "time": {
             "demontering": 12,
             "forhåndsmontering": 90,
@@ -15442,11 +15474,11 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "uses": [
             {
               "id": "43TX",
-              "qty": 7.62,
+              "qty": 15.24,
             },
             {
               "id": "43TX-kapp",
-              "qty": 11.448,
+              "qty": 11.55,
             },
             {
               "id": "kapp-43TX",
@@ -15465,6 +15497,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 3,
             },
             {
+              "id": "bolt-overstykke",
+              "qty": 6,
+            },
+            {
               "id": "montering-ramme-kobling",
               "qty": 12,
             },
@@ -15473,15 +15509,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 3,
             },
             {
-              "id": "92LTX",
-              "qty": 3.7889999999999997,
+              "id": "194-stolpe",
+              "qty": 3.81,
             },
           ],
         },
         {
           "artnr": "8000",
-          "cost": 1626.27802,
-          "dg": 0.5244801111111111,
+          "cost": 1763.6422,
+          "dg": 0.5580951641192683,
           "drawn": [
             "t2",
           ],
@@ -15490,7 +15526,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 2880 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3420,
+          "price": 3991,
           "qty": 1,
           "quote": {
             "key": "tekstil:2880 × 2540 mm",
@@ -15498,131 +15534,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 2880 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 3420,
-          "time": {
-            "demontering": 4,
-            "forhåndsmontering": 30,
-            "montering": 8,
-            "plukk": 3,
-            "transport": 2,
-            "vask": 2,
-          },
-          "transfer": "leie",
-          "unit": "stk",
-          "uses": [
-            {
-              "id": "43TX-kapp",
-              "qty": 5.692,
-            },
-            {
-              "id": "kapp-43TX",
-              "qty": 2,
-            },
-            {
-              "id": "kapptillegg-ramme",
-              "qty": 1,
-            },
-            {
-              "id": "617",
-              "qty": 4,
-            },
-            {
-              "id": "montering-ramme-kobling",
-              "qty": 4,
-            },
-            {
-              "id": "handtering-ramme",
-              "qty": 1,
-            },
-            {
-              "id": "92LTX",
-              "qty": 2.526,
-            },
-          ],
-        },
-        {
-          "artnr": "8000",
-          "cost": 1308.03802,
-          "dg": 0.5588404654300169,
-          "drawn": [
-            "t3",
-          ],
-          "foga": true,
-          "group": "prof.tekstil",
-          "name": "Tekstilramme, leie, 1905 × 2540 mm, på vegg",
-          "payer": "utstiller",
-          "placeholder": false,
-          "price": 2965,
-          "qty": 1,
-          "quote": {
-            "key": "tekstil:1905 × 2540 mm",
-            "lead": true,
-            "name": "Tekstilvegg 1905 × 2540 mm",
-          },
-          "strategy": "sum",
-          "sum": 2965,
-          "time": {
-            "demontering": 4,
-            "forhåndsmontering": 30,
-            "montering": 8,
-            "plukk": 3,
-            "transport": 2,
-            "vask": 2,
-          },
-          "transfer": "leie",
-          "unit": "stk",
-          "uses": [
-            {
-              "id": "43TX-kapp",
-              "qty": 3.742,
-            },
-            {
-              "id": "kapp-43TX",
-              "qty": 2,
-            },
-            {
-              "id": "kapptillegg-ramme",
-              "qty": 1,
-            },
-            {
-              "id": "617",
-              "qty": 4,
-            },
-            {
-              "id": "montering-ramme-kobling",
-              "qty": 4,
-            },
-            {
-              "id": "handtering-ramme",
-              "qty": 1,
-            },
-            {
-              "id": "92LTX",
-              "qty": 2.526,
-            },
-          ],
-        },
-        {
-          "artnr": "8000",
-          "cost": 1049.37901,
-          "dg": 0.6164550402046783,
-          "drawn": [
-            "t6",
-          ],
-          "foga": true,
-          "group": "prof.tekstil",
-          "name": "Tekstilramme, leie, 950 × 2540 mm, på vegg",
-          "payer": "utstiller",
-          "placeholder": false,
-          "price": 2736,
-          "qty": 1,
-          "quote": {
-            "key": "tekstil:950 × 2540 mm",
-            "lead": true,
-            "name": "Tekstilvegg 950 × 2540 mm",
-          },
-          "strategy": "sum",
-          "sum": 2736,
+          "sum": 3991,
           "time": {
             "demontering": 4,
             "forhåndsmontering": 30,
@@ -15636,11 +15548,151 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "uses": [
             {
               "id": "43TX",
-              "qty": 2.54,
+              "qty": 5.08,
             },
             {
               "id": "43TX-kapp",
-              "qty": 1.866,
+              "qty": 5.76,
+            },
+            {
+              "id": "kapp-43TX",
+              "qty": 2,
+            },
+            {
+              "id": "kapptillegg-ramme",
+              "qty": 1,
+            },
+            {
+              "id": "617",
+              "qty": 4,
+            },
+            {
+              "id": "bolt-overstykke",
+              "qty": 4,
+            },
+            {
+              "id": "montering-ramme-kobling",
+              "qty": 4,
+            },
+            {
+              "id": "handtering-ramme",
+              "qty": 1,
+            },
+            {
+              "id": "194-stolpe",
+              "qty": 2.54,
+            },
+          ],
+        },
+        {
+          "artnr": "8000",
+          "cost": 1445.4022,
+          "dg": 0.5912324095022624,
+          "drawn": [
+            "t3",
+          ],
+          "foga": true,
+          "group": "prof.tekstil",
+          "name": "Tekstilramme, leie, 1905 × 2540 mm, på vegg",
+          "payer": "utstiller",
+          "placeholder": false,
+          "price": 3536,
+          "qty": 1,
+          "quote": {
+            "key": "tekstil:1905 × 2540 mm",
+            "lead": true,
+            "name": "Tekstilvegg 1905 × 2540 mm",
+          },
+          "strategy": "sum",
+          "sum": 3536,
+          "time": {
+            "demontering": 4,
+            "forhåndsmontering": 30,
+            "montering": 8,
+            "plukk": 3,
+            "transport": 2,
+            "vask": 2,
+          },
+          "transfer": "leie",
+          "unit": "stk",
+          "uses": [
+            {
+              "id": "43TX",
+              "qty": 5.08,
+            },
+            {
+              "id": "43TX-kapp",
+              "qty": 3.81,
+            },
+            {
+              "id": "kapp-43TX",
+              "qty": 2,
+            },
+            {
+              "id": "kapptillegg-ramme",
+              "qty": 1,
+            },
+            {
+              "id": "617",
+              "qty": 4,
+            },
+            {
+              "id": "bolt-overstykke",
+              "qty": 4,
+            },
+            {
+              "id": "montering-ramme-kobling",
+              "qty": 4,
+            },
+            {
+              "id": "handtering-ramme",
+              "qty": 1,
+            },
+            {
+              "id": "194-stolpe",
+              "qty": 2.54,
+            },
+          ],
+        },
+        {
+          "artnr": "8000",
+          "cost": 1118.0611000000001,
+          "dg": 0.6300261085373924,
+          "drawn": [
+            "t6",
+          ],
+          "foga": true,
+          "group": "prof.tekstil",
+          "name": "Tekstilramme, leie, 950 × 2540 mm, på vegg",
+          "payer": "utstiller",
+          "placeholder": false,
+          "price": 3022,
+          "qty": 1,
+          "quote": {
+            "key": "tekstil:950 × 2540 mm",
+            "lead": true,
+            "name": "Tekstilvegg 950 × 2540 mm",
+          },
+          "strategy": "sum",
+          "sum": 3022,
+          "time": {
+            "demontering": 4,
+            "forhåndsmontering": 30,
+            "montering": 8,
+            "plukk": 3,
+            "transport": 2,
+            "vask": 2,
+          },
+          "transfer": "leie",
+          "unit": "stk",
+          "uses": [
+            {
+              "id": "43TX",
+              "qty": 5.08,
+            },
+            {
+              "id": "43TX-kapp",
+              "qty": 1.9,
             },
             {
               "id": "kapp-43TX",
@@ -15659,6 +15711,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
+              "id": "bolt-overstykke",
+              "qty": 2,
+            },
+            {
               "id": "montering-ramme-kobling",
               "qty": 4,
             },
@@ -15667,37 +15723,33 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "92LTX",
-              "qty": 1.263,
+              "id": "194-stolpe",
+              "qty": 1.27,
             },
           ],
         },
         {
           "artnr": "8000",
-          "cost": 2813.1580199999994,
-          "dg": 0.5816243277810828,
+          "cost": 2950.5222,
+          "dg": 0.5955972861842106,
           "drawn": [
             "f1",
             "f2",
           ],
           "foga": true,
           "group": "prof.tekstil",
-          "name": "Tekstilramme, leie, 1925/1965 × 2540 mm, på fotplater",
+          "name": "Tekstilramme, leie, 1925 × 2540 mm, på fotplater",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3362,
+          "price": 3648,
           "qty": 2,
           "quote": {
-            "key": "tekstil:1925/1965 × 2540 mm",
+            "key": "tekstil:1925 × 2540 mm",
             "lead": true,
-            "name": "Tekstilvegg 1925/1965 × 2540 mm",
-            "sides": [
-              "side A 1925 × 2540 mm",
-              "side B 1965 × 2540 mm",
-            ],
+            "name": "Tekstilvegg 1925 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 6724,
+          "sum": 7296,
           "time": {
             "demontering": 8,
             "forhåndsmontering": 60,
@@ -15711,11 +15763,11 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "uses": [
             {
               "id": "43TX",
-              "qty": 5.08,
+              "qty": 10.16,
             },
             {
               "id": "43TX-kapp",
-              "qty": 7.632,
+              "qty": 7.7,
             },
             {
               "id": "kapp-43TX",
@@ -15734,6 +15786,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 2,
             },
             {
+              "id": "bolt-overstykke",
+              "qty": 4,
+            },
+            {
               "id": "montering-ramme-kobling",
               "qty": 8,
             },
@@ -15742,45 +15798,45 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 2,
             },
             {
-              "id": "92LTX",
-              "qty": 2.526,
+              "id": "194-stolpe",
+              "qty": 2.54,
             },
           ],
         },
         {
           "artnr": "8040",
-          "cost": 4257.4196999999995,
-          "dg": 0.43433518016581635,
+          "cost": 9933.9793,
+          "dg": 0.43488865565340074,
           "foga": true,
           "group": "prof.tekstil",
-          "meta": "3 duker · 1925 × 2540 mm",
+          "meta": "7 duker · 1925 × 2540 mm",
           "name": "Tekstil med trykk",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 512,
-          "qty": 14.7,
+          "price": 514,
+          "qty": 34.2,
           "quote": {
             "key": "tekstil:1925 × 2540 mm",
             "lead": false,
             "name": "Tekstilvegg 1925 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 7526.4,
+          "sum": 17578.800000000003,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
-            "demontering": 53.58,
-            "montering": 107.16,
+            "demontering": 125.02,
+            "montering": 250.04,
           },
           "transfer": "blandet",
           "unit": "m²",
           "uses": [
             {
               "id": "trykk",
-              "qty": 15.2091,
+              "qty": 35.4879,
             },
             {
               "id": "montering-tekstil-omkrets",
-              "qty": 26.79,
+              "qty": 62.51,
             },
           ],
         },
@@ -15895,50 +15951,9 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             },
           ],
         },
-        {
-          "artnr": "8040",
-          "cost": 5723.828399999999,
-          "dg": 0.4342813259799562,
-          "foga": true,
-          "group": "prof.tekstil",
-          "meta": "4 duker · 1925/1965 × 2540 mm",
-          "name": "Tekstil med trykk",
-          "payer": "utstiller",
-          "placeholder": false,
-          "price": 511,
-          "qty": 19.8,
-          "quote": {
-            "key": "tekstil:1925/1965 × 2540 mm",
-            "lead": false,
-            "name": "Tekstilvegg 1925/1965 × 2540 mm",
-            "sides": [
-              "side A 1925 × 2540 mm",
-              "side B 1965 × 2540 mm",
-            ],
-          },
-          "strategy": "sum",
-          "sum": 10117.800000000001,
-          "terms": "Kjøp av tekstil, montering inkludert",
-          "time": {
-            "demontering": 71.75999999999999,
-            "montering": 143.51999999999998,
-          },
-          "transfer": "blandet",
-          "unit": "m²",
-          "uses": [
-            {
-              "id": "trykk",
-              "qty": 20.4852,
-            },
-            {
-              "id": "montering-tekstil-omkrets",
-              "qty": 35.879999999999995,
-            },
-          ],
-        },
       ],
       "name": "Profilering",
-      "sum": 50558.7,
+      "sum": 53351.299999999996,
     },
   ],
   "hooks": [],
@@ -15962,11 +15977,11 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     "roomWallLm": 0,
     "standWallLm": 10,
     "swapLm": 0,
-    "textileM2": 50.800200000000004,
+    "textileM2": 50.5938,
     "time": {
-      "demontering": 219.6,
+      "demontering": 219.28000000000003,
       "forhåndsmontering": 240,
-      "montering": 434.78,
+      "montering": 434.14,
       "plukk": 27.21,
       "transport": 19.21,
       "vask": 20.57,
@@ -15975,9 +15990,9 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     "wallSupports": 1,
   },
   "margin": {
-    "cost": 26615.777539847993,
-    "db": 25592.922460152004,
-    "dg": 0.4902041701891065,
+    "cost": 27255.329639848,
+    "db": 27745.970360151994,
+    "dg": 0.5044602647601419,
     "order": [
       {
         "cost": 527.5077279999999,
@@ -16001,7 +16016,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 52208.7,
+    "sum": 55001.299999999996,
     "unknown": 0,
   },
   "organiser": {
@@ -16161,13 +16176,8 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     ],
   ],
   "production": {
-    "area": 50.800200000000004,
-    "cornerPosts": [
-      {
-        "H": 2526,
-        "qty": 5,
-      },
-    ],
+    "area": 50.5938,
+    "cornerPosts": [],
     "doors": [],
     "free": [
       {
@@ -16175,7 +16185,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "braceLength": 2460,
         "braces": [],
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
         "faces": [
@@ -16194,24 +16204,24 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "pos": "T6A",
             "printArea": 5.0697,
             "pw": 1965,
-            "start": 20,
+            "start": 0,
           },
           {
             "H": 2540,
-            "W": 1965,
-            "area": 4.9911,
+            "W": 1925,
+            "area": 4.8895,
             "face": "b",
             "fh": 258,
-            "fileName": "Firma_T6B_1965x2540mm.pdf",
+            "fileName": "Firma_T6B_1925x2540mm.pdf",
             "fill": "print",
-            "fw": 200.5,
+            "fw": 196.5,
             "motif": null,
-            "perimeter": 9.01,
+            "perimeter": 8.93,
             "ph": 2580,
             "pos": "T6B",
-            "printArea": 5.1729,
-            "pw": 2005,
-            "start": -20,
+            "printArea": 5.0697,
+            "pw": 1965,
+            "start": 0,
           },
         ],
         "foot": {
@@ -16219,30 +16229,23 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "along": 400,
           "code": "740",
         },
-        "length": 1945,
+        "length": 1925,
         "mount": "fotplater",
-        "nCorners": 1,
+        "nCorners": 0,
         "parts": {
           "braces": {
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -16254,27 +16257,37 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "740",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "pos": "T6",
+        "postShare": 0.5,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
+        "railStart": 0,
         "spliceCode": "609",
+        "start": 20,
         "supports": [
-          1745,
+          1725,
         ],
         "textileId": "f1",
         "top": 2540,
-        "uprights": 1,
+        "uprights": 2,
       },
       {
         "H": 2540,
         "braceLength": 2460,
         "braces": [],
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
         "faces": [
@@ -16293,24 +16306,24 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "pos": "T8A",
             "printArea": 5.0697,
             "pw": 1965,
-            "start": 20,
+            "start": 0,
           },
           {
             "H": 2540,
-            "W": 1965,
-            "area": 4.9911,
+            "W": 1925,
+            "area": 4.8895,
             "face": "b",
             "fh": 258,
-            "fileName": "Firma_T8B_1965x2540mm.pdf",
+            "fileName": "Firma_T8B_1925x2540mm.pdf",
             "fill": "print",
-            "fw": 200.5,
+            "fw": 196.5,
             "motif": null,
-            "perimeter": 9.01,
+            "perimeter": 8.93,
             "ph": 2580,
             "pos": "T8B",
-            "printArea": 5.1729,
-            "pw": 2005,
-            "start": -20,
+            "printArea": 5.0697,
+            "pw": 1965,
+            "start": 0,
           },
         ],
         "foot": {
@@ -16318,30 +16331,23 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "along": 400,
           "code": "740",
         },
-        "length": 1945,
+        "length": 1925,
         "mount": "fotplater",
-        "nCorners": 1,
+        "nCorners": 0,
         "parts": {
           "braces": {
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -16353,24 +16359,34 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "740",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "pos": "T8",
+        "postShare": 0.5,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
+        "railStart": 0,
         "spliceCode": "609",
+        "start": 20,
         "supports": [
-          1745,
+          1725,
         ],
         "textileId": "f2",
         "top": 2540,
-        "uprights": 1,
+        "uprights": 2,
       },
     ],
-    "freeLm": 3.89,
-    "lm": 58.25000000000001,
+    "freeLm": 3.85,
+    "lm": 84.06,
     "pieces": [
       {
         "H": 2540,
@@ -16380,15 +16396,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "Firma_T1_1925x2540mm.pdf",
         "fill": "print",
         "fw": 196.5,
-        "lm": 6.356,
+        "lm": 8.93,
         "motif": "hoved",
         "mount": "vegg",
         "parts": {
@@ -16396,22 +16412,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -16423,19 +16432,32 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T1",
+        "postShare": 0.5,
         "pw": 1965,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 2000,
         "textileId": "t1",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Venstre",
       },
       {
@@ -16446,15 +16468,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
-          "to": true,
+          "from": false,
+          "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "Firma_T2_2880x2540mm.pdf",
         "fill": "print",
         "fw": 292,
-        "lm": 5.692,
+        "lm": 10.84,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -16462,17 +16484,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              2846,
-              2,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              2846,
+              2880,
+              2,
+            ],
+            [
+              2540,
               2,
             ],
           ],
@@ -16481,19 +16500,32 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "617",
               4,
             ],
+            [
+              "bolt-m8-tbd",
+              4,
+            ],
+            [
+              "505",
+              4,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T2",
+        "postShare": 1,
         "pw": 2920,
         "railCuts": [
-          2846,
+          2880,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 3000,
         "textileId": "t2",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 20,
+        },
         "wall": "Bak",
       },
       {
@@ -16504,15 +16536,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
-          "to": true,
+          "from": false,
+          "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "Firma_T3_1905x2540mm.pdf",
         "fill": "print",
         "fw": 194.5,
-        "lm": 3.742,
+        "lm": 8.89,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -16520,17 +16552,14 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1871,
-              2,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1871,
+              1905,
+              2,
+            ],
+            [
+              2540,
               2,
             ],
           ],
@@ -16539,19 +16568,32 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "617",
               4,
             ],
+            [
+              "bolt-m8-tbd",
+              4,
+            ],
+            [
+              "505",
+              4,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T3",
+        "postShare": 1,
         "pw": 1945,
         "railCuts": [
-          1871,
+          1905,
         ],
-        "railStart": 37,
-        "runAt": 3040,
+        "railStart": 0,
+        "runAt": 3060,
         "span": 2000,
         "textileId": "t3",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 20,
+        },
         "wall": "Bak",
       },
       {
@@ -16562,15 +16604,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "Firma_T4_1925x2540mm.pdf",
         "fill": "print",
         "fw": 196.5,
-        "lm": 6.356,
+        "lm": 8.93,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -16578,22 +16620,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -16605,19 +16640,32 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T4",
+        "postShare": 0.5,
         "pw": 1965,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 2000,
         "textileId": "t4",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Innervegg",
       },
       {
@@ -16628,15 +16676,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "Firma_T5_1925x2540mm.pdf",
         "fill": "print",
         "fw": 196.5,
-        "lm": 6.356,
+        "lm": 8.93,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -16644,22 +16692,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -16671,19 +16712,32 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T5",
+        "postShare": 0.5,
         "pw": 1965,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 2000,
         "textileId": "t5",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Innervegg",
       },
       {
@@ -16694,15 +16748,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "Firma_T7_950x2540mm.pdf",
         "fill": "print",
         "fw": 99,
-        "lm": 4.406,
+        "lm": 6.98,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -16710,22 +16764,15 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              933,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              933,
+              950,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -16737,26 +16784,78 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T7",
+        "postShare": 0.5,
         "pw": 990,
         "railCuts": [
-          933,
+          950,
         ],
-        "railStart": 37,
-        "runAt": 3015,
+        "railStart": 0,
+        "runAt": 3035,
         "span": 1000,
         "textileId": "t6",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Venstre",
       },
     ],
-    "textilePosts": [],
+    "textilePosts": [
+      {
+        "H": 2540,
+        "floor": true,
+        "p": [
+          0.04,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "floor": true,
+        "p": [
+          2.96,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "floor": true,
+        "p": [
+          3.04,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "p": [
+          4.985,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "p": [
+          0.04,
+          3.015,
+        ],
+      },
+    ],
     "textileWires": [],
   },
-  "sum": 52208.7,
+  "sum": 55001.299999999996,
   "wallSupports": [
     {
       "at": [
@@ -16847,27 +16946,27 @@ exports[`15-tekstilhjorner.json > variant A > picking list 1`] = `
   },
   {
     "code": "873 805 22",
-    "detail": "2 × 2846 · 6 × 2540 · 10 × 1908 · 2 × 1871 · 2 × 933 mm · 10 × 1908 og 2 × 933 har én butt ende · 2 × 2846 og 2 × 1871 har to butte ender, resten gjæret",
+    "detail": "2 × 2880 · 16 × 2540 · 10 × 1925 · 2 × 1905 · 2 × 950 mm",
     "group": "prof.tekstil",
-    "key": "43TX · Tekstilprofil|2 × 2846 · 6 × 2540 · 10 × 1908 · 2 × 1871 · 2 × 933 mm · 10 × 1908 og 2 × 933 har én butt ende · 2 × 2846 og 2 × 1871 har to butte ender, resten gjæret",
-    "lm": 45.62,
+    "key": "43TX · Tekstilprofil|2 × 2880 · 16 × 2540 · 10 × 1925 · 2 × 1905 · 2 × 950 mm",
+    "lm": 71.36000000000001,
     "nobb": true,
     "note": undefined,
     "preassembled": false,
-    "qty": "22 stk",
+    "qty": "32 stk",
     "title": "43TX · Tekstilprofil",
   },
   {
-    "code": "873 809 22",
-    "detail": "5 × 2526 mm",
+    "code": "873 074 22",
+    "detail": "5 × 2540 mm",
     "group": "prof.tekstil",
-    "key": "92LTX · Tekstilprofil, hjørne|5 × 2526 mm",
-    "lm": 12.63,
+    "key": "Stolpe 194|5 × 2540 mm",
+    "lm": undefined,
     "nobb": true,
-    "note": undefined,
-    "preassembled": false,
+    "note": "koblingspunkt for tekstilvegger",
+    "preassembled": true,
     "qty": "5 stk",
-    "title": "92LTX · Tekstilprofil, hjørne",
+    "title": "Stolpe 194",
   },
   {
     "code": "871 045 92",
@@ -16892,6 +16991,30 @@ exports[`15-tekstilhjorner.json > variant A > picking list 1`] = `
     "preassembled": false,
     "qty": "4 stk",
     "title": "520 · Universalbrakett / hyllebrakett",
+  },
+  {
+    "code": "",
+    "detail": "",
+    "group": "prof.tekstil",
+    "key": "bolt-m8-tbd · Gjennomgående bolt M8 (art.nr avklares)|",
+    "lm": undefined,
+    "nobb": false,
+    "note": undefined,
+    "preassembled": false,
+    "qty": "20 stk",
+    "title": "bolt-m8-tbd · Gjennomgående bolt M8 (art.nr avklares)",
+  },
+  {
+    "code": "876 505 22",
+    "detail": "",
+    "group": "prof.tekstil",
+    "key": "505 · Mutter M8 for standard kanal, med fjærkule|",
+    "lm": undefined,
+    "nobb": true,
+    "note": undefined,
+    "preassembled": false,
+    "qty": "20 stk",
+    "title": "505 · Mutter M8 for standard kanal, med fjærkule",
   },
   {
     "code": "876 740 92",
@@ -16955,7 +17078,7 @@ exports[`15-tekstilhjorner.json > variant A > picking list 1`] = `
   },
   {
     "code": "T6B",
-    "detail": "2005 × 2580 mm inkl. bleed · T6 frittstående, side B",
+    "detail": "1965 × 2580 mm inkl. bleed · T6 frittstående, side B",
     "group": "prof.tekstil",
     "key": "textile|T6B",
     "qty": "1 stk",
@@ -16979,7 +17102,7 @@ exports[`15-tekstilhjorner.json > variant A > picking list 1`] = `
   },
   {
     "code": "T8B",
-    "detail": "2005 × 2580 mm inkl. bleed · T8 frittstående, side B",
+    "detail": "1965 × 2580 mm inkl. bleed · T8 frittstående, side B",
     "group": "prof.tekstil",
     "key": "textile|T8B",
     "qty": "1 stk",
@@ -16992,13 +17115,8 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
 {
   "foil": [],
   "production": {
-    "area": 50.800200000000004,
-    "cornerPosts": [
-      {
-        "H": 2526,
-        "qty": 5,
-      },
-    ],
+    "area": 50.5938,
+    "cornerPosts": [],
     "doors": [],
     "free": [
       {
@@ -17006,7 +17124,7 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "braceLength": 2460,
         "braces": [],
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
         "faces": [
@@ -17025,24 +17143,24 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "pos": "T6A",
             "printArea": 5.0697,
             "pw": 1965,
-            "start": 20,
+            "start": 0,
           },
           {
             "H": 2540,
-            "W": 1965,
-            "area": 4.9911,
+            "W": 1925,
+            "area": 4.8895,
             "face": "b",
             "fh": 258,
-            "fileName": "TekstilAS_T6B_1965x2540mm.pdf",
+            "fileName": "TekstilAS_T6B_1925x2540mm.pdf",
             "fill": "print",
-            "fw": 200.5,
+            "fw": 196.5,
             "motif": null,
-            "perimeter": 9.01,
+            "perimeter": 8.93,
             "ph": 2580,
             "pos": "T6B",
-            "printArea": 5.1729,
-            "pw": 2005,
-            "start": -20,
+            "printArea": 5.0697,
+            "pw": 1965,
+            "start": 0,
           },
         ],
         "foot": {
@@ -17050,30 +17168,23 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
           "along": 400,
           "code": "740",
         },
-        "length": 1945,
+        "length": 1925,
         "mount": "fotplater",
-        "nCorners": 1,
+        "nCorners": 0,
         "parts": {
           "braces": {
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -17085,27 +17196,37 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "740",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "pos": "T6",
+        "postShare": 0.5,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
+        "railStart": 0,
         "spliceCode": "609",
+        "start": 20,
         "supports": [
-          1745,
+          1725,
         ],
         "textileId": "f1",
         "top": 2540,
-        "uprights": 1,
+        "uprights": 2,
       },
       {
         "H": 2540,
         "braceLength": 2460,
         "braces": [],
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
         "faces": [
@@ -17124,24 +17245,24 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "pos": "T8A",
             "printArea": 5.0697,
             "pw": 1965,
-            "start": 20,
+            "start": 0,
           },
           {
             "H": 2540,
-            "W": 1965,
-            "area": 4.9911,
+            "W": 1925,
+            "area": 4.8895,
             "face": "b",
             "fh": 258,
-            "fileName": "TekstilAS_T8B_1965x2540mm.pdf",
+            "fileName": "TekstilAS_T8B_1925x2540mm.pdf",
             "fill": "print",
-            "fw": 200.5,
+            "fw": 196.5,
             "motif": null,
-            "perimeter": 9.01,
+            "perimeter": 8.93,
             "ph": 2580,
             "pos": "T8B",
-            "printArea": 5.1729,
-            "pw": 2005,
-            "start": -20,
+            "printArea": 5.0697,
+            "pw": 1965,
+            "start": 0,
           },
         ],
         "foot": {
@@ -17149,30 +17270,23 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
           "along": 400,
           "code": "740",
         },
-        "length": 1945,
+        "length": 1925,
         "mount": "fotplater",
-        "nCorners": 1,
+        "nCorners": 0,
         "parts": {
           "braces": {
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -17184,24 +17298,34 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "740",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "pos": "T8",
+        "postShare": 0.5,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
+        "railStart": 0,
         "spliceCode": "609",
+        "start": 20,
         "supports": [
-          1745,
+          1725,
         ],
         "textileId": "f2",
         "top": 2540,
-        "uprights": 1,
+        "uprights": 2,
       },
     ],
-    "freeLm": 3.89,
-    "lm": 58.25000000000001,
+    "freeLm": 3.85,
+    "lm": 84.06,
     "pieces": [
       {
         "H": 2540,
@@ -17211,15 +17335,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "TekstilAS_T1_1925x2540mm.pdf",
         "fill": "print",
         "fw": 196.5,
-        "lm": 6.356,
+        "lm": 8.93,
         "motif": "hoved",
         "mount": "vegg",
         "parts": {
@@ -17227,22 +17351,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -17254,19 +17371,32 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T1",
+        "postShare": 0.5,
         "pw": 1965,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 2000,
         "textileId": "t1",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Venstre",
       },
       {
@@ -17277,15 +17407,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
-          "to": true,
+          "from": false,
+          "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "TekstilAS_T2_2880x2540mm.pdf",
         "fill": "print",
         "fw": 292,
-        "lm": 5.692,
+        "lm": 10.84,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -17293,17 +17423,14 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              2846,
-              2,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              2846,
+              2880,
+              2,
+            ],
+            [
+              2540,
               2,
             ],
           ],
@@ -17312,19 +17439,32 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "617",
               4,
             ],
+            [
+              "bolt-m8-tbd",
+              4,
+            ],
+            [
+              "505",
+              4,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T2",
+        "postShare": 1,
         "pw": 2920,
         "railCuts": [
-          2846,
+          2880,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 3000,
         "textileId": "t2",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 20,
+        },
         "wall": "Bak",
       },
       {
@@ -17335,15 +17475,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
-          "to": true,
+          "from": false,
+          "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "TekstilAS_T3_1905x2540mm.pdf",
         "fill": "print",
         "fw": 194.5,
-        "lm": 3.742,
+        "lm": 8.89,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -17351,17 +17491,14 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1871,
-              2,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1871,
+              1905,
+              2,
+            ],
+            [
+              2540,
               2,
             ],
           ],
@@ -17370,19 +17507,32 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "617",
               4,
             ],
+            [
+              "bolt-m8-tbd",
+              4,
+            ],
+            [
+              "505",
+              4,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T3",
+        "postShare": 1,
         "pw": 1945,
         "railCuts": [
-          1871,
+          1905,
         ],
-        "railStart": 37,
-        "runAt": 3040,
+        "railStart": 0,
+        "runAt": 3060,
         "span": 2000,
         "textileId": "t3",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 20,
+        },
         "wall": "Bak",
       },
       {
@@ -17393,15 +17543,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "TekstilAS_T4_1925x2540mm.pdf",
         "fill": "print",
         "fw": 196.5,
-        "lm": 6.356,
+        "lm": 8.93,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -17409,22 +17559,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -17436,19 +17579,32 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T4",
+        "postShare": 0.5,
         "pw": 1965,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 2000,
         "textileId": "t4",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Innervegg",
       },
       {
@@ -17459,15 +17615,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "TekstilAS_T5_1925x2540mm.pdf",
         "fill": "print",
         "fw": 196.5,
-        "lm": 6.356,
+        "lm": 8.93,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -17475,22 +17631,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              1908,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              1908,
+              1925,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -17502,19 +17651,32 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T5",
+        "postShare": 0.5,
         "pw": 1965,
         "railCuts": [
-          1908,
+          1925,
         ],
-        "railStart": 37,
-        "runAt": 40,
+        "railStart": 0,
+        "runAt": 60,
         "span": 2000,
         "textileId": "t5",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Innervegg",
       },
       {
@@ -17525,15 +17687,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
         "braceAt": [],
         "braces": null,
         "corners": {
-          "from": true,
+          "from": false,
           "to": false,
         },
-        "faceStart": 20,
+        "faceStart": 0,
         "fh": 258,
         "fileName": "TekstilAS_T7_950x2540mm.pdf",
         "fill": "print",
         "fw": 99,
-        "lm": 4.406,
+        "lm": 6.98,
         "motif": null,
         "mount": "vegg",
         "parts": {
@@ -17541,22 +17703,15 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
             "length": 0,
             "qty": 0,
           },
-          "butt": [
-            [
-              933,
-              1,
-              2,
-            ],
-          ],
           "couplings": 4,
           "cuts": [
             [
-              933,
+              950,
               2,
             ],
             [
               2540,
-              1,
+              2,
             ],
           ],
           "loose": [
@@ -17568,23 +17723,75 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               "520",
               1,
             ],
+            [
+              "bolt-m8-tbd",
+              2,
+            ],
+            [
+              "505",
+              2,
+            ],
           ],
         },
         "ph": 2580,
         "pos": "T7",
+        "postShare": 0.5,
         "pw": 990,
         "railCuts": [
-          933,
+          950,
         ],
-        "railStart": 37,
-        "runAt": 3015,
+        "railStart": 0,
+        "runAt": 3035,
         "span": 1000,
         "textileId": "t6",
         "top": 2540,
+        "trim": {
+          "from": 20,
+          "to": 0,
+        },
         "wall": "Venstre",
       },
     ],
-    "textilePosts": [],
+    "textilePosts": [
+      {
+        "H": 2540,
+        "floor": true,
+        "p": [
+          0.04,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "floor": true,
+        "p": [
+          2.96,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "floor": true,
+        "p": [
+          3.04,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "p": [
+          4.985,
+          0.04,
+        ],
+      },
+      {
+        "H": 2540,
+        "p": [
+          0.04,
+          3.015,
+        ],
+      },
+    ],
     "textileWires": [],
   },
   "textile": [
@@ -17662,14 +17869,14 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
     },
     {
       "H": 2540,
-      "W": 1965,
+      "W": 1925,
       "fh": 258,
-      "fileName": "TekstilAS_T6B_1965x2540mm.pdf",
+      "fileName": "TekstilAS_T6B_1925x2540mm.pdf",
       "fill": "print",
-      "fw": 200.5,
+      "fw": 196.5,
       "ph": 2580,
       "pos": "T6B",
-      "pw": 2005,
+      "pw": 1965,
       "where": "T6 frittstående, side B",
     },
     {
@@ -17698,14 +17905,14 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
     },
     {
       "H": 2540,
-      "W": 1965,
+      "W": 1925,
       "fh": 258,
-      "fileName": "TekstilAS_T8B_1965x2540mm.pdf",
+      "fileName": "TekstilAS_T8B_1925x2540mm.pdf",
       "fill": "print",
-      "fw": 200.5,
+      "fw": 196.5,
       "ph": 2580,
       "pos": "T8B",
-      "pw": 2005,
+      "pw": 1965,
       "where": "T8 frittstående, side B",
     },
   ],
@@ -17803,13 +18010,13 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
     "sum": 1650,
   },
   {
-    "cost": 25114.743499999997,
+    "cost": 25754.2956,
     "id": "prof",
     "lines": [
       {
-        "artnr": "8000+8040",
-        "cost": 8360.276729999998,
-        "dg": 0.5110777729043126,
+        "artnr": "8000+8000+8040",
+        "cost": 17193.4048,
+        "dg": 0.5130147227934221,
         "drawn": [
           "t1",
           "t4",
@@ -17821,15 +18028,15 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1925 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 5699.8,
-        "qty": 3,
+        "price": 7061.160000000001,
+        "qty": 5,
         "quote": {
           "key": "tekstil:1925 × 2540 mm",
           "lead": true,
           "name": "Tekstilvegg 1925 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 17099.4,
+        "sum": 35305.8,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 12,
@@ -17844,11 +18051,11 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "uses": [
           {
             "id": "43TX",
-            "qty": 7.62,
+            "qty": 15.24,
           },
           {
             "id": "43TX-kapp",
-            "qty": 11.448,
+            "qty": 11.55,
           },
           {
             "id": "kapp-43TX",
@@ -17867,6 +18074,10 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
             "qty": 3,
           },
           {
+            "id": "bolt-overstykke",
+            "qty": 6,
+          },
+          {
             "id": "montering-ramme-kobling",
             "qty": 12,
           },
@@ -17875,15 +18086,15 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
             "qty": 3,
           },
           {
-            "id": "92LTX",
-            "qty": 3.7889999999999997,
+            "id": "194-stolpe",
+            "qty": 3.81,
           },
         ],
       },
       {
         "artnr": "8000+8040",
-        "cost": 3609.68922,
-        "dg": 0.47255297280710723,
+        "cost": 3747.0534,
+        "dg": 0.49464531268965706,
         "drawn": [
           "t2",
         ],
@@ -17893,7 +18104,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 2880 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 6843.7,
+        "price": 7414.7,
         "qty": 1,
         "quote": {
           "key": "tekstil:2880 × 2540 mm",
@@ -17901,135 +18112,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 2880 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 6843.7,
-        "terms": "Leie av ramme, kjøp av tekstil",
-        "time": {
-          "demontering": 4,
-          "forhåndsmontering": 30,
-          "montering": 8,
-          "plukk": 3,
-          "transport": 2,
-          "vask": 2,
-        },
-        "transfer": "leie",
-        "unit": "stk",
-        "uses": [
-          {
-            "id": "43TX-kapp",
-            "qty": 5.692,
-          },
-          {
-            "id": "kapp-43TX",
-            "qty": 2,
-          },
-          {
-            "id": "kapptillegg-ramme",
-            "qty": 1,
-          },
-          {
-            "id": "617",
-            "qty": 4,
-          },
-          {
-            "id": "montering-ramme-kobling",
-            "qty": 4,
-          },
-          {
-            "id": "handtering-ramme",
-            "qty": 1,
-          },
-          {
-            "id": "92LTX",
-            "qty": 2.526,
-          },
-        ],
-      },
-      {
-        "artnr": "8000+8040",
-        "cost": 2715.3607199999997,
-        "dg": 0.5023348264359812,
-        "drawn": [
-          "t3",
-        ],
-        "foga": true,
-        "group": "prof.tekstil",
-        "meta": undefined,
-        "name": "Tekstilvegg 1905 × 2540 mm",
-        "payer": "utstiller",
-        "placeholder": false,
-        "price": 5456.2,
-        "qty": 1,
-        "quote": {
-          "key": "tekstil:1905 × 2540 mm",
-          "lead": true,
-          "name": "Tekstilvegg 1905 × 2540 mm",
-        },
-        "strategy": "sum",
-        "sum": 5456.2,
-        "terms": "Leie av ramme, kjøp av tekstil",
-        "time": {
-          "demontering": 4,
-          "forhåndsmontering": 30,
-          "montering": 8,
-          "plukk": 3,
-          "transport": 2,
-          "vask": 2,
-        },
-        "transfer": "leie",
-        "unit": "stk",
-        "uses": [
-          {
-            "id": "43TX-kapp",
-            "qty": 3.742,
-          },
-          {
-            "id": "kapp-43TX",
-            "qty": 2,
-          },
-          {
-            "id": "kapptillegg-ramme",
-            "qty": 1,
-          },
-          {
-            "id": "617",
-            "qty": 4,
-          },
-          {
-            "id": "montering-ramme-kobling",
-            "qty": 4,
-          },
-          {
-            "id": "handtering-ramme",
-            "qty": 1,
-          },
-          {
-            "id": "92LTX",
-            "qty": 2.526,
-          },
-        ],
-      },
-      {
-        "artnr": "8000+8040",
-        "cost": 1892.43041,
-        "dg": 0.5616939017046508,
-        "drawn": [
-          "t6",
-        ],
-        "foga": true,
-        "group": "prof.tekstil",
-        "meta": undefined,
-        "name": "Tekstilvegg 950 × 2540 mm",
-        "payer": "utstiller",
-        "placeholder": false,
-        "price": 4317.6,
-        "qty": 1,
-        "quote": {
-          "key": "tekstil:950 × 2540 mm",
-          "lead": true,
-          "name": "Tekstilvegg 950 × 2540 mm",
-        },
-        "strategy": "sum",
-        "sum": 4317.6,
+        "sum": 7414.7,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -18044,11 +18127,155 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "uses": [
           {
             "id": "43TX",
-            "qty": 2.54,
+            "qty": 5.08,
           },
           {
             "id": "43TX-kapp",
-            "qty": 1.866,
+            "qty": 5.76,
+          },
+          {
+            "id": "kapp-43TX",
+            "qty": 2,
+          },
+          {
+            "id": "kapptillegg-ramme",
+            "qty": 1,
+          },
+          {
+            "id": "617",
+            "qty": 4,
+          },
+          {
+            "id": "bolt-overstykke",
+            "qty": 4,
+          },
+          {
+            "id": "montering-ramme-kobling",
+            "qty": 4,
+          },
+          {
+            "id": "handtering-ramme",
+            "qty": 1,
+          },
+          {
+            "id": "194-stolpe",
+            "qty": 2.54,
+          },
+        ],
+      },
+      {
+        "artnr": "8000+8040",
+        "cost": 2852.7249,
+        "dg": 0.5266915151314042,
+        "drawn": [
+          "t3",
+        ],
+        "foga": true,
+        "group": "prof.tekstil",
+        "meta": undefined,
+        "name": "Tekstilvegg 1905 × 2540 mm",
+        "payer": "utstiller",
+        "placeholder": false,
+        "price": 6027.2,
+        "qty": 1,
+        "quote": {
+          "key": "tekstil:1905 × 2540 mm",
+          "lead": true,
+          "name": "Tekstilvegg 1905 × 2540 mm",
+        },
+        "strategy": "sum",
+        "sum": 6027.2,
+        "terms": "Leie av ramme, kjøp av tekstil",
+        "time": {
+          "demontering": 4,
+          "forhåndsmontering": 30,
+          "montering": 8,
+          "plukk": 3,
+          "transport": 2,
+          "vask": 2,
+        },
+        "transfer": "leie",
+        "unit": "stk",
+        "uses": [
+          {
+            "id": "43TX",
+            "qty": 5.08,
+          },
+          {
+            "id": "43TX-kapp",
+            "qty": 3.81,
+          },
+          {
+            "id": "kapp-43TX",
+            "qty": 2,
+          },
+          {
+            "id": "kapptillegg-ramme",
+            "qty": 1,
+          },
+          {
+            "id": "617",
+            "qty": 4,
+          },
+          {
+            "id": "bolt-overstykke",
+            "qty": 4,
+          },
+          {
+            "id": "montering-ramme-kobling",
+            "qty": 4,
+          },
+          {
+            "id": "handtering-ramme",
+            "qty": 1,
+          },
+          {
+            "id": "194-stolpe",
+            "qty": 2.54,
+          },
+        ],
+      },
+      {
+        "artnr": "8000+8040",
+        "cost": 1961.1125000000002,
+        "dg": 0.5740045833695369,
+        "drawn": [
+          "t6",
+        ],
+        "foga": true,
+        "group": "prof.tekstil",
+        "meta": undefined,
+        "name": "Tekstilvegg 950 × 2540 mm",
+        "payer": "utstiller",
+        "placeholder": false,
+        "price": 4603.6,
+        "qty": 1,
+        "quote": {
+          "key": "tekstil:950 × 2540 mm",
+          "lead": true,
+          "name": "Tekstilvegg 950 × 2540 mm",
+        },
+        "strategy": "sum",
+        "sum": 4603.6,
+        "terms": "Leie av ramme, kjøp av tekstil",
+        "time": {
+          "demontering": 4,
+          "forhåndsmontering": 30,
+          "montering": 8,
+          "plukk": 3,
+          "transport": 2,
+          "vask": 2,
+        },
+        "transfer": "leie",
+        "unit": "stk",
+        "uses": [
+          {
+            "id": "43TX",
+            "qty": 5.08,
+          },
+          {
+            "id": "43TX-kapp",
+            "qty": 1.9,
           },
           {
             "id": "kapp-43TX",
@@ -18067,6 +18294,10 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
+            "id": "bolt-overstykke",
+            "qty": 2,
+          },
+          {
             "id": "montering-ramme-kobling",
             "qty": 4,
           },
@@ -18075,91 +18306,14 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "92LTX",
-            "qty": 1.263,
-          },
-        ],
-      },
-      {
-        "artnr": "8000+8040",
-        "cost": 8536.98642,
-        "dg": 0.49310724388129545,
-        "drawn": [
-          "f1",
-          "f2",
-        ],
-        "foga": true,
-        "group": "prof.tekstil",
-        "meta": undefined,
-        "name": "Tekstilvegg 1925/1965 × 2540 mm",
-        "payer": "utstiller",
-        "placeholder": false,
-        "price": 8420.900000000001,
-        "qty": 2,
-        "quote": {
-          "key": "tekstil:1925/1965 × 2540 mm",
-          "lead": true,
-          "name": "Tekstilvegg 1925/1965 × 2540 mm",
-          "sides": [
-            "side A 1925 × 2540 mm",
-            "side B 1965 × 2540 mm",
-          ],
-        },
-        "strategy": "sum",
-        "sum": 16841.800000000003,
-        "terms": "Leie av ramme, kjøp av tekstil",
-        "time": {
-          "demontering": 8,
-          "forhåndsmontering": 60,
-          "montering": 16,
-          "plukk": 7,
-          "transport": 5,
-          "vask": 5,
-        },
-        "transfer": "leie",
-        "unit": "stk",
-        "uses": [
-          {
-            "id": "43TX",
-            "qty": 5.08,
-          },
-          {
-            "id": "43TX-kapp",
-            "qty": 7.632,
-          },
-          {
-            "id": "kapp-43TX",
-            "qty": 4,
-          },
-          {
-            "id": "kapptillegg-ramme",
-            "qty": 2,
-          },
-          {
-            "id": "617",
-            "qty": 8,
-          },
-          {
-            "id": "fotplate-740",
-            "qty": 2,
-          },
-          {
-            "id": "montering-ramme-kobling",
-            "qty": 8,
-          },
-          {
-            "id": "handtering-ramme",
-            "qty": 2,
-          },
-          {
-            "id": "92LTX",
-            "qty": 2.526,
+            "id": "194-stolpe",
+            "qty": 1.27,
           },
         ],
       },
     ],
     "name": "Profilering",
-    "sum": 50558.7,
+    "sum": 53351.299999999996,
   },
 ]
 `;
