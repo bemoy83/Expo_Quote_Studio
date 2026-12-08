@@ -330,7 +330,7 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
 }
 
 /** Which door a door grip moves. */
-export type DoorKind = 'flex' | 'textile'
+type DoorKind = 'flex' | 'textile'
 
 /** Motor 1 (Bjørn 7.12.2026): every door is moved by one grip in its middle, its leaf and header as one; what differs is
  *  only where it may stand and its steps. Which pen shows it: its product (ui/products/). */

@@ -6,8 +6,6 @@ import { productName } from './products'
 import type { PenName } from './products/types'
 import type { Brush } from './tools'
 
-export { unitPrice } from './products/parts'
-export type { PenName }
 
 /** Name and meta line of what the pen in hand draws. */
 export const penName = (b: Brush | null, motifs: Motif[]): PenName => (b ? productName(b, motifs) : { name: 'Pensel' })

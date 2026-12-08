@@ -41,9 +41,6 @@ export interface BuiltModule extends Module {
  * side on a stand wall or a drawn wall shares it.
  * An opening on a later, overlapping wall still applies to the shared module.
  */
-/** The post of a lower wall (lav vegg), mm, or undefined for a standard or raised one. */
-const lowOf = (w: Wall) => lowPost(w);
-
 export function builtModules(v: Variant): BuiltModule[] {
   const openingAt = new Map<string, Opening>();
   for (const o of openingsOf(v)) openingAt.set(`${o.wallId}#${o.module}`, o);
@@ -67,7 +64,7 @@ export function builtModules(v: Variant): BuiltModule[] {
           // Two walls on one module: the higher raise builds it (V18), and a lower wall only where both are low
           if (raiseLen(w) > (existing.raise?.len ?? 0)) existing.raise = { len: raiseLen(w), ral: v.decor?.[upperLocal(existing.local)]?.ral ?? own };
           if (existing.low !== undefined) {
-            const low = lowOf(w);
+            const low = lowPost(w);
             if (low === undefined) delete existing.low;
             else existing.low = Math.max(existing.low, low);
           }
@@ -80,7 +77,7 @@ export function builtModules(v: Variant): BuiltModule[] {
           // A part keeps the colour of the module it was cut from, and is its own plate for colour and graphics
           const local = plateLocal(w, piece.a, piece.b);
           const plate = v.decor?.[local]?.ral ?? v.decor?.[plateLocal(w, m.a, m.b)]?.ral ?? own;
-          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }), ...(lowOf(w) !== undefined && { low: lowOf(w) }) });
+          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }), ...(lowPost(w) !== undefined && { low: lowPost(w) }) });
           built.add(piece);
         }
       }
