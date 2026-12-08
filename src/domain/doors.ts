@@ -530,7 +530,7 @@ export function doorWindows(r: Rules): { header: DoorWindow; leaf: DoorWindow; f
   const { top, bottom } = r.wall.profile;
   const frame = Math.max(...(fogaPart(RECIPES.door.frame).section ?? [0])) / 1000;
   return {
-    header: { w: r.wall.cc - r.wall.post, y0: lv.header + bottom, y1: wallHeight(r) - top },
+    header: { w: r.wall.span.max - r.wall.post, y0: lv.header + bottom, y1: wallHeight(r) - top },
     leaf: { w: r.door.swing - 2 * frame, y0: lv.leaf + frame, y1: lv.top - frame },
     frame,
   };

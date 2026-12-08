@@ -27,7 +27,7 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
   const fabric = fabricOf(product, o.fabric)
   return {
     name: product?.name ?? (door ? 'Dør' : 'Forheng'),
-    meta: `${where} · ${door ? mm(rules.door.swing) : mm(rules.wall.cc - rules.wall.post)}`,
+    meta: `${where} · ${door ? mm(rules.door.swing) : mm(rules.wall.span.max - rules.wall.post)}`,
     body: (
       <>
         {openingProducts().map((x) => {

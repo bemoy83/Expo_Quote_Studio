@@ -122,7 +122,7 @@ export function wallWhy(
     const printed = printsOn(v, w.id, s).some((f) => f.module === felt.m && !!f.upper === !!felt.upper)
     return foilBlocked(v, rules, w.id, felt.m, s, true, felt.upper) ?? (x.twoFaces && !printed ? 'Fargen gjelder platen på begge sider' : null)
   }
-  if (F?.full) return F.upper ? `Dekker det øvre feltet, ${Math.round(F.width * 1000)} × ${Math.round(F.height * 1000)} mm lysmål` : `Dekker hele platen, ${rules.wall.plate.width} × ${Math.round(feltBox(rules, 0, rules.wall.cc, w).h * 1000)} mm`
+  if (F?.full) return F.upper ? `Dekker det øvre feltet, ${Math.round(F.width * 1000)} × ${Math.round(F.height * 1000)} mm lysmål` : `Dekker hele platen, ${rules.wall.plate.width} × ${Math.round(feltBox(rules, 0, rules.wall.span.max, w).h * 1000)} mm`
   if (T?.fill === 'reuse') return REUSE_NOTE
   if (S) return hintLine(tooHigh(rules, S.y) && highWarning(rules), x.shelves === 1 && offRow(v, S.id) && 'Avviker fra raden') || null
   return null

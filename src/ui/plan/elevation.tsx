@@ -234,7 +234,7 @@ export function ShelfFront({
   const { thickness } = rules.shelf.board
   const t = Math.max(thickness, 3 * u)
   const z = H - y
-  const inset = (rules.wall.cc - rules.shelf.board.width) / 2
+  const inset = (rules.wall.span.max - rules.shelf.board.width) / 2
   const bracket = 0.03
   const half = rules.wall.post / 2
   const spans = brackets ?? [x - inset, x + width + inset].map((px): [number, number] => [px - half, px + half])

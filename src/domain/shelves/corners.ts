@@ -227,7 +227,7 @@ export function shelfSpan(
   layout: Pick<CornerLayout, 'shelves'> = cornerLayout(v, rules),
 ): { a: number; b: number; depth: number; board: BoardKind; corner: CornerShelf | null; at: number } {
   const c = layout.shelves.get(f.id);
-  const inset = (rules.wall.cc - rules.shelf.board.width) / 2;
+  const inset = (rules.wall.span.max - rules.shelf.board.width) / 2;
   const w = v.walls.find((x) => x.id === f.wallId);
   const at = w ? moduleStart(w, f.module) : f.module;
   if (!c) return { a: at + inset, b: at + 1 - inset, depth: rules.shelf.board.depth, board: 'standard', corner: null, at };

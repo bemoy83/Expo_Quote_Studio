@@ -25,7 +25,10 @@ export interface InFrameParams {
 export interface Rules {
   approved: string;
   wall: {
-    cc: number;
+    /** The wall product's span between two posts (plan step 5, Bjørn 8.12.2026), m: a module is at most `max` c/c (the
+     *  whole module, V1), and a shorter one comes in `step`s down to `min`. Another product of the same profiles (a
+     *  fence) has its own. */
+    span: { max: number; min: number; step: number };
     height: number;
     feet: number;
     post: number;
@@ -78,7 +81,7 @@ export interface Rules {
 export const RULES: Rules = {
   approved: '30.10.2026',
   wall: {
-    cc: 1,
+    span: { max: 1, min: 0.25, step: 0.25 },
     height: 2.49,
     feet: 0.05,
     post: 0.04,
@@ -113,7 +116,7 @@ export const RULES: Rules = {
  * From the post centre to the hinge, m. The leaf is hung on the inner face of the post and fills the clear
  * opening (cc − post), so it is centred and swings clear of the post and the wall it sits in.
  */
-export const doorInset = (r: Rules) => (r.wall.cc - r.door.swing) / 2;
+export const doorInset = (r: Rules) => (r.wall.span.max - r.door.swing) / 2;
 
 /** Full wall height including feet (2540 mm). */
 export const wallHeight = (r: Rules) => r.wall.height + r.wall.feet;

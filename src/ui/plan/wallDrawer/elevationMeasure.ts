@@ -29,7 +29,8 @@ export interface ElevationItem {
  * visible bottom and the floor, y down in a drawing H high.
  */
 export function lysmal(rules: Rules, fields: number[], H: number, ccs: readonly number[] = []): { along: number[]; heights: number[] } {
-  const { cc, feet, height, profile } = rules.wall
+  const { feet, height, profile } = rules.wall
+  const cc = rules.wall.span.max
   const lip = (cc - profile.length) / 2
   // A shorter module's field (Byggeregel V1) is as much shorter as the module: `ccs` per field, a whole one where none
   const along = [...new Set(fields.flatMap((x, i) => [x + lip, x + (ccs[i] ?? cc) - lip]))].sort((a, b) => a - b)

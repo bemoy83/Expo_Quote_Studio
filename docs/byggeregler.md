@@ -24,7 +24,9 @@ og flyttes inn i regelen når den bygges.
 
 ## V · Systemvegg
 
-- **V1 Modul.** En systemvegg (standvegg, innervegg, romvegg) bygges i moduler på cc 1000 mellom stolpesentrene.
+- **V1 Modul.** En systemvegg (standvegg, innervegg, romvegg) bygges i moduler på cc 1000 mellom stolpesentrene. Spennet
+  er produktets, ikke profilenes (Bjørn 8.12.2026): veggen har største spenn 1000 og kortere i steg på 250 ned til 250
+  (`rules.wall.span`); et annet produkt av de samme profilene (gjerde) får sitt eget.
   Fysisk lengde er cc pluss én stolpe: 4000 c/c er 4040. Veggpenselen viser modulen et klikk lagrer, og et drag vokser fra
   den i hele meter (samme tegneverktøy som disk, `domain/runDraw.ts`); Shift («Fin» på iPad) bytter tegnestørrelsen til 250
   (Bjørn 14.11.2026): penselen viser 250 under pekeren, et klikk legger den og et drag vokser fra den i 250-steg, på
@@ -48,6 +50,11 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 31.10.2026 · `RECIPES.wall.topRail`, `bottomRail`, `railCoupling` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
 - **V5 Veggplate.** Ikke Foga: lakkert HDF 3 mm, bestilt 976 × 2440 per RAL, én per modul. Lysåpningen er 960 × 2420
   (2490 − 40 − 30); platen står 8 mm inn i hver stolpe og 10 mm inn i skinnene. Én plate har samme farge på begge sider.
+  Bredden er lysåpningen mellom stolpene pluss 16, som en plate vi kapper (V24): 976 ved cc 1000, like mye smalere i en
+  kortere modul. En plate er en del med to mål og ingen vei opp (Bjørn 8.12.2026): lagerplatene er 976 × 476, 976, 1476,
+  1976 og 2440, og et felt tar den det passer i, dreid hvilken vei som helst (lav vegg cc 1000 på 2040 og et gjerde cc 2000
+  på 1040 bruker samme plate). Et felt ingen lagerplate dekker (begge sider over 976) er lov i byggesystemet, men platen
+  står som «ikke lagerført» i plukklisten.
   *Bjørn 31.10.2026 · `RECIPES.wall.plate`, `rules.wall.plate` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
 - **V6 Standvegg er låst.** Veggene standtypen gir er standvegger: de kan ikke viskes, flyttes eller få dør. En vegg er
   standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten.

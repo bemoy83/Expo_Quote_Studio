@@ -3,7 +3,7 @@
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.
 import { lowPostsIn, raisedPostsIn, wallPosts } from '../../domain/walls';
-import { raiseRails, wallSection } from '../../foga/section';
+import { plateWidth, raiseRails, wallSection } from '../../foga/section';
 import { raisePlate } from '../../foga/plates';
 import { RECIPES } from '../../foga/recipes';
 import { spanBetween } from '../../foga/nodes';
@@ -36,7 +36,7 @@ type Mod = { cc: number; whole?: string };
  *  stand wall's own short module, the half metre of a stand in half metres, is sold by the metre (Bjørn 15.11.2026,
  *  Byggeregel V14); the parts of a stand wall another wall splits stay per piece (V11). */
 function shortProduct(c: CalcContext, m: Mod, ral: string, stand: boolean): string | undefined {
-  if (m.cc >= c.rules.wall.cc - 1e-6) return undefined;
+  if (m.cc >= c.rules.wall.span.max - 1e-6) return undefined;
   if (stand && !m.whole) return undefined;
   const id = c.sys.shortWalls?.[Math.round(m.cc * 1000)];
   return id && c.idx.byArtnr.has(`${id}-${ral}`) ? id : undefined;
@@ -85,7 +85,7 @@ export function lowLines(c: CalcContext): CalcLine[] {
         const cc = Number(mm);
         return [
           ...[...countBy(wallSection(len, c.sizes.postLength).rails.map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: k * n })),
-          { id: ITEM.lowPlate(RECIPES.wall.plate.w - (c.sizes.cc - cc), plateH), qty: n },
+          { id: ITEM.lowPlate(plateWidth(cc), plateH), qty: n },
           ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: 2 * n }, { id: ITEM.plateCut, qty: n }] : []),
         ];
       }),

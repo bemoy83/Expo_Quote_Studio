@@ -70,7 +70,7 @@ export function DoorSettings({ v, o, w, onEdit, onRemove, onClose, children }: P
         {children}
       </DrawerHead>
       <p className="wd-meta num">
-        {where} · {door ? `blad ${fmt(rules.door.swing * 100, 0)} × ${fmt(rules.door.height * 100, 0)} cm` : `åpning ${fmt((rules.wall.cc - rules.wall.post) * 1000, 0)} mm`}
+        {where} · {door ? `blad ${fmt(rules.door.swing * 100, 0)} × ${fmt(rules.door.height * 100, 0)} cm` : `åpning ${fmt((rules.wall.span.max - rules.wall.post) * 1000, 0)} mm`}
       </p>
       <Section title="Type">
         <FlatChoice<string>

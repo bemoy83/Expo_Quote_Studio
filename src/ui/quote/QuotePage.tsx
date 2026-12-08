@@ -284,7 +284,7 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
             <div className="eyebrow">Forutsetninger</div>
             <ul>
               <li>
-                Standvegger i systemprofil {mm(rules.wall.post)} × {mm(rules.wall.post)} mm, cc {mm(rules.wall.cc)}, høyde {mm(rules.wall.height)} mm på justerbare føtter (
+                Standvegger i systemprofil {mm(rules.wall.post)} × {mm(rules.wall.post)} mm, cc {mm(rules.wall.span.max)}, høyde {mm(rules.wall.height)} mm på justerbare føtter (
                 {mm(rules.wall.feet)} mm). Plater {rules.wall.plate.width} × {rules.wall.plate.height} mm.
               </li>
               {k.beamLm > 0 && (

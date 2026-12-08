@@ -15,7 +15,7 @@ import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
 import { RECIPES } from '../foga/recipes';
 import { spanBetween } from '../foga/nodes';
-import { wallSection } from '../foga/section';
+import { plateWidth, wallSection } from '../foga/section';
 import type { FogaStructure } from '../foga/structure';
 import { catalogOwn, ITEM, type PricingData } from '../pricing/data';
 import { priceLine, type Use } from '../pricing/model';
@@ -241,12 +241,12 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
     { id: ITEM.module, qty: n },
   ];
   const wallUses = (list: readonly { cc: number }[], postShare = ourShare): Use[] => {
-    const whole = list.filter((m) => m.cc >= rules.wall.cc - 1e-6).length;
-    const short = countBy(list.filter((m) => m.cc < rules.wall.cc - 1e-6).map((m) => String(Math.round(m.cc * 1000))));
+    const whole = list.filter((m) => m.cc >= rules.wall.span.max - 1e-6).length;
+    const short = countBy(list.filter((m) => m.cc < rules.wall.span.max - 1e-6).map((m) => String(Math.round(m.cc * 1000))));
     const cut = [...short].flatMap(([k, n]): Use[] => {
       const cc = Number(k);
       return [
-      { id: ITEM.cutPlate(RECIPES.wall.plate.w - (sizes.cc - cc)), qty: n },
+      { id: ITEM.cutPlate(plateWidth(cc)), qty: n },
       ...standardRails.map((code) => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: n })),
       ];
     });

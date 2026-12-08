@@ -7,6 +7,7 @@ import { fogaPart } from './parts';
 import { modulePlate, raisePlate, swapPlate, type PlateSpec } from './plates';
 import type { Recipes } from './recipes';
 import { spanBetween } from './nodes';
+import { fromStock } from './plateBank';
 import { openingSection, raiseRails, wallSection, type SectionRail } from './section';
 import type { FogaStructure, ModuleSpec } from './structure';
 import { endSeats } from './couplings';
@@ -122,7 +123,8 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
       const k = `${p.ral}|${p.w}×${p.h}`;
       return put(BOM_GROUP.counters, `plate|${k}`, { artnr: '', name: `Diskplate, ${fogaPart(r.counter.plate).name}`, detail: `${p.w} × ${p.h} mm`, preassembled: false, ral: p.ral }, 1);
     }
-    const note = p.note ?? '';
+    // Plan step 5: a felt no plate in stock covers is ordered (foga/plateBank.ts)
+    const note = `${p.note ?? ''}${fromStock(p.w, p.h, r) ? '' : ' · ikke lagerført'}`;
     put(p.group === 'header' ? BOM_GROUP.header : BOM_GROUP.plates, `${p.ral}|${p.w}|${p.h}|${note}`, { artnr: '', name: fogaPart(r.wall.plate.code).name, detail: `${p.w} × ${p.h} mm${note}`, preassembled: false, ral: p.ral }, 1, p.h);
   };
   /** A module's c/c, mm: a shorter one is cut (Byggeregel V1), its rails c/c − 40 and its plate that much narrower. */

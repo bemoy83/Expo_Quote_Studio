@@ -54,9 +54,9 @@ export function faceAt(v: Variant, w: Wall, p: { x: number; y: number }): FaceSi
 /** Wall panel inside one module starting `module` metres along the wall (moduleStart): along-wall span and height above
  *  the floor, metres. `cc`: the module's length c/c (V1), less than a whole one for a shorter module, whose panel is
  *  that much narrower. */
-export function felt(rules: Rules, module: number, cc = rules.wall.cc, wall?: { top?: number }) {
+export function felt(rules: Rules, module: number, cc = rules.wall.span.max, wall?: { top?: number }) {
   const post = rules.wall.post;
-  const w = rules.wall.plate.width / 1000 - (rules.wall.cc - cc);
+  const w = rules.wall.plate.width / 1000 - (rules.wall.span.max - cc);
   // Lav vegg (V23): the light opening its section gives, between the 92 at the bottom and the top
   const low = wall && lowPost(wall, rules);
   const lf = low !== undefined ? wallSection(low, standardPost(rules)).felts[0] : undefined;
@@ -94,7 +94,7 @@ export function wallFelt(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string
 /** The length c/c of module `module` of the wall `wallId` (V1): a whole module when the wall is not there. */
 export function feltCc(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string, module: number): number {
   const w = v.walls.find((x) => x.id === wallId);
-  return w && module < moduleCount(w) ? moduleCc(w, module) : rules.wall.cc;
+  return w && module < moduleCount(w) ? moduleCc(w, module) : rules.wall.span.max;
 }
 
 /**

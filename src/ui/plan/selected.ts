@@ -90,7 +90,7 @@ export const SELECTED: SelectedKinds = {
   opening: {
     anchor: (v, c) => {
       const m = moduleStart(c.wall, c.opening.module)
-      return wallAnchor(v, c.wall, m, m + place.rules.wall.cc)
+      return wallAnchor(v, c.wall, m, m + place.rules.wall.span.max)
     },
     pill: (p, c, _s, del) => doorPill(p, c, del),
     // The wall drawer stays open on the wall the door stood in
