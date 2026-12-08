@@ -36,6 +36,10 @@ export interface Wall {
   /** Where a door or curtain off the whole metres starts its 1000 module, metres from `from` (Byggeregel D8). Kept in
    *  step with the openings on the wall by replaceWalls; omitted when none is off them. */
   breaks?: number[];
+  /** A fence (V26): the takdrager posts standing in its line (Bjørn 8.12.2026: a beam's post is never moved for a
+   *  fence), where its spans meet a post: whole spans laid up to each, the rest last beside it, on again from it. Kept in
+   *  step with the beams by fitFencePosts (domain/wallProducts.ts); omitted when none stands in it. */
+  posts?: Point[];
   /** The wall's top, mm from the floor (one height per wall, Bjørn 7.12.2026). Over the standard it is raised
    *  (Byggeregel V18): a 94 of top − 2540 joined onto every post, with an upper felt above the old top rail. Omitted:
    *  the standard 2540. */

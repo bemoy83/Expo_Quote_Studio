@@ -129,7 +129,7 @@ Tre filer med «support» i navnet, med hver sin jobb:
 
 - `calc/supports.ts`: den felles regelen (minst to fra 1 m, maks 3 m mellom, en ved hver fri ende)
 - `calc/wallSupports.ts`: fotplater under systemvegg som står fritt (bruker regelen); to hele 2000-spenn kan stå 4 m (`pair`, S3)
-- `domain/wallProducts.ts`: produktene som tegnes som systemvegg (vegg og gjerde, `Wall.product`): spennet per produkt (`spanOf`, `allSpans`), gjerdets stolper (`fencePosts`) og navnet i pille og skuff (`innerWallName`)
+- `domain/wallProducts.ts`: produktene som tegnes som systemvegg (vegg og gjerde, `Wall.product`): spennet per produkt (`spanOf`, `allSpans`), gjerdets stolper (`fencePosts`) og navnet i pille og skuff (`innerWallName`); `domain/fencePosts.ts`: gjerdet lagt rundt takdragerstolper i linjen (`fitFencePosts` i `settle`, stolpene fra `beamPostsOf` i `calc/beams/beams.ts`)
 - `calc/beams/supportBeams.ts`: støttedrager, ikke fotplater (hvor en lang standvegg trenger en takdrager)
 - Også: `calc/textile/free.ts` (fotplater under frittstående tekstil), `calc/beams/innerBeams.ts` (under innvendige takdragere)
 - Linjen: `calc/lines/feet.ts`

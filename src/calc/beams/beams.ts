@@ -22,6 +22,13 @@ export function standardRuns(v: Variant, maxLength: number): BeamSegment[] {
   return layoutBeams(v.stand, mods, points, maxLength).segments;
 }
 
+/** Every post a takdrager of `v` stands on (the frame, støttedrager and the drawn ones), laid against the walls that
+ *  carry one: where a fence is laid round them (domain/fencePosts.ts, V26). */
+export function beamPostsOf(v: Variant, maxLength: number): Point[] {
+  const tall = beamWalls(builtModules(v));
+  return [...variantBeams(v, tall.mods, tall.points, maxLength).all.posts.values()];
+}
+
 export function variantBeams(
   v: Variant,
   mods: readonly BuiltModule[],

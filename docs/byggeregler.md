@@ -232,8 +232,11 @@ og flyttes inn i regelen når den bygges.
   standveggen igjen), og tar ingen dør, forheng eller takdrager (som lav vegg), og ingen hylle eller tekstilramme
   (spennet er lengre enn hyllebordet); print og dekal ligger i feltet som på lav vegg. Det er alltid
   utstillerens: egen linje per løpemeter (6127, plassholder, priset av motoren), og en stolpe det deler med en lav vegg
-  er gjerdets. Fotplater etter S2–S4, med unntaket i S3 for to hele 2000-spenn.
-  *Bjørn 8.12.2026 · `rules.fence` · kode `src/domain/wallProducts.ts`, `src/domain/grid.ts` (`moduleSpans`), `src/calc/lines/walls.ts` (`lowLines`), `src/domain/fittings.ts`, `src/domain/textile/inFrame.ts`, `src/ui/plan/quick/wall.tsx` · test `src/calc/fence.test.ts`, `src/domain/plateRange.test.ts`*
+  er gjerdets. Fotplater etter S2–S4, med unntaket i S3 for to hele 2000-spenn. Et gjerde flytter aldri en takdragers
+  stolpe (Bjørn 8.12.2026): står en stolpe i gjerdets linje (rammen mot gangen har egne stolper), møter et spenn den.
+  Hele spenn legges fram til stolpen med resten sist, ved siden av den, og videre hele spenn fra den, som en vegg av seg
+  selv på hver side. Stolpen er takdragerens hele stolpe; gjerdet legges om hver gang skissen endres (`Wall.posts`).
+  *Bjørn 8.12.2026 · `rules.fence` · kode `src/domain/wallProducts.ts`, `src/domain/grid.ts` (`moduleSpans`), `src/domain/fencePosts.ts` (`fitFencePosts`), `src/calc/lines/walls.ts` (`lowLines`), `src/domain/fittings.ts`, `src/domain/textile/inFrame.ts`, `src/ui/plan/quick/wall.tsx` · test `src/calc/fence.test.ts`, `src/domain/plateRange.test.ts`*
 ## S · Støtte for systemvegg
 
 - **S1 Rammen holder.** Med takdrager på står standveggene i takdragerrammen og får ingen fotplater.

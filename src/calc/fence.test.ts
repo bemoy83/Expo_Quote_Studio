@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { moduleSpans } from '../domain/grid';
+import { fitFencePosts } from '../domain/fencePosts';
+import { beamPostsOf } from './beams/beams';
 import { setWallTop } from '../domain/raise';
 import { addShelf } from '../domain/shelves/edit';
 import { addTextile } from '../domain/textile/inFrame';
@@ -90,6 +92,20 @@ describe('V26 gjerde', () => {
     // and hangs on the frame there, so that post stays 1040
     expect(low(beam(2))).toBe(low(row));
     expect(result(beam(2)).hooks.length).toBeGreaterThan(0);
+  });
+
+  it('toward the aisle: the beam frame keeps its posts, the fence is laid round them (Bjørn 8.12.2026)', () => {
+    const row = createVariant('A', { width: 8, depth: 6, type: 'row' });
+    const drawn = fence([1, 6], [7, 6], row);
+    const v = fitFencePosts(drawn, beamPostsOf(drawn, RULES.beam.max));
+    const w = v.walls.find((x) => x.product === 'fence')!;
+    // The frame stands on 0, 4 and 8: 2000 up to 3, 1000 beside the post at 4, then 2000 on from it and the rest last
+    expect(moduleSpans(w)).toEqual([[0, 2], [2, 3], [3, 5], [5, 6]]);
+    expect(beamPostsOf(v, RULES.beam.max).map((p) => p[0]).filter((x) => [0, 4, 8].includes(x)).length).toBeGreaterThanOrEqual(3);
+    // The frame's post at 4 is whole; the fence has its own low posts at 1, 3, 6 and 7
+    expect(result(v).foga.lowPosts?.reduce((a, p) => a + p.qty, 0)).toBe(4);
+    // Settled again it stays as it is
+    expect(fitFencePosts(v, beamPostsOf(v, RULES.beam.max))).toBe(v);
   });
 
   it('foot plates: two whole 2000 spans may stand 4 m apart, otherwise 3 m (S3)', () => {
