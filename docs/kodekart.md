@@ -197,13 +197,14 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   (`withNeighbour` i `plan/pill/wall.tsx`), hintet i vegg- og frittstående tekstilskuff og tilbudets forutsetninger (`quote/QuotePage.tsx`).
   Ikke print mot naboen: `facesNeighbour` sperrer øvre felt i `foilBlocked` (`domain/decor.ts`), `whiteToNeighbour` gjør
   tekstilsiden hvit i `settle` (`ui/edits.ts`), og `editNote` gir toasten i App
-- Frittstående: `domain/textile/free.ts`; enden tas inn på en rammeende av `toFrameEnd` (`brush.ts`) og `magnet`
-  (`domain/joints.ts`), X11, M4
+- Frittstående: `domain/textile/free.ts`; magneten `magnet` (`domain/joints.ts`), M4. Koblinger leses av nodene, ikke
+  av hvor profilene står: `nodeEnds` i `domain/textile/mounts.ts` (en ramme på vegg kobler der streken ender på
+  veggens linje, X11, X23); ingenting flyttes over på en rammeende lenger
 - Grupper i 92LTX-hjørner og systemvegg (X13, M4), i `domain/textile/mount.ts`: `groupMountDrag` (magneten tar en
   fri gruppe inn på veggflaten, armene langs vegg monteres) og `moveCornerGroup` (hele hjørnet følger et drag av hvilken
   som helst arm; en ramme holder gruppen på veggen til draget går forbi magneten), begge fra `dragFreeTextile` i
   `ui/drag.ts`, `moveCornerGroup` også fra `unmountDrag`. Plass på flaten sjekkes med `fitsFace` (`inFrame.ts`), og en
-  frittstående som står inntil en vegg kobles til en fri rammeende av `joinFreeToFrames` (`free.ts`, i `settle`)
+  frittstående tegnet til en fri rammeende kobles i noden der (`nodeEnds`)
 - Penselen for begge: `domain/textile/brush.ts`
 - Veggflater og felt (deles med folie): `domain/faces.ts` · tekstil holdes gyldig etter andre endringer i
   `fitDecor` (`domain/decor.ts`)

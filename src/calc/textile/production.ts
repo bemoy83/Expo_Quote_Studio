@@ -7,10 +7,9 @@ import { textileFrameOf, type FootPlate, type TextileFrameRecipe } from '../../f
 import { upperFeltOf, wallSection } from '../../foga/section';
 import { lowPost, raiseLen, standardPost, wallHeight, wallTop, type InFrameParams, type Rules } from '../../rules/rules';
 import { placeFrames } from './placement';
-import { postFace, runEnds } from './ends';
-import { samePoint } from '../../domain/geom';
+import { endCuts, runEnds } from './ends';
 import { RECIPES } from '../../foga/recipes';
-import { postEnds } from '../../domain/textile/posts';
+import { postEnds, postRuns } from '../../domain/textile/posts';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
@@ -156,7 +155,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     if (!m || !drawn) continue;
     // Byggeregel X23: an end at a 194 (a corner with another frame on a wall, X7) stops against its face
     const pe = postEnds(v, drawn);
-    const cut = { from: pe.from > 0 ? postFace() : 0, to: pe.to > 0 ? postFace() : 0 };
+    const cut = endCuts(v, rules, drawn);
     const run = cut.from || cut.to ? trimRun(drawn, cut) : drawn;
     const atPost = { from: pe.from > 0, to: pe.to > 0 };
     const pos = textilePos(v, t.id);
@@ -223,10 +222,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
   const doors = doorBuilds(v, rules, r, s, customer);
   const mountedIds = new Set(pieces.map((p) => p.textileId));
-  const onlyWalls = (p: Point) => {
-    const at = v.textiles.filter((t) => samePoint(t.from, p, 1e-4) || samePoint(t.to, p, 1e-4));
-    return at.length > 0 && at.every((t) => mountedIds.has(t.id));
-  };
+  const wallsOnly = new Map(postRuns(v).map(({ p, ids }) => [`${p[0]},${p[1]}`, ids.every((id) => mountedIds.has(id))]));
+  const onlyWalls = (p: Point) => !!wallsOnly.get(`${p[0]},${p[1]}`);
   const posts194 = textilePostsBuilt(v, fullHeight(s)).map((x) => (onlyWalls(x.p) ? { ...x, floor: true as const } : x));
   return {
     pieces,

@@ -8,6 +8,7 @@ import { drawTextile } from './brush';
 import { placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoors } from './door';
 import { textileAreas } from './rooms';
 import { cornerJamb } from './posts';
+import { nodeEnds } from './mounts';
 import { settle } from '../../ui/edits';
 import type { Variant } from '../types';
 
@@ -58,9 +59,11 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
     if ('error' in r) throw new Error(r.error);
     const byId = Object.fromEntries(r.v.textiles.map((t) => [t.id, [t.from, t.to]]));
-    expect(byId.ft1).toEqual([[0.04, 1.04], [1, 1.04]]);
-    // The frame on the left stand wall follows the corner
-    expect(byId.t1).toEqual([[0.04, 1.04], [0.04, 2.985]]);
+    // Drawn from the left wall's line, where it stays
+    expect(byId.ft1).toEqual([[0, 1.04], [1, 1.04]]);
+    // The frame on the left stand wall follows the corner: its span from the arm, joined there on a 194
+    expect(nodeEnds(r.v).get('t1')).toEqual({ from: [0.04, 1.04], to: [0.04, 3] });
+    expect(nodeEnds(r.v).get('ft1')!.from).toEqual([0.04, 1.04]);
     const d = textileDoors(r.v)[0];
     expect(d.own).toEqual([[1, 0.04]]);
     expect([d.a, d.b]).toEqual([[1, 1.02], [1, 0.06]]);

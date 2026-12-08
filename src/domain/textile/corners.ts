@@ -4,6 +4,7 @@
 // Read from where the runs stand, never stored. Pure, and free of how a run is mounted (mounts.ts uses it).
 import type { FreeTextile, Point, Variant } from '../types';
 import { postAt } from './posts';
+import { nodeEnds } from './mounts';
 import { samePoint } from '../geom';
 
 const EPS = 1e-6;
@@ -39,19 +40,22 @@ export interface CornerEnds {
   to?: Point;
 }
 
-type Cache = WeakMap<readonly FreeTextile[], { walls: Variant['walls']; out: Map<string, CornerEnds> }>;
+type V = Pick<Variant, 'textiles' | 'walls' | 'objects'>;
+type Cache = WeakMap<readonly FreeTextile[], { walls: Variant['walls']; objects: Variant['objects']; out: Map<string, CornerEnds> }>;
 const cache92: Cache = new WeakMap();
 const cacheAll: Cache = new WeakMap();
 
 /** Every run's ends that meet another run's end at a right angle, with or (`posts`) without those at a 194. */
-function meetings(v: Pick<Variant, 'textiles' | 'walls'>, posts: boolean): Map<string, CornerEnds> {
+function meetings(v: V, posts: boolean): Map<string, CornerEnds> {
   const cache = posts ? cacheAll : cache92;
   const hit = cache.get(v.textiles);
-  if (hit && hit.walls === v.walls) return hit.out;
+  if (hit && hit.walls === v.walls && hit.objects === v.objects) return hit.out;
   const out = new Map<string, CornerEnds>();
-  cache.set(v.textiles, { walls: v.walls, out });
+  cache.set(v.textiles, { walls: v.walls, objects: v.objects, out });
+  // Read where the runs were drawn (a frame on a wall along the wall's line), so a run drawn to a frame's end meets it
+  const drawn = nodeEnds(v);
   // A frame on a counter is never in a corner (Byggeregel K24): it lies on the outside
-  const runs = v.textiles.filter((t) => !t.counter);
+  const runs = v.textiles.filter((t) => !t.counter).map((t) => ({ ...t, ...drawn.get(t.id) }));
   for (const t of runs) {
     const ends: CornerEnds = {};
     for (const o of runs) {
@@ -75,15 +79,15 @@ function meetings(v: Pick<Variant, 'textiles' | 'walls'>, posts: boolean): Map<s
 }
 
 /** Every run's ends in a 92LTX corner; the same map as long as the textiles and walls are the same. */
-export const cornerEnds = (v: Pick<Variant, 'textiles' | 'walls'>): Map<string, CornerEnds> => meetings(v, false);
+export const cornerEnds = (v: V): Map<string, CornerEnds> => meetings(v, false);
 
 /** Every run's ends joined to another run's end at a right angle, on a 92LTX or a 194 (X7, X23): what a corner group
  *  is made of, whatever profile stands in the corner. */
-export const joinedEnds = (v: Pick<Variant, 'textiles' | 'walls'>): Map<string, CornerEnds> => meetings(v, true);
+export const joinedEnds = (v: V): Map<string, CornerEnds> => meetings(v, true);
 
 /** Byggeregel X7: textile wall `id` and every one joined to it through 92LTX corners, one after another (an L, a U). As
  *  only frames of the same height are joined, they change height together (X14). */
-export function cornerGroup(v: Pick<Variant, 'textiles' | 'walls'>, id: string): string[] {
+export function cornerGroup(v: V, id: string): string[] {
   const ends = cornerEnds(v);
   const out = [id];
   for (let i = 0; i < out.length; i++) {

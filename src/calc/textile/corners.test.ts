@@ -4,9 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Stand, Textile, TextileWall, Variant } from '../../domain/types';
 import { drawTextile } from '../../domain/textile/brush';
-import { joinFreeToFrames } from '../../domain/textile/free';
 import { groupMountDrag, moveCornerGroup, unmountDrag } from '../../domain/textile/mount';
-import { groupOf, magnet } from '../../domain/joints';
 import { createVariant } from '../../domain/variant';
 import { addDefaultRoom, moveRoom } from '../../domain/rooms';
 import { DOOR } from '../../catalog/defaultCatalog';
@@ -166,23 +164,21 @@ describe('Grips on frames on system walls (X12, M6)', () => {
   });
 });
 
-describe('A free-standing run onto a frame’s end (X11, M4)', () => {
-  it('drawn with its end within the magnet of a frame’s free end, at a right angle, it meets it on a 194', () => {
+describe('A free-standing run drawn to a frame’s end (X11, X23, M4)', () => {
+  it('drawn from the wall’s line where the frame’s span ends, at a right angle: it stays as drawn and meets it on a 194', () => {
     const v = on(CORNER, [frame('t1', 'side-back', 1, 2)]);
-    const end = v.textiles[0].to;
-    const r = drawTextile(v, RULES, [3, 0.25], [3, 2], { x: 3.1, y: 1 });
+    const r = drawTextile(v, RULES, [3, 0], [3, 2], { x: 3.1, y: 1 });
     if (!('free' in r)) throw new Error('error' in r ? r.error : 'mounted');
     const f = r.v.textiles.find((t) => t.id === r.free.id)!;
-    expect(f.from).toEqual(end);
+    // Nothing moved: the grid is only a drawing aid (Bjørn 8.12.2026)
+    expect(f.from).toEqual([3, 0]);
     expect(joinedEnds(r.v).get(r.free.id)?.from).toBeDefined();
-    expect(posts194(r.v)).toHaveLength(1);
-  });
-
-  it('dragged near it, the magnet takes the end onto the frame’s end', () => {
-    const v = on(CORNER, [frame('t1', 'side-back', 1, 2)]);
-    const w = { ...v, textiles: [...v.textiles, { id: 'f', from: [3, 0.5], to: [3, 2] } as Textile] };
-    const [dx, dy] = magnet(w, groupOf(w, { kind: 'textile', id: 'f' }), 0, -0.25);
-    expect([r3(3 + dx), r3(0.5 + dy)]).toEqual(v.textiles[0].to.map(r3));
+    // The 194 on the frame's centre line, the run reaching past the wall's line to its face
+    expect(posts194(r.v)).toEqual([{ p: [3, MOUNT_OFFSET], H: 2540, floor: undefined }].map(({ floor: _f, ...x }) => x));
+    const P = production(r.v, RULES, '');
+    expect(P.free[0]).toMatchObject({ start: (MOUNT_OFFSET + 0.02) * 1000, length: 2000 - 15 - MOUNT_OFFSET * 1000 - 20 });
+    // The frame reaches on to the post's face: its drawn span 1–3, the post 20 short of the end
+    expect(P.pieces[0].W).toBe(2000 - 15 - 20);
   });
 });
 
@@ -192,34 +188,29 @@ describe('A free-standing run against a wall meets a frame on it (X7, X11)', () 
   const below = () => on(CORNER, [frame('l', 'side-left', 2, 2)]);
   const above = () => on(CORNER, [frame('l', 'side-left', 0, 2)]);
 
-  it('the frame there first, the run drawn from the wall: they meet on a 194 on the frame’s end', () => {
+  it('the frame there first, the run drawn from the wall: they meet on a 194 at the frame’s end, nothing moved', () => {
     const v = below();
     const r = drawTextile(v, RULES, [0, 2], [3, 2], { x: 1, y: 2.1 });
     if (!('free' in r)) throw new Error('error' in r ? r.error : 'mounted');
     const f = r.v.textiles.find((t) => t.id === r.free.id)!;
-    expect(f.from).toEqual(v.textiles[0].from);
+    expect(f.from).toEqual([0, 2]);
     expect(joinedEnds(r.v).get(r.free.id)?.from).toBeDefined();
     expect(posts194(r.v)).toHaveLength(1);
   });
 
-  it('the run there first, the frame drawn after: the run moves onto the frame’s end, below or above it', () => {
+  it('the run there first, the frame drawn after, below or above it: joined where they were drawn', () => {
     for (const v of [below(), above()]) {
-      const x = joinFreeToFrames({ ...v, textiles: [...v.textiles, run] });
-      const f = x.textiles.find((t) => t.id === 'f')!;
-      const end = x.textiles.find((t) => t.id === 'l')!;
-      expect([end.from, end.to]).toContainEqual(f.from);
-      expect(f.to[1]).toBe(f.from[1]);
+      const x = { ...v, textiles: [...v.textiles, run] };
       expect(joinedEnds(x).get('f')?.from).toBeDefined();
-      expect(posts194(x)).toHaveLength(1);
-      // Settled again: nothing moves
-      expect(joinFreeToFrames(x)).toBe(x);
+      expect(posts194(x)).toEqual([{ p: [MOUNT_OFFSET, 2], H: 2540 }]);
     }
   });
 
-  it('a run that ends in the middle of a frame is a T and stays (X11)', () => {
+  it('a run that ends in the middle of a frame is a T: it stops at the frame’s face (X11)', () => {
     const v = on(CORNER, [frame('l', 'side-left', 1, 2)]);
     const x = { ...v, textiles: [...v.textiles, run] };
-    expect(joinFreeToFrames(x)).toBe(x);
+    expect(joinedEnds(x).get('f')?.from).toBeUndefined();
+    expect(posts194(x)).toEqual([]);
   });
 });
 
@@ -242,7 +233,7 @@ describe('A joined free-standing corner dragged onto system walls (X13, M4)', ()
     const v = { ...createVariant('A', CORNER), textiles: [free('a', [2, 1], [4, 1]), free('b', [2, 1], [2, 3])] };
     const r = groupMountDrag(v, RULES, 'b', 0, -0.75);
     if (!r || 'error' in r) throw new Error(r ? r.error : 'not caught');
-    const x = joinFreeToFrames(r.v);
+    const x = r.v;
     expect(wallTextiles(x).map((t) => [t.id, t.from, t.width])).toEqual([['a', 2, 2]]);
     const b = x.textiles.find((t) => t.id === 'b')!;
     expect(joinedEnds(x).get('b')?.from).toBeDefined();
@@ -298,12 +289,13 @@ describe('A corner on walls dragged off them takes the group with it (X13, M4)',
 
   it('a frame with a free-standing arm at its end: the arm comes along', () => {
     const v = on(CORNER, [frame('a', 'side-back', 2, 2)]);
-    const end = v.textiles[0].from;
-    const w = { ...v, textiles: [...v.textiles, { id: 'f', from: end, to: [end[0], 2] } as Textile] };
+    // Drawn from the back wall's line where the frame's span starts
+    const w = { ...v, textiles: [...v.textiles, { id: 'f', from: [2, 0], to: [2, 2] } as Textile] };
     const r = unmountDrag(w, RULES, 'a', 0, 1);
     if (!r || 'error' in r) throw new Error(r ? r.error : 'held');
     const f = r.v.textiles.find((t) => t.id === 'f')!;
-    expect(f.from).toEqual([end[0], end[1] + 1]);
+    // On to where the frame's centre line ends now, a metre out
+    expect(f.from).toEqual([2, MOUNT_OFFSET + 1]);
     expect(joinedEnds(r.v).get('f')?.from).toBeDefined();
   });
 
@@ -316,8 +308,9 @@ describe('A corner on walls dragged off them takes the group with it (X13, M4)',
 describe('The whole corner follows a drag of any arm (X13, M4)', () => {
   const withArm = () => {
     const v = on(CORNER, [frame('a', 'side-back', 2, 2)]);
-    const end = v.textiles[0].from;
-    return { v: { ...v, textiles: [...v.textiles, { id: 'f', from: end, to: [end[0], 2] } as Textile] }, end };
+    // Drawn from the back wall's line where the frame's span starts
+    const end: [number, number] = [2, 0];
+    return { v: { ...v, textiles: [...v.textiles, { id: 'f', from: end, to: [2, 2] } as Textile] }, end };
   };
 
   it('the free-standing arm dragged along the wall: the frame slides along it, joined', () => {

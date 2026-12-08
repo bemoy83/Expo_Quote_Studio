@@ -8,7 +8,7 @@ import { frameInset } from '../../calc/textile/inFrame';
 import type { Rules } from '../../rules/rules';
 import { wallDirection } from '../grid';
 import type { Point, Textile, Variant, Wall } from '../types';
-import { cornerEnds } from './corners';
+import { joinedEnds } from './corners';
 import { wallPosts } from './fixings';
 import { MOUNT_INSET, mountOf } from './mounts';
 
@@ -17,10 +17,11 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** The variant with every frame on a wall ending where the rules put it; the same variant when they agree with the
  *  sketch's default (nothing moves). Running it twice changes nothing more. */
-export function asBuilt<V extends Pick<Variant, 'textiles' | 'walls' | 'stand'>>(v: V, rules: Rules): V {
+export function asBuilt<V extends Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>>(v: V, rules: Rules): V {
   const d = frameInset(rules.textile.inFrame) / 1000 - MOUNT_INSET;
   if (Math.abs(d) < EPS) return v;
-  const corners = cornerEnds(v);
+  // An end joined to another run (a 194 or 92LTX) stands where the node puts it, not at a post
+  const corners = joinedEnds(v);
   const posts = new Map<string, number[]>();
   const postsOf = (w: Wall) => posts.get(w.id) ?? posts.set(w.id, wallPosts(v as unknown as Variant, w)).get(w.id)!;
   let moved = false;

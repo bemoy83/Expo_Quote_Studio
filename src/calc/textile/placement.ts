@@ -10,10 +10,8 @@ import { textileHeight, textileOffset } from '../../domain/textile/inFrame';
 import type { Point, TextileWall, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import { asBuilt } from '../../domain/textile/asBuilt';
-import { frameCorners, mountedOn, wallTextiles } from '../../domain/textile/mounts';
-import { cornerLeg } from './common';
-import { postFace, runEnds } from './ends';
-import { postEnds } from '../../domain/textile/posts';
+import { mountedOn, wallTextiles } from '../../domain/textile/mounts';
+import { endCuts, runEnds } from './ends';
 
 export interface Box {
   x0: number;
@@ -82,8 +80,6 @@ const centre = (b: Box): Point => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
 export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
   // Byggeregel X2, X19: the frames where the project's rules put them
   const v = asBuilt(sketch, rules);
-  // At a 92LTX the frame itself starts at the post's leg; the post is between the two frames, so they never meet (X7)
-  const leg = cornerLeg() / 1000;
   const frames: PlacedFrame[] = [];
   for (const t of wallTextiles(v)) {
     const m = mountedOn(v, t.id);
@@ -91,12 +87,11 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
     const w = m.wall;
     const side = sideOf(v, t);
     const height = textileHeight(t, rules);
-    const c = frameCorners(v, t.id);
-    // Byggeregel X23: an end at a 194 stops against its face
-    const p = framePosts(v, t.id);
-    const lo = c.lo ? m.t0 + leg : p.lo ? m.t0 + postFace() : m.t0;
-    const hi = c.hi ? m.t1 - leg : p.hi ? m.t1 - postFace() : m.t1;
-    frames.push({ t, w, side, shift: 0, lo, hi, top: height, box: frameBox(rules, w, side, lo, hi), corner: !!(c.lo || c.hi) });
+    // Byggeregel X7, X23: a frame on a wall is never in a 92LTX corner; an end at a 194 stops against its face
+    const cut = postCuts(v, rules, t.id);
+    const lo = m.t0 + cut.lo;
+    const hi = m.t1 - cut.hi;
+    frames.push({ t, w, side, shift: 0, lo, hi, top: height, box: frameBox(rules, w, side, lo, hi), corner: !!(cut.lo || cut.hi) });
   }
   const move = (f: PlacedFrame, by: number) => {
     f.shift += by;
@@ -141,17 +136,17 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
   return frames;
 }
 
-/** Byggeregel X23: which ends of mounted frame `id` stand at a 194 (a corner with another frame on a wall, X7), by the
- *  low and high end of its span along the wall. */
-export function framePosts(v: Variant, id: string): { lo: boolean; hi: boolean } {
+/** Byggeregel X23: how far each end of mounted frame `id` moves in at a 194 (the low and high end of its span along the
+ *  wall), m: from where it is stored to the post's face. 0 at an end with no post. */
+export function postCuts(v: Variant, rules: Rules, id: string): { lo: number; hi: number } {
   const m = mountedOn(v, id);
   const t = v.textiles.find((x) => x.id === id);
-  if (!m || !t) return { lo: false, hi: false };
+  if (!m || !t) return { lo: 0, hi: 0 };
   const [dx, dy] = wallDirection(m.wall);
   const along = (q: Point) => (q[0] - m.wall.from[0]) * dx + (q[1] - m.wall.from[1]) * dy;
-  const p = postEnds(v, t);
   const fromLow = along(t.from) <= along(t.to);
-  return { lo: (fromLow ? p.from : p.to) > 0, hi: (fromLow ? p.to : p.from) > 0 };
+  const cut = endCuts(v, rules, t);
+  return { lo: fromLow ? cut.from : cut.to, hi: fromLow ? cut.to : cut.from };
 }
 
 /** How far in from the drawn run each end of a free-standing frame stands, m, and whether it stops against a wall or a

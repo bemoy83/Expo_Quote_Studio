@@ -16,7 +16,6 @@
 import { cornerEnds, runDirection, runLength, runNormal, type CornerEnds, type FaceKey } from '../../domain/textile/free';
 import { faceToward } from '../../domain/flexFaces';
 import type { FreeTextile, Point, TextileFill, Variant } from '../../domain/types';
-import { samePoint } from '../../domain/geom';
 import { profileSize } from '../../foga/profiles';
 import { RECIPES, minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
@@ -24,7 +23,7 @@ import { minSupports, spreadSupports, type Ends } from '../supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
 import { counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
 import type { RunEnds } from './ends';
-import { textilePosts } from '../../domain/textile/posts';
+import { postRuns } from '../../domain/textile/posts';
 import { RULES } from '../../rules/rules';
 
 export { bracePoints, splitRail };
@@ -357,7 +356,7 @@ export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParam
 
 /** Byggeregel X7: the 92LTX corner posts, one per corner, shared by the two runs meeting there (on walls or foot
  *  plates), with the height of the frames they join, mm. */
-export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
+export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
   const out = new Map<string, { p: Point; H: number }>();
   const corners = cornerEnds(v);
   for (const t of v.textiles) {
@@ -372,10 +371,10 @@ export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls'>, full = fullH
 
 /** Byggeregel X23: the 194 posts, one per point, as tall as the lowest frame ending at it (no foot, Bjørn 6.12.2026;
  *  it only links the frames where they meet, Bjørn 8.12.2026), mm. */
-export function textilePostsBuilt(v: Pick<Variant, 'textiles' | 'walls'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
-  return [...textilePosts(v).values()].map(({ p }) => ({
+export function textilePostsBuilt(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
+  return postRuns(v).map(({ p, ids }) => ({
     p,
-    H: Math.min(...v.textiles.filter((t) => samePoint(t.from, p, 1e-4) || samePoint(t.to, p, 1e-4)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
+    H: Math.min(...v.textiles.filter((t) => ids.includes(t.id)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
   }));
 }
 

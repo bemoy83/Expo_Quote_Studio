@@ -9,13 +9,13 @@ import { SYSTEM } from '../../foga/system';
 import type { ProfileName } from '../../foga/profiles';
 import { cornerEnds } from '../../domain/textile/corners';
 import { doorEnds } from '../../domain/textile/door';
-import { postEnds } from '../../domain/textile/posts';
+import { postEnds, postNode } from '../../domain/textile/posts';
 import { freeTextiles } from '../../domain/textile/mounts';
 import { runDirection, runLength } from '../../domain/textile/free';
 import { textileOffset } from '../../domain/textile/inFrame';
 import { onSpan, wallDirection } from '../../domain/grid';
 import { builtModules } from '../../domain/walls';
-import type { Point, Variant, Wall } from '../../domain/types';
+import type { Point, Textile, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import { frameInset } from './common';
 import type { PlacedFrame } from './placement';
@@ -85,15 +85,15 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   };
   const corners = cornerEnds(v);
   const jambs = doorEnds(v);
-  const face = postFace();
   for (const t of freeTextiles(v)) {
     const [dx, dy] = runDirection(t);
     const k = corners.get(t.id);
     const j = jambs.get(t.id);
     const p = postEnds(v, t);
+    const cuts = endCuts(v, rules, t);
     const end = (e: 'from' | 'to', away: Point): RunEnd => {
       const onStandLine = v.walls.some((w) => onWallLine(w, t[e]));
-      if (p[e] > 0) return { kind: 'post', profile: '194', trim: face, held: true, braced: true, shared: p[e] };
+      if (p[e] > 0) return { kind: 'post', profile: '194', trim: cuts[e], held: true, braced: true, shared: p[e] };
       if (k?.[e]) return { kind: 'corner', profile: SYSTEM.cornerPost, trim: 0, away: k[e], held: true, braced: true };
       if (j?.[e]) return { kind: 'jamb', profile: SYSTEM.frame, trim: j.trim[e], held: onStandLine, braced: !!j.corner[e] };
       const stop = stopAt(t[e], away);
@@ -113,6 +113,22 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
 
 /** From a 194's centre to its face, toward a frame ending against it, m (X23). */
 export const postFace = () => nodeReach({ profile: '194', turns: 0 }, [1, 0]) / 1000;
+
+/**
+ * Byggeregel X23: how far each end of run t moves in from where it is stored to stand against a 194's face, m (0 where
+ * no 194 stands at the end). The post stands on the node of the runs' centre lines (posts.ts), so a run drawn to a frame
+ * on a wall reaches past the wall's line to it, and the frame's end reaches to it; both stop half a profile short.
+ */
+export function endCuts(v: Variant, _rules: Rules, t: Pick<Textile, 'id' | 'from' | 'to'>): { from: number; to: number } {
+  const [dx, dy] = runDirection(t);
+  const cut = (e: 'from' | 'to') => {
+    const n = postNode(v, t, e);
+    if (!n) return 0;
+    const sign = e === 'from' ? 1 : -1;
+    return Math.round(((n[0] - t[e][0]) * dx * sign + (n[1] - t[e][1]) * dy * sign + postFace()) * 1e6) / 1e6;
+  };
+  return { from: cut('from'), to: cut('to') };
+}
 
 /** A point on a wall line, ends included: a frame end there has no room to thread a splice. */
 function onWallLine(w: Wall, p: Point): boolean {

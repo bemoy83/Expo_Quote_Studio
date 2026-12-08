@@ -5,10 +5,9 @@ import { useId } from 'react'
 import type { CalcResult } from '../../../calc/calc'
 import { foilSpan } from '../../../domain/decor'
 import { runNormal, type FaceKey } from '../../../domain/textile/free'
-import { cornerEnds, same } from '../../../domain/textile/corners'
 import { wallDirection } from '../../../domain/grid'
 import { alongRun, cornerPosts } from '../../../calc/textile/free'
-import { textilePosts } from '../../../domain/textile/posts'
+import { postOn, postRuns } from '../../../domain/textile/posts'
 import type { Point, Variant } from '../../../domain/types'
 import { INK, INK_MUTED, SURFACE } from '../../colors'
 import { rules } from '../../env'
@@ -35,7 +34,7 @@ import { DoorMark } from './DoorMark'
 import { Seg } from './Seg'
 import { WireMark } from './BeamLayer'
 import { GONE, useErasing } from './erasing'
-import { frameCorners, freeTextiles, mountedOn, wallTextiles } from '../../../domain/textile/mounts'
+import { freeTextiles, mountedOn, wallTextiles } from '../../../domain/textile/mounts'
 import { asBuilt } from '../../../domain/textile/asBuilt'
 
 /** Frittstående tekstilvegger, textile walls on a wall face, and the print and decal bands. */
@@ -126,9 +125,11 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
             <CornerPost key={`${x},${y}`} p={[x, y]} sc={sc} />
           ))}
         {/* 194 posts where textile walls meet without a 92LTX (X23): drawn as a post */}
-        {[...textilePosts(v).values()].map(({ p: [x, y] }) => (
-          <CornerPost key={`194:${x},${y}`} p={[x, y]} sc={sc} />
-        ))}
+        {postRuns(v)
+          .filter(({ ids }) => !ids.some((id) => mountedOn(v, id)))
+          .map(({ p: [x, y] }) => (
+            <CornerPost key={`194:${x},${y}`} p={[x, y]} sc={sc} />
+          ))}
       </g>
 
       {/* Textile walls: drawn in front of their face */}
@@ -187,38 +188,46 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
 
 /**
  * The frames on walls as the plan draws them, in front of their face at the plan's offset: moved in an inner corner
- * (byggeregel X10), or on to the 92LTX they share with a frame on the other wall, where the two strokes meet (X7). An
- * end joined to a free-standing run ends on that run's line; `joined` maps where that corner is to where it is drawn.
+ * (byggeregel X10), or on to the 194 they share with a frame on the other wall, where the two strokes meet (X7, X23).
+ * An end joined to a free-standing run (drawn to the wall's line where the frame's span ends) ends on that run's line,
+ * the 194 drawn there; `joined` maps the run's drawn end to where the plan draws it.
  */
 function drawnFrames(v: Variant, res: CalcResult, sc: PlanScale) {
   const o = textileOffset(sc)
   const free = new Set(freeTextiles(v).map((t) => t.id))
-  const corners = cornerEnds(v)
   return wallTextiles(v).flatMap((t) => {
     const w = v.walls.find((x) => x.id === t.wallId)
     const m = mountedOn(v, t.id)
     const run = v.textiles.find((x) => x.id === t.id)
     if (!w || !m || !run) return []
     const shift = (res.production.pieces.find((p) => p.textileId === t.id)?.shift ?? 0) / 1000
-    const c = frameCorners(v, t.id)
-    // The run end at the low or high end of the span, and whether a free-standing run meets it there
     const [dx, dy] = wallDirection(w)
     const along = (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy
     const [lowP, highP] = along(run.from) <= along(run.to) ? [run.from, run.to] : [run.to, run.from]
-    const toFree = (p: Point) => [...free].some((id) => {
-      const f = v.textiles.find((x) => x.id === id)!
-      return corners.get(id) && (same(f.from, p) || same(f.to, p))
-    })
+    // At the span's ends: a 194 there, and the free-standing runs that meet it
+    const end = (edge: number, stored: Point) => {
+      const p: Point = [w.from[0] + dx * edge, w.from[1] + dy * edge]
+      const post = postOn(v, p)
+      if (!post) return null
+      const others = post.ids.filter((id) => id !== t.id)
+      const arms = others.length > 0 && others.every((id) => free.has(id))
+      // Round a corner of system walls: inside when the frame's stored end lies within its span
+      const k = along(stored) > edge ? 1 : along(stored) < edge ? -1 : 0
+      return { p, arms, k }
+    }
+    const lowEnd = end(t.from, lowP)
+    const highEnd = end(t.from + t.width, highP)
     // A free end stops at the post's face (X2: `inFrame.side` from its centre)
     const face = rules.textile.inFrame.side / 1000
-    const lo = c.lo ? (toFree(lowP) ? along(lowP) : t.from + c.lo * o) : t.from + shift + face
-    const hi = c.hi ? (toFree(highP) ? along(highP) : t.from + t.width - c.hi * o) : t.from + shift + t.width - face
+    const lo = lowEnd ? (lowEnd.arms ? t.from : t.from + lowEnd.k * o) : t.from + shift + face
+    const hi = highEnd ? (highEnd.arms ? t.from + t.width : t.from + t.width + highEnd.k * o) : t.from + shift + t.width - face
     const [a, b] = faceSegment(w, sideOf(v, t), lo, hi, o)
+    const key = (p: Point) => `${Math.round(p[0] * 1e6) / 1e6},${Math.round(p[1] * 1e6) / 1e6}`
     const joined: [string, Point][] = [
-      ...(c.lo && toFree(lowP) ? [[`${lowP[0]},${lowP[1]}`, a] as [string, Point]] : []),
-      ...(c.hi && toFree(highP) ? [[`${highP[0]},${highP[1]}`, b] as [string, Point]] : []),
+      ...(lowEnd?.arms ? [[key(lowEnd.p), a] as [string, Point]] : []),
+      ...(highEnd?.arms ? [[key(highEnd.p), b] as [string, Point]] : []),
     ]
-    return [{ t, a, b, c, joined }]
+    return [{ t, a, b, c: { lo: !!lowEnd, hi: !!highEnd }, joined }]
   })
 }
 

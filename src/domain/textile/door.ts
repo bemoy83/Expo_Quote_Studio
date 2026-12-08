@@ -16,7 +16,7 @@ import type { FreeDoor, FreeTextile, Point, Textile, TextileDoor, Variant } from
 import { wallHeight, type Rules } from '../../rules/rules';
 import { tooShort, type TextileStep } from './limits';
 import { contact, cornerEnds } from './corners';
-import { freeTextiles, mountedOn, putOnWall, runOnWall, standsFree, wallTextiles } from './mounts';
+import { freeTextiles, mountedOn, nodeEnds, putOnWall, standsFree, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
@@ -288,7 +288,9 @@ function putTextileDoor(
   const atTo = !!corner.to && raw > L - M - M / 2;
   const short = { error: `Tekstilveggen er for kort til en dør · ${tooShort(rules).toLowerCase()} på hver side` };
   // A corner with a frame on a system wall: that frame cannot be the jamb yet (ikke-bygget)
-  if ((atFrom && onFixed(v, t.from)) || (atTo && onFixed(v, t.to))) return { error: ON_FRAME };
+  // Read at the end's node, so a run drawn to the wall's line where the frame ends counts too (X23)
+  const node = nodeEnds(v).get(t.id) ?? t;
+  if ((atFrom && onFixed(v, node.from)) || (atTo && onFixed(v, node.to))) return { error: ON_FRAME };
   let start: number;
   if (atFrom && atTo) {
     if (Math.abs(L - M) > EPS) return short;
@@ -551,15 +553,19 @@ function giveWay(v: Variant, t: FreeTextile, end: 'from' | 'to', turn: 0 | 1 | -
   const q = t[end === 'from' ? 'to' : 'from'];
   let next: Variant = v;
   // A frame on a system wall in the corner: its span along the wall grows or shrinks with it
+  // Joined where their nodes meet (X23): the run drawn to the wall's line where the frame's span ends
+  const nodes = nodeEnds(v);
+  const qn = nodes.get(t.id)?.[end === 'from' ? 'to' : 'from'] ?? q;
   for (const tw of wallTextiles(v)) {
-    const run = runOnWall(v, tw);
+    const run = nodes.get(tw.id);
     const w = v.walls.find((x) => x.id === tw.wallId);
-    if (!run || !w || !(near(run.from, q) || near(run.to, q))) continue;
+    if (!run || !w || !(near(run.from, qn) || near(run.to, qn))) continue;
     const dw = dot(g(q), wallDirection(w)) - dot(q, wallDirection(w));
-    const span = near(run.from, q) ? { ...tw, from: tw.from + dw, width: tw.width - dw } : { ...tw, width: tw.width + dw };
+    const lowEnd = dot(qn, wallDirection(w)) - dot(w.from, wallDirection(w)) <= tw.from + tw.width / 2;
+    const span = lowEnd ? { ...tw, from: tw.from + dw, width: tw.width - dw } : { ...tw, width: tw.width + dw };
     next = putOnWall(next, span);
-    const moved = next.textiles.find((x) => x.id === tw.id);
-    if (!moved || !(near(moved.from, g(q)) || near(moved.to, g(q)))) return null;
+    const moved = nodeEnds(next).get(tw.id);
+    if (!moved || !(near(moved.from, pointOut(qn, o, -s)) || near(moved.to, pointOut(qn, o, -s)))) return null;
   }
   const free = new Set(freeTextiles(v).map((x) => x.id));
   const textiles = next.textiles.map((x) => {
