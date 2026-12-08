@@ -8,6 +8,7 @@
 // sit 10 mm in from the outer face, so the outer size is the nodes' c/c + 20.
 import type { CounterRecipe } from './recipes';
 import { FLEX_CHANNEL, railDepth, railHeight } from './profiles';
+import { cornerNode, nodeFor } from './nodes';
 import { endSeats } from './couplings';
 
 export type Range = readonly [number, number];
@@ -158,12 +159,6 @@ function edgesOf(l: CounterLayout): { nodes: Map<string, Pt>; edges: Edge[] } {
   return { nodes, edges };
 }
 
-/** The profile for a node joining these directions (K8). */
-function nodeProfile(r: CounterRecipe, dirs: Dir[]): string {
-  if (dirs.length >= 4) return r.nodes.cross;
-  if (dirs.length === 3) return r.nodes.tee;
-  return r.nodes.corner;
-}
 
 /** Every piece of a counter made of these parts (K2–K5, K7, K8, K10–K12): each part as high as its own `h`, a shelf
  *  where it has one (K19), one plate in each light opening (K16). 6560 is one such part (K22). */
@@ -221,7 +216,7 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     const ox = has([1, 0]) && has([-1, 0]) ? 0 : has([1, 0]) ? -1 : 1;
     const oz = has([0, 1]) && has([0, -1]) ? 0 : has([0, 1]) ? -1 : 1;
     const len = nodeTop(p) + rh;
-    return { code: nodeProfile(r, dirs), role: 'post', len, axis: 'y', out: [ox, oz], box: { x: reach(0), y: [0, len], z: reach(1) } };
+    return { code: nodeFor(dirs, r.nodes).profile, role: 'post', len, axis: 'y', out: [ox, oz], box: { x: reach(0), y: [0, len], z: reach(1) } };
   });
 
   /** The band from `a` to `b` in from the outer face of edge `e` (centred on it inside), along it less `end` each end. */
@@ -319,7 +314,7 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   ];
 
   // K5, K19: a top on each part and its own shelves, in the rails' notch, short of the rail body by the play
-  const body = railDepth(r.nodes.corner) - ch + r.boardPlay - f;
+  const body = railDepth(cornerNode(r.nodes)) - ch + r.boardPlay - f;
   const boards = l.cells.flatMap((c) =>
     [...(c.shelves ?? []).map((y) => ['shelf', y] as const), ['top', cellTop(c)] as const].map(([role, at]): CounterBoard => {
       const y0 = at + rh - ch;

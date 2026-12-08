@@ -6,7 +6,8 @@ import { resolveGroup } from '../catalog/groups';
 import { fogaPart } from './parts';
 import { modulePlate, raisePlate, swapPlate, type PlateSpec } from './plates';
 import type { Recipes } from './recipes';
-import { raiseRails, wallSection, type SectionRail } from './section';
+import { spanBetween } from './nodes';
+import { openingSection, raiseRails, wallSection, type SectionRail } from './section';
 import type { FogaStructure, ModuleSpec } from './structure';
 import { endSeats } from './couplings';
 
@@ -113,8 +114,7 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
       group === BOM_GROUP.beams ? lengthMm : 0,
     );
 
-  const postW = fogaPart(r.wall.post).section?.[0] ?? 0;
-  const between = (centres: number) => centres - postW;
+  const between = (centres: number) => spanBetween(centres, r.wall.post);
   const rail = between(z.cc);
   /** Every plate goes through here, a wall's, a header's and a counter's (plates.ts): by colour and cut size, in its group. */
   const putPlate = (p: PlateSpec) => {
@@ -183,11 +183,8 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
       .flatMap((m) => wallSection(m.low ?? z.postLength, z.postLength, r).rails.toReversed().map((rail) => ({ cc: ccOf(m), rail, note: m.low !== undefined && rail.role === 'bottom' ? 'lav vegg' : '' }))),
   );
   const headers = s.modules.filter((m) => m.opening);
-  const bottomRail = (m: ModuleSpec) => (m.curtain ? r.door.curtainBottomRail : r.wall.bottomRail);
-  for (const m of headers) {
-    unit(BOM_GROUP.header, 'Toppskinne', r.wall.topRail, rail, r.wall.railCoupling, 1, 'overstykke');
-    unit(BOM_GROUP.header, 'Bunnskinne', bottomRail(m), rail, r.wall.railCoupling, 1, 'overstykke');
-  }
+  for (const m of headers)
+    for (const x of openingSection(z.postLength, !!m.curtain, r).rails.toReversed()) unit(BOM_GROUP.header, railName(x), x.profile, rail, r.wall.railCoupling, 1, 'overstykke');
   for (const m of s.modules.filter((x) => !x.opening)) putPlate(modulePlate(m, r, z));
   for (const ral of s.swaps ?? []) putPlate(swapPlate(ral, r));
   for (const m of headers) putPlate(modulePlate(m, r, z));

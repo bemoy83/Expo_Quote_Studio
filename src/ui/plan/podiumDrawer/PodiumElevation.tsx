@@ -14,6 +14,7 @@ import { heightName, HEIGHTS, outerHeight } from '../../../domain/podiums'
 import { shelfStop } from '../../../domain/podiumShelves'
 import { RECIPES } from '../../../foga/recipes'
 import { railDepth, railHeight } from '../../../foga/profiles'
+import { cornerNode } from '../../../foga/nodes'
 import { ALU, ALU_POST, BORDER_STRONG, INK, INK_MUTED, SUNKEN } from '../../colors'
 import { useElementSize } from '../../useElementSize'
 import { Chain } from '../DimChain'
@@ -28,7 +29,7 @@ import { lightBands, type ElevationDecal, type ElevationFrame, type ElevationPar
 
 const R = RECIPES.counter
 const RAIL = railHeight(R.rail) / 1000
-const POST = railDepth(R.nodes.corner) / 1000
+const POST = railDepth(cornerNode(R.nodes)) / 1000
 /** How far a door leaf goes past the middle, m (K17). */
 const DOOR = R.door.overlap / 1000
 

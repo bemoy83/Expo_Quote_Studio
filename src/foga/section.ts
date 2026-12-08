@@ -92,3 +92,24 @@ export const raiseRails = (post: number, len: number, r: Recipes = RECIPES) => w
 
 /** The upper felt of a module raised with a 94 of `len` mm on posts of `post` mm (V20). */
 export const upperFeltOf = (post: number, len: number, r: Recipes = RECIPES) => wallSection(post + len, post, r).felts.find((f) => f.upper)!;
+
+/**
+ * The header (overstykke) over a door or curtain in a module on posts of `post` mm (Byggeregel D2): the top rail at
+ * the top of the post as on the wall, its bottom rail (91, or 92 over a curtain for the glider) above the leaf and the
+ * gaps round it, and the plate between them, cut by us (V24).
+ */
+export function openingSection(post: number, curtain: boolean, r: Recipes = RECIPES): WallSection {
+  const bottomRail = curtain ? r.door.curtainBottomRail : r.wall.bottomRail;
+  const y0 = r.door.floorGap + r.door.leaf + r.door.topGap;
+  const bottom = y0 + railHeight(bottomRail);
+  const top = post - railHeight(r.wall.topRail);
+  return {
+    height: post,
+    posts: [post],
+    rails: [
+      { profile: bottomRail, role: 'bottom', y0, y1: bottom },
+      { profile: r.wall.topRail, role: 'top', y0: top, y1: post },
+    ],
+    felts: [{ y0: bottom, y1: top, plate: top - bottom + cutInto(r), upper: false }],
+  };
+}

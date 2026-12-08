@@ -4,9 +4,9 @@
 // when it pays them, are a line of their own for the organiser.
 import { lowPostsIn, raisedPostsIn, wallPosts } from '../../domain/walls';
 import { raiseRails, wallSection } from '../../foga/section';
-import { fogaPart } from '../../foga/parts';
 import { raisePlate } from '../../foga/plates';
 import { RECIPES } from '../../foga/recipes';
+import { spanBetween } from '../../foga/nodes';
 import { ITEM } from '../../pricing/data';
 import { raiseTop, standardPost } from '../../rules/rules';
 import type { Use } from '../../pricing/model';
@@ -73,7 +73,6 @@ export function lowLines(c: CalcContext): CalcLine[] {
   const id = c.sys.wallLow;
   if (!low.length || !id) return [];
   const posts = lowPostsIn(wallPosts(c.mods, c.beams.all.segments));
-  const postW = fogaPart(RECIPES.wall.post).section?.[0] ?? 0;
   const lengths = [...new Set(low.map((m) => m.low!))].sort((a, b) => a - b);
   return lengths.map((len) => {
     const mods = low.filter((m) => m.low === len);
@@ -85,7 +84,7 @@ export function lowLines(c: CalcContext): CalcLine[] {
       ...[...widths].flatMap(([mm, n]): Use[] => {
         const cc = Number(mm);
         return [
-          ...[...countBy(wallSection(len, c.sizes.postLength).rails.map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, cc - postW), qty: k * n })),
+          ...[...countBy(wallSection(len, c.sizes.postLength).rails.map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: k * n })),
           { id: ITEM.lowPlate(RECIPES.wall.plate.w - (c.sizes.cc - cc), plateH), qty: n },
           ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: 2 * n }, { id: ITEM.plateCut, qty: n }] : []),
         ];
@@ -108,8 +107,6 @@ export function raiseLines(c: CalcContext): CalcLine[] {
   const id = c.sys.wallRaise;
   if (!raised.length || !id) return [];
   const posts = raisedPostsIn(wallPosts(raised));
-  const r = RECIPES.wall;
-  const postW = fogaPart(r.post).section?.[0] ?? 0;
   const lengths = [...new Set(raised.map((m) => m.raise!.len))].sort((a, b) => a - b);
   return lengths.map((len) => {
     const mods = raised.filter((m) => m.raise!.len === len);
@@ -122,7 +119,7 @@ export function raiseLines(c: CalcContext): CalcLine[] {
         const cc = Number(mm);
         const plate = raisePlate({ plate: '', len, cc }, RECIPES, c.sizes);
         return [
-          ...raiseRails(standardPost(c.rules), len).map((x): Use => ({ id: ITEM.rail(x.profile, cc - postW), qty: n })),
+          ...raiseRails(standardPost(c.rules), len).map((x): Use => ({ id: ITEM.rail(x.profile, spanBetween(cc, RECIPES.wall.post)), qty: n })),
           { id: ITEM.raisePlate(plate.w, plate.h), qty: n },
           ...(cc < c.sizes.cc ? [{ id: ITEM.railCut, qty: n }] : []),
         ];

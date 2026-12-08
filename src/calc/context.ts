@@ -13,8 +13,8 @@ import type { Point, StandWallTerms, Variant } from '../domain/types';
 import { beamWalls, builtModules, lowPostsIn, wallKind, wallPosts, wallPoints, type BuiltModule, type WallKind } from '../domain/walls';
 import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
-import { fogaPart } from '../foga/parts';
 import { RECIPES } from '../foga/recipes';
+import { spanBetween } from '../foga/nodes';
 import { wallSection } from '../foga/section';
 import type { FogaStructure } from '../foga/structure';
 import { catalogOwn, ITEM, type PricingData } from '../pricing/data';
@@ -232,7 +232,7 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   // Lav vegg stands on its own shorter posts (lowLines): they are not shared with the standard modules
   const lowPoints = lowPostsIn(wallPosts(ours, all.segments));
   const ourShare = share(ourPoints.size - lowPoints.filter((p) => ourPoints.has(pointKey(p.at))).length, ours.filter((m) => m.low === undefined).length);
-  const rail = (code: string) => ITEM.rail(code, sizes.cc - (fogaPart(RECIPES.wall.post).section?.[0] ?? 0));
+  const rail = (code: string) => ITEM.rail(code, spanBetween(sizes.cc, RECIPES.wall.post));
   // The rails of a standard module, top first, as its section has them (foga/section.ts)
   const standardRails = wallSection(sizes.postLength, sizes.postLength).rails.map((x) => x.profile).toReversed();
   const moduleUses = (n: number, postShare = ourShare): Use[] => [
@@ -240,7 +240,6 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
     { id: ITEM.post, qty: n * postShare },
     { id: ITEM.module, qty: n },
   ];
-  const postW = fogaPart(RECIPES.wall.post).section?.[0] ?? 0;
   const wallUses = (list: readonly { cc: number }[], postShare = ourShare): Use[] => {
     const whole = list.filter((m) => m.cc >= rules.wall.cc - 1e-6).length;
     const short = countBy(list.filter((m) => m.cc < rules.wall.cc - 1e-6).map((m) => String(Math.round(m.cc * 1000))));
@@ -248,7 +247,7 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
       const cc = Number(k);
       return [
       { id: ITEM.cutPlate(RECIPES.wall.plate.w - (sizes.cc - cc)), qty: n },
-      ...standardRails.map((code) => ({ id: ITEM.rail(code, cc - postW), qty: n })),
+      ...standardRails.map((code) => ({ id: ITEM.rail(code, spanBetween(cc, RECIPES.wall.post)), qty: n })),
       ];
     });
     const nShort = list.length - whole;
