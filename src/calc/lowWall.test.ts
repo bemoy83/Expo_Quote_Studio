@@ -114,4 +114,15 @@ describe('V23 lav vegg', () => {
     const back = paintWalls({ ...row, walls: [] }, [0, 0], [2, 0], undefined, 1590);
     expect(back.walls.at(-1)!.top).toBeUndefined();
   });
+
+  it('toward the aisle under the beam frame: the beam over it holds none of its posts, so it gets foot plates (S2, S5, S6)', () => {
+    const plates = (v: typeof island) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).wallSupports.map((f) => f.at);
+    const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
+    // Free at both ends, on the open front: as on an island
+    const free = paintWalls(row, [1, 4], [5, 4], undefined, 1090);
+    expect(plates(free)).toEqual([[1, 4], [4, 4]]);
+    // From corner to corner: held at both ends, but no four locked sides, so S3's 3 m between supports
+    const across = paintWalls(row, [0, 4], [6, 4], undefined, 1090);
+    expect(plates(across)).toEqual([[3, 4]]);
+  });
 });
