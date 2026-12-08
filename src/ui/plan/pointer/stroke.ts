@@ -44,7 +44,7 @@ function offGridAt(c: PointerCtx, q: P): P | null {
 }
 
 const strokeTo = (c: PointerCtx, d: Extract<Drag, { kind: 'stroke' }>, q: P): [Point, Point] =>
-  d.fine ? strokeFrom(c.v.stand, d.p0, q, FINE, FINE) : strokeFrom(c.v.stand, d.p0, q, rules.wall.cc)
+  d.fine ? strokeFrom(c.v.stand, d.p0, q, FINE, FINE) : strokeFrom(c.v.stand, d.p0, q, rules.wall.span.max)
 
 export const stroke: DragHandlers<'stroke'> = {
   move(c, d, q) {

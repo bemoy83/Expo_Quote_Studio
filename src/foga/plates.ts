@@ -2,7 +2,7 @@
 // 18.11.2026): a wall module, the header over a door or curtain, a counter's light openings. What a plate is cut to,
 // and how the picking list counts it. A product (6120, 6560, 6570) is a combination of plates and profiles; the plate
 // is the same HDF 3 mm, cut to size (Byggeregler V1, V5, K4, K11, K16, K17).
-import { openingSection, upperFeltOf, wallSection } from './section';
+import { openingSection, plateWidth, upperFeltOf, wallSection } from './section';
 import type { Recipes } from './recipes';
 import type { BomSizes } from './engine';
 import type { ModuleSpec, RaiseSpec } from './structure';
@@ -28,8 +28,8 @@ export function modulePlate(m: ModuleSpec, r: Recipes, z: BomSizes): PlateSpec {
   const plate = r.wall.plate;
   const cc = m.cc ?? z.cc;
   // Lav vegg: the felt's plate as the section builds it, as the counter's (Bjørn 7.12.2026)
-  if (!m.opening && m.low !== undefined) return { group: 'wall', ral: m.plate, w: plate.w - (z.cc - cc), h: wallSection(m.low, z.postLength, r).felts[0].plate, note: ' · lav vegg' };
-  if (!m.opening) return { group: 'wall', ral: m.plate, w: plate.w - (z.cc - cc), h: plate.h };
+  if (!m.opening && m.low !== undefined) return { group: 'wall', ral: m.plate, w: plateWidth(cc, r), h: wallSection(m.low, z.postLength, r).felts[0].plate, note: ' · lav vegg' };
+  if (!m.opening) return { group: 'wall', ral: m.plate, w: plateWidth(cc, r), h: plate.h };
   return { group: 'header', ral: m.plate, w: plate.w, h: openingSection(z.postLength, !!m.curtain, r).felts[0].plate, note: ' · overstykke' };
 }
 
@@ -39,8 +39,7 @@ export function modulePlate(m: ModuleSpec, r: Recipes, z: BomSizes): PlateSpec {
  * plate's: 2440 in 2420). A shorter module's is narrower, as its wall plate (V1).
  */
 export function raisePlate(m: RaiseSpec, r: Recipes, z: BomSizes): PlateSpec {
-  const plate = r.wall.plate;
-  return { group: 'wall', ral: m.plate, w: plate.w - (z.cc - (m.cc ?? z.cc)), h: upperFeltOf(z.postLength, m.len, r).plate, note: ' · øvre felt' };
+  return { group: 'wall', ral: m.plate, w: plateWidth(m.cc ?? z.cc, r), h: upperFeltOf(z.postLength, m.len, r).plate, note: ' · øvre felt' };
 }
 
 /** A plate swapped into a stand wall the organiser builds: the full plate in the exhibitor's colour. */

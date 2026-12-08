@@ -4,6 +4,7 @@
 // rail, one felt (V2–V5). A raised wall (V18, V20): the standard section with a 94 joined on, the old top rail becoming
 // the middle rail, a 292 top rail and an upper felt. Heights in mm from the top of the post's foot (add the feet for
 // the floor). A lower wall (lav vegg, Byggeregel V23): a shorter post with 92 at the bottom and the top, its plate as the counter's.
+import { spanBetween } from './nodes';
 import { plateInto, railHeight } from './profiles';
 import { RECIPES, type Recipes } from './recipes';
 
@@ -37,6 +38,10 @@ export interface WallSection {
 /** Byggeregel V24 (Bjørn 7.12.2026): a plate we cut ourselves for the building system goes into its rails with a little
  *  play, as the counter's: the light opening + 16 (8 into each channel), where the uncut standard plate (2440) goes 20. */
 export const cutInto = (r: Recipes = RECIPES) => 2 * plateInto(r.counter.platePlay);
+
+/** Across a module `cc` mm c/c the plate is as wide as the light opening between the posts plus what it goes into
+ *  their channels (V24, plan step 5): 1000 gives 960 + 16 = 976, a shorter module as much narrower. */
+export const plateWidth = (cc: number, r: Recipes = RECIPES) => spanBetween(cc, r.wall.post) + cutInto(r);
 
 
 /**

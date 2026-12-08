@@ -47,7 +47,7 @@ const mm = (m: number) => Math.round(m * 1000);
 
 /** The plates of every wall: a felt per module or part, a header and a leaf (a door) or a header (a curtain). */
 export function wallPlates(v: Variant, rules: Rules, isCurtain: (product: string) => boolean): Plate[] {
-  const z = { postLength: mm(rules.wall.height), cc: mm(rules.wall.cc) };
+  const z = { postLength: mm(rules.wall.height), cc: mm(rules.wall.span.max) };
   const leaf = doorWindows(rules).leaf;
   return builtModules(v).flatMap((m): Plate[] => {
     const w = v.walls.find((x) => x.id === m.wallId)!;

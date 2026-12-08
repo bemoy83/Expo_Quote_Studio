@@ -10,7 +10,7 @@ import { STOCK_COUNTERS, stockSize } from '../domain/podiumStock';
 import { endSeats } from '../foga/couplings';
 import { RECIPES } from '../foga/recipes';
 import { lowPosts, RULES, standardPost } from '../rules/rules';
-import { upperFeltOf, wallSection } from '../foga/section';
+import { plateWidth, upperFeltOf, wallSection } from '../foga/section';
 import type { Time } from './time';
 
 /** Ids the calc builds from the Foga structure. Rails and beams per standard length, the rest per piece, m or m². */
@@ -154,10 +154,11 @@ const COUNTER_BOARDS = [
 const WALL_PLATE_M2 = (RECIPES.wall.plate.w * RECIPES.wall.plate.h) / 1e6;
 
 /** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm. Rails are c/c − 40, plates c/c − 24. */
-const WALL_CC = [1000, 750, 500, 250] as const;
-const WALL_SHORT = WALL_CC.filter((cc) => cc < 1000);
+const { max: SPAN, min: SPAN_MIN, step: SPAN_STEP } = RULES.wall.span;
+const WALL_CC = Array.from({ length: Math.round((SPAN - SPAN_MIN) / SPAN_STEP) + 1 }, (_, i) => Math.round((SPAN - i * SPAN_STEP) * 1000));
+const WALL_SHORT = WALL_CC.filter((cc) => cc < WALL_CC[0]);
 const railMm = (cc: number) => cc - 40;
-const plateMm = (cc: number) => RECIPES.wall.plate.w - (1000 - cc);
+const plateMm = (cc: number) => plateWidth(cc);
 /** Raised wall (Byggeregler V18, V20): the 94 lengths offered, and the upper plate of each module length and raise: as tall as the 94
  *  less the 292 top rail (80), plus 16 (V24); a 2490 raise takes the whole standard plate (V25). From the section (upperFeltOf). */
 const RAISE = RULES.wall.raise.lengths;

@@ -15,7 +15,7 @@ export interface RuleRow {
 
 export function ruleRows(r: Rules): RuleRow[] {
   return [
-    { group: 'Systemvegg', label: 'Modul, senteravstand mellom stolper', value: `${mm(r.wall.cc)} mm`, id: 'V1', use: 'Antall moduler, stolper og skinner per meter vegg' },
+    { group: 'Systemvegg', label: 'Modul, senteravstand mellom stolper', value: `${mm(r.wall.span.max)} mm`, id: 'V1', use: 'Antall moduler, stolper og skinner per meter vegg' },
     { group: 'Systemvegg', label: 'Stolpe, høyde uten fot', value: `${mm(r.wall.height)} mm`, id: 'V2', use: 'Stolpelengde i plukklisten' },
     { group: 'Systemvegg', label: 'Fot under stolpen', value: `${mm(r.wall.feet)} mm`, id: 'V3', use: 'Systemhøyde 2540' },
     { group: 'Systemvegg', label: 'Veggplate, lysåpning', value: `${r.wall.plate.width} × ${r.wall.plate.height} mm`, id: 'V5', use: 'Én plate per modul' },

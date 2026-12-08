@@ -200,10 +200,10 @@ describe('the last stroke wins between colour and print (V15, Bjørn 3.11.2026)'
 
   it('the bucket print over a coloured stand wall: the wall\'s colour goes, so no plate swap', () => {
     let v = setWallPlate(row(), 'side-back', '3020');
-    expect(qty(v, '6125-3020')).toBeCloseTo(6 * RULES.wall.cc, 3);
+    expect(qty(v, '6125-3020')).toBeCloseTo(6 * RULES.wall.span.max, 3);
     v = printPlate(v, RULES, 'side-back', 0, 1, 'logo');
     expect(back(v).plate).toBe('3020');
-    expect(qty(v, '6125-3020')).toBeCloseTo(5 * RULES.wall.cc, 3);
+    expect(qty(v, '6125-3020')).toBeCloseTo(5 * RULES.wall.span.max, 3);
     v = printWall(v, RULES, 'side-back', 1, 'logo', 2);
     expect(back(v).plate).toBeUndefined();
     expect(qty(v, '6125-3020')).toBe(0);
@@ -212,7 +212,7 @@ describe('the last stroke wins between colour and print (V15, Bjørn 3.11.2026)'
 
   it('the stand colour under a print is the organiser\'s plate: no swap', () => {
     const v = printWall({ ...row(), defaultPlate: '9005' }, RULES, 'side-back', 1, 'logo', 2);
-    expect(qty(v, '6125-9005')).toBeCloseTo(6 * RULES.wall.cc, 3);
+    expect(qty(v, '6125-9005')).toBeCloseTo(6 * RULES.wall.span.max, 3);
   });
 
   it('an inner wall keeps its colour until both faces are printed', () => {

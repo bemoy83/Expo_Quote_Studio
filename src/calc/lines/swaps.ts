@@ -5,7 +5,7 @@ import type { CalcLine } from '../types';
 
 export function swapLines(c: CalcContext): CalcLine[] {
   return [...countBy(c.swaps)].map(([ral, n]) =>
-    c.line(`${c.sys.plateSwap}-${ral}`, n * c.rules.wall.cc, { ...c.built, meta: `i standvegg · RAL ${ral}` }, [
+    c.line(`${c.sys.plateSwap}-${ral}`, n * c.rules.wall.span.max, { ...c.built, meta: `i standvegg · RAL ${ral}` }, [
       { id: ITEM.plate, qty: n },
       { id: ITEM.plateSwap, qty: n },
     ]),

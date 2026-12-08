@@ -114,7 +114,7 @@ export function fromVariant(v: Variant, rules: Rules): FogaStructure {
 }
 
 /** Sizes from the rules, mm: post = system wall height without feet (2490), cc 1000. */
-export const bomSizes = (rules: Rules): BomSizes => ({ postLength: Math.round(rules.wall.height * 1000), cc: Math.round(rules.wall.cc * 1000) });
+export const bomSizes = (rules: Rules): BomSizes => ({ postLength: Math.round(rules.wall.height * 1000), cc: Math.round(rules.wall.span.max * 1000) });
 
 /** Byggeregel X23: posts counted by length. */
 function byLength(posts: readonly { H: number }[]): { qty: number; H: number }[] {

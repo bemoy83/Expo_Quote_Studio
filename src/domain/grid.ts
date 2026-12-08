@@ -84,16 +84,18 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const have = SPANS.get(w);
   if (have) return have;
   const L = wallLength(w);
+  // The wall product's span (plan step 5): whole modules of its largest, the door's module the same
+  const span = RULES.wall.span.max;
   const out: [number, number][] = [];
   const lay = (from: number, to: number) => {
-    for (let t = from; to - t > MODULE_EPS; t = Math.min(t + 1, to)) out.push([r3(t), r3(Math.min(t + 1, to))]);
+    for (let t = from; to - t > MODULE_EPS; t = Math.min(t + span, to)) out.push([r3(t), r3(Math.min(t + span, to))]);
   };
   let at = 0;
   for (const b of [...(w.breaks ?? [])].sort((x, y) => x - y)) {
-    if (b < at - MODULE_EPS || b + 1 > L + MODULE_EPS) continue;
+    if (b < at - MODULE_EPS || b + span > L + MODULE_EPS) continue;
     lay(at, b);
-    out.push([r3(b), r3(b + 1)]);
-    at = b + 1;
+    out.push([r3(b), r3(b + span)]);
+    at = b + span;
   }
   lay(at, L);
   SPANS.set(w, out);
