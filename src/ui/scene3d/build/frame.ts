@@ -1,7 +1,7 @@
 // The frame: posts (from the calc, so plan, 3D and quote agree), støtteplater under free walls, and takdragere.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { fogaPart } from '../../../foga/parts'
+import { profileSize } from '../../../foga/profiles'
 import { RECIPES } from '../../../foga/recipes'
 import { pointKey } from '../../../domain/grid'
 import type { Point } from '../../../domain/types'
@@ -21,7 +21,7 @@ export function buildFrame(c: BuildContext) {
   const onPlate = new Set(res.wallSupports.map((f) => pointKey(f.at)))
   // Raised walls (Byggeregler V18, V21): a 94 joined on top of each of their posts, the higher at a step
   for (const { at: p, raise: len } of raisedPostsIn(res.built.wallPosts)) {
-    const mesh = new THREE.Mesh(unitProfile('94'), mat('walls', ALU, ALU_FINISH))
+    const mesh = new THREE.Mesh(unitProfile(RECIPES.wall.post), mat('walls', ALU, ALU_FINISH))
     mesh.scale.x = len / 1000
     mesh.rotation.z = Math.PI / 2
     mesh.position.copy(at(p, H + len / 2000))
@@ -40,7 +40,7 @@ export function buildFrame(c: BuildContext) {
   for (const p of res.posts) {
     const onWall = wallPts.has(pointKey(p))
     const layer = onWall ? 'walls' : 'beams'
-    const mesh = new THREE.Mesh(unitProfile('94'), mat(layer, ALU, ALU_FINISH))
+    const mesh = new THREE.Mesh(unitProfile(RECIPES.wall.post), mat(layer, ALU, ALU_FINISH))
     const post = res.built.wallPosts.get(pointKey(p))?.post
     const top = post !== undefined ? c.feet + post / 1000 : H
     mesh.scale.x = top - c.feet
@@ -78,7 +78,7 @@ export function buildFrame(c: BuildContext) {
   const lift = (res.lift?.length ?? RECIPES.beam.lift.length) / 1000
   const beamH = rules.beam.height
   for (const b of res.built.beams) {
-    const mesh = new THREE.Mesh(unitProfile('292'), mat('beams', BEAM, ALU_FINISH))
+    const mesh = new THREE.Mesh(unitProfile(RECIPES.beam.profile), mat('beams', BEAM, ALU_FINISH))
     mesh.scale.x = b.cut
     mesh.position.copy(at([(b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2], b.top - beamH / 2))
     mesh.rotation.y = Math.atan2(-(b.to[1] - b.from[1]), b.to[0] - b.from[0])
@@ -98,7 +98,7 @@ export function buildFrame(c: BuildContext) {
   const hook = RECIPES.beam.hook
   const [top, leg] = [hook.top / 1000, hook.leg / 1000]
   // The leg stands out from the beam by the profile's height (01: 11,5)
-  const [beamHalf, legHalf] = [rules.beam.thickness / 2, (fogaPart(hook.profile).section?.[1] ?? 0) / 2000]
+  const [beamHalf, legHalf] = [rules.beam.thickness / 2, profileSize(hook.profile).h / 2000]
   for (const h of res.hooks) {
     const base = H + (h.lifted ? lift : 0)
     // Across the beam it hangs on: plan y (three z) when that beam runs along x
@@ -123,7 +123,7 @@ export function buildFrame(c: BuildContext) {
   // and at a hook point between a lifted beam and one that is not
   for (const p of res.built.liftPieces) {
     const layer = p.onWall ? 'walls' : 'beams'
-    const mesh = new THREE.Mesh(unitProfile('94'), mat(layer, ALU, ALU_FINISH))
+    const mesh = new THREE.Mesh(unitProfile(RECIPES.wall.post), mat(layer, ALU, ALU_FINISH))
     mesh.scale.x = p.length
     mesh.rotation.z = Math.PI / 2
     mesh.position.copy(at(p.at, p.bottom + p.length / 2))

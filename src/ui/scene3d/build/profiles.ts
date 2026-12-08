@@ -77,6 +77,3 @@ export function mitredProfile(name: ProfileName, len: number, mitre: { from: boo
  *  one 7 mm plate over the post's footprint (Bjørn 6.11.2026: the layers in the STL are only how it was drawn). */
 export const CAP_92LTX = [[0, 0], [39.8, 0], [39.8, 11.5], [40.2, 13.7], [41.4, 15.5], [43.2, 16.7], [45.4, 17], [56.9, 17], [56.9, 56.9], [9.5, 56.9], [0, 47.4]] as const
 export const CAP_THICKNESS = 0.007
-/** The corner point (where the two runs' centre lines meet) in OUTLINES['92LTX'] coordinates, mm. From the corner
- *  example: the legs run toward +x and −y, the outer corner is toward −x, +y. */
-export const CORNER_92LTX: readonly [number, number] = [19.9, 36.9]

@@ -2,7 +2,7 @@
 // Kostgrunnlag › Regler changes every frame size downstream: frames at a post, the standard lengths, the 1 m foot rule.
 import { describe, expect, it } from 'vitest';
 import { production } from '../../calc/textile/production';
-import { fogaPart } from '../../foga/parts';
+import { profileSize } from '../../foga/profiles';
 import { metreGap, RECIPES, textileFrameOf } from '../../foga/recipes';
 import { RULES, type Rules } from '../../rules/rules';
 import { paintWalls } from '../edit';
@@ -75,6 +75,6 @@ describe('the standard sizes follow the same rules', () => {
   });
 
   it('the frame profile in the rules is the 43TX the frames are built of', () => {
-    expect(RULES.textile.inFrame.prof).toBe(fogaPart(RECIPES.textileFrame.profile).section![0]);
+    expect(RULES.textile.inFrame.prof).toBe(profileSize(RECIPES.textileFrame.profile).w);
   });
 });

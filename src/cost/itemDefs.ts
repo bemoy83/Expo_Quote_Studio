@@ -149,6 +149,8 @@ const COUNTER_BOARDS = [
     }),
   ).values(),
 ];
+/** The wall recipe: its profiles named once (foga/system.ts). */
+const W = RECIPES.wall;
 const WALL_PLATE_M2 = (RECIPES.wall.plate.w * RECIPES.wall.plate.h) / 1e6;
 
 /** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm. Rails are c/c − 40, plates c/c − 24. */
@@ -188,8 +190,8 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   // Level 2: articles the montør picks
   ...POSTS.map((len) => def(ITEM.post(len), `Stolpe 94, ${len} mm, med justeringsfot`, 'stk')),
   ...WALL_CC.flatMap((cc) => [
-    def(ITEM.rail('92', railMm(cc)), `Toppskinne 92, ${railMm(cc)} mm, med 600`, 'stk'),
-    def(ITEM.rail('91', railMm(cc)), `Bunnskinne 91, ${railMm(cc)} mm, med 600`, 'stk'),
+    def(ITEM.rail(W.topRail, railMm(cc)), `Toppskinne ${W.topRail}, ${railMm(cc)} mm, med 600`, 'stk'),
+    def(ITEM.rail(W.bottomRail, railMm(cc)), `Bunnskinne ${W.bottomRail}, ${railMm(cc)} mm, med 600`, 'stk'),
   ]),
   ...WALL_PLATES.map(([id, [w, h]]) => def(id, `Veggplate ${w} × ${h} mm${fromStock(w, h)?.cut ? ', kappet' : ''}`, 'stk')),
   def(ITEM.railCut, 'Kapp av skinne til kort modul', 'stk'),
@@ -282,7 +284,7 @@ const perPlate = (b: CounterBuild, t: Time): Time => Object.fromEntries(Object.e
  */
 export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   ...Object.fromEntries(POSTS.map((len) => [ITEM.post(len), pvt(0.34, 0.34, 0.34)])),
-  ...Object.fromEntries(WALL_CC.flatMap((cc) => ['92', '91'].map((code) => [ITEM.rail(code, railMm(cc)), pvt(0.17, 0.17, 0.17)]))),
+  ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code) => [ITEM.rail(code, railMm(cc)), pvt(0.17, 0.17, 0.17)]))),
   // Every wall plate as one, a header's half (it goes up with the door)
   ...Object.fromEntries(WALL_PLATES.map(([id]) => [id, HEADER_IDS.has(id) ? pvt(0.17, 0.51, 0.17) : pvt(0.34, 1.02, 0.34)])),
   // Cutting for a shorter module (V1), placeholders agreed with Bjørn 14.11.2026: 2 min a rail, 3 a plate
@@ -358,15 +360,15 @@ const work: ItemRecipe = { dg: 'arbeid' };
 /** What each price item is made of, per unit. Foga parts by code in the list's unit (m or stk), own purchases by
  *  art.nr (src/cost/own-list.ts). Every item has one: an item without a recipe has no cost and shows as missing. */
 export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
-  ...Object.fromEntries(POSTS.map((len): [string, ItemRecipe] => [ITEM.post(len), { parts: [['94', len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
-  ...Object.fromEntries(WALL_CC.flatMap((cc) => ['92', '91'].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
+  ...Object.fromEntries(POSTS.map((len): [string, ItemRecipe] => [ITEM.post(len), { parts: [[W.post, len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
+  ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
   // Every wall plate is its share of a whole one by area: a stock plate of its size, or the one it is cut from
   ...Object.fromEntries(WALL_PLATES.map(([id, [w, h]]): [string, ItemRecipe] => [id, { own: [['HDF-976x2440', Math.round(((w * h) / (RECIPES.wall.plate.w * RECIPES.wall.plate.h)) * 1000) / 1000, 'plate']], dg: 'utleie' }])),
   [ITEM.railCut]: work,
   [ITEM.plateCut]: work,
   // Raised wall (V18): the 94 piece by its metres and its 609; the 292 rail with two 600 in each end; the upper plate its
   // share of a whole one by area, no cutting (a stock size, Bjørn 27.11.2026)
-  ...Object.fromEntries(RAISE.map((len): [string, ItemRecipe] => [ITEM.raisePost(len), { parts: [['94', len / 1000], ['609', 1]], dg: 'utleie' }])),
+  ...Object.fromEntries(RAISE.map((len): [string, ItemRecipe] => [ITEM.raisePost(len), { parts: [[W.post, len / 1000], [W.raise.joint, 1]], dg: 'utleie' }])),
   ...Object.fromEntries(WALL_CC.map((cc): [string, ItemRecipe] => [ITEM.rail(RAISE_RAIL, railMm(cc)), rail(RAISE_RAIL, railMm(cc))])),
   [ITEM.raiseModule]: work,
   // The V of wire and the eyebolt are own purchases (placeholders), the 503 Foga's
@@ -379,15 +381,15 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.curtain]: { own: [['FORHENG', 1, 'accessory']], dg: 'utleie' },
   ...Object.fromEntries(BEAM_M.map((m): [string, ItemRecipe] => [ITEM.beam(beamLen(m)), { parts: [[RECIPES.beam.profile, m - 0.04], ends(RECIPES.beam.profile)], dg: 'utleie' }])),
   [ITEM.foot('750')]: { parts: [['750', 1], ['795', 1]], dg: 'utleie' },
-  [ITEM.beamLift]: { parts: [['94', 0.08], ['609', 1]], dg: 'utleie' },
-  [ITEM.beamHalf]: { parts: [['92', 0.08]], dg: 'utleie' },
+  [ITEM.beamLift]: { parts: [[RECIPES.beam.lift.profile, RECIPES.beam.lift.length / 1000], [RECIPES.beam.lift.post, 1]], dg: 'utleie' },
+  [ITEM.beamHalf]: { parts: [[RECIPES.beam.half.profile, RECIPES.beam.half.length / 1000]], dg: 'utleie' },
   // Textile walls (kostmotor, tekstil): the frame parts rented out, the textile bought for the job, the work
-  [ITEM.frameProfileM]: { parts: [['43TX', 1]], dg: 'utleie' },
+  [ITEM.frameProfileM]: { parts: [[RECIPES.textileFrame.profile, 1]], dg: 'utleie' },
   // The cut piece is mostly used up on the job: the DG of what is sold, so a cut costs more by its cut, not threefold
-  [ITEM.frameCutM]: { cut: [['43TX', 1]], dg: 'salg' },
+  [ITEM.frameCutM]: { cut: [[RECIPES.textileFrame.profile, 1]], dg: 'salg' },
   [ITEM.frameCut]: { cuts: 1, dg: 'arbeid' },
   [ITEM.frameCutSetup]: work,
-  [ITEM.cornerPostM]: { parts: [['92LTX', 1]], dg: 'utleie' },
+  [ITEM.cornerPostM]: { parts: [[RECIPES.textileFrame.feet.cornerPost, 1]], dg: 'utleie' },
   [ITEM.textilePostM]: { parts: [['194', 1]], dg: 'utleie' },
   [ITEM.corner]: { parts: [['617', 1]], dg: 'utleie' },
   [ITEM.splice]: { parts: [['609', 1]], dg: 'utleie' },
@@ -414,7 +416,7 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.shelfEnd]: { parts: [['91F', 0.29], oneEnd('91F')], dg: 'utleie' },
   [ITEM.shelfTwin]: { parts: [['91FF', 0.29], oneEnd('91FF')], dg: 'utleie' },
   [ITEM.shelfBoard]: { own: [['HYLLEPLATE-976x300', 1, 'plate']], dg: 'utleie' },
-  [ITEM.shelfShort]: { parts: [['91', 0.08], oneEnd('91')], dg: 'utleie' },
+  [ITEM.shelfShort]: { parts: [[RECIPES.shelf.corner.bracket, RECIPES.shelf.corner.short / 1000], oneEnd(RECIPES.shelf.corner.bracket)], dg: 'utleie' },
   ...Object.fromEntries(railLengths(RULES).map((l): [string, ItemRecipe] => [ITEM.shelfRail(l), { parts: [['01', l / 1000]], dg: 'utleie' }])),
   [ITEM.shelfBoardCorner]: { own: [['HYLLEPLATE-960x300', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfBoardNarrow]: { own: [['HYLLEPLATE-960x290', 1, 'plate']], dg: 'utleie' },

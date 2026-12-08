@@ -3,7 +3,7 @@
 // at the end of a wall or in a T. Which board each shelf gets, which rails a corner takes and how long they are, all
 // worked out from the shelves as drawn (like 91FF in brackets.ts). Byggeregler H6, H9, H10, H11, H12, H13 (docs/byggeregler.md).
 // Values: rules.shelf (m), RECIPES.shelf.corner (parts, mm).
-import { fogaPart } from '../../foga/parts';
+import { profileSize } from '../../foga/profiles';
 import { RECIPES } from '../../foga/recipes';
 import type { BoardKind } from '../../foga/structure';
 import { isLow, wallHeight, type Rules } from '../../rules/rules';
@@ -17,7 +17,7 @@ const C = RECIPES.shelf.corner;
 const mm = (n: number) => n / 1000;
 /** The 01 rail's width along the wall it hangs on and how far it stands out from that wall's rails, m (drawn in the
  *  plan, the elevations and 3D). */
-export const [RAIL_W, RAIL_T] = fogaPart(C.rail).section!.map(mm);
+export const [RAIL_W, RAIL_T] = [profileSize(C.rail).w, profileSize(C.rail).h].map(mm);
 /** Between a corner board's end and the face of the rail it rests by, and a 2/3 board's end and the rail with the
  *  twins, m (Bjørn's STL). */
 const END_PLAY = mm(C.endPlay);
@@ -270,12 +270,12 @@ export function bracketSpans(rules: Rules, span: ReturnType<typeof shelfSpan>): 
   const t = (x: number) => fromCorner(c.corner.felt, x);
   if (c.board === 'twoThirds') {
     const at = t(railAlong(rules, 'meet'));
-    const twin = mm(fogaPart(RECIPES.shelf.twin).section![0]);
+    const twin = mm(profileSize(RECIPES.shelf.twin).w);
     return [...posts, [at - twin / 2, at + twin / 2]];
   }
   const from = half - mm(C.behind) + RAIL_T;
   const [a, b] = [t(from), t(from + mm(c.meets ? RECIPES.shelf.bracket : C.short))].sort((p, q) => p - q);
   const back = t(railAlong(rules, 'short'));
-  const w = mm(fogaPart(C.bracket).section![0]);
+  const w = mm(profileSize(C.bracket).w);
   return [...posts, [a, b], [back - w / 2, back + w / 2]];
 }

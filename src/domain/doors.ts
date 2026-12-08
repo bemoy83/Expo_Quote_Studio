@@ -13,7 +13,7 @@ import type { Opening, Point, Room, Stand, Variant, Wall } from './types';
 import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, isStandWall, type BuiltModule } from './walls';
 import { RECIPES } from '../foga/recipes';
 import { aimAt, poseOf, type DoorPose } from './doorPose';
-import { fogaPart } from '../foga/parts';
+import { railHeight } from '../foga/profiles';
 import { wallHeight, type Rules } from '../rules/rules';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
@@ -528,7 +528,7 @@ export interface DoorWindow {
 export function doorWindows(r: Rules): { header: DoorWindow; leaf: DoorWindow; frame: number } {
   const lv = doorLevels(r);
   const { top, bottom } = r.wall.profile;
-  const frame = Math.max(...(fogaPart(RECIPES.door.frame).section ?? [0])) / 1000;
+  const frame = railHeight(RECIPES.door.frame) / 1000;
   return {
     header: { w: r.wall.span.max - r.wall.post, y0: lv.header + bottom, y1: wallHeight(r) - top },
     leaf: { w: r.door.swing - 2 * frame, y0: lv.leaf + frame, y1: lv.top - frame },

@@ -29,12 +29,11 @@ describe('the profile library', () => {
     expect(channelsOf('92').map((c) => [c.side, c.at])).toEqual([['y0', 10], ['y1', 10]])
   })
 
-  it('the outline is the size the parts list gives', () => {
-    for (const name of Object.keys(OUTLINES) as ProfileName[]) {
-      const s = fogaPart(name).section!
-      const { w, h } = profileSize(name)
-      expect([name, ...[w, h].map(Math.round).sort()]).toEqual([name, ...[...s].map(Math.round).sort()])
-    }
+  it('a measured profile has one size, its outline: the parts list gives none beside it', () => {
+    for (const name of Object.keys(OUTLINES) as ProfileName[]) expect([name, fogaPart(name).section]).toEqual([name, undefined])
+    expect(Object.fromEntries((['92', '91', '94', '292', '01', '43TX'] as const).map((n) => [n, profileSize(n)]))).toEqual({
+      '92': { w: 20, h: 40 }, '91': { w: 20, h: 30 }, '94': { w: 40, h: 40 }, '292': { w: 20, h: 80 }, '01': { w: 20, h: 11.5 }, '43TX': { w: 40, h: 40 },
+    })
   })
 
   it('a plate cut with 4 mm play goes 8 into each channel, an uncut one with none the whole 10 (V24)', () => {
