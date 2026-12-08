@@ -8,6 +8,7 @@ import { modulePlate, raisePlate, swapPlate, type PlateSpec } from './plates';
 import type { Recipes } from './recipes';
 import { raiseRails, type SectionRail } from './section';
 import type { FogaStructure, ModuleSpec } from './structure';
+import { endSeats } from './couplings';
 
 export interface BomLine {
   /** Foga art.nr, or empty for a pre-assembled unit and for plates (not Foga). */
@@ -97,14 +98,14 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   const withCouplings = (profile: string, lengthMm: number, coupling: string, n: number) =>
     `${profile} × ${lengthMm} mm · ${n} × ${coupling} (${fogaPart(coupling).artnr})`;
   /** A profile with couplings mounted in its ends, picked as one piece. `note` says where it goes. */
-  const unit = (group: BomGroup, name: string, profile: string, lengthMm: number, c: { code: string; perEnd: number }, qty: number, note = '') =>
+  const unit = (group: BomGroup, name: string, profile: string, lengthMm: number, coupling: string, qty: number, note = '') =>
     put(
       group,
       `${name}|${profile}|${lengthMm}`,
       {
         artnr: '',
-        name: `${name} ${profile}, ${lengthMm} mm, med ${c.code}`,
-        detail: withCouplings(profile, lengthMm, c.code, 2 * c.perEnd) + (note && ` · ${note}`),
+        name: `${name} ${profile}, ${lengthMm} mm, med ${coupling}`,
+        detail: withCouplings(profile, lengthMm, coupling, 2 * endSeats(profile)) + (note && ` · ${note}`),
         ...(note && { note }),
         preassembled: true,
       },
@@ -243,7 +244,7 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     {
       artnr: '',
       name: `Skjøt ${half.profile} stående, ${half.length} mm`,
-      detail: `${half.profile} (${fogaPart(half.profile).artnr}) × ${half.length} mm · tar ${2 * r.beam.coupling.perEnd} × ${r.beam.coupling.code} fra dragerne`,
+      detail: `${half.profile} (${fogaPart(half.profile).artnr}) × ${half.length} mm · tar ${2 * endSeats(r.beam.profile)} × ${r.beam.coupling} fra dragerne`,
       note: 'halvmeter på takdrager',
       preassembled: true,
     },
@@ -338,8 +339,8 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
       `bracket|${code}`,
       {
         artnr: '',
-        name: `Hylleknekt ${code}, ${sh.bracket} mm, med ${sh.coupling.code}`,
-        detail: `${code} × ${sh.bracket} mm · ${sh.coupling.perBracket} × ${sh.coupling.code} (${fogaPart(sh.coupling.code).artnr}) · ${note}`,
+        name: `Hylleknekt ${code}, ${sh.bracket} mm, med ${sh.coupling}`,
+        detail: `${code} × ${sh.bracket} mm · ${endSeats(code)} × ${sh.coupling} (${fogaPart(sh.coupling).artnr}) · ${note}`,
         note,
         preassembled: true,
       },
@@ -355,8 +356,8 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     'bracket|short',
     {
       artnr: '',
-      name: `Hylleknekt ${co.bracket}, ${co.short} mm, med ${sh.coupling.code}`,
-      detail: `${co.bracket} (${fogaPart(co.bracket).artnr}) × ${co.short} mm · ${sh.coupling.perBracket} × ${sh.coupling.code} (${fogaPart(sh.coupling.code).artnr}) · i 01-skinne under hjørnehylle`,
+      name: `Hylleknekt ${co.bracket}, ${co.short} mm, med ${sh.coupling}`,
+      detail: `${co.bracket} (${fogaPart(co.bracket).artnr}) × ${co.short} mm · ${endSeats(co.bracket)} × ${sh.coupling} (${fogaPart(sh.coupling).artnr}) · i 01-skinne under hjørnehylle`,
       note: 'bak under hjørneplate, og foran når den står alene',
       preassembled: true,
     },
