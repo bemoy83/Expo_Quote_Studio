@@ -58,8 +58,6 @@ export const doorBuilt = (d: Pick<DoorAt, 'open'>) => !d.open;
 /** What the doors are read from. */
 export type DoorScene = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
 
-export { flexPostAt } from './doorShift';
-
 /** The hinge as stored: only −1 (at `to`) is written. */
 const hingeOf = (hinge: number | undefined): { hinge?: -1 } => (hinge === -1 ? { hinge: -1 } : {});
 /** The other side, or the other jamb. */
@@ -179,8 +177,6 @@ export function doorEnds(v: DoorScene): Map<string, DoorEnds> {
 export const doorLinks = (v: DoorScene): [string, string][] =>
   textileDoors(v).flatMap((d) => (d.jambs.length === 2 ? [[d.jambs[0].run.id, d.jambs[1].run.id] as [string, string]] : []));
 
-/** The textile walls that are a door's jambs: none for a door on posts only. */
-export const doorRuns = (d: Pick<DoorAt, 'jambs'>): FreeTextile[] => d.jambs.map((x) => x.run);
 
 /**
  * Byggeregel X21: the doors in `after` follow a textile wall whose end was a jamb in `before` and moved, when nothing

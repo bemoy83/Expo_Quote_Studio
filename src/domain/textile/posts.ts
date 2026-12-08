@@ -158,8 +158,6 @@ export function postNode(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>, e: 'from'
 /** The runs ending at each 194, by id (X23). */
 export const postRuns = (v: V): { p: Point; ids: string[] }[] => [...posts(v).values()].map(({ p, ids }) => ({ p, ids }));
 
-/** Is the 194 at p forced by a door's jamb (it cannot be a 92LTX there)? */
-export const doorPostAt = (v: Partial<Pick<Variant, 'textileDoors'>>, p: Point) => jambPoints(v).some((q) => keyOf(q) === keyOf(p));
 
 /** Byggeregel X23: a 194 at the corner p (`on`), or the seamless 92LTX again: set on every run ending there. */
 export function setTextilePost(v: Variant, p: Point, on: boolean): Variant {

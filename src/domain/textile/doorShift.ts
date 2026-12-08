@@ -25,7 +25,7 @@ export interface DoorShift {
 
 /** Is there a Flex post at p a door coming along `out` can end on: an end of a wall module there (every module ends
  *  on a post), and no wall going from it back into the opening. */
-export function flexPostAt(v: Pick<Variant, 'walls'>, p: Point, out: Point): boolean {
+function flexPostAt(v: Pick<Variant, 'walls'>, p: Point, out: Point): boolean {
   let post = false;
   for (const w of v.walls) {
     for (const m of wallModules(w)) {
