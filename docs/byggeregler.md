@@ -860,7 +860,8 @@ og flyttes inn i regelen når den bygges.
   (R3, Bjørn 6.12.2026): du tegner veggene, og appen kjenner igjen rommet. En side kan også være en systemvegg, også en
   standvegg (R1). Området leses av hvor veggene står, hver gang: linjene til tekstilveggene, dørmodulene mellom
   karmene og systemveggenes moduler, delt der én ender på en annen. Lagret er bare at det er et rom og navnet, funnet
-  igjen ved døren og siden av den rommet ligger på. Navnet er Lager om ikke et annet er valgt (Bakrom, Lager,
+  igjen ved døren og siden av den rommet ligger på. En ende som står med flaten mot en systemvegg (en ramme på
+  standveggen eller en 194, inntil 40 mm fra linjen) lukker mot veggens linje. Navnet er Lager om ikke et annet er valgt (Bakrom, Lager,
   Møterom i pillen). Når rommet blir til, settes duken på innsiden av veggene til «ingen duk» (X20) én gang, og døren
   følger veggen den står i; toasten sier det, og Angre gjør rommet om til vegger igjen. Et klikk på gulvet velger
   rommet, og et drag flytter det med veggene (M2) og det som står i det. Delete tar rommet bort med tekstilveggene og
@@ -886,6 +887,12 @@ og flyttes inn i regelen når den bygges.
   også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
   Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).
+  **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): går døren fra en fri ende mot en systemvegg, står den egne 194
+  med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Mangler det inntil 50 mm, gir
+  enden etter: i linje blir veggen kortere, og en vegg døren svinger av flyttes ut, med hjørnet sitt og rammen på
+  standveggen det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040. En ramme på veggen som
+  slutter 15 mm forbi en stolpe, kan stå 5 mm inn i siden på 194-en (ikke målt). Rommet leses med standveggene som
+  sider (X22).
   **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm

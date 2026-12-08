@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { RULES } from '../../rules/rules';
 import { createVariant } from '../variant';
 import { drawTextile } from './brush';
-import { placeTextileDoor, textileDoorEnd, textileDoorFloor } from './door';
+import { placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoors } from './door';
+import { textileAreas } from './rooms';
 import type { Variant } from '../types';
 
 /** 4 × 3 corner stand: a frame on the left stand wall from the front to 1 m, and a textile wall `arm` m to the right. */
@@ -38,5 +39,38 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
   });
   it('is not put on open floor through the frame', () => {
     expect(textileDoorFloor(lShape(1), { x: 0.5, y: 2 })).toBeUndefined();
+  });
+});
+
+describe('a lager in the corner: door from the arm\'s end to its own 194 against the back wall (Bjørn 8.12.2026)', () => {
+  /** The L above with a frame on the back stand wall from 1 m to the right, as in Bjørn's sketch. */
+  function lager(): Variant {
+    const r = drawTextile(lShape(1), RULES, [1, 0], [4, 0], { x: 1, y: 0.05 }, 'metre');
+    if ('error' in r) throw new Error(r.error);
+    return r.v;
+  }
+  it('the pen finds the door out from the arm\'s end toward the back wall', () => {
+    expect(textileDoorEnd(lager(), { x: 1, y: 0.5 })?.id).toBe('end:ft1:to:-1');
+  });
+  it('the arm steps 25 mm out so the 194 stands with its face against the wall: the lager is 1040 deep', () => {
+    const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
+    if ('error' in r) throw new Error(r.error);
+    const byId = Object.fromEntries(r.v.textiles.map((t) => [t.id, [t.from, t.to]]));
+    expect(byId.ft1).toEqual([[0.04, 1.04], [1, 1.04]]);
+    // The frame on the left stand wall follows the corner
+    expect(byId.t1).toEqual([[0.04, 1.04], [0.04, 2.985]]);
+    const d = textileDoors(r.v)[0];
+    expect(d.own).toEqual([[1, 0.04]]);
+    expect([d.a, d.b]).toEqual([[1, 1.02], [1, 0.06]]);
+  });
+  it('is read as a room with the stand walls as sides', () => {
+    const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
+    if ('error' in r) throw new Error(r.error);
+    expect(textileAreas(r.v).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1.04], [0, 1.04]]]);
+  });
+  it('an arm much nearer the wall than a door does not give way', () => {
+    const r = drawTextile(lager(), RULES, [2, 0.5], [3, 0.5], { x: 2, y: 0.5 }, 'free');
+    if ('error' in r) throw new Error(r.error);
+    expect(textileDoorEnd(r.v, { x: 3, y: 0.3 })?.id).not.toMatch(/^end:ft2:to:-1/);
   });
 });
