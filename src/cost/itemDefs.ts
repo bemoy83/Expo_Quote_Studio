@@ -6,6 +6,8 @@ import { railLengths } from '../domain/shelves/corners';
 import { layoutBuild, profileMetres, type CounterBuild } from '../foga/counter';
 import { counterBuildOf } from '../domain/counterShape';
 import { PLATE_RANGE } from '../domain/plateRange';
+import { allSpans, spanSteps } from '../domain/wallProducts';
+import { wallSpan } from '../foga/section';
 import { outerHeight } from '../domain/podiums';
 import { STOCK_COUNTERS, stockSize } from '../domain/podiumStock';
 import { endSeats } from '../foga/couplings';
@@ -154,11 +156,13 @@ const COUNTER_BOARDS = [
 /** The wall recipe: its profiles named once (foga/system.ts). */
 const W = RECIPES.wall;
 
-/** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm. Rails are c/c − 40, plates c/c − 24. */
-const { max: SPAN, min: SPAN_MIN, step: SPAN_STEP } = RULES.wall.span;
-const WALL_CC = Array.from({ length: Math.round((SPAN - SPAN_MIN) / SPAN_STEP) + 1 }, (_, i) => Math.round((SPAN - i * SPAN_STEP) * 1000));
+/** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm; and every module length any product
+ *  builds (a fence's up to 2000, Bjørn 8.12.2026), whose rails are in the list too. */
+const WALL_CC = spanSteps(RULES.wall.span);
+const RAIL_CC = allSpans(RULES);
 
-const railMm = (cc: number) => cc - 40;
+/** A rail between two posts `cc` apart: the span between their faces (foga/nodes.ts), mm. */
+const railMm = (cc: number) => wallSpan(cc);
 /** Raised wall (Byggeregel V18): the 94 lengths offered. */
 const RAISE = RULES.wall.raise.lengths;
 const RAISE_RAIL = RECIPES.wall.raise.topRail;
@@ -179,7 +183,7 @@ const beamLen = (m: number) => m * 1000 - 40;
 export const ITEM_DEFS: readonly ItemDef[] = [
   // Level 2: articles the montør picks
   ...POSTS.map((len) => def(ITEM.post(len), `Stolpe 94, ${len} mm, med justeringsfot`, 'stk')),
-  ...WALL_CC.flatMap((cc) => [
+  ...RAIL_CC.flatMap((cc) => [
     def(ITEM.rail(W.topRail, railMm(cc)), `Toppskinne ${W.topRail}, ${railMm(cc)} mm, med 600`, 'stk'),
     def(ITEM.rail(W.bottomRail, railMm(cc)), `Bunnskinne ${W.bottomRail}, ${railMm(cc)} mm, med 600`, 'stk'),
   ]),
@@ -276,7 +280,7 @@ const perPlate = (b: CounterBuild, t: Time): Time => Object.fromEntries(Object.e
  */
 export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   ...Object.fromEntries(POSTS.map((len) => [ITEM.post(len), pvt(0.34, 0.34, 0.34)])),
-  ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code) => [ITEM.rail(code, railMm(cc)), pvt(0.17, 0.17, 0.17)]))),
+  ...Object.fromEntries(RAIL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code) => [ITEM.rail(code, railMm(cc)), pvt(0.17, 0.17, 0.17)]))),
   // Picking, washing and carrying a plate: a whole one's by its share of the area (placeholder, Bjørn 8.12.2026)
   ...Object.fromEntries(PLATE_RANGE.map(([w, h]) => [ITEM.plate(w, h), plateTime(shareOf(w, h))])),
   // Cutting for a shorter module (V1), placeholder agreed with Bjørn 14.11.2026: 2 min a rail
@@ -357,7 +361,7 @@ const work: ItemRecipe = { dg: 'arbeid' };
  *  art.nr (src/cost/own-list.ts). Every item has one: an item without a recipe has no cost and shows as missing. */
 export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(POSTS.map((len): [string, ItemRecipe] => [ITEM.post(len), { parts: [[W.post, len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
-  ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
+  ...Object.fromEntries(RAIL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
   // Every plate is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026): each size of the range, and one
   // outside it per m² with the surcharge as work
   ...Object.fromEntries(PLATE_RANGE.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', shareOf(w, h), 'plate']], dg: 'utleie' }])),

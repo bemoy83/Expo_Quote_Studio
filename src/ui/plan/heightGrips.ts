@@ -14,6 +14,7 @@ import { textileHeightStep } from '../../domain/textile/limits'
 import { setWallTop } from '../../domain/raise'
 import { standardTop, wallTop, wallTops } from '../../rules/rules'
 import { isStandWall } from '../../domain/walls'
+import { isFence } from '../../domain/wallProducts'
 import { rules } from '../env'
 import { midOf } from '../../domain/geom'
 
@@ -41,7 +42,8 @@ export interface HeightGrip {
 export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
   if (kindOf(s)?.kind === 'wall' && s.felt === undefined) {
     const w = v.walls.find((x) => x.id === s.wallId)
-    return w ? [{ on: { what: 'wall', id: w.id }, at: midOf(w.from, w.to), top: wallTopOf(w) }] : []
+    // A fence's height is hidden for now (Bjørn 8.12.2026)
+    return w && !isFence(w) ? [{ on: { what: 'wall', id: w.id }, at: midOf(w.from, w.to), top: wallTopOf(w) }] : []
   }
   const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined
   if (t) return [{ on: { what: 'textile', id: t.id }, at: midOf(t.from, t.to), top: textileHeight(t, rules) }]

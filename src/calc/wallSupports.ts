@@ -207,7 +207,7 @@ export function stretchPosts(len: number, ends: Ends, rule: SupportRule): number
   };
   for (let n = minSupports(mm, rule, ends); n <= len + 1; n++) {
     const at = [...new Set(spreadSupports(mm, n, rule, ends, pull).map((x) => Math.round(x / 1000)))].filter(free).sort((a, b) => a - b);
-    if (keepsRule(len, at, ends, rule)) return at;
+    if (keepsRule(len, at, ends, rule, Array.from({ length: len + 1 }, (_, i) => i))) return at;
   }
   return Array.from({ length: len + 1 }, (_, i) => i).filter(free);
 }
@@ -219,7 +219,7 @@ export function bestPosts(a: number, b: number, at: readonly number[], ends: End
   const posts = at.filter((k) => !(Math.abs(k - a) < 1e-6 && ends.from) && !(Math.abs(k - b) < 1e-6 && ends.to));
   const min = minSupports(len * 1000, rule, ends);
   if (min === 0) return [];
-  const keeps = (at: number[]) => keepsRule(len, at.map((k) => k - a), ends, rule);
+  const keeps = (chosen: number[]) => keepsRule(len, chosen.map((k) => k - a), ends, rule, at.map((k) => k - a));
   const gaps = (at: number[]) => {
     const all = [...(ends.from ? [a] : []), ...at, ...(ends.to ? [b] : [])];
     return all.slice(1).map((x, i) => x - all[i]);
@@ -243,10 +243,14 @@ export function bestPosts(a: number, b: number, at: readonly number[], ends: End
   return posts;
 }
 
-function keepsRule(len: number, at: number[], ends: Ends, rule: SupportRule): boolean {
+/** Whether plates at `at` (m from the stretch's start) keep the rule on a stretch of `len` m with its posts at `posts`. */
+function keepsRule(len: number, at: number[], ends: Ends, rule: SupportRule, posts: readonly number[]): boolean {
   const all = [...(ends.from ? [0] : []), ...at, ...(ends.to ? [len] : [])];
   if (all.length < (len * 1000 >= rule.minFrom ? rule.min : 1)) return false;
   if (!ends.from && all[0] * 1000 > rule.maxEnd) return false;
   if (!ends.to && (len - all[all.length - 1]) * 1000 > rule.maxEnd) return false;
-  return all.every((x, i) => i === 0 || (x - all[i - 1]) * 1000 <= rule.maxGap);
+  // Two whole spans of `pair` with one post between (S3: a fence's 2 × 2000) may go without a plate on that post
+  const pair = (x: number, y: number) =>
+    !!rule.pair && Math.abs((y - x) * 1000 - 2 * rule.pair) < 1 && posts.filter((p) => p > x + 1e-6 && p < y - 1e-6).length === 1 && posts.some((p) => Math.abs((p - x) * 1000 - rule.pair!) < 1);
+  return all.every((x, i) => i === 0 || (x - all[i - 1]) * 1000 <= rule.maxGap || pair(all[i - 1], x));
 }

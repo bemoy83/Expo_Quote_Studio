@@ -14,6 +14,7 @@ import { builtModules } from '../walls';
 import { endReach, frameHold, grossPast, standardEnd } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
 import { r3 } from '../geom';
+import { isFence } from '../wallProducts';
 
 const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -92,7 +93,8 @@ export function faceRoom(v: Variant, rules: Rules, wallId: string, s: FaceSide, 
 
 function spansOn(v: Variant, rules: Rules, wallId: string, s: FaceSide, others: TextileWall[], room: boolean): Span[] {
   const w = v.walls.find((x) => x.id === wallId);
-  if (!w) return [];
+  // A fence takes no textile frame (V26)
+  if (!w || isFence(w)) return [];
   const L = wallLength(w);
   const past = (end: 'from' | 'to') => {
     const r = room ? endReach(v, rules, w, s, end) : 0;

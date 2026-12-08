@@ -32,6 +32,8 @@ export interface BuiltModule extends Module {
   raise?: { len: number; ral: string };
   /** Lav vegg (Bjørn 7.12.2026): the shorter post it stands on, mm (foga/section.ts builds it). */
   low?: number;
+  /** Its wall's product, a fence (Bjørn 8.12.2026); omitted: a wall. */
+  product?: Wall['product'];
 }
 
 /**
@@ -78,7 +80,7 @@ export function builtModules(v: Variant): BuiltModule[] {
           // A part keeps the colour of the module it was cut from, and is its own plate for colour and graphics
           const local = plateLocal(w, piece.a, piece.b);
           const plate = v.decor?.[local]?.ral ?? v.decor?.[plateLocal(w, m.a, m.b)]?.ral ?? own;
-          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }), ...(lowPost(w) !== undefined && { low: lowPost(w) }) });
+          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }), ...(lowPost(w) !== undefined && { low: lowPost(w) }), ...(w.product && { product: w.product }) });
           built.add(piece);
         }
       }

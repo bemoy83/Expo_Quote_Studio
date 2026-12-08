@@ -28,7 +28,7 @@ export function modulePlate(m: ModuleSpec, r: Recipes, z: BomSizes): PlateSpec {
   const plate = r.wall.plate;
   const cc = m.cc ?? z.cc;
   // Lav vegg: the felt's plate as the section builds it, as the counter's (Bjørn 7.12.2026)
-  if (!m.opening && m.low !== undefined) return { group: 'wall', ral: m.plate, w: plateWidth(cc, r), h: wallSection(m.low, z.postLength, r).felts[0].plate, note: ' · lav vegg' };
+  if (!m.opening && m.low !== undefined) return { group: 'wall', ral: m.plate, w: plateWidth(cc, r), h: wallSection(m.low, z.postLength, r).felts[0].plate, note: m.fence ? ' · gjerde' : ' · lav vegg' };
   if (!m.opening) return { group: 'wall', ral: m.plate, w: plateWidth(cc, r), h: plate.h };
   return { group: 'header', ral: m.plate, w: plate.w, h: openingSection(z.postLength, !!m.curtain, r).felts[0].plate, note: ' · overstykke' };
 }

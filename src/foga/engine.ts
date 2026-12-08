@@ -145,14 +145,16 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     s.posts - bare,
   );
   // Lav vegg: a shorter post of the same stock lengths, with its foot (Bjørn 7.12.2026)
-  for (const { len, qty } of s.lowPosts ?? [])
+  for (const { len, qty, bare: onPlate = 0 } of s.lowPosts ?? []) {
     put(
       BOM_GROUP.posts,
       `post|${len}`,
       { artnr: '', name: `Stolpe ${r.wall.post}, ${len} mm, med justeringsfot`, detail: [`${r.wall.post} × ${len} mm`, ...r.wall.feet.map((f) => `${f.qty} × ${f.code} (${fogaPart(f.code).artnr})`)].join(' · '), note: 'lav vegg', preassembled: true },
-      qty,
+      qty - onPlate,
       len,
     );
+    put(BOM_GROUP.posts, `post-bare|${len}`, { artnr: '', name: `Stolpe ${r.wall.post}, ${len} mm, uten fot`, detail: `${r.wall.post} × ${len} mm · til fotplate`, note: 'til fotplate', preassembled: true }, onPlate, len);
+  }
   put(BOM_GROUP.posts, 'post-bare', { artnr: '', name: `Stolpe ${r.wall.post} uten fot`, detail: `${r.wall.post} × ${z.postLength} mm · til fotplate`, note: 'til fotplate', preassembled: true }, bare);
 
   // Støtteplater under the posts of walls that stand free: the plate with its pin (M8) mounted, one piece, threaded
@@ -182,7 +184,7 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   sectionRails(
     s.modules
       .filter((m) => !m.opening)
-      .flatMap((m) => wallSection(m.low ?? z.postLength, z.postLength, r).rails.toReversed().map((rail) => ({ cc: ccOf(m), rail, note: m.low !== undefined && rail.role === 'bottom' ? 'lav vegg' : '' }))),
+      .flatMap((m) => wallSection(m.low ?? z.postLength, z.postLength, r).rails.toReversed().map((rail) => ({ cc: ccOf(m), rail, note: m.low !== undefined && rail.role === 'bottom' ? (m.fence ? 'gjerde' : 'lav vegg') : '' }))),
   );
   const headers = s.modules.filter((m) => m.opening);
   for (const m of headers)

@@ -2,7 +2,8 @@
 // ones per piece (Byggeregel V1), except a stand wall's half metre on a stand in half metres: by the metre (V14). The
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.
-import { lowPostsIn, raisedPostsIn, wallPosts } from '../../domain/walls';
+import { lowPostsIn, raisedPostsIn, wallPosts, type BuiltModule, type WallPost } from '../../domain/walls';
+import { samePoint } from '../../domain/geom';
 import { plateWidth, raiseRails, upperFeltOf, wallSection } from '../../foga/section';
 import { ITEM } from '../../pricing/data';
 import { raiseTop, standardPost } from '../../rules/rules';
@@ -67,10 +68,20 @@ export function organiserWallLines(c: CalcContext): CalcLine[] {
  * its felt, and putting each module up. Always the exhibitor's: an addition, not a stand wall.
  */
 export function lowLines(c: CalcContext): CalcLine[] {
-  const low = c.mods.filter((m) => m.low !== undefined && !m.opening);
-  const id = c.sys.wallLow;
-  if (!low.length || !id) return [];
   const posts = lowPostsIn(wallPosts(c.mods, c.beams.all.segments));
+  const all = c.mods.filter((m) => m.low !== undefined && !m.opening);
+  // Gjerde (V26, Bjørn 8.12.2026) is its own product, built as lav vegg: a line per height of each. A post they share is the
+  // fence's
+  const fence = all.filter((m) => m.product === 'fence');
+  const onFence = (p: WallPost) => fence.some((m) => samePoint(m.a, p.at) || samePoint(m.b, p.at));
+  return [
+    ...lowLine(c, c.sys.wallLow, all.filter((m) => m.product === undefined), posts.filter((p) => !onFence(p))),
+    ...lowLine(c, c.sys.fence, fence, posts.filter(onFence)),
+  ];
+}
+
+function lowLine(c: CalcContext, id: string | undefined, low: readonly BuiltModule[], posts: readonly WallPost[]): CalcLine[] {
+  if (!low.length || !id) return [];
   const lengths = [...new Set(low.map((m) => m.low!))].sort((a, b) => a - b);
   return lengths.map((len) => {
     const mods = low.filter((m) => m.low === len);

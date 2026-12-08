@@ -16,6 +16,10 @@ describe('the plate range is read from the products (Bjørn 8.12.2026)', () => {
 
   it('anything else is outside it: both sides over 976, or off the steps', () => {
     expect([inRange(1976, 1476), inRange(600, 600), inRange(976, 1000)]).toEqual([false, false, false])
-    expect([inRange(976, 396), PLATE_RANGE.length]).toEqual([false, 31])
+    expect([inRange(976, 396), PLATE_RANGE.length]).toEqual([false, 35])
+  })
+
+  it('a fence adds its spans up to cc 2000 across its felts (V26)', () => {
+    expect([inRange(1226, 476), inRange(1726, 976), inRange(1976, 976), inRange(1726, 1476)]).toEqual([true, true, true, false])
   })
 })

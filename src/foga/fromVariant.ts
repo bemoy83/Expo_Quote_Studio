@@ -8,7 +8,8 @@ import type { BeamLayout } from '../calc/beams/beamSegments';
 import { production, type Production } from '../calc/textile/production';
 import { builtCounterParts } from '../domain/counters';
 import { shelfBrackets } from '../domain/shelves/brackets';
-import type { Variant } from '../domain/types';
+import { pointKey } from '../domain/grid';
+import type { Point, Variant } from '../domain/types';
 import { beamWalls, builtModules, lowPostsIn, raisedPostsIn, wallPoints, wallPosts, type BuiltModule } from '../domain/walls';
 import type { Rules } from '../rules/rules';
 import type { CounterParts } from './counter';
@@ -29,6 +30,8 @@ export interface Derived {
   swaps?: string[];
   /** Støtteplater under free-standing system walls, and how many of them stand under a post in `posts`. */
   wallFeet?: number;
+  /** The wall points with a støtteplate under their post, and how many other posts (a takdrager's) stand on one. */
+  bareAt?: readonly Point[];
   barePosts?: number;
   /** Whether an opening's product is a curtain (catalog); without it every opening counts as a door. */
   curtain?: (product: string) => boolean;
@@ -53,7 +56,7 @@ export function raisesOf(mods: readonly BuiltModule[], back: ReadonlyMap<BuiltMo
   const byLen = new Map<number, number>();
   for (const { raise: len } of raisedPostsIn(wallPosts(raised))) byLen.set(len, (byLen.get(len) ?? 0) + 1);
   return {
-    modules: raised.map((m) => ({ plate: m.raise!.ral, len: m.raise!.len, ...(m.cc < 1 - 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(back.has(m) && { back: back.get(m) }) })),
+    modules: raised.map((m) => ({ plate: m.raise!.ral, len: m.raise!.len, ...(Math.abs(m.cc - 1) > 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(back.has(m) && { back: back.get(m) }) })),
     posts: [...byLen].sort(([a], [b]) => b - a).map(([len, qty]) => ({ len, qty })),
   };
 }
@@ -77,11 +80,17 @@ export const textileWires = (p: Production) => p.textileWires.length;
 export function structureOf(d: Derived): FogaStructure {
   const raises = raisesOf(d.all ?? d.mods, d.back);
   const low = lowPostsIn(wallPosts(d.mods, d.beams.segments));
-  const lowPosts = byLength(low.map((p) => ({ H: p.post }))).map(({ H, qty }) => ({ len: H, qty })).sort((a, b) => b.len - a.len);
+  // A post on a støtteplate is picked without its foot, a lav vegg's or a fence's shorter one too
+  const lowAt = new Map(low.map((p) => [pointKey(p.at), p.post]));
+  const bareLow = (d.bareAt ?? []).flatMap((p) => lowAt.get(pointKey(p)) ?? []);
+  const bare = (d.barePosts ?? 0) + (d.bareAt?.length ?? 0) - bareLow.length;
+  const lowPosts = byLength(low.map((p) => ({ H: p.post })))
+    .map(({ H, qty }) => ({ len: H, qty, ...(bareLow.some((x) => x === H) && { bare: bareLow.filter((x) => x === H).length }) }))
+    .sort((a, b) => b.len - a.len);
   return {
     posts: d.posts - low.length,
     ...(lowPosts.length ? { lowPosts } : {}),
-    modules: d.mods.map((m) => ({ plate: m.plate, opening: !!m.opening, ...(m.opening && d.curtain?.(m.opening.product) && { curtain: true }), ...(m.cc < 1 - 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(m.low !== undefined && { low: m.low }) })),
+    modules: d.mods.map((m) => ({ plate: m.plate, opening: !!m.opening, ...(m.opening && d.curtain?.(m.opening.product) && { curtain: true }), ...(Math.abs(m.cc - 1) > 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(m.low !== undefined && { low: m.low }), ...(m.product === 'fence' && { fence: true as const }) })),
     beams: beamSpecs(d.beams),
     frames: [...d.production.pieces, ...d.production.free, ...d.production.doors.flatMap((x) => [x.leaf, x.header])].map((f) => ({ pos: f.pos, parts: f.parts })),
     ...(d.production.cornerPosts.length ? { cornerPosts: d.production.cornerPosts } : {}),
@@ -90,7 +99,7 @@ export function structureOf(d: Derived): FogaStructure {
     ...(d.lift && d.lift.posts + d.lift.hooks + (d.lift.walls ?? 0) ? { beamLift: { posts: d.lift.posts, hooks: d.lift.hooks, ...(d.lift.walls ? { walls: d.lift.walls } : {}), ...(d.lift.length ? { length: d.lift.length } : {}) } } : {}),
     ...(d.swaps?.length ? { swaps: d.swaps } : {}),
     ...(d.wallFeet ? { wallFeet: d.wallFeet } : {}),
-    ...(d.barePosts ? { barePosts: d.barePosts } : {}),
+    ...(bare ? { barePosts: bare } : {}),
     ...(d.shelves?.boards ? { shelves: d.shelves } : {}),
     ...(d.counters ? { counters: d.counters } : {}),
     ...(d.counterInserts ? { counterInserts: d.counterInserts } : {}),

@@ -2,7 +2,7 @@
 // colour of the item in hand and its bucket: wall colours for a wall or door leaf, the fabrics for a curtain, none for
 // Takdrager; Tilpasset chooses Dør or Forheng
 // with an opening in hand; then a bakrom to add.
-import { Blinds, BrickWall, Box, DoorClosed } from 'lucide-react'
+import { Blinds, BrickWall, Box, DoorClosed, Fence } from 'lucide-react'
 import { shortName } from '../../../catalog/lookup'
 import { catalog, rules } from '../../env'
 import { standardTop, wallFeet, wallTops } from '../../../rules/rules'
@@ -23,13 +23,19 @@ export function WallPicks({ p, head, more }: QuickCtx) {
   const doorName = openingLabel(brush, picks, products)
   const colour = penColour(brush, products, p.standRal)
   const opening = brush.kind === 'opening' ? brush : undefined
-  const item = brush.kind === 'wall' ? 'Innervegg' : brush.kind === 'beam' ? 'Takdrager' : shortName(shown)
+  const fence = brush.kind === 'wall' && brush.product === 'fence'
+  const item = fence ? 'Gjerde' : brush.kind === 'wall' ? 'Innervegg' : brush.kind === 'beam' ? 'Takdrager' : shortName(shown)
   return (
     <>
       {head}
-      <QBtn on={brush.kind === 'wall'} title="Vegg · innervegg på rutenettet · dra langs linjene" label="Vegg" onClick={() => onPick(brush.kind === 'wall' ? brush : { kind: 'wall', ral: p.wallRal })}>
+      <QBtn on={brush.kind === 'wall' && !fence} title="Vegg · innervegg på rutenettet · dra langs linjene" label="Vegg" onClick={() => onPick(brush.kind === 'wall' && !fence ? brush : { kind: 'wall', ral: brush.kind === 'wall' ? brush.ral : p.wallRal })}>
         <BrickWall size={15} />
         Vegg
+      </QBtn>
+      {/* Gjerde (V26, Bjørn 8.12.2026): its own button, as the longer spans only stand low */}
+      <QBtn on={fence} title="Gjerde · lavt systemgjerde med spenn opptil 2 m · dra langs linjene" label="Gjerde" onClick={() => onPick({ kind: 'wall', ral: brush.kind === 'wall' ? brush.ral : p.wallRal, product: 'fence' })}>
+        <Fence size={15} />
+        Gjerde
       </QBtn>
       <QBtn
         on={!!opening}
@@ -77,6 +83,7 @@ export function WallPicks({ p, head, more }: QuickCtx) {
       )}
       {/* Lav vegg (V23): the height a new wall gets, the standard or one of the lower; raised in the wall drawer */}
       {brush.kind === 'wall' &&
+        !fence &&
         wallTops(rules)
           .filter(({ top }) => top <= standardTop(rules))
           .map(({ top }) => {

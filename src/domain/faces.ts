@@ -3,7 +3,7 @@
 // convention: 1 = the wall's left normal (−dy, dx), −1 = the other. Perimeter walls only have the face toward the stand.
 import { CURTAIN } from '../catalog/defaultCatalog';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
-import { upperFeltOf, wallSection } from '../foga/section';
+import { upperFeltOf, wallSection, wallSpan } from '../foga/section';
 import { moduleCc, moduleCount, pointAlong, wallDirection, wallModules, moduleStart } from './grid';
 import { OUTSIDE } from './roomKeys';
 import type { Point, Variant, Wall } from './types';
@@ -54,9 +54,10 @@ export function faceAt(v: Variant, w: Wall, p: { x: number; y: number }): FaceSi
 /** Wall panel inside one module starting `module` metres along the wall (moduleStart): along-wall span and height above
  *  the floor, metres. `cc`: the module's length c/c (V1), less than a whole one for a shorter module, whose panel is
  *  that much narrower. */
-export function felt(rules: Rules, module: number, cc = rules.wall.span.max, wall?: { top?: number }) {
+export function felt(rules: Rules, module: number, cc = rules.wall.span.max, wall?: { top?: number; product?: 'fence' }) {
   const post = rules.wall.post;
-  const w = rules.wall.plate.width / 1000 - (rules.wall.span.max - cc);
+  // The light opening between the two posts' faces (foga/nodes.ts), a fence's 2000 c/c as a wall's 1000
+  const w = wallSpan(Math.round(cc * 1000)) / 1000;
   // Lav vegg (V23): the light opening its section gives, between the 92 at the bottom and the top
   const low = wall && lowPost(wall, rules);
   const lf = low !== undefined ? wallSection(low, standardPost(rules)).felts[0] : undefined;

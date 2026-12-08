@@ -108,6 +108,8 @@ export interface SystemParts {
   wallRaise?: string;
   /** Lav vegg (Bjørn 7.12.2026): per metre, one variant per post length (`<id>-<post>`). */
   wallLow?: string;
+  /** Gjerde (Bjørn 8.12.2026): per metre, one variant per post length (`<id>-<post>`). */
+  fence?: string;
   /** Ceiling wire for a raised wall, per V (Byggeregler S9, S10). */
   wallWire?: string;
   /** Textile frame (rental), on a system wall or on foot plates: one product, price per m² of B × H, sold per piece. */

@@ -16,6 +16,7 @@ import { nextId } from './ids';
 import { replaceWalls } from './replaceWalls';
 import { dot, samePoint } from './geom';
 import { openingsOf } from './doorList';
+import { isFence } from './wallProducts';
 
 /** The wall with its top at `top` mm from the floor (a raise of V19 over the standard), or back to the standard 2540
  *  without it. The standard is never stored. */
@@ -35,7 +36,8 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
 function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rules): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   const to = top === standardTop(rules) ? undefined : top;
-  if (!w || w.top === to) return v;
+  // A fence (gjerde) stands at its own height; its height choice is hidden for now (Bjørn 8.12.2026)
+  if (!w || w.top === to || isFence(w)) return v;
   // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); a wall with a door or curtain, or a shelf over the
   // lower wall's highest (H4), is not lowered. Print and decals are fitted to the lower felt, frames follow (setWallTop).
   if (to !== undefined && to < standardTop(rules) && (isStandWall(w) || carries(v, rules, { ...w, top: to }))) return v;
@@ -122,7 +124,7 @@ export function setFeltTop(v: Variant, wallId: string, module: number, top: numb
   return raised === parted ? v : joinInLine(raised, mid.id, rules);
 }
 
-/** The wall `wallId` joined with a wall in line touching it end to end, of the same height, colour and kind, both
+/** The wall `wallId` joined with a wall in line touching it end to end, of the same height, colour, kind and product, both
  *  running the same way: one wall again. Repeated until none is left. */
 function joinInLine(v: Variant, wallId: string, rules: Rules): Variant {
   const w = v.walls.find((x) => x.id === wallId);
@@ -137,6 +139,7 @@ function joinInLine(v: Variant, wallId: string, rules: Rules): Variant {
       isStandWall(o) === isStandWall(w) &&
       standWallSide(o) === standWallSide(w) &&
       o.plate === w.plate &&
+      o.product === w.product &&
       wallTop(o, rules) === wallTop(w, rules) &&
       dot(wallDirection(o), d) > 1 - 1e-6 &&
       (same(o.to, w.from) || same(o.from, w.to)),

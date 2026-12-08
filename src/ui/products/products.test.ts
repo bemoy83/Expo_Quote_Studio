@@ -24,6 +24,11 @@ describe('motor 3: the product of each pen', () => {
     expect(productName({ kind: 'wall', ral: '9010', top: 1090 }, []).meta).toContain('lav vegg 1090')
   })
 
+  it('the Gjerde pen is the wall pen with its product (V26): its own name and span', () => {
+    expect(productName({ kind: 'wall', ral: '9010', product: 'fence' }, [])).toEqual({ name: 'Gjerde', meta: 'RAL 9010 · spenn opptil 2000 · 1090' })
+    expect(productTool({ kind: 'wall', ral: '9010', product: 'fence' })).toBe('wall')
+  })
+
   it('a pen shows the grips its product names, and Velg every grip but the move and door grips', () => {
     const door = { type: 'door', door: 'textile', id: 'td1' } as const
     expect(productGrips({ kind: 'textileDoor' }, door)).toBe(true)

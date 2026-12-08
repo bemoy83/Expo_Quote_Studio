@@ -1,6 +1,7 @@
 import { RULES } from '../rules/rules';
 import type { Point, Side, Stand, Wall } from './types';
 import { r3 } from './geom';
+import { spanOf } from './wallProducts';
 
 export const pointKey = ([x, y]: Point): string => `${r3(x)},${r3(y)}`;
 
@@ -84,18 +85,19 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const have = SPANS.get(w);
   if (have) return have;
   const L = wallLength(w);
-  // The wall product's span (plan step 5): whole modules of its largest, the door's module the same
-  const span = RULES.wall.span.max;
+  // The wall product's span (plan step 5): whole modules of its largest (a fence's 2000, V26), the door's module the wall's
+  const span = spanOf(w).max;
+  const door = RULES.wall.span.max;
   const out: [number, number][] = [];
   const lay = (from: number, to: number) => {
     for (let t = from; to - t > MODULE_EPS; t = Math.min(t + span, to)) out.push([r3(t), r3(Math.min(t + span, to))]);
   };
   let at = 0;
   for (const b of [...(w.breaks ?? [])].sort((x, y) => x - y)) {
-    if (b < at - MODULE_EPS || b + span > L + MODULE_EPS) continue;
+    if (b < at - MODULE_EPS || b + door > L + MODULE_EPS) continue;
     lay(at, b);
-    out.push([r3(b), r3(b + span)]);
-    at = b + span;
+    out.push([r3(b), r3(b + door)]);
+    at = b + door;
   }
   lay(at, L);
   SPANS.set(w, out);

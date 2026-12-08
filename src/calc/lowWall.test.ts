@@ -33,8 +33,9 @@ describe('V23 lav vegg', () => {
   it('is built on 1040 posts with 92 at the bottom and the top and the counter plate 976', () => {
     const b = bom(calc(low, RULES, DEFAULT_CATALOG, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
     const named = (s: string) => b.lines.filter((l) => l.name.startsWith(s));
-    expect(named('Stolpe 94, 1040 mm').map((l) => l.qty)).toEqual([4]);
-    expect(named('Stolpe 94 med').length).toBe(0);
+    // The two end posts stand on foot plates, picked without their foot (S2)
+    expect(named('Stolpe 94, 1040 mm').map((l) => [l.name, l.qty])).toEqual([['Stolpe 94, 1040 mm, med justeringsfot', 2], ['Stolpe 94, 1040 mm, uten fot', 2]]);
+    expect(named('Stolpe 94 med').length + named('Stolpe 94 uten').length).toBe(0);
     expect(named('Bunnskinne 92').map((l) => l.qty)).toEqual([3]);
     expect(named('Bunnskinne 91').length).toBe(0);
     expect(b.lines.filter((l) => l.detail.startsWith('976 × 976')).reduce((a, l) => a + l.qty, 0)).toBe(3);
@@ -81,7 +82,7 @@ describe('V23 lav vegg', () => {
     const segs = calc(over, RULES, DEFAULT_CATALOG, EXHIBITOR).beams.segments.filter((x) => x.from[0] === 2 && x.to[0] === 2);
     expect(segs.map((x) => x.length)).toEqual([2]);
     const onEnd = { ...low, innerBeams: [{ id: 'b1', from: [1, 0] as [number, number], to: [1, 2] as [number, number] }] };
-    expect(calc(onEnd, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 3 }]);
+    expect(calc(onEnd, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 3, bare: 1 }]);
   });
 
   it('a textile frame on it follows its height, also when the wall is raised or lowered', () => {
@@ -101,7 +102,7 @@ describe('V23 lav vegg', () => {
     const walls = one.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2);
     expect(walls.map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!)).toEqual([[1, 3, undefined], [3, 4, 1090]]);
     // The post at 3 is the standard wall's (V21): three whole posts, one low post at the end
-    expect(calc(one, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1 }]);
+    expect(calc(one, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1, bare: 1 }]);
     const two = setFeltTop(one, walls.find((w) => w.to[0] === 3)!.id, 1, 1090);
     const after = two.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2).map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!);
     expect(after).toEqual([[1, 2, undefined], [2, 4, 1090]]);

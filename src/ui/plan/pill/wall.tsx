@@ -13,8 +13,8 @@ import { roomName } from '../../../domain/rooms'
 import { addTextile, textilesOn } from '../../../domain/textile/inFrame'
 import type { TextileWall, Variant, Wall } from '../../../domain/types'
 import { isStandWall, wallLabel } from '../../../domain/walls'
+import { innerWallName, isFence } from '../../../domain/wallProducts'
 import { rules } from '../../env'
-import { isLow, wallTop } from '../../../rules/rules'
 import { fmt } from '../../format'
 import { printKept } from '../../fillKeeping'
 import { findMotif } from '../../motifs'
@@ -92,7 +92,7 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
     onEdit((x) => printWall(x, rules, w.id, s, m, ratioOf(p, m)))
   }
   return {
-    name: room ? `${roomName(room)} · vegg` : stand ? `${label} · standvegg` : isLow(w, rules) ? `Lav vegg ${wallTop(w, rules)}` : 'Innervegg',
+    name: room ? `${roomName(room)} · vegg` : stand ? `${label} · standvegg` : innerWallName(w, rules),
     meta: withNeighbour(v, w.id, `${fmt(L, L % 1 ? 1 : 0)} m`),
     body: graphics.on ? (
       <>
@@ -108,7 +108,7 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
         <Colours value={ral} title={(n) => `Hele veggen ${n}`} onPick={colour} />
         <Sep />
         {/* With textile walls on the wall the switch picks them; the button adds one on a face without */}
-        {!tex.length && (
+        {!tex.length && !isFence(w) && (
           <QBtn title="Legg til tekstilvegg på ledig flate" onClick={textile}>
             <i className="tex-thumb q-tex" />
             Tekstilvegg

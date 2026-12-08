@@ -5,6 +5,7 @@ import { RECIPES } from '../foga/recipes';
 import { railHeight } from '../foga/profiles';
 import { lowPosts, raiseTop, RULES } from '../rules/rules';
 import type { Catalog, Product, ProductKind, Unit } from './types';
+import { fencePosts } from '../domain/wallProducts';
 
 const one = (
   id: string,
@@ -172,6 +173,18 @@ const products: Product[] = [
     dim: '92 oppe og nede, montert',
     pricing: 'sum',
     variants: lowPosts(RULES).map((post) => ({ artnr: `6126-${post}`, name: `${post + Math.round(RULES.wall.feet * 1000)} mm`, price: 900, placeholder: true })),
+  },
+  // Gjerde (Bjørn 8.12.2026): lav vegg with spans up to 2000 c/c, per metre, one product per height it can be built in,
+  // priced by the cost engine; always the exhibitor's. Its own pen under Flex. Art.nr 6127 is a placeholder.
+  {
+    id: '6127',
+    name: 'Gjerde',
+    kind: 'system',
+    unit: 'lm',
+    group: 'vegg.vegger',
+    dim: 'systemvegg, spenn opptil 2 m, montert',
+    pricing: 'sum',
+    variants: fencePosts().map((post) => ({ artnr: `6127-${post}`, name: `${post + Math.round(RULES.wall.feet * 1000)} mm`, price: 1100, placeholder: true })),
   },
   // Ceiling wire on a raised wall (Byggeregler S9, S10, Bjørn 27.11.2026): a V from the top rail to two points in the
   // ceiling, per piece, always the exhibitor's
@@ -379,6 +392,7 @@ export const DEFAULT_CATALOG: Catalog = {
     beamLift: '6111',
     wallRaise: '6124',
     wallLow: '6126',
+    fence: '6127',
     wallWire: '4300',
     textile: '8000',
     textileFill: { print: '8040', white: '8041', reuse: '8042' },

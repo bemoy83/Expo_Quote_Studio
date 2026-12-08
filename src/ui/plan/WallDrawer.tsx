@@ -24,6 +24,7 @@ import { shelvesOn } from '../../domain/shelves/model'
 import { wallLength, wallModules } from '../../domain/grid'
 import type { DoorSurface, Motif, Variant } from '../../domain/types'
 import { builtModules, isStandWall, wallLabel, wallParts } from '../../domain/walls'
+import { isFence } from '../../domain/wallProducts'
 import { setFeltTop, setWallTop } from '../../domain/raise'
 import { raiseLen, standardTop, storeyTop, wallFeet, wallTop, wallTops } from '../../rules/rules'
 import { needsLift } from '../../cost/model'
@@ -277,13 +278,13 @@ export function WallDrawer(p: Props) {
             {ui.panel === 'wall-extras' && <WallFittings v={v} w={w} s={s} brush={brushOn} onBrush={takeBrush} onEdit={p.onEdit} onToast={p.onToast} />}
 
             {/* V18, V23: the whole wall raised with a 94 joined onto its posts, the standard 2540 or a lav vegg */}
-            {(ui.panel === 'wall-decor' || ui.panel === 'wall-extras') && (
+            {(ui.panel === 'wall-decor' || ui.panel === 'wall-extras') && !isFence(w) && (
               <Section title="Høyde" aside={`${wallTop(w, rules)} mm`}>
                 <FlatChoice<number> label="Veggens høyde" value={wallTop(w, rules)} onChange={(top) => p.onEdit((x) => setWallTop(x, w.id, top, rules))} options={heights} />
               </Section>
             )}
             {/* A step in the wall (V21, V23): the chosen felt at its own height, the wall parted round it */}
-            {(ui.panel === 'felt-decor' || ui.panel === 'felt-extras') && Fe !== undefined && Up === undefined && !w.room && (
+            {(ui.panel === 'felt-decor' || ui.panel === 'felt-extras') && Fe !== undefined && Up === undefined && !w.room && !isFence(w) && (
               <Section title="Feltets høyde" aside={`${wallTop(w, rules)} mm`}>
                 <FlatChoice<number> label="Feltets høyde" value={wallTop(w, rules)} onChange={(top) => p.onEdit((x) => setFeltTop(x, w.id, Fe, top, rules))} options={heights} />
               </Section>
@@ -302,7 +303,7 @@ export function WallDrawer(p: Props) {
                 Dekal
               </Button>
             )}
-            {ui.library.add === 'frame' && (
+            {ui.library.add === 'frame' && !isFence(w) && (
               <Button variant="ghost" icon={Plus} onClick={addFrame}>
                 Tekstilvegg
               </Button>
@@ -334,7 +335,8 @@ export function WallDrawer(p: Props) {
               {T && <TextileActions v={v} id={T.id} selection={sel} onEdit={p.onEdit} onSelect={p.onSelect} onToast={p.onToast} />}
               {/* A felt and the whole wall have two pages, switched here as a door's way back to the palette is (Bjørn
                   9.11.2026); a chosen shelf goes back to its felt's colour and profilering */}
-              {ui.pageSwitch && (
+              {/* A fence takes no fittings (V26): no page for them */}
+              {ui.pageSwitch && (!isFence(w) || page === 'extras') && (
                 <Button variant="ghost" icon={page === 'extras' ? Palette : AlignVerticalSpaceAround} onClick={t.switchPage}>
                   {page === 'extras' ? 'Farge og profilering' : 'Hyller og heng'}
                 </Button>
