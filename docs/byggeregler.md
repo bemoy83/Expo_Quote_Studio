@@ -831,7 +831,9 @@ og flyttes inn i regelen når den bygges.
   **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne, med
   hjørnepunktet som tegnet punkt. Trykkes pennen nærmere et
   92LTX-hjørne enn en halv dør, settes døren inntil hjørnet, og biten av veggen mellom går bort; en vegg som er nøyaktig
-  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. **I en åpning** (Bjørn 6.12.2026): pennen treffer
+  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. En ramme på systemvegg (eller på disk) er ikke
+  karm (Bjørn 8.12.2026): et hjørne mot en slik ramme avvises med beskjed, og ingen del av døren, heller ikke en egen
+  194, kan stå i rammen. En vegg kortere enn dørmodulen inn mot et hjørne avvises. **I en åpning** (Bjørn 6.12.2026): pennen treffer
   også en åpen side mellom to tekstilvegg-ender, i linje eller i hjørne, på minst én dørmodul (1000 mellom de tegnede
   punktene), så tre vegger tegnet rundt en 1 × 1 lukkes med døren. Er åpningen lengre, settes døren inntil enden
   nærmest der pennen trykkes, og resten fylles med tekstilvegg: veggen i linje forlenges fram til døren, eller en ny
@@ -858,7 +860,8 @@ og flyttes inn i regelen når den bygges.
   (R3, Bjørn 6.12.2026): du tegner veggene, og appen kjenner igjen rommet. En side kan også være en systemvegg, også en
   standvegg (R1). Området leses av hvor veggene står, hver gang: linjene til tekstilveggene, dørmodulene mellom
   karmene og systemveggenes moduler, delt der én ender på en annen. Lagret er bare at det er et rom og navnet, funnet
-  igjen ved døren og siden av den rommet ligger på. Navnet er Lager om ikke et annet er valgt (Bakrom, Lager,
+  igjen ved døren og siden av den rommet ligger på. En ende som står med flaten mot en systemvegg (en ramme på
+  standveggen eller en 194, inntil 40 mm fra linjen) lukker mot veggens linje. Navnet er Lager om ikke et annet er valgt (Bakrom, Lager,
   Møterom i pillen). Når rommet blir til, settes duken på innsiden av veggene til «ingen duk» (X20) én gang, og døren
   følger veggen den står i; toasten sier det, og Angre gjør rommet om til vegger igjen. Et klikk på gulvet velger
   rommet, og et drag flytter det med veggene (M2) og det som står i det. Delete tar rommet bort med tekstilveggene og
@@ -884,6 +887,13 @@ og flyttes inn i regelen når den bygges.
   også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
   Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).
+  **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): går døren fra en fri ende mot en systemvegg, står den egne 194
+  med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Mangler det inntil 50 mm, gir
+  enden etter: i linje blir veggen kortere, og en vegg døren svinger av flyttes ut, med hjørnet sitt og rammen på
+  standveggen det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040. Ingen ramme står inn i en
+  annen ramme eller stolpe (Bjørn 8.12.2026): en ramme på veggen bak 194-en er så lang som det ledige spennet, og
+  slutter mot 194-ens side. Spennet regnes av hvor stolpen står og hvor bred den er, ikke av et fast mål; står 194-en
+  midt foran en ramme, avvises døren. Rommet leses med standveggene som sider (X22).
   **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm

@@ -15,6 +15,7 @@ import { endReach, frameHold, grossPast, standardEnd } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
 import { r3 } from '../geom';
 import { isFence } from '../wallProducts';
+import { cornerJamb, ownPosts } from './door';
 
 const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -105,7 +106,28 @@ function spansOn(v: Variant, rules: Rules, wallId: string, s: FaceSide, others: 
   for (const i of new Set([...openings, ...foreign])) spans = subtract(spans, [moduleStart(w, i), moduleEnd(w, i)]);
   for (const t of junctions(v, w, s)) spans = cut(spans, t);
   for (const t of others) spans = subtract(spans, [t.from, t.from + t.width]);
+  // A door's own 194 standing with its face against this face (X23): a frame ends at its side, its length read from the
+  // free span (Bjørn 8.12.2026: never into another frame or post)
+  for (const t of postsAgainst(v, rules, w, s)) {
+    const h = cornerJamb();
+    spans = subtract(spans, [t - h + MOUNT_INSET, t + h - MOUNT_INSET]);
+  }
   return spans.filter(([a, b]) => b - a >= minSpan(rules) - EPS);
+}
+
+/** Where along w the own 194s of textile doors stand with a face against w's face s. */
+function postsAgainst(v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] {
+  const n = faceNormal(w, s);
+  const [dx, dy] = wallDirection(w);
+  const L = wallLength(w);
+  // From the wall's line to the 194's centre: half a post and half a 194
+  const off = rules.wall.post / 2 + cornerJamb();
+  return ownPosts(v).flatMap((p) => {
+    const rx = p[0] - w.from[0];
+    const ry = p[1] - w.from[1];
+    const t = rx * dx + ry * dy;
+    return Math.abs(rx * n[0] + ry * n[1] - off) < 1e-4 && t > -off && t < L + off ? [t] : [];
+  });
 }
 
 export function textilesOn(v: Variant, wallId: string, s: FaceSide, skipId?: string): TextileWall[] {

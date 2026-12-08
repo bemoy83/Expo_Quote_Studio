@@ -57,7 +57,8 @@ Sist gått gjennom mot `main` 8.12.2026.
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En
   dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En tekstilvegg som møter åpningen i en
-  T (midt på veggen) er heller ikke karm. En dør som står alene flytter ikke med en vegg den bare står inntil.
+  T (midt på veggen) er heller ikke karm. Heller ikke en tekstilramme på systemvegg (Bjørn 8.12.2026: dør i hjørnet
+  der en frittstående tekstilvegg møter rammen på standveggen); pennen avviser det i dag. En dør som står alene flytter ikke med en vegg den bare står inntil.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 
 ## Disk og podie

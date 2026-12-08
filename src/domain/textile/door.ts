@@ -11,13 +11,12 @@ import { aimAt, poseOf, type DoorPose } from '../doorPose';
 import { RUN_UNIT, TEXTILE_UNIT } from '../runDraw';
 import { nextId } from '../ids';
 import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3, onStand } from '../geom';
-import { wallModules } from '../grid';
+import { wallDirection, wallModules } from '../grid';
 import type { FreeDoor, FreeTextile, Point, Textile, TextileDoor, Variant } from '../types';
-import type { Rules } from '../../rules/rules';
-import { fullTextileHeight } from './inFrame';
+import { wallHeight, type Rules } from '../../rules/rules';
 import { tooShort, type TextileStep } from './limits';
 import { contact, cornerEnds } from './corners';
-import { freeTextiles } from './mounts';
+import { freeTextiles, mountedOn, putOnWall, runOnWall, standsFree, wallTextiles } from './mounts';
 
 const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
@@ -233,6 +232,37 @@ export function placeTextileDoor(
   step: TextileStep = 'metre',
   aim?: Point | null,
 ): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+  const r = putTextileDoor(v, rules, id, q, step, aim);
+  if ('error' in r) return r;
+  // Never a door without a jamb at each side (Bjørn 8.12.2026: a door into the corner of a frame on a system wall
+  // put its own 194 on that frame)
+  const d = textileDoors(r.v).find((x) => x.id === r.door);
+  if (!d || !doorBuilt(d)) return { error: NO_JAMB };
+  return r;
+}
+
+/** Why a door cannot go where its jamb would be a frame on a system wall (not built yet, docs/ikke-bygget.md). */
+const ON_FRAME = 'Dør med karm i en tekstilramme på systemvegg er ikke bygget ennå';
+const NO_JAMB = 'Døren har ingen karm å henge i her';
+
+/** The textile walls that do not stand free: frames on system walls (X13) and on counters (K24). The door pens do not
+ *  hang doors on them yet, but nothing of a door may stand in them. */
+const fixedRuns = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Textile[] => v.textiles.filter((t) => !standsFree(v, t.id));
+
+/** Does a frame on a system wall or a counter end at p, or run through it? */
+export const ownPosts = (v: DoorScene): Point[] => textileDoors(v).flatMap((d) => d.own ?? []);
+
+const onFixed = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, p: Point, reach = 0.03) =>
+  fixedRuns(v).some((t) => distToSegment({ x: p[0], y: p[1] }, t.from, t.to) < reach - EPS);
+
+function putTextileDoor(
+  v: Variant,
+  rules: Rules,
+  id: string,
+  q: Point,
+  step: TextileStep = 'metre',
+  aim?: Point | null,
+): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
   if (id.startsWith(GAP)) return fillDoorGap(v, rules, id, aim);
   if (id.startsWith(END)) return doorAtEnd(v, rules, id, aim);
   if (id.startsWith(FLOOR)) return doorOnFloor(v, id, aim);
@@ -257,6 +287,8 @@ export function placeTextileDoor(
   const atFrom = !!corner.from && raw < M / 2;
   const atTo = !!corner.to && raw > L - M - M / 2;
   const short = { error: `Tekstilveggen er for kort til en dør · ${tooShort(rules).toLowerCase()} på hver side` };
+  // A corner with a frame on a system wall: that frame cannot be the jamb yet (ikke-bygget)
+  if ((atFrom && onFixed(v, t.from)) || (atTo && onFixed(v, t.to))) return { error: ON_FRAME };
   let start: number;
   if (atFrom && atTo) {
     if (Math.abs(L - M) > EPS) return short;
@@ -270,7 +302,8 @@ export function placeTextileDoor(
   }
   const before = start;
   const after = L - start - M;
-  if ((before > EPS && before < min - EPS) || (after > EPS && after < min - EPS)) return short;
+  // A wall shorter than the door module (into a corner) would be turned back on itself
+  if (before < -EPS || after < -EPS || (before > EPS && before < min - EPS) || (after > EPS && after < min - EPS)) return short;
   // The opening, half a profile in from each end of the module
   const oa = at(start + j);
   const ob = at(start + M - j);
@@ -312,7 +345,7 @@ export function placeTextileDoor(
 /** Byggeregel X21: the wall must be as tall as a standard door's top, so the header has room over the leaf. */
 function tooLowForDoor(t: Pick<FreeTextile, 'height'>, rules: Rules): { error: string } | null {
   const top = RECIPES.textileDoor.standardTop / 1000;
-  if ((t.height ?? fullTextileHeight(rules)) >= top - EPS) return null;
+  if ((t.height ?? wallHeight(rules)) >= top - EPS) return null;
   return { error: `En tekstildør trenger en vegg på minst ${String(top).replace('.', ',')} m` };
 }
 
@@ -357,6 +390,8 @@ function freeDoorFits(v: Pick<Variant, 'textiles' | 'walls' | 'objects' | 'stand
     return (near(k.p, from) || near(k.p, to)) && (near(r.from, k.p) || near(r.to, k.p));
   };
   if (!freeTextiles(v).every(endsOnly)) return false;
+  // Nothing of it in a frame on a system wall or a counter, not even its ends
+  if (!fixedRuns(v).every((r) => contact(r, seg).kind === 'none')) return false;
   if (!v.walls.every((w) => wallModules(w).every((m) => endsOnly({ from: m.a, to: m.b })))) return false;
   if (textileDoors(v).some((d) => { const k = contact({ from: d.a, to: d.b }, seg); return k.kind !== 'none' && !(k.kind === 'line' && k.touchOnly); })) return false;
   const u = dirOf(seg);
@@ -459,51 +494,143 @@ export function adoptDoors(v: Variant): Variant {
  * the post's point. The pen's target near q, as `end:<run>:<end>:<turn>`, and the opening.
  */
 export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within = 0.4): { id: string; a: Point; b: Point } | undefined {
-  const runs = freeTextiles(v);
   const M = doorModule();
-  const j = cornerJamb();
   for (const turn of [0, 1, -1] as const) {
-    for (const t of runs) {
+    for (const t of freeTextiles(v)) {
       for (const end of ['from', 'to'] as const) {
         const p = t[end];
-        if ((t.doors ?? []).some((x) => x.end === end) || runs.some((o) => o !== t && (near(o.from, p) || near(o.to, p)))) continue;
+        // A free end only: no other run ends there, a frame on a system wall in a corner included
+        if ((t.doors ?? []).some((x) => x.end === end) || v.textiles.some((o) => o.id !== t.id && (near(o.from, p) || near(o.to, p)))) continue;
         const o = doorOut(t, { end, turn });
         const rx = q.x - p[0];
         const ry = q.y - p[1];
         const along = rx * o[0] + ry * o[1];
         if (along < 0 || along > M || Math.abs(rx * -o[1] + ry * o[0]) > within) continue;
-        const c: Point = pointOut(p, o, M);
-        const seg = { from: p, to: c };
-        const touches = (r: Pick<FreeTextile, 'from' | 'to'>) => {
-          const k = contact(r, seg);
-          if (k.kind === 'none') return true;
-          if (k.kind === 'line') return k.touchOnly && !near(r.from, c) && !near(r.to, c);
-          return near(k.p, p);
-        };
-        if (!runs.every(touches) || !v.walls.every((w) => wallModules(w).every((m) => contact({ from: m.a, to: m.b }, seg).kind === 'none'))) continue;
-        const a: Point = pointOut(p, o, j);
-        return { id: `${END}${t.id}:${end}:${turn}`, a, b: pointOut(a, o, openingWidth()) };
+        const x = endDoor(v, t, end, turn);
+        if (x) return { id: `${END}${t.id}:${end}:${turn}`, a: x.a, b: x.b };
       }
     }
   }
   return undefined;
 }
 
+/** Byggeregel X23 (Bjørn 8.12.2026, «194 mot veggen»): the most a free end gives way, m, so a door out from it has its
+ *  own 194 standing with its face against a system wall it runs into (a 1 m lager in a corner becomes 1040 deep). */
+const WALL_GIVE = 0.05;
+
+/** How far the end p gives way, back along `out`, so the door's own 194 one module out stands against the system wall
+ *  the door runs into: 0 with no wall in reach, −1 when the wall is nearer than it can give. */
+function wallGive(v: Pick<Variant, 'walls'>, p: Point, out: Point): number {
+  // From the wall line to the 194's centre: half a post and half a 194
+  const face = 2 * cornerJamb();
+  const need = doorModule() + face;
+  let give = 0;
+  for (const w of v.walls) {
+    for (const m of wallModules(w)) {
+      const u = dirOf({ from: m.a, to: m.b });
+      if (Math.abs(dot(u, out)) > EPS) continue;
+      // Where the door's line crosses the wall: within the module, ahead of p
+      const d = (m.a[0] - p[0]) * out[0] + (m.a[1] - p[1]) * out[1];
+      const x = pointOut(p, out, d);
+      if (d <= EPS || d >= need - EPS || distToSegment({ x: x[0], y: x[1] }, m.a, m.b) > 0.02) continue;
+      const g = need - d;
+      if (g > WALL_GIVE + EPS) return -1;
+      give = Math.max(give, r3(g));
+    }
+  }
+  return give;
+}
+
+/** The variant with run t's free end `end` given way by `s` back from the door going out along `turn`: in line the run is
+ *  shorter; turned, the run steps back across and the ends of walls in a corner at its other end, frames on system walls
+ *  too, follow it. Null where it cannot. */
+function giveWay(v: Variant, t: FreeTextile, end: 'from' | 'to', turn: 0 | 1 | -1, s: number): Variant | null {
+  const o = doorOut(t, { end, turn });
+  if (!turn) return { ...v, textiles: v.textiles.map((x) => (x.id === t.id ? { ...t, [end]: pointOut(t[end], o, -s) } : x)) };
+  const g = (p: Point): Point => pointOut(p, o, -s);
+  const q = t[end === 'from' ? 'to' : 'from'];
+  let next: Variant = v;
+  // A frame on a system wall in the corner: its span along the wall grows or shrinks with it
+  for (const tw of wallTextiles(v)) {
+    const run = runOnWall(v, tw);
+    const w = v.walls.find((x) => x.id === tw.wallId);
+    if (!run || !w || !(near(run.from, q) || near(run.to, q))) continue;
+    const dw = dot(g(q), wallDirection(w)) - dot(q, wallDirection(w));
+    const span = near(run.from, q) ? { ...tw, from: tw.from + dw, width: tw.width - dw } : { ...tw, width: tw.width + dw };
+    next = putOnWall(next, span);
+    const moved = next.textiles.find((x) => x.id === tw.id);
+    if (!moved || !(near(moved.from, g(q)) || near(moved.to, g(q)))) return null;
+  }
+  const free = new Set(freeTextiles(v).map((x) => x.id));
+  const textiles = next.textiles.map((x) => {
+    if (x.id === t.id) return { ...x, from: g(x.from), to: g(x.to) };
+    if (!free.has(x.id)) return x;
+    const k = near(x.from, q) ? 'from' : near(x.to, q) ? 'to' : null;
+    // A door at that corner would be torn from its jamb
+    if (k && (x as FreeTextile).doors?.some((d) => d.end === k)) return null;
+    return k ? { ...x, [k]: g(x[k]) } : x;
+  });
+  return textiles.every(Boolean) ? { ...next, textiles: textiles as Textile[] } : null;
+}
+
+/** The door out from run t's free end `end`, turned `turn`, as it would stand: the variant with the end given way to a
+ *  wall it runs into (wallGive), and the opening. Nothing may stand in the door module but what ends at its first point. */
+function endDoor(v: Variant, t: FreeTextile, end: 'from' | 'to', turn: 0 | 1 | -1): { v: Variant; t: FreeTextile; a: Point; b: Point } | undefined {
+  const s = wallGive(v, t[end], doorOut(t, { end, turn }));
+  if (s < 0) return undefined;
+  const vv = s > 0 ? giveWay(v, t, end, turn, s) : v;
+  const tt = vv && freeTextiles(vv).find((x) => x.id === t.id);
+  if (!vv || !tt) return undefined;
+  const runs = freeTextiles(vv);
+  const p = tt[end];
+  const o = doorOut(tt, { end, turn });
+  const c: Point = pointOut(p, o, doorModule());
+  const seg = { from: p, to: c };
+  const touches = (r: Pick<FreeTextile, 'from' | 'to'>) => {
+    const k = contact(r, seg);
+    if (k.kind === 'none') return true;
+    if (k.kind === 'line') return k.touchOnly && !near(r.from, c) && !near(r.to, c);
+    return near(k.p, p);
+  };
+  if (!runs.every(touches) || !fixedRuns(vv).every((r) => contact(r, seg).kind === 'none') || !vv.walls.every((w) => wallModules(w).every((m) => contact({ from: m.a, to: m.b }, seg).kind === 'none'))) return undefined;
+  const a: Point = pointOut(p, o, cornerJamb());
+  return { v: vv, t: tt, a, b: pointOut(a, o, openingWidth()) };
+}
+
 /** Byggeregel X23: the door put at the free end `id` (textileDoorEnd), turned toward `aim`. */
 function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
   const [runId, end, turnText] = id.slice(END.length).split(':');
-  const t = freeTextiles(v).find((x) => x.id === runId);
-  if (!t || (end !== 'from' && end !== 'to')) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
-  const low = tooLowForDoor(t, rules);
+  const t0 = freeTextiles(v).find((x) => x.id === runId);
+  if (!t0 || (end !== 'from' && end !== 'to')) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
+  const low = tooLowForDoor(t0, rules);
   if (low) return low;
-  const base: TextileDoor = { end, ...(turnText === '1' ? { turn: 1 } : turnText === '-1' ? { turn: -1 } : {}) };
-  const x = withDoorOn(v, t, base);
+  const turn = turnText === '1' ? 1 : turnText === '-1' ? -1 : 0;
+  const e = endDoor(v, t0, end, turn);
+  if (!e) return { error: 'Døren får ikke plass her' };
+  const t = e.t;
+  if (lengthOf(t) < rules.textile.minLength - EPS) return { error: `Tekstilveggen blir for kort · ${tooShort(rules).toLowerCase()}` };
+  const base: TextileDoor = { end, ...(turn ? { turn } : {}) };
+  const x = withDoorOn(e.v, t, base);
   if (!x) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
-  return { v: withDoorAdded(v, t, aimedDoor(base, x.a, x.b, aim)), door: doorId(t.id, end), a: x.a, b: x.b };
+  return { v: withDoorAdded(e.v, t, aimedDoor(base, x.a, x.b, aim)), door: doorId(t.id, end), a: x.a, b: x.b };
 }
 
 /** No system wall module through `p`: a door against a wall mid-felt has no post of its own yet (ikke-bygget). */
-function clearOfWalls(v: Pick<Variant, 'walls'>, p: Point): boolean {
+function clearOfWalls(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles' | 'objects'>>, p: Point): boolean {
+  // Nor in a frame on a system wall or a counter. Only the end of a frame on the wall it stands against may reach into
+  // it: the frame is then as long as its free span up to the 194's face (Bjørn 8.12.2026, inFrame.ts spansOn)
+  if (v.textiles && v.objects) {
+    const scene = { textiles: v.textiles, walls: v.walls, objects: v.objects };
+    const h = cornerJamb();
+    const inIt = fixedRuns(scene).some((t) => {
+      if (distToSegment({ x: p[0], y: p[1] }, t.from, t.to) >= 0.03 - EPS) return false;
+      if (!mountedOn(scene, t.id)) return true;
+      const u = dirOf(t);
+      const along = (p[0] - t.from[0]) * u[0] + (p[1] - t.from[1]) * u[1];
+      return along > h + EPS && along < lengthOf(t) - h - EPS;
+    });
+    if (inIt) return false;
+  }
   return v.walls.every((w) => wallModules(w).every((m) => distToSegment({ x: p[0], y: p[1] }, m.a, m.b) > 0.03));
 }
 

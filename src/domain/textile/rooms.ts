@@ -8,7 +8,7 @@ import { nextId } from '../ids';
 import { pointOut, r3 } from '../geom';
 import type { FreeTextile, Point, TextileRoom, Variant } from '../types';
 import { freeTextiles } from './mounts';
-import { doorBuilt, doorPoints, textileDoors, type DoorAt } from './door';
+import { cornerJamb, doorBuilt, doorPoints, textileDoors, type DoorAt } from './door';
 
 const EPS = 1e-6;
 const key = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
@@ -45,8 +45,31 @@ function lines(v: Variant): Line[] {
     const l = doorLine(d);
     if (l) out.push({ a: l[0], b: l[1], src: { kind: 'door', id: d.id, dir: d.dir } });
   }
-  for (const m of builtModules(v)) out.push({ a: m.a, b: m.b, src: { kind: 'wall' } });
+  const walls = builtModules(v);
+  for (const m of walls) out.push({ a: m.a, b: m.b, src: { kind: 'wall' } });
+  // An end standing against a system wall, a frame's or a 194's face to the wall (Bjørn 8.12.2026: a lager in the
+  // corner, its door on a 194 against the back wall), closes on the wall line
+  const reach = 2 * cornerJamb() + EPS;
+  for (const l of out.filter((x) => x.src.kind !== 'wall')) {
+    for (const p of [l.a, l.b]) {
+      for (const m of walls) {
+        const f = foot(m.a, m.b, p);
+        const d = f && Math.hypot(p[0] - f[0], p[1] - f[1]);
+        if (f && d && d > 1e-4 && d <= reach) out.push({ a: p, b: f, src: { kind: 'wall' } });
+      }
+    }
+  }
   return out;
+}
+
+/** The foot of p on segment a–b, where it falls on it. */
+function foot(a: Point, b: Point, p: Point): Point | null {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const L2 = dx * dx + dy * dy;
+  if (L2 < EPS) return null;
+  const t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2;
+  return t < -1e-4 || t > 1 + 1e-4 ? null : [a[0] + t * dx, a[1] + t * dy];
 }
 
 /** Is p on segment a–b, strictly between its ends? */
