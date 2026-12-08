@@ -4,6 +4,7 @@
 import { onSpan, pointKey } from '../domain/grid';
 import type { Point } from '../domain/types';
 import type { BuiltModule } from '../domain/walls';
+import { takes } from '../domain/wallNeeds';
 import type { SupportRule } from '../foga/recipes';
 import { onSegment, type BeamLayout } from './beams/beamSegments';
 import { minSupports, spreadSupports, type Ends } from './supports';
@@ -73,9 +74,9 @@ const underBeam = (beams: BeamLayout) => (p: Point) => beams.posts.has(pointKey(
 export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout): (run: Run, p: Point) => boolean {
   const touched = { h: new Set<string>(), v: new Set<string>() };
   for (const r of wallRuns(mods)) for (const p of r.points) touched[r.orientation].add(pointKey(p));
-  // A takdrager rests only on a whole post: one passing over a lav vegg (V23) holds none of its own posts, only a post a
-  // standard or raised module (or the beam itself) stands on
-  const whole = new Set(mods.filter((m) => m.low === undefined).flatMap((m) => [pointKey(m.a), pointKey(m.b)]));
+  // A takdrager rests only on a post of a module that carries it (domain/wallNeeds.ts, V23): one passing over a lav vegg
+  // holds none of its own posts, only a post a standard or raised module (or the beam itself) stands on
+  const whole = new Set(mods.filter((m) => takes(m, 'beam')).flatMap((m) => [pointKey(m.a), pointKey(m.b)]));
   const onBeam = underBeam(beams);
   const beam = (p: Point) => beams.posts.has(pointKey(p)) || (whole.has(pointKey(p)) && onBeam(p));
   return (run, p) => touched[run.orientation === 'h' ? 'v' : 'h'].has(pointKey(p)) || beam(p);
@@ -176,8 +177,8 @@ export function wallSupports(
       const metre = onPosts && ks.every((k, j) => Math.abs(run.at[k] - a - j) < 1e-6) && Math.abs(b - a - (ib - ia)) < 1e-6;
       // On the run's line: a post, or a hook between posts (T15)
       const pointAt = (t: number): Point => (run.orientation === 'h' ? [run.points[0][0] + t, run.points[0][1]] : [run.points[0][0], run.points[0][1] + t]);
-      // A lav vegg (V23) is never held at its top by the takdrager frame: the beam over it does not rest on it
-      const low = run.mods.some((m, k) => m.low !== undefined && run.at[k] > a - 1e-6 && run.at[k + 1] < b + 1e-6);
+      // A module that carries no takdrager (V23) is never held at its top by the frame: the beam over it does not rest on it
+      const low = run.mods.some((m, k) => !takes(m, 'beam') && run.at[k] > a - 1e-6 && run.at[k + 1] < b + 1e-6);
       const locked = framed && !low && ends.from && ends.to && joined(pointAt(a), pointAt(b));
       const posts = locked
         ? []
