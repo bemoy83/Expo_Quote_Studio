@@ -10,8 +10,6 @@ import { STOCK_COUNTERS, stockSize } from '../domain/podiumStock';
 import { endSeats } from '../foga/couplings';
 import { RECIPES } from '../foga/recipes';
 import { lowPosts, RULES, standardPost } from '../rules/rules';
-import { openingSection, plateWidth, upperFeltOf, wallSection } from '../foga/section';
-import { fromStock } from '../foga/plateBank';
 import type { Time } from './time';
 
 /** Ids the calc builds from the Foga structure. Rails and beams per standard length, the rest per piece, m or m². */
@@ -20,12 +18,18 @@ export const ITEM = {
    *  lav vegg's shorter ones (V23). */
   post: (lengthMm: number = standardPost(RULES)) => `stolpe-94-${lengthMm}`,
   rail: (code: string, lengthMm: number) => `skinne-${code}-${lengthMm}`,
-  /** A wall plate by its two measures, either way round (plan step 6, Bjørn 8.12.2026: a plate has no way up): the
-   *  standard 976 × 2440, a shorter module's, a header's, an upper felt's, a lav vegg's. */
+  /** A stock plate by its two measures, either way round (Bjørn 8.12.2026: a plate has no way up, and is priced by its
+   *  size): wall, counter and fence take the same plates (RECIPES.wall.plate.stock). A felt's plate is the stock plate
+   *  it is cut from (calc/plates.ts). */
   plate: (w: number, h: number) => `veggplate-${Math.min(w, h)}x${Math.max(w, h)}`,
-  /** Cutting a rail or a plate for a shorter module, per piece (Bjørn 14.11.2026, placeholders). */
+  /** Cutting a rail for a shorter module, and a plate from the stock plate it comes from, per piece (Bjørn 14.11.2026,
+   *  placeholders). */
   railCut: 'kapp-skinne',
   plateCut: 'kapp-veggplate',
+  /** A plate no stock plate covers (both sides over 976): ordered to size, by its m², and a surcharge per plate
+   *  (Bjørn 8.12.2026: allowed by the building system, priced outside the range). */
+  plateSpecialM2: 'veggplate-utenfor-sortiment-m2',
+  plateSpecial: 'tillegg-veggplate-utenfor-sortiment',
   /** Raised wall (Byggeregel V18): the 94 joined onto a post with its 609, by length; putting up and taking down one
    *  upper felt. */
   raisePost: (lengthMm: number) => `stolpeskjot-94-${lengthMm}`,
@@ -105,12 +109,11 @@ export const ITEM = {
   /** One of its plates swapped for a plate in another wall colour (Byggeregel K6), and back after the fair: per plate,
    *  as each plate may have its own colour (Bjørn 18.11.2026). */
   counterPlates: (length: number, depth: number, h: number = RECIPES.counter.top) => `disk-platebytte-plate-${length}x${depth}${h === RECIPES.counter.top ? '' : `-h${h}`}`,
-  /** A counter drawn and built on site (Byggeregler K7–K9): its profiles by the metre, the 600, the plates by the m²
-   *  (cut from wall plates), the boards by size, and the work per whole and half metre and per corner. */
+  /** A counter drawn and built on site (Byggeregler K7–K9): its profiles by the metre, the 600, the plates as the wall's
+   *  (`plate`, by size), the boards by size, and the work per whole and half metre and per corner. */
   counterProfile: (code: string) => `disk-profil-${code}`,
   counterCoupling: 'disk-kobling-600',
   counterInsert: 'disk-innsats-700',
-  counterPlateM2: 'disk-plate-m2',
   counterBoard: (w: number, d: number) => `disk-plate-${w}x${d}`,
   counterWhole: 'montering-disk-meter',
   counterHalf: 'montering-disk-halv',
@@ -151,33 +154,21 @@ const COUNTER_BOARDS = [
 ];
 /** The wall recipe: its profiles named once (foga/system.ts). */
 const W = RECIPES.wall;
-const WALL_PLATE_M2 = (RECIPES.wall.plate.w * RECIPES.wall.plate.h) / 1e6;
 
 /** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm. Rails are c/c − 40, plates c/c − 24. */
 const { max: SPAN, min: SPAN_MIN, step: SPAN_STEP } = RULES.wall.span;
 const WALL_CC = Array.from({ length: Math.round((SPAN - SPAN_MIN) / SPAN_STEP) + 1 }, (_, i) => Math.round((SPAN - i * SPAN_STEP) * 1000));
 
 const railMm = (cc: number) => cc - 40;
-const plateMm = (cc: number) => plateWidth(cc);
-/** Raised wall (Byggeregler V18, V20): the 94 lengths offered, and the upper plate of each module length and raise: as tall as the 94
- *  less the 292 top rail (80), plus 16 (V24); a 2490 raise takes the whole standard plate (V25). From the section (upperFeltOf). */
+/** Raised wall (Byggeregel V18): the 94 lengths offered. */
 const RAISE = RULES.wall.raise.lengths;
 const RAISE_RAIL = RECIPES.wall.raise.topRail;
-const raisePlateH = (len: number) => upperFeltOf(standardPost(RULES), len).plate;
-/** Lav vegg (Bjørn 7.12.2026): its posts, and the plate of each module length and post, as the section builds it. */
+/** Lav vegg (Bjørn 7.12.2026): its posts. */
 const LOW = lowPosts(RULES);
-const LOW_PLATES = WALL_CC.flatMap((cc) => LOW.map((len) => [plateMm(cc), wallSection(len, standardPost(RULES)).felts[0].plate] as const));
-const RAISE_PLATES = WALL_CC.flatMap((cc) => RAISE.map((len) => [plateMm(cc), raisePlateH(len)] as const));
-/** The header over a door and over a curtain (D2): handled with the door, half a wall plate's time. */
-const HEADER_PLATES = [false, true].map((curtain) => [plateMm(SPAN * 1000), openingSection(standardPost(RULES), curtain).felts[0].plate] as const);
-/** Every wall plate a section can take (plan step 6), once each by its id: whole and shorter modules, headers, upper
- *  felts, lav vegg. */
-const WALL_PLATES = [
-  ...new Map(
-    [...WALL_CC.map((cc) => [plateMm(cc), RECIPES.wall.plate.h] as const), ...HEADER_PLATES, ...RAISE_PLATES, ...LOW_PLATES].map(([w, h]) => [ITEM.plate(w, h), [w, h] as const]),
-  ),
-];
-const HEADER_IDS = new Set(HEADER_PLATES.map(([w, h]) => ITEM.plate(w, h)));
+/** The plates in stock, priced by size (Bjørn 8.12.2026), the long side last. */
+const STOCK_PLATES = RECIPES.wall.plate.stock.map(([w, h]) => [Math.min(w, h), Math.max(w, h)] as const);
+const WALL_PLATE_AREA = RECIPES.wall.plate.w * RECIPES.wall.plate.h;
+const SMALLEST_PLATE = Math.min(...STOCK_PLATES.map(([w, h]) => w * h));
 /** All the wall posts with a foot: the standard and lav vegg's (V23). */
 const POSTS = [standardPost(RULES), ...LOW];
 
@@ -193,9 +184,11 @@ export const ITEM_DEFS: readonly ItemDef[] = [
     def(ITEM.rail(W.topRail, railMm(cc)), `Toppskinne ${W.topRail}, ${railMm(cc)} mm, med 600`, 'stk'),
     def(ITEM.rail(W.bottomRail, railMm(cc)), `Bunnskinne ${W.bottomRail}, ${railMm(cc)} mm, med 600`, 'stk'),
   ]),
-  ...WALL_PLATES.map(([id, [w, h]]) => def(id, `Veggplate ${w} × ${h} mm${fromStock(w, h)?.cut ? ', kappet' : ''}`, 'stk')),
+  ...STOCK_PLATES.map(([w, h]) => def(ITEM.plate(w, h), `Veggplate ${w} × ${h} mm`, 'stk')),
   def(ITEM.railCut, 'Kapp av skinne til kort modul', 'stk'),
-  def(ITEM.plateCut, 'Kapp av veggplate til kort modul', 'stk'),
+  def(ITEM.plateCut, 'Kapp av veggplate fra lagerplate', 'stk'),
+  def(ITEM.plateSpecialM2, 'Veggplate utenfor sortimentet, per m²', 'm²'),
+  def(ITEM.plateSpecial, 'Tillegg veggplate utenfor sortimentet, per plate', 'stk'),
   ...RAISE.map((len) => def(ITEM.raisePost(len), `Stolpeskjøt 94, ${len} mm, med 609`, 'stk')),
   ...WALL_CC.map((cc) => def(ITEM.rail(RAISE_RAIL, railMm(cc)), `Toppskinne ${RAISE_RAIL}, ${railMm(cc)} mm, med 600, hevet vegg`, 'stk')),
   def(ITEM.raiseModule, 'Montering per øvre felt, hevet vegg', 'stk'),
@@ -260,7 +253,6 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   ...COUNTER_PROFILES.map((code) => def(ITEM.counterProfile(code), `Disk bygget på stedet: profil ${code}, per meter`, 'm')),
   def(ITEM.counterCoupling, 'Disk bygget på stedet: kobling 600', 'stk'),
   def(ITEM.counterInsert, 'Innsats 700 under disk over fotplate', 'stk'),
-  def(ITEM.counterPlateM2, 'Disk bygget på stedet: plate 3 mm, per m²', 'm²'),
   ...COUNTER_BOARDS.map(([w, d]) => def(ITEM.counterBoard(w, d), `Disk bygget på stedet: topp- og hylleplate ${w} × ${d} mm`, 'stk')),
   def(ITEM.counterWhole, 'Montering disk per hel meter', 'stk'),
   def(ITEM.counterHalf, 'Montering disk per halv meter', 'stk'),
@@ -285,11 +277,14 @@ const perPlate = (b: CounterBuild, t: Time): Time => Object.fromEntries(Object.e
 export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   ...Object.fromEntries(POSTS.map((len) => [ITEM.post(len), pvt(0.34, 0.34, 0.34)])),
   ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code) => [ITEM.rail(code, railMm(cc)), pvt(0.17, 0.17, 0.17)]))),
-  // Every wall plate as one, a header's half (it goes up with the door)
-  ...Object.fromEntries(WALL_PLATES.map(([id]) => [id, HEADER_IDS.has(id) ? pvt(0.17, 0.51, 0.17) : pvt(0.34, 1.02, 0.34)])),
+  // Every stock plate as one, the smallest (476, a header's) half
+  ...Object.fromEntries(STOCK_PLATES.map(([w, h]) => [ITEM.plate(w, h), w * h === SMALLEST_PLATE ? pvt(0.17, 0.51, 0.17) : pvt(0.34, 1.02, 0.34)])),
   // Cutting for a shorter module (V1), placeholders agreed with Bjørn 14.11.2026: 2 min a rail, 3 a plate
   [ITEM.railCut]: { forhåndsmontering: 2 },
   [ITEM.plateCut]: { forhåndsmontering: 3 },
+  // A plate outside the range (placeholder): handled per m² as a wall plate, and ordering it 15 min a plate
+  [ITEM.plateSpecialM2]: pvt(0.14, 0.42, 0.14),
+  [ITEM.plateSpecial]: { forhåndsmontering: 15 },
   // Raised wall (V18), placeholders until Bjørn gives his: a joined post as a post, the 292 rail as a rail, the upper
   // plate as a wall plate, and an upper felt up and down as a module
   ...Object.fromEntries(RAISE.map((len) => [ITEM.raisePost(len), pvt(0.34, 0.34, 0.34)])),
@@ -362,8 +357,11 @@ const work: ItemRecipe = { dg: 'arbeid' };
 export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(POSTS.map((len): [string, ItemRecipe] => [ITEM.post(len), { parts: [[W.post, len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
   ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
-  // Every wall plate is its share of a whole one by area: a stock plate of its size, or the one it is cut from
-  ...Object.fromEntries(WALL_PLATES.map(([id, [w, h]]): [string, ItemRecipe] => [id, { own: [['HDF-976x2440', Math.round(((w * h) / (RECIPES.wall.plate.w * RECIPES.wall.plate.h)) * 1000) / 1000, 'plate']], dg: 'utleie' }])),
+  // Every stock plate is its share of a whole one by area (bought cut to its size); one outside the range per m², the
+  // same share, and the surcharge is work
+  ...Object.fromEntries(STOCK_PLATES.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', Math.round(((w * h) / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' }])),
+  [ITEM.plateSpecialM2]: { own: [['HDF-976x2440', Math.round((1e6 / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' },
+  [ITEM.plateSpecial]: work,
   [ITEM.railCut]: work,
   [ITEM.plateCut]: work,
   // Raised wall (V18): the 94 piece by its metres and its 609; the 292 rail with two 600 in each end; the upper plate its
@@ -432,7 +430,6 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(COUNTER_PROFILES.map((code): [string, ItemRecipe] => [ITEM.counterProfile(code), { parts: [[code, 1]], dg: 'utleie' }])),
   [ITEM.counterCoupling]: { parts: [['600', 1]], dg: 'utleie' },
   [ITEM.counterInsert]: { parts: [['700', 1]], dg: 'utleie' },
-  [ITEM.counterPlateM2]: { own: [['HDF-976x2440', Math.round((1 / WALL_PLATE_M2) * 1000) / 1000, 'plate']], dg: 'utleie' },
   ...Object.fromEntries(COUNTER_BOARDS.map(([w, d]): [string, ItemRecipe] => [ITEM.counterBoard(w, d), { own: [[`FIBRAPLAST6-${w}x${d}`, 1, 'plate']], dg: 'utleie' }])),
   [ITEM.counterWhole]: work,
   [ITEM.counterHalf]: work,
