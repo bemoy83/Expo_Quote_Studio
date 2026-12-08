@@ -195,7 +195,7 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
   "gross": 10990,
   "groups": [
     {
-      "cost": 1266.8000000000002,
+      "cost": 1261.88764,
       "id": "vegg",
       "lines": [
         {
@@ -348,8 +348,8 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6130",
-          "cost": 316.72,
-          "dg": 0.8791145038167938,
+          "cost": 311.80764,
+          "dg": 0.8809894503816794,
           "group": "vegg.dorer",
           "meta": "RAL 9010",
           "name": "Dør med overstykke · hvit",
@@ -362,9 +362,9 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
           "time": {
             "demontering": 4.08,
             "montering": 6.12,
-            "plukk": 1.53,
-            "transport": 1.53,
-            "vask": 2.21,
+            "plukk": 1.41544,
+            "transport": 1.41544,
+            "vask": 1.86632,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -382,8 +382,8 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-406x976",
-              "qty": 1,
+              "id": "veggplate-m2",
+              "qty": 0.396,
             },
             {
               "id": "stolpe-94-2490",
@@ -483,17 +483,17 @@ exports[`01-hjorne-arrangor.json > variant A > calculation 1`] = `
     "time": {
       "demontering": 105.08,
       "montering": 199.62,
-      "plukk": 17.78,
-      "transport": 17.78,
-      "vask": 35.900000000000006,
+      "plukk": 17.66544,
+      "transport": 17.66544,
+      "vask": 35.55632,
     },
     "wallLm": 12,
     "wallSupports": 1,
   },
   "margin": {
-    "cost": 4182.966311848,
-    "db": 6807.033688152,
-    "dg": 0.6193843210329391,
+    "cost": 4178.053951848,
+    "db": 6811.946048152,
+    "dg": 0.6198313055643312,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -880,7 +880,7 @@ exports[`01-hjorne-arrangor.json > variant A > production: textile and print row
 exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 1266.8000000000002,
+    "cost": 1261.88764,
     "id": "vegg",
     "lines": [
       {
@@ -1033,8 +1033,8 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6130",
-        "cost": 316.72,
-        "dg": 0.8791145038167938,
+        "cost": 311.80764,
+        "dg": 0.8809894503816794,
         "group": "vegg.dorer",
         "meta": "RAL 9010",
         "name": "Dør med overstykke · hvit",
@@ -1047,9 +1047,9 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
         "time": {
           "demontering": 4.08,
           "montering": 6.12,
-          "plukk": 1.53,
-          "transport": 1.53,
-          "vask": 2.21,
+          "plukk": 1.41544,
+          "transport": 1.41544,
+          "vask": 1.86632,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -1067,8 +1067,8 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-406x976",
-            "qty": 1,
+            "id": "veggplate-m2",
+            "qty": 0.396,
           },
           {
             "id": "stolpe-94-2490",
@@ -1371,7 +1371,7 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
   "gross": 13775,
   "groups": [
     {
-      "cost": 3315.4300000000003,
+      "cost": 3310.51764,
       "id": "vegg",
       "lines": [
         {
@@ -1560,8 +1560,8 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6130",
-          "cost": 316.72,
-          "dg": 0.8791145038167938,
+          "cost": 311.80764,
+          "dg": 0.8809894503816794,
           "group": "vegg.dorer",
           "meta": "RAL 9010",
           "name": "Dør med overstykke · hvit",
@@ -1574,9 +1574,9 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
           "time": {
             "demontering": 4.08,
             "montering": 6.12,
-            "plukk": 1.53,
-            "transport": 1.53,
-            "vask": 2.21,
+            "plukk": 1.41544,
+            "transport": 1.41544,
+            "vask": 1.86632,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -1594,8 +1594,8 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-406x976",
-              "qty": 1,
+              "id": "veggplate-m2",
+              "qty": 0.396,
             },
             {
               "id": "stolpe-94-2490",
@@ -1637,17 +1637,17 @@ exports[`02-hjorne-utstiller.json > variant A > calculation 1`] = `
     "time": {
       "demontering": 62.519999999999996,
       "montering": 96.03,
-      "plukk": 15.43,
-      "transport": 15.43,
-      "vask": 24.950000000000003,
+      "plukk": 15.31544,
+      "transport": 15.31544,
+      "vask": 24.606320000000004,
     },
     "wallLm": 13,
     "wallSupports": 0,
   },
   "margin": {
-    "cost": 3831.5963118480004,
-    "db": 9943.403688152,
-    "dg": 0.7218441878876225,
+    "cost": 3826.683951848,
+    "db": 9948.316048151999,
+    "dg": 0.7222008020437023,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -1907,7 +1907,7 @@ exports[`02-hjorne-utstiller.json > variant A > production: textile and print ro
 exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 3315.4300000000003,
+    "cost": 3310.51764,
     "id": "vegg",
     "lines": [
       {
@@ -2096,8 +2096,8 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6130",
-        "cost": 316.72,
-        "dg": 0.8791145038167938,
+        "cost": 311.80764,
+        "dg": 0.8809894503816794,
         "group": "vegg.dorer",
         "meta": "RAL 9010",
         "name": "Dør med overstykke · hvit",
@@ -2110,9 +2110,9 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
         "time": {
           "demontering": 4.08,
           "montering": 6.12,
-          "plukk": 1.53,
-          "transport": 1.53,
-          "vask": 2.21,
+          "plukk": 1.41544,
+          "transport": 1.41544,
+          "vask": 1.86632,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -2130,8 +2130,8 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-406x976",
-            "qty": 1,
+            "id": "veggplate-m2",
+            "qty": 0.396,
           },
           {
             "id": "stolpe-94-2490",
@@ -2924,7 +2924,7 @@ exports[`03-rom.json > variant A > calculation 1`] = `
   "gross": 9610,
   "groups": [
     {
-      "cost": 2120.1,
+      "cost": 2110.20438,
       "id": "vegg",
       "lines": [
         {
@@ -2975,8 +2975,8 @@ exports[`03-rom.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6130",
-          "cost": 309.246,
-          "dg": 0.881967175572519,
+          "cost": 304.33364,
+          "dg": 0.8838421221374047,
           "group": "vegg.dorer",
           "meta": "RAL 5007",
           "name": "Dør med overstykke · mørk blå",
@@ -2989,9 +2989,9 @@ exports[`03-rom.json > variant A > calculation 1`] = `
           "time": {
             "demontering": 4.08,
             "montering": 6.12,
-            "plukk": 1.462,
-            "transport": 1.462,
-            "vask": 2.142,
+            "plukk": 1.34744,
+            "transport": 1.34744,
+            "vask": 1.79832,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -3009,8 +3009,8 @@ exports[`03-rom.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-406x976",
-              "qty": 1,
+              "id": "veggplate-m2",
+              "qty": 0.396,
             },
             {
               "id": "stolpe-94-2490",
@@ -3024,8 +3024,8 @@ exports[`03-rom.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6131",
-          "cost": 226.966,
-          "dg": 0.739119540229885,
+          "cost": 221.98274,
+          "dg": 0.7448474252873563,
           "group": "vegg.dorer",
           "meta": "Sort",
           "name": "Forheng med overstykke · sort",
@@ -3038,9 +3038,9 @@ exports[`03-rom.json > variant A > calculation 1`] = `
           "time": {
             "demontering": 4.08,
             "montering": 6.12,
-            "plukk": 1.122,
-            "transport": 1.122,
-            "vask": 2.822,
+            "plukk": 1.00604,
+            "transport": 1.00604,
+            "vask": 2.47412,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -3054,8 +3054,8 @@ exports[`03-rom.json > variant A > calculation 1`] = `
               "qty": 2,
             },
             {
-              "id": "veggplate-396x976",
-              "qty": 1,
+              "id": "veggplate-m2",
+              "qty": 0.386,
             },
             {
               "id": "stolpe-94-2490",
@@ -3097,17 +3097,17 @@ exports[`03-rom.json > variant A > calculation 1`] = `
     "time": {
       "demontering": 40.8,
       "montering": 61.199999999999996,
-      "plukk": 10.200000000000001,
-      "transport": 10.200000000000001,
-      "vask": 18.02,
+      "plukk": 9.96948,
+      "transport": 9.96948,
+      "vask": 17.32844,
     },
     "wallLm": 26,
     "wallSupports": 0,
   },
   "margin": {
-    "cost": 2636.266311848,
-    "db": 6973.7336881520005,
-    "dg": 0.7256746813893861,
+    "cost": 2626.370691848,
+    "db": 6983.629308152,
+    "dg": 0.7267044025132153,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -3511,7 +3511,7 @@ exports[`03-rom.json > variant A > production: textile and print rows 1`] = `
 exports[`03-rom.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 2120.1,
+    "cost": 2110.20438,
     "id": "vegg",
     "lines": [
       {
@@ -3562,8 +3562,8 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6130",
-        "cost": 309.246,
-        "dg": 0.881967175572519,
+        "cost": 304.33364,
+        "dg": 0.8838421221374047,
         "group": "vegg.dorer",
         "meta": "RAL 5007",
         "name": "Dør med overstykke · mørk blå",
@@ -3576,9 +3576,9 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
         "time": {
           "demontering": 4.08,
           "montering": 6.12,
-          "plukk": 1.462,
-          "transport": 1.462,
-          "vask": 2.142,
+          "plukk": 1.34744,
+          "transport": 1.34744,
+          "vask": 1.79832,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -3596,8 +3596,8 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-406x976",
-            "qty": 1,
+            "id": "veggplate-m2",
+            "qty": 0.396,
           },
           {
             "id": "stolpe-94-2490",
@@ -3611,8 +3611,8 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6131",
-        "cost": 226.966,
-        "dg": 0.739119540229885,
+        "cost": 221.98274,
+        "dg": 0.7448474252873563,
         "group": "vegg.dorer",
         "meta": "Sort",
         "name": "Forheng med overstykke · sort",
@@ -3625,9 +3625,9 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
         "time": {
           "demontering": 4.08,
           "montering": 6.12,
-          "plukk": 1.122,
-          "transport": 1.122,
-          "vask": 2.822,
+          "plukk": 1.00604,
+          "transport": 1.00604,
+          "vask": 2.47412,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -3641,8 +3641,8 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
             "qty": 2,
           },
           {
-            "id": "veggplate-396x976",
-            "qty": 1,
+            "id": "veggplate-m2",
+            "qty": 0.386,
           },
           {
             "id": "stolpe-94-2490",
@@ -12734,10 +12734,10 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
     "modules": [],
     "posts": 0,
   },
-  "gross": 10225,
+  "gross": 10921,
   "groups": [
     {
-      "cost": 2688.21974,
+      "cost": 2805.51976,
       "id": "disk",
       "lines": [
         {
@@ -12770,15 +12770,15 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6571",
-          "cost": 963.30726,
-          "dg": 0.6880481670984456,
+          "cost": 993.09717,
+          "dg": 0.698513306010929,
           "foga": true,
           "group": "disk.disker",
           "meta": "bygget på stedet 1520 × 1520 × 1040 mm · 1 åpen side · 1 hylle · RAL 7012",
           "name": "Disk",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3088,
+          "price": 3294,
           "qty": 1,
           "quote": {
             "key": "disk:i2",
@@ -12786,13 +12786,13 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
             "name": "Disk",
           },
           "strategy": "sum",
-          "sum": 3088,
+          "sum": 3294,
           "time": {
             "demontering": 19,
             "montering": 35.5,
-            "plukk": 5,
-            "transport": 5,
-            "vask": 5,
+            "plukk": 5.84342,
+            "transport": 5.84342,
+            "vask": 6.78026,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -12818,8 +12818,20 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
               "qty": 44,
             },
             {
-              "id": "disk-plate-m2",
-              "qty": 4.681,
+              "id": "veggplate-476x976",
+              "qty": 2,
+            },
+            {
+              "id": "veggplate-476x976",
+              "qty": 3,
+            },
+            {
+              "id": "veggplate-m2",
+              "qty": 0.453,
+            },
+            {
+              "id": "veggplate-976x976",
+              "qty": 2,
             },
             {
               "id": "disk-plate-476x476",
@@ -12849,15 +12861,15 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6571",
-          "cost": 1083.0098799999998,
-          "dg": 0.6882527691421993,
+          "cost": 1127.51859,
+          "dg": 0.6989269452603473,
           "foga": true,
           "group": "disk.disker",
           "meta": "bygget på stedet 1520 × 1520 × 1040 mm · 1 skyvedør · 1 hylle · RAL 3002",
           "name": "Disk",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3474,
+          "price": 3745,
           "qty": 1,
           "quote": {
             "key": "disk:i3",
@@ -12865,13 +12877,13 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
             "name": "Disk",
           },
           "strategy": "sum",
-          "sum": 3474,
+          "sum": 3745,
           "time": {
             "demontering": 23,
             "montering": 40,
-            "plukk": 5,
-            "transport": 5,
-            "vask": 5,
+            "plukk": 6.18594,
+            "transport": 6.18594,
+            "vask": 7.80782,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -12897,8 +12909,20 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
               "qty": 54,
             },
             {
-              "id": "disk-plate-m2",
-              "qty": 5.628,
+              "id": "veggplate-476x976",
+              "qty": 7,
+            },
+            {
+              "id": "veggplate-m2",
+              "qty": 0.363,
+            },
+            {
+              "id": "veggplate-m2",
+              "qty": 0.108,
+            },
+            {
+              "id": "veggplate-976x976",
+              "qty": 2,
             },
             {
               "id": "disk-plate-476x476",
@@ -12928,15 +12952,15 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6572",
-          "cost": 398.1626,
-          "dg": 0.7061530627306273,
+          "cost": 441.164,
+          "dg": 0.71971791613723,
           "foga": true,
           "group": "disk.podier",
           "meta": "bygget på stedet 1020 × 1020 × 1040 mm",
           "name": "Podie",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 1355,
+          "price": 1574,
           "qty": 1,
           "quote": {
             "key": "disk:i1",
@@ -12944,13 +12968,13 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
             "name": "Podie",
           },
           "strategy": "sum",
-          "sum": 1355,
+          "sum": 1574,
           "time": {
             "demontering": 6,
             "montering": 12,
-            "plukk": 2,
-            "transport": 2,
-            "vask": 2,
+            "plukk": 3.06,
+            "transport": 3.06,
+            "vask": 4.88,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -12972,8 +12996,8 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
               "qty": 16,
             },
             {
-              "id": "disk-plate-m2",
-              "qty": 3.81,
+              "id": "veggplate-976x976",
+              "qty": 4,
             },
             {
               "id": "disk-plate-976x976",
@@ -12987,7 +13011,7 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
         },
       ],
       "name": "Disker og podier",
-      "sum": 9237,
+      "sum": 9933,
     },
     {
       "cost": 543.4000000000001,
@@ -13063,17 +13087,17 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
     "time": {
       "demontering": 58.5,
       "montering": 117,
-      "plukk": 13,
-      "transport": 14,
-      "vask": 14,
+      "plukk": 16.08936,
+      "transport": 17.08936,
+      "vask": 21.46808,
     },
     "wallLm": 0,
     "wallSupports": 0,
   },
   "margin": {
-    "cost": 3747.786051848,
-    "db": 6477.213948152,
-    "dg": 0.6334683567874817,
+    "cost": 3865.086071848,
+    "db": 7055.913928152,
+    "dg": 0.6460867986587309,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -13092,7 +13116,7 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 10225,
+    "sum": 10921,
     "unknown": 0,
   },
   "organiser": {
@@ -13112,7 +13136,7 @@ exports[`13-disker-og-podier.json > variant A > calculation 1`] = `
     "textilePosts": [],
     "textileWires": [],
   },
-  "sum": 10225,
+  "sum": 10921,
   "wallSupports": [],
 }
 `;
@@ -13406,7 +13430,7 @@ exports[`13-disker-og-podier.json > variant A > production: textile and print ro
 exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 2688.21974,
+    "cost": 2805.51976,
     "id": "disk",
     "lines": [
       {
@@ -13439,15 +13463,15 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6571",
-        "cost": 963.30726,
-        "dg": 0.6880481670984456,
+        "cost": 993.09717,
+        "dg": 0.698513306010929,
         "foga": true,
         "group": "disk.disker",
         "meta": "bygget på stedet 1520 × 1520 × 1040 mm · 1 åpen side · 1 hylle · RAL 7012",
         "name": "Disk",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 3088,
+        "price": 3294,
         "qty": 1,
         "quote": {
           "key": "disk:i2",
@@ -13455,13 +13479,13 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
           "name": "Disk",
         },
         "strategy": "sum",
-        "sum": 3088,
+        "sum": 3294,
         "time": {
           "demontering": 19,
           "montering": 35.5,
-          "plukk": 5,
-          "transport": 5,
-          "vask": 5,
+          "plukk": 5.84342,
+          "transport": 5.84342,
+          "vask": 6.78026,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -13487,8 +13511,20 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
             "qty": 44,
           },
           {
-            "id": "disk-plate-m2",
-            "qty": 4.681,
+            "id": "veggplate-476x976",
+            "qty": 2,
+          },
+          {
+            "id": "veggplate-476x976",
+            "qty": 3,
+          },
+          {
+            "id": "veggplate-m2",
+            "qty": 0.453,
+          },
+          {
+            "id": "veggplate-976x976",
+            "qty": 2,
           },
           {
             "id": "disk-plate-476x476",
@@ -13518,15 +13554,15 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6571",
-        "cost": 1083.0098799999998,
-        "dg": 0.6882527691421993,
+        "cost": 1127.51859,
+        "dg": 0.6989269452603473,
         "foga": true,
         "group": "disk.disker",
         "meta": "bygget på stedet 1520 × 1520 × 1040 mm · 1 skyvedør · 1 hylle · RAL 3002",
         "name": "Disk",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 3474,
+        "price": 3745,
         "qty": 1,
         "quote": {
           "key": "disk:i3",
@@ -13534,13 +13570,13 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
           "name": "Disk",
         },
         "strategy": "sum",
-        "sum": 3474,
+        "sum": 3745,
         "time": {
           "demontering": 23,
           "montering": 40,
-          "plukk": 5,
-          "transport": 5,
-          "vask": 5,
+          "plukk": 6.18594,
+          "transport": 6.18594,
+          "vask": 7.80782,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -13566,8 +13602,20 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
             "qty": 54,
           },
           {
-            "id": "disk-plate-m2",
-            "qty": 5.628,
+            "id": "veggplate-476x976",
+            "qty": 7,
+          },
+          {
+            "id": "veggplate-m2",
+            "qty": 0.363,
+          },
+          {
+            "id": "veggplate-m2",
+            "qty": 0.108,
+          },
+          {
+            "id": "veggplate-976x976",
+            "qty": 2,
           },
           {
             "id": "disk-plate-476x476",
@@ -13597,15 +13645,15 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6572",
-        "cost": 398.1626,
-        "dg": 0.7061530627306273,
+        "cost": 441.164,
+        "dg": 0.71971791613723,
         "foga": true,
         "group": "disk.podier",
         "meta": "bygget på stedet 1020 × 1020 × 1040 mm",
         "name": "Podie",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 1355,
+        "price": 1574,
         "qty": 1,
         "quote": {
           "key": "disk:i1",
@@ -13613,13 +13661,13 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
           "name": "Podie",
         },
         "strategy": "sum",
-        "sum": 1355,
+        "sum": 1574,
         "time": {
           "demontering": 6,
           "montering": 12,
-          "plukk": 2,
-          "transport": 2,
-          "vask": 2,
+          "plukk": 3.06,
+          "transport": 3.06,
+          "vask": 4.88,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -13641,8 +13689,8 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
             "qty": 16,
           },
           {
-            "id": "disk-plate-m2",
-            "qty": 3.81,
+            "id": "veggplate-976x976",
+            "qty": 4,
           },
           {
             "id": "disk-plate-976x976",
@@ -13656,7 +13704,7 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
       },
     ],
     "name": "Disker og podier",
-    "sum": 9237,
+    "sum": 9933,
   },
   {
     "cost": 543.4000000000001,
@@ -13885,7 +13933,7 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
   "gross": 5414,
   "groups": [
     {
-      "cost": 739.89,
+      "cost": 732.24649,
       "id": "vegg",
       "lines": [
         {
@@ -13936,8 +13984,8 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "6122-9010",
-          "cost": 258.625,
-          "dg": 0.6619281045751634,
+          "cost": 250.98149,
+          "dg": 0.6719196209150327,
           "foga": true,
           "group": "vegg.vegger",
           "meta": "Innervegg · RAL 9010",
@@ -13952,9 +14000,9 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             "demontering": 4.08,
             "forhåndsmontering": 7,
             "montering": 6.12,
-            "plukk": 1.19,
-            "transport": 1.19,
-            "vask": 1.87,
+            "plukk": 1.01254,
+            "transport": 1.01254,
+            "vask": 1.33762,
           },
           "transfer": "leie",
           "unit": "stk",
@@ -13968,8 +14016,8 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
               "qty": 1,
             },
             {
-              "id": "veggplate-476x2440",
-              "qty": 1,
+              "id": "veggplate-m2",
+              "qty": 1.161,
             },
             {
               "id": "kapp-skinne",
@@ -14154,17 +14202,17 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
       "demontering": 67.54,
       "forhåndsmontering": 7,
       "montering": 128.96,
-      "plukk": 11.3,
-      "transport": 11.3,
-      "vask": 21.92,
+      "plukk": 11.12254,
+      "transport": 11.12254,
+      "vask": 21.387620000000002,
     },
     "wallLm": 9.5,
     "wallSupports": 2,
   },
   "margin": {
-    "cost": 2836.056311848,
-    "db": 2577.943688152,
-    "dg": 0.4761624839586258,
+    "cost": 2828.412801848,
+    "db": 2585.587198152,
+    "dg": 0.4775742885393424,
     "order": [
       {
         "cost": 172.05543728266665,
@@ -14187,12 +14235,12 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
     "unknown": 0,
   },
   "organiser": {
-    "cost": 2271.57,
+    "cost": 2256.30507,
     "lines": [
       {
         "artnr": "6120-9010",
-        "cost": 1955.47,
-        "dg": 0.6804787581699346,
+        "cost": 1940.20507,
+        "dg": 0.6829730277777778,
         "foga": true,
         "group": "vegg.vegger",
         "meta": "Standvegg · RAL 9010",
@@ -14207,9 +14255,9 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
           "demontering": 36.72,
           "forhåndsmontering": 14,
           "montering": 55.08,
-          "plukk": 9.52,
-          "transport": 9.52,
-          "vask": 15.640000000000002,
+          "plukk": 9.165220000000001,
+          "transport": 9.165220000000001,
+          "vask": 14.575660000000001,
         },
         "transfer": "leie",
         "unit": "lm",
@@ -14235,8 +14283,8 @@ exports[`14-halv-meter.json > variant A > calculation 1`] = `
             "qty": 2,
           },
           {
-            "id": "veggplate-476x2440",
-            "qty": 2,
+            "id": "veggplate-m2",
+            "qty": 2.323,
           },
           {
             "id": "kapp-skinne",
@@ -14582,7 +14630,7 @@ exports[`14-halv-meter.json > variant A > production: textile and print rows 1`]
 exports[`14-halv-meter.json > variant A > quote lines 1`] = `
 [
   {
-    "cost": 739.89,
+    "cost": 732.24649,
     "id": "vegg",
     "lines": [
       {
@@ -14633,8 +14681,8 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "6122-9010",
-        "cost": 258.625,
-        "dg": 0.6619281045751634,
+        "cost": 250.98149,
+        "dg": 0.6719196209150327,
         "foga": true,
         "group": "vegg.vegger",
         "meta": "Innervegg · RAL 9010",
@@ -14649,9 +14697,9 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
           "demontering": 4.08,
           "forhåndsmontering": 7,
           "montering": 6.12,
-          "plukk": 1.19,
-          "transport": 1.19,
-          "vask": 1.87,
+          "plukk": 1.01254,
+          "transport": 1.01254,
+          "vask": 1.33762,
         },
         "transfer": "leie",
         "unit": "stk",
@@ -14665,8 +14713,8 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
             "qty": 1,
           },
           {
-            "id": "veggplate-476x2440",
-            "qty": 1,
+            "id": "veggplate-m2",
+            "qty": 1.161,
           },
           {
             "id": "kapp-skinne",

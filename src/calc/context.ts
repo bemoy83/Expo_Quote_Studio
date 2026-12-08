@@ -14,7 +14,7 @@ import { beamWalls, builtModules, lowPostsIn, wallKind, wallPosts, wallPoints, t
 import { bomSizes, beamSpecs, structureOf } from '../foga/fromVariant';
 import type { BomSizes } from '../foga/engine';
 import { openingSection, plateWidth, wallSection, wallSpan, type WallSection } from '../foga/section';
-import { plateUses } from './plates';
+import { inRange, plateUses } from './plates';
 import type { FogaStructure } from '../foga/structure';
 import { catalogOwn, ITEM, type PricingData } from '../pricing/data';
 import { priceLine, type Use } from '../pricing/model';
@@ -238,12 +238,14 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   const standardSection = wallSection(sizes.postLength, sizes.postLength);
   const sectionUses = (s: Pick<WallSection, 'rails' | 'felts'>, cc: number, n: number): Use[] => {
     const short = cc < sizes.cc;
+    const cut = s.felts.filter((f) => !inRange(plateWidth(cc), f.plate)).length;
     return [
       ...[...countBy(s.rails.toReversed().map((x) => x.profile))].map(([code, k]): Use => ({ id: ITEM.rail(code, wallSpan(cc)), qty: k * n })),
-      // Each felt's plate by its size: the stock plate it comes from, cut when not that size (calc/plates.ts)
+      // Each felt's plate by its size (calc/plates.ts)
       ...s.felts.flatMap((f) => plateUses(plateWidth(cc), f.plate, n)),
-      // A shorter module (V1): every rail cut
+      // A shorter module (V1): every rail cut, and each plate not a size of the range
       ...(short ? [{ id: ITEM.railCut, qty: s.rails.length * n }] : []),
+      ...(short && cut ? [{ id: ITEM.plateCut, qty: cut * n }] : []),
     ];
   };
   const openingUses = (n: number, curtain: boolean): Use[] => [

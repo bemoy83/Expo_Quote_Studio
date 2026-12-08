@@ -18,16 +18,16 @@ export const ITEM = {
    *  lav vegg's shorter ones (V23). */
   post: (lengthMm: number = standardPost(RULES)) => `stolpe-94-${lengthMm}`,
   rail: (code: string, lengthMm: number) => `skinne-${code}-${lengthMm}`,
-  /** A stock plate by its two measures, either way round (Bjørn 8.12.2026: a plate has no way up, and is priced by its
-   *  size): wall, counter and fence take the same plates (RECIPES.wall.plate.stock). A felt's plate is the stock plate
-   *  it is cut from (calc/plates.ts). */
+  /** A plate of the range by its two measures, either way round (Bjørn 8.12.2026: a plate has no way up, and is priced
+   *  by its size): wall, counter and fence take the same plates (RECIPES.wall.plate.stock). Any other size by its m²
+   *  (`plateM2`); both cut from a whole 976 × 2440 with nothing wasted (calc/plates.ts). */
   plate: (w: number, h: number) => `veggplate-${Math.min(w, h)}x${Math.max(w, h)}`,
-  /** Cutting a rail for a shorter module, and a plate from the stock plate it comes from, per piece (Bjørn 14.11.2026,
-   *  placeholders). */
+  /** Cutting a rail or a plate for a shorter module, per piece (Bjørn 14.11.2026, placeholders). */
   railCut: 'kapp-skinne',
   plateCut: 'kapp-veggplate',
   /** A plate no stock plate covers (both sides over 976): ordered to size, by its m², and a surcharge per plate
    *  (Bjørn 8.12.2026: allowed by the building system, priced outside the range). */
+  plateM2: 'veggplate-m2',
   plateSpecialM2: 'veggplate-utenfor-sortiment-m2',
   plateSpecial: 'tillegg-veggplate-utenfor-sortiment',
   /** Raised wall (Byggeregel V18): the 94 joined onto a post with its 609, by length; putting up and taking down one
@@ -186,7 +186,8 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   ]),
   ...STOCK_PLATES.map(([w, h]) => def(ITEM.plate(w, h), `Veggplate ${w} × ${h} mm`, 'stk')),
   def(ITEM.railCut, 'Kapp av skinne til kort modul', 'stk'),
-  def(ITEM.plateCut, 'Kapp av veggplate fra lagerplate', 'stk'),
+  def(ITEM.plateCut, 'Kapp av veggplate til kort modul', 'stk'),
+  def(ITEM.plateM2, 'Veggplate i annen størrelse, per m²', 'm²'),
   def(ITEM.plateSpecialM2, 'Veggplate utenfor sortimentet, per m²', 'm²'),
   def(ITEM.plateSpecial, 'Tillegg veggplate utenfor sortimentet, per plate', 'stk'),
   ...RAISE.map((len) => def(ITEM.raisePost(len), `Stolpeskjøt 94, ${len} mm, med 609`, 'stk')),
@@ -282,7 +283,8 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   // Cutting for a shorter module (V1), placeholders agreed with Bjørn 14.11.2026: 2 min a rail, 3 a plate
   [ITEM.railCut]: { forhåndsmontering: 2 },
   [ITEM.plateCut]: { forhåndsmontering: 3 },
-  // A plate outside the range (placeholder): handled per m² as a wall plate, and ordering it 15 min a plate
+  // A plate of another size per m² as a whole one's time by area; outside the range ordering it 15 min a plate (placeholder)
+  [ITEM.plateM2]: pvt(0.14, 0.42, 0.14),
   [ITEM.plateSpecialM2]: pvt(0.14, 0.42, 0.14),
   [ITEM.plateSpecial]: { forhåndsmontering: 15 },
   // Raised wall (V18), placeholders until Bjørn gives his: a joined post as a post, the 292 rail as a rail, the upper
@@ -331,9 +333,11 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   ),
   // A counter built on site (K9, Bjørn 12.11.2026: 20–30 min on 1 m): placeholders, 24 min in all per whole metre (its
   // parts picked, washed and carried, built up and taken down), about half that for a half, 6 more per corner. With 24 a
-  // drawn 1,0 m prices at about the 1320 of the counter in stock (26 before the bottom rail at the back, 26.11.2026)
-  [ITEM.counterWhole]: { ...pvt(2, 2, 2), ...onSite(12, 6) },
-  [ITEM.counterHalf]: { ...pvt(1, 1, 1), ...onSite(6, 4) },
+  // drawn 1,0 m prices at about the 1320 of the counter in stock (26 before the bottom rail at the back, 26.11.2026).
+  // Its plates' handling is the plates' own since they are priced as the wall's (Bjørn 8.12.2026: about 2,2 m² on 1 m,
+  // 0,3 + 0,9 + 0,3 min), so it is taken off here, and washing set so 1,0 m still prices at the 1320
+  [ITEM.counterWhole]: { ...pvt(1.7, 0.8, 1.7), ...onSite(12, 6) },
+  [ITEM.counterHalf]: { ...pvt(0.85, 0.4, 0.85), ...onSite(6, 4) },
   [ITEM.counterCorner]: onSite(4, 2),
   // Disker og podier (Bjørn 13.11.2026, placeholders): a sliding door 2 min up and 1 down, a shelf as H7 (1,5 and 1)
   [ITEM.counterDoor]: onSite(2, 1),
@@ -357,9 +361,10 @@ const work: ItemRecipe = { dg: 'arbeid' };
 export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(POSTS.map((len): [string, ItemRecipe] => [ITEM.post(len), { parts: [[W.post, len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
   ...Object.fromEntries(WALL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
-  // Every stock plate is its share of a whole one by area (bought cut to its size); one outside the range per m², the
-  // same share, and the surcharge is work
+  // Every plate is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026): a size of the range, any other
+  // size per m², and one outside it per m² with the surcharge as work
   ...Object.fromEntries(STOCK_PLATES.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', Math.round(((w * h) / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' }])),
+  [ITEM.plateM2]: { own: [['HDF-976x2440', Math.round((1e6 / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' },
   [ITEM.plateSpecialM2]: { own: [['HDF-976x2440', Math.round((1e6 / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' },
   [ITEM.plateSpecial]: work,
   [ITEM.railCut]: work,

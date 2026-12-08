@@ -82,6 +82,7 @@ Bygget med en plassholder; regelen står, men tallet eller art.nr. er ikke kjent
 
 - Art.nr: skrue M5 × 10 i bruen mellom tekstilramme og disk (K24), øyebolt M5 (S9), gjennomgående øyebolt for 43TX (X14), korte moduler 6121–6123 (V1), forhøyning 6124 (V22).
 - Tider til de er målt: K9 (disk bygget på stedet), K17 (skyvedør), K19.
+- Tillegget for en veggplate utenfor sortimentet (V5): 15 min per plate er en plassholder til Bjørn har et tall.
 
 ## Kost og pris
 

@@ -34,7 +34,7 @@ describe('a wall of 1 750 (V1)', () => {
       [ITEM.plate(976, 2440), 1],
       [ITEM.rail('92', 960), 1],
       [ITEM.rail('91', 960), 1],
-      [ITEM.plate(726, 2440), 1],
+      [ITEM.plateM2, 1.771], // 726 × 2440 by its m²
       [ITEM.rail('92', 710), 1],
       [ITEM.rail('91', 710), 1],
       [ITEM.post(), 3],
@@ -51,9 +51,8 @@ describe('a wall of 1 750 (V1)', () => {
     const r460 = item(ITEM.rail('92', 460)).cost;
     const r210 = item(ITEM.rail('92', 210)).cost;
     expect(r960 - r460).toBeCloseTo((r460 - r210) * 2);
-    // The plate as its width's share of a whole one; handling the same
-    const hdf = item(ITEM.plate(976, 2440)).trace!.rows[0].each;
-    expect(item(ITEM.plate(976, 2440)).cost - item(ITEM.plate(476, 2440)).cost).toBeCloseTo(hdf * (1 - 476 / 976), 1);
+    // A plate of another size is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026)
+    expect(item(ITEM.plateM2).cost * 0.976 * 2.44).toBeCloseTo(item(ITEM.plate(976, 2440)).cost, 0);
   });
 
   it('the picking list has the cut rails and plate', () => {
