@@ -21,7 +21,7 @@ import { RECIPES, minLength, type FootPlate, type SupportRule, type TextileFrame
 import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
-import { counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
+import { builtEnds, counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
 import type { RunEnds } from './ends';
 import { postRuns } from '../../domain/textile/posts';
 import { RULES } from '../../rules/rules';
@@ -62,9 +62,12 @@ export interface FreeFrame {
   /** Frame length, end to end (to the corner point at a 92LTX), mm: the drawn run less half the side deduction and air
    *  at each free end (X8), or less what it stops short of a frame on a wall (X11). */
   length: number;
-  /** Where the frame starts, mm from the drawn run's `from` end, when it stands in from there. Positions below are from
-   *  the frame's start. */
+  /** Where the frame starts, mm from the run's `from` end as built, when it stands in from there. Positions below are
+   *  from the frame's start. */
   start?: number;
+  /** The run's `from` end as built, where it is not where it was drawn (a door drawn to a system wall moves it back,
+   *  Byggeregel X23), m. */
+  origin?: Point;
   /** Ends that stop against a system wall or a frame on it (X11, F1): they only stand there. */
   stopped?: { from: boolean; to: boolean };
   H: number;
@@ -294,7 +297,10 @@ export function freeFrames(
 ): FreeFrame[] {
   const f = r.feet;
   const full = fullHeight(s);
-  return freeTextiles(v).map((t) => {
+  const line = builtEnds(v);
+  return freeTextiles(v).map((drawn) => {
+    // Built where it is drawn, or moved back from a system wall by a door drawn to the wall's line (X23)
+    const t = { ...drawn, ...line.get(drawn.id) };
     // Byggeregel X18: the frame's own height, as on a wall (one product); on foot plates it stands on the floor
     const H = t.height !== undefined ? mm(t.height) : full;
     const pos = textilePos(v, t.id);
@@ -322,6 +328,7 @@ export function freeFrames(
       ...(share ? { postShare: share } : {}),
       pos,
       ...(trim?.from ? { start: mm(trim.from) } : {}),
+      ...(t.from !== drawn.from ? { origin: t.from } : {}),
       ...(stopped.from || stopped.to ? { stopped } : {}),
       foot,
       uprights: 2 - x.nCorners,
@@ -359,7 +366,9 @@ export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParam
 export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
   const out = new Map<string, { p: Point; H: number }>();
   const corners = cornerEnds(v);
-  for (const t of v.textiles) {
+  const line = builtEnds(v);
+  for (const drawn of v.textiles) {
+    const t = { ...drawn, ...line.get(drawn.id) };
     const e = corners.get(t.id);
     // A frame on a wall may be taller than the wall (Byggeregel X14): the post goes its height
     const H = t.height !== undefined ? mm(t.height) : full;
@@ -395,8 +404,9 @@ export function textileFootRects(v: Variant, frames: readonly FreeFrame[]): { x0
 }
 
 /** Plan position of a point `at` mm along the run from its `from` end; with `f`, from the frame's own start. */
-export function alongRun(t: FreeTextile, at: number, f?: Pick<FreeFrame, 'start'>): Point {
+export function alongRun(t: FreeTextile, at: number, f?: Pick<FreeFrame, 'start' | 'origin'>): Point {
   at += f?.start ?? 0;
   const [dx, dy] = runDirection(t);
-  return [t.from[0] + (dx * at) / 1000, t.from[1] + (dy * at) / 1000];
+  const o = f?.origin ?? t.from;
+  return [o[0] + (dx * at) / 1000, o[1] + (dy * at) / 1000];
 }

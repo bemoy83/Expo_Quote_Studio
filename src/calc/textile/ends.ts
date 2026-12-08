@@ -10,7 +10,7 @@ import type { ProfileName } from '../../foga/profiles';
 import { cornerEnds } from '../../domain/textile/corners';
 import { doorEnds } from '../../domain/textile/door';
 import { postEnds, postNode } from '../../domain/textile/posts';
-import { freeTextiles } from '../../domain/textile/mounts';
+import { builtEnds, freeTextiles } from '../../domain/textile/mounts';
 import { runDirection, runLength } from '../../domain/textile/free';
 import { textileOffset } from '../../domain/textile/inFrame';
 import { onSpan, wallDirection } from '../../domain/grid';
@@ -85,6 +85,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   };
   const corners = cornerEnds(v);
   const jambs = doorEnds(v);
+  const built = builtEnds(v);
   for (const t of freeTextiles(v)) {
     const [dx, dy] = runDirection(t);
     const k = corners.get(t.id);
@@ -102,7 +103,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
     };
     const ends = { from: end('from', [dx, dy]), to: end('to', [-dx, -dy]) };
     // A run with no length left between its ends is drawn as it is (it cannot stand: free.ts refuses it)
-    if (runLength(t) - ends.from.trim - ends.to.trim <= EPS) {
+    if (runLength(built.get(t.id) ?? t) - ends.from.trim - ends.to.trim <= EPS) {
       ends.from = { ...ends.from, trim: 0 };
       ends.to = { ...ends.to, trim: 0 };
     }
@@ -121,11 +122,13 @@ export const postFace = () => nodeReach({ profile: '194', turns: 0 }, [1, 0]) / 
  */
 export function endCuts(v: Variant, _rules: Rules, t: Pick<Textile, 'id' | 'from' | 'to'>): { from: number; to: number } {
   const [dx, dy] = runDirection(t);
+  // From where the run is built (a door drawn to a wall moves it back, X23), else where it is stored
+  const b = builtEnds(v).get(t.id) ?? t;
   const cut = (e: 'from' | 'to') => {
     const n = postNode(v, t, e);
     if (!n) return 0;
     const sign = e === 'from' ? 1 : -1;
-    return Math.round(((n[0] - t[e][0]) * dx * sign + (n[1] - t[e][1]) * dy * sign + postFace()) * 1e6) / 1e6;
+    return Math.round(((n[0] - b[e][0]) * dx * sign + (n[1] - b[e][1]) * dy * sign + postFace()) * 1e6) / 1e6;
   };
   return { from: cut('from'), to: cut('to') };
 }

@@ -13,6 +13,7 @@ import { defaultSwing } from '../walls';
 import { faceToward, hasFace, mountOffset, onFace, wallFaces } from '../flexFaces';
 import type { FreeTextile, PlacedObject, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
 import { counterMountOf, type OnCounter } from './onCounter';
+import { doorShifts } from './doorShift';
 
 const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -164,7 +165,9 @@ function split(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Split {
   return r;
 }
 
-const nodeCache = new WeakMap<Split, Map<string, { from: Point; to: Point }>>();
+type Ends = Map<string, { from: Point; to: Point }>;
+const nodeCache = new WeakMap<Split, { doors: Variant['textileDoors']; nodes: Ends; built: Ends }>();
+type Scene = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
 
 /**
  * Byggeregler X7, X11, X23: the node each textile wall's ends couple at, read from what was drawn (Bjørn 8.12.2026: the
@@ -175,11 +178,20 @@ const nodeCache = new WeakMap<Split, Map<string, { from: Point; to: Point }>>();
  * - a free-standing run whose end was drawn to the wall's line where a frame's span ends, leaving into that frame's
  *   side: that frame's node there; any other end where it is.
  * Each run's `from` and `to` as its own. A frame's end then stands against what the node holds (a 194, posts.ts).
+ * A textile door drawn to a system wall's line moves the wall that is its other jamb back from the wall as it is built
+ * (X23, doorShift.ts), and the nodes at its ends with it.
  */
-export function nodeEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Map<string, { from: Point; to: Point }> {
+export const nodeEnds = (v: Scene): Ends => nodesOf(v).nodes;
+
+/** Byggeregel X23: the free-standing runs' ends as built, by id: where they were drawn, moved back from a system wall
+ *  where a textile door drawn to the wall's line has them as its jamb (doorShift.ts). The frames are built on this
+ *  line; it differs from the drawn one only there. */
+export const builtEnds = (v: Scene): Ends => nodesOf(v).built;
+
+function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
   const sp = split(v);
   const hit = nodeCache.get(sp);
-  if (hit) return hit;
+  if (hit && hit.doors === v.textileDoors) return hit;
   const out = new Map<string, { from: Point; to: Point }>();
   const r = (p: Point): Point => [r6(p[0]), r6(p[1])];
   // The free ends of frames on walls: where the stroke ended on the wall's line, its node, and the side it is on
@@ -214,8 +226,22 @@ export function nodeEnds(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Ma
     out.set(t.id, { from: node('from'), to: node('to') });
   }
   for (const t of v.textiles) if (!out.has(t.id)) out.set(t.id, { from: t.from, to: t.to });
-  nodeCache.set(sp, out);
-  return out;
+  // A door drawn to a wall's line: the wall that is its other jamb built back from the wall, and every node at the
+  // ends that move with it
+  const built: Ends = new Map(sp.feet.map((t) => [t.id, { from: t.from, to: t.to }]));
+  for (const x of doorShifts(v, sp.feet).values()) {
+    const n = x.run && out.get(x.run.id);
+    const b = x.run && built.get(x.run.id);
+    if (!x.run || !n || !b) continue;
+    const add = (p: Point): Point => r([p[0] + x.s[0], p[1] + x.s[1]]);
+    const moved = x.run.ends.map((e) => n[e]);
+    const at = (p: Point) => moved.some((q) => Math.abs(q[0] - p[0]) < EPS && Math.abs(q[1] - p[1]) < EPS);
+    for (const [id, m] of out) if (at(m.from) || at(m.to)) out.set(id, { from: at(m.from) ? add(m.from) : m.from, to: at(m.to) ? add(m.to) : m.to });
+    built.set(x.run.id, { from: x.run.ends.includes('from') ? add(b.from) : b.from, to: x.run.ends.includes('to') ? add(b.to) : b.to });
+  }
+  const res = { doors: v.textileDoors, nodes: out, built };
+  nodeCache.set(sp, res);
+  return res;
 }
 
 /** The textile walls mounted on system walls (InFrame), in order, read as spans along their walls; the same array as

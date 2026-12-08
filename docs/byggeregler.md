@@ -897,13 +897,19 @@ og flyttes inn i regelen når den bygges.
   også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
   Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).
-  **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): går døren fra en fri ende mot en systemvegg, står den egne 194
-  med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Mangler det inntil 50 mm, gir
-  enden etter: i linje blir veggen kortere, og en vegg døren svinger av flyttes ut, med hjørnet sitt og rammen på
-  standveggen det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040. Ingen ramme står inn i en
+  **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): tegnes døren fra en fri ende til en systemveggs linje, står
+  den egne 194 med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Tegningen står der
+  den ble tegnet, på rutenettet; byggelaget flytter det som bygges 40 mm tilbake fra veggen (Bjørn 8.12.2026: planen
+  «Tekstilmotoren fra grunnen», steg 2): døren, og tekstilveggen som er den andre karmen. Står veggen i linje med døren,
+  bygges den 40 mm lengre; står den i hjørne (en arm), bygges den flyttet ut, med hjørnet sitt og rammen på standveggen
+  det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040, mens tegningen står på 1000, og neste
+  vegg som tegnes i hele meter, kobler seg på. Står punktet på en Flex-stolpe med ledig flate mot døren, er stolpen
+  karmen; dekker en ramme på veggen stolpens flate, står 194-en mot veggen som midt i et felt. Kan ikke det som står i
+  det andre punktet flyttes (en Flex-stolpe, flere vegger, eller en vegg i linje med armen i armens andre ende), er
+  døren ikke bygget. Ingen ramme står inn i en
   annen ramme eller stolpe (Bjørn 8.12.2026): en ramme på veggen bak 194-en er så lang som det ledige spennet, og
   slutter mot 194-ens side. Spennet regnes av hvor stolpen står og hvor bred den er, ikke av et fast mål; står 194-en
-  midt foran en ramme, avvises døren. Rommet leses med standveggene som sider (X22).
+  midt foran en ramme, avvises døren. Rommet leses av det tegnede, med standveggene som sider (X22).
   **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm
@@ -917,7 +923,7 @@ og flyttes inn i regelen når den bygges.
   med Fin og 10 mm med Fri. Den beholder slagsiden og hengselenden og følger D7; kan den ikke stå der, stopper den på
   siste plass bakover langs draget. Den er den samme seksjonen etterpå, med sin egen dekor. Planen viser resultatet før slipp, og døren er fortsatt valgt etterpå. Roter gjør
   det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`*
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`*
 
 ## M · Magnet og kobling
 

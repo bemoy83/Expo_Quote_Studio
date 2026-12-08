@@ -9,7 +9,7 @@ import { dirOf, leftOf, r3 } from '../geom';
 import { onFace, wallFaces } from '../flexFaces';
 import type { Point, Textile, Variant, Wall } from '../types';
 import { hasFabric } from './fill';
-import { nodeEnds } from './mounts';
+import { builtEnds, nodeEnds } from './mounts';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 
@@ -102,6 +102,8 @@ function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
   const hit = cache.get(v.textiles);
   if (hit && hit.walls === v.walls && hit.objects === v.objects && hit.doors === v.textileDoors) return hit.out;
   const drawn = nodeEnds(v);
+  // Where the free runs are built (a door drawn to a wall moves one back, doorShift.ts)
+  const built = builtEnds(v);
   const runs = v.textiles.filter((t) => !t.counter);
   const end = (t: Textile, e: 'from' | 'to') => drawn.get(t.id)?.[e] ?? t[e];
   const at = new Map<string, { t: Textile; e: 'from' | 'to' }[]>();
@@ -126,7 +128,7 @@ function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
     // The node: where the centre lines of a frame on a wall and the run it meets cross; else the drawn point
     const mounted = here.filter((x) => onWall(v.walls, x.t));
     const other = here.find((x) => x !== mounted[0]);
-    const node = mounted.length && other ? crossing(mounted[0].t[mounted[0].e], dirOf(mounted[0].t), other.t[other.e], dirOf(other.t)) : null;
+    const node = mounted.length && other ? crossing(mounted[0].t[mounted[0].e], dirOf(mounted[0].t), (built.get(other.t.id) ?? other.t)[other.e], dirOf(other.t)) : null;
     const p = node ?? (mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
     out.set(k, { p, ends: here.length, ids: here.map((x) => x.t.id), ...(forced ? { forced } : {}) });
   }

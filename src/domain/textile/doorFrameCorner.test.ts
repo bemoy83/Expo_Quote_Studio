@@ -8,9 +8,12 @@ import { drawTextile } from './brush';
 import { placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoors } from './door';
 import { textileAreas } from './rooms';
 import { cornerJamb } from './posts';
-import { nodeEnds } from './mounts';
+import { builtEnds, nodeEnds } from './mounts';
+import { calc } from '../../calc/calc';
+import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
+import { alongRun } from '../../calc/textile/free';
 import { settle } from '../../ui/edits';
-import type { Variant } from '../types';
+import type { FreeTextile, Variant } from '../types';
 
 /** 4 × 3 corner stand: a frame on the left stand wall from the front to 1 m, and a textile wall `arm` m to the right. */
 function lShape(arm: number): Variant {
@@ -55,18 +58,26 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
   it('the pen finds the door out from the arm\'s end toward the back wall', () => {
     expect(textileDoorEnd(lager(), { x: 1, y: 0.5 })?.id).toBe('end:ft1:to:-1');
   });
-  it('the arm steps 25 mm out so the 194 stands with its face against the wall: the lager is 1040 deep', () => {
+  it('the drawing stays at 1 m; the arm is built 40 mm out so the 194 stands with its face against the wall (X23)', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
     if ('error' in r) throw new Error(r.error);
     const byId = Object.fromEntries(r.v.textiles.map((t) => [t.id, [t.from, t.to]]));
-    // Drawn from the left wall's line, where it stays
-    expect(byId.ft1).toEqual([[0, 1.04], [1, 1.04]]);
-    // The frame on the left stand wall follows the corner: its span from the arm, joined there on a 194
+    // Stored as drawn, on the grid; the door drawn to the back wall's line
+    expect(byId.ft1).toEqual([[0, 1], [1, 1]]);
+    expect(r.v.textileDoors!.map((d) => [d.from, d.to])).toEqual([[[1, 1], [1, 0]]]);
+    // Built: the arm 40 mm back from the wall, the frame on the left stand wall joined to it there on a 194
+    expect(builtEnds(r.v).get('ft1')).toEqual({ from: [0, 1.04], to: [1, 1.04] });
     expect(nodeEnds(r.v).get('t1')).toEqual({ from: [0.04, 1.04], to: [0.04, 3] });
     expect(nodeEnds(r.v).get('ft1')!.from).toEqual([0.04, 1.04]);
     const d = textileDoors(r.v)[0];
     expect(d.own).toEqual([[1, 0.04]]);
     expect([d.a, d.b]).toEqual([[1, 1.02], [1, 0.06]]);
+    expect([r.a, r.b]).toEqual([d.a, d.b]);
+    // The calc builds the arm on the moved line: from the 194's face at the left wall to half a profile past the jamb
+    const res = calc(r.v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const arm = res.production.free.find((f) => f.textileId === 'ft1')!;
+    expect(arm).toMatchObject({ origin: [0, 1.04], start: 60, length: 1000 - 60 + 20 });
+    expect(alongRun(r.v.textiles.find((t) => t.id === 'ft1') as FreeTextile, 0, arm)).toEqual([0.06, 1.04]);
   });
   it('the frame on the back wall ends at the 194\'s side: its length from the free span, never into the post', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
@@ -86,7 +97,7 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
   it('is read as a room with the stand walls as sides', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
     if ('error' in r) throw new Error(r.error);
-    expect(textileAreas(r.v).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1.04], [0, 1.04]]]);
+    expect(textileAreas(r.v).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
   });
   it('an arm much nearer the wall than a door does not give way', () => {
     const r = drawTextile(lager(), RULES, [2, 0.5], [3, 0.5], { x: 2, y: 0.5 }, 'free');
