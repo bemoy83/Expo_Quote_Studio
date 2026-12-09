@@ -895,7 +895,9 @@ og flyttes inn i regelen når den bygges.
   bare hjørner). Stolpens kost deles likt på rammene som ender mot den. Tas veggen i T-en bort, blir de to i linje én
   vegg igjen, uten stolpe.
   **Egen hengselstolpe** (Bjørn 6.12.2026): har døren verken tekstilvegg eller Flex-stolpe som andre karm, står en 194
-  der, på en fotplate 750 med søylen 795 i senterkanalen (som 94), like høy som veggen. Tekstildør-pennen finner da
+  der, på en fotplate 750 med søylen 795 i senterkanalen (som 94), like høy som veggen. Ender en ramme på systemvegg
+  mot den, holder rammen den: da står 194-en på gulvet uten fotplate, som 194 i et innerhjørne mellom rammer på
+  standvegger (Bjørn 9.12.2026). Tekstildør-pennen finner da
   også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
   Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).

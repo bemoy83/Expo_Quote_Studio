@@ -94,7 +94,7 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
               {selection.textileDoorId === d.id && <Seg a={d.a} b={d.b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, textileWidth(sc))} />}
               <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
               <DoorMark pose={d.pose} />
-              {d.own.map((o) => <OwnPost key={`${o.p}`} own={o.p} a={d.a} b={d.b} sc={sc} />)}
+              {d.own.map((o) => <OwnPost key={`${o.p}`} own={o.p} foot={!o.floor} a={d.a} b={d.b} sc={sc} />)}
             </g>
           )
         })}
@@ -272,15 +272,15 @@ function CornerPost({ p: [x, y], sc }: { p: Point; sc: PlanScale }) {
 }
 
 /** Byggeregel X23: a door's own 194 at `own`, on its foot plate 750 (500 × 80) across the door line `a`–`b`, dashed like
- *  every foot plate. */
-function OwnPost({ own, a, b, sc }: { own: Point; a: Point; b: Point; sc: PlanScale }) {
+ *  every foot plate; no plate where a frame on a wall holds it (`foot` false). */
+function OwnPost({ own, foot, a, b, sc }: { own: Point; foot: boolean; a: Point; b: Point; sc: PlanScale }) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
   const u: Point = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
   const n: Point = [-u[1], u[0]]
   const c = (s: number, t: number) => `${own[0] + u[0] * s + n[0] * t},${own[1] + u[1] * s + n[1] * t}`
   return (
     <g>
-      <polygon points={[c(-0.04, -0.25), c(0.04, -0.25), c(0.04, 0.25), c(-0.04, 0.25)].join(' ')} fill="none" stroke={INK_MUTED} strokeWidth={footStroke(sc)} strokeDasharray={footDash(sc)} />
+      {foot && <polygon points={[c(-0.04, -0.25), c(0.04, -0.25), c(0.04, 0.25), c(-0.04, 0.25)].join(' ')} fill="none" stroke={INK_MUTED} strokeWidth={footStroke(sc)} strokeDasharray={footDash(sc)} />}
       <CornerPost p={own} sc={sc} />
     </g>
   )

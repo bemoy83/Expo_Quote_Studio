@@ -117,6 +117,15 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     const back = s.textiles.find((t) => t.id === 't2')!;
     expect(back.from[0]).toBeCloseTo(post[0] + cornerJamb(), 6);
   });
+  it('the 194 the frame on the back wall ends against stands on the floor, no foot plate (Bjørn 9.12.2026)', () => {
+    const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
+    if ('error' in r) throw new Error(r.error);
+    const s = settle(r.v, () => 0);
+    const res = calc(s, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    expect(res.production.doors[0].own).toEqual([{ p: [1, 0.04], H: 2540, floor: true }]);
+    expect(res.production.textilePosts.find((x) => x.p[0] === 1 && x.p[1] === 0.04)).toMatchObject({ floor: true });
+    expect(res.bom.lines.find((l) => l.artnr === '876 750 93')).toBeUndefined();
+  });
   it('no 194 in the middle of a frame on the wall', () => {
     const r = drawTextile(lager(), RULES, [2.5, 2], [2.5, 1.04], { x: 2.5, y: 2 }, 'free');
     if ('error' in r) throw new Error(r.error);
