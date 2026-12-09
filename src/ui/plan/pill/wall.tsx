@@ -24,6 +24,7 @@ import { faceName } from '../wallDrawer/face'
 import { withNeighbour } from './notes'
 import { Colours, Motifs, MoveTools, type Content, type PillActions, type SecondFace } from './parts'
 import { setTextilePost, type PostReason } from '../../../domain/textile/posts'
+import { setFrameTee } from '../../../domain/textile/tees'
 
 
 const ratioOf = (p: PillActions, id?: string | null) => findMotif(p.motifs, id ?? undefined)?.ratio ?? 0
@@ -41,8 +42,19 @@ const WHY: Record<PostReason, string> = {
  *  against. The choice is there only where a 92LTX may stand (two free-standing walls with textile on both faces, the
  *  same height; Bjørn 8.12.2026); elsewhere the pill says why it is a 194. */
 export function freeCornerPill(p: PillActions, c: ChosenOf<'freeCorner'>): Content {
-  const { at, post, forced } = c.corner
+  const { at, post, forced, frameTee: tee } = c.corner
   const n = c.corner.ids.length
+  // A T against a frame on a wall (X23, X11): split on a 194 by default, or the frame whole and the wall against it
+  if (tee)
+    return {
+      name: tee.whole ? 'T mot ramme · rammen hel' : 'T mot ramme · stolpe 194',
+      meta: tee.whole ? 'veggen står mot rammens flate' : 'rammen delt, alle tekstilspor nås',
+      body: (
+        <QBtn title={tee.whole ? 'Del rammen på en stolpe 194' : 'Hel ramme · veggen står mot rammens flate og stenger sporet der'} label={tee.whole ? 'Del rammen' : 'Hel ramme'} onClick={() => p.onEdit((x) => setFrameTee(x, tee.id, tee.end, !tee.whole))}>
+          {tee.whole ? 'Del rammen' : 'Hel ramme'}
+        </QBtn>
+      ),
+    }
   return {
     name: post ? (n > 2 ? 'Stolpe 194' : 'Hjørne · stolpe 194') : 'Hjørne · 92LTX',
     meta: forced ? (forced === 'tee' ? `${n} rammer møtes` : WHY[forced]) : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',

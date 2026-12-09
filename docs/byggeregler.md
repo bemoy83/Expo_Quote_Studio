@@ -652,8 +652,9 @@ og flyttes inn i regelen når den bygges.
   systemvegg (en T), deler rammen i punktet (Bjørn 9.12.2026: en T deler alltid veggen som går gjennom). De to delene
   og det som møter dem kobles på en 194 der senterlinjene møtes (X23), og hver ramme ender mot stolpens side. Ingen
   ramme står utenpå en annen ramme: da blir rammens tekstilspor sperret, og alle tekstilspor skal være tilgjengelige for
-  montering og demontering (en myk regel). En T nærmere en rammeende enn den korteste rammen deler ikke rammen; der
-  stopper veggen mot rammens flate (F1). Uten ramme stopper den mot stolpene. Er den tegnet til systemveggens linje
+  montering og demontering (en myk regel). Der det likevel er ønsket, kan T-en løses opp i hjørnepillen («Hel ramme»):
+  rammen blir hel igjen og veggen stopper mot rammens flate; «Del rammen» deler den igjen. Delt er standard. En T
+  nærmere en rammeende enn den korteste rammen deler ikke rammen; der stopper veggen mot rammens flate (F1). Uten ramme stopper den mot stolpene. Er den tegnet til systemveggens linje
   der en ramme på samme flate har sin ende (rammens spenn ender på løpets linje, som når begge er tegnet på rutenettet),
   i rett vinkel og ut på rammens side, er det et hjørne: de kobles i en node der senterlinjene møtes, og der står en 194
   (X7, X23). Ingenting flyttes (Bjørn 8.12.2026: rutenettet er bare hjelpelinjer): løpet blir stående der det er tegnet,
@@ -896,6 +897,13 @@ og flyttes inn i regelen når den bygges.
   **T og kryss** (Bjørn 6.12.2026: stolpen er et fireveis koblingspunkt): tegnes en tekstilvegg til midten av en annen,
   eller tvers over den, deles veggen som går gjennom i punktet, og alle endene der står mot en 194 (en 92LTX lager
   bare hjørner). Tre eller flere ender i ett punkt står alltid på en 194. Det gjelder også en ramme på systemvegg (X11).
+  **Hel duk over T** (Bjørn 9.12.2026): deler en T en tosidig vegg, går duken på siden bort fra T-en hel over begge
+  rammene og stolpen, så veggen ikke ser delt ut. Den monteres som vanlig; bare gummilisten som er sydd på duken klippes
+  40 mm oppe og nede der duken krysser stolpen og ikke treffer noe spor. Det er én duk med én trykkfil og én størrelse
+  på tilbudet og i arbeidsordren (på den første rammens flate, «hel over stolpe 194 med T2B»); rammene er som før.
+  Gjelder når dukene har samme fyll, motiv og høyde, og bare når grenen står på én side (ikke i et kryss). Ingen
+  maksimal lengde: duker sys sammen til ønsket størrelse. Ligger flere T-er på samme side etter hverandre, går duken
+  hel over alle.
   Stolpens kost deles likt på rammene som ender mot den. Tas veggen i T-en bort, blir de to i linje én
   vegg igjen, uten stolpe.
   **Egen hengselstolpe** (Bjørn 6.12.2026): har døren verken tekstilvegg eller Flex-stolpe som andre karm, står en 194

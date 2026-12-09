@@ -12,6 +12,7 @@ import { RECIPES } from '../../foga/recipes';
 import { postEnds, postRuns } from '../../domain/textile/posts';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
+import { fabricsOf } from './across';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
@@ -235,7 +236,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     textilePosts: [...posts194, ...doors.flatMap((d) => d.own)],
     area:
       pieces.filter((p) => madeFabric(p.fill)).reduce((a, p) => a + p.area, 0) +
-      free.flatMap((f) => f.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0) +
+      free.flatMap(fabricsOf).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0) +
       doors.flatMap((d) => d.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + (x.pw * x.ph) / 1e6, 0),
     lm:
       pieces.reduce((a, p) => a + p.lm, 0) +
@@ -302,7 +303,7 @@ export function textileRows(P: Production): TextileRow[] {
   const n = (pos: string) => parseInt(pos.slice(1), 10);
   const rows: (Omit<TextileRow, 'fill'> & { fill: TextileFill })[] = [
     ...P.pieces.map((p) => ({ pos: p.pos, where: p.wall, W: p.W, H: p.H, pw: p.pw, ph: p.ph, fw: p.fw, fh: p.fh, fill: p.fill, fileName: p.fileName })),
-    ...P.free.flatMap((f) => f.faces.map((x) => ({ pos: x.pos, where: f.mount === 'disk' ? `${f.pos} på disk` : `${f.pos} frittstående, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
+    ...P.free.flatMap((f) => fabricsOf(f).map((x) => ({ pos: x.pos, where: f.mount === 'disk' ? `${f.pos} på disk` : `${f.pos} frittstående, side ${x.face.toUpperCase()}${x.whole ? `, hel over stolpe 194 med ${x.whole.with.join(', ')}` : ''}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
     ...P.doors.flatMap((d) => d.faces.map((x) => ({ pos: x.pos, where: `${d.pos} ${x.part === 'leaf' ? 'dørblad' : 'overstykke'}, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
   ];
   return rows.flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill }] : [])).sort((a, b) => n(a.pos) - n(b.pos));

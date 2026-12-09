@@ -14,6 +14,7 @@ import { count, type CalcContext } from '../context';
 import type { CalcLine } from '../types';
 import { postHeight, type FrameMount } from './common';
 import { cutPieces } from './standard';
+import { fabricsOf } from './across';
 
 /** One quote line per frame size: frame and textile of that size, with its own price (Bjørn 7.11.2026). A frame whose
  *  two visible faces differ (in a 92LTX corner on foot plates) names both sides under the one line (X16). */
@@ -146,7 +147,12 @@ export function textileWallLines(c: CalcContext): CalcLine[] {
   const bySize = new Map<string, { size: Size; faces: Face[] }>();
   const add = (size: Size, faces: Face[]) => bySize.set(size.name, { size, faces: [...(bySize.get(size.name)?.faces ?? []), ...faces] });
   for (const p of c.prod.pieces) add(sizeOf([p]), [p]);
-  for (const f of c.prod.free) add(sizeOf(f.faces), f.faces);
+  // A fabric carried whole across a T (X23) is its own size
+  for (const f of c.prod.free) {
+    const own = f.faces.filter((x) => !x.joined && !x.whole);
+    if (own.length) add(sizeOf(f.faces), own);
+    for (const x of fabricsOf(f).filter((y) => y.whole)) add(sizeOf([x]), [x]);
+  }
   // Byggeregel X21: the textile on a door's leaf and header goes with the door on the quote
   const doors = new Map<string, Face[]>();
   for (const d of c.prod.doors) doors.set(String(d.top), [...(doors.get(String(d.top)) ?? []), ...d.faces]);

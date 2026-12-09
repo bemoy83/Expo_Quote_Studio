@@ -243,6 +243,9 @@ export interface Textile {
    *  four-way coupling point for a corner where seamless textile round the outside is not wanted). Stored on the run
    *  so it moves with it; a post is there when any run ending at the point has it. */
   posts?: ('from' | 'to')[];
+  /** Byggeregel X23, X11: the ends of this run that meet a frame on a wall in a T and stand against its face, the frame
+   *  whole there, rather than splitting it on a 194 (the default; Bjørn 9.12.2026). */
+  against?: ('from' | 'to')[];
 }
 
 /**

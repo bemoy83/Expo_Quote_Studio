@@ -6,6 +6,8 @@ import { r3 } from '../geom';
 import type { Point, Variant } from '../types';
 import { same } from './corners';
 import { textilePosts, type PostReason } from './posts';
+import { frameTees, type FrameTee } from './tees';
+import { RULES, type Rules } from '../../rules/rules';
 
 const EPS = 1e-6;
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
@@ -17,10 +19,13 @@ export interface FreeCorner {
   ids: string[];
   post: boolean;
   forced?: PostReason;
+  /** A run's end in a T against a frame on a wall (X23, X11): the frame split there on a 194, or whole with the run
+   *  standing against it. */
+  frameTee?: FrameTee;
 }
 
 /** Every point where two or more textile walls end, on walls or foot plates, not on counters (Byggeregel X7, X23). */
-export function freeCorners(v: Variant): FreeCorner[] {
+export function freeCorners(v: Variant, rules: Rules = RULES): FreeCorner[] {
   const out = new Map<string, FreeCorner>();
   const runs = v.textiles.filter((t) => !t.counter);
   const posts = textilePosts(v);
@@ -38,6 +43,11 @@ export function freeCorners(v: Variant): FreeCorner[] {
       const forced = post?.forced ?? (tee ? 'tee' : undefined);
       out.set(k, { at: p, ids, post: !!post, ...(forced ? { forced } : {}) });
     }
+  }
+  // A T against a frame on a wall: its run's end, where the frame is split or could be (X23, X11)
+  for (const x of frameTees(v, rules)) {
+    const k = `${x.at[0]},${x.at[1]}`;
+    if (!out.has(k)) out.set(k, { at: x.at, ids: [x.id], post: !x.whole, frameTee: x });
   }
   return [...out.values()];
 }

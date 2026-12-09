@@ -3,6 +3,7 @@
 // on the face out from the wall, or both faces on foot plates; runs that meet share a 92LTX on its end caps (X7).
 import * as THREE from 'three'
 import { alongRun, type FreeFrame } from '../../../calc/textile/free'
+import { fabricsOf } from '../../../calc/textile/across'
 import { cornerEnds, runDirection, runLength } from '../../../domain/textile/free'
 import type { Point, TextileFill } from '../../../domain/types'
 import { wallDirection } from '../../../domain/grid'
@@ -81,7 +82,8 @@ export function buildTextile(c: BuildContext) {
     const h = f.H / 1000
     const face = (x: (typeof f.faces)[number]) => {
       const m = x.fill === 'print' ? findMotif(opts.motifs, x.motif ?? undefined) : undefined
-      if (m) return printMaterial(m, L / h, opts.onLoad, glow)
+      // A fabric whole across a T (X23) is printed over its own width
+      if (m) return printMaterial(m, (x.whole ? x.W / 1000 : L) / h, opts.onLoad, glow)
       return x.fill === 'white' ? white(glow) : bare(x.fill, x.W / 1000, h, glow)
     }
     const foot = frameBottom(res, f)
@@ -91,7 +93,7 @@ export function buildTextile(c: BuildContext) {
     const railFrom = -L / 2 + f.railStart / 1000
     const railTo = railFrom + f.railCuts.reduce((a, x) => a + x, 0) / 1000
     profiles(g, L, h, foot, { from: !f.corners.from, to: !f.corners.to }, railFrom, railTo, alu, tag)
-    f.faces.forEach((x) => textile(g, -L / 2 + x.start / 1000, x.W / 1000, h, foot, face(x), x.face === 'a' ? 1 : -1, tag))
+    fabricsOf(f).forEach((x) => textile(g, -L / 2 + x.start / 1000, x.W / 1000, h, foot, face(x), x.face === 'a' ? 1 : -1, tag))
     for (const at of f.braces) brace(g, -L / 2 + at / 1000, h, foot, alu, tag)
     for (const at of f.supports) {
       const [x, y] = alongRun(t, at, f)

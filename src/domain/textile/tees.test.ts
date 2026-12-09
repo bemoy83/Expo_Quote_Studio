@@ -6,6 +6,8 @@ import { createVariant } from '../variant';
 import { drawTextile } from './brush';
 import { placeTextileDoor, textileDoors } from './door';
 import { textilePosts } from './posts';
+import { freeCorners } from './cornerJoin';
+import { setFrameTee } from './tees';
 import { calc } from '../../calc/calc';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { settle } from '../../ui/edits';
@@ -57,5 +59,18 @@ describe('a T against a frame on a stand wall splits the frame on a 194', () => 
   it('no split nearer a frame end than the shortest frame: it stays a corner or stops there', () => {
     const v = draw(draw(corner(), [0, 3], [0, 1.2], { x: 0.05, y: 3 }), [0, 1.1], [1, 1.1], { x: 0, y: 1.1 });
     expect(v.textiles.filter((t) => t.from[0] === 0.04)).toHaveLength(1);
+  });
+  it('a switch keeps the frame whole, the run standing against its face (X11), and splits it again', () => {
+    const v = tee();
+    const [c] = freeCorners(v).filter((k) => k.frameTee);
+    expect(c.frameTee).toEqual({ at: [0, 1], id: 'ft1', end: 'from', whole: false });
+    const whole = settle(setFrameTee(v, 'ft1', 'from', true), () => 0);
+    expect(whole.textiles.filter((t) => t.from[0] === 0.04).map((t) => [t.from, t.to])).toEqual([[[0.04, 0.015], [0.04, 2.985]]]);
+    expect(textilePosts(whole).size).toBe(0);
+    expect(res(whole).production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ stopped: { from: true, to: false } });
+    expect(freeCorners(whole).find((k) => k.frameTee)?.frameTee).toMatchObject({ whole: true });
+    const split = settle(setFrameTee(whole, 'ft1', 'from', false), () => 0);
+    expect(split.textiles.filter((t) => t.from[0] === 0.04)).toHaveLength(2);
+    expect(split.textiles.find((t) => t.id === 'ft1')!.against).toBeUndefined();
   });
 });

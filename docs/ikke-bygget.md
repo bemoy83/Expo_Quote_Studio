@@ -55,9 +55,6 @@ Sist gått gjennom mot `main` 8.12.2026.
 - **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: egen hengselstolpe for dør mot systemvegg midt i et felt,
   og en dør som møter midten av en frittstående tekstilvegg (T med dør). To rammer på samme vegg som ble delt av en T,
   blir ikke én igjen når T-en tas bort. Prisen på 194 er et eksempel.
-- **Hel duk over T** (Bjørn 9.12.2026): deles en tosidig vegg av en T, skal duken på motsatt side av T-en gå hel over
-  begge rammene og stolpen (én trykkfil), og gummilisten klippes 40 mm oppe og nede der duken krysser stolpen. I dag
-  har hver ramme sin egen duk.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En
