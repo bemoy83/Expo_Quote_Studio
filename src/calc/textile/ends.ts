@@ -8,7 +8,7 @@ import { nodeReach } from '../../foga/nodes';
 import { SYSTEM } from '../../foga/system';
 import type { ProfileName } from '../../foga/profiles';
 import { cornerEnds } from '../../domain/textile/corners';
-import { doorEnds } from '../../domain/textile/door';
+import { doorEnds, ownPosts } from '../../domain/textile/door';
 import { postEnds, postNode } from '../../domain/textile/posts';
 import { builtEnds, freeTextiles } from '../../domain/textile/mounts';
 import { runDirection, runLength } from '../../domain/textile/free';
@@ -68,7 +68,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   // Up against the wall itself: its posts' and adjustable feet's face, half a post
   const post = rules.wall.post / 2;
   const mods = builtModules(v);
-  const stopAt = (p: Point, away: Point): number => {
+  const stopAt = (p: Point, away: Point, slack = 0): number => {
     for (const f of frames) {
       const [dx, dy] = wallDirection(f.w);
       const rx = p[0] - f.w.from[0];
@@ -76,12 +76,44 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
       // On the wall line, inside the frame's length, and the run leaving toward the frame's face
       if (Math.abs(rx * dy - ry * dx) > EPS) continue;
       const along = rx * dx + ry * dy;
-      if (along < f.lo - EPS || along > f.hi + EPS) continue;
+      if (along < f.lo - slack - EPS || along > f.hi + slack + EPS) continue;
       const n: Point = [-dy * f.side, dx * f.side];
       if (away[0] * n[0] + away[1] * n[1] <= EPS) continue;
       return reach;
     }
     return mods.some((m) => onSpan(m.a, m.b, p)) ? post : 0;
+  };
+  // Byggeregel X24: at a loose end one frame stands against the other's face, half a frame depth from its centre line
+  const half = rules.textile.depth / 2;
+  const runs = freeTextiles(v);
+  const own = ownPosts(v);
+  const loose = (t: Textile, e: 'from' | 'to', away: Point): RunEnd | null => {
+    if (!t.loose?.includes(e)) return null;
+    const p = t[e];
+    // A door's own 194 there (the door stands free on foot plates): the frame stops against its face
+    if (own.some((q) => Math.abs(q[0] - p[0]) < 1e-4 && Math.abs(q[1] - p[1]) < 1e-4)) return { kind: 'stop', profile: null, trim: postFace(), held: true, braced: false };
+    for (const o of runs) {
+      if (o.id === t.id) continue;
+      const u = runDirection(o);
+      if (Math.abs(u[0] * away[0] + u[1] * away[1]) > EPS) continue;
+      const rx = p[0] - o.from[0];
+      const ry = p[1] - o.from[1];
+      if (Math.abs(rx * u[1] - ry * u[0]) > EPS) continue;
+      const a = rx * u[0] + ry * u[1];
+      const L = runLength(o);
+      if (a < -EPS || a > L + EPS) continue;
+      // In a corner (end to end) the shorter stands against the longer, which runs on past the corner to its outer
+      // face (on equal ones the one along x runs on, as X10); in a T the branch stands against the wall running through
+      const corner = a < EPS || a > L - EPS;
+      const mine = runLength(t);
+      const yields = !corner || mine < L - EPS || (Math.abs(mine - L) < EPS && Math.abs(away[0]) < EPS);
+      // It leans on the other frame, as on a corner post: no foot of its own there, so the plates do not meet (F2)
+      if (yields) return { kind: 'stop', profile: null, trim: half, held: true, braced: true };
+      return { kind: 'free', profile: SYSTEM.frame, trim: -half, held: false, braced: false };
+    }
+    // Against a frame on a wall it meets at its end or middle, or the wall itself
+    const stop = stopAt(p, away, gap);
+    return stop > 0 ? { kind: 'stop', profile: null, trim: stop, held: true, braced: false } : null;
   };
   const corners = cornerEnds(v);
   const jambs = doorEnds(v);
@@ -94,6 +126,8 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
     const cuts = endCuts(v, rules, t);
     const end = (e: 'from' | 'to', away: Point): RunEnd => {
       const onStandLine = v.walls.some((w) => onWallLine(w, t[e]));
+      const l = loose(t, e, away);
+      if (l) return l;
       if (p[e] > 0) return { kind: 'post', profile: '194', trim: cuts[e], held: true, braced: true, shared: p[e] };
       if (k?.[e]) return { kind: 'corner', profile: SYSTEM.cornerPost, trim: 0, away: k[e], held: true, braced: true };
       if (j?.[e]) return { kind: 'jamb', profile: SYSTEM.frame, trim: j.trim[e], held: onStandLine, braced: !!j.corner[e] };

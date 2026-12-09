@@ -111,9 +111,10 @@ function posts(v: V): Map<string, Post> {
   const runs = v.textiles.filter((t) => !t.counter);
   const end = (t: Textile, e: 'from' | 'to') => drawn.get(t.id)?.[e] ?? t[e];
   const at = new Map<string, { t: Textile; e: 'from' | 'to' }[]>();
-  for (const t of runs) for (const e of ['from', 'to'] as const) at.set(keyOf(end(t, e)), [...(at.get(keyOf(end(t, e))) ?? []), { t, e }]);
+  // Byggeregel X24: a loose end couples to nothing, and no post stands for it
+  for (const t of runs) for (const e of ['from', 'to'] as const) if (!t.loose?.includes(e)) at.set(keyOf(end(t, e)), [...(at.get(keyOf(end(t, e))) ?? []), { t, e }]);
   const want = new Map<string, PostReason | null>();
-  for (const t of runs) for (const e of t.posts ?? []) want.set(keyOf(end(t, e)), null);
+  for (const t of runs) for (const e of (t.posts ?? []).filter((x) => !t.loose?.includes(x))) want.set(keyOf(end(t, e)), null);
   for (const [k, here] of at) {
     if (here.length < 2) continue;
     const [a, b] = [here[0].t, here[1].t];

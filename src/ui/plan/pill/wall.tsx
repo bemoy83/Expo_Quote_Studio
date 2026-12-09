@@ -1,6 +1,6 @@
 // The pill on a wall and on a frame or decal on it (docs/pille-og-skuff.md): the wall's colour, print and a textile wall;
 // the frame's motif and Fyll ledig vegg; the decal's motif. On a wall with textile walls one button steps between them.
-import { Image as ImageIcon, Layers } from 'lucide-react'
+import { Image as ImageIcon, Layers, Link, Unlink } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { updateFoil } from '../../../domain/decor'
 import { canMoveWall, eraseWalls } from '../../../domain/edit'
@@ -23,8 +23,8 @@ import type { ChosenOf, PlanSelection } from '../selection'
 import { faceName } from '../wallDrawer/face'
 import { withNeighbour } from './notes'
 import { Colours, Motifs, MoveTools, type Content, type PillActions, type SecondFace } from './parts'
-import { setTextilePost, type PostReason } from '../../../domain/textile/posts'
-import { setFrameTee } from '../../../domain/textile/tees'
+import { type PostReason } from '../../../domain/textile/posts'
+import { setLoose } from '../../../domain/textile/cornerJoin'
 
 
 const ratioOf = (p: PillActions, id?: string | null) => findMotif(p.motifs, id ?? undefined)?.ratio ?? 0
@@ -38,31 +38,25 @@ const WHY: Record<PostReason, string> = {
   tee: 'rammer møtes',
 }
 
-/** Byggeregler X7, X23: the pill on a corner where textile walls end: a seamless 92LTX or a 194 post the frames end
- *  against. The choice is there only where a 92LTX may stand (two free-standing walls with textile on both faces, the
- *  same height; Bjørn 8.12.2026); elsewhere the pill says why it is a 194. */
+/** Byggeregler X7, X23, X24: the pill on a point where textile walls are coupled. The engine chooses what stands there
+ *  (a seamless 92LTX or a 194 the frames end against) and the pill says why; its one switch lets the coupling go
+ *  («Løs opp»: one frame stands against the other's face) or makes it again (Bjørn 9.12.2026). */
 export function freeCornerPill(p: PillActions, c: ChosenOf<'freeCorner'>): Content {
-  const { at, post, forced, frameTee: tee } = c.corner
+  const { post, forced, loose, canLoose } = c.corner
   const n = c.corner.ids.length
-  // A T against a frame on a wall (X23, X11): split on a 194 by default, or the frame whole and the wall against it
-  if (tee)
-    return {
-      name: tee.whole ? 'T mot ramme · rammen hel' : 'T mot ramme · stolpe 194',
-      meta: tee.whole ? 'veggen står mot rammens flate' : 'rammen delt, alle tekstilspor nås',
-      body: (
-        <QBtn title={tee.whole ? 'Del rammen på en stolpe 194' : 'Hel ramme · veggen står mot rammens flate og stenger sporet der'} label={tee.whole ? 'Del rammen' : 'Hel ramme'} onClick={() => p.onEdit((x) => setFrameTee(x, tee.id, tee.end, !tee.whole))}>
-          {tee.whole ? 'Del rammen' : 'Hel ramme'}
-        </QBtn>
-      ),
-    }
   return {
-    name: post ? (n > 2 ? 'Stolpe 194' : 'Hjørne · stolpe 194') : 'Hjørne · 92LTX',
-    meta: forced ? (forced === 'tee' ? `${n} rammer møtes` : WHY[forced]) : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',
-    body: forced ? null : (
-      <QBtn title={post ? 'Sømløst hjørne · rammene deler en 92LTX' : 'Stolpe 194 · rammene står mot stolpen, fireveis kobling'} label={post ? '92LTX' : 'Stolpe 194'} onClick={() => p.onEdit((x) => setTextilePost(x, at, !post))}>
-        {post ? 'Sømløst hjørne' : 'Stolpe 194'}
+    name: loose ? 'Løst opp' : post ? (n > 2 ? 'Stolpe 194' : 'Hjørne · stolpe 194') : 'Hjørne · 92LTX',
+    meta: loose ? 'rammen står mot den andres flate' : forced ? (forced === 'tee' ? `${n} rammer møtes` : WHY[forced]) : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',
+    body: canLoose ? (
+      <QBtn
+        title={loose ? 'Koble · rammene kobles i hjørnet igjen' : 'Løs opp · ingen kobling, rammen står mot den andres flate og stenger sporet der'}
+        label={loose ? 'Koble' : 'Løs opp'}
+        onClick={() => p.onEdit((x) => setLoose(x, c.corner, !loose))}
+      >
+        {loose ? <Link size={15} /> : <Unlink size={15} />}
+        {loose ? 'Koble' : 'Løs opp'}
       </QBtn>
-    ),
+    ) : null,
   }
 }
 

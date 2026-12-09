@@ -122,6 +122,9 @@ export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 
       if (c.touchOnly && onPost(t, o)) continue;
       return 'Tekstilvegger kan ikke stå oppå hverandre';
     }
+    // Byggeregel X24: a loose end stands against the other's face, in a corner or a T
+    const loose = (x: Pick<FreeTextile, 'from' | 'to' | 'loose'>) => (['from', 'to'] as const).some((e) => same(x[e], c.p) && x.loose?.includes(e));
+    if (loose(t) || loose(o)) continue;
     if (!isEnd(t, c.p) || !isEnd(o, c.p)) return 'Tekstilvegger kan bare møtes ende mot ende i et hjørne';
   }
   return null;
@@ -165,6 +168,16 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
   const kept = new Map(tee.rest.map((x) => [x.id, x]));
   const textiles = v.textiles.flatMap((x) => (standsFree(v, x.id) && !kept.has(x.id) && !tee.split.has(x.id) ? [] : tee.split.get(x.id) ?? [kept.get(x.id) ?? x]));
   return { v: { ...v, textiles: [...textiles, ...tee.runs] }, id: tee.runs[0].id };
+}
+
+/** Byggeregel X23, X24: the free-standing run passing through p split there again, and every end at p on a 194 (a T
+ *  coupled again after it was loose). v itself when none passes through. */
+export function teeAt(v: Variant, p: Point): Variant {
+  const runs = freeTextiles(v);
+  const through = runs.find((t) => !isEnd(t, p) && contact(t, { from: p, to: p }).kind !== 'none');
+  if (!through) return v;
+  const [x, y] = splitRun(through, p, nextId(v.textiles.map((t) => t.id), 'ft'));
+  return { ...v, textiles: v.textiles.flatMap((t) => (t.id === through.id ? [x, y] : isEnd(t, p) && standsFree(v, t.id) ? [postOn(t, p)] : [t])) };
 }
 
 /** Do t and o meet end to end at a point where one of them stands at a 194? */

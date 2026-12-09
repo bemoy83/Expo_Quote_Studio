@@ -55,6 +55,8 @@ Sist gått gjennom mot `main` 8.12.2026.
 - **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: egen hengselstolpe for dør mot systemvegg midt i et felt,
   og en dør som møter midten av en frittstående tekstilvegg (T med dør). To rammer på samme vegg som ble delt av en T,
   blir ikke én igjen når T-en tas bort. Prisen på 194 er et eksempel.
+- **«Løs opp» ved dørkarm** (Bjørn 9.12.2026): motoren kan løse opp et hjørne der en tekstildør har karm (døren står
+  da alene på egne 194 på fotplate, X24), men bryteren er skjult i hjørnepillen der en dør står.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En

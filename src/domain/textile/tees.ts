@@ -19,7 +19,7 @@ const EPS = 1e-4;
 interface Meet {
   p: Point;
   o: Point;
-  run?: { id: string; end: 'from' | 'to'; against: boolean };
+  run?: { id: string; end: 'from' | 'to'; loose: boolean };
 }
 
 /** The ends of the free-standing runs and the textile doors' points, with the way each comes in. */
@@ -27,7 +27,7 @@ function meets(v: Pick<Variant, 'textiles' | 'walls' | 'objects' | 'textileDoors
   const out: Meet[] = [];
   const add = (from: Point, to: Point, t?: Textile) => {
     const u = dirOf({ from, to });
-    const run = (end: 'from' | 'to') => (t ? { run: { id: t.id, end, against: !!t.against?.includes(end) } } : {});
+    const run = (end: 'from' | 'to') => (t ? { run: { id: t.id, end, loose: !!t.loose?.includes(end) } } : {});
     out.push({ p: to, o: u, ...run('to') }, { p: from, o: [-u[0], -u[1]], ...run('from') });
   };
   for (const t of freeTextiles(v)) add(t.from, t.to, t);
@@ -71,8 +71,8 @@ export function splitFramesAtTees<V extends Pick<Variant, 'textiles' | 'walls' |
   for (const view of list) {
     const cuts: number[] = [];
     for (const x of ms) {
-      // A T chosen to stand against the frame leaves it whole (X11)
-      if (x.run?.against) continue;
+      // A T chosen loose leaves the frame whole, the run standing against its face (X24, X11)
+      if (x.run?.loose) continue;
       const a = teeOn(v, view, x);
       if (a === null || !inside(view, a, min)) continue;
       if (!cuts.some((c) => Math.abs(c - a) < EPS)) cuts.push(a);
@@ -101,63 +101,3 @@ export function splitFramesAtTees<V extends Pick<Variant, 'textiles' | 'walls' |
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
 
-/** A T of a free-standing run against a frame on a wall (X23): the run's end, and whether the frame stays whole there and
- *  the run stands against its face (`whole`, X11), or is split on a 194 (the default). */
-export interface FrameTee {
-  at: Point;
-  id: string;
-  end: 'from' | 'to';
-  whole: boolean;
-}
-
-/** Every run end that makes a T with a frame on a wall: one the frame is split at, or one that stands against the whole
- *  frame where it could be split, for the corner pill's choice. */
-export function frameTees(v: Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects' | 'textileDoors'>, rules: Rules): FrameTee[] {
-  const list = wallTextiles(v);
-  if (!list.length) return [];
-  const min = minSpan(rules);
-  const out: FrameTee[] = [];
-  for (const x of meets(v)) {
-    if (!x.run) continue;
-    for (const view of list) {
-      const a = teeOn(v, view, x);
-      if (a === null) continue;
-      // Split there: this frame ends at a and the next one on the same face goes on from it
-      const split = !x.run.against && Math.abs(view.from + view.width - a) < EPS && list.some((o) => o.wallId === view.wallId && o.side === view.side && Math.abs(o.from - a) < EPS);
-      if (split || (x.run.against && inside(view, a, min))) {
-        out.push({ at: x.p, id: x.run.id, end: x.run.end, whole: x.run.against });
-        break;
-      }
-    }
-  }
-  return out;
-}
-
-/**
- * Byggeregel X23, X11: the T at run `id`'s end `end` against a frame on a wall, either split on a 194 (the default,
- * `whole` false) or with the frame whole and the run standing against its face (Bjørn 9.12.2026: a switch, for where it
- * is wanted; a frame on a frame blocks its grooves). Made whole, the frame's two pieces there are one again; split, the
- * settle cuts it (splitFramesAtTees).
- */
-export function setFrameTee<V extends Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects' | 'textileDoors'>>(v: V, id: string, end: 'from' | 'to', whole: boolean): V {
-  const t = v.textiles.find((x) => x.id === id);
-  if (!t) return v;
-  const rest = (t.against ?? []).filter((e) => e !== end);
-  const against = whole ? [...rest, end] : rest;
-  const { against: _a, ...base } = t;
-  const next = { ...v, textiles: v.textiles.map((x) => (x.id === id ? (against.length ? { ...base, against } : base) : x)) };
-  if (!whole) return next;
-  // The two pieces the T split the frame in, joined again
-  const x = meets(v).find((m) => m.run?.id === id && m.run.end === end);
-  const list = wallTextiles(v);
-  if (!x) return next;
-  for (const view of list) {
-    const a = teeOn(v, view, x);
-    if (a === null || Math.abs(view.from + view.width - a) > EPS) continue;
-    const after = list.find((o) => o.wallId === view.wallId && o.side === view.side && Math.abs(o.from - a) < EPS);
-    if (!after) continue;
-    const joined = { ...view, width: r6(view.width + after.width) };
-    return withOnWall(next, list.filter((o) => o !== after).map((o) => (o === view ? joined : o)));
-  }
-  return next;
-}

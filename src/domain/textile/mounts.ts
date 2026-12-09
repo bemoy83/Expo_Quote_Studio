@@ -101,6 +101,7 @@ function asWall(walls: readonly Wall[], t: Textile, m: MountedOn): TextileWall {
     ...(face?.fill ? { fill: face.fill } : {}),
     ...(t.fit ? { fit: true } : {}),
     ...(hasFace(back) ? { back } : {}),
+    ...(t.loose?.length ? { loose: t.loose } : {}),
   };
 }
 
@@ -126,6 +127,7 @@ export function runOnWall(v: Pick<Variant, 'walls' | 'stand'>, t: TextileWall): 
     ...(hasFace(t.back) ? { [back]: t.back } : {}),
     ...(t.height !== undefined ? { height: t.height } : {}),
     ...(t.fit ? { fit: true } : {}),
+    ...(t.loose?.length ? { loose: t.loose } : {}),
   };
 }
 
@@ -208,6 +210,8 @@ function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
       const edge = Math.abs(a - view.from) <= Math.abs(a - (view.from + view.width)) ? view.from : view.from + view.width;
       // In a corner the run already ends where the centre lines cross (coupleCorners)
       if (Math.abs(Math.abs(a - edge) - MOUNT_INSET) > 1e-4) return t[e];
+      // Byggeregel X24: a loose end couples to nothing; it stays where it is
+      if (t.loose?.includes(e)) return t[e];
       const q = r(onLine(w, m.side, edge));
       frameEnds.push({ at: r(pointAlong(w, edge)), stored: t[e], node: q, n: [-dy * m.side, dx * m.side] });
       return q;
@@ -218,6 +222,7 @@ function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
     const [dx, dy] = [t.to[0] - t.from[0], t.to[1] - t.from[1]];
     const node = (e: 'from' | 'to'): Point => {
       const away: Point = e === 'from' ? [dx, dy] : [-dx, -dy];
+      if (t.loose?.includes(e)) return t[e];
       const on = (p: Point) => Math.abs(p[0] - t[e][0]) < EPS && Math.abs(p[1] - t[e][1]) < EPS;
       // Sketches from before 8.12.2026 stored such a run moved on to the frame's end itself: it is joined there too
       const hit = frameEnds.find((f) => (on(f.at) || on(f.stored)) && away[0] * f.n[0] + away[1] * f.n[1] > EPS);
@@ -294,7 +299,12 @@ interface SpanEnd {
  * Every other end stops `MOUNT_INSET` short of its span, the default rules' half side deduction and air; the project's
  * own are put on by `asBuilt` (X2).
  */
-function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[]): Textile[] {
+function coupleCorners(
+  v: Pick<Variant, 'walls' | 'stand'>,
+  list: TextileWall[],
+  /** Told of every corner that would be coupled but is chosen loose (X24), where it is and the run ends there. */
+  loose?: (p: Point, ends: { id: string; e: 'from' | 'to' }[]) => void,
+): Textile[] {
   const runs: Textile[] = [];
   const ends: SpanEnd[] = [];
   for (const t of list) {
@@ -316,6 +326,9 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
     for (let b = a + 1; b < ends.length; b++) {
       const [e, f] = [ends[a], ends[b]];
       if (e.i === f.i) continue;
+      // Byggeregel X24: a corner chosen loose is not coupled; the frames stand as placeFrames puts them (X10)
+      const free = !(runs[e.i].loose?.includes(e.key) || runs[f.i].loose?.includes(f.key));
+      if (!free && !loose) continue;
       const [ex, ey] = wallDirection(e.w);
       const [fx, fy] = wallDirection(f.w);
       if (Math.abs(ex * fx + ey * fy) > EPS) continue;
@@ -325,12 +338,26 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
         // Each span ends on the other's wall line: the corner is where both were drawn to
         const near = (x: number | null, at: number) => x !== null && Math.abs(x - at) < EPS;
         if (!near(cornerLine([f.w], e.w, p), e.at) || !near(cornerLine([e.w], f.w, p), f.at)) continue;
+        if (!free) {
+          loose?.(p, [{ id: runs[e.i].id, e: e.key }, { id: runs[f.i].id, e: f.key }]);
+          continue;
+        }
         runs[e.i] = { ...runs[e.i], [e.key]: p };
         runs[f.i] = { ...runs[f.i], [f.key]: p };
       }
     }
   }
   return runs;
+}
+
+/** Byggeregel X24: the corners between frames on system walls that are chosen loose: where they would be coupled, and
+ *  the run ends there. */
+export function looseWallCorners(v: Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>): { p: Point; ends: { id: string; e: 'from' | 'to' }[] }[] {
+  const list = wallTextiles(v);
+  if (!list.some((t) => t.loose?.length)) return [];
+  const out: { p: Point; ends: { id: string; e: 'from' | 'to' }[] }[] = [];
+  coupleCorners(v, list, (p, ends) => out.push({ p, ends }));
+  return out;
 }
 
 /** Byggeregel X7: the textile walls on system walls written again, so frames that meet in a corner are joined there and

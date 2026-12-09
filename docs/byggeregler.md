@@ -652,8 +652,8 @@ og flyttes inn i regelen når den bygges.
   systemvegg (en T), deler rammen i punktet (Bjørn 9.12.2026: en T deler alltid veggen som går gjennom). De to delene
   og det som møter dem kobles på en 194 der senterlinjene møtes (X23), og hver ramme ender mot stolpens side. Ingen
   ramme står utenpå en annen ramme: da blir rammens tekstilspor sperret, og alle tekstilspor skal være tilgjengelige for
-  montering og demontering (en myk regel). Der det likevel er ønsket, kan T-en løses opp i hjørnepillen («Hel ramme»):
-  rammen blir hel igjen og veggen stopper mot rammens flate; «Del rammen» deler den igjen. Delt er standard. En T
+  montering og demontering (en myk regel). Der det likevel er ønsket, kan T-en løses opp i hjørnepillen (X24): rammen
+  blir hel igjen og veggen stopper mot rammens flate; «Koble» deler den igjen. Delt er standard. En T
   nærmere en rammeende enn den korteste rammen deler ikke rammen; der stopper veggen mot rammens flate (F1). Uten ramme stopper den mot stolpene. Er den tegnet til systemveggens linje
   der en ramme på samme flate har sin ende (rammens spenn ender på løpets linje, som når begge er tegnet på rutenettet),
   i rett vinkel og ut på rammens side, er det et hjørne: de kobles i en node der senterlinjene møtes, og der står en 194
@@ -889,11 +889,12 @@ og flyttes inn i regelen når den bygges.
   veggens topp henger i wire i sin ende ved stolpen (X14), uten egen wire for stolpen. Den plukkes som enhet («Stolpe 194», 873 074 22). Hver ramme ender mot
   stolpens flate, en halv profil (20 mm) før punktet, med vanlig 43TX-stående og 617, og boltes til den med to
   gjennomgående bolter, hver i en 505 (som overstykket, X21). Stolpen teller som et hjørne i fotplateregelen (X8).
-  Hjørnet velges i Velg med et klikk på hjørnepunktet: der 92LTX er lov (X7), bytter pillen mellom «Stolpe 194» og
-  «Sømløst hjørne» (92LTX).
+  Motoren velger profilen etter reglene (Bjørn 9.12.2026: 92LTX der X7 tillater det, ellers 194); pillen på
+  hjørnepunktet sier hva som står der og hvorfor, og har bare bryteren «Løs opp» (X24).
   Er hjørnet en karm for en tekstildør, er det alltid 194: 92LTX har bare tekstilspor, så hengsler og overstykke har
   ingenting å feste i. Der står bladet i hengsel 400 og overstykket boltes i stolpens kanal, og dørmodulen er fortsatt
-  1000 c/c mellom tegnede punkter. Valget lagres på rammenes ender (`Textile.posts`), så det følger med når de flyttes.
+  1000 c/c mellom tegnede punkter. En 194 i en T eller i linje lagres på rammenes ender (`Textile.posts`), så den
+  følger med når de flyttes.
   **T og kryss** (Bjørn 6.12.2026: stolpen er et fireveis koblingspunkt): tegnes en tekstilvegg til midten av en annen,
   eller tvers over den, deles veggen som går gjennom i punktet, og alle endene der står mot en 194 (en 92LTX lager
   bare hjørner). Tre eller flere ender i ett punkt står alltid på en 194. Det gjelder også en ramme på systemvegg (X11).
@@ -944,6 +945,19 @@ og flyttes inn i regelen når den bygges.
   det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
   *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`*
 
+- **X24 Løs opp.** Hvert koblingspunkt mellom tekstilvegger har én bryter, «Løs opp» / «Koble», i hjørnepillen (Bjørn
+  9.12.2026): et hjørne eller en T, frittstående, på systemvegg eller mellom dem. Koblet er standard, og motoren velger
+  92LTX eller 194 (X7, X23). Løst opp kobles ingenting der, og ingen 92LTX eller 194 står der: den ene rammen står mot
+  den andres flate, som før (X11). I et hjørne viker den korteste rammen (like lange: den langs x står), og den andre går
+  forbi hjørnepunktet ut til ytterflaten, en halv rammedybde. I en T blir veggen som går gjennom hel igjen (to
+  frittstående i linje blir én, de to delene av en ramme på vegg blir én), og grenen står mot den. En frittstående vegg
+  mot en ramme på vegg står mot rammens flate. Mellom rammer på to systemvegger flyttes rammen på den korteste veggen
+  inntil den andre (X10). «Koble» kobler igjen, og en T deles på en 194 igjen. En ramme mot en ramme sperrer sporet der,
+  så det er en dårligere løsning enn koblet (X11). Valget lagres på rammenes ender (`Textile.loose`), så det følger med
+  når de flyttes. Der en dørkarm står, finnes ikke bryteren ennå (Bjørn 9.12.2026: bygget i motoren, skjult): er hjørnet
+  løst opp, står døren alene på egne 194 på fotplate, og rammene står mot stolpens flate. En ramme som står mot en annen frittstående ramme, lener seg på den som på en hjørnestolpe: den får ingen fotplate i den enden, så platene ikke treffer hverandre (F2).
+  *Bjørn 9.12.2026 · kode `src/domain/textile/cornerJoin.ts`, `src/calc/textile/ends.ts`, `src/domain/textile/mounts.ts`, `src/domain/textile/posts.ts`, `src/domain/textile/door.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/textile/loose.test.ts`, `src/domain/textile/tees.test.ts`*
+
 ## M · Magnet og kobling
 
 Felles for innervegger og frittstående tekstilvegger (Bjørn 20.11.2026, plan
@@ -983,10 +997,9 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   så lenge den er valgt: dra flytter da bare den, som om ingenting var koblet til, og hjørnet blir fri ende igjen. På PC
   gjør Alt + dra det samme, og begge slipper forbi magneten (M4). På en tekstilvegg montert på vegg tar «Løsne» den av
   veggen med en gang, så den står fritt foran veggen (X13).
-  Hvert hjørne der tekstilvegger møtes, har sin egen pille: klikk på hjørnet. Der 92LTX er lov (X7), bytter den mellom
-  «Sømløst hjørne» og «Stolpe 194»; ellers sier den hvorfor hjørnet er en 194 (ramme på vegg, en side uten duk, ulik
-  høyde, dørkarm, rammer møtes). «Løs opp hjørnet» mellom rammer på systemvegger finnes ikke lenger (Bjørn 8.12.2026):
-  hjørnet er en 194, så rammene tar aldri samme plass.
+  Hvert hjørne der tekstilvegger møtes, har sin egen pille: klikk på hjørnet. Den sier om det er en 92LTX eller en 194
+  og hvorfor (ramme på vegg, en side uten duk, ulik høyde, dørkarm, rammer møtes), og har bryteren «Løs opp» / «Koble»
+  (X24).
   *Bjørn 20.11.2026, 21.11.2026 og 8.12.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/cornerJoin.ts` (`freeCorners`), `src/ui/plan/pill/wall.tsx`, `src/ui/plan/pointer/select.ts` · test `src/domain/joints.test.ts`, `src/calc/textile/corners.test.ts`*
 - **M6 Grep på vegger og tekstilvegger.** Innervegger og frittstående tekstilvegger har de samme grepene som disker,
   rom og møbler, i det felles grepsystemet: endegrep på frie ender (V13, X12; en ramme på systemvegg på begge ender), et hjørnegrep der to armer møtes, som
