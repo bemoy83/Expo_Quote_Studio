@@ -25,6 +25,7 @@ import { builtEnds, counterTextiles, freeTextiles, onCounterOf } from '../../dom
 import type { RunEnds } from './ends';
 import { postRuns } from '../../domain/textile/posts';
 import { RULES } from '../../rules/rules';
+import { wholeAcrossTees } from './across';
 
 export { bracePoints, splitRail };
 
@@ -53,6 +54,17 @@ export interface FreeFace {
   motif: string | null;
   /** Print file name, for a printed face only. */
   fileName: string | null;
+  /** Byggeregel X23: the one fabric this face carries across a T's 194 and the frames in line beyond it, by its size
+   *  (across.ts). The face's own measures above stay the frame's. */
+  whole?: WholeFabric;
+  /** Byggeregel X23: sewn into the fabric another face carries across a T (that face's position): no fabric of its own. */
+  joined?: string;
+}
+
+/** A fabric carried whole across a T (X23): its size, where it starts from the carrying frame's start, its print file,
+ *  and the faces sewn into it. */
+export interface WholeFabric extends Pick<FreeFace, 'W' | 'start' | 'pw' | 'ph' | 'fw' | 'fh' | 'area' | 'printArea' | 'perimeter' | 'fileName'> {
+  with: string[];
 }
 
 export interface FreeFrame {
@@ -287,7 +299,11 @@ export function runFrame(
   };
 }
 
-export function freeFrames(
+export function freeFrames(...a: Parameters<typeof laidFrames>): FreeFrame[] {
+  return wholeAcrossTees(a[0], laidFrames(...a), a[2], a[3]);
+}
+
+function laidFrames(
   v: Variant,
   r: TextileFrameRecipe,
   s: InFrameParams,

@@ -120,7 +120,8 @@ function runJamb(runs: readonly FreeTextile[], p: Point, o: Point, at: 'from' | 
   let corner: Jamb | undefined;
   for (const run of runs) {
     for (const end of ['from', 'to'] as const) {
-      if (!near(run[end], p)) continue;
+      // Byggeregel X24: a loose end is no jamb; the door stands on its own 194 there
+      if (!near(run[end], p) || run.loose?.includes(end)) continue;
       const e = endOut(run, end);
       if (near(e, [-o[0], -o[1]])) return { run, end, corner: false, at };
       if (!corner && Math.abs(dot(e, o)) < EPS) corner = { run, end, corner: true, at };

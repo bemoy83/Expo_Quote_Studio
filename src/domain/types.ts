@@ -243,6 +243,11 @@ export interface Textile {
    *  four-way coupling point for a corner where seamless textile round the outside is not wanted). Stored on the run
    *  so it moves with it; a post is there when any run ending at the point has it. */
   posts?: ('from' | 'to')[];
+  /** Byggeregel X24 «Løs opp»: the ends of this run that are not coupled to what they meet (a corner, a T, a frame on a
+   *  wall), chosen (Bjørn 9.12.2026: one switch for every coupling; coupled is the default). There one frame stands
+   *  against the other's face: the shorter in a corner, the branch in a T, a free-standing one against a frame on a
+   *  wall. Stored on the run so it moves with it. */
+  loose?: ('from' | 'to')[];
 }
 
 /**
@@ -284,6 +289,8 @@ export interface TextileWall {
   fill?: TextileFill;
   /** The face toward the wall, kept so it comes back when it is taken off the wall again (Byggeregel X13). */
   back?: TextileFace;
+  /** Byggeregel X24: its run's ends not coupled in a corner (`Textile.loose`); from is the low end along the wall. */
+  loose?: ('from' | 'to')[];
 }
 
 /** trykt · hvit uten grafikk · kundens egen duk i samme størrelse (bare montering) · ingen duk på den siden (Bjørn

@@ -5,10 +5,12 @@
 // library (foga/nodes.ts): a 43TX upright at a free end and at a door's jamb, a 92LTX in a corner (X7), a 194 where it
 // is chosen or a door needs it (X23). Byggeregler X2, X7, X8, X11, X21, X23.
 import { nodeReach } from '../../foga/nodes';
+import { RECIPES, minLength } from '../../foga/recipes';
+import { supportPoints } from './free';
 import { SYSTEM } from '../../foga/system';
 import type { ProfileName } from '../../foga/profiles';
 import { cornerEnds } from '../../domain/textile/corners';
-import { doorEnds } from '../../domain/textile/door';
+import { doorEnds, ownPosts } from '../../domain/textile/door';
 import { postEnds, postNode } from '../../domain/textile/posts';
 import { builtEnds, freeTextiles } from '../../domain/textile/mounts';
 import { runDirection, runLength } from '../../domain/textile/free';
@@ -68,7 +70,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   // Up against the wall itself: its posts' and adjustable feet's face, half a post
   const post = rules.wall.post / 2;
   const mods = builtModules(v);
-  const stopAt = (p: Point, away: Point): number => {
+  const stopAt = (p: Point, away: Point, slack = 0): number => {
     for (const f of frames) {
       const [dx, dy] = wallDirection(f.w);
       const rx = p[0] - f.w.from[0];
@@ -76,12 +78,50 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
       // On the wall line, inside the frame's length, and the run leaving toward the frame's face
       if (Math.abs(rx * dy - ry * dx) > EPS) continue;
       const along = rx * dx + ry * dy;
-      if (along < f.lo - EPS || along > f.hi + EPS) continue;
+      if (along < f.lo - slack - EPS || along > f.hi + slack + EPS) continue;
       const n: Point = [-dy * f.side, dx * f.side];
       if (away[0] * n[0] + away[1] * n[1] <= EPS) continue;
       return reach;
     }
     return mods.some((m) => onSpan(m.a, m.b, p)) ? post : 0;
+  };
+  // Byggeregel X24: at a loose end one frame stands against the other's face, half a frame depth from its centre line
+  const half = rules.textile.depth / 2;
+  const runs = freeTextiles(v);
+  const own = ownPosts(v);
+  const feet = RECIPES.textileFrame.feet;
+  const footOf = (len: number) => (len * 1000 < minLength(feet.support) - 1e-6 ? feet.smallFoot : feet.foot);
+  /** Branches standing against a wall running through, to clear of its plates once its ends are known. */
+  const tees: { id: string; e: 'from' | 'to'; through: string; p: Point }[] = [];
+  const loose = (t: Textile, e: 'from' | 'to', away: Point): RunEnd | null => {
+    if (!t.loose?.includes(e)) return null;
+    const p = t[e];
+    // A door's own 194 there (the door stands free on foot plates): the frame stops against its face
+    if (own.some((q) => Math.abs(q[0] - p[0]) < 1e-4 && Math.abs(q[1] - p[1]) < 1e-4)) return { kind: 'stop', profile: null, trim: postFace(), held: true, braced: false };
+    for (const o of runs) {
+      if (o.id === t.id) continue;
+      const u = runDirection(o);
+      if (Math.abs(u[0] * away[0] + u[1] * away[1]) > EPS) continue;
+      const rx = p[0] - o.from[0];
+      const ry = p[1] - o.from[1];
+      if (Math.abs(rx * u[1] - ry * u[0]) > EPS) continue;
+      const a = rx * u[0] + ry * u[1];
+      const L = runLength(o);
+      if (a < -EPS || a > L + EPS) continue;
+      // In a corner (end to end) the shorter stands against the longer (on equal ones the one along x stands); in a T
+      // the branch stands against the wall running through. A foot plate holds only the frame it is fastened to (Bjørn
+      // 9.12.2026), so the one standing against stops where its plates are clear of the other's (F2)
+      const corner = a < EPS || a > L - EPS;
+      const mine = runLength(t);
+      const yields = !corner || mine < L - EPS || (Math.abs(mine - L) < EPS && Math.abs(away[0]) < EPS);
+      if (!yields) return { kind: 'free', profile: SYSTEM.frame, trim: gap, held: false, braced: false };
+      if (!corner) tees.push({ id: t.id, e, through: o.id, p });
+      // The other's free end has a plate right at it: clear of its width
+      return { kind: 'stop', profile: null, trim: corner ? Math.max(half, footOf(L).across / 2000) : half, held: true, braced: false };
+    }
+    // Against a frame on a wall it meets at its end or middle, or the wall itself
+    const stop = stopAt(p, away, gap);
+    return stop > 0 ? { kind: 'stop', profile: null, trim: stop, held: true, braced: false } : null;
   };
   const corners = cornerEnds(v);
   const jambs = doorEnds(v);
@@ -94,6 +134,8 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
     const cuts = endCuts(v, rules, t);
     const end = (e: 'from' | 'to', away: Point): RunEnd => {
       const onStandLine = v.walls.some((w) => onWallLine(w, t[e]));
+      const l = loose(t, e, away);
+      if (l) return l;
       if (p[e] > 0) return { kind: 'post', profile: '194', trim: cuts[e], held: true, braced: true, shared: p[e] };
       if (k?.[e]) return { kind: 'corner', profile: SYSTEM.cornerPost, trim: 0, away: k[e], held: true, braced: true };
       if (j?.[e]) return { kind: 'jamb', profile: SYSTEM.frame, trim: j.trim[e], held: onStandLine, braced: !!j.corner[e] };
@@ -108,6 +150,23 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
       ends.to = { ...ends.to, trim: 0 };
     }
     out.set(t.id, ends);
+  }
+  // A branch standing against a wall running through moves off where that wall has a plate at the point (F2)
+  for (const x of tees) {
+    const o = runs.find((r) => r.id === x.through);
+    const te = out.get(x.id);
+    const oe = out.get(x.through);
+    const t = runs.find((r) => r.id === x.id);
+    if (!o || !te || !oe || !t) continue;
+    const b = built.get(o.id) ?? o;
+    const len = runLength(b) - oe.from.trim - oe.to.trim;
+    const plate = footOf(len);
+    const supported = { from: oe.from.kind === 'corner' || oe.from.braced, to: oe.to.kind === 'corner' || oe.to.braced };
+    const at = supportPoints(Math.round(len * 1000), feet.support, supported, plate.along / 2);
+    const [ux, uy] = runDirection(o);
+    const a = ((x.p[0] - b.from[0]) * ux + (x.p[1] - b.from[1]) * uy - oe.from.trim) * 1000;
+    const mine = footOf(runLength(t)).across / 2;
+    if (at.some((s) => Math.abs(s - a) < plate.along / 2 + mine - 1e-6)) te[x.e] = { ...te[x.e], trim: Math.max(te[x.e].trim, plate.across / 2000) };
   }
   return out;
 }

@@ -57,7 +57,8 @@ describe('Byggeregel X23: stolpe 194', () => {
     if ('error' in g) throw new Error(g.error);
     const [d] = textileDoors(g.v);
     expect([d.a, d.b].map((p) => p[0]).sort()).toEqual([1.02, 1.98]);
-    expect([...textilePosts(g.v).values()].map((x) => x.p)).toEqual([[2, 2]]);
+    // The jamb's 194, and the T of the back walls at (2, 1), always on a 194 (three ends, Bjørn 9.12.2026)
+    expect([...textilePosts(g.v).values()].map((x) => x.p)).toEqual([[2, 1], [2, 2]]);
     expect(freeCorners(g.v).find((c) => c.at[0] === 2 && c.at[1] === 2)).toMatchObject({ post: true, forced: 'door' });
     expect(run(g.v).production.doors).toHaveLength(1);
   });

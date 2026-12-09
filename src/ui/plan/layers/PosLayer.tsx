@@ -103,7 +103,7 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
           return [(t.from[0] + t.to[0]) / 2 + nx * o, (t.from[1] + t.to[1]) / 2 + ny * o]
         }
         // The work order: each face's textile label (T3A, T3B), as the textiles are marked; the quote: the number on A
-        if (textileLabels) for (const f of freeFaces.get(t.id) ?? []) out.push({ label: f.pos, at: beside(f.face), layer, along })
+        if (textileLabels) for (const f of freeFaces.get(t.id) ?? []) out.push({ label: f.joined ?? f.pos, at: beside(f.face), layer, along })
         else out.push({ label: String(i.pos), at: beside('a'), layer, along })
         break
       }

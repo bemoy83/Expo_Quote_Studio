@@ -70,6 +70,9 @@ function meetings(v: V, posts: boolean): Map<string, CornerEnds> {
       // A 194 stands there instead (Byggeregel X23): chosen, a door's jamb, or a corner that may not be a 92LTX (a frame
       // on a wall, a face without textile, unequal heights)
       if (!posts && postAt(v, c.p)) continue;
+      // Byggeregel X24: a loose end is not joined
+      const loose = (x: typeof t) => (['from', 'to'] as const).some((e) => same(x[e], c.p) && x.loose?.includes(e));
+      if (loose(t) || loose(o)) continue;
       if (same(t.from, c.p) && isEnd(o, c.p)) ends.from = away(c.p);
       if (same(t.to, c.p) && isEnd(o, c.p)) ends.to = away(c.p);
     }
