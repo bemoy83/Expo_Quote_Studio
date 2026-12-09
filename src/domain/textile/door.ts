@@ -101,7 +101,9 @@ function doorAt(v: DoorScene, runs: readonly FreeTextile[], d: TextileDoor): Doo
     else if (jamb) continue;
     else if (flexJambAt(v, p, o)) posts.push(p);
     else if (shift && wallAcross(v, p, o)) {
-      if (clearOfWalls(v, shift.post)) own.push(shift.post);
+      // A frame on the wall ending there shares the 194 with the door (X23): a coupled corner, held, no foot of its own
+      if (postAt(v, shift.post)) posts.push(shift.post);
+      else if (clearOfWalls(v, shift.post)) own.push(shift.post);
       else open = true;
     }
     else if (clearOfWalls(v, by(p))) own.push(by(p));

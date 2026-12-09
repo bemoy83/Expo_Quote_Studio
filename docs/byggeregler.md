@@ -910,10 +910,13 @@ og flyttes inn i regelen når den bygges.
   mot døråpningen slik den er tegnet: en tekstilvegg i linje med døren blir stående og bygges videre fra døren, selv
   om døren bygges 40 mm ut fra veggen (Bjørn 9.12.2026). Kan ikke det som står i
   det andre punktet flyttes (en Flex-stolpe, flere vegger, eller en vegg i linje med armen i armens andre ende), er
-  døren ikke bygget. Ingen ramme står inn i en
-  annen ramme eller stolpe (Bjørn 8.12.2026): en ramme på veggen bak 194-en er så lang som det ledige spennet, og
-  slutter mot 194-ens side. Spennet regnes av hvor stolpen står og hvor bred den er, ikke av et fast mål; står 194-en
-  midt foran en ramme, avvises døren. Rommet leses av det tegnede, med standveggene som sider (X22).
+  døren ikke bygget. Døren er en kobling som en vegg (Bjørn 9.12.2026: appen kjenner igjen et koblet hjørne, hva som
+  enn møtes der): ender en ramme på veggen i 194-ens punkt, er 194-en et vanlig koblingspunkt for døren og rammen, som
+  194 mellom rammer (over). Rammen ender mot 194-ens side og boltes til den (to bolter, hver i en 505), og 194-en står på
+  gulvet uten fotplate. Egen 194 på fotplate får døren bare der ingenting kobles til punktet. Ingen ramme står inn i en
+  annen ramme eller stolpe (Bjørn 8.12.2026): en ramme på veggen ved 194-en bygges så lang som det ledige spennet.
+  Spennet regnes av hvor stolpen står og hvor bred den er, ikke av et fast mål; står 194-en midt foran en ramme,
+  avvises døren. Rommet leses av det tegnede, med standveggene som sider (X22).
   **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm

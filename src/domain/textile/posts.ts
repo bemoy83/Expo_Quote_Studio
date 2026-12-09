@@ -9,7 +9,8 @@ import { dirOf, leftOf, r3 } from '../geom';
 import { onFace, wallFaces } from '../flexFaces';
 import type { Point, Textile, Variant, Wall } from '../types';
 import { hasFabric } from './fill';
-import { builtEnds, nodeEnds } from './mounts';
+import { builtEnds, freeTextiles, nodeEnds } from './mounts';
+import { doorShift, wallAcross } from './doorShift';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 
@@ -121,18 +122,40 @@ function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
     if (why) want.set(k, why);
   }
   for (const p of jambPoints(v)) want.set(keyOf(p), 'door');
+  // A door is a coupling like a wall (Bjørn 9.12.2026: the app recognises a coupled corner, whatever meets there): where
+  // a frame that cannot be its jamb (one on a system wall) ends at a door's point, the 194 there is shared by both
+  const doorNodes = doorPostNodes(v);
+  for (const [k] of doorNodes) if ((at.get(k) ?? []).some((x) => onWall(v.walls, x.t))) want.set(k, 'door');
   const out = new Map<string, TextilePost & { ids: string[] }>();
   for (const [k, forced] of want) {
     const here = at.get(k) ?? [];
-    if (here.length < 2) continue;
+    const door = doorNodes.get(k);
+    if (here.length < 2 && !(door && here.length && here.every((x) => onWall(v.walls, x.t)))) continue;
     // The node: where the centre lines of a frame on a wall and the run it meets cross; else the drawn point
     const mounted = here.filter((x) => onWall(v.walls, x.t));
     const other = here.find((x) => x !== mounted[0]);
     const node = mounted.length && other ? crossing(mounted[0].t[mounted[0].e], dirOf(mounted[0].t), (built.get(other.t.id) ?? other.t)[other.e], dirOf(other.t)) : null;
-    const p = node ?? (mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
+    const p = node ?? (door && !other ? door : mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
     out.set(k, { p, ends: here.length, ids: here.map((x) => x.t.id), ...(forced ? { forced } : {}) });
   }
   cache.set(v.textiles, { walls: v.walls, objects: v.objects, doors: v.textileDoors, out });
+  return out;
+}
+
+/** Where each door's points are built, by key: the drawn point, or the 194 against the wall a point drawn to a system
+ *  wall's line stands on (X23, doorShift.ts). */
+function doorPostNodes(v: V): Map<string, Point> {
+  const out = new Map<string, Point>();
+  if (!v.textileDoors?.length) return out;
+  const runs = freeTextiles(v);
+  for (const d of v.textileDoors) {
+    const u = dirOf(d);
+    const shift = doorShift(v, runs, d);
+    for (const [p, o] of [[d.from, [-u[0], -u[1]]], [d.to, u]] as [Point, Point][]) {
+      const q = shift && wallAcross(v, p, o) ? shift.post : p;
+      out.set(keyOf(q), [r3(q[0]), r3(q[1])]);
+    }
+  }
   return out;
 }
 
