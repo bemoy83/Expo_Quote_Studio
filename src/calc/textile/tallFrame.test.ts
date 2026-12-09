@@ -131,11 +131,11 @@ describe('X18 a tall textile wall on foot plates', () => {
     expect(P.textileWires).toHaveLength(3);
   });
 
-  it('X14: a 92LTX corner between tall frames on walls has its own wire too', () => {
+  it('X14, X23: a corner between tall frames on walls is a 194; each frame hangs in wire at its end there', () => {
     const v0 = createVariant('A', { width: 4, depth: 3, type: 'corner' });
     const back = v0.walls.find((w) => w.from[1] === 0 && w.to[1] === 0)!;
     const left = v0.walls.find((w) => w.from[0] === 0 && w.to[0] === 0)!;
-    // Both drawn into the inside corner, onto the other wall's line: they meet in a 92LTX
+    // Both drawn into the inside corner, onto the other wall's line: they meet at a 194 (Bjørn 8.12.2026)
     const v = settleCorners(
       withOnWall(v0, [
         { id: 'a', wallId: back.id, side: 1, from: 0, width: 2, height: 3.04 },
@@ -143,10 +143,10 @@ describe('X18 a tall textile wall on foot plates', () => {
       ]),
     );
     const P = production(v, RULES, '');
-    expect(P.pieces.map((p) => p.corners.from || p.corners.to)).toEqual([true, true]);
-    // The corner no longer holds the frames' ends: it hangs in its own wire, counted once
-    expect(P.textileWires.length).toBe(P.pieces.reduce((a, p) => a + (p.wires ?? 0), 0) + 1);
-    // The elevation shows it at each frame's end
-    expect(P.pieces.every((p) => p.wireAlong!.length === (p.wires ?? 0) + 1)).toBe(true);
+    expect(P.pieces.map((p) => p.corners.from || p.corners.to)).toEqual([false, false]);
+    expect(P.textilePosts).toHaveLength(1);
+    // No corner wire of its own: the frames' wires by the foot plate rule, one at each end
+    expect(P.textileWires.length).toBe(P.pieces.reduce((a, p) => a + (p.wires ?? 0), 0));
+    expect(P.pieces.every((p) => (p.wires ?? 0) >= 2)).toBe(true);
   });
 });

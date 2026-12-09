@@ -5,8 +5,11 @@
 // foot. Each frame ends against its face and is bolted to it (two through bolts, each in a 505), as the door's header.
 import { RECIPES, doorOpening } from '../../foga/recipes';
 import { nodeReach } from '../../foga/nodes';
-import { dirOf, leftOf, pointOut, r3 } from '../geom';
-import type { Point, Textile, Variant } from '../types';
+import { dirOf, leftOf, r3 } from '../geom';
+import { onFace, wallFaces } from '../flexFaces';
+import type { Point, Textile, Variant, Wall } from '../types';
+import { hasFabric } from './fill';
+import { builtEnds, nodeEnds } from './mounts';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 
@@ -34,52 +37,127 @@ export const doorOut = (t: Pick<Textile, 'from' | 'to'>, d: { end: 'from' | 'to'
   return d.turn === 1 ? l : d.turn === -1 ? [-l[0], -l[1]] : u;
 };
 
-/** Where each door's jambs are drawn: the run's end, and one module out along the door's line. */
-function jambPoints(runs: readonly Textile[]): Point[] {
-  const M = doorModule();
-  return runs.flatMap((t) =>
-    (t.doors ?? []).flatMap((d) => {
-      const p = t[d.end];
-      return [p, pointOut(p, doorOut(t, d), M)];
-    }),
-  );
-}
+/** Where each door's jambs are drawn: its two points. */
+const jambPoints = (v: Partial<Pick<Variant, 'textileDoors'>>): Point[] => (v.textileDoors ?? []).flatMap((d) => [d.from, d.to]);
 
-const cache = new WeakMap<readonly Textile[], Map<string, { p: Point; ends: number }>>();
+/** Why a corner cannot be a 92LTX and gets a 194 (Byggeregel X7, X23), or null where the seamless 92LTX may stand. */
+export type PostReason = 'wall' | 'oneSided' | 'height' | 'door' | 'tee';
+
+/** Stands run t against a system wall's face (a frame on a wall, X13)? Read as mounts.ts does, on the Flex faces. */
+const onWall = (walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>) => walls.some((w) => wallFaces(w).some((f) => f.host.kind === 'wall' && !!onFace(f, t)));
+
+/** Textile on both faces: the run is seen from both sides (a face «ingen duk», a lager's inside, is not). */
+const twoSided = (t: Textile) => hasFabric(t.a?.fill ?? 'print') && hasFabric(t.b?.fill ?? 'print');
+
+const perpendicular = (a: Pick<Textile, 'from' | 'to'>, b: Pick<Textile, 'from' | 'to'>) => {
+  const [p, q] = [dirOf(a), dirOf(b)];
+  return Math.abs(p[0] * q[0] + p[1] * q[1]) < 1e-6;
+};
 
 /**
- * Byggeregel X23: where the 194 posts stand, by point: where two or more textile walls end (a corner), and a run ending
- * there has chosen one (`Textile.posts`) or a door's jamb is there. Frames on counters never meet one (K24).
+ * Byggeregel X7, X23 (Bjørn 8.12.2026): two runs ending in a right angle share a seamless 92LTX only where the corner is
+ * seen from outside as well: both stand free on foot plates with textile on both faces, at the same height. A frame on
+ * a wall, a face without textile (a lager's inside) or unequal heights give a 194 the frames end against (the 194 then
+ * as tall as the lower one: it only links the two). Null where the 92LTX may stand.
  */
-export function textilePosts(v: Pick<Variant, 'textiles'>): Map<string, { p: Point; ends: number }> {
+function cornerReason(walls: readonly Wall[], a: Textile, b: Textile): PostReason | null {
+  if (!perpendicular(a, b)) return null;
+  if (onWall(walls, a) || onWall(walls, b)) return 'wall';
+  if (!twoSided(a) || !twoSided(b)) return 'oneSided';
+  if ((a.height ?? null) !== (b.height ?? null)) return 'height';
+  return null;
+}
+
+export interface TextilePost {
+  /** Where it stands: the node of the runs' centre lines (a frame on a wall stands half a post and half a frame out
+   *  from the wall's line, so a 194 between it and another run stands there, not on the drawn point). */
+  p: Point;
+  ends: number;
+  /** Why it must be a 194 (no 92LTX choice there); omitted where it is chosen (`Textile.posts`). */
+  forced?: PostReason;
+}
+
+type V = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
+const cache = new WeakMap<readonly Textile[], { walls: readonly Wall[]; objects: Variant['objects']; doors: Variant['textileDoors']; out: Map<string, TextilePost & { ids: string[] }> }>();
+
+/** Where two lines cross: through a along u, and through b along w; null when parallel. */
+function crossing(a: Point, u: Point, b: Point, w: Point): Point | null {
+  const det = u[0] * -w[1] + w[0] * u[1];
+  if (Math.abs(det) < 1e-9) return null;
+  const s = ((b[0] - a[0]) * -w[1] + w[0] * (b[1] - a[1])) / det;
+  return [r3(a[0] + u[0] * s), r3(a[1] + u[1] * s)];
+}
+
+/**
+ * Byggeregel X23: where the 194 posts stand, by the point the runs were drawn to (nodeEnds, Bjørn 8.12.2026: coupled by
+ * what is drawn, never by where a profile happens to stand): where two or more textile walls end (a corner), and a run
+ * ending there has chosen one (`Textile.posts`), a door's jamb is there, or the corner may not be a 92LTX
+ * (`cornerReason`). Frames on counters never meet one (K24).
+ */
+export function textilePosts(v: V): Map<string, TextilePost> {
+  return new Map([...posts(v)].map(([k, { ids: _ids, ...x }]) => [k, x]));
+}
+
+function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
   const hit = cache.get(v.textiles);
-  if (hit) return hit;
+  if (hit && hit.walls === v.walls && hit.objects === v.objects && hit.doors === v.textileDoors) return hit.out;
+  const drawn = nodeEnds(v);
+  // Where the free runs are built (a door drawn to a wall moves one back, doorShift.ts)
+  const built = builtEnds(v);
   const runs = v.textiles.filter((t) => !t.counter);
-  const ends = new Map<string, number>();
-  for (const t of runs) for (const p of [t.from, t.to]) ends.set(keyOf(p), (ends.get(keyOf(p)) ?? 0) + 1);
-  const want = new Map<string, Point>();
-  for (const t of runs) for (const e of t.posts ?? []) want.set(keyOf(t[e]), t[e]);
-  for (const p of jambPoints(runs)) want.set(keyOf(p), p);
-  const out = new Map<string, { p: Point; ends: number }>();
-  for (const [k, p] of want) {
-    const n = ends.get(k) ?? 0;
-    if (n >= 2) out.set(k, { p, ends: n });
+  const end = (t: Textile, e: 'from' | 'to') => drawn.get(t.id)?.[e] ?? t[e];
+  const at = new Map<string, { t: Textile; e: 'from' | 'to' }[]>();
+  for (const t of runs) for (const e of ['from', 'to'] as const) at.set(keyOf(end(t, e)), [...(at.get(keyOf(end(t, e))) ?? []), { t, e }]);
+  const want = new Map<string, PostReason | null>();
+  for (const t of runs) for (const e of t.posts ?? []) want.set(keyOf(end(t, e)), null);
+  for (const [k, here] of at) {
+    if (here.length < 2) continue;
+    const [a, b] = [here[0].t, here[1].t];
+    if (here.length > 2 || !perpendicular(a, b)) {
+      if (want.has(k)) want.set(k, 'tee');
+      continue;
+    }
+    const why = cornerReason(v.walls, a, b);
+    if (why) want.set(k, why);
   }
-  cache.set(v.textiles, out);
+  for (const p of jambPoints(v)) want.set(keyOf(p), 'door');
+  const out = new Map<string, TextilePost & { ids: string[] }>();
+  for (const [k, forced] of want) {
+    const here = at.get(k) ?? [];
+    if (here.length < 2) continue;
+    // The node: where the centre lines of a frame on a wall and the run it meets cross; else the drawn point
+    const mounted = here.filter((x) => onWall(v.walls, x.t));
+    const other = here.find((x) => x !== mounted[0]);
+    const node = mounted.length && other ? crossing(mounted[0].t[mounted[0].e], dirOf(mounted[0].t), (built.get(other.t.id) ?? other.t)[other.e], dirOf(other.t)) : null;
+    const p = node ?? (mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
+    out.set(k, { p, ends: here.length, ids: here.map((x) => x.t.id), ...(forced ? { forced } : {}) });
+  }
+  cache.set(v.textiles, { walls: v.walls, objects: v.objects, doors: v.textileDoors, out });
   return out;
 }
 
-/** Is a 194 standing at p? */
-export const postAt = (v: Pick<Variant, 'textiles'>, p: Point) => textilePosts(v).has(keyOf(p));
+/** Is a 194 standing at drawn point p? */
+export const postAt = (v: V, p: Point) => posts(v).has(keyOf(p));
+
+/** The 194 at drawn point p: where it stands and the runs ending at it (X23). */
+export const postOn = (v: V, p: Point): { p: Point; ids: string[] } | undefined => posts(v).get(keyOf(p));
 
 /** A run's ends at a 194 post, with how many runs end there (they share it). */
-export function postEnds(v: Pick<Variant, 'textiles'>, t: Pick<Textile, 'from' | 'to'>): { from: number; to: number } {
-  const posts = textilePosts(v);
-  return { from: posts.get(keyOf(t.from))?.ends ?? 0, to: posts.get(keyOf(t.to))?.ends ?? 0 };
+export function postEnds(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>): { from: number; to: number } {
+  const all = posts(v);
+  const d = nodeEnds(v).get(t.id) ?? t;
+  return { from: all.get(keyOf(d.from))?.ends ?? 0, to: all.get(keyOf(d.to))?.ends ?? 0 };
 }
 
-/** Is the 194 at p forced by a door's jamb (it cannot be a 92LTX there)? */
-export const doorPostAt = (v: Pick<Variant, 'textiles'>, p: Point) => jambPoints(v.textiles.filter((t) => !t.counter)).some((q) => keyOf(q) === keyOf(p));
+/** Where the 194 at run t's end `e` stands, if there is one there (X23). */
+export function postNode(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>, e: 'from' | 'to'): Point | null {
+  const d = nodeEnds(v).get(t.id) ?? t;
+  return posts(v).get(keyOf(d[e]))?.p ?? null;
+}
+
+/** The runs ending at each 194, by id (X23). */
+export const postRuns = (v: V): { p: Point; ids: string[] }[] => [...posts(v).values()].map(({ p, ids }) => ({ p, ids }));
+
 
 /** Byggeregel X23: a 194 at the corner p (`on`), or the seamless 92LTX again: set on every run ending there. */
 export function setTextilePost(v: Variant, p: Point, on: boolean): Variant {

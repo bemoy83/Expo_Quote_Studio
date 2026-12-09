@@ -28,8 +28,7 @@ er bygget (moduler, stolper, takdragere, fotplater, produksjon) og hvem som beta
 Rekkefølgen på linjene i tilbudet er rekkefølgen blokkene kjøres i `calc/calc.ts`.
 Hva en tekstilside har i rammen (trykt, hvit, kundens, ingen, X20) leses alltid gjennom `hasFabric` og `madeFabric` i
 `domain/textile/fill.ts`.
-Felles dør-kloss (Bjørn 6.12.2026): `domain/doorPose.ts` er hvordan en dør ligger i planen (`DoorPose`: åpning a–b, hengselkarm, slagside, bladbredde), sikte ved trykk og dra (`aimAt`, `DOOR_AIM_MIN`), slagområdet (`inSwingArea`) og hva som må snus for at en flyttet dør slår og henger som før (`flipsToKeep`). Tekstildørens stilling gir `textileDoorPose` (`domain/textile/door.ts`), som kalkylen og flyttingen bruker; et drag av dørgrepet, Flex eller tekstil, går gjennom `doorMoved` i `ui/plan/grips.ts`. Flex-døra lager den med `openingPose` (`domain/doors.ts`), tekstildøra i `doorBuilds` (`calc/textile/door.ts`, `pose`). Planen tegner bladet og slaget for begge med `plan/layers/DoorMark.tsx`; lagring, deler, 3D og kalkyle er hver dørs egne. Tekstildør (X21): døren lagres på veggen den står etter (`Textile.doors`); `domain/textile/door.ts` leser dørene og
-karmene av hvor veggene står (`textileDoors`, `doorEnds`, `doorLinks`) og setter, snur og fjerner dem. Linjen en dør går ut langs fra en veggende (rett fram eller svingt i et hjørne) er `doorOut` i `domain/textile/posts.ts`, karmenes tegnede punkter `doorPoints`, høydekravet `tooLowForDoor` og sidevalget ved sikte `aimedDoor`, hvert ett sted. Hva blad og
+Felles dør-kloss (Bjørn 6.12.2026): `domain/doorPose.ts` er hvordan en dør ligger i planen (`DoorPose`: åpning a–b, hengselkarm, slagside, bladbredde), sikte ved trykk og dra (`aimAt`, `DOOR_AIM_MIN`), slagområdet (`inSwingArea`) og hva som må snus for at en flyttet dør slår og henger som før (`flipsToKeep`). Tekstildørens stilling gir `textileDoorPose` (`domain/textile/door.ts`), som kalkylen og flyttingen bruker; et drag av dørgrepet, Flex eller tekstil, går gjennom `doorMoved` i `ui/plan/grips.ts`. Flex-døra lager den med `openingPose` (`domain/doors.ts`), tekstildøra i `doorBuilds` (`calc/textile/door.ts`, `pose`). Planen tegner bladet og slaget for begge med `plan/layers/DoorMark.tsx`; lagring, deler, 3D og kalkyle er hver dørs egne. Tekstildør (X21): en egen seksjon (`Variant.textileDoors`, `TextileDoor`: to tegnede punkter, slag, hengsel og egen dekor a/b); `domain/textile/door.ts` leser karmene av hva som står i punktene (`textileDoors`: tekstilvegg i linje eller hjørne, 194, Flex-stolpe, egen 194), `doorEnds`, `doorLinks`, setter, snur og fjerner dører, og `carryDoors` (kalt i `ui/edits.ts`) lar døren følge veggene som er karmene (`placeGroup` i `domain/joints.ts` flytter den med gruppen). Linjen en dør går ut langs fra en veggende (rett fram eller svingt i et hjørne) er `doorOut` i `domain/textile/posts.ts`, karmenes tegnede punkter `doorPoints`, høydekravet `tooLowForDoor`, sidene fra veggen den settes ut fra `facesFrom`, og en ny dør med sikte `withNewDoor`, hvert ett sted. Filversjon 9 (døren på veggens ende) leses av `textileDoorsOf` i `persistence/file.ts`. Hva blad og
 overstykke bygges av står i `calc/textile/door.ts` (`doorBuilds`, `Production.doors`), linjene i `textileDoorLines`.
 
 **Ny Foga-del eller ny tekstilvariant (LED, kube):** delen i `foga/parts.ts` (art.nr, snitt og slitasjegruppe
@@ -70,7 +69,9 @@ midten (`turnOf`) i steg av 90 eller 15, lengste lovlige med `furthest`, `rotate
 Kobling mellom innervegger og frittstående tekstilvegger (byggeregler M1–M5): `domain/joints.ts`. `groupOf` leser
 gruppen av hvor delene står (en ende på den andre, bare vegg med vegg og tekstil med tekstil), og om en veggruppe er
 forankret i en standvegg eller romvegg; ingenting lagres. Hva som kan stå hvor er fysisk volum (F1, F2): `blocked` og
-`wallClearance` i `domain/textile/free.ts`, endene mot vegg kortes i `freeTrims` (`calc/textile/placement.ts`).
+`wallClearance` i `domain/textile/free.ts`. Hva hver ende av en frittstående tekstilvegg står mot (fri, 92LTX, 194,
+dørkarm, stopp mot vegg) og hvor langt rammen kortes eller går forbi punktet, står ett sted: `runEnds` i
+`calc/textile/ends.ts` (`RunEnd`). Kalkylen, pillen og grepene leser rammen gjennom den, så de viser samme lengde.
 Fotplater mot støtteplater, føtter og andre tekstilveggers fotplater (F2) leses av kalkylens utlegg: `calcContext`
 lager én `Floor` (`floorOf` i `calc/footPlates.ts`), og `footClashes`/`newFootClash` er rene funksjoner over den; i
 appen gir `floorOfVariant` (`ui/env.ts`) den fra samme hurtigbuffer som fotplatene møbler holder seg unna. En
@@ -175,10 +176,13 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   Prosjektets side og luft: `domain/textile/asBuilt.ts` (`asBuilt`) flytter rammeender ved en stolpe; kalkylen
   (`calcContext`, `production`, `placeFrames`) og planen leser standen gjennom den. Skissen lagrer rammen med standardinnstikket
   (`MOUNT_INSET`). Standardlengder, 1 m-gapet og X8-slakken etter reglene: `textileFrameOf` i `foga/recipes.ts`.
-- 92LTX-hjørner (X7): `cornerEnds` i `domain/textile/corners.ts` for alle løp; rammer på vegg kobles i `coupleCorners`
-  (i `withOnWall`) og leses tilbake i `cornerLine`, `settleCorners` i `ui/edits.ts` `settle`. «Løs opp hjørnet» og
-  «Koble hjørnet» (X10, M5): `domain/textile/cornerJoin.ts` (`wallCorners`, `letGoCorner`, `joinCorner`), pillen
-  `cornerPill` i `plan/pill/wall.tsx`, knappen `CornerButton` i `pill/parts.tsx`, valget `corner` i `selection.ts`
+- Hjørner (X7, X23): hvilke hjørner som er 92LTX og hvilke som er 194, avgjøres ett sted: `cornerReason` og
+  `textilePosts` i `domain/textile/posts.ts` (ramme på vegg, side uten duk, ulik høyde, dørkarm, T). `cornerEnds` i
+  `domain/textile/corners.ts` er endene i en 92LTX, `joinedEnds` alle ender som er koblet i et hjørne uansett profil
+  (grupper som dras sammen). Rammer på vegg kobles i `coupleCorners` (i `withOnWall`) og leses tilbake i `cornerLine`,
+  `settleCorners` i `ui/edits.ts` `settle`; enden mot en 194 kortes i `placeFrames`/`framePosts` og i `production`
+  (`ProductionPiece.trim`). Hjørnepillen: `freeCorners` i `domain/textile/cornerJoin.ts`, `freeCornerPill` i
+  `plan/pill/wall.tsx`, valget `corner` i `selection.ts`.
 - InFrame på systemvegg: `domain/textile/inFrame.ts` (ledige spenn, legge til, endre, flytte, `stretchFrame` for
   endegrepene, X12)
 - Høy tekstil (X14, X15): høyden opp til `rules.textile.maxHeight` i `updateTextile`; rammen i høyden (skjøtet stolpe,
@@ -192,13 +196,18 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   (`withNeighbour` i `plan/pill/wall.tsx`), hintet i vegg- og frittstående tekstilskuff og tilbudets forutsetninger (`quote/QuotePage.tsx`).
   Ikke print mot naboen: `facesNeighbour` sperrer øvre felt i `foilBlocked` (`domain/decor.ts`), `whiteToNeighbour` gjør
   tekstilsiden hvit i `settle` (`ui/edits.ts`), og `editNote` gir toasten i App
-- Frittstående: `domain/textile/free.ts`; enden tas inn på en rammeende av `toFrameEnd` (`brush.ts`) og `magnet`
-  (`domain/joints.ts`), X11, M4
+- Frittstående: `domain/textile/free.ts`; magneten `magnet` (`domain/joints.ts`), M4. Koblinger leses av nodene, ikke
+  av hvor profilene står: `nodeEnds` i `domain/textile/mounts.ts` (en ramme på vegg kobler der streken ender på
+  veggens linje, X11, X23); ingenting flyttes over på en rammeende lenger. Byggelaget: `builtEnds` (samme fil) er
+  linjen en frittstående vegg bygges på, lik den tegnede unntatt der en tekstildør er tegnet til en systemveggs linje
+  (`doorShift` i `domain/textile/doorShift.ts`, X23: døren og veggen som er karmen bygges 40 mm tilbake, nodene med).
+  Kalkylen (`freeFrames`, `endCuts`, `cornerPosts`) bygger på den, og `FreeFrame.origin` sier hvor; plan og 3D leser
+  rammen med `alongRun`
 - Grupper i 92LTX-hjørner og systemvegg (X13, M4), i `domain/textile/mount.ts`: `groupMountDrag` (magneten tar en
   fri gruppe inn på veggflaten, armene langs vegg monteres) og `moveCornerGroup` (hele hjørnet følger et drag av hvilken
   som helst arm; en ramme holder gruppen på veggen til draget går forbi magneten), begge fra `dragFreeTextile` i
   `ui/drag.ts`, `moveCornerGroup` også fra `unmountDrag`. Plass på flaten sjekkes med `fitsFace` (`inFrame.ts`), og en
-  frittstående som står inntil en vegg kobles til en fri rammeende av `joinFreeToFrames` (`free.ts`, i `settle`)
+  frittstående tegnet til en fri rammeende kobles i noden der (`nodeEnds`)
 - Penselen for begge: `domain/textile/brush.ts`
 - Veggflater og felt (deles med folie): `domain/faces.ts` · tekstil holdes gyldig etter andre endringer i
   `fitDecor` (`domain/decor.ts`)

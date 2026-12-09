@@ -58,7 +58,7 @@ describe('Byggeregel X23: stolpe 194', () => {
     const [d] = textileDoors(g.v);
     expect([d.a, d.b].map((p) => p[0]).sort()).toEqual([1.02, 1.98]);
     expect([...textilePosts(g.v).values()].map((x) => x.p)).toEqual([[2, 2]]);
-    expect(freeCorners(g.v).find((c) => c.at[0] === 2 && c.at[1] === 2)).toMatchObject({ post: true, forced: true });
+    expect(freeCorners(g.v).find((c) => c.at[0] === 2 && c.at[1] === 2)).toMatchObject({ post: true, forced: 'door' });
     expect(run(g.v).production.doors).toHaveLength(1);
   });
 });
@@ -85,14 +85,14 @@ describe('Byggeregel X23: T og kryss på 194', () => {
     const r = addFreeTextile(line, RULES, [3, 0], [3, 4]);
     if ('error' in r) throw new Error(r.error);
     expect(r.v.textiles).toHaveLength(4);
-    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4 }]);
+    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4, forced: 'tee' }]);
   });
   it('drawn on in line from the T, it stays apart from the run across the post', () => {
     const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
     if ('error' in t) throw new Error(t.error);
     const r = addFreeTextile(t.v, RULES, [3, 2], [3, 0]);
     if ('error' in r) throw new Error(r.error);
-    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4 }]);
+    expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4, forced: 'tee' }]);
   });
 });
 
@@ -101,7 +101,7 @@ describe('Byggeregel X23: T tatt bort', () => {
     const line: Variant = { ...base, textiles: [{ id: 'a', from: [1, 2], to: [5, 2] }] };
     const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
     if ('error' in t) throw new Error(t.error);
-    expect(freeCorners(t.v)[0]).toMatchObject({ post: true, forced: true });
+    expect(freeCorners(t.v)[0]).toMatchObject({ post: true, forced: 'tee' });
     const back = removeTextile(t.v, t.id);
     expect(back.textiles).toEqual([{ id: 'a', from: [1, 2], to: [5, 2] }]);
   });
@@ -127,3 +127,24 @@ describe('Byggeregel X23: T tatt bort', () => {
   });
 });
 
+
+describe('Byggeregel X7, X23: 92LTX bare der hjørnet sees utenfra (Bjørn 8.12.2026)', () => {
+  it('two free-standing walls with textile on both faces, the same height: a seamless 92LTX, 194 to choose', () => {
+    expect(textilePosts(ell).size).toBe(0);
+    expect(cornerEnds(ell).get('f')?.to).toBeDefined();
+    expect(freeCorners(ell)[0]).toMatchObject({ post: false });
+    expect(freeCorners(ell)[0].forced).toBeUndefined();
+  });
+  it('a face without textile (a lager’s inside) makes the corner one-sided: a 194, no choice', () => {
+    const v: Variant = { ...ell, textiles: [ell.textiles[0], { ...ell.textiles[1], a: { fill: 'none' } }] };
+    expect([...textilePosts(v).values()]).toEqual([{ p: [4, 2], ends: 2, forced: 'oneSided' }]);
+    expect(cornerEnds(v).get('f')).toEqual({});
+    expect(run(v).production.cornerPosts).toEqual([]);
+    expect(run(v).production.textilePosts).toEqual([{ p: [4, 2], H: 2540 }]);
+  });
+  it('unequal heights meet on a 194 as tall as the lower frame: it only links the two', () => {
+    const v: Variant = { ...ell, textiles: [ell.textiles[0], { ...ell.textiles[1], height: 3.04 }] };
+    expect(freeCorners(v)[0]).toMatchObject({ post: true, forced: 'height' });
+    expect(run(v).production.textilePosts).toEqual([{ p: [4, 2], H: 2540 }]);
+  });
+});

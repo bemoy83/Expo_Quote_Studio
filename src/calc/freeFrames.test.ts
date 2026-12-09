@@ -4,6 +4,8 @@ import { addFreeTextile } from '../domain/textile/free';
 import type { Point, Variant } from '../domain/types';
 import { createVariant } from '../domain/variant';
 import { RECIPES } from '../foga/recipes';
+import { runEnds } from './textile/ends';
+import { placeFrames } from './textile/placement';
 import { RULES } from '../rules/rules';
 import { bracePoints, freeFrames, splitRail, supportPoints } from './textile/free';
 import { freeTextiles } from '../domain/textile/mounts';
@@ -15,7 +17,7 @@ const draw = (v: Variant, a: Point, b: Point) => {
   return r.v;
 };
 const island = () => createVariant('A', { width: 10, depth: 8, type: 'island' });
-const frames = (v: Variant) => freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma');
+const frames = (v: Variant) => freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma', runEnds(v, RULES, placeFrames(v, RULES)));
 
 describe('feet and braces', () => {
   // Bjørn 1.11.2026: a foot right at each free end, pulled in (at most 1 m) only where the gaps would be over 3 m
@@ -92,8 +94,9 @@ describe('rails', () => {
 describe('free-standing frame', () => {
   it('a straight run: two free ends, textile both sides', () => {
     const [f] = frames(draw(island(), [1, 2], [7, 2]));
-    // 6000 long, H = 2540. Rails 1 × 6000 is more than 5000: 4970 and a 1030 splice piece (X9)
-    expect(f).toMatchObject({ pos: 'T1', length: 6000, H: 2540, railCuts: [4970, 1030], uprights: 2, supports: [200, 3000, 5800], braceLength: 2460 });
+    // A 6 m stroke is a 5970 frame, 15 in at each free end (X8), H = 2540. Rails 1 × 5970 is more than 5000: 4970 and a
+    // 1000 splice piece (X9)
+    expect(f).toMatchObject({ pos: 'T1', length: 5970, H: 2540, railCuts: [4970, 1000], uprights: 2, supports: [200, 2985, 5770], braceLength: 2460 });
     // The splice at 4970 gets a brace 150 each side; between, braces by the foot plate rule, none more than 3 m apart
     // (Bjørn 28.11.2026). The feet get none (Bjørn 7.11.2026)
     expect(f.braces).toEqual([2410, 4820, 5120]);
@@ -106,29 +109,34 @@ describe('free-standing frame', () => {
       ['609', 2],
       ['740', 3],
     ]);
-    // 43TX: rails 2 × (4970 + 1030) and the two uprights
+    // 43TX: rails 2 × (4970 + 1000) and the two uprights
     expect(f.parts.cuts).toEqual([
       [4970, 2],
-      [1030, 2],
+      [1000, 2],
       [2540, 2],
     ]);
     expect(f.parts.braces).toEqual({ qty: 3, length: 2460 });
     expect(f.faces.map((x) => [x.pos, x.W, x.pw, x.ph, x.fill])).toEqual([
-      ['T1A', 6000, 6040, 2580, 'print'],
-      ['T1B', 6000, 6040, 2580, 'print'],
+      ['T1A', 5970, 6010, 2580, 'print'],
+      ['T1B', 5970, 6010, 2580, 'print'],
     ]);
-    expect(f.faces[0].fileName).toBe('Firma_T1A_6000x2540mm.pdf');
-    expect(f.faces[0].perimeter).toBeCloseTo(2 * (6 + 2.54));
+    expect(f.faces[0].fileName).toBe('Firma_T1A_5970x2540mm.pdf');
+    expect(f.faces[0].perimeter).toBeCloseTo(2 * (5.97 + 2.54));
   });
   it('a splice between held ends is a 604 in the channel, not a threaded 609', () => {
     const v = draw(island(), [1, 2], [7, 2]);
     const id = freeTextiles(v)[0].id;
-    const [f] = freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma', new Map(), new Map([[id, { from: true, to: true }]]));
+    const held = (from: boolean, to: boolean) => {
+      const e = runEnds(v, RULES, [])
+      const x = e.get(id)!
+      return new Map([[id, { from: { ...x.from, held: from }, to: { ...x.to, held: to } }]])
+    }
+    const [f] = freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma', held(true, true));
     expect(f.spliceCode).toBe('604');
     // Two 604 in each of the two rails
     expect(f.parts.loose).toContainEqual(['604', 4]);
     // Held at one end only: still 609
-    const [g] = freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma', new Map(), new Map([[id, { from: true, to: false }]]));
+    const [g] = freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma', held(true, false));
     expect(g.spliceCode).toBe('609');
   });
   it('a corner: shared post, outer face longer, inner face shorter', () => {
@@ -137,41 +145,42 @@ describe('free-standing frame', () => {
     v = draw(v, [4, 2], [4, 5]);
     const [f1, f2] = frames(v);
     expect(f1.corners).toEqual({ from: false, to: true });
-    // The 92LTX leg reaches 57 from the outer corner, 20 outside the centre line: rails 3000 − 37
-    expect(f1.railCuts).toEqual([2963]);
+    // The 92LTX leg reaches 57 from the outer corner, 20 outside the centre line, and the free end stands 15 in (X8):
+    // rails 3000 − 37 − 15
+    expect(f1.railCuts).toEqual([2948]);
     expect(f1.uprights).toBe(1);
     expect(f1.nCorners).toBe(1);
     expect(f1.parts.cuts).toEqual([
-      [2963, 2],
+      [2948, 2],
       [2540, 1],
     ]);
     // Both rails are cut straight at the corner post, mitred at the free end; a splice is butt too (Bjørn 8.11.2026)
-    expect(f1.parts.butt).toEqual([[2963, 1, 2]]);
+    expect(f1.parts.butt).toEqual([[2948, 1, 2]]);
     // The post is the support at the corner: one foot, flush with the free end
     expect(f1.supports).toEqual([200]);
     // Under 3 m from the free end to the corner post: no brace between (foot plate rule, Bjørn 28.11.2026)
     expect(f1.braces).toEqual([]);
     // Face A of (1,2) → (4,2) is the left normal (0, 1): the inner face, toward the other run
     expect(f1.faces.map((x) => [x.pos, x.W])).toEqual([
-      ['T1A', 2980],
-      ['T1B', 3020],
+      ['T1A', 2965],
+      ['T1B', 3005],
     ]);
     expect(f2.corners).toEqual({ from: true, to: false });
     expect(f2.railStart).toBe(37);
     // Run (4,2) → (4,5): face A is the left normal (−1, 0), toward where the first run comes from: inner
-    expect(f2.faces.map((x) => x.W)).toEqual([2980, 3020]);
-    expect(f2.supports).toEqual([2800]);
+    expect(f2.faces.map((x) => x.W)).toEqual([2965, 3005]);
+    expect(f2.supports).toEqual([2785]);
     expect(f2.braces).toEqual([]);
     // 617 into the post top and bottom, plus at the free end; no brace under 3 m
     expect(f2.parts.couplings).toBe(2 + 2);
   });
   it('X8: a standard 1 m frame (970) is 1 m and stands on two 740, flush with its ends', () => {
-    const [f] = frames(draw(island(), [1, 2], [1.97, 2]));
+    const [f] = frames(draw(island(), [1, 2], [2, 2]));
     expect(f).toMatchObject({ supports: [200, 770], foot: { code: '740' } });
   });
   it('a short wall stands on one small foot plate', () => {
     const [f] = frames(draw(island(), [1, 2], [1.5, 2]));
-    expect(f).toMatchObject({ supports: [250], foot: { code: '730' } });
+    expect(f).toMatchObject({ supports: [235], foot: { code: '730' } });
   });
   it('white and the customer’s own textile have no print file', () => {
     let v = draw(island(), [1, 2], [3, 2]);

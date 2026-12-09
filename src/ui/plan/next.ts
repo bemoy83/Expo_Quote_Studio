@@ -3,6 +3,8 @@
 // the next variant through its own layers at preview strength (PlanView, nextArea.ts); this file only says what it is.
 // The key changes only when the target does (edge, module, cell, tile, spot), so the next variant and its calc are
 // worked out again only then.
+import { runEnds } from '../../calc/textile/ends';
+import { placeFrames } from '../../calc/textile/placement';
 import { COUNTER_FACE } from '../../foga/counter'
 import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
@@ -350,7 +352,7 @@ function textilePill(r: Exclude<TextileResult, { error: string }>): Pill {
   if (onCounterOf(r.v, t.id)) {
     return { a: t.from, b: t.to, width: 'textile', text: `${mm(runLength(t))} på disk` }
   }
-  const f = freeFrames(r.v, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '').find((x) => x.textileId === t.id)
+  const f = freeFrames(r.v, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '', runEnds(r.v, rules, placeFrames(r.v, rules))).find((x) => x.textileId === t.id)
   // Byggeregel X9: whether the frame is a standard length or cut
   const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))
   return { a: t.from, b: t.to, width: 'textile', text: `${mm(f ? f.length / 1000 : 0)}${kind ? ` · ${kind}` : ''}` }
@@ -384,7 +386,7 @@ function doorTarget(v: Variant, e: Module, pen: Extract<Brush, { kind: 'opening'
 function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim: P | null): NextTarget {
   const r = placeTextileDoorClear(v, id, q, step, aim)
   if ('error' in r) return target(`tdoor:${id}:none`, () => line({ hint: r.error }))
-  const key = JSON.stringify([r.v.textiles.find((t) => t.id === id), r.v.freeDoors?.find((f) => f.id === r.door)])
+  const key = JSON.stringify([r.v.textiles.find((t) => t.id === id), r.v.textileDoors?.find((f) => f.id === r.door)])
   return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? DOOR_HELD : null }))
 }
 

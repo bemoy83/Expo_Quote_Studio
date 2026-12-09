@@ -2,7 +2,7 @@
 // area turned into a room. App's onEdit stores it; the plan's preview (docs/forhandsvisning.md) shows the same thing
 // before the click, so the two never differ.
 import { closeTextileRooms } from '../domain/textile/rooms'
-import { adoptDoors } from '../domain/textile/door'
+import { carryDoors } from '../domain/textile/door'
 import { fitDecor } from '../domain/decor'
 import { facesNeighbour, neighbourDistance, neighbourNotes, whiteToNeighbour } from '../domain/neighbour'
 import { sideOf } from '../domain/faces'
@@ -16,7 +16,7 @@ import { carryCounterTextiles, settleCounterTextiles } from '../domain/textile/o
 import { framesInObjects, furnitureOnPlates } from '../domain/objects'
 import { clearFramedDecor } from '../domain/podiumDecor'
 import { fitShelves } from '../domain/shelves/edit'
-import { blocked, fitFreeTextiles, joinFreeToFrames } from '../domain/textile/free'
+import { blocked, fitFreeTextiles } from '../domain/textile/free'
 import type { Motif, Point, Variant } from '../domain/types'
 import { floorBoxes, floorOfVariant, footPlatesOf, place, rules } from './env'
 import { findMotif } from './motifs'
@@ -28,7 +28,7 @@ export const ratioFor = (motifs: Motif[] | undefined) => (id: string | undefined
 
 /** The change with walls laid out round their doors (D8), fences round the takdrager posts in their line (V26), decor (none behind a frame on a counter, K24), frames in corners joined (X7) also with free-standing runs ending at them (X11), free-standing textile and shelves fitted to it, textile faces toward a near neighbour white (N1), and doors turned to a side with free floor (D7). */
 export const settle = (x: Variant, ratio: (id: string | undefined) => number) =>
-  settleSwings(whiteToNeighbour(fitShelves(fitFreeTextiles(joinFreeToFrames(settleCorners(adoptDoors(clearFramedDecor(settleCounterTextiles(fitDecor(laidWalls(x), rules, ratio)))))), rules), rules), rules).v, place.swings, floorBoxes)
+  settleSwings(whiteToNeighbour(fitShelves(fitFreeTextiles(settleCorners(clearFramedDecor(settleCounterTextiles(fitDecor(laidWalls(x), rules, ratio)))), rules), rules), rules).v, place.swings, floorBoxes)
 
 /** The walls laid round their doors (D8), then the fences round the takdrager posts standing in them (V26). */
 const laidWalls = (x: Variant) => {
@@ -36,10 +36,11 @@ const laidWalls = (x: Variant) => {
   return fitFencePosts(v, beamPostsOf(v, rules.beam.max))
 }
 
-/** `fn` on v, the textile walls mounted on walls and counters it moved taken along (Byggeregler X13, M1, K24). */
+/** `fn` on v, the textile walls mounted on walls and counters it moved taken along (Byggeregler X13, M1, K24), and the
+ *  textile doors whose walls it moved (X21). */
 const edited = (v: Variant, fn: (v: Variant) => Variant) => {
   const after = fn(v)
-  return carryCounterTextiles(v, carryTextiles(v, after))
+  return carryDoors(v, carryCounterTextiles(v, carryTextiles(v, after)))
 }
 
 /** `fn` on v settled and the plates' decor carried to where they went, or v itself when it would leave a door with no

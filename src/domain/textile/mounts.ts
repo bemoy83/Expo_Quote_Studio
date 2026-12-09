@@ -10,10 +10,10 @@ import { RULES } from '../../rules/rules';
 import { pointAlong, wallDirection, wallLength } from '../grid';
 import { OUTSIDE } from '../roomKeys';
 import { defaultSwing } from '../walls';
-import { cornerEnds } from './corners';
 import { faceToward, hasFace, mountOffset, onFace, wallFaces } from '../flexFaces';
 import type { FreeTextile, PlacedObject, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
 import { counterMountOf, type OnCounter } from './onCounter';
+import { doorShifts } from './doorShift';
 
 const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -165,6 +165,85 @@ function split(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Split {
   return r;
 }
 
+type Ends = Map<string, { from: Point; to: Point }>;
+const nodeCache = new WeakMap<Split, { doors: Variant['textileDoors']; nodes: Ends; built: Ends }>();
+type Scene = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
+
+/**
+ * Byggeregler X7, X11, X23: the node each textile wall's ends couple at, read from what was drawn (Bjørn 8.12.2026: the
+ * grid is only a drawing aid; a run drawn to where a frame on a wall ends couples to it, nothing is moved). A node is
+ * where the runs' centre lines meet:
+ * - a frame on a wall: at a corner with a frame on another wall, the point both runs to (X7); at any other end, its
+ *   centre line at the end of its span (the point on the wall's line the stroke was drawn to);
+ * - a free-standing run whose end was drawn to the wall's line where a frame's span ends, leaving into that frame's
+ *   side: that frame's node there; any other end where it is.
+ * Each run's `from` and `to` as its own. A frame's end then stands against what the node holds (a 194, posts.ts).
+ * A textile door drawn to a system wall's line moves the wall that is its other jamb back from the wall as it is built
+ * (X23, doorShift.ts), and the nodes at its ends with it.
+ */
+export const nodeEnds = (v: Scene): Ends => nodesOf(v).nodes;
+
+/** Byggeregel X23: the free-standing runs' ends as built, by id: where they were drawn, moved back from a system wall
+ *  where a textile door drawn to the wall's line has them as its jamb (doorShift.ts). The frames are built on this
+ *  line; it differs from the drawn one only there. */
+export const builtEnds = (v: Scene): Ends => nodesOf(v).built;
+
+function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
+  const sp = split(v);
+  const hit = nodeCache.get(sp);
+  if (hit && hit.doors === v.textileDoors) return hit;
+  const out = new Map<string, { from: Point; to: Point }>();
+  const r = (p: Point): Point => [r6(p[0]), r6(p[1])];
+  // The free ends of frames on walls: where the stroke ended on the wall's line, its node, and the side it is on
+  const frameEnds: { at: Point; stored: Point; node: Point; n: Point }[] = [];
+  for (const view of sp.walls) {
+    const t = v.textiles.find((x) => x.id === view.id);
+    const m = sp.on.get(view.id);
+    if (!t || !m) continue;
+    const w = m.wall;
+    const [dx, dy] = wallDirection(w);
+    const along = (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy;
+    const node = (e: 'from' | 'to'): Point => {
+      const a = along(t[e]);
+      const edge = Math.abs(a - view.from) <= Math.abs(a - (view.from + view.width)) ? view.from : view.from + view.width;
+      // In a corner the run already ends where the centre lines cross (coupleCorners)
+      if (Math.abs(Math.abs(a - edge) - MOUNT_INSET) > 1e-4) return t[e];
+      const q = r(onLine(w, m.side, edge));
+      frameEnds.push({ at: r(pointAlong(w, edge)), stored: t[e], node: q, n: [-dy * m.side, dx * m.side] });
+      return q;
+    };
+    out.set(t.id, { from: node('from'), to: node('to') });
+  }
+  for (const t of sp.feet) {
+    const [dx, dy] = [t.to[0] - t.from[0], t.to[1] - t.from[1]];
+    const node = (e: 'from' | 'to'): Point => {
+      const away: Point = e === 'from' ? [dx, dy] : [-dx, -dy];
+      const on = (p: Point) => Math.abs(p[0] - t[e][0]) < EPS && Math.abs(p[1] - t[e][1]) < EPS;
+      // Sketches from before 8.12.2026 stored such a run moved on to the frame's end itself: it is joined there too
+      const hit = frameEnds.find((f) => (on(f.at) || on(f.stored)) && away[0] * f.n[0] + away[1] * f.n[1] > EPS);
+      return hit ? hit.node : t[e];
+    };
+    out.set(t.id, { from: node('from'), to: node('to') });
+  }
+  for (const t of v.textiles) if (!out.has(t.id)) out.set(t.id, { from: t.from, to: t.to });
+  // A door drawn to a wall's line: the wall that is its other jamb built back from the wall, and every node at the
+  // ends that move with it
+  const built: Ends = new Map(sp.feet.map((t) => [t.id, { from: t.from, to: t.to }]));
+  for (const x of doorShifts(v, sp.feet).values()) {
+    const n = x.run && out.get(x.run.id);
+    const b = x.run && built.get(x.run.id);
+    if (!x.run || !n || !b) continue;
+    const add = (p: Point): Point => r([p[0] + x.s[0], p[1] + x.s[1]]);
+    const moved = x.run.ends.map((e) => n[e]);
+    const at = (p: Point) => moved.some((q) => Math.abs(q[0] - p[0]) < EPS && Math.abs(q[1] - p[1]) < EPS);
+    for (const [id, m] of out) if (at(m.from) || at(m.to)) out.set(id, { from: at(m.from) ? add(m.from) : m.from, to: at(m.to) ? add(m.to) : m.to });
+    built.set(x.run.id, { from: x.run.ends.includes('from') ? add(b.from) : b.from, to: x.run.ends.includes('to') ? add(b.to) : b.to });
+  }
+  const res = { doors: v.textileDoors, nodes: out, built };
+  nodeCache.set(sp, res);
+  return res;
+}
+
 /** The textile walls mounted on system walls (InFrame), in order, read as spans along their walls; the same array as
  *  long as the textiles and walls are the same. */
 export const wallTextiles = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): TextileWall[] => split(v).walls;
@@ -205,14 +284,13 @@ interface SpanEnd {
   at: number;
   /** +1 when the frame goes on up the wall from this end, −1 down. */
   into: 1 | -1;
-  /** Frames meet in a corner only at the same height (Bjørn 21.11.2026, for now). */
-  height: string;
 }
 
 /**
- * Byggeregel X7: the runs of the frames in `list`, two frames that meet at a right angle in a corner of system walls
- * (inside or outside, both sides of a T) joined there with a 92LTX: each runs to where the two centre lines cross.
- * They meet when each one's span ends at the other's wall line, on faces that make one corner, at the same height.
+ * Byggeregel X7, X23: the runs of the frames in `list`, two frames that meet at a right angle in a corner of system
+ * walls (inside or outside, both sides of a T) joined there on a 194: each runs to where the two centre lines cross,
+ * and the post stands there (posts.ts; a frame on a wall is seen from one side only, Bjørn 8.12.2026). They meet when
+ * each one's span ends at the other's wall line, on faces that make one corner, whatever their heights.
  * Every other end stops `MOUNT_INSET` short of its span, the default rules' half side deduction and air; the project's
  * own are put on by `asBuilt` (X2).
  */
@@ -225,11 +303,10 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
     if (!r || !w) continue;
     const i = runs.push(r) - 1;
     const side = t.side ?? (w.room ? OUTSIDE : defaultSwing(v.stand, w));
-    const height = `${t.height ?? ''}`;
     const lo = Math.max(-SPAN_REACH, t.from);
     const hi = Math.min(wallLength(w) + SPAN_REACH, t.from + t.width);
     // The run goes the wall's way (runOnWall): its from end is the span's low end
-    ends.push({ i, key: 'from', w, side, at: lo, into: 1, height }, { i, key: 'to', w, side, at: hi, into: -1, height });
+    ends.push({ i, key: 'from', w, side, at: lo, into: 1 }, { i, key: 'to', w, side, at: hi, into: -1 });
   }
   // Where a corner would put this end: on its centre line, half a post and half a frame into the frame from the other
   // wall's line (inside the corner), or as far out past it (round the outside)
@@ -238,7 +315,7 @@ function coupleCorners(v: Pick<Variant, 'walls' | 'stand'>, list: TextileWall[])
   for (let a = 0; a < ends.length; a++) {
     for (let b = a + 1; b < ends.length; b++) {
       const [e, f] = [ends[a], ends[b]];
-      if (e.i === f.i || e.height !== f.height) continue;
+      if (e.i === f.i) continue;
       const [ex, ey] = wallDirection(e.w);
       const [fx, fy] = wallDirection(f.w);
       if (Math.abs(ex * fx + ey * fy) > EPS) continue;
@@ -279,26 +356,6 @@ export function withOnFeet<V extends Pick<Variant, 'textiles' | 'walls' | 'objec
   const ids = new Set(list.map((t) => t.id));
   const keep = v.textiles.filter((t) => (split(v).on.has(t.id) || split(v).onCounter.has(t.id)) && !ids.has(t.id));
   return { ...v, textiles: keep.length ? [...keep, ...list] : list };
-}
-
-/** Byggeregel X7: which ends of mounted frame `id` stand in a 92LTX corner, by the low and high end of its span along
- *  the wall: 1 inside the corner (the span runs on past the frame to the other wall's line), −1 round the outside. */
-export function frameCorners(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id: string): { lo?: 1 | -1; hi?: 1 | -1 } {
-  const m = mountedOn(v, id);
-  const t = v.textiles.find((x) => x.id === id);
-  const view = wallTextiles(v).find((x) => x.id === id);
-  const ends = cornerEnds(v).get(id);
-  if (!m || !t || !view || !ends) return {};
-  const [dx, dy] = wallDirection(m.wall);
-  const along = (p: Point) => (p[0] - m.wall.from[0]) * dx + (p[1] - m.wall.from[1]) * dy;
-  const out: { lo?: 1 | -1; hi?: 1 | -1 } = {};
-  for (const key of ['from', 'to'] as const) {
-    if (!ends[key]) continue;
-    const a = along(t[key]);
-    if (Math.abs(a - m.t0) < EPS) out.lo = a > view.from ? 1 : -1;
-    else out.hi = a < view.from + view.width ? 1 : -1;
-  }
-  return out;
 }
 
 /**

@@ -15,6 +15,7 @@ import { textileDoorPose, flipTextileDoor, flipTextileHinge, placeTextileDoor, r
 import type { Point, Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
+import { dot } from '../../../domain/geom'
 import type { P, PointerCtx } from './types'
 
 /** The wall module or empty stand edge the pen would act on. With `fine` (Shift or «Fin») on a wall: the 1000 module
@@ -128,8 +129,13 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
   let out = r.v
   if (flip.side) out = flipTextileDoor(out, r.door)
   if (flip.hinge) out = flipTextileHinge(out, r.door)
-  const clear = clearTextileSwing(out, r.door, floorBoxes)
-  return clear ? { v: clear, door: r.door, a: r.a, b: r.b } : { error: DOOR_NO_SWING }
+  // A section of its own (Bjørn 8.12.2026): it keeps its id and its decor, side A where it was in the plan
+  const back = dot(d.dir, n.dir) < 0
+  const { a: _a, b: _b, ...rec } = out.textileDoors!.find((x) => x.id === r.door)!
+  const kept = { ...rec, id, ...(back ? { ...(d.door.b ? { a: d.door.b } : {}), ...(d.door.a ? { b: d.door.a } : {}) } : { ...(d.door.a ? { a: d.door.a } : {}), ...(d.door.b ? { b: d.door.b } : {}) }) }
+  out = { ...out, textileDoors: out.textileDoors!.map((x) => (x.id === r.door ? kept : x)) }
+  const clear = clearTextileSwing(out, id, floorBoxes)
+  return clear ? { v: clear, door: id, a: r.a, b: r.b } : { error: DOOR_NO_SWING }
 }
 
 const NO_TEXTILE_DOOR = 'Døren kan ikke stå der'

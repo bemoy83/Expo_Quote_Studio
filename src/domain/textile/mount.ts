@@ -12,8 +12,8 @@ import { groupOf, groupSize, MAGNET } from '../joints';
 import type { FreeTextile, Point, TextileFace, TextileWall, Variant, Wall } from '../types';
 import { addFreeTextile, blocked, runLength, textileStep, wallClearance, type FaceKey } from './free';
 import { addTextileSpan, fitsFace, fullTextileHeight } from './inFrame';
-import { MOUNT_OFFSET, freeTextiles, mountedOn, onLine, wallTextiles, withOnWall } from './mounts';
-import { cornerEnds, same } from './corners';
+import { MOUNT_OFFSET, freeTextiles, mountedOn, nodeEnds, wallTextiles, withOnWall } from './mounts';
+import { joinedEnds, same } from './corners';
 import { removeTextile } from './edit';
 import { counterFaceNear, mountOnCounter } from './onCounter';
 import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
@@ -123,14 +123,17 @@ export function unmountDrag(v: Variant, rules: Rules, id: string, dx: number, dy
   return moveCornerGroup(v, rules, id, ox, oy) ?? takeOff(v, rules, id, ox, oy);
 }
 
-/** The textile walls joined to `id` through 92LTX corners, mounted or not, `id` first (X7). */
+/** The textile walls joined to `id` through corners (92LTX or 194), mounted or not, `id` first (X7). */
 function cornerGroup(v: Variant, id: string): string[] {
-  const corners = cornerEnds(v);
+  const corners = joinedEnds(v);
+  // Joined where they were drawn to meet (their nodes, X23), not where the profiles stand
+  const nodes = nodeEnds(v);
+  const at = (t: { id: string; from: Point; to: Point }) => nodes.get(t.id) ?? t;
   const out = [id];
   for (let i = 0; i < out.length; i++) {
-    const t = v.textiles.find((x) => x.id === out[i])!;
-    const ends = [t.from, t.to].filter((_, k) => corners.get(t.id)?.[k ? 'to' : 'from']);
-    for (const o of v.textiles) if (!out.includes(o.id) && ends.some((p) => same(o.from, p) || same(o.to, p))) out.push(o.id);
+    const t = at(v.textiles.find((x) => x.id === out[i])!);
+    const ends = [t.from, t.to].filter((_, k) => corners.get(out[i])?.[k ? 'to' : 'from']);
+    for (const o of v.textiles) if (!out.includes(o.id) && ends.some((p) => same(at(o).from, p) || same(at(o).to, p))) out.push(o.id);
   }
   return out;
 }
@@ -159,23 +162,16 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
     else my = 0;
   }
   if (Math.abs(mx) < EPS && Math.abs(my) < EPS) return null;
-  const corners = cornerEnds(v);
-  const views = new Map(wallTextiles(v).map((t) => [t.id, t]));
+  // Off a wall, every end stands at its node (X23): a frame's free end out to where its span ended on its centre line,
+  // a run drawn to a frame's end on to where that frame now ends, so the group stays joined as it stood
+  const nodes = nodeEnds(v);
   const moved = ids.map((tid): FreeTextile => {
     const t = v.textiles.find((x) => x.id === tid)!;
     const m = mountedOn(v, tid);
-    const view = views.get(tid);
     let { from, to } = t;
     // Moved by hand: no longer «Fyll veggen»
     let rest: FreeTextile = { ...t, fit: undefined };
-    if (m && view && off.has(tid)) {
-      // A free end out to where its span ended, on the frame's centre line
-      const [ux, uy] = wallDirection(m.wall);
-      const along = (p: Point) => (p[0] - m.wall.from[0]) * ux + (p[1] - m.wall.from[1]) * uy;
-      const out = (p: Point) => (along(p) < (along(t.from) + along(t.to)) / 2 ? view.from : view.from + view.width);
-      if (!corners.get(tid)?.from) from = onLine(m.wall, m.side, out(t.from));
-      if (!corners.get(tid)?.to) to = onLine(m.wall, m.side, out(t.to));
-    }
+    if (off.size) ({ from, to } = nodes.get(tid) ?? t);
     if (!m || off.has(tid)) {
       const { fit: _f, height: _h, ...free } = t;
       rest = { ...free, ...onFeet(t, rules) };
@@ -249,8 +245,8 @@ function takeOff(v: Variant, rules: Rules, id: string, ox: number, oy: number): 
  * (dx, dy) on the textile grid so that a run lies parallel to a system wall within the magnet: the magnet takes the
  * whole group across onto that wall's face, and each run that then stands along a wall is mounted there; into a corner
  * of system walls both arms are. A mounted run spans what it covers on its wall, its free ends on the nearest module
- * post, an end in a corner on the other run's line, so the 92LTX stays (X7); runs that stand out into the stand keep
- * their length and meet the frame at its end (joinFreeToFrames). Into a niche, an arm still within the magnet of a
+ * post, an end in a corner on the other run's line, so the corner stays (X7); runs that stand out into the stand keep
+ * their length and meet the frame at its node (X23). Into a niche, an arm still within the magnet of a
  * face goes onto it and the runs it meets stretch or shorten with it. Null when no wall catches it, or it is not such a
  * group; then it moves as M2 says. The error says why when the walls it would go on have no room for it.
  */

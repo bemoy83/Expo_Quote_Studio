@@ -2,6 +2,8 @@
 // domain/grips.ts): each kind of thing says here where its grips stand and what a drag of one stores. The pointer
 // (pointer/grip.ts), the hits (pointer/hits.ts), the preview (next.ts) and the drawing (layers/Grips.tsx) go through
 // this file only. To give a new kind of thing grips: add it to GripOn, gripsOf, dragGrip and gripHint.
+import { runEnds } from '../../calc/textile/ends';
+import { placeFrames } from '../../calc/textile/placement';
 import { productGrips } from '../products'
 import { openingsOf } from '../../domain/doorList';
 import { lengthKind } from '../../calc/textile/standard'
@@ -76,7 +78,7 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   const td = selection.textileDoorId ? textileDoors(v).find((x) => x.id === selection.textileDoorId) : undefined
   if (td) {
     const move: PlanGrip = { on: { type: 'door', door: 'textile', id: td.id }, kind: 'move', at: midOf(td.a, td.b) }
-    if (td.owner) return [move, ...turnGrips(v, { kind: 'textile', id: td.owner.id })]
+    if (td.jambs.length) return [move, ...turnGrips(v, { kind: 'textile', id: td.jambs[0].run.id })]
     const b = doorBox(td.a, td.b)
     return [move, { on: { type: 'turnDoor', id: td.id }, kind: 'rotate', at: [b.x1 + ROTATE_OUT, b.y1 + ROTATE_OUT] }]
   }
@@ -245,12 +247,12 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
 
 /** Byggeregel M6 for a textile door standing alone: its turn grip dragged round its middle, 90° a step. */
 function dragDoorTurn(v: Variant, id: string, p0: Point, q: Point): GripDraw | null {
-  const f = v.freeDoors?.find((x) => x.id === id)
+  const f = v.textileDoors?.find((x) => x.id === id)
   if (!f) return null
   const n = stepsOf(turnOf(midOf(f.from, f.to), p0, q), 90)
   const r = furthest(n, 0, (a) => (a ? turnFreeDoor(v, id, a) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }
-  const after = r.value.freeDoors!.find((x) => x.id === id)!
+  const after = r.value.textileDoors!.find((x) => x.id === id)!
   return { v: r.value, key: `turnDoor:${r.a}`, pill: { a: after.from, b: after.to, text: `${(((r.a * 90) % 360) + 360) % 360}°` }, select: { textileDoorId: id } }
 }
 
@@ -324,7 +326,7 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
   const after = line.run(r.value, on.id)!
   const L = Math.hypot(after.to[0] - after.from[0], after.to[1] - after.from[1])
   // Byggeregel X9: a free-standing frame says whether it is a standard length or cut
-  const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '').find((x) => x.textileId === on.id) : undefined
+  const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '', runEnds(r.value, rules, placeFrames(r.value, rules))).find((x) => x.textileId === on.id) : undefined
   const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))
   return { v: r.value, key: `${on.id}:${after.from}:${after.to}`, pill: { a: after.from, b: after.to, text: f ? `${mm(f.length / 1000)}${kind ? ` · ${kind}` : ''}` : mm(L) } }
 }
@@ -400,7 +402,7 @@ function dragTextileDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: 
   if (!d) return null
   const r = doorMoved(d.a, d.b, p0, q, (m) => moveTextileDoor(v, id, m, textileStepOf(fine, free)))
   if ('error' in r) return r
-  return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.freeDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
+  return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.textileDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
 }
 /** A room's grip dragged (R5): furniture it pushes into moved clear, as a release stores it; what the room gives up
  *  hatched, cell by cell; a door that had to move is told on release. */

@@ -1,8 +1,10 @@
-// Byggeregel X7: where two textile walls meet in a 92LTX corner. Two runs, on walls or on foot plates, whose ends meet
-// at a right angle at the same height share a corner post there; a 92LTX makes corners, never a T (Bjørn 21.11.2026).
+// Byggeregel X7: where two textile walls meet in a 92LTX corner. Two free-standing runs with textile on both faces whose
+// ends meet at a right angle at the same height share a corner post there (Bjørn 8.12.2026: perfect-corner only where
+// the corner is seen from outside too; every other corner is a 194, posts.ts); a 92LTX makes corners, never a T.
 // Read from where the runs stand, never stored. Pure, and free of how a run is mounted (mounts.ts uses it).
 import type { FreeTextile, Point, Variant } from '../types';
 import { postAt } from './posts';
+import { nodeEnds } from './mounts';
 import { samePoint } from '../geom';
 
 const EPS = 1e-6;
@@ -38,22 +40,26 @@ export interface CornerEnds {
   to?: Point;
 }
 
-const cache = new WeakMap<readonly FreeTextile[], Map<string, CornerEnds>>();
+type V = Pick<Variant, 'textiles' | 'walls' | 'objects'>;
+type Cache = WeakMap<readonly FreeTextile[], { walls: Variant['walls']; objects: Variant['objects']; out: Map<string, CornerEnds> }>;
+const cache92: Cache = new WeakMap();
+const cacheAll: Cache = new WeakMap();
 
-/** Every run's ends in a corner; the same map as long as the textiles are the same. */
-export function cornerEnds(v: Pick<Variant, 'textiles'>): Map<string, CornerEnds> {
+/** Every run's ends that meet another run's end at a right angle, with or (`posts`) without those at a 194. */
+function meetings(v: V, posts: boolean): Map<string, CornerEnds> {
+  const cache = posts ? cacheAll : cache92;
   const hit = cache.get(v.textiles);
-  if (hit) return hit;
+  if (hit && hit.walls === v.walls && hit.objects === v.objects) return hit.out;
   const out = new Map<string, CornerEnds>();
-  cache.set(v.textiles, out);
-  // Frames meet in a corner only at the same height, for now (Bjørn 21.11.2026)
-  const height = (t: FreeTextile) => t.height ?? null;
-  // A frame on a counter is never in a 92LTX corner (Byggeregel K24): it lies on the outside
-  const runs = v.textiles.filter((t) => !t.counter);
+  cache.set(v.textiles, { walls: v.walls, objects: v.objects, out });
+  // Read where the runs were drawn (a frame on a wall along the wall's line), so a run drawn to a frame's end meets it
+  const drawn = nodeEnds(v);
+  // A frame on a counter is never in a corner (Byggeregel K24): it lies on the outside
+  const runs = v.textiles.filter((t) => !t.counter).map((t) => ({ ...t, ...drawn.get(t.id) }));
   for (const t of runs) {
     const ends: CornerEnds = {};
     for (const o of runs) {
-      if (o.id === t.id || height(o) !== height(t)) continue;
+      if (o.id === t.id) continue;
       const c = contact(t, o);
       if (c.kind !== 'point') continue;
       const away = (p: Point): Point => {
@@ -61,8 +67,9 @@ export function cornerEnds(v: Pick<Variant, 'textiles'>): Map<string, CornerEnds
         const L = Math.hypot(o.to[0] - o.from[0], o.to[1] - o.from[1]) || 1;
         return [(far[0] - p[0]) / L, (far[1] - p[1]) / L];
       };
-      // A 194 stands there instead (Byggeregel X23)
-      if (postAt(v, c.p)) continue;
+      // A 194 stands there instead (Byggeregel X23): chosen, a door's jamb, or a corner that may not be a 92LTX (a frame
+      // on a wall, a face without textile, unequal heights)
+      if (!posts && postAt(v, c.p)) continue;
       if (same(t.from, c.p) && isEnd(o, c.p)) ends.from = away(c.p);
       if (same(t.to, c.p) && isEnd(o, c.p)) ends.to = away(c.p);
     }
@@ -71,10 +78,16 @@ export function cornerEnds(v: Pick<Variant, 'textiles'>): Map<string, CornerEnds
   return out;
 }
 
+/** Every run's ends in a 92LTX corner; the same map as long as the textiles and walls are the same. */
+export const cornerEnds = (v: V): Map<string, CornerEnds> => meetings(v, false);
+
+/** Every run's ends joined to another run's end at a right angle, on a 92LTX or a 194 (X7, X23): what a corner group
+ *  is made of, whatever profile stands in the corner. */
+export const joinedEnds = (v: V): Map<string, CornerEnds> => meetings(v, true);
 
 /** Byggeregel X7: textile wall `id` and every one joined to it through 92LTX corners, one after another (an L, a U). As
  *  only frames of the same height are joined, they change height together (X14). */
-export function cornerGroup(v: Pick<Variant, 'textiles'>, id: string): string[] {
+export function cornerGroup(v: V, id: string): string[] {
   const ends = cornerEnds(v);
   const out = [id];
   for (let i = 0; i < out.length; i++) {

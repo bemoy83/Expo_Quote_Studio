@@ -239,32 +239,19 @@ export interface Textile {
    *  where a mounted one does (the counter stands over its foot plates, K23): where it stands cannot tell them apart.
    *  It is mounted only while it also stands against a closed side of that counter. */
   counter?: string;
-  /** Byggeregel X21: a textile door after this run's end, in its line: the opening (`RECIPES.textileDoor`) runs from the
-   *  end to where the next run in line begins, whose end is the other jamb. One per end. */
-  doors?: TextileDoor[];
   /** Byggeregel X23: the ends of this run that stand at a 194 post rather than a 92LTX, chosen (Bjørn 6.12.2026: a
    *  four-way coupling point for a corner where seamless textile round the outside is not wanted). Stored on the run
    *  so it moves with it; a post is there when any run ending at the point has it. */
   posts?: ('from' | 'to')[];
 }
 
-/** Byggeregel X21: a door in a textile wall, stored on the run whose end is one jamb (Bjørn 6.12.2026). */
+/**
+ * Byggeregel X21/X23: a textile door, a section of its own (Bjørn 8.12.2026: own decor on leaf and header). `from`–`to`
+ * are its drawn points, one door module (1000 c/c) apart: the centres of its jambs. Each jamb is read from what stands
+ * at its point (domain/textile/door.ts): a textile wall ending there in line or in a corner, a 194, a Flex post, or a
+ * 194 of its own on a foot plate. Drawn in any order: a wall drawn later to one of its points is its jamb from then on.
+ */
 export interface TextileDoor {
-  end: 'from' | 'to';
-  /** The side the leaf swings to: 1 toward face A of the run it is stored on, −1 toward face B. Omitted: 1. */
-  swing?: 1 | -1;
-  /** The jamb it hangs on: 1 this run's end, −1 the other run's. Omitted: 1. */
-  hinge?: 1 | -1;
-  /** In a corner with no run in line (Bjørn 6.12.2026): the door's line turns off this run's end, 1 to its left, −1
-   *  to its right; the end is the corner point, and the swing is the side of the door's own line. Omitted: in line. */
-  turn?: 1 | -1;
-}
-
-/** Byggeregel X21/X23: a textile door standing on its own, before any textile wall reaches it (Bjørn 6.12.2026: draw
- *  in any order). `from`–`to` are its drawn points, one door module (1000 c/c) apart along a grid line; each jamb is a
- *  Flex post or a 194 of its own there. When a textile wall comes to end at one of its points, the door goes onto that
- *  wall (adoptDoors) and is stored as a TextileDoor from then on. */
-export interface FreeDoor {
   id: string;
   from: Point;
   to: Point;
@@ -272,6 +259,9 @@ export interface FreeDoor {
   swing?: 1 | -1;
   /** The jamb it hangs on: 1 at `from`, −1 at `to`. Omitted: 1. */
   hinge?: 1 | -1;
+  /** The textile on leaf and header, side A left of from → to (as a textile wall's faces). Omitted: print, no motif. */
+  a?: TextileFace;
+  b?: TextileFace;
 }
 
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall
@@ -416,8 +406,8 @@ export interface Variant {
   /** Byggeregel X22: rooms of textile walls (Bjørn 6.12.2026), read from where the walls stand; stored is only that it
    *  is a room and its name. Omitted = none. */
   textileRooms?: TextileRoom[];
-  /** Byggeregel X21: textile doors no textile wall reaches yet. Omitted = none. */
-  freeDoors?: FreeDoor[];
+  /** Byggeregel X21: textile doors, sections of their own between two drawn points. Omitted = none. */
+  textileDoors?: TextileDoor[];
   /** Flex doors and curtains, where they stand (read them on their walls with openingsOf). */
   doors: Door[];
   floor: Floor;

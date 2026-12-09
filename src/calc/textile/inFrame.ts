@@ -45,7 +45,7 @@ export interface FramePiece {
 }
 
 /** From each end of the span to the frame's edge, mm: the frame sits centred in its span (W = span − side − air). */
-export const frameInset = (s: InFrameParams) => (s.side + s.air) / 2;
+export { frameInset } from './common';
 
 /** A frame on a wall as a piece of the production: its one face with textile, read from the run's frame (runFrame). */
 export function wallPiece(x: RunFrame, spanMm: number): FramePiece {

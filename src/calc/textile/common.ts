@@ -121,3 +121,6 @@ export function bracePoints(len: number, splices: readonly number[], maxBrace: n
   return out;
 }
 
+
+/** How far a frame end at a post, or a free end, stands in from its point, mm: half the side deduction and the air (X2, X8). */
+export const frameInset = (s: InFrameParams) => (s.side + s.air) / 2;

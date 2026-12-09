@@ -9,9 +9,7 @@ import { faceAt, type FaceSide } from '../faces';
 import { addFreeTextile } from './free';
 import { wallDirection, wallLength } from '../grid';
 import type { Point, Variant, Wall } from '../types';
-import { MAGNET } from '../joints';
-import { cornerEnds } from './corners';
-import { MOUNT_INSET, wallTextiles } from './mounts';
+import { MOUNT_INSET } from './mounts';
 import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { minSpan, onSteps, STANDARD_STEP, type TextileStep } from './limits';
 import { dirOf, lengthOf, pointOut, r3 } from '../geom';
@@ -88,7 +86,6 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
     return 'error' in c ? c : { v: c.v, free: { id: c.id } };
   }
   if (step === 'standard') b = alongTo(a, b, onSteps(lengthOf({ from: a, to: b })));
-  [a, b] = toFrameEnd(v, a, b);
   const r = addFreeTextile(v, rules, a, b);
   if (!('error' in r)) return { v: r.v, free: { id: r.id } };
   // Stopped by a system wall or another textile wall: as far as it can stand from where the stroke started
@@ -136,36 +133,6 @@ function standardSpan(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kin
 
 /** The point `L` m from a toward b. */
 const alongTo = (a: Point, b: Point, L: number): Point => pointOut(a, lengthOf({ from: a, to: b }) > EPS ? dirOf({ from: a, to: b }) : [1, 0], L);
-
-/**
- * Byggeregler X11, M4: a free-standing stroke with an end within the magnet of the free end of a frame on a system
- * wall, at a right angle to it, drawn onto that end so the two meet at a 92LTX (X7). The stroke keeps its direction;
- * the other end only moves across with it. As drawn when no such end is near.
- */
-export function toFrameEnd(v: Variant, a: Point, b: Point): [Point, Point] {
-  const h = Math.abs(a[1] - b[1]) < EPS;
-  const corners = cornerEnds(v);
-  let best: [Point, Point] | null = null;
-  let bd = Infinity;
-  for (const t of wallTextiles(v)) {
-    const run = v.textiles.find((x) => x.id === t.id)!;
-    // The frame at a right angle to the stroke
-    if ((Math.abs(run.from[1] - run.to[1]) < EPS) === h) continue;
-    for (const key of ['from', 'to'] as const) {
-      if (corners.get(t.id)?.[key]) continue;
-      const q = run[key];
-      for (const [p, o] of [[a, b], [b, a]] as const) {
-        if (Math.abs(q[0] - p[0]) > MAGNET + EPS || Math.abs(q[1] - p[1]) > MAGNET + EPS) continue;
-        const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        if (d >= bd) continue;
-        bd = d;
-        const other: Point = h ? [o[0], q[1]] : [q[0], o[1]];
-        best = p === a ? [q, other] : [other, q];
-      }
-    }
-  }
-  return best ?? [a, b];
-}
 
 /**
  * The longest free-standing run from a toward b that can stand, in steps of the textile grid (Bjørn 6.11.2026: the

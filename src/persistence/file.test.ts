@@ -34,6 +34,31 @@ describe('sketch file', () => {
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toMatch(/eldre versjon/);
   });
+  it('opens version 9: textile doors stored on a run end become sections of their own (Byggeregel X21, 8.12.2026)', () => {
+    const f = JSON.parse(serialize(sketch()));
+    const old = {
+      ...f.varianter[0],
+      textiles: [
+        { id: 'f1', from: [1, 2], to: [2, 2], b: { fill: 'none' }, doors: [{ end: 'to', swing: -1, hinge: -1 }] },
+        { id: 'f2', from: [3, 2], to: [4, 2] },
+        // At a run's start the side was counted along the run: here the left of the door's way
+        { id: 's1', from: [6, 2], to: [8, 2], doors: [{ end: 'from', swing: -1 }] },
+      ],
+      freeDoors: [{ id: 'td1', from: [1, 4], to: [2, 4] }],
+      textileRooms: [{ id: 'tr1', door: 'f1:to', side: -1 }],
+    };
+    const res = parse(JSON.stringify({ ...f, versjon: 9, varianter: [old] }));
+    if (!res.ok) throw new Error(res.error);
+    const [v] = res.sketch.variants;
+    expect(v.textiles.every((t) => !('doors' in t))).toBe(true);
+    expect('freeDoors' in v).toBe(false);
+    expect(v.textileDoors).toEqual([
+      { id: 'td1', from: [2, 2], to: [3, 2], swing: -1, hinge: -1, b: { fill: 'none' } },
+      { id: 'td2', from: [6, 2], to: [5, 2], swing: 1 },
+      { id: 'td3', from: [1, 4], to: [2, 4] },
+    ]);
+    expect(v.textileRooms).toEqual([{ id: 'tr1', door: 'td1', side: -1 }]);
+  });
   it('refuses version 6, where a textile wall on a system wall had an address on it (X13)', () => {
     const f = JSON.parse(serialize(sketch()));
     const res = parse(JSON.stringify({ ...f, versjon: 6 }));

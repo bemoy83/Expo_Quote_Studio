@@ -22,31 +22,30 @@ import { QBtn, Sep } from '../quick/parts'
 import type { ChosenOf, PlanSelection } from '../selection'
 import { faceName } from '../wallDrawer/face'
 import { withNeighbour } from './notes'
-import { Colours, CornerButton, Motifs, MoveTools, type Content, type PillActions, type SecondFace } from './parts'
-import { joinCorner, letGoCorner } from '../../../domain/textile/cornerJoin'
-import { setTextilePost } from '../../../domain/textile/posts'
+import { Colours, Motifs, MoveTools, type Content, type PillActions, type SecondFace } from './parts'
+import { setTextilePost, type PostReason } from '../../../domain/textile/posts'
 
 
 const ratioOf = (p: PillActions, id?: string | null) => findMotif(p.motifs, id ?? undefined)?.ratio ?? 0
 
-/** Byggeregler X7, X10, M5: the pill on a corner between two frames on system walls: «Løs opp hjørnet» lets the 92LTX
- *  go (the frame on the shorter wall moves against the other's face), «Koble hjørnet» joins them again. */
-export function cornerPill(p: PillActions, c: ChosenOf<'corner'>): Content {
-  const { at, joined } = c.corner
-  return {
-    name: joined ? 'Hjørne · 92LTX' : 'Hjørne · løst opp',
-    meta: joined ? 'rammene deler stolpen' : 'rammen står inntil den andre',
-    body: <CornerButton joined={joined} onClick={() => p.onEdit((x) => (joined ? letGoCorner(x, at) : joinCorner(x, at)))} />,
-  }
+/** Why a corner can only be a 194 (Byggeregler X7, X23), as the pill says it. */
+const WHY: Record<PostReason, string> = {
+  wall: 'ramme på vegg',
+  oneSided: 'en side uten duk',
+  height: 'ulik høyde',
+  door: 'dørkarm',
+  tee: 'rammer møtes',
 }
 
-/** Byggeregel X23: the pill on a corner between textile walls on foot plates: a seamless 92LTX, or a 194 post the frames
- *  end against (a door's jamb there needs the 194). */
+/** Byggeregler X7, X23: the pill on a corner where textile walls end: a seamless 92LTX or a 194 post the frames end
+ *  against. The choice is there only where a 92LTX may stand (two free-standing walls with textile on both faces, the
+ *  same height; Bjørn 8.12.2026); elsewhere the pill says why it is a 194. */
 export function freeCornerPill(p: PillActions, c: ChosenOf<'freeCorner'>): Content {
   const { at, post, forced } = c.corner
+  const n = c.corner.ids.length
   return {
-    name: post ? (c.corner.ids.length > 2 ? 'Stolpe 194' : 'Hjørne · stolpe 194') : 'Hjørne · 92LTX',
-    meta: forced ? (c.corner.ids.length > 2 ? `${c.corner.ids.length} rammer møtes` : 'dørkarm') : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',
+    name: post ? (n > 2 ? 'Stolpe 194' : 'Hjørne · stolpe 194') : 'Hjørne · 92LTX',
+    meta: forced ? (forced === 'tee' ? `${n} rammer møtes` : WHY[forced]) : post ? 'rammene står mot stolpen' : 'sømløs tekstil rundt hjørnet',
     body: forced ? null : (
       <QBtn title={post ? 'Sømløst hjørne · rammene deler en 92LTX' : 'Stolpe 194 · rammene står mot stolpen, fireveis kobling'} label={post ? '92LTX' : 'Stolpe 194'} onClick={() => p.onEdit((x) => setTextilePost(x, at, !post))}>
         {post ? 'Sømløst hjørne' : 'Stolpe 194'}

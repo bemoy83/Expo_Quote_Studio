@@ -10,7 +10,8 @@ import { liftBeams } from '../beams/beamLift';
 import { variantBeams } from '../beams/beams';
 import { production } from './production';
 import { freeFrames } from './free';
-import { freeTrims, overlaps, placeFrames } from './placement';
+import { overlaps, placeFrames } from './placement';
+import { runEnds } from './ends';
 import { withTextiles } from '../../test/textiles';
 
 const CORNER: Stand = { width: 6, depth: 4, type: 'corner', cornerSide: 'right' };
@@ -79,7 +80,7 @@ describe('rammer i et innvendig hjørne (X10)', () => {
 describe('frittstående mot ramme (X11)', () => {
   // Row stand 6 × 4: back wall (0,0)–(6,0); a free-standing run from the back wall into the stand
   const run = free('f1', [3, 0], [3, 2]);
-  const frames = (v: Variant) => freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, '', freeTrims(v, RULES, placeFrames(v, RULES)));
+  const frames = (v: Variant) => freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, '', runEnds(v, RULES, placeFrames(v, RULES)));
 
   it('stops at the frame’s face, 60 mm from the wall line, and is that much shorter; the free end 15 mm in', () => {
     const v = variant(ROW, { textiles: [frame('t1', 'side-back', 2, 2), run] });

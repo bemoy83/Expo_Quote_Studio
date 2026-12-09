@@ -246,7 +246,17 @@ export function closeTextileRooms(before: Variant, after: Variant): { v: Variant
     for (const f of faces) x[f] = { ...x[f], fill: 'none' };
     return x;
   });
-  return { v: { ...after, textiles, textileRooms: [...(after.textileRooms ?? []), ...made] }, made, areas: fresh };
+  // Its doors too, sections of their own: the face toward the room (side A is left of the door's way)
+  const inDoor = new Map<string, Set<'a' | 'b'>>();
+  for (const a of fresh) for (const d of a.doors) inDoor.set(d.id, (inDoor.get(d.id) ?? new Set()).add(d.side === 1 ? 'a' : 'b'));
+  const doors = after.textileDoors?.map((d) => {
+    const faces = inDoor.get(d.id);
+    if (!faces) return d;
+    const x = { ...d };
+    for (const f of faces) x[f] = { ...x[f], fill: 'none' };
+    return x;
+  });
+  return { v: { ...after, textiles, ...(doors ? { textileDoors: doors } : {}), textileRooms: [...(after.textileRooms ?? []), ...made] }, made, areas: fresh };
 }
 
 /** Byggeregel X22: the room's name. */
@@ -264,6 +274,12 @@ export function removeTextileRoom(v: Variant, id: string): Variant {
   const kept = new Set(textileRooms(v).filter((x) => x.room.id !== id).flatMap((x) => x.area.runs.map((r) => r.id)));
   const gone = new Set(at.area.runs.map((r) => r.id).filter((r) => !kept.has(r)));
   const out: Variant = { ...v, textiles: v.textiles.filter((t) => !gone.has(t.id)) };
+  // Its doors, sections of their own, go with it, unless another room has them
+  const keptDoors = new Set(textileRooms(v).filter((x) => x.room.id !== id).flatMap((x) => x.area.doors.map((d) => d.id)));
+  const goneDoors = new Set(at.area.doors.map((d) => d.id).filter((d) => !keptDoors.has(d)));
+  const doors = (v.textileDoors ?? []).filter((d) => !goneDoors.has(d.id));
+  if (doors.length) out.textileDoors = doors;
+  else delete out.textileDoors;
   if (rest.length) out.textileRooms = rest;
   else delete out.textileRooms;
   return out;
