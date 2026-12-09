@@ -1,6 +1,7 @@
-// Byggeregel X21 (Bjørn 8.12.2026): a textile wall drawn off a frame on a stand wall. The frame on the system wall is
-// not a jamb yet (ikke-bygget), so the door pen refuses the corner instead of turning the wall back on itself or
-// standing its own 194 in that frame, and never lays a door along the frame.
+// Byggeregel X21, X23 (Bjørn 8.12.2026, 9.12.2026): a textile wall drawn off a frame on a stand wall. A door in the
+// corner wins: it stands its own 194 against the wall where the frame ended, and the frame on the wall ends at the
+// 194's face, as does the textile wall in line with the door. The pen never turns the wall back on itself, never lays a
+// door along the frame, and puts no 194 in the middle of a frame on the wall.
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../rules/rules';
 import { createVariant } from '../variant';
@@ -15,10 +16,11 @@ import { alongRun } from '../../calc/textile/free';
 import { settle } from '../../ui/edits';
 import type { FreeTextile, Variant } from '../types';
 
-/** 4 × 3 corner stand: a frame on the left stand wall from the front to 1 m, and a textile wall `arm` m to the right. */
-function lShape(arm: number): Variant {
+/** 4 × 3 corner stand: a frame on the left stand wall from the front to `frameTo` m, and a textile wall `arm` m to the
+ *  right from 1 m. */
+function lShape(arm: number, frameTo = 1): Variant {
   const v = createVariant('A', { width: 4, depth: 3, type: 'corner' });
-  const r1 = drawTextile(v, RULES, [0, 3], [0, 1], { x: 0.05, y: 3 }, 'metre');
+  const r1 = drawTextile(v, RULES, [0, 3], [0, frameTo], { x: 0.05, y: 3 }, 'metre');
   if ('error' in r1) throw new Error(r1.error);
   const r2 = drawTextile(r1.v, RULES, [0, 1], [arm, 1], { x: 0, y: 1 }, 'metre');
   if ('error' in r2) throw new Error(r2.error);
@@ -26,14 +28,42 @@ function lShape(arm: number): Variant {
 }
 
 describe('a textile door in the corner of a frame on a stand wall', () => {
-  it('is refused in a 1 m arm, never turning the arm back on itself', () => {
-    const v = lShape(1);
-    const arm = v.textiles.find((t) => t.id === 'ft1')!;
-    expect(placeTextileDoor(v, RULES, 'ft1', [0.5, 1])).toEqual({ error: 'Dør med karm i en tekstilramme på systemvegg er ikke bygget ennå' });
-    expect(arm.to[0]).toBeGreaterThan(arm.from[0]);
+  it('takes a 1 m arm whole: its own 194 against the wall, the frame on the wall ends at its face', () => {
+    const r = placeTextileDoor(lShape(1), RULES, 'ft1', [0.5, 1]);
+    if ('error' in r) throw new Error(r.error);
+    expect(r.v.textileDoors!.map((d) => [d.from, d.to])).toEqual([[[0, 1], [1, 1]]]);
+    expect(r.v.textiles.map((t) => t.id)).toEqual(['t1']);
+    const s = settle(r.v, () => 0);
+    const [d] = textileDoors(s);
+    expect(d.own[0]).toEqual([0.04, 1]);
+    expect(s.textiles.find((t) => t.id === 't1')!.from).toEqual([0.04, 1 + cornerJamb()]);
   });
-  it('is refused at the corner of a longer arm, no own 194 in the frame', () => {
-    expect(placeTextileDoor(lShape(3), RULES, 'ft1', [0.5, 1])).toHaveProperty('error');
+  it('goes into the corner of a longer arm: the rest of the arm stays, built on from the door (Bjørn 9.12.2026)', () => {
+    const r = placeTextileDoor(lShape(3), RULES, 'ft1', [0.5, 1]);
+    if ('error' in r) throw new Error(r.error);
+    const s = settle(r.v, () => 0);
+    expect(s.textiles.map((t) => [t.id, t.from, t.to])).toEqual([
+      ['t1', [0.04, 1.02], [0.04, 2.985]],
+      ['ft1', [1, 1], [3, 1]],
+    ]);
+    const [d] = textileDoors(s);
+    expect(d.own).toEqual([[0.04, 1]]);
+    expect(d.jambs.map((j) => j.run.id)).toEqual(['ft1']);
+    const res = calc(s, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    expect(res.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ origin: [1.04, 1], start: -20, length: 1965 });
+  });
+  it('is refused where the frame on the wall runs on past the corner: no 194 in the middle of it', () => {
+    expect(placeTextileDoor(lShape(1, 0), RULES, 'ft1', [0.5, 1])).toEqual({ error: 'Døren har ingen karm å henge i her' });
+  });
+  it('goes into the end of a textile wall drawn to a Flex wall, and hangs on its post', () => {
+    const v = drawTextile(createVariant('A', { width: 4, depth: 3, type: 'corner' }), RULES, [0, 1], [3, 1], { x: 0, y: 1 }, 'metre');
+    if ('error' in v) throw new Error(v.error);
+    const r = placeTextileDoor(v.v, RULES, 'ft1', [0.5, 1]);
+    if ('error' in r) throw new Error(r.error);
+    const [d] = textileDoors(r.v);
+    expect([d.door.from, d.door.to]).toEqual([[0, 1], [1, 1]]);
+    expect(d.posts).toEqual([[0, 1]]);
+    expect(settle(r.v, () => 0).textiles.map((t) => [t.from, t.to])).toEqual([[[1, 1], [3, 1]]]);
   });
   it('still stands in the middle of a longer arm', () => {
     expect(placeTextileDoor(lShape(3), RULES, 'ft1', [1.8, 1])).not.toHaveProperty('error');
@@ -105,3 +135,35 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     expect(textileDoorEnd(r.v, { x: 3, y: 0.3 })?.id).not.toMatch(/^end:ft2:to:-1/);
   });
 });
+
+describe('a 1 × 1 lager in the stand\'s corner with textile on both stand walls (Bjørn 9.12.2026: the door wins)', () => {
+  function lager(): Variant {
+    let v = createVariant('A', { width: 4, depth: 3, type: 'corner' });
+    for (const [a, b, at] of [
+      [[0, 0], [1, 0], { x: 0.5, y: 0.05 }],
+      [[0, 0], [0, 1], { x: 0.05, y: 0.5 }],
+      [[1, 0], [1, 1], { x: 1, y: 0.5 }],
+      [[0, 1], [1, 1], { x: 0.5, y: 1 }],
+    ] as const) {
+      const r = drawTextile(v, RULES, [a[0], a[1]], [b[0], b[1]], at, 'metre');
+      if ('error' in r) throw new Error(r.error);
+      v = r.v;
+    }
+    return v;
+  }
+  it('the door in the front stands its own 194 against the side wall, and the frame there ends at its face', () => {
+    const v = lager();
+    const front = v.textiles.find((t) => t.from[1] === 1 && t.to[1] === 1)!;
+    const r = placeTextileDoor(v, RULES, front.id, [0.5, 1]);
+    if ('error' in r) throw new Error(r.error);
+    const s = settle(r.v, () => 0);
+    const [d] = textileDoors(s);
+    expect(d.open).toBeUndefined();
+    expect(d.own).toEqual([[0.04, 1]]);
+    expect(d.jambs.map((j) => j.corner)).toEqual([true]);
+    const side = s.textiles.find((t) => t.from[0] === 0.04 && t.to[0] === 0.04)!;
+    expect(Math.max(side.from[1], side.to[1])).toBeCloseTo(1 - cornerJamb(), 6);
+    expect(textileAreas(s).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
+  });
+});
+

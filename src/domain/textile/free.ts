@@ -18,7 +18,7 @@ import { movedEnd, type RunEnd } from '../grips';
 import { counterTextiles, freeTextiles, standsFree, withOnFeet } from './mounts';
 import { onSpan } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
-import { doorEnds, textileDoors } from './door';
+import { doorEnds, drawnOpening, textileDoors } from './door';
 import { postAt } from './posts';
 
 export { cornerEnds, type CornerEnds };
@@ -107,9 +107,10 @@ export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 
     const gap = parallelGap(t, seg);
     if (gap !== null && gap > EPS && gap < clear - EPS) return 'Fotplatene treffer justeringsføttene på systemveggen · nærmere veggen monteres den på veggen';
   }
-  // Byggeregel X21: nothing stands in a door's opening (its own jambs end at it)
+  // Byggeregel X21: nothing stands in a door's opening (its own jambs end at it), as drawn: a door drawn to a system
+  // wall is built 40 mm back from it, and the run in line with it with it (X23)
   for (const d of textileDoors(v)) {
-    const c = contact(t, { from: d.a, to: d.b });
+    const c = contact(t, drawnOpening(d));
     if (c.kind === 'point' || (c.kind === 'line' && !c.touchOnly)) return 'Døråpningen i tekstilveggen er i veien';
   }
   // Runs in line are always joined into one, so at most two runs (at a right angle) can end at the same point

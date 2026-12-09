@@ -837,10 +837,12 @@ og flyttes inn i regelen når den bygges.
   en endring som stenger slaget snur døren, eller nektes om begge sider stenges.
   **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne, med
   hjørnepunktet som tegnet punkt. Trykkes pennen nærmere et
-  92LTX-hjørne enn en halv dør, settes døren inntil hjørnet, og biten av veggen mellom går bort; en vegg som er nøyaktig
-  én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. En ramme på systemvegg (eller på disk) er ikke
-  karm (Bjørn 8.12.2026): et hjørne mot en slik ramme avvises med beskjed, og ingen del av døren, heller ikke en egen
-  194, kan stå i rammen. En vegg kortere enn dørmodulen inn mot et hjørne avvises. **I en åpning** (Bjørn 6.12.2026): pennen treffer
+  hjørne (92LTX eller 194) eller en systemveggs linje enn en halv dør, settes døren inntil, og biten av veggen mellom
+  går bort; en vegg som er nøyaktig én dørmodul mellom to hjørner (et 1 × 1-lager), blir hele døren. Døren vinner
+  (Bjørn 9.12.2026): i et lager i standhjørnet med duk på standveggene står dørens egen 194 mot veggen der rammen på
+  veggen endte, og rammen på veggen kortes til 194-ens flate (se «194 mot veggen»). En ramme på systemvegg (eller på
+  disk) er aldri selv karm, og ingen del av døren kan stå midt i den. En vegg kortere enn dørmodulen inn mot et hjørne
+  avvises. **I en åpning** (Bjørn 6.12.2026): pennen treffer
   også en åpen side mellom to tekstilvegg-ender, i linje eller i hjørne, på minst én dørmodul (1000 mellom de tegnede
   punktene), så tre vegger tegnet rundt en 1 × 1 lukkes med døren. Er åpningen lengre, settes døren inntil enden
   nærmest der pennen trykkes, og resten fylles med tekstilvegg: veggen i linje forlenges fram til døren, eller en ny
@@ -904,7 +906,9 @@ og flyttes inn i regelen når den bygges.
   bygges den 40 mm lengre; står den i hjørne (en arm), bygges den flyttet ut, med hjørnet sitt og rammen på standveggen
   det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040, mens tegningen står på 1000, og neste
   vegg som tegnes i hele meter, kobler seg på. Står punktet på en Flex-stolpe med ledig flate mot døren, er stolpen
-  karmen; dekker en ramme på veggen stolpens flate, står 194-en mot veggen som midt i et felt. Kan ikke det som står i
+  karmen; dekker en ramme på veggen stolpens flate, står 194-en mot veggen som midt i et felt. Det som er tegnet, sjekkes
+  mot døråpningen slik den er tegnet: en tekstilvegg i linje med døren blir stående og bygges videre fra døren, selv
+  om døren bygges 40 mm ut fra veggen (Bjørn 9.12.2026). Kan ikke det som står i
   det andre punktet flyttes (en Flex-stolpe, flere vegger, eller en vegg i linje med armen i armens andre ende), er
   døren ikke bygget. Ingen ramme står inn i en
   annen ramme eller stolpe (Bjørn 8.12.2026): en ramme på veggen bak 194-en er så lang som det ledige spennet, og
