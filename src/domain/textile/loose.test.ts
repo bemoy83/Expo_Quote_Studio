@@ -24,17 +24,18 @@ const loosen = (v: Variant, p: Point, on = true) => settle(setLoose(v, at(v, p),
 const frame = (v: Variant, id: string) => res(v).production.free.find((f) => f.textileId === id)!;
 
 describe('Byggeregel X24: løs opp', () => {
-  it('a 92LTX corner let go: the shorter frame stands against the longer one, which runs on to its outer face', () => {
+  it('a 92LTX corner let go: the shorter frame stands against the longer one, clear of its foot plate', () => {
     const v: Variant = { ...island, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
     expect(cornerEnds(v).get('f')).toEqual({ to: [0, 1] });
     const l = loosen(v, [4, 2]);
     expect(l.textiles.map((t) => t.loose)).toEqual([['to'], ['from']]);
     expect(cornerEnds(l).get('f')).toEqual({});
     expect(res(l).production.cornerPosts).toEqual([]);
-    // 3 m: 15 in at its free end, on past the corner by half a frame depth; 2 m: stops half a depth short
-    const half = RULES.textile.depth * 500;
-    expect(frame(l, 'f').length).toBe(3000 - 15 + half);
-    expect(frame(l, 's')).toMatchObject({ length: 2000 - 15 - half, stopped: { from: true, to: false } });
+    // 3 m: a free end at the corner too; 2 m: stops where its plates are clear of the 3 m's plate at its end (740,
+    // 400 across: 200 from its centre line), with a plate of its own there (Bjørn 9.12.2026: a plate holds only its frame)
+    expect(frame(l, 'f').length).toBe(3000 - 2 * 15);
+    expect(frame(l, 's')).toMatchObject({ length: 2000 - 15 - 200, stopped: { from: true, to: false } });
+    expect(frame(l, 's').supports[0]).toBe(200);
     expect(at(l, [4, 2])).toMatchObject({ loose: true, canLoose: true });
     // «Koble»: the 92LTX again
     const back = loosen(l, [4, 2], false);
@@ -51,6 +52,8 @@ describe('Byggeregel X24: løs opp', () => {
       [[3, 2], [3, 4], ['from'], undefined],
     ]);
     expect(textilePosts(l).size).toBe(0);
+    // No plate of the 4 m wall where the branch meets it: the branch stands right against its face
+    expect(frame(l, l.textiles[0].id).supports).toEqual([485, 3485]);
     expect(frame(l, l.textiles[1].id)).toMatchObject({ stopped: { from: true, to: false }, length: 2000 - RULES.textile.depth * 500 - 15 });
     // «Koble»: split on a 194 again
     const back = loosen(l, [3, 2], false);
@@ -94,5 +97,12 @@ describe('Byggeregel X24: løs opp', () => {
     const f = frame(l, 'ft1');
     expect(f.stopped).toEqual({ from: true, to: false });
     expect(at(l, [0, 1])).toMatchObject({ loose: true, canLoose: true });
+  });
+  it('a branch let go where the wall running through has a plate stops clear of it (F2)', () => {
+    const v = draw(draw(island, [1, 2], [5, 2], { x: 1, y: 2 }), [1.5, 2], [1.5, 4], { x: 1.5, y: 4 });
+    const l = loosen(v, [1.5, 2]);
+    const [through, branch] = l.textiles;
+    expect(frame(l, through.id).supports).toEqual([485, 3485]);
+    expect(frame(l, branch.id)).toMatchObject({ stopped: { from: true, to: false }, length: 2000 - 200 - 15 });
   });
 });

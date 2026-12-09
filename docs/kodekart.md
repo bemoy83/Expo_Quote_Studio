@@ -185,7 +185,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   `plan/pill/wall.tsx`, valget `corner` i `selection.ts`. «Løs opp» (X24): `setLoose` i `cornerJoin.ts` lagrer
   `Textile.loose` (og `TextileWall.loose` for rammer på vegg); løse ender kobles ikke i `nodeEnds`, `coupleCorners`
   (`looseWallCorners` gir punktet tilbake), `posts`, `cornerEnds` eller `runJamb`, og `runEnds` (`calc/textile/ends.ts`)
-  bygger dem: den korteste står mot den andres flate, den andre går en halv rammedybde forbi.
+  bygger dem: den korteste stopper der fotplatene går klar av den andres (i en T etter veggens `supportPoints`), den andre får fri ende.
 - InFrame på systemvegg: `domain/textile/inFrame.ts` (ledige spenn, legge til, endre, flytte, `stretchFrame` for
   endegrepene, X12)
 - Høy tekstil (X14, X15): høyden opp til `rules.textile.maxHeight` i `updateTextile`; rammen i høyden (skjøtet stolpe,
