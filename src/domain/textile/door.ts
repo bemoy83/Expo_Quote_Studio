@@ -15,7 +15,7 @@ import type { FreeTextile, Point, Textile, TextileDoor, TextileFace, Variant } f
 import { wallHeight, type Rules } from '../../rules/rules';
 import { tooShort, type TextileStep } from './limits';
 import { contact, cornerEnds } from './corners';
-import { freeTextiles, mountedOn, nodeEnds, standsFree } from './mounts';
+import { freeTextiles, mountedOn, standsFree } from './mounts';
 import { doorShift, flexJambAt, wallAcross } from './doorShift';
 
 const EPS = 1e-6;
@@ -51,6 +51,14 @@ export interface DoorAt {
   /** A point on a system wall mid-felt or in a frame on a wall: nothing to hang on there (not built yet). */
   open?: boolean;
 }
+
+/** The opening as drawn: half a profile in from each of the door's points. What is drawn is checked against it; the
+ *  opening as built (`a`, `b`) may stand 40 mm back from a system wall (X23, doorShift.ts), where a run drawn in line
+ *  with the door still ends on the drawn point. */
+export const drawnOpening = (d: Pick<DoorAt, 'door' | 'dir'>): { from: Point; to: Point } => ({
+  from: pointOut(d.door.from, d.dir, cornerJamb()),
+  to: pointOut(d.door.to, d.dir, -cornerJamb()),
+});
 
 /** Is the door built: a jamb at each of its points? */
 export const doorBuilt = (d: Pick<DoorAt, 'open'>) => !d.open;
@@ -241,19 +249,14 @@ export function placeTextileDoor(
   return { ...r, a: d.a, b: d.b };
 }
 
-/** Why a door cannot go where its jamb would be a frame on a system wall (not built yet, docs/ikke-bygget.md). */
-const ON_FRAME = 'Dør med karm i en tekstilramme på systemvegg er ikke bygget ennå';
 const NO_JAMB = 'Døren har ingen karm å henge i her';
 
 /** The textile walls that do not stand free: frames on system walls (X13) and on counters (K24). The door pens do not
- *  hang doors on them yet, but nothing of a door may stand in them. */
+ *  hang doors on them, and nothing of a door may stand in them but its own 194 at a frame's end (X23). */
 const fixedRuns = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Textile[] => v.textiles.filter((t) => !standsFree(v, t.id));
 
-/** Does a frame on a system wall or a counter end at p, or run through it? */
+/** Every door's own 194s, where they stand. */
 export const ownPosts = (v: DoorScene): Point[] => textileDoors(v).flatMap((d) => d.own ?? []);
-
-const onFixed = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, p: Point, reach = 0.03) =>
-  fixedRuns(v).some((t) => distToSegment({ x: p[0], y: p[1] }, t.from, t.to) < reach - EPS);
 
 /** v with door from → to added, turned toward `aim` as a Flex door is (D-regler): its id and opening. */
 function withNewDoor(v: Variant, from: Point, to: Point, faces: Pick<TextileDoor, 'a' | 'b'>, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } {
@@ -293,8 +296,11 @@ function putTextileDoor(
   const min = rules.textile.minLength;
   const posts = postEnds(v, t);
   const k = cornerEnds(v).get(t.id) ?? {};
-  // A corner with a 92LTX or a 194 (Byggeregel X23)
-  const corner = { from: !!k.from || posts.from > 0, to: !!k.to || posts.to > 0 };
+  // A corner with a 92LTX or a 194 (Byggeregel X23), or an end drawn to a system wall's line, where the door hangs on a
+  // Flex post or stands its own 194 against the wall (Bjørn 9.12.2026: in a lager in the stand's corner the door wins,
+  // the walls coupled to it give way): less than half a door from it, the door goes into it
+  const toWall = (e: 'from' | 'to') => flexJambAt(v, t[e], endOut(t, e)) || wallAcross(v, t[e], endOut(t, e));
+  const corner = { from: !!k.from || posts.from > 0 || toWall('from'), to: !!k.to || posts.to > 0 || toWall('to') };
   const d = dirOf(t);
   const along = (q[0] - t.from[0]) * d[0] + (q[1] - t.from[1]) * d[1];
   const at = (x: number): Point => pointOut(t.from, d, x);
@@ -304,10 +310,6 @@ function putTextileDoor(
   const atFrom = !!corner.from && raw < M / 2;
   const atTo = !!corner.to && raw > L - M - M / 2;
   const short = { error: `Tekstilveggen er for kort til en dør · ${tooShort(rules).toLowerCase()} på hver side` };
-  // A corner with a frame on a system wall: that frame cannot be the jamb yet (ikke-bygget)
-  // Read at the end's node, so a run drawn to the wall's line where the frame ends counts too (X23)
-  const node = nodeEnds(v).get(t.id) ?? t;
-  if ((atFrom && onFixed(v, node.from)) || (atTo && onFixed(v, node.to))) return { error: ON_FRAME };
   let start: number;
   if (atFrom && atTo) {
     if (Math.abs(L - M) > EPS) return short;
@@ -385,7 +387,7 @@ function freeDoorFits(v: DoorScene & Pick<Variant, 'stand'>, from: Point, to: Po
   // Nothing of it in a frame on a system wall or a counter, not even its ends
   if (!fixedRuns(v).every((r) => contact(r, seg).kind === 'none')) return false;
   if (!v.walls.every((w) => wallModules(w).every((m) => endsOnly({ from: m.a, to: m.b })))) return false;
-  if (textileDoors(v).some((d) => { const k = contact({ from: d.a, to: d.b }, seg); return k.kind !== 'none' && !(k.kind === 'line' && k.touchOnly); })) return false;
+  if (textileDoors(v).some((d) => { const k = contact(drawnOpening(d), seg); return k.kind !== 'none' && !(k.kind === 'line' && k.touchOnly); })) return false;
   const u = dirOf(seg);
   return ([[from, [-u[0], -u[1]]], [to, u]] as [Point, Point][]).every(([p, o]) => flexJambAt(v, p, o) || clearOfWalls(v, p));
 }

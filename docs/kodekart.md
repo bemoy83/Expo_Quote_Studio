@@ -202,7 +202,8 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   linjen en frittstående vegg bygges på, lik den tegnede unntatt der en tekstildør er tegnet til en systemveggs linje
   (`doorShift` i `domain/textile/doorShift.ts`, X23: døren og veggen som er karmen bygges 40 mm tilbake, nodene med).
   Kalkylen (`freeFrames`, `endCuts`, `cornerPosts`) bygger på den, og `FreeFrame.origin` sier hvor; plan og 3D leser
-  rammen med `alongRun`
+  rammen med `alongRun`. Det tegnede sjekkes mot døråpningen som tegnet (`drawnOpening` i `domain/textile/door.ts`),
+  ikke mot den bygde
 - Grupper i 92LTX-hjørner og systemvegg (X13, M4), i `domain/textile/mount.ts`: `groupMountDrag` (magneten tar en
   fri gruppe inn på veggflaten, armene langs vegg monteres) og `moveCornerGroup` (hele hjørnet følger et drag av hvilken
   som helst arm; en ramme holder gruppen på veggen til draget går forbi magneten), begge fra `dragFreeTextile` i
