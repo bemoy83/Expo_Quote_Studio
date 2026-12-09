@@ -5,7 +5,7 @@
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
 import type { DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { doorBuilt, ownPostHeld, textileDoorPose, textileDoors } from '../../domain/textile/door';
+import { doorBuilt, textileDoorPose, textileDoors } from '../../domain/textile/door';
 import type { FaceKey } from '../../domain/textile/free';
 import { fullTextileHeight } from '../../domain/textile/inFrame';
 import type { Point, TextileFill, Variant } from '../../domain/types';
@@ -57,9 +57,8 @@ export interface TextileDoorBuild {
   header: DoorFrame;
   faces: DoorFace[];
   /** Byggeregel X23: the door's own 194s as its jambs, where nothing is there to couple to: as tall as the wall, each on
-   *  a foot plate 750 with its 795 in the centre channel (Bjørn 6.12.2026), mm; `floor` where a frame on a system wall
-   *  ends against it and holds it: no foot plate, on the floor (Bjørn 9.12.2026). */
-  own: { p: Point; H: number; floor?: true }[];
+   *  a foot plate 750 with its 795 in the centre channel (Bjørn 6.12.2026), mm. */
+  own: { p: Point; H: number }[];
 }
 
 const mm = (m: number) => Math.round(m * 1000);
@@ -122,7 +121,7 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         leaf,
         header,
         faces,
-        own: x.own.map((p) => ({ p, H: top, ...(ownPostHeld(v, p) ? { floor: true as const } : {}) })),
+        own: x.own.map((p) => ({ p, H: top })),
       },
     ];
   });

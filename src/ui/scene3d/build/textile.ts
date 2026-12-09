@@ -111,9 +111,9 @@ export function buildTextile(c: BuildContext) {
     const tag: Tag = t ? { layer: 'textile', pick: { textileId: t.id } } : { layer: 'textile' }
     const [ox, oy] = [d.b[0] - d.a[0], d.b[1] - d.a[1]]
     const L0 = Math.hypot(ox, oy) || 1
-    // Byggeregel X23: its own 194 stands on a foot plate 750 (80 along the door line, 500 across), unless a frame on a
-    // wall holds it (on the floor then); the post is drawn with the other 194s
-    for (const o of d.own.filter((x) => !x.floor)) {
+    // Byggeregel X23: its own 194 stands on a foot plate 750 (80 along the door line, 500 across); the post is drawn
+    // with the other 194s
+    for (const o of d.own) {
       const [x, y] = o.p
       along([x - (ox / L0) * 0.04, y - (oy / L0) * 0.04], [x + (ox / L0) * 0.04, y + (oy / L0) * 0.04], 0.08, PLATE, 0.5, 0, mat('textile', ALU, ALU_FINISH), { layer: 'textile' })
     }

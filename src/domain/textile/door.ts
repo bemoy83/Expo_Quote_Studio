@@ -101,7 +101,9 @@ function doorAt(v: DoorScene, runs: readonly FreeTextile[], d: TextileDoor): Doo
     else if (jamb) continue;
     else if (flexJambAt(v, p, o)) posts.push(p);
     else if (shift && wallAcross(v, p, o)) {
-      if (clearOfWalls(v, shift.post)) own.push(shift.post);
+      // A frame on the wall ending there shares the 194 with the door (X23): a coupled corner, held, no foot of its own
+      if (postAt(v, shift.post)) posts.push(shift.post);
+      else if (clearOfWalls(v, shift.post)) own.push(shift.post);
       else open = true;
     }
     else if (clearOfWalls(v, by(p))) own.push(by(p));
@@ -254,14 +256,6 @@ const NO_JAMB = 'Døren har ingen karm å henge i her';
 /** The textile walls that do not stand free: frames on system walls (X13) and on counters (K24). The door pens do not
  *  hang doors on them, and nothing of a door may stand in them but its own 194 at a frame's end (X23). */
 const fixedRuns = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Textile[] => v.textiles.filter((t) => !standsFree(v, t.id));
-
-/** Byggeregel X23 (Bjørn 9.12.2026): is a door's own 194 at p held by a frame on a system wall that ends against it?
- *  The frame is fastened to the wall and bolted to the 194, so the 194 stands on the floor without a foot plate, as a
- *  194 in an inner corner between frames on stand walls does. */
-export function ownPostHeld(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, p: Point): boolean {
-  const reach = cornerJamb() + 0.03;
-  return v.textiles.some((t) => !!mountedOn(v, t.id) && distToSegment({ x: p[0], y: p[1] }, t.from, t.to) < 0.03 && Math.min(lengthOf({ from: p, to: t.from }), lengthOf({ from: p, to: t.to })) < reach);
-}
 
 /** Every door's own 194s, where they stand. */
 export const ownPosts = (v: DoorScene): Point[] => textileDoors(v).flatMap((d) => d.own ?? []);

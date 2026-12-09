@@ -176,8 +176,8 @@ export function textileDoorLines(c: CalcContext): CalcLine[] {
   return [...byTop].map(([top, ds]) => {
     const artnr = ds[0].standard ? c.sys.textileDoor.standard : c.sys.textileDoor.tall;
     const uses = new Map<string, number>();
-    // Byggeregel X23: the door's own 194 with its foot plate goes with the door (none where a frame on a wall holds it)
-    const own = ds.flatMap((d) => d.own.flatMap((o) => [{ id: ITEM.textilePostM, qty: o.H / 1000 }, { id: ITEM.foot('750'), qty: o.floor ? 0 : 1 }]));
+    // Byggeregel X23: the door's own 194 with its foot plate goes with the door
+    const own = ds.flatMap((d) => d.own.flatMap((o) => [{ id: ITEM.textilePostM, qty: o.H / 1000 }, { id: ITEM.foot('750'), qty: 1 }]));
     for (const u of [...ds.flatMap((d) => [...frameUses(d.leaf.parts, r), ...frameUses(d.header.parts, r)]), ...own]) if (u.qty) uses.set(u.id, (uses.get(u.id) ?? 0) + u.qty);
     const line = c.line(artnr, ds.length, { ...c.built, quote: doorQuote(c, top, true) }, atHeight(c, [...uses].map(([id, qty]) => ({ id, qty })), top));
     return { ...line, ...(ds[0].standard ? {} : { meta: `til ${top} mm` }), drawn: [...new Set(ds.flatMap((d) => [d.textileId]))], ...(needsLift(top, c.pricing.height) ? { top } : {}) };
