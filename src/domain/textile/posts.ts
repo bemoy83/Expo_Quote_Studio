@@ -114,8 +114,9 @@ function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
   for (const [k, here] of at) {
     if (here.length < 2) continue;
     const [a, b] = [here[0].t, here[1].t];
+    // Three or more ends: a T or a cross, always on a 194 (a 92LTX makes corners only); two in line only where one is set
     if (here.length > 2 || !perpendicular(a, b)) {
-      if (want.has(k)) want.set(k, 'tee');
+      if (here.length > 2 || want.has(k)) want.set(k, 'tee');
       continue;
     }
     const why = cornerReason(v.walls, a, b);
@@ -133,9 +134,10 @@ function posts(v: V): Map<string, TextilePost & { ids: string[] }> {
     if (here.length < 2 && !(door && here.length && here.every((x) => onWall(v.walls, x.t)))) continue;
     // The node: where the centre lines of a frame on a wall and the run it meets cross; else the drawn point
     const mounted = here.filter((x) => onWall(v.walls, x.t));
-    const other = here.find((x) => x !== mounted[0]);
+    // The run meeting it at an angle (the other piece of a frame split by a T lies in line with it)
+    const other = (mounted.length ? here.find((x) => x !== mounted[0] && perpendicular(x.t, mounted[0].t)) : undefined) ?? here.find((x) => x !== mounted[0]);
     const node = mounted.length && other ? crossing(mounted[0].t[mounted[0].e], dirOf(mounted[0].t), (built.get(other.t.id) ?? other.t)[other.e], dirOf(other.t)) : null;
-    const p = node ?? (door && !other ? door : mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
+    const p = node ?? door ?? (mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
     out.set(k, { p, ends: here.length, ids: here.map((x) => x.t.id), ...(forced ? { forced } : {}) });
   }
   cache.set(v.textiles, { walls: v.walls, objects: v.objects, doors: v.textileDoors, out });

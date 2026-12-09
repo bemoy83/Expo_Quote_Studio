@@ -52,14 +52,17 @@ Sist gått gjennom mot `main` 8.12.2026.
   gjenskape i Chromium). Parkert denne runden.
 - **Rom av tekstilvegger** (X22, Bjørn 6.12.2026), det som gjenstår: grep på sidene og hjørnene som et Flex-rom (R8),
   skuff for rommet, og rommet på tilbudet. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
-- **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: T mot en ramme på systemvegg (i dag stopper den mot
-  rammens flate, X11) og egen hengselstolpe for dør mot systemvegg midt i et felt. Prisen på 194 er et eksempel.
+- **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: egen hengselstolpe for dør mot systemvegg midt i et felt,
+  og en dør som møter midten av en frittstående tekstilvegg (T med dør). To rammer på samme vegg som ble delt av en T,
+  blir ikke én igjen når T-en tas bort. Prisen på 194 er et eksempel.
+- **Hel duk over T** (Bjørn 9.12.2026): deles en tosidig vegg av en T, skal duken på motsatt side av T-en gå hel over
+  begge rammene og stolpen (én trykkfil), og gummilisten klippes 40 mm oppe og nede der duken krysser stolpen. I dag
+  har hver ramme sin egen duk.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En
   dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En tekstilvegg som møter åpningen i en
-  T (midt på veggen) er heller ikke karm. Dør i hjørnet der en tekstilvegg møter en ramme på standveggen som går videre
-  forbi hjørnet (rammen må deles rundt dørens 194, eller 194-en stå mot rammens flate); pennen avviser det i dag. En dør som står alene flytter ikke med en vegg den bare står inntil.
+  T (midt på veggen) er heller ikke karm. En dør som står alene flytter ikke med en vegg den bare står inntil.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 
 ## Disk og podie

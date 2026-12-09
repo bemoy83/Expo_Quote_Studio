@@ -58,8 +58,10 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     const res = calc(s, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
     expect(res.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ origin: [1.04, 1], start: -20, length: 1965 });
   });
-  it('is refused where the frame on the wall runs on past the corner: no 194 in the middle of it', () => {
-    expect(placeTextileDoor(lShape(1, 0), RULES, 'ft1', [0.5, 1])).toEqual({ error: 'Døren har ingen karm å henge i her' });
+  it('where the frame on the wall runs on past the corner, the T splits it on a 194 the door hangs on (Bjørn 9.12.2026)', () => {
+    const r = placeTextileDoor(settle(lShape(1, 0), () => 0), RULES, 'ft1', [0.5, 1]);
+    if ('error' in r) throw new Error(r.error);
+    expect(textileDoors(settle(r.v, () => 0))[0].posts).toEqual([[0.04, 1]]);
   });
   it('goes into the end of a textile wall drawn to a Flex wall, and hangs on its post', () => {
     const v = drawTextile(createVariant('A', { width: 4, depth: 3, type: 'corner' }), RULES, [0, 1], [3, 1], { x: 0, y: 1 }, 'metre');

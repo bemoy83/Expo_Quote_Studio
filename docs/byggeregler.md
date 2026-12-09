@@ -648,16 +648,19 @@ og flyttes inn i regelen når den bygges.
   flyttet ramme går forbi stolpen, så en takdrager som hviler der heves (T13). Vil ikke kunden ha det, kan rammemålet
   settes kortere i veggskuffen; da blir det en kapplengde (X9).
   *Bjørn 6.11.2026 og 21.11.2026 («det som skal unngås er overlapp av rammer») · `rules.textile.depth`, `rules.textile.inFrame` · kode `src/calc/textile/placement.ts` · test `src/calc/textile/placement.test.ts`*
-- **X11 Frittstående mot ramme.** En frittstående tekstilvegg som ender mot midten av en ramme på systemvegg (en T),
-  stopper mot rammens flate (60 mm fra veggens senterlinje) og står ikke inntil systemveggen der. Den blir like mye
-  kortere. Det er F1 for en ramme på vegg; uten ramme stopper den mot stolpene. Er den tegnet til systemveggens linje
+- **X11 Frittstående mot ramme.** En frittstående tekstilvegg eller en tekstildør som er tegnet til midten av en ramme på
+  systemvegg (en T), deler rammen i punktet (Bjørn 9.12.2026: en T deler alltid veggen som går gjennom). De to delene
+  og det som møter dem kobles på en 194 der senterlinjene møtes (X23), og hver ramme ender mot stolpens side. Ingen
+  ramme står utenpå en annen ramme: da blir rammens tekstilspor sperret, og alle tekstilspor skal være tilgjengelige for
+  montering og demontering (en myk regel). En T nærmere en rammeende enn den korteste rammen deler ikke rammen; der
+  stopper veggen mot rammens flate (F1). Uten ramme stopper den mot stolpene. Er den tegnet til systemveggens linje
   der en ramme på samme flate har sin ende (rammens spenn ender på løpets linje, som når begge er tegnet på rutenettet),
   i rett vinkel og ut på rammens side, er det et hjørne: de kobles i en node der senterlinjene møtes, og der står en 194
   (X7, X23). Ingenting flyttes (Bjørn 8.12.2026: rutenettet er bare hjelpelinjer): løpet blir stående der det er tegnet,
   og byggelaget regner ut at rammen i løpet går forbi veggens linje til 194-ens flate, og at rammen på veggen går til
   den andre flaten. Det gjelder uansett hvilken som ble tegnet først. Skisser fra før 8.12.2026, der løpet ble flyttet
   inn på rammens ende, kobles også. Planen tegner hjørnet der rammens strek ender.
-  *Bjørn 6.11.2026, 21.11.2026 og 8.12.2026 · kode `src/domain/textile/mounts.ts` (`nodeEnds`), `src/domain/textile/posts.ts`, `src/calc/textile/ends.ts` (`endCuts`), `src/calc/textile/placement.ts`, `src/calc/textile/free.ts`, `src/domain/joints.ts` (`magnet`), `src/ui/plan/layers/TextileLayer.tsx` · test `src/calc/textile/placement.test.ts`, `src/calc/textile/corners.test.ts`*
+  *Bjørn 6.11.2026, 21.11.2026, 8.12.2026 og 9.12.2026 · kode `src/domain/textile/tees.ts` (`splitFramesAtTees`), `src/domain/textile/mounts.ts` (`nodeEnds`), `src/domain/textile/posts.ts`, `src/calc/textile/ends.ts` (`endCuts`), `src/calc/textile/placement.ts`, `src/calc/textile/free.ts`, `src/domain/joints.ts` (`magnet`), `src/ui/plan/layers/TextileLayer.tsx` · test `src/calc/textile/placement.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X12 Endegrep på tekstilvegg.** En valgt frittstående tekstilvegg har grep på hver ende som ikke står i
   et 92LTX-hjørne, også en ende inntil en systemvegg (den står bare der, M1), i Velg og med Tekstil-pennen, som innervegger (V13): hele meter, standardlengder med Shift eller Fin, fri lengde med Alt eller Fri (X9), kontrollert som når den tegnes, og
   grunnen vises når det ikke går. En ramme på systemvegg har grep på begge ender, også en ende i et 92LTX-hjørne, i Velg
@@ -892,7 +895,8 @@ og flyttes inn i regelen når den bygges.
   1000 c/c mellom tegnede punkter. Valget lagres på rammenes ender (`Textile.posts`), så det følger med når de flyttes.
   **T og kryss** (Bjørn 6.12.2026: stolpen er et fireveis koblingspunkt): tegnes en tekstilvegg til midten av en annen,
   eller tvers over den, deles veggen som går gjennom i punktet, og alle endene der står mot en 194 (en 92LTX lager
-  bare hjørner). Stolpens kost deles likt på rammene som ender mot den. Tas veggen i T-en bort, blir de to i linje én
+  bare hjørner). Tre eller flere ender i ett punkt står alltid på en 194. Det gjelder også en ramme på systemvegg (X11).
+  Stolpens kost deles likt på rammene som ender mot den. Tas veggen i T-en bort, blir de to i linje én
   vegg igjen, uten stolpe.
   **Egen hengselstolpe** (Bjørn 6.12.2026): har døren verken tekstilvegg eller Flex-stolpe som andre karm, står en 194
   der, på en fotplate 750 med søylen 795 i senterkanalen (som 94), like høy som veggen. Tekstildør-pennen finner da

@@ -12,6 +12,7 @@ import { newFootClash } from '../calc/footPlates'
 import { newlyClosedRooms, wallsToRoom } from '../domain/enclosures'
 import { carryDecor } from '../domain/plateDecor'
 import { carryTextiles, freeTextiles, settleCorners } from '../domain/textile/mounts'
+import { splitFramesAtTees } from '../domain/textile/tees'
 import { carryCounterTextiles, settleCounterTextiles } from '../domain/textile/onCounter'
 import { framesInObjects, furnitureOnPlates } from '../domain/objects'
 import { clearFramedDecor } from '../domain/podiumDecor'
@@ -26,9 +27,9 @@ import { beamPostsOf } from '../calc/beams/beams'
 /** A decal's width over height, by motif; 0 for an unknown motif. */
 export const ratioFor = (motifs: Motif[] | undefined) => (id: string | undefined) => findMotif(motifs, id)?.ratio ?? 0
 
-/** The change with walls laid out round their doors (D8), fences round the takdrager posts in their line (V26), decor (none behind a frame on a counter, K24), frames in corners joined (X7) also with free-standing runs ending at them (X11), free-standing textile and shelves fitted to it, textile faces toward a near neighbour white (N1), and doors turned to a side with free floor (D7). */
+/** The change with walls laid out round their doors (D8), fences round the takdrager posts in their line (V26), decor (none behind a frame on a counter, K24), frames in corners joined (X7) also with free-standing runs ending at them (X11), a frame on a wall split where a run or a door meets its middle in a T (X23), free-standing textile and shelves fitted to it, textile faces toward a near neighbour white (N1), and doors turned to a side with free floor (D7). */
 export const settle = (x: Variant, ratio: (id: string | undefined) => number) =>
-  settleSwings(whiteToNeighbour(fitShelves(fitFreeTextiles(settleCorners(clearFramedDecor(settleCounterTextiles(fitDecor(laidWalls(x), rules, ratio)))), rules), rules), rules).v, place.swings, floorBoxes)
+  settleSwings(whiteToNeighbour(fitShelves(fitFreeTextiles(splitFramesAtTees(settleCorners(clearFramedDecor(settleCounterTextiles(fitDecor(laidWalls(x), rules, ratio)))), rules), rules), rules), rules).v, place.swings, floorBoxes)
 
 /** The walls laid round their doors (D8), then the fences round the takdrager posts standing in them (V26). */
 const laidWalls = (x: Variant) => {
