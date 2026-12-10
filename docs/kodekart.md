@@ -182,7 +182,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   (grupper som dras sammen). Rammer på vegg kobles i `coupleCorners` (i `withOnWall`) og leses tilbake i `cornerLine`,
   `settleCorners` i `ui/edits.ts` `settle`; enden mot en 194 kortes i `placeFrames`/`framePosts` og i `production`
   (`ProductionPiece.trim`). Hjørnepillen: `freeCorners` i `domain/textile/cornerJoin.ts`, `freeCornerPill` i
-  `plan/pill/wall.tsx`, valget `corner` i `selection.ts`. «Løs opp» (X24): `loosenCorner` i `calc/textile/loosen.ts` flytter rammen som viker av, så langt `runEnds` sier at den løse enden står inn, og faller tilbake på løs ende der flyttet hindres. `setLoose` i `cornerJoin.ts` lagrer
+  `plan/pill/wall.tsx`, valget `corner` i `selection.ts`. «Løs opp» (X24): `loosenCorner` i `calc/textile/loosen.ts` flytter rammen som viker av, så langt `runEnds` sier at den løse enden står inn, og faller tilbake på løs ende der flyttet hindres. `loosenFrame` (samme fil) er den andre inngangen: «Løsne» på en valgt frittstående ramme (`LoosenFrame` i `pill/parts.tsx`, `TextileActions.tsx`) løser hvert punkt `frameCouplings` gir, med rammen som `yielder` i `setLoose`. `setLoose` i `cornerJoin.ts` lagrer
   `Textile.loose` (og `TextileWall.loose` for rammer på vegg); løse ender kobles ikke i `nodeEnds`, `coupleCorners`
   (`looseWallCorners` gir punktet tilbake), `posts`, `cornerEnds` eller `runJamb`, og `runEnds` (`calc/textile/ends.ts`)
   bygger dem: den korteste stopper der fotplatene går klar av den andres (i en T etter veggens `supportPoints`), den andre får fri ende.

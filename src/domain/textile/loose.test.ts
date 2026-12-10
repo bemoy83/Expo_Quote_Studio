@@ -10,7 +10,7 @@ import { cornerEnds, cornerGroup } from './corners';
 import { calc } from '../../calc/calc';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { settle } from '../../ui/edits';
-import { loosenCorner } from '../../calc/textile/loosen';
+import { frameCouplings, loosenCorner, loosenFrame } from '../../calc/textile/loosen';
 import type { Point, Variant } from '../types';
 
 const res = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
@@ -151,5 +151,40 @@ describe('Byggeregel X24: løs opp moves the frame that yields off, its length k
     const l = off(v, [4, 2]);
     expect(l.textiles.find((t) => t.id === 's')).toMatchObject({ from: [4, 2], to: [4, 5], loose: ['from'] });
     expect(frame(l, 's')).toMatchObject({ stopped: { from: true, to: false } });
+  });
+});
+
+describe('Byggeregel M5, X24: «Løsne» on a frame lets all its couplings go, it yielding (Bjørn 10.12.2026)', () => {
+  it('the frame chosen yields, even the longer one, and its length is kept', () => {
+    const v: Variant = { ...island, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
+    expect(frameCouplings(v, 'f')).toHaveLength(1);
+    const l = settle(loosenFrame(v, RULES, 'f'), () => 0);
+    expect(l.textiles.map((t) => [t.id, t.from, t.to, t.loose])).toEqual([
+      ['f', [0.815, 2], [3.815, 2], undefined],
+      ['s', [4, 2], [4, 4], undefined],
+    ]);
+    expect(frameCouplings(l, 'f')).toEqual([]);
+  });
+  it('a U: the middle one let go at both ends, moved where it can, loose where it cannot', () => {
+    const v: Variant = {
+      ...island,
+      textiles: [
+        { id: 'l', from: [1, 3], to: [1, 1] },
+        { id: 'm', from: [1, 1], to: [3, 1] },
+        { id: 'r', from: [3, 1], to: [3, 3] },
+      ],
+    };
+    const l = settle(loosenFrame(v, RULES, 'm'), () => 0);
+    expect(frameCouplings(l, 'm')).toEqual([]);
+    expect(cornerEnds(l).get('m')).toEqual({});
+    expect(l.textiles.find((t) => t.id === 'm')).toMatchObject({ from: [1, 1], to: [3, 1], loose: ['from', 'to'] });
+  });
+  it('in a T, Løsne on the wall running through lets the branch go: the wall is one again', () => {
+    const v = draw(draw(island, [1, 2], [5, 2], { x: 1, y: 2 }), [3, 2], [3, 4], { x: 3, y: 4 });
+    const l = settle(loosenFrame(v, RULES, v.textiles[0].id), () => 0);
+    expect(l.textiles.map((t) => [t.from, t.to])).toEqual([
+      [[1, 2], [5, 2]],
+      [[3, 2.005], [3, 4.005]],
+    ]);
   });
 });

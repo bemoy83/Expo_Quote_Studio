@@ -960,6 +960,9 @@ og flyttes inn i regelen når den bygges.
   Ellers kobles de igjen ved å dra dem sammen (magnet, M4). En ramme mot en ramme sperrer sporet der, så det er en
   dårligere løsning enn koblet (X11). Der en dørkarm står, finnes ikke bryteren ennå (Bjørn 9.12.2026: bygget i
   motoren, skjult): er hjørnet løst opp, står døren alene på egne 194 på fotplate, og rammene står mot stolpens flate.
+  Det er én funksjon med to innganger (Bjørn 10.12.2026): «Løs opp» i hjørnepillen løser det ene punktet, og «Løsne» i
+  pillen eller skuffen til en valgt frittstående ramme løser alle punktene rammen har, med den valgte rammen som den som
+  viker (i en T viker likevel grenen, og veggen gjennom blir hel).
   *Bjørn 9.12.2026 og 10.12.2026 · kode `src/calc/textile/loosen.ts`, `src/domain/textile/cornerJoin.ts`, `src/calc/textile/ends.ts`, `src/domain/textile/mounts.ts`, `src/domain/textile/posts.ts`, `src/domain/textile/door.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/textile/loose.test.ts`, `src/domain/textile/tees.test.ts`*
 
 ## M · Magnet og kobling
@@ -997,14 +1000,16 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   omvendt, og aldri slik at en vegg legger seg langs en annen. Står en ende allerede mot noe, hopper ingenting. Slippes
   den der, er de koblet (M1); mens den står der, sier planen «Slipp for å koble». Med Løsne eller Alt slipper den forbi.
   *Bjørn 20.11.2026 og 21.11.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/mount.ts` · test `src/domain/joints.test.ts`*
-- **M5 Løsne.** «Løsne» i pillen på en innervegg som er koblet til noe, og på enhver frittstående tekstilvegg, er en innstilling
+- **M5 Løsne.** «Løsne» i pillen på en innervegg som er koblet til noe er en innstilling
   så lenge den er valgt: dra flytter da bare den, som om ingenting var koblet til, og hjørnet blir fri ende igjen. På PC
-  gjør Alt + dra det samme, og begge slipper forbi magneten (M4). På en tekstilvegg montert på vegg tar «Løsne» den av
-  veggen med en gang, så den står fritt foran veggen (X13).
+  gjør Alt + dra det samme for alle vegger, og slipper forbi magneten (M4). På en frittstående tekstilvegg løser «Løsne»
+  alle koblingene den har med en gang, med samme motor som «Løs opp» (X24), og den valgte rammen er den som viker i
+  hvert punkt (Bjørn 10.12.2026: én funksjon, to innganger). Knappen vises bare når rammen er koblet. På en tekstilvegg
+  montert på vegg tar «Løsne» den av veggen med en gang, så den står fritt foran veggen (X13).
   Hvert hjørne der tekstilvegger møtes, har sin egen pille: klikk på hjørnet. Den sier om det er en 92LTX eller en 194
   og hvorfor (ramme på vegg, en side uten duk, ulik høyde, dørkarm, rammer møtes), og har bryteren «Løs opp» / «Koble»
   (X24).
-  *Bjørn 20.11.2026, 21.11.2026 og 8.12.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/cornerJoin.ts` (`freeCorners`), `src/ui/plan/pill/wall.tsx`, `src/ui/plan/pointer/select.ts` · test `src/domain/joints.test.ts`, `src/calc/textile/corners.test.ts`*
+  *Bjørn 20.11.2026, 21.11.2026 og 8.12.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/cornerJoin.ts` (`freeCorners`), `src/calc/textile/loosen.ts` (`loosenFrame`), `src/ui/plan/pill/wall.tsx`, `src/ui/plan/pointer/select.ts` · test `src/domain/joints.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/loose.test.ts`*
 - **M6 Grep på vegger og tekstilvegger.** Innervegger og frittstående tekstilvegger har de samme grepene som disker,
   rom og møbler, i det felles grepsystemet: endegrep på frie ender (V13, X12; en ramme på systemvegg på begge ender), et hjørnegrep der to armer møtes, som
   flytter hjørnet så begge armene blir lengre eller kortere (resten som M3), og for en gruppe som står fritt et

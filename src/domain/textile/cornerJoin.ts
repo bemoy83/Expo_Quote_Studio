@@ -90,7 +90,14 @@ export function freeCorners(v: Variant): FreeCorner[] {
  * and the branch stands against it. Coupled again, the loose ends are cleared and a T split on its 194 again (a frame on
  * a wall by the settle, splitFramesAtTees).
  */
-export function setLoose(v: Variant, c: Pick<FreeCorner, 'at' | 'ends'>, on: boolean): Variant {
+export function setLoose(
+  v: Variant,
+  c: Pick<FreeCorner, 'at' | 'ends'>,
+  on: boolean,
+  /** The frame that yields, when one is chosen («Løsne» on it, M5): only its ends there are let go. In a T the branch
+   *  always yields; the wall running through cannot. */
+  yielder?: string,
+): Variant {
   const flag = (t: Textile, e: 'from' | 'to'): Textile => {
     const loose = on ? [...new Set([...(t.loose ?? []), e])] : (t.loose ?? []).filter((x) => x !== e);
     const posts = on ? (t.posts ?? []).filter((x) => x !== e) : t.posts;
@@ -110,7 +117,8 @@ export function setLoose(v: Variant, c: Pick<FreeCorner, 'at' | 'ends'>, on: boo
   // The two that run on through the point, if it is a T
   let pair: [End, End] | undefined;
   for (let i = 0; i < ends.length && !pair; i++) for (let j = i + 1; j < ends.length && !pair; j++) if (dot(way(ends[i]), way(ends[j])) < -0.5) pair = [ends[i], ends[j]];
-  const branches = pair ? ends.filter((x) => !pair!.includes(x)) : ends;
+  const all = pair ? ends.filter((x) => !pair!.includes(x)) : ends;
+  const branches = yielder && !pair && all.some((x) => x.id === yielder) ? all.filter((x) => x.id === yielder) : all;
   if (pair && !branches.length) return v;
   let next = v;
   if (pair) {
