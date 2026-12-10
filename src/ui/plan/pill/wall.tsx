@@ -25,6 +25,7 @@ import { withNeighbour } from './notes'
 import { Colours, Motifs, MoveTools, type Content, type PillActions, type SecondFace } from './parts'
 import { type PostReason } from '../../../domain/textile/posts'
 import { setLoose } from '../../../domain/textile/cornerJoin'
+import { loosenCorner } from '../../../calc/textile/loosen'
 
 
 const ratioOf = (p: PillActions, id?: string | null) => findMotif(p.motifs, id ?? undefined)?.ratio ?? 0
@@ -51,7 +52,7 @@ export function freeCornerPill(p: PillActions, c: ChosenOf<'freeCorner'>): Conte
       <QBtn
         title={loose ? 'Koble · rammene kobles i hjørnet igjen' : 'Løs opp · ingen kobling, rammen står mot den andres flate og stenger sporet der'}
         label={loose ? 'Koble' : 'Løs opp'}
-        onClick={() => p.onEdit((x) => setLoose(x, c.corner, !loose))}
+        onClick={() => p.onEdit((x) => (loose ? setLoose(x, c.corner, false) : loosenCorner(x, rules, c.corner)))}
       >
         {loose ? <Link size={15} /> : <Unlink size={15} />}
         {loose ? 'Koble' : 'Løs opp'}

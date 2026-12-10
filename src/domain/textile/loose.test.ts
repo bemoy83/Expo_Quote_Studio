@@ -6,10 +6,11 @@ import { createVariant } from '../variant';
 import { drawTextile } from './brush';
 import { freeCorners, setLoose } from './cornerJoin';
 import { textilePosts } from './posts';
-import { cornerEnds } from './corners';
+import { cornerEnds, cornerGroup } from './corners';
 import { calc } from '../../calc/calc';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { settle } from '../../ui/edits';
+import { loosenCorner } from '../../calc/textile/loosen';
 import type { Point, Variant } from '../types';
 
 const res = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
@@ -23,7 +24,7 @@ const at = (v: Variant, p: Point) => freeCorners(v).find((c) => Math.abs(c.at[0]
 const loosen = (v: Variant, p: Point, on = true) => settle(setLoose(v, at(v, p), on), () => 0);
 const frame = (v: Variant, id: string) => res(v).production.free.find((f) => f.textileId === id)!;
 
-describe('Byggeregel X24: løs opp', () => {
+describe('Byggeregel X24: loose ends, where a frame cannot move off', () => {
   it('a 92LTX corner let go: the shorter frame stands against the longer one, clear of its foot plate', () => {
     const v: Variant = { ...island, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
     expect(cornerEnds(v).get('f')).toEqual({ to: [0, 1] });
@@ -104,5 +105,51 @@ describe('Byggeregel X24: løs opp', () => {
     const [through, branch] = l.textiles;
     expect(frame(l, through.id).supports).toEqual([485, 3485]);
     expect(frame(l, branch.id)).toMatchObject({ stopped: { from: true, to: false }, length: 2000 - 200 - 15 });
+  });
+});
+
+describe('Byggeregel X24: løs opp moves the frame that yields off, its length kept (Bjørn 10.12.2026)', () => {
+  const off = (v: Variant, p: Point) => settle(loosenCorner(v, RULES, at(v, p)), () => 0);
+  it('a 92LTX corner: the shorter frame moves off clear of the other\'s foot plate, and both move on their own', () => {
+    const v: Variant = { ...island, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
+    const l = off(v, [4, 2]);
+    // 740 is 400 across: 200 from the 3 m's line, less the 15 its own free end stands in
+    expect(l.textiles.map((t) => [t.id, t.from, t.to, t.loose])).toEqual([
+      ['f', [1, 2], [4, 2], undefined],
+      ['s', [4, 2.185], [4, 4.185], undefined],
+    ]);
+    expect(cornerEnds(l).get('f')).toEqual({});
+    expect([frame(l, 'f').length, frame(l, 's').length]).toEqual([2970, 1970]);
+    expect(cornerGroup(l, 'f')).toEqual(['f']);
+    expect(freeCorners(l)).toEqual([]);
+  });
+  it('a T: the wall running through is one again, the branch moves off its face', () => {
+    const v = draw(draw(island, [1, 2], [5, 2], { x: 1, y: 2 }), [3, 2], [3, 4], { x: 3, y: 4 });
+    const l = off(v, [3, 2]);
+    const half = RULES.textile.depth / 2;
+    expect(l.textiles.map((t) => [t.from, t.to, t.loose])).toEqual([
+      [[1, 2], [5, 2], undefined],
+      [[3, 2 + half - 0.015], [3, 4 + half - 0.015], undefined],
+    ]);
+    expect(textilePosts(l).size).toBe(0);
+  });
+  it('a T where the wall running through has a plate: the branch moves clear of it', () => {
+    const v = draw(draw(island, [1, 2], [5, 2], { x: 1, y: 2 }), [1.5, 2], [1.5, 4], { x: 1.5, y: 4 });
+    const l = off(v, [1.5, 2]);
+    expect(l.textiles[1]).toMatchObject({ from: [1.5, 2.185], to: [1.5, 4.185] });
+  });
+  it('a free-standing wall coupled to a frame on a stand wall moves off its face', () => {
+    const corner = createVariant('A', { width: 4, depth: 3, type: 'corner' });
+    const v = draw(draw(corner, [0, 3], [0, 1], { x: 0.05, y: 2 }), [0, 1], [1, 1], { x: 0.5, y: 1 });
+    const l = off(v, [...textilePosts(v).values()][0].p);
+    expect(l.textiles.find((t) => t.id === 'ft1')).toMatchObject({ from: [0.045, 1], to: [1.045, 1] });
+    expect(l.textiles.every((t) => !t.loose)).toBe(true);
+    expect(textilePosts(l).size).toBe(0);
+  });
+  it('where it cannot move off (the stand\'s edge), its end stays loose and it is built shorter', () => {
+    const v: Variant = { ...island, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 5] }] };
+    const l = off(v, [4, 2]);
+    expect(l.textiles.find((t) => t.id === 's')).toMatchObject({ from: [4, 2], to: [4, 5], loose: ['from'] });
+    expect(frame(l, 's')).toMatchObject({ stopped: { from: true, to: false } });
   });
 });

@@ -945,21 +945,22 @@ og flyttes inn i regelen når den bygges.
   det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
   *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`*
 
-- **X24 Løs opp.** Hvert koblingspunkt mellom tekstilvegger har én bryter, «Løs opp» / «Koble», i hjørnepillen (Bjørn
-  9.12.2026): et hjørne eller en T, frittstående, på systemvegg eller mellom dem. Koblet er standard, og motoren velger
-  92LTX eller 194 (X7, X23). Løst opp kobles ingenting der, og ingen 92LTX eller 194 står der: den ene rammen står mot
-  den andres flate, som før (X11). I et hjørne viker den korteste rammen (like lange: den langs x står), og den andre får en
-  fri ende der. I en T blir veggen som går gjennom hel igjen (to
-  frittstående i linje blir én, de to delene av en ramme på vegg blir én), og grenen står mot den. En frittstående vegg
-  mot en ramme på vegg står mot rammens flate. Mellom rammer på to systemvegger flyttes rammen på den korteste veggen
-  inntil den andre (X10). «Koble» kobler igjen, og en T deles på en 194 igjen. En ramme mot en ramme sperrer sporet der,
-  så det er en dårligere løsning enn koblet (X11). Valget lagres på rammenes ender (`Textile.loose`), så det følger med
-  når de flyttes. Der en dørkarm står, finnes ikke bryteren ennå (Bjørn 9.12.2026: bygget i motoren, skjult): er hjørnet
-  løst opp, står døren alene på egne 194 på fotplate, og rammene står mot stolpens flate. En fotplate støtter bare rammen den er festet til (Bjørn 9.12.2026), så rammen som viker,
-  har sin egen fotplate i enden og stopper så langt unna at platene ikke treffer hverandre (F2): i et hjørne et halvt
-  platemål fra den andres senterlinje (200 mm med 740), i en T bare der veggen gjennom har en plate ved punktet, ellers
-  inntil flaten.
-  *Bjørn 9.12.2026 · kode `src/domain/textile/cornerJoin.ts`, `src/calc/textile/ends.ts`, `src/domain/textile/mounts.ts`, `src/domain/textile/posts.ts`, `src/domain/textile/door.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/textile/loose.test.ts`, `src/domain/textile/tees.test.ts`*
+- **X24 Løs opp.** Hvert koblingspunkt mellom tekstilvegger har én bryter, «Løs opp», i hjørnepillen (Bjørn 9.12.2026):
+  et hjørne eller en T, frittstående, på systemvegg eller mellom dem. Koblet er standard, og motoren velger 92LTX eller
+  194 (X7, X23). Løst opp er det som for en disk (Bjørn 10.12.2026): to ting som flyttes hver for seg. Rammen som
+  viker, flyttes av i tegningen langs seg selv, med samme tegnede lengde, og møter da ingenting: den kobles ikke, og
+  ingen 92LTX eller 194 står der. I et hjørne viker den korteste rammen (like lange: den langs x står). I en T blir
+  veggen som går gjennom hel igjen (to frittstående i linje blir én, de to delene av en ramme på vegg blir én), og
+  grenen viker. En frittstående vegg viker for en ramme på vegg. Den flyttes så langt at den står klar: en fotplate
+  støtter bare rammen den er festet til (Bjørn 9.12.2026), så platene treffer ikke hverandre (F2). I et hjørne står den
+  et halvt platemål fra den andres senterlinje (200 mm med 740), i en T bare der veggen gjennom har en plate ved
+  punktet, ellers inntil flaten; mot en ramme på vegg inntil rammens flate. Hindrer noe flyttet (en vegg, en annen
+  tekstilvegg, standens kant), står den der den er, med enden løs (`Textile.loose`), og bygges så mye kortere. Mellom
+  rammer på to systemvegger flyttes rammen på den korteste veggen inntil den andre (X10), og pillen har «Koble» der.
+  Ellers kobles de igjen ved å dra dem sammen (magnet, M4). En ramme mot en ramme sperrer sporet der, så det er en
+  dårligere løsning enn koblet (X11). Der en dørkarm står, finnes ikke bryteren ennå (Bjørn 9.12.2026: bygget i
+  motoren, skjult): er hjørnet løst opp, står døren alene på egne 194 på fotplate, og rammene står mot stolpens flate.
+  *Bjørn 9.12.2026 og 10.12.2026 · kode `src/calc/textile/loosen.ts`, `src/domain/textile/cornerJoin.ts`, `src/calc/textile/ends.ts`, `src/domain/textile/mounts.ts`, `src/domain/textile/posts.ts`, `src/domain/textile/door.ts`, `src/ui/plan/pill/wall.tsx` · test `src/domain/textile/loose.test.ts`, `src/domain/textile/tees.test.ts`*
 
 ## M · Magnet og kobling
 
