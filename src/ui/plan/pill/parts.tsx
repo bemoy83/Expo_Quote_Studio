@@ -7,6 +7,8 @@ import { groupOf, groupSize, type Part } from '../../../domain/joints'
 import type { Motif, Variant } from '../../../domain/types'
 import { FinBtn, MotifRow, QBtn, Sep, Sw } from '../quick/parts'
 import { turnPart } from '../turn'
+import { frameCouplings, loosenFrame } from '../../../calc/textile/loosen'
+import { rules } from '../../env'
 import { ralSwatches } from '../swatches'
 import type { PlanSelection } from '../selection'
 
@@ -78,13 +80,28 @@ export function MoveTools({ p, part }: { p: PillActions; part: Part }) {
   )
 }
 
+/** Byggeregel M5, X24 «Løsne» on a free-standing textile wall (Bjørn 10.12.2026: one function with «Løs opp» on a
+ *  corner): every coupling of it let go at once, it yielding at each; then it moves on its own. Only where it is coupled. */
+function LoosenFrame({ p, id }: { p: PillActions; id: string }) {
+  if (!frameCouplings(p.v, id).length) return null
+  return (
+    <>
+      <Sep />
+      <QBtn title="Løsne · alle koblingene løses opp, rammen flyttes klar og står for seg" label="Løsne" onClick={() => p.onEdit((x) => loosenFrame(x, rules, id))}>
+        <Unlink size={15} />
+        Løsne
+      </QBtn>
+    </>
+  )
+}
+
 /** «Løsne» (Byggeregel M5) on an inner wall joined to something, and on every free-standing textile wall: a setting
  *  while it stays chosen, its drags then move it alone, out of the group and past the magnet (as Alt + dra on desktop).
  *  None on a wall that stands alone. */
 export function LooseBtn({ p, part }: { p: PillActions; part: Part }) {
+  if (part.kind === 'textile') return <LoosenFrame p={p} id={part.id} />
   const g = groupOf(p.v, part)
-  // A textile wall always has it: it also lets the drag past the magnet that would mount it on a wall (M4)
-  if (part.kind !== 'textile' && groupSize(g) < 2 && !g.anchored) return null
+  if (groupSize(g) < 2 && !g.anchored) return null
   const on = !!p.selection.loose
   return (
     <>

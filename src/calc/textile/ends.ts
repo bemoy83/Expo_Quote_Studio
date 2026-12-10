@@ -113,7 +113,9 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
       // 9.12.2026), so the one standing against stops where its plates are clear of the other's (F2)
       const corner = a < EPS || a > L - EPS;
       const mine = runLength(t);
-      const yields = !corner || mine < L - EPS || (Math.abs(mine - L) < EPS && Math.abs(away[0]) < EPS);
+      // Only this end let go (the frame chosen to yield, «Løsne» on it): it yields
+      const theirs = (o.loose ?? []).some((x) => Math.abs(o[x][0] - p[0]) < EPS && Math.abs(o[x][1] - p[1]) < EPS);
+      const yields = !corner || !theirs || mine < L - EPS || (Math.abs(mine - L) < EPS && Math.abs(away[0]) < EPS);
       if (!yields) return { kind: 'free', profile: SYSTEM.frame, trim: gap, held: false, braced: false };
       if (!corner) tees.push({ id: t.id, e, through: o.id, p });
       // The other's free end has a plate right at it: clear of its width

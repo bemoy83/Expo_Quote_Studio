@@ -1,6 +1,6 @@
 // What the pill on a textile wall does that its settings do not (Byggeregler X13, M5, M6), in the drawer's foot as
 // well, so the drawer has what the pill has (docs/pille-og-skuff.md): on a wall «Løsne» from it and its 92LTX corners;
-// on foot plates Roter and «Løsne» from its group. The standard lengths (X9) stay in the pill, the drawer has Lengde.
+// on foot plates Roter and «Løsne», every coupling let go (X24). The standard lengths (X9) stay in the pill, the drawer has Lengde.
 import { RotateCw, Unlink } from 'lucide-react'
 import { loosenMounted } from '../../domain/textile/mount'
 import { mountedOn } from '../../domain/textile/mounts'
@@ -9,6 +9,7 @@ import { Button } from '../controls'
 import { rules } from '../env'
 import type { PlanSelection } from './selection'
 import { turnPart } from './turn'
+import { frameCouplings, loosenFrame } from '../../calc/textile/loosen'
 
 export function TextileActions(p: {
   v: Variant
@@ -35,21 +36,17 @@ export function TextileActions(p: {
       </>
     )
   }
-  const loose = !!p.selection.loose
+  const coupled = frameCouplings(v, id).length > 0
   return (
     <>
-      <Button variant="ghost" icon={RotateCw} title="Roter 90° om midten (R)" onClick={() => turnPart(p, { kind: 'textile', id }, loose)}>
+      <Button variant="ghost" icon={RotateCw} title="Roter 90° om midten (R)" onClick={() => turnPart(p, { kind: 'textile', id }, false)}>
         Roter
       </Button>
-      <Button
-        variant="ghost"
-        icon={Unlink}
-        aria-pressed={loose}
-        title={loose ? 'Dra flytter bare denne, forbi magneten · trykk for å flytte med det den er koblet til' : 'Løsne: dra flytter bare denne, ut av det den er koblet til og forbi magneten · på desktop også Alt + dra'}
-        onClick={() => p.onSelect({ ...p.selection, loose: !loose })}
-      >
-        Løsne
-      </Button>
+      {coupled && (
+        <Button variant="ghost" icon={Unlink} title="Løsne · alle koblingene løses opp, rammen flyttes klar og står for seg" onClick={() => p.onEdit((x) => loosenFrame(x, rules, id))}>
+          Løsne
+        </Button>
+      )}
     </>
   )
 }
