@@ -17,8 +17,8 @@ import { footprintBox, objectBoxes, objectFootprint, rotateObject, setMembers, s
 import { toPlan } from '../../domain/counterShape'
 import { podiumLinks } from '../../domain/podiumLinks'
 import { bounds, CELL, labelRect } from '../../domain/outline'
-import { areaGone, areaGrips } from '../../domain/areaGrips'
-import { gripRoom, ROOM_NO_ROOM, type RoomGrip } from '../../domain/roomGrips'
+import { areaGone, areaGrips, type AreaGrip } from '../../domain/areaGrips'
+import { gripRoom, ROOM_NO_ROOM } from '../../domain/roomGrips'
 import { roomById, roomProfile } from '../../domain/areas'
 import { NO_ROOM } from '../../domain/podiums'
 import { gripPodium, podiumGrips, type PodiumGrip } from '../../domain/podiumGrips'
@@ -39,7 +39,7 @@ import { LINE_ENDS, type LineEnds, type LineKind } from './lineEnds'
 export type GripOn =
   | { type: 'podium'; id: string; grip: PodiumGrip }
   /** A side or a box corner of a room (R8), whatever walls it has. */
-  | { type: 'room'; id: string; grip: RoomGrip }
+  | { type: 'room'; id: string; grip: AreaGrip }
   /** The middle of a room or a piece of furniture (a counter too): moves it, as dragging it in Velg does (Bjørn
    *  15.11.2026: also without Velg). */
   | { type: 'move'; what: 'room' | 'object' | 'wall' | 'textile' | 'beam'; id: string }

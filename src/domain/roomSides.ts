@@ -5,9 +5,11 @@
 // outside, M3) grows or shrinks; a door on another side keeps its place (R5). A side that is a stand wall, or a wall
 // another room has too, stays where it stands: dragged, a wall of the room's door's profile is drawn where it went (a
 // system wall for a Flex door, a free-standing textile wall for a textile door), and a side dragged back onto a wall's
-// line goes again. Pure, plan m.
+// line goes again. The room moved whole (R4) is the same, one axis at a time: its doors go along, a side on a wall
+// running on past its corners stays (the room slides along it, splitting it in a T where its walls meet it), and what
+// was split where the room stood is whole again. Pure, plan m.
 import { outlineSide } from './outline';
-import { onStand, r3 } from './geom';
+import { lengthOf as runLen, onStand, r3, samePoint } from './geom';
 import { sideAlongX, insideOf, type SideMove } from './areaGrips';
 import type { Rules } from '../rules/rules';
 import type { Door, FreeTextile, Point, TextileDoor, Variant, Wall } from './types';
@@ -81,8 +83,7 @@ const kept = (a: Seg, b: Seg) =>
 /** Do the two segments lie on one line (axis-aligned)? */
 const inLine = ([a, b]: Seg, [c, d]: Seg) =>
   Math.abs(a[0] - b[0]) < EPS ? [c, d].every((p) => Math.abs(p[0] - a[0]) < EPS) : [c, d].every((p) => Math.abs(p[1] - a[1]) < EPS);
-const lengthOf = ([a, b]: Seg) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-const samePoint = (p: Point, q: Point) => p[0] === q[0] && p[1] === q[1];
+const lengthOf = ([from, to]: Seg) => runLen({ from, to });
 const onGrid = (p: Point) => p.every((x) => Math.abs(x / GRID - Math.round(x / GRID)) < 1e-6);
 
 /** The foot of p on side s when p stands on it or within `reach` across it, inside its ends. */
@@ -251,31 +252,11 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   };
   const nextTd = tdoors.map((d): TextileDoor => along(d));
   const nextDoors = v.doors.map((d): Door => along(d));
-  // A side that stays drawn anew where it went, as the room's door's profile: the room on face A as the outline runs
-  const profile = roomProfile(at);
-  const plates = new Map<string, number>();
-  for (const w of at.area.walls) {
-    const p = !w.stand && v.walls.find((x) => x.id === w.wallId)?.plate;
-    if (p) plates.set(p, (plates.get(p) ?? 0) + 1);
-  }
-  const plate = [...plates].sort((a, b) => b[1] - a[1])[0]?.[0];
-  const textileIds = v.textiles.map((t) => t.id);
-  const wallIds = v.walls.map((w) => w.id);
-  for (const { s, shift } of sides.filter((x) => x.wall)) {
-    const from: Point = [r3(s[0][0] + shift[0]), r3(s[0][1] + shift[1])];
-    const end: Point = [r3(s[1][0] + shift[0]), r3(s[1][1] + shift[1])];
-    if (!onStand(v.stand, from, end)) return null;
-    if (profile === 'textile') {
-      const tid = nextId(textileIds, 'ft');
-      textileIds.push(tid);
-      moved.push({ id: tid, from, to: end, a: { fill: 'none' } });
-    } else {
-      if (!onGrid(from) || !onGrid(end)) return null;
-      const wid = nextId(wallIds, 'w');
-      wallIds.push(wid);
-      walls.push({ id: wid, from, to: end, ...(plate ? { plate } : {}) });
-    }
-  }
+  // A side that stays drawn anew where it went, as the room's door's profile
+  const drawn = drawnSides(v, at, sides.filter((x) => x.wall));
+  if (!drawn) return null;
+  moved.push(...drawn.textiles);
+  walls.push(...drawn.walls);
   // A side dragged onto the line of a wall that stays goes: that wall is the side again (R1)
   const still: Seg[] = builtModules(v)
     .filter((m) => !changed.has(m.wallId))
@@ -338,6 +319,38 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   if (all.some((t) => fresh.has(t.id) && blocked(next, rules, t, all.filter((o) => o.id !== t.id)))) return null;
   const after = new Set(rooms(next).map((x) => x.room.id));
   return after.has(id) && others.every((o) => after.has(o.room.id)) ? next : null;
+}
+
+/** The sides that stay, drawn anew where they went as the room's door's profile: a free-standing textile wall (the room
+ *  on face A as the outline runs, face A none) or a system wall on the grid with the plate most of the room's own walls
+ *  have. Null when one would leave the stand or the grid. */
+function drawnSides(v: Variant, at: RoomAt, sides: readonly Move[]): { textiles: FreeTextile[]; walls: Wall[] } | null {
+  const profile = roomProfile(at);
+  const plates = new Map<string, number>();
+  for (const w of at.area.walls) {
+    const p = !w.stand && v.walls.find((x) => x.id === w.wallId)?.plate;
+    if (p) plates.set(p, (plates.get(p) ?? 0) + 1);
+  }
+  const plate = [...plates].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const textileIds = v.textiles.map((t) => t.id);
+  const wallIds = v.walls.map((w) => w.id);
+  const out: { textiles: FreeTextile[]; walls: Wall[] } = { textiles: [], walls: [] };
+  for (const { s, shift } of sides) {
+    const from: Point = [r3(s[0][0] + shift[0]), r3(s[0][1] + shift[1])];
+    const end: Point = [r3(s[1][0] + shift[0]), r3(s[1][1] + shift[1])];
+    if (!onStand(v.stand, from, end)) return null;
+    if (profile === 'textile') {
+      const id = nextId(textileIds, 'ft');
+      textileIds.push(id);
+      out.textiles.push({ id, from, to: end, a: { fill: 'none' } });
+    } else {
+      if (!onGrid(from) || !onGrid(end)) return null;
+      const id = nextId(wallIds, 'w');
+      wallIds.push(id);
+      out.walls.push({ id, from, to: end, ...(plate ? { plate } : {}) });
+    }
+  }
+  return out;
 }
 
 /** The two free-standing textile walls in line that end at p, and nothing else there, one again: the first keeping its
