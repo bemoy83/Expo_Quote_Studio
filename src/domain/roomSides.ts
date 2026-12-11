@@ -11,10 +11,11 @@ import { onStand, r3 } from './geom';
 import { sideAlongX, insideOf, type SideMove } from './areaGrips';
 import type { Rules } from '../rules/rules';
 import type { Door, FreeTextile, Point, TextileDoor, Variant, Wall } from './types';
-import { freeTextiles, mountedOn, withOnFeet } from './textile/mounts';
+import { freeTextiles, mountedOn, wallTextiles, withOnFeet, withOnWall } from './textile/mounts';
 import { blocked, runLength } from './textile/free';
 import { cornerJamb } from './textile/posts';
 import { builtModules, isStandWall } from './walls';
+import { pointAlong } from './grid';
 import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
 import { roomById, roomProfile, rooms, type RoomAt } from './areas';
@@ -76,6 +77,9 @@ function wholeLine(s: Seg, segs: Seg[]): Seg {
 const kept = (a: Seg, b: Seg) =>
   (Math.abs(b[0][0] - b[1][0]) < EPS || Math.abs(b[0][1] - b[1][1]) < EPS) && (a[1][0] - a[0][0]) * (b[1][0] - b[0][0]) + (a[1][1] - a[0][1]) * (b[1][1] - b[0][1]) > 0;
 
+/** Do the two segments lie on one line (axis-aligned)? */
+const inLine = ([a, b]: Seg, [c, d]: Seg) =>
+  Math.abs(a[0] - b[0]) < EPS ? [c, d].every((p) => Math.abs(p[0] - a[0]) < EPS) : [c, d].every((p) => Math.abs(p[1] - a[1]) < EPS);
 const lengthOf = ([a, b]: Seg) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const samePoint = (p: Point, q: Point) => p[0] === q[0] && p[1] === q[1];
 const onGrid = (p: Point) => p.every((x) => Math.abs(x / GRID - Math.round(x / GRID)) < 1e-6);
@@ -149,15 +153,18 @@ export function moveRoom(v: Variant, rules: Rules, id: string, dx: number, dy: n
   if (!at || (!dx && !dy)) return null;
   const sides = (r: RoomAt, x: boolean) => r.area.outline.map((_, i) => outlineSide(r.area.outline, i) as Seg).filter((s) => sideAlongX(s) !== x);
   let next: Variant | null = v;
-  if (dx) next = shiftSides(next, rules, at, sides(at, true).map((s) => ({ s, shift: [dx, 0] as Point })));
+  if (dx) next = shiftSides(next, rules, at, sides(at, true).map((s) => ({ s, shift: [dx, 0] as Point })), true);
   const mid = next && roomById(next, id);
-  if (dy) next = next && mid ? shiftSides(next, rules, mid, sides(mid, false).map((s) => ({ s, shift: [0, dy] as Point }))) : null;
+  if (dy) next = next && mid ? shiftSides(next, rules, mid, sides(mid, false).map((s) => ({ s, shift: [0, dy] as Point })), true) : null;
   if (!next) return null;
   const objects = v.objects.map((o) => (insideOf(at.area.outline, o.x, o.y) ? { ...o, x: r3(o.x + dx), y: r3(o.y + dy) } : o));
   return { ...next, objects };
 }
 
-function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[]): Variant | null {
+/** `whole`: the room moved whole (moveRoom), in one pass along one axis: its doors on the other sides go along, and a
+ *  side on a wall running on past its corners stays, the room drawing its own (Bjørn 11.12.2026: the room slides along a
+ *  long wall, splitting it where its walls meet it). */
+function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole = false): Variant | null {
   const id = at.room.id;
   const others = rooms(v).filter((x) => x.room.id !== id);
   const runs = freeTextiles(v);
@@ -169,10 +176,19 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[]): Varian
     const len = lengthOf(s);
     const own = covered(s, movable);
     // All its own: it moves with what stands on it. None, or another room's too: it stays, and is drawn anew. Both: null
-    if (own < 1e-3 || sharedWith(others, s)) sides.push({ s, line: s, shift, wall: true });
-    else if (own >= len - 1e-3) sides.push({ s, line: wholeLine(s, movable), shift, wall: false });
+    const line = wholeLine(s, movable);
+    if (own < 1e-3 || sharedWith(others, s) || (whole && lengthOf(line) > len + 1e-3)) sides.push({ s, line: s, shift, wall: true });
+    else if (own >= len - 1e-3) sides.push({ s, line, shift, wall: false });
     else return null;
   }
+  // Moved whole: the doors on the room's other sides go along, and the walls ending at their jambs with them
+  const pass = moves[0].shift;
+  const onMoved = (d: { from: Point; to: Point }) => sides.some((x) => onSeg(x.line, d.from) && onSeg(x.line, d.to));
+  const carried = new Set(whole ? at.area.doors.map((d) => d.id) : []);
+  const carriedDoors = [...tdoors, ...v.doors].filter((d) => carried.has(d.id) && !onMoved(d));
+  // A wall in line with such a door, ending at its jamb
+  const atJamb = (p: Point, seg: Seg) =>
+    carriedDoors.some((d) => (samePoint(d.from, p) || samePoint(d.to, p)) && inLine([d.from, d.to], seg));
   // An end against a side that stays (on its line, or a frame's or a 194's face up to 40 mm off it, X22) goes out to
   // the new side's line; only what is the room's own (along its rim), never the wall that stays nor what ends on it
   // from outside (another room's wall at a shared side)
@@ -181,6 +197,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[]): Varian
   const to = (p: Point, seg: Seg): Point => {
     let [x, y] = p;
     const own = rim.some((r) => covered(r, [seg]) > ON);
+    if (own && atJamb(p, seg) && !sides.some((x) => !x.wall && onSeg(x.line, p))) return [r3(x + pass[0]), r3(y + pass[1])];
     for (const { s, line, shift, wall } of sides) {
       if (!wall && onSeg(line, p)) {
         x += shift[0];
@@ -228,7 +245,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[]): Varian
   const along = <D extends { from: Point; to: Point }>(d: D): D => {
     const m = sides.find((x) => !x.wall && onSeg(x.line, d.from) && onSeg(x.line, d.to));
     const w = m ? undefined : v.walls.find((x) => shifted.has(x.id) && onSeg([x.from, x.to], d.from) && onSeg([x.from, x.to], d.to));
-    const by = m ? m.shift : w && shifted.get(w.id);
+    const by = m ? m.shift : w ? shifted.get(w.id) : 'id' in d && carried.has(d.id as string) ? pass : undefined;
     return by ? { ...d, from: [r3(d.from[0] + by[0]), r3(d.from[1] + by[1])], to: [r3(d.to[0] + by[0]), r3(d.to[1] + by[1])] } : d;
   };
   const nextTd = tdoors.map((d): TextileDoor => along(d));
@@ -270,7 +287,13 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[]): Varian
     ])
     .filter((s) => covered(s, still) >= lengthOf(s) - 1e-3);
   if (onWall.some((s) => [...nextTd, ...nextDoors].some((d) => onSeg(s, d.from) && onSeg(s, d.to)))) return null;
-  const stays = moved.filter((t) => !onWall.some((s) => onSeg(s, t.from) && onSeg(s, t.to)));
+  let stays = moved.filter((t) => !onWall.some((s) => onSeg(s, t.from) && onSeg(s, t.to)));
+  // Where the room's corner left a wall it was split on in a T, the wall is one again (Bjørn 11.12.2026)
+  if (whole) {
+    const taken = (p: Point) =>
+      [...nextTd, ...nextDoors].some((d) => samePoint(d.from, p) || samePoint(d.to, p)) || walls.some((w) => onSeg([w.from, w.to], p));
+    for (const p of at.area.outline) if (!taken(p)) stays = joinInLine(stays, p);
+  }
   if (onWall.length) {
     const ids = walls.map((w) => w.id);
     walls = walls.flatMap((w) => {
@@ -299,7 +322,9 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[]): Varian
     doors: nextDoors,
     ...(v.textileDoors ? { textileDoors: nextTd } : {}),
   };
-  const next = replaceWalls(withOnFeet(pre, stays), walls);
+  let next = replaceWalls(withOnFeet(pre, stays), walls);
+  // A frame on a wall split where the room's corner stood is one frame again when nothing meets it there any more
+  if (whole) next = joinFramesAt(next, at.area.outline);
   // Every door still stands in a wall
   if (next.doors.length !== v.doors.length) return null;
   // Only what moved or is new is asked whether it can stand there (F1)
@@ -309,4 +334,60 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[]): Varian
   if (all.some((t) => fresh.has(t.id) && blocked(next, rules, t, all.filter((o) => o.id !== t.id)))) return null;
   const after = new Set(rooms(next).map((x) => x.room.id));
   return after.has(id) && others.every((o) => after.has(o.room.id)) ? next : null;
+}
+
+/** The two free-standing textile walls in line that end at p, and nothing else there, one again: the first keeping its
+ *  id, way and faces, reaching the other's far end. The list as it was when they are not so. */
+function joinInLine(list: FreeTextile[], p: Point): FreeTextile[] {
+  const at = list.filter((t) => onSeg([t.from, t.to], p));
+  if (at.length !== 2) return list;
+  const [k, g] = at;
+  const ke: 'from' | 'to' | null = samePoint(k.from, p) ? 'from' : samePoint(k.to, p) ? 'to' : null;
+  const ge = samePoint(g.from, p) ? 'from' : samePoint(g.to, p) ? 'to' : null;
+  if (!ke || !ge) return list;
+  const far = ge === 'from' ? 'to' : 'from';
+  const dir = (t: FreeTextile, e: 'from' | 'to'): Point => {
+    const [a, b] = e === 'to' ? [t.from, t.to] : [t.to, t.from];
+    return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
+  };
+  const [dk, dg] = [dir(k, ke), dir(g, ge)];
+  if (dk[0] !== -dg[0] || dk[1] !== -dg[1]) return list;
+  type End = 'from' | 'to';
+  const flags = (mine: End[] | undefined, theirs: End[] | undefined): End[] => [...(mine ?? []).filter((e) => e !== ke), ...(theirs?.includes(far) ? [ke] : [])];
+  const posts = flags(k.posts, g.posts);
+  const loose = flags(k.loose, g.loose);
+  const { posts: _p, loose: _l, ...base } = k;
+  const joined: FreeTextile = { ...base, [ke]: g[far], ...(posts.length ? { posts } : {}), ...(loose.length ? { loose } : {}) };
+  return list.flatMap((t) => (t === k ? [joined] : t === g ? [] : [t]));
+}
+
+/** Two pieces of a frame on the same wall and face that meet at one of the points, nothing else meeting the wall there
+ *  (a textile wall's end, a door, a system wall), joined into one frame (as «Koble» undone, X24). */
+function joinFramesAt(v: Variant, points: Point[]): Variant {
+  let list = wallTextiles(v);
+  const free = freeTextiles(v);
+  const reach = 2 * cornerJamb() + 1e-3;
+  const close = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= reach;
+  const busy = (p: Point) =>
+    free.some((t) => close(t.from, p) || close(t.to, p)) ||
+    (v.textileDoors ?? []).some((d) => close(d.from, p) || close(d.to, p)) ||
+    v.doors.some((d) => samePoint(d.from, p) || samePoint(d.to, p)) ||
+    v.walls.some((w) => !isStandWall(w) && (close(w.from, p) || close(w.to, p)));
+  let changed = false;
+  for (const p of points) {
+    if (busy(p)) continue;
+    for (const lo of list) {
+      const w = v.walls.find((x) => x.id === lo.wallId);
+      if (!w) continue;
+      const end = lo.from + lo.width;
+      if (!close(pointAlong(w, end), p)) continue;
+      const hi = list.find((x) => x !== lo && x.wallId === lo.wallId && (x.side ?? 0) === (lo.side ?? 0) && Math.abs(x.from - end) < 1e-6);
+      if (!hi) continue;
+      const whole = { ...lo, width: Math.round((hi.from + hi.width - lo.from) * 1e6) / 1e6 };
+      list = list.filter((x) => x !== hi).map((x) => (x === lo ? whole : x));
+      changed = true;
+      break;
+    }
+  }
+  return changed ? withOnWall(v, list) : v;
 }

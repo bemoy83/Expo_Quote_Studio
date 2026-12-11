@@ -197,3 +197,42 @@ describe('Byggeregel R1, R4, R8: rom av systemvegger', () => {
     expect(off.walls).toHaveLength(made.walls.length);
   });
 });
+
+describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel (Bjørn 11.12.2026)', () => {
+  const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
+  const inCorner = (v: Variant) => room({ ...v, textiles: [...v.textiles, { id: 'r', from: [2, 0], to: [2, 2] }, { id: 'fr', from: [2, 2], to: [0, 2] }] }, [1, 2]);
+
+  it('along the stand wall and out of the corner: its door along, the side it leaves drawn as its own', () => {
+    const v = inCorner(corner);
+    const along = moveRoom(v, RULES, v.rooms[0].id, 1, 0)!;
+    expect(outline(along)).toEqual([[1, 0], [3, 0], [3, 2], [1, 2]]);
+    expect(along.textileDoors!.map((d) => [d.from, d.to])).toEqual([[[2.25, 2], [1.25, 2]]]);
+    expect(Object.values(runs(along))).toContainEqual([[1, 2], [1, 0]]);
+    const out = moveRoom(v, RULES, v.rooms[0].id, 1, 1)!;
+    expect(outline(out)).toEqual([[1, 1], [3, 1], [3, 3], [1, 3]]);
+    expect(Object.values(runs(out))).toContainEqual([[1, 1], [3, 1]]);
+  });
+  it('a frame on the stand wall is split where the room meets it, and whole again where it left', async () => {
+    const { withOnWall, wallTextiles } = await import('./textile/mounts');
+    const { editResult } = await import('../ui/edits');
+    const framed = editResult(withOnWall(corner, [{ id: 'm', wallId: 'side-back', from: 0, width: 6 }]), (x) => inCorner(x), undefined);
+    const spans = (x: Variant) => wallTextiles(x).map((t) => [t.from, t.width]).sort((a, b) => a[0] - b[0]);
+    expect(spans(framed)).toEqual([[0, 2], [2, 4]]);
+    const n = editResult(framed, (x) => moveRoom(x, RULES, x.rooms[0].id, 1, 0)!, undefined);
+    expect(spans(n)).toEqual([[0, 1], [1, 2], [3, 3]]);
+  });
+  it('slides along a long textile wall, its T moving with it; moved off, the long wall is one again', () => {
+    const island = createVariant('A', { width: 10, depth: 8, type: 'island' });
+    let v: Variant = { ...island, textiles: [{ id: 'L', from: [0, 3], to: [8, 3] }, { id: 'l', from: [2, 3], to: [2, 1] }, { id: 'b', from: [2, 1], to: [4, 1] }, { id: 'rr', from: [4, 1], to: [4, 3] }] };
+    v = teeAt(teeAt(v, [2, 3]), [4, 3]);
+    const r = placeTextileDoor(v, RULES, 'b', [3, 1]);
+    if ('error' in r) throw new Error(r.error);
+    v = closeRooms(v, r.v)!.v;
+    const slid = moveRoom(v, RULES, v.rooms[0].id, 1, 0)!;
+    expect(outline(slid)).toEqual([[3, 1], [5, 1], [5, 3], [3, 3]]);
+    expect(Object.values(runs(slid)).filter((x) => x[0][1] === 3 && x[1][1] === 3)).toEqual([[[0, 3], [3, 3]], [[3, 3], [5, 3]], [[5, 3], [8, 3]]]);
+    const off = moveRoom(v, RULES, v.rooms[0].id, 0, -1)!;
+    expect(outline(off)).toEqual([[2, 0], [4, 0], [4, 2], [2, 2]]);
+    expect(runs(off).L).toEqual([[0, 3], [8, 3]]);
+  });
+});
