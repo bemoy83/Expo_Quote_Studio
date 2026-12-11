@@ -4,6 +4,7 @@
 // (dragGrip), shown live and kept or undone on release. Over them the height grip of what is chosen (plan/heightGrips.ts,
 // Bjørn 29.11.2026), on the middle of its top, dragged up and down on an upright plane; while it is dragged the height
 // stands beside it.
+import { textileRooms } from '../../domain/textile/rooms'
 import { openingsOf } from '../../domain/doorList';
 import * as THREE from 'three'
 import { objectFootprint } from '../../domain/objects'
@@ -43,7 +44,7 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
   const part = (p: Part) => (p.kind === 'wall' ? built.wallTop : built.textileTop).get(p.id) ?? H
   switch (on.type) {
     case 'room':
-      return built.roomTop.get(on.id) ?? H
+      return on.profile === 'textile' ? textileRoomTop(v, built, on.id) : (built.roomTop.get(on.id) ?? H)
     case 'door': {
       if (on.door === 'textile') return H
       const o = openingsOf(v).find((x) => x.id === on.id)
@@ -61,6 +62,7 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
       return part({ kind: on.what === 'wall' ? 'wall' : 'textile', id: on.id })
     case 'move':
       if (on.what === 'room') return built.roomTop.get(on.id) ?? H
+      if (on.what === 'textileRoom') return textileRoomTop(v, built, on.id)
       if (on.what === 'beam') return Math.max(H, ...built.beams.filter((b) => b.drawn === on.id).map((b) => b.top))
       if (on.what !== 'object') return part({ kind: on.what, id: on.id })
       return objectTop(v, on.id)
@@ -68,6 +70,12 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
     case 'rotate':
       return objectTop(v, on.id)
   }
+}
+
+/** A room of textile walls (X22) at the top of its highest wall, as built. */
+function textileRoomTop(v: Variant, built: Built, id: string): number {
+  const at = textileRooms(v).find((x) => x.room.id === id)
+  return Math.max(wallHeight(rules), ...(at?.area.runs ?? []).map((r) => built.textileTop.get(r.id) ?? 0))
 }
 
 /** A counter on its top, furniture on its own, m. */

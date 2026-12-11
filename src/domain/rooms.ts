@@ -5,6 +5,7 @@
 // side refer to `<id>.<side>` with offsets from the side's start, so they move with the room. Every side runs
 // clockwise round the room, so the room is always on the left of a side and its outside on the right.
 // Byggeregler R1, R2, R4 (docs/byggeregler.md).
+import type { SideMove } from './areaGrips';
 import { openingOn, openingsOf, withOpenings } from './doorList';
 import { moduleKey, pointAlong, runs, moduleCount, wallModules, moduleEnd, moduleStart, wallLength } from './grid';
 import { ownPlate } from './plateDecor';
@@ -385,11 +386,6 @@ export function resizeRoomDoors(v: Variant, id: string, side: number, delta: num
 }
 
 /** A side of a room moved `k` m across it (+y for a side running left–right, +x for one running back–front). */
-export interface SideMove {
-  side: number;
-  k: number;
-}
-
 /**
  * The room with several of its sides moved at once (a corner grip moves the two box sides that meet there, each with
  * every side of the outline on it): as resizeRoom, but null when the room cannot be so. Sides by their number before.

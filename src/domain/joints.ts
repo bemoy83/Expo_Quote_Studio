@@ -7,7 +7,8 @@
 // textile walls only. A group of walls joined to a wall that stands still (a stand wall or a room wall) is anchored. Pure.
 import { openingsOf, withOpenings } from './doorList';
 import { doorLinks, textileDoors } from './textile/door';
-import { inOutline, textileRooms } from './textile/rooms';
+import { textileRooms } from './textile/rooms';
+import { insideOf } from './areaGrips';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
 import { onStand } from './geom';
@@ -131,7 +132,7 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
   const turn = Math.round((Math.atan2(o1[1] - o0[1], o1[0] - o0[0]) * 180) / Math.PI);
   const objects = inRoom.length
     ? v.objects.map((o) => {
-        if (!inRoom.some((ol) => inOutline(ol, o.x, o.y))) return o;
+        if (!inRoom.some((ol) => insideOf(ol, o.x, o.y))) return o;
         const [x, y] = shift([o.x, o.y]);
         return { ...o, x, y, rot: (((o.rot + turn) % 360) + 360) % 360 };
       })

@@ -17,7 +17,7 @@ export const wall: PenProduct<{ kind: 'wall'; ral: string; top?: number; product
       'Klikk en vegg for å farge platen · dra langs veggen for flere plater · klikk en tom kant for en modul, eller trykk og dra for å gjøre den lengre i hele meter · modulen du ser står fast, dra på tvers for hjørne · hold Shift (Fin på iPad) for å tegne i 250, resten blir en kortere modul sist · høyden over verktøyene gir lav vegg · Esc avbryter',
     ),
   grips: (on) =>
-    on.type === 'room' ||
+    (on.type === 'room' && !on.profile) ||
     (on.type === 'move' && (on.what === 'room' || on.what === 'wall')) ||
     (on.type === 'end' && on.what === 'wall') ||
     (on.type === 'corner' && (on.h.kind === 'wall' || on.v.kind === 'wall')) ||

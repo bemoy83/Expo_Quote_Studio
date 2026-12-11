@@ -12,6 +12,9 @@ import { CELL, cellsUpTo, metreLines, moduleKey, openSides, sideLength, sidePoin
 import type { Run } from '../../domain/innerBeams'
 import { conflicts } from '../../domain/objects'
 import { roomAt, sideIsHorizontal } from '../../domain/rooms'
+import { roomGripOutline } from './grips'
+import { sideAlongX } from '../../domain/areaGrips'
+import { outlineSide } from '../../domain/outline'
 import { freeTextileAt } from '../../domain/textile/free'
 import { textileDoorAt } from '../../domain/textile/door'
 import type { Motif, Side, Variant } from '../../domain/types'
@@ -211,10 +214,10 @@ export function PlanView(p: Props) {
   const grips = !!next?.outcome.hotGrip
   const holding = dragging?.kind === 'podium' || dragging?.kind === 'grip'
   const sideDrag = dragging?.kind === 'grip' && dragging.on.type === 'room' && dragging.on.grip.kind === 'side' && !next?.outcome.hotGrip ? dragging.on : null
-  const cursor = sideDrag ? roomSideCursor(sideDrag.id, sideDrag.grip.kind === 'side' ? sideDrag.grip.side : 0) : dragging?.kind === 'grip' || (tool === 'select' && next?.outcome.hotGrip) ? (holding ? 'grabbing' : 'grab') : tool !== 'select' ? (grips ? (holding ? 'grabbing' : 'grab') : 'crosshair') : roomCursor()
-  function roomSideCursor(id: string, side: number) {
-    const r = v.rooms.find((x) => x.id === id)
-    return r && sideIsHorizontal(r, side) ? 'ns-resize' : 'ew-resize'
+  const cursor = sideDrag ? roomSideCursor(sideDrag) : dragging?.kind === 'grip' || (tool === 'select' && next?.outcome.hotGrip) ? (holding ? 'grabbing' : 'grab') : tool !== 'select' ? (grips ? (holding ? 'grabbing' : 'grab') : 'crosshair') : roomCursor()
+  function roomSideCursor(on: NonNullable<typeof sideDrag>) {
+    const o = roomGripOutline(v, on)
+    return o && on.grip.kind === 'side' && sideAlongX(outlineSide(o, on.grip.side)) ? 'ns-resize' : 'ew-resize'
   }
   function roomCursor() {
     const d = dragging

@@ -50,8 +50,6 @@ Sist gått gjennom mot `main` 8.12.2026.
 - **Tekstildørens blad usynlig mens pekeren er nede** (Bjørn 6.12.2026, iPad): når slagsiden velges ved å trykke og dra,
   vises dørbladet noen ganger ikke før slipp. Bare Fabric-døra, aldri Flex-døra, og bare på iPad (lar seg ikke
   gjenskape i Chromium). Parkert denne runden.
-- **Rom av tekstilvegger** (X22, Bjørn 6.12.2026), det som gjenstår: grep på sidene og hjørnene som et Flex-rom (R8),
-  skuff for rommet, og rommet på tilbudet. Målet er en tekstilmotor med samme funksjoner som Flex-veggene.
 - **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: egen hengselstolpe for dør mot systemvegg midt i et felt,
   og en dør som møter midten av en frittstående tekstilvegg (T med dør). To rammer på samme vegg som ble delt av en T,
   blir ikke én igjen når T-en tas bort. Prisen på 194 er et eksempel.

@@ -496,8 +496,9 @@ og flyttes inn i regelen når den bygges.
   hånden, ikke i Velg, der hele rommet flyttes ved å dra i gulvet. Grepene virker også med Vegg-pennen, som på en disk
   (K14): et valgt rom forblir valgt når Vegg velges, og et rom som en vegg-strek lukker, blir valgt. Grepene er den
   eneste måten å endre størrelsen på i 3D også: toppkanten av en romvegg lyser ikke lenger ved hover, og et drag i en
-  romvegg flytter rommet (Bjørn 15.11.2026).
-  *Bjørn 15.11.2026 · kode `src/domain/roomGrips.ts`, `src/ui/plan/grips.ts` · test `src/domain/roomGrips.test.ts`*
+  romvegg flytter rommet (Bjørn 15.11.2026). Grepene virker på omrisset, likt for rom av alle profiler (Bjørn
+  11.12.2026): et rom av tekstilvegger har de samme (X22).
+  *Bjørn 15.11.2026 · kode `src/domain/areaGrips.ts`, `src/domain/roomGrips.ts`, `src/ui/plan/grips.ts` · test `src/domain/areaGrips.test.ts`, `src/domain/roomGrips.test.ts`*
 
 ## X · Tekstilvegg (43TX)
 
@@ -879,7 +880,17 @@ og flyttes inn i regelen når den bygges.
   Møterom i pillen). Når rommet blir til, settes duken på innsiden av veggene og døren til «ingen duk» (X20) én gang; toasten sier det, og Angre gjør rommet om til vegger igjen. Et klikk på gulvet velger
   rommet, og et drag flytter det med veggene (M2), døren og det som står i det. Delete tar rommet bort med
   tekstilveggene og døren; systemvegger står. Holdes veggene ikke lenger rundt et lukket område med døren, er det ikke noe rom.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/rooms.ts`, `src/ui/useCloseRooms.ts`, `src/ui/plan/layers/RoomLayer.tsx`, `src/ui/plan/pill/objects.tsx`, `src/domain/joints.ts` · test `src/domain/textile/rooms.test.ts`*
+  Et valgt tekstilrom har de samme grepene som et Flex-rom (R8), i Velg, med Tekstil-pennen og i 3D (Bjørn 11.12.2026):
+  ett midt på hver side og ett i hvert hjørne av boksen rundt, i hele meter, 250 med Shift eller Fin og 10 mm med Alt
+  eller Fri (Fin og Fri står i pillen). En side flyttes ved å flytte det som står på den: tekstilveggene og døren på
+  siden går med hele, vegger som ender på siden (hjørne, eller en T utenfra) blir lengre eller kortere (M3), en vegg
+  som går videre forbi hjørnet i en T flyttes hel, og et løst hjørne (X24) følger med. En dør på en annen side beholder
+  plassen sin (R5). En side som er en systemvegg (også standvegg) står der veggen står; dras grepet, tegnes en
+  frittstående tekstilvegg hjørne til hjørne der siden havner, med siden mot rommet uten duk, og veggene som endte mot
+  systemveggen går ut til den. Dras en tekstilside inn på en systemveggs linje, går tekstilveggen bort og rommet lukker
+  mot veggen igjen (R1). En side som er dels tekstil og dels systemvegg står. Går det ikke i noen retning: «Rommet får
+  ikke plass slik». Tekstilrommet står i romlinjen på tilbudet, med navn, areal og tekstildør.
+  *Bjørn 6.12.2026 og 11.12.2026 · kode `src/domain/textile/rooms.ts`, `src/domain/textile/roomSides.ts`, `src/domain/areaGrips.ts`, `src/ui/plan/grips.ts`, `src/ui/useCloseRooms.ts`, `src/ui/plan/layers/RoomLayer.tsx`, `src/ui/plan/pill/objects.tsx`, `src/ui/quote/QuotePage.tsx`, `src/domain/joints.ts` · test `src/domain/textile/rooms.test.ts`, `src/domain/textile/roomSides.test.ts`, `src/ui/plan/textileRoomGrip.test.ts`*
 - **X23 Stolpe 194.** Der tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er meningen eller
   mulig (X7), står en stolpe 194 i stedet for 92LTX (Bjørn 6.12.2026 og 8.12.2026): som 94, 40 × 40 med en Flex-kanal på
   hver side, men med hel flat side, så 43TX ligger flatt mot den; et fireveis koblingspunkt. Den står sentrert på
