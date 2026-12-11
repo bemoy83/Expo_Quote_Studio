@@ -238,7 +238,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
 
 - Modell: `Room` · `domain/rooms.ts` · `domain/roomKeys.ts` (romveggenes id, viskede moduler og `OUTSIDE`, lest av `walls.ts`) · `domain/outline.ts` (L-, U-, T-form i 250 × 250-celler `CELL`, R5; `onOutline` finner veggmoduler på omrisset geometrisk) · `domain/enclosures.ts` (frihåndsrom, også fra vegger utenfor metrelinjene, R7)
 - Kalkyle: ingen egen, rommet gir vegger; en romside langs en vegg bygger bare det som mangler (`Covered` i `builtModules`, R6)
-- Plan, 3D: `plan/layers/RoomLayer.tsx` (RoomMark), flytt `plan/pointer/room.ts` og `dragRoom` i `ui/drag.ts` (hele meter, 250 med Shift eller «Fin», `ui/fine.tsx`) · grep på sider og hjørner (R8) `domain/roomGrips.ts` (`moveRoomSides` i `rooms.ts`) gjennom det felles grepsystemet · `scene3d/build/rooms.ts`, dra i 3D `scene3d/pointer/drag.ts` (sider live med `resizeRoomDoors`) · `RoomLabel.tsx`
+- Plan, 3D: `plan/layers/RoomLayer.tsx` (RoomMark), flytt `plan/pointer/room.ts` og `dragRoom` i `ui/drag.ts` (hele meter, 250 med Shift eller «Fin», `ui/fine.tsx`) · grep på sider og hjørner (R8) gjennom det felles grepsystemet: grepene og søket etter lengste steg på omrisset i `domain/areaGrips.ts` (likt for alle profiler, Bjørn 11.12.2026), Flex-rommet i `domain/roomGrips.ts` (`moveRoomSides` i `rooms.ts`), rom av tekstilvegger (X22) i `domain/textile/roomSides.ts` (`moveTextileRoomSides`: det som står på siden flyttes); hva hver profil gjør, står i `ROOMS` i `ui/plan/grips.ts` (`GripOn` `room` med `profile`) · `scene3d/build/rooms.ts`, dra i 3D `scene3d/pointer/drag.ts` (sider live med `resizeRoomDoors`) · `RoomLabel.tsx`
 
 ### Dører og forheng
 
