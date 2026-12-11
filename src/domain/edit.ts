@@ -5,7 +5,6 @@ import { clipTiles } from './floor/edit';
 import { onSpan, pointAlong, runs, moduleCount, moduleEnd, moduleStart, uncoveredRuns, wallModules } from './grid';
 import { nextId } from './ids';
 import type { Point, Stand, Variant, Wall } from './types';
-import { addRoomGaps, clampRooms, roomOf, syncRooms } from './rooms';
 import { builtModules, closedSideAt, isStandWall, moduleKeys, standardWalls, standWallKeys, standWallSide } from './walls';
 import { ownPlate, uncolourPlates, uncolourUpper } from './plateDecor';
 import { replaceWalls } from './replaceWalls';
@@ -50,8 +49,8 @@ export function splitWall(w: Wall, keep: (module: number) => boolean, taken: str
 
 /**
  * Remove wall modules (by key). Walls are split where a module is taken out. Stand walls are locked: they separate
- * exhibitors sharing the hall and change only with the stand type, so their modules are skipped (also a room side
- * lying on one). An exception agreed with the neighbour stand is not modelled.
+ * exhibitors sharing the hall and change only with the stand type, so their modules are skipped.
+ * An exception agreed with the neighbour stand is not modelled.
  */
 export function eraseWalls(v: Variant, keys: Iterable<string>): Variant {
   const locked = standWallKeys(v);
@@ -60,45 +59,25 @@ export function eraseWalls(v: Variant, keys: Iterable<string>): Variant {
   const ids = v.walls.map((w) => w.id);
   const out: Wall[] = [];
   let changed = false;
-  // A module a room side owns becomes an open gap in the room
-  const owner = new Map(builtModules(v).map((m) => [m.key, m.wallId]));
-  const roomGaps: [string, number[]][] = [];
   for (const w of v.walls) {
     const mods = wallModules(w);
     if (!mods.some((m) => gone.has(m.key))) {
       out.push(w);
       continue;
     }
-    if (w.room) {
-      roomGaps.push([w.id, mods.flatMap((m, i) => (gone.has(m.key) && owner.get(m.key) === w.id ? [i] : []))]);
-      out.push(w);
-      continue;
-    }
     changed = true;
     out.push(...splitWall(w, (i) => !gone.has(mods[i].key), [...ids, ...out.map((x) => x.id)]));
   }
-  let next = changed ? replaceWalls(v, out) : v;
-  for (const [id, mods] of roomGaps) next = addRoomGaps(next, id, mods);
-  return next;
+  return changed ? replaceWalls(v, out) : v;
 }
 
-/** Set the plate colour of one wall (a room's wall: the whole room). The default plate clears the override. */
+/** Set the plate colour of one wall (a wall round a room too: colour follows the plates, not the room, Bjørn
+ *  11.12.2026). The default plate clears the override. */
 export function setWallPlate(v: Variant, wallId: string, ral: string): Variant {
-  const w = v.walls.find((x) => x.id === wallId);
-  const room = roomOf(v, w);
   // The whole wall gets one colour: its plates coloured one by one take it too (not a plate another wall owns)
-  const walls = new Set((room ? v.walls.filter((x) => x.room?.id === room.id) : w ? [w] : []).map((x) => x.id));
-  const keys = builtModules(v).filter((m) => walls.has(m.wallId)).map((m) => m.key);
+  const keys = builtModules(v).filter((m) => m.wallId === wallId).map((m) => m.key);
   // The upper felts of a raised wall too (V20)
   const plain = uncolourUpper(uncolourPlates(v, keys), keys);
-  if (room) {
-    const rooms = plain.rooms.map((r) => {
-      if (r.id !== room.id) return r;
-      const { plate: _drop, ...rest } = r;
-      return { ...rest, ...ownPlate(v, ral) };
-    });
-    return syncRooms({ ...plain, rooms });
-  }
   return {
     ...plain,
     walls: plain.walls.map((x) => {
@@ -115,22 +94,19 @@ export function setStand(v: Variant, stand: Stand): Variant {
     [w.from, w.to].every(([x, y]) => x >= 0 && y >= 0 && x <= stand.width && y <= stand.depth);
   const perimeter = standardWalls(stand);
   const standKeys = moduleKeys(perimeter);
-  const stored = v.walls.filter((w) => !w.room);
   // Inner walls that still fit are kept, also on the edge, minus any part that now lies on a stand wall.
   const taken = [...v.walls.map((w) => w.id), ...perimeter.map((w) => w.id)];
-  const inner = stored
+  const inner = v.walls
     .filter((w) => !isStandWall(w) && fits(w))
     .flatMap((w) => {
       const mods = wallModules(w);
       return splitWall(w, (i) => !standKeys.has(mods[i].key), taken);
     });
-  // Rooms are kept inside the new size and regenerate their sides against the new stand walls.
-  const resized = clampRooms({ ...v, stand, walls: stored });
-  const next = replaceWalls({ ...v, stand }, [...perimeter, ...inner, ...resized.walls.filter((w) => w.room)]);
+  const next = replaceWalls({ ...v, stand }, [...perimeter, ...inner]);
   const objects = v.objects.map((o) => ({ ...o, x: Math.min(o.x, stand.width), y: Math.min(o.y, stand.depth) }));
   // Drawn takdrager that still fit are kept
   const innerBeams = v.innerBeams?.filter((b) => fits({ id: b.id, from: b.from, to: b.to }));
-  return { ...next, rooms: resized.rooms, floor: { ...v.floor, tiles: clipTiles(v.floor.tiles, stand) }, objects, ...(innerBeams ? { innerBeams } : {}) };
+  return { ...next, floor: { ...v.floor, tiles: clipTiles(v.floor.tiles, stand) }, objects, ...(innerBeams ? { innerBeams } : {}) };
 }
 
 /** Set the count of a counted item. Zero removes it. */
@@ -153,7 +129,7 @@ function touches(a: Wall, b: Wall): boolean {
 function doorSections(v: Variant, w: Wall): Wall[] {
   const held = new Map<string, number>();
   for (const o of openingsOf(v)) held.set(o.wallId, (held.get(o.wallId) ?? 0) + 1);
-  const isSection = (x: Wall) => !x.room && !isStandWall(x) && held.get(x.id) === moduleCount(x);
+  const isSection = (x: Wall) => !isStandWall(x) && held.get(x.id) === moduleCount(x);
   const inLine = (x: Wall) => (x.from[1] === x.to[1]) === (w.from[1] === w.to[1]) && (w.from[1] === w.to[1] ? x.from[1] === w.from[1] : x.from[0] === w.from[0]);
   const ends = (x: Wall) => [x.from, x.to];
   const meet = (a: Wall, b: Wall) => ends(a).some((p) => ends(b).some((q) => p[0] === q[0] && p[1] === q[1]));
@@ -171,8 +147,8 @@ function doorSections(v: Variant, w: Wall): Wall[] {
   return out;
 }
 
-/** Walls the user can drag sideways: inner walls, also on the stand's edge. Not stand walls, not room sides. */
-export const canMoveWall = (w: Wall) => !w.room && !isStandWall(w);
+/** Walls the user can drag sideways: inner walls, also on the stand's edge, round a room too. Not stand walls. */
+export const canMoveWall = (w: Wall) => !isStandWall(w);
 
 /**
  * Move an inner wall sideways by `delta` m (along its normal axis: y for horizontal walls, x for vertical), and `along`
@@ -183,7 +159,7 @@ export const canMoveWall = (w: Wall) => !w.room && !isStandWall(w);
  * stretch or shrink with it sideways, so walls drawn around an area resize like a room. It moves along its length only
  * while no other inner wall touches it, so a joint is never pulled apart (Bjørn 1.11.2026: a free-standing wall moves both ways).
  * Its openings, textiles and foils move with it. It may go all the way out to the stand's edge and stays an inner
- * wall there. Refused (returns v) for stand walls, room walls (see rooms.ts), moves outside the stand and moves onto a
+ * wall there. Refused (returns v) for stand walls, moves outside the stand and moves onto a
  * stand wall.
  */
 export function moveWall(v: Variant, wallId: string, delta: number, along = 0, rules: Rules = RULES, loose = false): Variant {

@@ -2,6 +2,7 @@
 // layer, the boxes of what is different. The plan hides the old things there (`mask`) and draws the next variant at
 // preview strength inside `clip`, so nothing else on the plan is drawn twice. Consequences count too: posts, foot plates,
 // beams split by a new wall, furniture a new wall now conflicts with, textile fitted to a door.
+import { rooms as roomsOf, type RoomAt } from '../../domain/areas'
 import type { CalcResult } from '../../calc/calc'
 import { cornerPosts } from '../../calc/textile/free'
 import { foilSpan } from '../../domain/decor'
@@ -205,12 +206,12 @@ export function changedAreas(a: PlanState, b: PlanState, follows: readonly Follo
     (x) => objBox(x.o),
   )
 
-  const roomBox = (r: Variant['rooms'][number]): Box => {
-    const xs = r.outline.map((p) => p[0])
-    const ys = r.outline.map((p) => p[1])
+  const roomBox = (r: RoomAt): Box => {
+    const xs = r.area.outline.map((p) => p[0])
+    const ys = r.area.outline.map((p) => p[1])
     return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }
   }
-  const rooms = diff(a.v.rooms, b.v.rooms, (r) => r.id, (r) => [r.outline, r.label], roomBox)
+  const rooms = diff(roomsOf(a.v), roomsOf(b.v), (r) => r.room.id, (r) => [r.area.outline, r.room.label], roomBox)
 
   return { floor, walls, textile, shelves, beams, objects, rooms }
 }

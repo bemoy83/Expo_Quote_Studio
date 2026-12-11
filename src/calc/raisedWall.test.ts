@@ -137,7 +137,7 @@ describe('cost rule 6: the lift', () => {
 describe('V18 a room side is raised like any other wall', () => {
   it('gets its own raise line, priced as a wall', () => {
     const room = addRoom(createVariant('B', { width: 6, depth: 6, type: 'island' }), { x: 1, y: 1, w: 3, d: 2 })!;
-    const up = setWallTop(room, room.walls.find((w) => w.room?.side === 0)!.id, 3080);
+    const up = setWallTop(room, room.walls.find((w) => w.from[1] === 1 && w.to[1] === 1)!.id, 3080);
     expect(lines(up).find((l) => l.artnr === '6124-540')!.qty).toBeCloseTo(3);
   });
 });

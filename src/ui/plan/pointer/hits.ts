@@ -3,11 +3,12 @@
 import { innerBeamAt } from '../../../domain/innerBeams'
 import { objectBoxes } from '../../../domain/objects'
 import { podiumLinks } from '../../../domain/podiumLinks'
-import { roomSideAt } from '../../../domain/rooms'
+import { roomById } from '../../../domain/areas'
+import { nearestSide } from '../../../domain/outline'
 import { shelfBox, shelvesOf } from '../../../domain/shelves/model'
 import { faceAt } from '../../../domain/faces'
 import { moduleAt as moduleOf, offsetAlong } from '../../../domain/grid'
-import type { Point, Room, Variant } from '../../../domain/types'
+import type { Point, Variant } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
 import { place, rules } from '../../env'
 import { sizePx, type PlanScale } from '../planScale'
@@ -67,15 +68,11 @@ export function planHits(v: Variant, mods: BuiltModule[], selection: PlanSelecti
   }
 
   /** The side of a room under the pointer: its own walls always, any side of the selected room. */
-  const roomEdgeAt = (q: P): { room: Room; side: number } | null => {
-    const m = moduleAt(q, 0.2)
-    const w = m && v.walls.find((x) => x.id === m.wallId)
-    if (w?.room) {
-      const room = v.rooms.find((r) => r.id === w.room!.id)
-      if (room) return { room, side: w.room.side }
-    }
-    const sel = v.rooms.find((r) => r.id === selection.roomId)
-    return (sel && roomSideAt({ ...v, rooms: [sel] }, q.x, q.y, 0.2)) ?? null
+  /** A side of the selected room under the pointer (R8: anywhere along it takes its grip). */
+  const roomEdgeAt = (q: P): { id: string; side: number } | null => {
+    const sel = roomById(v, selection.roomId)
+    const side = sel && nearestSide(sel.area.outline, q.x, q.y, 0.2)
+    return sel && side !== undefined ? { id: sel.room.id, side } : null
   }
 
   const objectAt = (q: P) =>

@@ -8,9 +8,9 @@ import { positionsOf } from '../../calc/positions'
 import { printFiles } from '../../calc/textile/production'
 import { frameSizes, mountName } from '../../calc/textile/lines'
 import { quoteGroups } from '../../calc/quoteLines'
-import type { Motif, Project, Room, Variant } from '../../domain/types'
-import { roomName, roomOpenings, roomSize } from '../../domain/rooms'
-import { textileRoomName, textileRooms } from '../../domain/textile/rooms'
+import type { Motif, Project, Variant } from '../../domain/types'
+import { roomName, roomSize } from '../../domain/rooms'
+import { rooms, type RoomAt } from '../../domain/areas'
 import { builtModules, standardBeamsOn } from '../../domain/walls'
 import { dateText, DELIVERY_FIELDS, today, validUntil } from '../../domain/delivery'
 import { isFixedField, projectField, standWallTerms } from '../../domain/variant'
@@ -89,17 +89,20 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
       : ['Uten takdrager', !standardBeamsOn(v) ? 'åpen stand etter ønske' : 'ingen åpne sider å avstive'],
     k.floorTotal ? [floorNames.join(', '), `${fmt(k.floorTotal)} m² ferdig lagt${v.floor.protection ? ' med monteringsbeskyttelse' : ''}`] : ['Hallgulv uten belegg', ''],
   ]
-  // Rooms of Flex walls and of textile walls (X22) in one line, the textile ones with their walls and door
-  const textileRoomsAt = textileRooms(v)
-  if (v.rooms.length || textileRoomsAt.length) {
-    const kind = (r: Room) => {
-      const ps = roomOpenings(v, r).map((o) => productOf(o.product)?.name.toLowerCase() ?? o.product)
-      return ps.length ? `med ${ps.join(' og ')}` : 'uten åpning'
+  // Rooms (R1), whatever walls they have, in one line: each with its doors and curtains
+  const all = rooms(v)
+  if (all.length) {
+    const flex = new Map(v.doors.map((d) => [d.id, d]))
+    const kind = (at: RoomAt) => {
+      const ps = at.area.doors.map((d) => {
+        const f = flex.get(d.id)
+        return f ? (productOf(f.product)?.name.toLowerCase() ?? f.product) : 'tekstildør'
+      })
+      return `med ${ps.join(' og ')}`
     }
-    const doors = (n: number) => `tekstilvegger med ${n === 1 ? 'tekstildør' : `${n} tekstildører`}`
     facts.splice(2, 0, [
-      [...v.rooms.map((r) => `${roomName(r)} ${roomSize(r)}`), ...textileRoomsAt.map((x) => `${textileRoomName(x.room)} ${roomSize(x.area)}`)].join(', '),
-      [...v.rooms.map(kind), ...textileRoomsAt.map((x) => doors(x.area.doors.length))].join(' · ') + (k.roomWallLm ? ` · ${fmt(k.roomWallLm)} lm romvegg` : ''),
+      all.map((x) => `${roomName(x.room)} ${roomSize(x.area)}`).join(', '),
+      all.map(kind).join(' · ') + (k.roomWallLm ? ` · ${fmt(k.roomWallLm)} lm vegg rundt` : ''),
     ])
   }
   const P = res.production

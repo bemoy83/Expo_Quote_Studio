@@ -11,7 +11,8 @@ import { inSwingArea } from './doorPose';
 import { paintWalls } from './edit';
 import { replaceWalls } from './replaceWalls';
 import { moduleKey } from './grid';
-import { addRoom, moveRoom, moveRoomDoors, RECT_SIDE, resizeRoomDoors } from './rooms';
+import { addRoom, closeRooms, RECT_SIDE } from './rooms';
+import { moveRoom, moveRoomSides } from './roomSides';
 import type { Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
@@ -103,21 +104,20 @@ describe('door settings', () => {
   });
 });
 
-describe('a room moved or resized takes its door along', () => {
-  it('the door moves to the nearest allowed module instead of the drag being refused', () => {
+describe('a room moved or resized takes its door along (R4, R5)', () => {
+  it('a door would land in a stand wall: the room does not go there (V6)', () => {
     // Door in the back of a 2 × 2 room 1 m in front of the back stand wall
-    const v = addRoom(row(), { x: 2, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.back, module: 0, product: DOOR })!;
-    const r = moveRoomDoors(v, 'rom1', 0, -1);
-    expect(r.doorsMoved).toBe(true);
-    const m = builtModules(r.v).find((x) => x.opening)!;
-    expect(m.a[1] === 0 && m.b[1] === 0).toBe(false);
-    const s = resizeRoomDoors(v, 'rom1', RECT_SIDE.back, -1);
-    expect(s.doorsMoved).toBe(true);
-    expect(s.v.rooms[0].outline).not.toEqual(v.rooms[0].outline);
+    const v = addRoom(row(), { x: 2, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!;
+    expect(moveRoom(v, RULES, 'rom1', 0, -1)).toBeNull();
+    expect(moveRoomSides(v, RULES, 'rom1', [{ side: RECT_SIDE.back, k: -1 }])).toBeNull();
+    // Moved the other way the door goes along with its side
+    const down = moveRoom(v, RULES, 'rom1', 0, 1)!;
+    expect(builtModules(down).find((x) => x.opening)!.a[1]).toBe(2);
   });
-  it('a plain move says nothing moved', () => {
-    expect(moveRoomDoors(r2(), 'bk', 0, 1).doorsMoved).toBe(false);
-    expect(moveRoom(r2(), 'bk', 0, 1)).not.toBe(r2());
+  it('a room in the corner moved out draws its own walls where the stand walls were', () => {
+    const moved = moveRoom(r2(), RULES, 'bk', 0, 1)!;
+    expect(moved).not.toBeNull();
+    expect(moved.walls.some((w) => !w.id.startsWith('side-') && w.from[1] === 1 && w.to[1] === 1)).toBe(true);
   });
 });
 
@@ -237,9 +237,10 @@ describe('the room a door belongs to is read where it stands', () => {
   it('a door in a module a drawn wall shares with a room side belongs to the room', () => {
     let v = paintWalls(row(), [3, 0], [3, 3]);
     v = addRoom(v, { x: 1, y: 0, w: 2, d: 2 })!;
+    const walled = v;
     v = placeOpening(v, [3, 0], [3, 1], DOOR, true, null);
+    v = closeRooms(walled, v)!.v;
     const o = openingsOf(v)[0];
-    expect(o.wallId.startsWith('rom')).toBe(false);
-    expect(openingRoom(v, o)?.id).toBe(v.rooms[0].id);
+    expect(openingRoom(v, o)?.room.id).toBe(v.rooms[0].id);
   });
 });

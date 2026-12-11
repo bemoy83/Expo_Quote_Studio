@@ -146,7 +146,7 @@ export function WallElevation(p: Props) {
   const fieldMods = painting && printing ? mods.map((_, i) => i).filter((i) => !doorModules.has(i)) : undefined
   const fields = fieldMods?.map((i) => spanX(st(i), st(i) + ccOf(i)))
   const fieldCc = fieldMods?.map(ccOf)
-  const name = w.room ? 'Romvegg' : label
+  const name = label
   // Named with a leader: not what the drawer is open for (its title says it), but the textile frames, decals and prints
   // on the wall when the wall is chosen (a print over several plates as one)
   const labels = !T && !F && !O && !painting ? elevationItems(rules, tex, foils, doorModules, u, pieceOf, v.walls) : []
@@ -434,7 +434,7 @@ export function WallElevation(p: Props) {
           {/* Where a room stands against this face: a sunken surface over plates and print, with the room's name, for context
               only (hatching is kept for snekret vegg and Tøm) */}
           {rooms.map((r) => (
-            <g key={`${r.room.id}${r.a}`} pointerEvents="none">
+            <g key={`${r.id}${r.a}`} pointerEvents="none">
               <rect x={spanX(r.a, r.b)} y={z(H)} width={r.b - r.a} height={H} fill={SUNKEN} fillOpacity={0.72} />
               <RoomLabel r={r.room} cx={spanX(r.a, r.b) + (r.b - r.a) / 2} cy={z(H) + 0.55} k={Math.min(1, (r.b - r.a - 0.1) / roomLabelSize(r.room).w)} />
             </g>

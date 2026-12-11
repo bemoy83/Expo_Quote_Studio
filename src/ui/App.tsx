@@ -140,7 +140,7 @@ export default function App() {
   })
   const { tool, setTool, brush, active, pick } = tools
   const ratio = useMemo(() => ratioFor(motifs), [motifs])
-  const { closeSince, editDone, onCheckpoint, onDragEnd } = useCloseRooms({ v, vRef, ratio, dispatch, setSelection, showToast })
+  const { closeSince, editDone, onCheckpoint, onDragEnd } = useCloseRooms({ v, vRef, dispatch, setSelection, showToast })
   // Every edit keeps textiles and foils valid: on a wall, off openings, inside their felt; an area it walls in with a
   // door becomes a room (useCloseRooms.ts).
   const onEdit = useCallback(
@@ -153,7 +153,7 @@ export default function App() {
       dispatch({ type: 'edit', fn: apply, history })
       if (!history) return
       editDone()
-      closeSince(vRef.current, apply(vRef.current), ratio)
+      closeSince(vRef.current, apply(vRef.current))
     },
     [ratio, showToast, editDone, closeSince],
   )

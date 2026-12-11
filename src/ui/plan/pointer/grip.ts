@@ -9,7 +9,6 @@ import { wallDrag } from '../../drag'
 import type { Drag, DragHandlers, P, PointerCtx } from './types'
 import { goneFrom } from './moved'
 import { freeTextiles } from '../../../domain/textile/mounts'
-import { textileRooms } from '../../../domain/textile/rooms'
 
 export type GripDrag = Extract<Drag, { kind: 'grip' }>
 
@@ -24,15 +23,7 @@ export function startGrip(c: PointerCtx, q: P): Drag | null {
   const { id } = g.on
   // A line (an inner wall or textile wall with its group, M6; a drawn takdrager, T8): the drag Velg starts on it
   if (g.on.what === 'wall' || g.on.what === 'textile' || g.on.what === 'beam') return LINE_MOVES[g.on.what](c, id, q)
-  if (g.on.what === 'room') {
-    const room = c.v.rooms.find((r) => r.id === id)
-    return room ? { ...startRoom(c, room, q, { roomId: id }), grip: true } : null
-  }
-  // A room of textile walls (X22): the drag Velg starts on its floor, its walls moved as one (M2)
-  if (g.on.what === 'textileRoom') {
-    const tr = textileRooms(c.v).find((x) => x.room.id === id)
-    return tr ? { kind: 'freeMove', id: tr.area.runs[0].id, p0: q, v0: c.v, moved: false, select: { textileRoomId: id } } : null
-  }
+  if (g.on.what === 'room') return { ...startRoom(c, id, q, { roomId: id }), grip: true }
   const o = c.v.objects.find((x) => x.id === id)
   return o ? { kind: 'object', id, dx: q.x - o.x, dy: q.y - o.y, start: { x: o.x, y: o.y }, moved: false, select: c.selection, grip: true } : null
 }

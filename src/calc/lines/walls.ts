@@ -1,4 +1,4 @@
-// Walls: the exhibitor's stand walls, then inner and room walls, each per colour, whole modules per metre and shorter
+// Walls: the exhibitor's stand walls, then inner walls, each per colour, whole modules per metre and shorter
 // ones per piece (Byggeregel V1), except a stand wall's half metre on a stand in half metres: by the metre (V14). The
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.

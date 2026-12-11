@@ -1,12 +1,13 @@
 // Mini plan in the wall drawer with a door chosen (from design_handoff_bakrom_dor, BkMap): the whole stand from above, small, where a click
 // on the cell just outside a wall module puts the chosen door there. Only a view otherwise: nothing here drags. A door
-// in a room can go to any module of the room's own sides; a door in an inner wall to any module of that wall. Stand walls
+// in a room can go to any module of the drawn walls round it; a door in an inner wall to any module of that wall. Stand walls
 // and modules holding another opening have no target. Hover shows the door where it would land.
 import { useState } from 'react'
 import { doorSpots, moveOpening, openingById, openingRoom, sideName, type DoorSpot } from '../../domain/doors'
 import { metreLines, openSides, sideEnds } from '../../domain/grid'
 import { bounds } from '../../domain/outline'
 import { roomSize } from '../../domain/rooms'
+import { rooms } from '../../domain/areas'
 import type { Point, Side, Variant } from '../../domain/types'
 import { builtModules, isStandWall } from '../../domain/walls'
 import { BORDER, INK, INK_FAINT, LAYER_COLOR, SUNKEN, SURFACE } from '../colors'
@@ -61,15 +62,15 @@ export function DoorMap({ v, openingId, onEdit }: Props) {
         {metreLines(W).map((x) => bar([x, 0], [x, D], BORDER, 1, 1, `gx${x}`))}
         {metreLines(D).map((y) => bar([0, y], [W, y], BORDER, 1, 1, `gy${y}`))}
         {/* Rooms: the door's room in full, the others fainter, with their area when there is room for it */}
-        {v.rooms.map((r) => {
-          const b = bounds(r.outline)
-          const pts = r.outline.map(([x, y]) => `${px(x)},${px(y)}`).join(' ')
+        {rooms(v).map(({ room: r, area }) => {
+          const b = bounds(area.outline)
+          const pts = area.outline.map(([x, y]) => `${px(x)},${px(y)}`).join(' ')
           return (
-            <g key={r.id} style={{ transition: 'opacity 120ms' }} opacity={r === room ? 1 : 0.55}>
+            <g key={r.id} style={{ transition: 'opacity 120ms' }} opacity={r.id === room?.room.id ? 1 : 0.55}>
               <polygon points={pts} fill={SUNKEN} />
               {b.w * c >= 40 && (
                 <text x={px(b.x + b.w / 2)} y={px(b.y + b.d / 2)} textAnchor="middle" dominantBaseline="central" className="door-map-size num">
-                  {roomSize(r)}
+                  {roomSize(area)}
                 </text>
               )}
             </g>

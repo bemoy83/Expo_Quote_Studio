@@ -7,7 +7,8 @@ import { moveOpeningAlong, placeOpening, removeOpening, setOpening } from './doo
 import { moveWall, paintWalls } from './edit';
 import { moduleCc, moduleCount, moduleKey, moduleSpans, moduleStart } from './grid';
 import { fitBreaks } from './replaceWalls';
-import { addRoom, moveRoomSides, RECT_SIDE } from './rooms';
+import { addRoom, RECT_SIDE } from './rooms';
+import { moveRoomSides } from './roomSides';
 import { createVariant } from './variant';
 
 const row = () => createVariant('A', { width: 6, depth: 4, type: 'row' });
@@ -65,7 +66,7 @@ describe('a door off the whole metres (Byggeregel D8)', () => {
   it('a room side moved 250 keeps its door in its place (D4 with D8)', () => {
     // Door in the front of a 2 × 2 room; the right side moves 250 out, so the front (drawn right to left, clockwise)
     // grows at its start
-    const v = addRoom(row(), { x: 2, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.front, module: 0, product: DOOR })!;
+    const v = addRoom(row(), { x: 2, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.front, product: DOOR })!;
     const before = v.walls.find((w) => w.id === openingsOf(v)[0].wallId)!;
     const world = (x: typeof v) => {
       const o = openingsOf(x)[0];
@@ -76,10 +77,10 @@ describe('a door off the whole metres (Byggeregel D8)', () => {
       return [w.from[0] + (d[0] / L) * t, w.from[1] + (d[1] / L) * t].map((n) => Math.round(n * 1000) / 1000);
     };
     const at = world(v);
-    const r = moveRoomSides(v, 'rom1', [{ side: RECT_SIDE.right, k: 0.25 }])!;
+    const r = moveRoomSides(v, RULES, 'rom1', [{ side: RECT_SIDE.right, k: 0.25 }])!;
     expect(r).not.toBeNull();
-    expect(world(r.v)).toEqual(at);
-    const w = r.v.walls.find((x) => x.id === openingsOf(r.v)[0].wallId)!;
+    expect(world(r)).toEqual(at);
+    const w = r.walls.find((x) => x.id === openingsOf(r)[0].wallId)!;
     expect(w.breaks?.length).toBe(1);
     expect(before.breaks).toBeUndefined();
   });

@@ -8,7 +8,6 @@
 // (on a wall as the span along the wall, `TextileWall`) and writes it back without touching the other. Pure.
 import { RULES } from '../../rules/rules';
 import { pointAlong, wallDirection, wallLength } from '../grid';
-import { OUTSIDE } from '../roomKeys';
 import { defaultSwing } from '../walls';
 import { faceToward, hasFace, mountOffset, onFace, wallFaces } from '../flexFaces';
 import type { FreeTextile, PlacedObject, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
@@ -114,8 +113,8 @@ export function runOnWall(v: Pick<Variant, 'walls' | 'stand'>, t: TextileWall): 
   // Byggeregel X19: past a free end the frame stays as long as it is; where it may stand is `faceProblem`'s to say
   const [lo, hi] = [t.from, t.from + t.width];
   if (hi - lo <= 2 * MOUNT_INSET + EPS) return null;
-  // Without a face it goes on the default one: into the stand, outside a room (as faces.ts defaultFace)
-  const s = t.side ?? (w.room ? OUTSIDE : defaultSwing(v.stand, w));
+  // Without a face it goes on the default one: into the stand (as faces.ts defaultFace)
+  const s = t.side ?? defaultSwing(v.stand, w);
   const at = (u: number): Point => onLine(w, s, u);
   const face: TextileFace = { ...(t.fill && t.fill !== 'print' ? { fill: t.fill } : {}), ...(t.motif ? { motif: t.motif } : {}) };
   const [out, back] = s === 1 ? (['a', 'b'] as const) : (['b', 'a'] as const);
@@ -271,7 +270,7 @@ export const mountedOn = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, id
 
 /** The variant with `list` as its textile walls on system walls, the free-standing ones kept. A textile whose wall is
  *  gone is left out. Each textile wall is there once: a run in `list` is not kept as free-standing too, though its old
- *  run in v may stand free of the walls v has now (a room moved: syncRooms). */
+ *  run in v may stand free of the walls v has now. */
 export function withOnWall<V extends Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>>(v: V, list: TextileWall[]): V {
   const ids = new Set(list.map((t) => t.id));
   const keep = v.textiles.filter((t) => !split(v).on.has(t.id) && !ids.has(t.id));
@@ -312,7 +311,7 @@ function coupleCorners(
     const w = r && v.walls.find((x) => x.id === t.wallId);
     if (!r || !w) continue;
     const i = runs.push(r) - 1;
-    const side = t.side ?? (w.room ? OUTSIDE : defaultSwing(v.stand, w));
+    const side = t.side ?? defaultSwing(v.stand, w);
     const lo = Math.max(-SPAN_REACH, t.from);
     const hi = Math.min(wallLength(w) + SPAN_REACH, t.from + t.width);
     // The run goes the wall's way (runOnWall): its from end is the span's low end

@@ -11,7 +11,7 @@ import type { FloorBrushSize } from '../../domain/floor/brush'
 import { CELL, cellsUpTo, metreLines, moduleKey, openSides, sideLength, sidePoint } from '../../domain/grid'
 import type { Run } from '../../domain/innerBeams'
 import { conflicts } from '../../domain/objects'
-import { roomAt, sideIsHorizontal } from '../../domain/rooms'
+import { roomAt, roomById } from '../../domain/areas'
 import { roomGripOutline } from './grips'
 import { sideAlongX } from '../../domain/areaGrips'
 import { outlineSide } from '../../domain/outline'
@@ -224,7 +224,8 @@ export function PlanView(p: Props) {
     if (d?.kind === 'room') return 'grabbing'
     if (!hover || p.mini) return 'default'
     const e = roomEdgeAt(hover)
-    if (e) return sideIsHorizontal(e.room, e.side) ? 'ns-resize' : 'ew-resize'
+    const o = e && roomById(v, e.id)?.area.outline
+    if (e && o) return sideAlongX(outlineSide(o, e.side)) ? 'ns-resize' : 'ew-resize'
     if (d?.kind === 'wall' || d?.kind === 'beam' || d?.kind === 'freeMove' || (d?.kind === 'shelfMove' && d.moved)) return d.kind === 'shelfMove' && d.copy ? 'copy' : 'grabbing'
     if (freeTextileAt(v, hover, 0.15) || textileDoorAt(v, hover, 0.15)) return 'move'
     if (objectAt(hover)) return 'default'

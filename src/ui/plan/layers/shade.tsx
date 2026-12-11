@@ -1,5 +1,6 @@
 // A shade of ink over one thing in the plan, at its own width, so a wall's mark never covers the textile beside it:
 // what a click would choose (PickLayer.tsx) and what a kalkyle line prices (MarkLayer.tsx).
+import { roomById } from '../../../domain/areas'
 import type { ReactNode } from 'react'
 import { foilSpan } from '../../../domain/decor'
 import { faceSegment, sideOf } from '../../../domain/faces'
@@ -63,8 +64,8 @@ export function shadeOf(v: Variant, mods: readonly BuiltModule[], sc: PlanScale,
     const [a, b] = faceSegment(fw, sideOf(v, f), from, to, printOffset(sc))
     return band(a, b, printBand(sc))
   }
-  const room = picked.roomId ? v.rooms.find((r) => r.id === picked.roomId) : undefined
-  if (room) return <polygon points={room.outline.map((p) => p.join(',')).join(' ')} fill={INK} fillOpacity={opacity / 2} />
+  const room = roomById(v, picked.roomId)
+  if (room) return <polygon points={room.area.outline.map((p) => p.join(',')).join(' ')} fill={INK} fillOpacity={opacity / 2} />
   const w = picked.wallId ? v.walls.find((x) => x.id === picked.wallId) : undefined
   if (w) return band(w.from, w.to, wallWidth(sc))
   return null

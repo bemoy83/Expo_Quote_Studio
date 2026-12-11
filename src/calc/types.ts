@@ -95,9 +95,9 @@ export interface KeyFigures {
   innerBeamLm: number;
   /** Hooks a takdrager hangs on another beam or on a wall's top rail 92 with, enveis and toveis (calc/beams/beamHooks.ts). */
   beamHooks: number;
-  /** Part of wallLm in inner walls the exhibitor draws (room walls not included). */
+  /** Part of wallLm in inner walls the exhibitor draws (those round a room not included). */
   innerWallLm: number;
-  /** Part of wallLm that rooms build themselves (sides shared with other walls not included). */
+  /** Part of wallLm in drawn walls round a room (Byggeregel R1; stand walls round it not included). */
   roomWallLm: number;
   /** Metres of stand wall the organiser pays where the exhibitor swaps in a coloured plate. */
   swapLm: number;

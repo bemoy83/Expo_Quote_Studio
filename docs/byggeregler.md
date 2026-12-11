@@ -24,7 +24,7 @@ og flyttes inn i regelen når den bygges.
 
 ## V · Systemvegg
 
-- **V1 Modul.** En systemvegg (standvegg, innervegg, romvegg) bygges i moduler på cc 1000 mellom stolpesentrene. Spennet
+- **V1 Modul.** En systemvegg (standvegg, innervegg, også rundt et rom) bygges i moduler på cc 1000 mellom stolpesentrene. Spennet
   er produktets, ikke profilenes (Bjørn 8.12.2026): veggen har største spenn 1000 og kortere i steg på 250 ned til 250
   (`rules.wall.span`); gjerdet, et annet produkt av de samme profilene, har sitt eget opptil 2000 (V26).
   Fysisk lengde er cc pluss én stolpe: 4000 c/c er 4040. Veggpenselen viser modulen et klikk lagrer, og et drag vokser fra
@@ -69,7 +69,7 @@ og flyttes inn i regelen når den bygges.
   standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts` · test `src/domain/standWalls.test.ts`*
 - **V7 Innervegg.** Tegnes hvor som helst på standen, også ut mot kanten, men blir aldri standvegg. Flyttes i hele
-  meter, med Shift eller «Fin» i 250 (V9, Bjørn 15.11.2026), ikke inn på en standvegg. Frittstående flyttes i begge retninger. Koblet til andre vegger flyttes den med dem som én gruppe (M2), og er gruppen koblet til en standvegg eller romvegg, bare til siden (M3).
+  meter, med Shift eller «Fin» i 250 (V9, Bjørn 15.11.2026), ikke inn på en standvegg. Frittstående flyttes i begge retninger. Koblet til andre vegger flyttes den med dem som én gruppe (M2), og er gruppen koblet til en standvegg, bare til siden (M3).
   *Bjørn 31.10.2026, 1.11.2026 og 15.11.2026 · kode `src/domain/edit.ts`, `src/ui/drag.ts` · test `src/domain/standWalls.test.ts`, `src/ui/drag.test.ts`*
 - **V9 Vegglinje.** En systemvegg eller tekstilvegg kan stå på hvilken som helst linje i 250-rasteret, ikke bare på
   metrelinjene. Uten Shift tegner penselen i hele meter på metrelinjene; med Shift eller «Fin» viser den 250 på den
@@ -99,12 +99,13 @@ og flyttes inn i regelen når den bygges.
   tekstilvegg står mot), i Velg og med Vegg-pennen. Grepet flytter enden langs veggen i hele meter, 250 med Shift eller
   Fin; den andre enden står. Veggen kan gå inntil en annen vegg, ikke langs eller gjennom den, ikke utenfor standen og
   ikke kortere enn 250. En dør, folie, hylle eller tekstil som da ville falt utenfor eller havnet i en annen modul,
-  stopper grepet (det stopper ved siste steg som går). Standvegger og romvegger har ingen endegrep.
+  stopper grepet (det stopper ved siste steg som går). Standvegger har ingen endegrep; en vegg rundt et rom er en
+  innervegg som andre (R1).
   *Bjørn 14.11.2026 og 15.11.2026 · kode `src/domain/wallEnds.ts`, `src/ui/plan/grips.ts` · test `src/domain/wallEnds.test.ts`*
 - **V14 Standareal i halve meter.** Standen er hele og halve meter på hver led, 1–40 m i steg på 0,5 i standbrikken.
   Metergitteret starter i hjørnet bak til venstre, så halvmeteren ligger mot høyre og mot fronten (gangen), og standveggene
   legges i hele meter fra hjørnet med halvmeteren sist (V1). En standvegg selges per løpemeter også med halvmeteren: 3,5 m
-  standvegg er 3,5 lm, også til arrangøren. Innervegger og romvegger selger korte moduler per stykk som før (V1), og en
+  standvegg er 3,5 lm, også til arrangøren. Innervegger selger korte moduler per stykk som før (V1), og en
   standvegg delt av en annen vegg følger V11. Penslene slutter i standkanten: i halvmeteren viser vegg-, tekstil- og
   takdragerpenselen en 500 ut til kanten, og et klikk legger den; et drag i hele meter tar halvmeteren som siste steg når
   pekeren er forbi midten av den. Tøm gjør det samme. Standkanten er en metrelinje, så en vegg dit får ikke mål (V12).
@@ -153,9 +154,8 @@ og flyttes inn i regelen når den bygges.
   lang med 2 × 600 i hver ende, som en takdrager) lukker det øvre feltet; en heving på 2490 bygges som en hel vegg
   oppå (V25). Veggen under er uendret, også dører, forheng og
   overstykker. Høyden velges per vegg i veggskuffen («Høyde»); en hevet bakvegg hever ikke et rom. Et roms side er en vegg
-  som alle andre og heves på samme måte (Bjørn 28.11.2026: «en vegg er en vegg»): høyden står på rommet per side
-  (`Room.tops`), følger siden når rommet flyttes eller endrer størrelse, og blir med når rommet gjøres om til vanlige
-  vegger. Motoren regner høyden per modul (`BuiltModule.raise`). Stolpeskjøten
+  som alle andre og heves på samme måte (Bjørn 28.11.2026: «en vegg er en vegg»): høyden står på veggen, og følger den
+  når rommet flyttes (R4). Motoren regner høyden per modul (`BuiltModule.raise`). Stolpeskjøten
   plukkes som ferdig enhet (94 med 609). Veggrisset og 3D viser det øvre feltet, 292 og stolpeskjøtene, med
   høydekjeden 2540 + stykket. Arbeidsordren sier hvor mange meter som er hevet og tegner veggriss av hver hevet vegg.
   *Bjørn 27.11.2026 · `rules.wall.raise`, `RECIPES.wall.raise` · kode `src/domain/raise.ts`, `src/domain/rooms.ts`, `src/domain/walls.ts`, `src/foga/fromVariant.ts`, `src/foga/engine.ts`, `src/ui/plan/elevation.tsx`, `src/ui/scene3d/build/walls.ts`, `src/ui/scene3d/build/frame.ts`, `src/ui/names.ts` · test `src/domain/raise.test.ts`, `src/calc/raisedWall.test.ts`, `src/ui/names.test.ts`*
@@ -241,7 +241,7 @@ og flyttes inn i regelen når den bygges.
 
 - **S1 Rammen holder.** Med takdrager på står standveggene i takdragerrammen og får ingen fotplater.
   *Bjørn 1.11.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
-- **S2 Fotplate.** En systemvegg som står fritt (takdragerne valgt bort, eller en inner- eller romvegg rammen ikke
+- **S2 Fotplate.** En systemvegg som står fritt (takdragerne valgt bort, eller en innervegg rammen ikke
   holder) får fotplate 750 (500 × 80 × 5) med stolpefeste 795 under stolper, midt under veggen og på tvers av den.
   Platen stikker inn til naboen og ut i gangen; det er godtatt.
   *Bjørn 1.11.2026 · `RECIPES.wall.support` · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
@@ -302,7 +302,7 @@ og flyttes inn i regelen når den bygges.
 - **T3 Standard takdrager.** Legges langs de åpne sidene av standen. En ende mot en vegg deler veggens stolpe.
   *Bjørn 31.10.2026 · kode `src/calc/beams/beams.ts` · test `src/calc/calc.test.ts`*
 - **T4 Vegg deler drageren.** Der en vegg møter eller krysser en takdrager i en av veggens stolper, også enden av en
-  inner- eller romvegg og også utenfor metrelinjene (V9), deles drageren og deler veggens stolpe. Hver side er egen
+  innervegg og også utenfor metrelinjene (V9), deles drageren og deler veggens stolpe. Hver side er egen
   lengde etter T2. Krysser veggen mellom stolpene, gjelder T17.
   *Bjørn 1.11.2026 og 14.11.2026 · kode `src/calc/beams/beams.ts`, `src/calc/beams/wallLines.ts` · test `src/calc/calc.test.ts`, `src/calc/beams/offGridWalls.test.ts`*
 - **T5 Tverrdrager.** Fra hver 6 m-skjøt går en tverrdrager inn til motstående vegg eller side. Den går videre forbi en
@@ -332,7 +332,7 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 1.11.2026 · kode `src/calc/beams/innerBeams.ts` · test `src/calc/beams/innerBeams.test.ts`*
 - **T11 Vegg langs drageren vinner.** Havner en vegg (innervegg, romside, dør, standvegg) langs en tegnet takdrager,
   bygges ikke den biten. Drageren stopper på veggens stolper, veggen regnes ikke som holdt av den, og drageren kommer
-  tilbake når veggen flyttes bort. Over et rom er lov: drageren hviler på romveggene.
+  tilbake når veggen flyttes bort. Over et rom er lov: drageren hviler på veggene rundt det.
   *Bjørn 1.11.2026 · kode `src/calc/beams/innerBeams.ts` · test `src/calc/beams/innerBeams.test.ts`*
 - **T12 Egne stolper.** En tegnet takdrager har stolper bare i frie ender og 6 m-skjøter (ikke i halvmeterskjøten, T18), og ingen tverrdrager. Under
   hver egen stolpe står fotplate 750 med 795 på tvers av drageren; den faller bort der en drager fra den andre retningen
@@ -457,48 +457,66 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 15.11.2026 · `Wall.breaks`, `Variant.doors` · kode `src/domain/doorList.ts`, `src/domain/grid.ts`, `src/domain/replaceWalls.ts`, `src/domain/rooms.ts`, `src/domain/doors.ts`, `src/domain/edit.ts`, `src/ui/plan/grips.ts`, `src/ui/plan/pointer/opening.ts` · test `src/domain/doorList.test.ts`, `src/domain/doors.test.ts`, `src/domain/edit.test.ts`, `src/domain/moduleSpans.test.ts`, `src/domain/doorOffMetre.test.ts`, `src/ui/plan/doorGrip.test.ts`*
 ## R · Rom
 
-- **R1 Bare det som mangler.** Et rom bygger bare veggene som ikke finnes. Står det inntil en standvegg, gjenbrukes den;
-  to rom side om side deler veggen.
-  *Bjørn 31.10.2026 · kode `src/domain/rooms.ts` · test `src/domain/rooms.test.ts`*
-- **R2 Form.** Et rom har ikke tak. Omrisset er rettvinklet (rektangel, L, U, T, Z) uten hull, og ingen side er under
-  250, rutenettets minste steg (R5; Bjørn 15.11.2026: et frihåndsrom med en side på 500 skal bli rom). En L kan dras til et rektangel; et rektangel blir L bare ved å tegne vegger.
-  *Bjørn 31.10.2026 · kode `src/domain/outline.ts`, `src/domain/rooms.ts` · test `src/domain/rooms.test.ts`*
-- **R3 Frihåndsrom.** Vegger som lukker et område med en dør, blir et rom. Siden en dør ikke kan stå i en standvegg, kan
-  ikke en standvegg alene lukke et rom. Det gjelder uansett hvordan området blir lukket: en vegg tegnet, en dør satt,
-  en vegg dratt på plass (i planen eller i 3D) eller dratt i et endegrep. Et drag ses som én endring fra der det begynte,
-  så et område som var lukket med dør før draget, forblir vegger. Rommet blir eget angresteg og velges med gripene sine
-  (R8) (Bjørn 15.11.2026). Tekstilvegger på veggene følger med til romsidene; en frittstående tekstilvegg står på
-  egne fotplater og blir stående som den er, inne i rommet eller utenfor (Bjørn 21.11.2026: den forsvant).
-  *Bjørn 31.10.2026 · kode `src/domain/enclosures.ts`, `src/ui/useCloseRooms.ts` · test `src/domain/enclosures.test.ts`*
-- **R4 Det som står i rommet.** Møbler i rommet følger rommet, og en tekstilvegg som fyller en romside vokser og krymper
-  med den.
-  *Bjørn 31.10.2026 · kode `src/domain/rooms.ts` · test `src/domain/rooms.test.ts`*
-- **R5 Rom i 250.** Et roms hjørner står i 250-rutenettet, ikke bare på metrelinjene. Uten Shift flyttes og strekkes
-  rommet i hele meter fra der det står; med Shift, eller «Fin» i rommets pille, i 250, i planen og i 3D. Hver side har hele meter først og resten sist, regnet med klokka rundt rommet, med reglene for korte moduler (V1); dører og
-  forheng har alltid en hel 1000-modul. Flyttes en sides start et stykke som ikke er hel meter, beholder dører og forheng
-  plassen sin (D8), mens felt beholder modulnummeret sitt fra starten.
-  *Bjørn 14.11.2026 · kode `src/domain/outline.ts`, `src/domain/rooms.ts`, `src/ui/drag.ts` · test `src/domain/rooms250.test.ts`*
-- **R6 Romside langs en vegg.** Ligger en romside på samme linje som en vegg med andre modulgrenser, bygger rommet bare
-  strekningen som mangler, regnet etter hvor veggene står og ikke etter modulene (R1). Det som bygges av en modul som
-  bare delvis mangler, er en del av den modulen med egen stolpe (V10). En dør på en romside som allerede er bygget av
-  en annen vegg, må stå i en hel modul av den veggen.
-  *Bjørn 14.11.2026 · kode `src/domain/walls.ts` · test `src/domain/rooms250.test.ts`*
-- **R7 Frihåndsrom i 250.** Området et frihåndsrom (R3) lukker, finnes i 250 × 250-celler, så vegger utenfor
-  metrelinjene (V9) lukker rom også, med sider ned til 250 (R2).
-  *Bjørn 14.11.2026 · kode `src/domain/enclosures.ts` · test `src/domain/rooms250.test.ts`*
+Et rom er ikke en egen ting i skissen, men det vegger og en dør lukker (Bjørn 11.12.2026, «messe-LEGO»): appen kjenner
+det igjen av hvor veggene og døren står, likt for systemvegger, tekstilvegger og standvegger. Rommet styrer bare grep
+og oppførsel; farge og dekor følger platene og feltene (V15–V17).
+
+- **R1 Rom er vegger og en dør.** Vegger som lukker et område med en dør (Flex-dør, forheng eller tekstildør) i en av
+  sidene, er et rom. Et lukket område uten dør er bare vegger (Bjørn 11.12.2026). Sidene kan være systemvegger,
+  tekstilvegger og standvegger om hverandre; en ende som står med flaten mot en systemvegg (en ramme på standveggen
+  eller en 194, inntil 40 mm fra linjen) lukker mot veggens linje (X22). Området leses av hvor veggene står, hver gang;
+  lagret er bare at det er et rom og navnet, funnet igjen ved døren og siden av den rommet ligger på. Veggene rundt er
+  vanlige vegger med alle verktøyene sine (ingen egen «romvegg»). Holdes veggene ikke lenger rundt et lukket område med
+  døren, er det ikke noe rom; kommer de tilbake, er rommet der igjen. Et rom bygger bare veggene som ikke finnes: står
+  det inntil en standvegg, gjenbrukes den, og to rom side om side deler veggen. Bakrom-knappen setter et 1 × 1-rom i et
+  ledig hjørne og tegner bare veggene som mangler (Bjørn 11.12.2026). Skisser fra filversjon 10, der et rom var en egen
+  ting med egne vegger, åpnes og gjøres om: veggene blir vanlige vegger med fargen og høyden de hadde, og rommet med dør
+  blir rom igjen med navnet sitt.
+  *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/areas.ts`, `src/domain/rooms.ts`, `src/persistence/file.ts` · test `src/domain/rooms.test.ts`, `src/persistence/file.test.ts`*
+- **R2 Form.** Et rom har ikke tak. Omrisset er rettvinklet (rektangel, L, U, T, Z) uten hull. En L kan dras til et
+  rektangel; et rektangel blir L bare ved å tegne vegger. Et område som er selve standen (bare standvegger og åpne
+  sider rundt), er ikke et rom.
+  *Bjørn 31.10.2026 · kode `src/domain/outline.ts`, `src/domain/areas.ts` · test `src/domain/rooms.test.ts`*
+- **R3 Når rommet blir til.** Det gjelder uansett hvordan området blir lukket: en vegg tegnet, en dør satt, en vegg
+  dratt på plass (i planen eller i 3D) eller dratt i et endegrep. Et drag ses som én endring fra der det begynte, så et
+  område som var lukket med dør før draget, forblir vegger. Rommet blir eget angresteg, og toasten sier det. Navnet er
+  Bakrom om ikke et annet er valgt (Bakrom, Lager, Møterom i pillen; Bjørn 11.12.2026: bakrom og lager er i praksis det
+  samme), for rom av alle profiler. En Flex-dør uten egen slagretning slår ut av rommet; duken på innsiden av
+  tekstilveggene og tekstildøren settes til «ingen duk» én gang (X20). En frittstående tekstilvegg inne i rommet blir
+  stående som den er (Bjørn 21.11.2026).
+  *Bjørn 31.10.2026 og 15.11.2026 · kode `src/domain/rooms.ts`, `src/ui/useCloseRooms.ts` · test `src/domain/rooms.test.ts`, `src/ui/plan/nextArea.test.ts`*
+- **R4 Flytte og fjerne.** Et klikk på gulvet i rommet velger det, og et drag i gulvet (eller flyttegrepet, R8) flytter
+  rommet med møblene i det. Alle sidene flyttes: en vegg langs en side går med hel, med rammer, dekor, folie og hyller,
+  og vegger som ender på siden blir lengre eller kortere. En side som er en standvegg eller en vegg et annet rom også
+  har, blir stående der den er, og rommet tegner sin egen vegg der siden havner, i dørens profil: systemvegg for en
+  Flex-dør, frittstående tekstilvegg for en tekstildør (Bjørn 11.12.2026). Et bakrom flyttet ut av hjørnet tegner
+  slik veggene som mangler; flyttes det tilbake, går de bort igjen (R1). Delete på et valgt rom tar bort veggene bare
+  rommet bruker og dørene i dem; en vegg det deler med et annet rom, en standvegg og en vegg som går videre forbi
+  rommet, blir stående (Bjørn 11.12.2026).
+  *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/joints.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`*
+- **R5 Steg.** Uten Shift flyttes og strekkes rommet i hele meter fra der det står; med Shift, eller «Fin» i rommets
+  pille, i 250, i planen og i 3D. Et rom med tekstildør har også «Fri» (10 mm), siden tekstilvegger er frie lengder
+  (X22). En dør på en side som ikke flyttes, beholder plassen sin (D8); døren går bare med når siden den står langs, eller
+  veggen den står i, flyttes hel. En dør blir aldri bredere eller smalere av et grep.
+  *Bjørn 14.11.2026 og 11.12.2026 · kode `src/domain/roomGrips.ts`, `src/domain/roomSides.ts`, `src/domain/outline.ts` · test `src/ui/plan/roomGrip.test.ts`, `src/domain/roomSides.test.ts`*
+- **R6 Vegg langs en vegg.** Ligger en vegg på samme linje som en annen vegg med andre modulgrenser, bygges bare
+  strekningen som mangler, regnet etter hvor veggene står og ikke etter modulene. Det som bygges av en modul som bare
+  delvis mangler, er en del av den modulen med egen stolpe (V10).
+  *Bjørn 14.11.2026 · kode `src/domain/walls.ts` · test `src/domain/rooms.test.ts`*
+- **R7 Systemvegger i 250.** Et grep eller et drag som flytter systemvegger rundt et rom, setter dem bare i
+  250-rutenettet og aldri kortere enn en modul kan være (V1); går det ikke, flyttes ikke siden.
+  *Bjørn 14.11.2026 · kode `src/domain/roomSides.ts` · test `src/domain/roomSides.test.ts`*
 - **R8 Grep på valgt rom.** Et valgt rom viser grep som en valgt disk (K14), i Velg: ett midt på hver side og ett i
   hvert hjørne av boksen rundt (flytter de to sidene av boksen som møtes der, med alle sider av omrisset som ligger på
-  dem). Hele siden tar også tak i sidens grep, så en side mot en standvegg kan dras. Et grep flytter i hele meter, 250
-  med Shift eller Fin (R5); hver vei for seg stopper der rommet fortsatt får plass. Under draget vises rommet slik
-  slipp lagrer det, med målet i pillen og det rommet gir fra seg skravert, og møbler som må flytte, der de havner.
-  Går det ikke i noen retning: «Rommet får ikke plass slik». Midt i rommet (der navnet står) står et flyttegrep, et
-  større rundt grep med fire piler, under navnet: det flytter hele rommet som et drag i gulvet. Det vises med en penn i
-  hånden, ikke i Velg, der hele rommet flyttes ved å dra i gulvet. Grepene virker også med Vegg-pennen, som på en disk
-  (K14): et valgt rom forblir valgt når Vegg velges, og et rom som en vegg-strek lukker, blir valgt. Grepene er den
-  eneste måten å endre størrelsen på i 3D også: toppkanten av en romvegg lyser ikke lenger ved hover, og et drag i en
-  romvegg flytter rommet (Bjørn 15.11.2026). Grepene virker på omrisset, likt for rom av alle profiler (Bjørn
-  11.12.2026): et rom av tekstilvegger har de samme (X22).
-  *Bjørn 15.11.2026 · kode `src/domain/areaGrips.ts`, `src/domain/roomGrips.ts`, `src/ui/plan/grips.ts` · test `src/domain/areaGrips.test.ts`, `src/domain/roomGrips.test.ts`*
+  dem). Hele siden tar også tak i sidens grep, så en side mot en standvegg kan dras. Et grep flytter i stegene i R5;
+  hver vei for seg stopper der rommet fortsatt får plass. En side flyttes ved å flytte det som står på den (R4). Under
+  draget vises rommet slik slipp lagrer det, med målet i pillen og det rommet gir fra seg skravert, og møbler som må
+  flytte, der de havner. Går det ikke i noen retning: «Rommet får ikke plass slik». Midt i rommet (der navnet står)
+  står et flyttegrep, et større rundt grep med fire piler, under navnet: det flytter hele rommet som et drag i gulvet.
+  Det vises med en penn i hånden, ikke i Velg, der hele rommet flyttes ved å dra i gulvet. Grepene virker også med
+  Vegg- og Tekstil-pennen: et valgt rom forblir valgt når pennen velges. Et drag i en vegg rundt rommet flytter veggen,
+  som andre vegger. Grepene er like for rom av alle profiler (Bjørn 11.12.2026), i planen og i 3D.
+  *Bjørn 15.11.2026 og 11.12.2026 · kode `src/domain/areaGrips.ts`, `src/domain/roomGrips.ts`, `src/ui/plan/grips.ts` · test `src/domain/areaGrips.test.ts`, `src/ui/plan/roomGrip.test.ts`*
 
 ## X · Tekstilvegg (43TX)
 
@@ -529,7 +547,7 @@ og flyttes inn i regelen når den bygges.
   Kostgrunnlag og gjelder også kalkylen.
   *Bjørn 31.10.2026 · `rules.textile.inFrame` · kode `src/calc/textile/inFrame.ts` · test `src/calc/fabric.test.ts`*
 - **X4 Plass på veggen.** InFrame står aldri over en åpning og overlapper ikke en annen på samme side; det er
-  kollisjonsdelen av X19, ingen egne forbud. Standvegg har bare innsiden, innervegg og romvegg begge. To rammer på samme
+  kollisjonsdelen av X19, ingen egne forbud. Standvegg har bare innsiden, innervegg begge. To rammer på samme
   flate kobles ikke sammen; to rammer på vegger i rett vinkel møtes i et 92LTX-hjørne (X7).
   *Bjørn 30.10.2026 og 21.11.2026 · kode `src/domain/textile/inFrame.ts` · test `src/domain/decor.test.ts`*
 - **X5 På fotplater (frittstående).** Samme ramme som X2, på fotplater, med tekstil på begge sider (trykt, hvit, kundens egen eller ingen, X20), høyde fri som på vegg (X14, X18), minst
@@ -871,26 +889,15 @@ og flyttes inn i regelen når den bygges.
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
   *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx` · test `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
-- **X22 Rom av tekstilvegger.** Tekstilvegger som lukker et område med en tekstildør, blir et rom, som systemvegger gjør
-  (R3, Bjørn 6.12.2026): du tegner veggene, og appen kjenner igjen rommet. En side kan også være en systemvegg, også en
-  standvegg (R1). Området leses av hvor veggene står, hver gang: linjene til tekstilveggene, dørmodulene mellom
-  karmene og systemveggenes moduler, delt der én ender på en annen. Lagret er bare at det er et rom og navnet, funnet
-  igjen ved døren og siden av den rommet ligger på. En ende som står med flaten mot en systemvegg (en ramme på
-  standveggen eller en 194, inntil 40 mm fra linjen) lukker mot veggens linje. Navnet er Lager om ikke et annet er valgt (Bakrom, Lager,
-  Møterom i pillen). Når rommet blir til, settes duken på innsiden av veggene og døren til «ingen duk» (X20) én gang; toasten sier det, og Angre gjør rommet om til vegger igjen. Et klikk på gulvet velger
-  rommet, og et drag flytter det med veggene (M2), døren og det som står i det. Delete tar rommet bort med
-  tekstilveggene og døren; systemvegger står. Holdes veggene ikke lenger rundt et lukket område med døren, er det ikke noe rom.
-  Et valgt tekstilrom har de samme grepene som et Flex-rom (R8), i Velg, med Tekstil-pennen og i 3D (Bjørn 11.12.2026):
-  ett midt på hver side og ett i hvert hjørne av boksen rundt, i hele meter, 250 med Shift eller Fin og 10 mm med Alt
-  eller Fri (Fin og Fri står i pillen). En side flyttes ved å flytte det som står på den: tekstilveggene og døren på
-  siden går med hele, vegger som ender på siden (hjørne, eller en T utenfra) blir lengre eller kortere (M3), en vegg
-  som går videre forbi hjørnet i en T flyttes hel, og et løst hjørne (X24) følger med. En dør på en annen side beholder
-  plassen sin (R5). En side som er en systemvegg (også standvegg) står der veggen står; dras grepet, tegnes en
-  frittstående tekstilvegg hjørne til hjørne der siden havner, med siden mot rommet uten duk, og veggene som endte mot
-  systemveggen går ut til den. Dras en tekstilside inn på en systemveggs linje, går tekstilveggen bort og rommet lukker
-  mot veggen igjen (R1). En side som er dels tekstil og dels systemvegg står. Går det ikke i noen retning: «Rommet får
-  ikke plass slik». Tekstilrommet står i romlinjen på tilbudet, med navn, areal og tekstildør.
-  *Bjørn 6.12.2026 og 11.12.2026 · kode `src/domain/textile/rooms.ts`, `src/domain/textile/roomSides.ts`, `src/domain/areaGrips.ts`, `src/ui/plan/grips.ts`, `src/ui/useCloseRooms.ts`, `src/ui/plan/layers/RoomLayer.tsx`, `src/ui/plan/pill/objects.tsx`, `src/ui/quote/QuotePage.tsx`, `src/domain/joints.ts` · test `src/domain/textile/rooms.test.ts`, `src/domain/textile/roomSides.test.ts`, `src/ui/plan/textileRoomGrip.test.ts`*
+- **X22 Rom av tekstilvegger.** Tekstilvegger og en tekstildør lukker et rom som systemvegger gjør (R1–R8, Bjørn
+  6.12.2026 og 11.12.2026), også med systemvegger og standvegger som sider. Det som er eget for tekstil: når rommet blir
+  til, settes duken på innsiden av veggene og døren til «ingen duk» (X20); grepene har også «Fri» (10 mm) i pillen;
+  en side som står (standvegg, eller en vegg et annet rom har) tegnes som en frittstående tekstilvegg hjørne til hjørne
+  der den havner, med siden mot rommet uten duk, og en ende inntil 40 mm fra en systemveggs linje går ut til den. Dras
+  en tekstilside inn på en systemveggs linje, går tekstilveggen bort og rommet lukker mot veggen igjen (R1). En vegg som
+  går videre forbi hjørnet i en T flyttes hel, og et løst hjørne (X24) følger med. En side som er dels tekstil og dels
+  systemvegg står. Rommet står i romlinjen på tilbudet med navn og areal.
+  *Bjørn 6.12.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/roomGrips.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`, `src/ui/plan/roomGrip.test.ts`*
 - **X23 Stolpe 194.** Der tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er meningen eller
   mulig (X7), står en stolpe 194 i stedet for 92LTX (Bjørn 6.12.2026 og 8.12.2026): som 94, 40 × 40 med en Flex-kanal på
   hver side, men med hel flat side, så 43TX ligger flatt mot den; et fireveis koblingspunkt. Den står sentrert på
@@ -987,7 +994,7 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   (X13), som da er en del av veggen. En tekstilvegg som ender mot en systemvegg, eller en systemvegg som ender mot en
   tekstilvegg, står bare inntil: det finnes ikke beslag for den T-en (Bjørn 21.11.2026). Koblingen lagres ikke, den
   leses av hvor delene står (som V10). Delene som henger sammen slik, er en gruppe: vegger eller tekstilvegger, aldri
-  begge. En gruppe vegger koblet til en vegg som står fast (standvegg eller romvegg), er forankret.
+  begge. En gruppe vegger koblet til en vegg som står fast (standvegg), er forankret.
   En vegg tar med seg tekstilveggene som er montert på den: flyttes, snus, strekkes eller kortes den, følger de med på
   samme sted langs veggen (en ramme som stikker ut over en kortere vegg, kortes til veggen); fjernes veggen, går de med.
   Én funksjon gjør dette for alle redigeringer av vegger (flytt, grupper, rom, standstørrelse).

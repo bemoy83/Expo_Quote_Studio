@@ -1,6 +1,8 @@
 // From the quote lines to the result: groups, margin, time, key figures, the BOM and the organiser's block.
 import { groupItems } from '../catalog/groups';
 import { openSides } from '../domain/grid';
+import { onRim, rooms } from '../domain/areas';
+import type { Point } from '../domain/types';
 import { beamSpecs } from '../foga/fromVariant';
 import { bom } from '../foga/engine';
 import { RECIPES } from '../foga/recipes';
@@ -16,6 +18,9 @@ import { floorAreas } from './lines/floor';
 import type { CalcGroup, CalcLine, CalcResult } from './types';
 
 export function summary(c: CalcContext, lines: CalcLine[], organiserLines: CalcLine[]): CalcResult {
+  const at = rooms(c.v);
+  // Drawn wall round a room (Byggeregel R1): what the room's walls cost in the key figures
+  const onRooms = (m: { a: Point; b: Point }) => at.some((r) => onRim(r, m.a, m.b));
   const { v, walled, kindOf, theirs, organiserBeams, beams, allPosts, wallFeet, mods, prod, foga } = c;
   const groups: CalcGroup[] = groupItems(lines, (l) => l.group).map(({ group, subgroups }) => {
     const ls = subgroups.flatMap((x) => x.items);
@@ -58,8 +63,8 @@ export function summary(c: CalcContext, lines: CalcLine[], organiserLines: CalcL
       organiserBeamLm: organiserBeams ? c.lmOf(beams.standard) : 0,
       innerBeamLm: c.lmOf(beams.inner),
       beamHooks: beams.hooks.length,
-      innerWallLm: lm(walled.filter((m) => kindOf(m) === 'inner')),
-      roomWallLm: lm(walled.filter((m) => kindOf(m) === 'room')),
+      innerWallLm: lm(walled.filter((m) => kindOf(m) === 'inner' && !onRooms(m))),
+      roomWallLm: lm(walled.filter((m) => kindOf(m) === 'inner' && onRooms(m))),
       swapLm: c.swaps.length,
       openings: foga.modules.filter((m) => m.opening).length,
       beamLm: c.lmOf(beams.all),

@@ -2,7 +2,8 @@
 import { openingsOf } from '../../../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { CELL } from '../../../domain/grid';
-import { roomAt } from '../../../domain/rooms';
+import { roomAt, rooms } from '../../../domain/areas';
+import { insideOf } from '../../../domain/areaGrips';
 import type { Variant } from '../../../domain/types';
 import { builtModules, standWallKeys } from '../../../domain/walls';
 import { parse } from '../../../persistence/file';
@@ -27,16 +28,16 @@ describe('Tøm under the pointer', () => {
     expect(t.erase(v).objects.map((x) => x.id)).not.toContain(o.id);
   });
 
-  it('takes a whole room from its floor and from its wall', () => {
+  it('takes a whole room from its floor (R4); a wall round it is a wall', () => {
     const v = sketch('03-rom');
-    const r = v.rooms[0];
-    const [x0, y0] = r.outline[0];
-    const inside = [[x0 + 0.5, y0 + 0.5], [x0 + 0.5, y0 - 0.5], [x0 - 0.5, y0 + 0.5], [x0 - 0.5, y0 - 0.5]].find(([x, y]) => roomAt(v, x, y)?.id === r.id)!;
+    const { room: r, area } = rooms(v)[0];
+    const [x0, y0] = area.outline[0];
+    const inside = [[x0 + 0.5, y0 + 0.5], [x0 + 0.5, y0 - 0.5], [x0 - 0.5, y0 + 0.5], [x0 - 0.5, y0 - 0.5]].find(([x, y]) => insideOf(area.outline, x, y))!;
     const t = at(v, inside[0], inside[1])!;
     expect(t).toMatchObject({ group: 'room', id: r.id });
     expect(t.erase(v).rooms.map((x) => x.id)).not.toContain(r.id);
-    const mid = builtModules(v).find((m) => v.walls.find((w) => w.id === m.wallId)?.room?.id === r.id && !m.opening)!;
-    expect(at(v, (mid.a[0] + mid.b[0]) / 2, (mid.a[1] + mid.b[1]) / 2)).toMatchObject({ group: 'room', id: r.id });
+    const mid = builtModules(v).find((m) => !m.opening && !m.wallId.startsWith('side-') && area.walls.some((w) => w.wallId === m.wallId))!;
+    expect(at(v, (mid.a[0] + mid.b[0]) / 2, (mid.a[1] + mid.b[1]) / 2)).toMatchObject({ group: 'wall' });
   });
 
   it('a door before the wall it stands in', () => {

@@ -1,5 +1,6 @@
 // What is built, placed where it stands: made once by the calc, read by everything that draws the stand (3D first).
 // Bjørn 28.11.2026: the stand is built once and 3D only shows what was built, never works a rule out again.
+import { rooms } from '../domain/areas';
 import { onSpan, pointKey } from '../domain/grid';
 import { placedBrackets, type PlacedBracket } from '../domain/shelves/brackets';
 import { wallPoints, wallPosts, type BuiltModule, type WallPost } from '../domain/walls';
@@ -62,10 +63,11 @@ export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Pro
   const textileTop = new Map<string, number>();
   for (const p of prod.pieces) textileTop.set(p.textileId, p.top / 1000);
   for (const f of prod.free) textileTop.set(f.textileId, f.H / 1000);
+  // A room's top: the highest system wall or textile wall round it (V18)
   const roomTop = new Map<string, number>();
-  for (const w of v.walls) {
-    if (!w.room) continue;
-    roomTop.set(w.room.id, Math.max(roomTop.get(w.room.id) ?? H, wallTop.get(w.id) ?? H));
+  for (const r of rooms(v)) {
+    const tops = [...r.area.walls.flatMap((w) => (w.wallId ? [wallTop.get(w.wallId) ?? H] : [])), ...r.area.runs.map((t) => textileTop.get(t.id) ?? H)];
+    roomTop.set(r.room.id, Math.max(H, ...tops));
   }
   const lifted = lift.segments.size ? H + lift.length / 1000 : H;
   const top = Math.max(H, lifted, ...wallTop.values(), ...textileTop.values());

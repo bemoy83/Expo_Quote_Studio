@@ -115,13 +115,11 @@ export function startDrag(P: PointerProps, hits: SceneHits, hit: Hit | null, e: 
     const y = hit.point.y
     const q = hits.onFloor(e, y)
     if (b && q) return { kind: 'beam', ...wallDrag(b, q, P.v, P.fine), fineLock: P.fine, y }
-  } else if (hit?.roomId || P.v.walls.find((x) => x.id === hit?.wallId)?.room) {
-    // Its roof or its own wall moves a room; its grips resize it (R5)
-    const w = P.v.walls.find((x) => x.id === hit!.wallId)
-    const id = hit!.roomId ?? w!.room!.id
-    const y = hit!.point.y
+  } else if (hit?.roomId) {
+    // Its roof moves a room with its walls (R4); its grips resize it (R5)
+    const y = hit.point.y
     const q = hits.onFloor(e, y)
-    if (q) return { kind: 'room', ...roomDrag(id, 'move', q, P.v, P.fine), y }
+    if (q) return { kind: 'room', ...roomDrag(hit.roomId, q, P.v, P.fine), y }
   } else if (hit?.wallId) {
     const w = P.v.walls.find((x) => x.id === hit.wallId)
     const q = hits.onFloor(e)
@@ -231,7 +229,7 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
   // A click selects as in the plan: a second click on what is chosen lets go of it (click.ts)
   const P = { ...P0, onSelect: (s: PlanSelection) => P0.onSelect(clickSelection(P0.selection, s, P0.drawerOpen)) }
   if (d?.kind === 'object' && d.moved) return dropObject(P.v, d.id, d.start, P.onEdit, P.onToast)
-  if (d?.kind === 'room' && d.moved) return dropRoom(d, P.onEdit, P.onToast)
+  if (d?.kind === 'room' && d.moved) return dropRoom(d, P.onEdit)
   // Mounted on a wall by the drag: the selection follows it there when it was the one chosen (X13)
   if (d?.kind === 'free' && d.moved) {
     const t = d.mounted ? wallTextiles(P.v).find((x) => x.id === d.mounted) : undefined
@@ -276,6 +274,6 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
 /** The cursor over what is under the pointer while nothing is pressed. */
 export function hoverCursor(v: Variant, hit: Hit | null) {
   const w = hit?.wallId ? v.walls.find((x) => x.id === hit.wallId) : undefined
-  const movable = hit?.beamId || hit?.objectId || hit?.textileId || hit?.foilId || hit?.shelfId || hit?.roomId || (w && (w.room || canMoveWall(w)))
+  const movable = hit?.beamId || hit?.objectId || hit?.textileId || hit?.foilId || hit?.shelfId || hit?.roomId || (w && canMoveWall(w))
   return movable ? 'move' : hit ? 'pointer' : 'grab'
 }

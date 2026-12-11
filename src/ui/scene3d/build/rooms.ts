@@ -2,17 +2,18 @@
 import * as THREE from 'three'
 import { insetOutline, outlineSides } from '../../../domain/outline'
 import { SELECT, type BuildContext } from './context'
+import { rooms } from '../../../domain/areas'
 
 export function buildRooms(c: BuildContext) {
   const { v, res, W, D, H, root, at, add, sel } = c
   // Rooms: a see-through roof at wall height to grab and move the room. There is no roof product; this is only a
-  // handle. Sides are resized by grabbing the top of a wall (see Scene3D), so nothing is drawn on the walls.
-  for (const r of v.rooms) {
+  // handle, for any room (R1), Flex or textile walls round it. Its grips resize it.
+  for (const { room: r, area } of rooms(v)) {
     // On top of its walls as built: the highest side when one is raised (V18)
     const top = res.built.roomTop.get(r.id) ?? H
-    const selected = sel.roomId === r.id || v.walls.some((w) => w.id === sel.wallId && w.room?.id === r.id)
+    const selected = sel.roomId === r.id
     // Shape (x, y) lies flat after turning about x: local (x, y) → world (x, −y), so y is mirrored here
-    const shape = new THREE.Shape(insetOutline(r.outline, 0.04).map(([x, y]) => new THREE.Vector2(x - W / 2, D / 2 - y)))
+    const shape = new THREE.Shape(insetOutline(area.outline, 0.04).map(([x, y]) => new THREE.Vector2(x - W / 2, D / 2 - y)))
     const roof = new THREE.Mesh(
       new THREE.ShapeGeometry(shape),
       new THREE.MeshBasicMaterial({ color: SELECT, transparent: true, opacity: selected ? 0.22 : 0.08, depthWrite: false, side: THREE.DoubleSide }),
@@ -23,7 +24,7 @@ export function buildRooms(c: BuildContext) {
     roof.castShadow = false
     roof.receiveShadow = false
     const edge: number[] = []
-    for (const [a, b] of outlineSides(r.outline)) {
+    for (const [a, b] of outlineSides(area.outline)) {
       edge.push(...at(a, top + 0.014).toArray(), ...at(b, top + 0.014).toArray())
     }
     const outline = new THREE.LineSegments(

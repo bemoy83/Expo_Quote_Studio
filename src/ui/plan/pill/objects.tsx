@@ -1,8 +1,8 @@
 // The pill on what stands on the floor: a room, a drawn takdrager, furniture, a counter and a frittstående tekstilvegg
 // (docs/pille-og-skuff.md).
 import { Move, MoveHorizontal, MoveVertical, RotateCw, Unlink } from 'lucide-react'
-import { ROOM_LABELS, roomName, roomSize } from '../../../domain/rooms'
-import { nameTextileRoom, textileRoomName } from '../../../domain/textile/rooms'
+import { nameRoom, ROOM_LABELS, roomName, roomSize } from '../../../domain/rooms'
+import { roomProfile } from '../../../domain/areas'
 import { counterRal, loosenObject, objectFootprint, setMembers, setObjectProduct } from '../../../domain/objects'
 import { paintCounter } from '../../../domain/paint'
 import { podiumHeights } from '../../../domain/podiums'
@@ -15,42 +15,34 @@ import { turnObject } from '../turn'
 import { Colours, type Content, type PillActions } from './parts'
 
 
-/** A room: «Fin» (ui/fine.tsx) makes its drags move and stretch it in 250, as Shift + drag on desktop (Byggeregel R5). */
-export function roomPill(_p: PillActions, c: ChosenOf<'room'>, remove: () => void): Content {
-  const r = c.room
-  return {
-    name: roomName(r),
-    meta: roomSize(r),
-    body: (
-      <FinBtn title={{ on: 'Dra flytter og strekker rommet i 250 · trykk for hele meter igjen', off: 'Flytt og strekk rommet i 250, utenfor meterrasteret · på desktop også Shift + dra' }}>
-        <Move size={15} />
-      </FinBtn>
-    ),
-    remove,
-  }
-}
-
-/** A room of textile walls (Byggeregel X22): its name, one of the room names, Fin and Fri for its grips (R8), and
- *  Delete takes it with its walls. A drag on its floor moves it with its walls (M2). */
-export function textileRoomPill(p: PillActions, c: ChosenOf<'textileRoom'>, remove: () => void): Content {
+/** A room (Byggeregel R1): its name, one of the room names, the steps for its grips (R5, R8: Fin for a room with a Flex
+ *  door, Fin and Fri for one with a textile door), and Delete takes it with the walls only it has (R4). */
+export function roomPill(p: PillActions, c: ChosenOf<'room'>, remove: () => void): Content {
   const { room, area } = c.at
-  const name = textileRoomName(room)
+  const name = roomName(room)
+  const textile = roomProfile(c.at) === 'textile'
   return {
     name,
-    meta: `tekstil · ${roomSize({ outline: area.outline })}`,
+    meta: roomSize(area),
     body: (
       <>
         {ROOM_LABELS.map((l) => (
-          <QBtn key={l} on={name === l} setting title={`Kall rommet ${l.toLowerCase()}`} onClick={() => p.onEdit((x) => nameTextileRoom(x, room.id, l))}>
+          <QBtn key={l} on={name === l} setting title={`Kall rommet ${l.toLowerCase()}`} onClick={() => p.onEdit((x) => nameRoom(x, room.id, l))}>
             {l}
           </QBtn>
         ))}
         <Sep />
-        <TextileSteps what="room" />
+        {textile ? (
+          <TextileSteps what="room" />
+        ) : (
+          <FinBtn title={{ on: 'Dra flytter og strekker rommet i 250 · trykk for hele meter igjen', off: 'Flytt og strekk rommet i 250, utenfor meterrasteret · på desktop også Shift + dra' }}>
+            <Move size={15} />
+          </FinBtn>
+        )}
       </>
     ),
     remove,
-    removeLabel: 'Fjern rommet med tekstilveggene (Delete)',
+    removeLabel: 'Fjern rommet med veggene bare det har (Delete)',
   }
 }
 

@@ -4,6 +4,9 @@ import { r2, r3 } from '../calc/referenceStands';
 import { createProject, fillFloor } from '../domain/variant';
 import { newSketch, parse, serialize, VERSION, type Sketch } from './file';
 import { wallTextiles } from '../domain/textile/mounts';
+import { rooms } from '../domain/areas';
+// The example sketch with rooms as version 10 saved it (src/test/fixtures/03-rom.json before 11.12.2026)
+import ROM from './v10-rom.fixture.json?raw';
 
 const sketch = (): Sketch => {
   const project = createProject();
@@ -30,7 +33,7 @@ describe('sketch file', () => {
   });
   it('refuses an older version with an explanation', () => {
     const f = JSON.parse(serialize(sketch()));
-    const res = parse(JSON.stringify({ ...f, versjon: VERSION - 2 }));
+    const res = parse(JSON.stringify({ ...f, versjon: VERSION - 3 }));
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toMatch(/eldre versjon/);
   });
@@ -38,6 +41,7 @@ describe('sketch file', () => {
     const f = JSON.parse(serialize(sketch()));
     const old = {
       ...f.varianter[0],
+      rooms: [],
       textiles: [
         { id: 'f1', from: [1, 2], to: [2, 2], b: { fill: 'none' }, doors: [{ end: 'to', swing: -1, hinge: -1 }] },
         { id: 'f2', from: [3, 2], to: [4, 2] },
@@ -57,7 +61,26 @@ describe('sketch file', () => {
       { id: 'td2', from: [6, 2], to: [5, 2], swing: 1 },
       { id: 'td3', from: [1, 4], to: [2, 4] },
     ]);
-    expect(v.textileRooms).toEqual([{ id: 'tr1', door: 'td1', side: -1 }]);
+    expect(v.rooms).toEqual([{ id: 'tr1', door: 'td1', side: -1 }]);
+  });
+  it('opens version 10: a room of system walls becomes ordinary walls, and a room again by its door (Byggeregel R1, 11.12.2026)', () => {
+    const res = parse(ROM);
+    if (!res.ok) throw new Error(res.error);
+    const [v] = res.sketch.variants;
+    expect(v.walls.every((w) => !('room' in w))).toBe(true);
+    // The L room's sides on the stand walls are not drawn twice: only its four inner sides
+    expect(v.walls.filter((w) => !w.id.startsWith('side-')).map((w) => [w.from, w.to])).toEqual([
+      [[3, 0], [3, 1]],
+      [[3, 1], [2, 1]],
+      [[2, 1], [2, 3]],
+      [[2, 3], [0, 3]],
+      [[8, 2], [6, 2]],
+      [[6, 2], [6, 0]],
+    ]);
+    expect(rooms(v).map((r) => [r.room.id, r.room.label, r.room.door, r.area.outline])).toEqual([
+      ['L', undefined, 'o1', [[0, 0], [3, 0], [3, 1], [2, 1], [2, 3], [0, 3]]],
+      ['rom1', 'Rom', 'o2', [[6, 0], [8, 0], [8, 2], [6, 2]]],
+    ]);
   });
   it('refuses version 6, where a textile wall on a system wall had an address on it (X13)', () => {
     const f = JSON.parse(serialize(sketch()));

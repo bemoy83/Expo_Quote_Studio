@@ -254,7 +254,7 @@ export function WallDrawer(p: Props) {
                   : Fe !== undefined
                     ? undefined
                     : !isStandWall(w)
-                      ? { label: w.room ? 'Åpne siden' : 'Fjern veggen', onClick: remove }
+                      ? { label: 'Fjern veggen', onClick: remove }
                       : undefined
               }
               onClose={p.onClose}
@@ -284,7 +284,7 @@ export function WallDrawer(p: Props) {
               </Section>
             )}
             {/* A step in the wall (V21, V23): the chosen felt at its own height, the wall parted round it */}
-            {(ui.panel === 'felt-decor' || ui.panel === 'felt-extras') && Fe !== undefined && Up === undefined && !w.room && !isFence(w) && (
+            {(ui.panel === 'felt-decor' || ui.panel === 'felt-extras') && Fe !== undefined && Up === undefined && !isFence(w) && (
               <Section title="Feltets høyde" aside={`${wallTop(w, rules)} mm`}>
                 <FlatChoice<number> label="Feltets høyde" value={wallTop(w, rules)} onChange={(top) => p.onEdit((x) => setFeltTop(x, w.id, Fe, top, rules))} options={heights} />
               </Section>

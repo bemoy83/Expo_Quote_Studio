@@ -1,7 +1,8 @@
 // Walls and doors in the plan.
+import { onRim, rooms } from '../../../domain/areas'
 import type { Point, Variant } from '../../../domain/types'
 import { openingPose } from '../../../domain/doors'
-import type { BuiltModule } from '../../../domain/walls'
+import { isStandWall, type BuiltModule } from '../../../domain/walls'
 import { INK } from '../../colors'
 import { plateColor, productOf, rules } from '../../env'
 import type { Layer } from '../../tools'
@@ -20,11 +21,12 @@ export function WallLayer({ v, mods, selection, dim }: { v: Variant; mods: Built
   const { gone, hatch } = useErasing()
   const sc = usePlanScale()
   const ww = wallWidth(sc)
-  /** A wall module about to be erased, on its own or with its room. */
-  const goneWall = (m: BuiltModule) => {
-    const room = v.walls.find((w) => w.id === m.wallId)?.room
-    return gone('wall', m.key) || (!!room && gone('room', room.id))
-  }
+  /** A wall module about to be erased, on its own or with the room it stands round (R4: the walls only it has). */
+  const all = rooms(v)
+  const going = all.filter((r) => gone('room', r.room.id))
+  const goneWall = (m: BuiltModule) =>
+    gone('wall', m.key) ||
+    (going.some((r) => onRim(r, m.a, m.b)) && !all.some((r) => !going.includes(r) && onRim(r, m.a, m.b)) && !isStandWall(v.walls.find((w) => w.id === m.wallId)!))
   return (
     <>
       <g opacity={dim('walls')} pointerEvents="none">

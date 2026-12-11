@@ -13,8 +13,8 @@ export const textile: PenProduct<{ kind: 'textile'; motif?: string; height?: num
       'Klikk ved en systemvegg for å fylle den, eller på gulvet for 970 frittstående på fotplater · trykk og dra for lengre i standardlengder (hele meter − 30), modulen du ser står fast · dra langs en systemvegg for tekstilvegg på veggen · hold Shift (Fin på iPad) for fri lengde i 10 mm (kapp) · start der en frittstående slutter for hjørne · motivet i pillen trykkes på tekstilen, og et klikk på en tekstilvegg gir den motivet',
     ),
   grips: (on) =>
-    (on.type === 'room' && on.profile === 'textile') ||
-    (on.type === 'move' && (on.what === 'textile' || on.what === 'textileRoom')) ||
+    on.type === 'room' ||
+    (on.type === 'move' && (on.what === 'textile' || on.what === 'room')) ||
     (on.type === 'end' && (on.what === 'textile' || on.what === 'frame')) ||
     (on.type === 'corner' && (on.h.kind === 'textile' || on.v.kind === 'textile')) ||
     (on.type === 'turn' && on.part.kind === 'textile'),

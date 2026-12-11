@@ -19,7 +19,7 @@ import { wallModules } from './grid';
 import { standPlates, type Plate } from './plates';
 import { setSectionHeight } from './podiums';
 import { setPodiumShelf } from './podiumShelves';
-import { moveRoom, resizeRoom } from './rooms';
+import { moveRoom, moveRoomSides } from './roomSides';
 import type { Variant } from './types';
 import { stretchWall } from './wallEnds';
 import { builtModules, isStandWall } from './walls';
@@ -68,7 +68,7 @@ interface Edit {
   run: (v: Variant) => Variant | null;
 }
 
-const innerWall = (v: Variant) => v.walls.find((w) => !isStandWall(w) && !w.room);
+const innerWall = (v: Variant) => v.walls.find((w) => !isStandWall(w));
 const counterOf = (v: Variant) => v.objects.find((o) => o.sections && ctx.isCounter(o.product));
 const changed = (v: Variant, next: Variant | null) => (next && next !== v ? next : null);
 
@@ -79,7 +79,7 @@ const EDITS: Edit[] = [
     name: 'Ny vegg deler en modul (V10)',
     expect: 'én blir to, resten beholdes',
     run: (v) => {
-      const w = innerWall(v) ?? v.walls.find((x) => !x.room);
+      const w = innerWall(v) ?? v.walls[0];
       const m = w && wallModules(w)[0];
       if (!m) return null;
       const mid: [number, number] = [(m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2];
@@ -87,19 +87,19 @@ const EDITS: Edit[] = [
       return changed(v, paintWalls(v, mid, far));
     },
   },
-  { name: 'Tøm en modul midt i en vegg', expect: 'én borte, resten beholdes', run: (v) => { const w = innerWall(v) ?? v.walls.find((x) => !x.room); const ms = w ? wallModules(w) : []; return ms.length > 2 ? changed(v, eraseWalls(v, [ms[1].key])) : null; } },
+  { name: 'Tøm en modul midt i en vegg', expect: 'én borte, resten beholdes', run: (v) => { const w = innerWall(v) ?? v.walls[0]; const ms = w ? wallModules(w) : []; return ms.length > 2 ? changed(v, eraseWalls(v, [ms[1].key])) : null; } },
   {
     name: 'Dør inn i en modul',
     expect: 'felt blir overstykke og blad, resten beholdes',
     run: (v) => {
-      const w = innerWall(v) ?? v.walls.find((x) => !x.room && !openingsOf(v).some((o) => o.wallId === x.id));
+      const w = innerWall(v) ?? v.walls.find((x) => !openingsOf(v).some((o) => o.wallId === x.id));
       const m = w && wallModules(w).find((_, i) => !openingsOf(v).some((o) => o.wallId === w.id && o.module === i));
       return m ? changed(v, placeOpening(v, m.a, m.b, '6130', true, null)) : null;
     },
   },
   { name: 'Dør ut', expect: 'overstykke og blad blir felt, resten beholdes', run: (v) => (openingsOf(v)[0] ? changed(v, removeOpening(v, openingsOf(v)[0].id)) : null) },
-  { name: 'Flytt bakrom 1 m', expect: 'alle beholdes', run: (v) => (v.rooms[0] ? changed(v, moveRoom(v, v.rooms[0].id, 1, 0)) : null) },
-  { name: 'Gjør bakrom 1 m større', expect: 'alle beholdes, nye kommer til', run: (v) => (v.rooms[0] ? changed(v, resizeRoom(v, v.rooms[0].id, 1, 1)) : null) },
+  { name: 'Flytt bakrom 1 m', expect: 'alle beholdes', run: (v) => (v.rooms[0] ? changed(v, moveRoom(v, RULES, v.rooms[0].id, 1, 0)) : null) },
+  { name: 'Gjør bakrom 1 m større', expect: 'alle beholdes, nye kommer til', run: (v) => (v.rooms[0] ? changed(v, moveRoomSides(v, RULES, v.rooms[0].id, [{ side: 1, k: 1 }])) : null) },
   { name: 'Hylle 500 i disk', expect: 'hver plate blir to', run: (v) => { const o = counterOf(v); return o ? changed(v, setPodiumShelf(v, o.id, o.sections!.map((_, i) => i), 500, true)) : null; } },
   { name: 'Senk disk ett steg', expect: 'alle beholdes, lavere', run: (v) => { const o = counterOf(v); return o ? changed(v, setSectionHeight(v, o.id, o.sections!.map((_, i) => i), Math.min(...o.sections!.map((s) => s.h)) - 250)) : null; } },
   { name: 'Flytt disk 1 m', expect: 'alle beholdes', run: (v) => { const o = counterOf(v); return o ? changed(v, moveObject(v, ctx, o.id, o.x + 1, o.y)) : null; } },

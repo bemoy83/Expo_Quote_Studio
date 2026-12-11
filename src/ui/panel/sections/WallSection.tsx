@@ -1,9 +1,10 @@
 // Panel tab Vegger: the wall plate for all walls, drawn inner beams, back rooms and openings.
 import { openingsOf } from '../../../domain/doorList';
-import { Blinds, Box, DoorClosed, Paintbrush, Trash2, Ungroup } from 'lucide-react'
+import { Blinds, Box, DoorClosed, Paintbrush, Trash2 } from 'lucide-react'
 import { bounds } from '../../../domain/outline'
 import { paintAllWalls } from '../../../domain/paint'
-import { dissolveRoom, isRoomWallId, removeRoom, ROOM_LABELS, roomName, roomOpenings, roomSize, updateRoom } from '../../../domain/rooms'
+import { nameRoom, removeRoom, ROOM_LABELS, roomName, roomSize } from '../../../domain/rooms'
+import { rooms } from '../../../domain/areas'
 import { INK, LAYER_COLOR, SUNKEN } from '../../colors'
 import { IconButton } from '../../controls'
 import { catalog, productOf, rules, wallPlates } from '../../env'
@@ -18,6 +19,7 @@ export function WallSection({ v, res, brush, tool, pick, onEdit, onToast, onAddR
   const di = Math.max(0, plates.findIndex((p) => p.ral === v.defaultPlate))
   const def = plates[di]
   const wallPen = penOn(tool, brush, 'wall')
+  const all = rooms(v)
   const beamPen = penOn(tool, brush, 'beam')
   const wallLm = res.keyFigures.wallLm
   const openingCount = (a: string) => openingsOf(v).filter((o) => o.product === a).length
@@ -74,9 +76,9 @@ export function WallSection({ v, res, brush, tool, pick, onEdit, onToast, onAddR
           </svg>
         }
         title="Bakrom"
-        on={v.rooms.length > 0}
-        meta="1 × 1 m med dør i et ledig hjørne, eller tegn vegger rundt et område og sett inn en dør. Bygger bare veggene som mangler. Flytt: dra gulvet i planen, veggen eller taket i 3D. Størrelse: dra en vegg i planen, toppkanten av veggen i 3D."
-        result={v.rooms.length ? `${v.rooms.length} rom` : null}
+        on={all.length > 0}
+        meta="1 × 1 m med dør i et ledig hjørne, eller tegn vegger (system eller tekstil) rundt et område og sett inn en dør. Bygger bare veggene som mangler. Flytt: dra gulvet i planen eller taket i 3D. Størrelse: dra en side av det valgte rommet."
+        result={all.length ? `${all.length} rom` : null}
         action={
           <IconButton
             icon={Box}
@@ -85,11 +87,11 @@ export function WallSection({ v, res, brush, tool, pick, onEdit, onToast, onAddR
           />
         }
       />
-      {v.rooms.map((r) => {
-        const doors = roomOpenings(v, r).length
+      {all.map(({ room: r, area }) => {
+        const doors = area.doors.length
         const label = roomName(r)
-        const at = bounds(r.outline)
-        const selected = selection?.roomId === r.id || isRoomWallId(selection?.wallId ?? '', r.id)
+        const at = bounds(area.outline)
+        const selected = selection?.roomId === r.id
         return (
           <ProductRow
             key={r.id}
@@ -97,21 +99,16 @@ export function WallSection({ v, res, brush, tool, pick, onEdit, onToast, onAddR
             thumb={<Box size={16} />}
             title={
               <button type="button" className="link" onClick={() => onSelect({ roomId: r.id })}>
-                {label} {roomSize(r)}
+                {label} {roomSize(area)}
               </button>
             }
             meta={`${doors ? count(doors, 'åpning', 'åpninger') : 'ingen åpning'} · plassert ${at.x} · ${at.y} m`}
-            action={
-              <>
-                <IconButton icon={Ungroup} label="Gjør om til vanlige vegger" onClick={() => onEdit((x) => dissolveRoom(x, r.id))} />
-                <IconButton icon={Trash2} label={`Fjern ${label.toLowerCase()}`} onClick={() => onEdit((x) => removeRoom(x, r.id))} />
-              </>
-            }
+            action={<IconButton icon={Trash2} label={`Fjern ${label.toLowerCase()} med veggene bare det har`} onClick={() => onEdit((x) => removeRoom(x, r.id))} />}
             chips={
               <VariantChips
                 chips={ROOM_LABELS.map((name) => ({ name }))}
                 selected={ROOM_LABELS.indexOf(label as (typeof ROOM_LABELS)[number])}
-                onSelect={(i) => onEdit((x) => updateRoom(x, r.id, { label: i === 0 ? undefined : ROOM_LABELS[i] }))}
+                onSelect={(i) => onEdit((x) => nameRoom(x, r.id, ROOM_LABELS[i]))}
               />
             }
           />

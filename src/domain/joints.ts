@@ -4,10 +4,10 @@
 // a system wall, or a wall up against a textile wall, only stands there: no fitting holds them together. A textile wall
 // mounted on a wall is a coupling too, but it is part of that wall (X13), not a part of its own here. A coupling is
 // never stored, it is read from where they stand like V10. The parts joined that way are a group: walls only, or
-// textile walls only. A group of walls joined to a wall that stands still (a stand wall or a room wall) is anchored. Pure.
+// textile walls only. A group of walls joined to a wall that stands still (a stand wall) is anchored. Pure.
 import { openingsOf, withOpenings } from './doorList';
 import { doorLinks, textileDoors } from './textile/door';
-import { textileRooms } from './textile/rooms';
+import { rooms } from './areas';
 import { insideOf } from './areaGrips';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
@@ -33,8 +33,8 @@ export interface Group {
 
 type Seg = Pick<Wall, 'from' | 'to'>;
 
-/** Walls that are moved by the user: inner walls. Stand walls and room walls stand still (a room moves its own). */
-const movable = (w: Wall) => !w.room && !isStandWall(w);
+/** Walls that are moved by the user: inner walls, round a room too. Stand walls stand still. */
+const movable = (w: Wall) => !isStandWall(w);
 
 /** An end of one lies on the other: a corner, a T or end to end in line (M1). Axis-aligned segments. */
 export const joined = (a: Seg, b: Seg) =>
@@ -124,9 +124,9 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
     [...v.walls.filter((w) => !ws.has(w.id)), ...moved],
   );
   const breaks = new Map(v.walls.filter((w) => ws.has(w.id) && w.breaks).map((w) => [w.id, w.breaks]));
-  // Byggeregel X22: what stands in a room of textile walls goes with it when all its walls go
-  const inRoom = textileRooms(v)
-    .filter((x) => x.area.runs.every((r) => ts.has(r.id)))
+  // Byggeregel R4: what stands in a room goes with it when all its walls go
+  const inRoom = rooms(v)
+    .filter((x) => x.area.runs.every((r) => ts.has(r.id)) && x.area.walls.every((w) => !w.wallId || ws.has(w.wallId)) && (x.area.runs.length || x.area.walls.length))
     .map((x) => x.area.outline);
   const [o0, o1] = [to([0, 0]), to([1, 0])];
   const turn = Math.round((Math.atan2(o1[1] - o0[1], o1[0] - o0[0]) * 180) / Math.PI);

@@ -58,7 +58,7 @@ describe('imports', () => {
 
   it('reads the imports of the source files', () => {
     expect(graph.get('calc/beams/beams.ts')).toContain('calc/beams/beamSegments.ts');
-    expect(graph.get('domain/walls.ts')).toContain('domain/roomKeys.ts');
+    expect(graph.get('domain/walls.ts')).toContain('domain/wallNeeds.ts');
   });
 
   it('finds a cycle when there is one', () => {

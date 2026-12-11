@@ -12,8 +12,8 @@ import { raiseLen, type Rules } from '../rules/rules';
 import { moduleCc, moduleCount, moduleStart, pointAlong, wallLength } from './grid';
 import { fitFoil, foilBlocked, freeFelts, inBand } from './decor';
 import { uncolourPlates } from './plateDecor';
-import { roomAt, roomOf } from './rooms';
-import { builtModules } from './walls';
+import { roomAt } from './areas';
+import { builtModules, isStandWall } from './walls';
 import { setWallPlate } from './edit';
 import type { DoorSurface, Foil, Variant, Wall } from './types';
 import { doorWindows } from './doors';
@@ -45,12 +45,13 @@ export function cropWindow(crop: Crop, box: { x0: number; x1: number; y0: number
   return [crop[0] + (win.x0 - box.x0) * kx, crop[1] + (box.y1 - win.y1) * ky, crop[0] + (win.x1 - box.x0) * kx, crop[1] + (box.y1 - win.y0) * ky];
 }
 
-/** True where another room stands in front of the face at offset t: that stretch is the inside of a bakrom. */
+/** True where a room stands in front of a stand wall's face at offset t: that stretch is the inside of a bakrom. A
+ *  drawn wall round a room may be printed inside too (a meeting room is profiled). */
 function otherRoom(v: Variant, w: Wall, s: FaceSide, t: number): boolean {
+  if (!isStandWall(w)) return false;
   const [x, y] = pointAlong(w, t);
   const [nx, ny] = faceNormal(w, s);
-  const r = roomAt(v, x + nx * 0.25, y + ny * 0.25);
-  return !!r && r.id !== w.room?.id;
+  return !!roomAt(v, x + nx * 0.25, y + ny * 0.25);
 }
 
 /** Plates (module indices) of a face that can take print (the brush). */
@@ -204,7 +205,7 @@ export function withoutDoorPart(v: Variant, wallId: string, s: FaceSide, module:
 
 /**
  * Plates (module keys) whose colour shows nowhere: every face that can carry decor is printed over the whole plate. A
- * stand wall has one such face (the other is the neighbour's or the aisle's), an inner or room wall two. Doors and
+ * stand wall has one such face (the other is the neighbour's or the aisle's), an inner wall two. Doors and
  * curtains are not plates.
  */
 export function hiddenPlates(v: Variant): Set<string> {
@@ -221,17 +222,15 @@ export function hiddenPlates(v: Variant): Set<string> {
 
 /**
  * Print over a colour: the plates of this wall that the print now hides lose their own colour, and when it hides all
- * of the wall (a room: all of the room) the wall's own colour goes too. They take the stand's colour again.
+ * of the wall the wall's own colour goes too. They take the stand's colour again.
  */
 export function uncolourHidden(v: Variant, wallId: string): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   if (!w) return v;
   const hidden = hiddenPlates(v);
-  const room = roomOf(v, w);
-  const walls = new Set((room ? v.walls.filter((x) => x.room?.id === room.id) : [w]).map((x) => x.id));
-  const own = builtModules(v).filter((m) => walls.has(m.wallId) && !m.opening);
+  const own = builtModules(v).filter((m) => m.wallId === w.id && !m.opening);
   const next = uncolourPlates(v, own.filter((m) => hidden.has(m.key)).map((m) => m.key));
-  const coloured = (room ? room.plate : w.plate) !== undefined;
+  const coloured = w.plate !== undefined;
   return coloured && own.length && own.every((m) => hidden.has(m.key)) ? setWallPlate(next, w.id, next.defaultPlate) : next;
 }
 

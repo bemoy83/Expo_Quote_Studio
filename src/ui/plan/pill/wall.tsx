@@ -10,6 +10,7 @@ import { wallRal } from '../../../domain/plateDecor'
 import { paintWallFace } from '../../../domain/paint'
 import { fillPlates, printWall } from '../../../domain/print'
 import { roomName } from '../../../domain/rooms'
+import { onRim, rooms } from '../../../domain/areas'
 import { addTextile, textilesOn } from '../../../domain/textile/inFrame'
 import type { TextileWall, Variant, Wall } from '../../../domain/types'
 import { isStandWall, wallLabel } from '../../../domain/walls'
@@ -76,7 +77,8 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
   const { v, onEdit, onSelect } = p
   const { wall: w, side: s } = c
   const stand = isStandWall(w)
-  const room = w.room && v.rooms.find((r) => r.id === w.room!.id)
+  // A wall round a room is named by it (R1); it is a wall like any other
+  const room = stand ? undefined : rooms(v).find((r) => wallModules(w).some((m) => onRim(r, m.a, m.b)))?.room
   const label = wallLabel(w)
   const L = wallLength(w)
   const tex = textilesOn(v, w.id, s)
@@ -135,7 +137,7 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
           onEdit((x) => eraseWalls(x, wallModules(w).map((m) => m.key)))
           onSelect({})
         },
-    removeLabel: stand ? undefined : w.room ? 'Åpne siden' : 'Fjern veggen',
+    removeLabel: stand ? undefined : 'Fjern veggen',
   }
 }
 

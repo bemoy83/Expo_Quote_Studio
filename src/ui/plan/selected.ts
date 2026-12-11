@@ -13,12 +13,11 @@ import { removeShelves } from '../../domain/shelves/edit'
 import { shelfBox } from '../../domain/shelves/model'
 import { removeTextileDoor } from '../../domain/textile/door'
 import { removeTextile } from '../../domain/textile/edit'
-import { removeTextileRoom } from '../../domain/textile/rooms'
 import type { Variant } from '../../domain/types'
 import { place } from '../env'
 import { doorPill, textileDoorPill } from './pill/door'
 import { fillPill, lanePill } from './pill/floor'
-import { beamPill, objectPill, roomPill, textileRoomPill } from './pill/objects'
+import { beamPill, objectPill, roomPill } from './pill/objects'
 import type { Content, PillActions, SecondFace } from './pill/parts'
 import { box, counterAnchor, over, tilesBox, wallAnchor, type PillAnchor } from './pill/pillAnchor'
 import { shelfPill } from './pill/shelf'
@@ -59,14 +58,9 @@ export const SELECTED: SelectedKinds = {
     remove: (_v, c) => ({ edit: (x) => removeLane(x, c.lane), select: {} }),
   },
   room: {
-    anchor: (v, c) => over(v, box(c.room.outline)),
-    pill: (p, c, _s, del) => roomPill(p, c, del),
-    remove: (_v, c) => ({ edit: (x) => removeRoom(x, c.room.id), select: {} }),
-  },
-  textileRoom: {
     anchor: (v, c) => over(v, box(c.at.area.outline)),
-    pill: (p, c, _s, del) => textileRoomPill(p, c, del),
-    remove: (_v, c) => ({ edit: (x) => removeTextileRoom(x, c.at.room.id), select: {} }),
+    pill: (p, c, _s, del) => roomPill(p, c, del),
+    remove: (_v, c) => ({ edit: (x) => removeRoom(x, c.at.room.id), select: {} }),
   },
   beam: {
     anchor: (v, c) => over(v, box([c.beam.from, c.beam.to])),

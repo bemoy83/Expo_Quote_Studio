@@ -133,7 +133,7 @@ produktet tar (dør, takdrager, hylle) står på produktet, ikke på profilene.
 - Profil **292** (873 080 22), 80 × 20. **Maks 6 m sammenhengende** (`rules.beam.max`).
 - Står mellom stolpene som skinnene: kappelengde = senteravstand − 40.
 - **Deles der en vegg møter den.** En strekning brytes der veggmoduler står i omkretsen, og (Bjørn 1.11.2026) også der
-  enden av en vegg innenfra (innervegg eller romvegg) treffer drageren. Drager og vegg deler stolpen, og hver side er
+  enden av en vegg innenfra (innervegg, også rundt et rom) treffer drageren. Drager og vegg deler stolpen, og hver side er
   egen lengde, som igjen deles etter 6 m-regelen. Tverrdrager går bare fra 6 m-skjøtene; ved veggenden holder veggen.
 - **Tverrdrager** går fra en 6 m-skjøt inn til motstående vegg eller side. Den går videre forbi en vegg som møter eller
   krysser den, delt der på veggens stolpe (Bjørn 1.11.2026: den holder den motstående veggen, ellers blir spennet på
@@ -142,7 +142,7 @@ produktet tar (dør, takdrager, hylle) står på produktet, ikke på profilene.
 - **Støttedrager** (Bjørn 3.11.2026, `calc/beams/supportBeams.ts`). Med 6 m fritt spenn har standveggen lite støtte og kan
   sige. En standvegg med et fritt spenn på 6 m mellom to punkter som holder den (hjørne, T med en vegg, en takdrager som
   hviler på den) får én støttedrager 3 m fra hjørnet. Den går rett inn fra veggen til det første den møter: en vegg
-  (innervegg, romvegg, standvegg) eller en takdrager (standard eller tegnet). Ligger noe nærmere, blir den kortere. På
+  (innervegg, standvegg) eller en takdrager (standard eller tegnet). Ligger noe nærmere, blir den kortere. På
   veggen og på en stolpe deler den stolpen, på lengden av en drager henger den på krok. Den stopper foran en vegg som går
   langs linjen. 7 m holdes allerede av inndelingen (4 + 3 med tverrdrager i skjøten); et lengre fritt spenn får én per
   6 m. Den er en standard takdrager: arrangørens når arrangøren betaler standveggene. Uten takdrager blir det
@@ -173,7 +173,7 @@ Bjørn 1.11.2026. Kunden kan tegne egne takdragere inne på standen med en egen 
 - **Vegg langs den:** havner en vegg langs en tegnet drager etterpå (innervegg, romside, dør eller åpning, standvegg),
   vinner veggen. Den biten bygges ikke, drageren stopper på veggens stolper, og veggen regnes ikke som holdt av den.
   Drageren blir liggende i skissen og kommer tilbake når veggen eller rommet flyttes bort.
-- **Over et rom:** lov. Rom har ikke tak, så drageren hviler på romveggene der den krysser dem. En fri ende eller
+- **Over et rom:** lov. Rom har ikke tak, så drageren hviler på veggene rundt rommet der den krysser dem. En fri ende eller
   6 m-skjøt inne i rommet får stolpe og fotplate som ellers.
 - **Stolper** bare i frie ender og i 6 m-skjøtene, ikke per meter. Ingen tverrdrager fra skjøtene.
 - **Fotplate:** under hver egen stolpe står en fotplate 750 med 795 på tvers av drageren, og stolpen plukkes uten fot.
@@ -255,8 +255,8 @@ takdrager kommer i konflikt med en tekstilramme, viker drageren: stolpene skjøt
 ### Støtteplater på frittstående systemvegg · S1–S8
 
 Bjørn 1.11.2026. Takdragerrammen holder veggene. En systemvegg uten den står fritt og får støtteplater under stolpene,
-etter samme regel som frittstående tekstilvegg. Det gjelder alle vegger når takdragerne er valgt bort, og innervegger og
-romvegger som takdragerne ikke holder, også når takdragerne er på (`calc/wallSupports.ts`).
+etter samme regel som frittstående tekstilvegg. Det gjelder alle vegger når takdragerne er valgt bort, og innervegger
+som takdragerne ikke holder, også når takdragerne er på (`calc/wallSupports.ts`).
 
 - Fotplate **750** (876 750 93, 500 × 80 × 5 mm, grå) under en stolpe, midt under veggen og på tvers av den. Den stikker
   250 mm ut på hver side, også inn til naboen og ut i gangen. Stolpefestet **795** (876 745 92, M8) er ferdig montert på
@@ -269,7 +269,7 @@ romvegger som takdragerne ikke holder, også når takdragerne er på (`calc/wall
   ingen plate. Over 1 m får den én plate, deretter gjelder 3 m-regelen. Kravet om minst 2 plater gjelder bare en rett
   vegg som er fri i begge ender. Et hjørne i den andre enden teller som støtte. Det samme gjelder frittstående tekstilvegg ut fra en
   92LTX-hjørnestolpe.
-- **Støtte** er et hjørne, en T eller et kryss med en annen systemvegg (standvegg, innervegg eller romvegg, så et rom
+- **Støtte** er et hjørne, en T eller et kryss med en annen systemvegg (standvegg eller innervegg, så et rom
   holder veggene det står inntil), og en stolpe under en takdrager.
 - **Fire låste sider** (Bjørn 3.11.2026): med takdrager på får en strekning som er holdt i begge ender, og der endene
   også henger sammen rundt en annen vei med vegger og takdragere (en lukket firkant), ingen plater. Eksempel:
