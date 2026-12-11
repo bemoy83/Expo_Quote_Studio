@@ -490,7 +490,10 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   og vegger som ender på siden blir lengre eller kortere. En side som er en standvegg eller en vegg et annet rom også
   har, blir stående der den er, og rommet tegner sin egen vegg der siden havner, i dørens profil: systemvegg for en
   Flex-dør, frittstående tekstilvegg for en tekstildør (Bjørn 11.12.2026). Et bakrom flyttet ut av hjørnet tegner
-  slik veggene som mangler; flyttes det tilbake, går de bort igjen (R1). Delete på et valgt rom tar bort veggene bare
+  slik veggene som mangler; flyttes det tilbake, går de bort igjen (R1). Dørene følger rommet. En side på en vegg som
+  går videre forbi rommets hjørner, blir også stående: rommet glir langs veggen, og veggen deles der rommets vegger
+  møter den (en T; tekstilvegger og rammer på en vegg får egen 194 der, X23), og blir hel igjen der rommet gikk fra
+  (Bjørn 11.12.2026). Delete på et valgt rom tar bort veggene bare
   rommet bruker og dørene i dem; en vegg det deler med et annet rom, en standvegg og en vegg som går videre forbi
   rommet, blir stående (Bjørn 11.12.2026).
   *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/joints.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`*
@@ -895,7 +898,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   en side som står (standvegg, eller en vegg et annet rom har) tegnes som en frittstående tekstilvegg hjørne til hjørne
   der den havner, med siden mot rommet uten duk, og en ende inntil 40 mm fra en systemveggs linje går ut til den. Dras
   en tekstilside inn på en systemveggs linje, går tekstilveggen bort og rommet lukker mot veggen igjen (R1). En vegg som
-  går videre forbi hjørnet i en T flyttes hel, og et løst hjørne (X24) følger med. En side som er dels tekstil og dels
+  går videre forbi hjørnet i en T flyttes hel når siden dras i grepet (når hele rommet flyttes, står den, R4), og et
+  løst hjørne (X24) følger med. En side som er dels tekstil og dels
   systemvegg står. Rommet står i romlinjen på tilbudet med navn og areal.
   *Bjørn 6.12.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/roomGrips.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`, `src/ui/plan/roomGrip.test.ts`*
 - **X23 Stolpe 194.** Der tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er meningen eller
