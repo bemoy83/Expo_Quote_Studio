@@ -199,6 +199,7 @@ describe('Byggeregel R1, R4, R8: rom av systemvegger', () => {
 });
 
 describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel (Bjørn 11.12.2026)', () => {
+  const corner4x3 = () => createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
   const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
   const inCorner = (v: Variant) => room({ ...v, textiles: [...v.textiles, { id: 'r', from: [2, 0], to: [2, 2] }, { id: 'fr', from: [2, 2], to: [0, 2] }] }, [1, 2]);
 
@@ -220,6 +221,25 @@ describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel (Bjørn 11.12.
     expect(spans(framed)).toEqual([[0, 2], [2, 4]]);
     const n = editResult(framed, (x) => moveRoom(x, RULES, x.rooms[0].id, 1, 0)!, undefined);
     expect(spans(n)).toEqual([[0, 1], [1, 2], [3, 3]]);
+  });
+  it('its door moved onto a frame on the stand wall: the frame split there, a 194 for the door (Bjørn 11.12.2026)', async () => {
+    const { wallTextiles } = await import('./textile/mounts');
+    // Bjørn's sketch: a 1 × 1 bakrom in the corner, its door the whole right side, frames on both stand walls past it
+    const v: Variant = {
+      ...corner4x3(),
+      rooms: [{ id: 'rom1', door: 'td1', side: -1 }],
+      textiles: [
+        { id: 't1', from: [0.04, 1.015], to: [0.04, 2.985] },
+        { id: 't2', from: [1.015, 0.04], to: [3.985, 0.04] },
+        { id: 'ft1', from: [0, 1], to: [1, 1], b: { fill: 'none' } },
+      ],
+      textileDoors: [{ id: 'td1', from: [1, 1], to: [1, 0], swing: 1, b: { fill: 'none' } }],
+    };
+    for (const dx of [1, 2]) {
+      const n = moveRoom(v, RULES, 'rom1', dx, 0)!;
+      expect(outline(n)).toEqual([[dx, 0], [dx + 1, 0], [dx + 1, 1], [dx, 1]]);
+      expect(wallTextiles(n).filter((t) => t.wallId === 'side-back').some((t) => Math.abs(t.from + t.width - (dx + 1)) < 0.05)).toBe(true);
+    }
   });
   it('slides along a long textile wall, its T moving with it; moved off, the long wall is one again', () => {
     const island = createVariant('A', { width: 10, depth: 8, type: 'island' });
