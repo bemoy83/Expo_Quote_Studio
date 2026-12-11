@@ -17,8 +17,12 @@ import { footprintBox, objectBoxes, objectFootprint, rotateObject, setMembers, s
 import { toPlan } from '../../domain/counterShape'
 import { podiumLinks } from '../../domain/podiumLinks'
 import { bounds, CELL, labelRect } from '../../domain/outline'
-import { areaGone } from '../../domain/areaGrips'
-import { gripRoom, roomGrips, type RoomGrip } from '../../domain/roomGrips'
+import { areaGone, areaGrips, gripArea, type SideMove } from '../../domain/areaGrips'
+import { roomGripStep, ROOM_NO_ROOM, type RoomGrip } from '../../domain/roomGrips'
+import { moveRoomSides } from '../../domain/rooms'
+import { textileRooms } from '../../domain/textile/rooms'
+import { moveTextileRoomSides } from '../../domain/textile/roomSides'
+import { TEXTILE_UNIT } from '../../domain/runDraw'
 import { NO_ROOM } from '../../domain/podiums'
 import { gripPodium, podiumGrips, type PodiumGrip } from '../../domain/podiumGrips'
 import type { PlacedObject, Point, Variant } from '../../domain/types'
@@ -37,10 +41,11 @@ import { LINE_ENDS, type LineEnds, type LineKind } from './lineEnds'
 /** What a grip belongs to, and which of its grips it is. */
 export type GripOn =
   | { type: 'podium'; id: string; grip: PodiumGrip }
-  | { type: 'room'; id: string; grip: RoomGrip }
+  /** A side or a box corner of a room (R8): a Flex room, or one of textile walls (`profile` 'textile', X22). */
+  | { type: 'room'; id: string; grip: RoomGrip; profile?: RoomProfile }
   /** The middle of a room or a piece of furniture (a counter too): moves it, as dragging it in Velg does (Bjørn
    *  15.11.2026: also without Velg). */
-  | { type: 'move'; what: 'room' | 'object' | 'wall' | 'textile' | 'beam'; id: string }
+  | { type: 'move'; what: 'room' | 'textileRoom' | 'object' | 'wall' | 'textile' | 'beam'; id: string }
   /** Where two arms of a group of inner walls or textile walls meet (Byggeregel M6): moves the corner, both arms
    *  stretch. */
   | { type: 'corner'; h: Part; v: Part; at: Point }
@@ -86,13 +91,9 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   const ends = endGrips(v, selection)
   if (ends) return ends
   const r = selection.roomId ? v.rooms.find((x) => x.id === selection.roomId) : undefined
-  if (r) {
-    // In the largest free rectangle, inside the room also for an L: under its name, which stands in the middle
-    const l = labelRect(r.outline)
-    const under = Math.max(0, Math.min(MOVE_UNDER_NAME, l.d / 2 - 0.2))
-    const move: PlanGrip = { on: { type: 'move', what: 'room', id: r.id }, kind: 'move', at: [l.x + l.w / 2, l.y + l.d / 2 + under] }
-    return [...roomGrips(r).map(({ grip, at }): PlanGrip => ({ on: { type: 'room', id: r.id, grip }, kind: grip.kind, at })), move]
-  }
+  if (r) return roomGripsOn(r.outline, r.id, 'flex')
+  const tr = selection.textileRoomId ? textileRooms(v).find((x) => x.room.id === selection.textileRoomId) : undefined
+  if (tr) return roomGripsOn(tr.area.outline, tr.room.id, 'textile')
   const o = selection.objectId ? v.objects.find((x) => x.id === selection.objectId) : undefined
   if (!o) return []
   const on: GripOn = { type: 'move', what: 'object', id: o.id }
@@ -103,6 +104,16 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   if (!o.sections) return [{ on, kind: 'move', at: [o.x, o.y] }, ...rotate]
   const grips = podiumGrips(o).map(({ grip, at }): PlanGrip => ({ on: { type: 'podium', id: o.id, grip }, kind: grip.kind, at }))
   return [...grips, { on, kind: 'move', at: counterMiddle(v, o, grips) }, ...rotate]
+}
+
+/** The grips of a room (R8), whatever it is built of: on the sides and box corners of its outline (areaGrips.ts), and a
+ *  move grip in the largest free rectangle, inside the room also for an L, under its name, which stands in the middle. */
+function roomGripsOn(outline: Point[], id: string, profile: RoomProfile): PlanGrip[] {
+  const l = labelRect(outline)
+  const under = Math.max(0, Math.min(MOVE_UNDER_NAME, l.d / 2 - 0.2))
+  const move: PlanGrip = { on: { type: 'move', what: profile === 'textile' ? 'textileRoom' : 'room', id }, kind: 'move', at: [l.x + l.w / 2, l.y + l.d / 2 + under] }
+  const of = profile === 'textile' ? { profile } : {}
+  return [...areaGrips(outline).map(({ grip, at }): PlanGrip => ({ on: { type: 'room', id, grip, ...of }, kind: grip.kind, at })), move]
 }
 
 /** The grip of a chosen door or curtain, in the middle of its module on the wall. */
@@ -207,6 +218,7 @@ export function keptFor(selection: PlanSelection, b: Brush, v: Variant): PlanSel
   if (b.kind === 'wall' && selection.wallId) return { wallId: selection.wallId }
   if (b.kind === 'opening' && selection.openingId) return { openingId: selection.openingId }
   if (b.kind === 'textileDoor' && selection.textileDoorId) return { textileDoorId: selection.textileDoorId }
+  if (b.kind === 'textile' && selection.textileRoomId) return { textileRoomId: selection.textileRoomId }
   if (b.kind === 'textile' && selection.textileId) return { textileId: selection.textileId }
   if (b.kind === 'textile' && selection.textileId && mountedOn(v, selection.textileId)) return { wallId: selection.wallId, textileId: selection.textileId }
   if (b.kind === 'beam' && selection.beamId) return { beamId: selection.beamId }
@@ -229,7 +241,7 @@ const boxOf = (o: PlacedObject) => footprintBox(o, objectFootprint(place, o)!)
 export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: boolean, free = false): GripDraw | null {
   // A move grip starts the drag Velg does (pointer/grip.ts), not this one
   if (on.type === 'move') return null
-  if (on.type === 'room') return dragRoomGrip(v, on, p0, q, fine)
+  if (on.type === 'room') return dragRoomGrip(v, on, p0, q, fine, free)
   if (on.type === 'rotate') return dragTurnGrip(v, on.id, p0, q, fine)
   if (on.type === 'corner') return dragCornerGrip(v, on, p0, q, fine)
   if (on.type === 'turn') return dragGroupTurn(v, on.part, p0, q)
@@ -405,21 +417,66 @@ function dragTextileDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: 
   if ('error' in r) return r
   return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.textileDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
 }
-/** A room's grip dragged (R5): furniture it pushes into moved clear, as a release stores it; what the room gives up
+/** What a room is built of: Flex walls (a Flex room, `Room`) or textile walls (X22, read from where they stand). */
+export type RoomProfile = 'flex' | 'textile'
+
+/** Bjørn 11.12.2026: one grip engine for rooms of every profile (areaGrips.ts). What differs is only where its outline
+ *  is read, the steps, and what moving its sides moves: a Flex room its outline (moveRoomSides), a room of textile
+ *  walls the walls and doors on the sides (moveTextileRoomSides). */
+interface RoomGrips {
+  outline(v: Variant, id: string): Point[] | undefined
+  /** The step of a drag, m: whole metres, 250 with Shift or Fin, and the textile's 10 mm with Fri. */
+  step(fine: boolean, free: boolean): number
+  /** The sketch with the sides moved, and whether a door had to move; null when it cannot be so. */
+  sides(v: Variant, id: string, moves: SideMove[]): { v: Variant; doorsMoved?: boolean } | null
+  /** What stays chosen after. */
+  select(id: string): PlanSelection
+  /** The hint on a side or corner grip. */
+  hint(grip: RoomGrip): string
+}
+
+const ROOMS: Record<RoomProfile, RoomGrips> = {
+  flex: {
+    outline: (v, id) => v.rooms.find((x) => x.id === id)?.outline,
+    step: (fine) => roomGripStep(fine),
+    sides: (v, id, moves) => moveRoomSides(v, id, moves),
+    select: (id) => ({ roomId: id }),
+    hint: (grip) => `Dra for å flytte ${grip.kind === 'corner' ? 'hjørnet' : 'siden'} · hele meter, Shift eller Fin 250`,
+  },
+  textile: {
+    outline: (v, id) => textileRooms(v).find((x) => x.room.id === id)?.area.outline,
+    step: (fine, free) => (free ? TEXTILE_UNIT : fine ? CELL : 1),
+    sides: (v, id, moves) => {
+      const n = moveTextileRoomSides(v, rules, id, moves)
+      return n && { v: n }
+    },
+    select: (id) => ({ textileRoomId: id }),
+    hint: (grip) => `Dra for å flytte ${grip.kind === 'corner' ? 'hjørnet' : 'siden'} med tekstilveggene · hele meter, Shift eller Fin 250, Alt eller Fri 10 mm`,
+  },
+}
+
+/** The outline of the room a room grip belongs to, if it stands. */
+export const roomGripOutline = (v: Variant, on: Extract<GripOn, { type: 'room' }>) => ROOMS[on.profile ?? 'flex'].outline(v, on.id)
+
+/** A room's grip dragged (R5, R8): furniture it pushes into moved clear, as a release stores it; what the room gives up
  *  hatched; a door that had to move is told on release. */
-function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Point, q: Point, fine: boolean): GripDraw | null {
-  const before = v.rooms.find((x) => x.id === on.id)
+function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Point, q: Point, fine: boolean, free: boolean): GripDraw | null {
+  const kind = ROOMS[on.profile ?? 'flex']
+  const before = kind.outline(v, on.id)
   if (!before) return null
-  const r = gripRoom(v, on.id, on.grip, p0, q, fine)
-  if ('error' in r) return { error: r.error, key: r.error }
-  const b = bounds(r.room.outline)
-  const erased = areaGone(before.outline, r.room.outline)
+  const r = gripArea(before, on.grip, p0, q, kind.step(fine, free), (moves) => kind.sides(v, on.id, moves))
+  if (!r) return { error: ROOM_NO_ROOM, key: ROOM_NO_ROOM }
+  const after = r === 'still' ? v : r.value.v
+  const outline = kind.outline(after, on.id)!
+  const b = bounds(outline)
+  const erased = areaGone(before, outline)
   return {
-    v: r.v === v ? v : settleAll(r.v, place),
-    key: JSON.stringify(r.room.outline),
+    v: after === v ? v : settleAll(after, place),
+    key: JSON.stringify(outline),
     pill: { a: [b.x, b.y + b.d], b: [b.x + b.w, b.y + b.d], text: `${mm(b.w)} × ${mm(b.d)}` },
     ...(erased.length && { erased }),
-    ...(r.doorsMoved && { toast: 'Døren ble flyttet, den kan ikke stå i standveggen' }),
+    ...(r !== 'still' && r.value.doorsMoved && { toast: 'Døren ble flyttet, den kan ikke stå i standveggen' }),
+    ...(on.profile && { select: kind.select(on.id) }),
   }
 }
 
@@ -436,6 +493,8 @@ export const gripHint = (on: GripOn, v?: Variant) =>
     : on.type === 'move'
     ? on.what === 'room'
       ? 'Dra for å flytte rommet · hele meter, Shift eller Fin 250'
+      : on.what === 'textileRoom'
+      ? 'Dra for å flytte rommet med tekstilveggene · 250'
       : on.what === 'beam'
       ? 'Dra for å flytte takdrageren · hele meter, Shift eller Fin 50 mm på tvers og halve meter langs'
       : on.what === 'wall' || on.what === 'textile'
@@ -446,5 +505,5 @@ export const gripHint = (on: GripOn, v?: Variant) =>
     : on.type === 'turn'
     ? 'Dra for å rotere med det den er koblet til · 90°'
     : on.type === 'room'
-    ? `Dra for å flytte ${on.grip.kind === 'corner' ? 'hjørnet' : 'siden'} · hele meter, Shift eller Fin 250`
+    ? ROOMS[on.profile ?? 'flex'].hint(on.grip)
     : 'Dra for å flytte kanten · 500-steg, Shift 250'

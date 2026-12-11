@@ -9,7 +9,7 @@ import { podiumHeights } from '../../../domain/podiums'
 import { counterName, idx, place } from '../../env'
 import { mm } from '../../format'
 import { objectFamily } from '../../objectFamily'
-import { FinBtn, QBtn, Sep, Sw } from '../quick/parts'
+import { FinBtn, QBtn, Sep, Sw, TextileSteps } from '../quick/parts'
 import type { ChosenOf } from '../selection'
 import { turnObject } from '../turn'
 import { Colours, type Content, type PillActions } from './parts'
@@ -30,8 +30,8 @@ export function roomPill(_p: PillActions, c: ChosenOf<'room'>, remove: () => voi
   }
 }
 
-/** A room of textile walls (Byggeregel X22): its name, one of the room names, and Delete takes it with its walls. A
- *  drag on its floor moves it with its walls (M2). */
+/** A room of textile walls (Byggeregel X22): its name, one of the room names, Fin and Fri for its grips (R8), and
+ *  Delete takes it with its walls. A drag on its floor moves it with its walls (M2). */
 export function textileRoomPill(p: PillActions, c: ChosenOf<'textileRoom'>, remove: () => void): Content {
   const { room, area } = c.at
   const name = textileRoomName(room)
@@ -45,6 +45,8 @@ export function textileRoomPill(p: PillActions, c: ChosenOf<'textileRoom'>, remo
             {l}
           </QBtn>
         ))}
+        <Sep />
+        <TextileSteps what="room" />
       </>
     ),
     remove,

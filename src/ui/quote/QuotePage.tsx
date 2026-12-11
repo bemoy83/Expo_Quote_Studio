@@ -10,6 +10,7 @@ import { frameSizes, mountName } from '../../calc/textile/lines'
 import { quoteGroups } from '../../calc/quoteLines'
 import type { Motif, Project, Room, Variant } from '../../domain/types'
 import { roomName, roomOpenings, roomSize } from '../../domain/rooms'
+import { textileRoomName, textileRooms } from '../../domain/textile/rooms'
 import { builtModules, standardBeamsOn } from '../../domain/walls'
 import { dateText, DELIVERY_FIELDS, today, validUntil } from '../../domain/delivery'
 import { isFixedField, projectField, standWallTerms } from '../../domain/variant'
@@ -88,14 +89,17 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
       : ['Uten takdrager', !standardBeamsOn(v) ? 'åpen stand etter ønske' : 'ingen åpne sider å avstive'],
     k.floorTotal ? [floorNames.join(', '), `${fmt(k.floorTotal)} m² ferdig lagt${v.floor.protection ? ' med monteringsbeskyttelse' : ''}`] : ['Hallgulv uten belegg', ''],
   ]
-  if (v.rooms.length) {
+  // Rooms of Flex walls and of textile walls (X22) in one line, the textile ones with their walls and door
+  const textileRoomsAt = textileRooms(v)
+  if (v.rooms.length || textileRoomsAt.length) {
     const kind = (r: Room) => {
       const ps = roomOpenings(v, r).map((o) => productOf(o.product)?.name.toLowerCase() ?? o.product)
       return ps.length ? `med ${ps.join(' og ')}` : 'uten åpning'
     }
+    const doors = (n: number) => `tekstilvegger med ${n === 1 ? 'tekstildør' : `${n} tekstildører`}`
     facts.splice(2, 0, [
-      v.rooms.map((r) => `${roomName(r)} ${roomSize(r)}`).join(', '),
-      v.rooms.map(kind).join(' · ') + (k.roomWallLm ? ` · ${fmt(k.roomWallLm)} lm romvegg` : ''),
+      [...v.rooms.map((r) => `${roomName(r)} ${roomSize(r)}`), ...textileRoomsAt.map((x) => `${textileRoomName(x.room)} ${roomSize(x.area)}`)].join(', '),
+      [...v.rooms.map(kind), ...textileRoomsAt.map((x) => doors(x.area.doors.length))].join(' · ') + (k.roomWallLm ? ` · ${fmt(k.roomWallLm)} lm romvegg` : ''),
     ])
   }
   const P = res.production

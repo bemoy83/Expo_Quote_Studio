@@ -115,7 +115,15 @@ export function FriBtn({ title }: { title: { on: string; off: string } }) {
 
 /** How a textile wall is drawn or stretched (Byggeregel X9, Bjørn 29.11.2026): whole metres, «Fin» on the standard
  *  lengths, «Fri» any length as a cut. `what`: the pen draws, or the chosen one's ends are dragged. */
-export function TextileSteps({ what }: { what: 'draw' | 'drag' | 'door' }) {
+export function TextileSteps({ what }: { what: 'draw' | 'drag' | 'door' | 'room' }) {
+  // A room of textile walls (X22, R8): its sides and corners in 250 or 10 mm
+  if (what === 'room')
+    return (
+      <>
+        <FinBtn title={{ on: 'Fin · flytt og strekk rommet i 250 · trykk for hele meter igjen', off: 'Fin · flytt sidene og hjørnene i 250 · på desktop også Shift' }} />
+        <FriBtn title={{ on: 'Fri · sidene i 10 mm · trykk for hele meter igjen', off: 'Fri · flytt sidene og hjørnene i 10 mm · på desktop også Alt (Option)' }} />
+      </>
+    )
   if (what === 'door')
     return (
       <>
