@@ -81,17 +81,40 @@ describe('Byggeregel X22, R8: grep på rom av tekstilvegger', () => {
     // The back ends on it in a T: it grows too
     expect(runs(n).bk).toEqual([[1, 1], [4.5, 1]]);
   });
-  it('a side against a stand wall stands: it is the wall', () => {
+  it('a side that is a stand wall, dragged off it, becomes a textile wall; back on the wall it goes again', () => {
     const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
     const c: Variant = { ...corner, textiles: [{ id: 'r', from: [2, 0], to: [2, 2] }, { id: 'f', from: [2, 2], to: [0, 2] }] };
     const r = placeTextileDoor(c, RULES, 'f', [1, 2]);
     if ('error' in r) throw new Error(r.error);
     const made = closeTextileRooms(c, r.v)!.v;
     const rid = made.textileRooms![0].id;
-    expect(moveTextileRoomSides(made, RULES, rid, [{ side: BACK, k: 1 }])).toBeNull();
+    // Out past the stand wall: off the stand
+    expect(moveTextileRoomSides(made, RULES, rid, [{ side: BACK, k: -1 }])).toBeNull();
+    const off = moveTextileRoomSides(made, RULES, rid, [{ side: BACK, k: 1 }])!;
+    expect(textileRooms(off)[0].area.outline).toEqual([[0, 1], [2, 1], [2, 2], [0, 2]]);
+    expect(runs(off).r).toEqual([[2, 1], [2, 2]]);
+    const fresh = freeTextiles(off).find((t) => !freeTextiles(made).some((o) => o.id === t.id))!;
+    expect([fresh.from, fresh.to]).toEqual([[0, 1], [2, 1]]);
+    // The face toward the room without textile, as the room's own
+    expect(fresh.a).toEqual({ fill: 'none' });
+    // Dragged back onto the stand wall: the textile wall goes, the room closes against the wall
+    const back = moveTextileRoomSides(off, RULES, rid, [{ side: BACK, k: -1 }])!;
+    expect(freeTextiles(back).map((t) => t.id).sort()).toEqual(freeTextiles(made).map((t) => t.id).sort());
+    expect(runs(back).r).toEqual([[2, 0], [2, 2]]);
+    expect(textileRooms(back)[0].area.outline).toEqual([[0, 0], [2, 0], [2, 2], [0, 2]]);
     // The side across from it moves, its walls still against the stand wall
     const n = moveTextileRoomSides(made, RULES, rid, [{ side: RIGHT, k: 1 }])!;
     expect(runs(n).r).toEqual([[3, 0], [3, 2]]);
+  });
+  it('an end standing with its face up to 40 mm off the stand wall goes out to the new side', () => {
+    const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
+    const c: Variant = { ...corner, textiles: [{ id: 'r', from: [2, 0.04], to: [2, 2] }, { id: 'f', from: [2, 2], to: [0, 2] }] };
+    const r = placeTextileDoor(c, RULES, 'f', [1, 2]);
+    if ('error' in r) throw new Error(r.error);
+    const made = closeTextileRooms(c, r.v)!.v;
+    expect(textileRooms(made)).toHaveLength(1);
+    const off = moveTextileRoomSides(made, RULES, made.textileRooms![0].id, [{ side: BACK, k: 0.5 }])!;
+    expect(runs(off).r).toEqual([[2, 0.5], [2, 2]]);
   });
   it('a corner let go (X24) stays a room, and its ends go with the side', () => {
     const c = freeCorners(v).find((x) => x.at[0] === 1 && x.at[1] === 1)!;
