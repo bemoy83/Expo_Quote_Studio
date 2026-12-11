@@ -16,6 +16,7 @@ import { blocked, runLength } from './textile/free';
 import { cornerJamb } from './textile/posts';
 import { builtModules, isStandWall } from './walls';
 import { pointAlong } from './grid';
+import { splitFramesAtTees } from './textile/tees';
 import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
 import { roomById, roomProfile, rooms, type RoomAt } from './areas';
@@ -325,6 +326,9 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   let next = replaceWalls(withOnFeet(pre, stays), walls);
   // A frame on a wall split where the room's corner stood is one frame again when nothing meets it there any more
   if (whole) next = joinFramesAt(next, at.area.outline);
+  // A frame on a wall that a wall or door of the room now meets in a T is split there, a 194 for the door to hang on
+  // (X23), as the settle does after every edit: the door is only built once it is
+  next = splitFramesAtTees(next, rules);
   // Every door still stands in a wall
   if (next.doors.length !== v.doors.length) return null;
   // Only what moved or is new is asked whether it can stand there (F1)

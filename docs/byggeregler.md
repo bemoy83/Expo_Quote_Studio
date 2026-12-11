@@ -492,7 +492,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   Flex-dør, frittstående tekstilvegg for en tekstildør (Bjørn 11.12.2026). Et bakrom flyttet ut av hjørnet tegner
   slik veggene som mangler; flyttes det tilbake, går de bort igjen (R1). Dørene følger rommet. En side på en vegg som
   går videre forbi rommets hjørner, blir også stående: rommet glir langs veggen, og veggen deles der rommets vegger
-  møter den (en T; tekstilvegger og rammer på en vegg får egen 194 der, X23), og blir hel igjen der rommet gikk fra
+  møter den (en T; tekstilvegger og rammer på en vegg får egen 194 der, også der rommets dør treffer en ramme, X23), og blir hel igjen der rommet gikk fra
   (Bjørn 11.12.2026). Delete på et valgt rom tar bort veggene bare
   rommet bruker og dørene i dem; en vegg det deler med et annet rom, en standvegg og en vegg som går videre forbi
   rommet, blir stående (Bjørn 11.12.2026).
