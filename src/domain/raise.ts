@@ -1,7 +1,7 @@
 // Raised wall (Byggeregler V18, V19, Bjørn 27.11.2026): a wall is raised by joining a 94 in stock length onto each of its
 // posts, the old top rail 92 becoming the middle rail and a 292 the new top rail. The height is chosen per wall; the walls
 // against a raised one keep their own. A room's side is a wall like any other (Bjørn 28.11.2026: «en vegg er en vegg»):
-// its height is kept on the room per side, since the room rewrites its walls (rooms.ts). The engine builds per module
+// it keeps its own height, as every wall does (R1: the room is only read from its walls). The engine builds per module
 // (BuiltModule.raise), so a step inside a wall can come later.
 import { shelfTop } from './shelves/model';
 import { lowPost, raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';

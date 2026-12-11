@@ -7,9 +7,6 @@ import { moveRoomSides } from './roomSides';
 import type { Rules } from '../rules/rules';
 import type { Point, Variant } from './types';
 
-/** A grip of a room (areaGrips.ts). */
-export type RoomGrip = AreaGrip;
-
 /** Each grip of the room and where it stands. */
 export const roomGrips = (at: RoomAt) => areaGrips(at.area.outline);
 
@@ -24,7 +21,7 @@ export const ROOM_NO_ROOM = 'Rommet får ikke plass slik';
 
 /** The room `id` with `grip` dragged from p0 to q: the sketch after, `still` when not moved at all, or null when it
  *  cannot go even a step. */
-export function gripRoom(v: Variant, rules: Rules, id: string, grip: RoomGrip, p0: Point, q: Point, fine: boolean, free: boolean): Variant | 'still' | null {
+export function gripRoom(v: Variant, rules: Rules, id: string, grip: AreaGrip, p0: Point, q: Point, fine: boolean, free: boolean): Variant | 'still' | null {
   const at = roomById(v, id);
   if (!at) return null;
   const found = gripArea(at.area.outline, grip, p0, q, roomGripStep(at, fine, free), (moves) => moveRoomSides(v, rules, id, moves));
