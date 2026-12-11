@@ -59,9 +59,9 @@ export function Motifs({ motifs, value, onPick }: { motifs: Motif[]; value: stri
 }
 
 /**
- * Flytt, Roter and Løsne, the same on an inner wall and a free-standing textile wall (Bjørn 21.11.2026): «Fin» makes a
- * wall's drag move it in 250 off the metre lines (Byggeregel V7; a textile wall moves in 250 anyway, M2), Roter turns it
- * 90° with what it is joined to (M6), Løsne lets it go alone (M5).
+ * Flytt, Roter and Løsne on an inner wall and a free-standing textile wall (Bjørn 21.11.2026): «Fin» makes a wall's drag
+ * move it in 250 off the metre lines (Byggeregel V7; a textile wall moves in 250 anyway, M2), Roter turns it 90° with
+ * what it is joined to (M6), Løsne lets it go (M5: a wall alone while chosen, a textile wall's couplings at once, X24).
  */
 export function MoveTools({ p, part }: { p: PillActions; part: Part }) {
   return (
@@ -72,7 +72,7 @@ export function MoveTools({ p, part }: { p: PillActions; part: Part }) {
           <Move size={15} />
         </FinBtn>
       )}
-      <QBtn title="Roter 90° om midten (R)" label="Roter" onClick={() => turnPart(p, part, !!p.selection.loose)}>
+      <QBtn title="Roter 90° om midten (R)" label="Roter" onClick={() => turnPart(p, part, part.kind === 'wall' && !!p.selection.loose)}>
         <RotateCw size={15} />
       </QBtn>
       <LooseBtn p={p} part={part} />
@@ -95,9 +95,9 @@ function LoosenFrame({ p, id }: { p: PillActions; id: string }) {
   )
 }
 
-/** «Løsne» (Byggeregel M5) on an inner wall joined to something, and on every free-standing textile wall: a setting
- *  while it stays chosen, its drags then move it alone, out of the group and past the magnet (as Alt + dra on desktop).
- *  None on a wall that stands alone. */
+/** «Løsne» (Byggeregel M5). On an inner wall joined to something: a setting while it stays chosen, its drags then move
+ *  it alone, out of the group and past the magnet (as Alt + dra on desktop); none on a wall that stands alone. On a
+ *  free-standing textile wall: its couplings let go at once (LoosenFrame). */
 export function LooseBtn({ p, part }: { p: PillActions; part: Part }) {
   if (part.kind === 'textile') return <LoosenFrame p={p} id={part.id} />
   const g = groupOf(p.v, part)
