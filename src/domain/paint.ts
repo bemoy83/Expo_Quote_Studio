@@ -20,8 +20,7 @@ import type { FaceSide } from './faces';
 import { wallModules } from './grid';
 import { colourPlates, colourUpper, uncolourAll, uncolourPlates, uncolourUpper, wallRal } from './plateDecor';
 import { clearPrint, hiddenPlates, printsOn, uncolourHidden, withoutDoorPart } from './print';
-import { roomOf } from './rooms';
-import type { CounterSection, DoorSurface, PlacedObject, Variant, Wall } from './types';
+import type { CounterSection, DoorSurface, PlacedObject, Variant } from './types';
 import { builtModules, type BuiltModule } from './walls';
 
 /** A stroke and how many printed surfaces it left as they were (for the toast). */
@@ -40,12 +39,6 @@ const plateBase = (v: Variant) => {
   };
 };
 
-/** The walls a colour on `w` reaches: a room's walls all take the room's colour. */
-function reach(v: Variant, w: Wall): Set<string> {
-  const room = roomOf(v, w);
-  return new Set((room ? v.walls.filter((x) => x.room?.id === room.id) : [w]).map((x) => x.id));
-}
-
 /**
  * Keep the printed surfaces as they were before a stroke: each plate in `mods` keeps its colour (unless the print hides
  * it everywhere, so it has none of its own) and each door leaf its RAL.
@@ -63,13 +56,13 @@ function keepPrinted(before: Variant, after: Variant, mods: readonly BuiltModule
 
 /**
  * The paint bucket on a face (the wall drawer's bucket, the wall pill's colours): the whole wall in `ral`, its door
- * leaves too (the door is part of the wall), a room wall the whole room. The plates and doors printed on this face are
+ * leaves too (the door is part of the wall); a wall round a room is a wall like any (R1). The plates and doors printed on this face are
  * left as they are, print and colour.
  */
 export function paintWallFace(v: Variant, wallId: string, s: FaceSide, ral: string): Painted {
   const w = v.walls.find((x) => x.id === wallId);
   if (!w) return { v, skipped: 0 };
-  const walls = reach(v, w);
+  const walls = new Set([w.id]);
   const printed = new Set(printsOn(v, w.id, s).map((f) => f.module));
   const kept = builtModules(v).filter((m) => m.wallId === w.id && printed.has(m.index));
   let x = setWallPlate(v, w.id, ral);
@@ -79,9 +72,9 @@ export function paintWallFace(v: Variant, wallId: string, s: FaceSide, ral: stri
   return { v: sameWalls(out, v) ? v : out, skipped: kept.length };
 }
 
-/** Nothing changed that a stroke could: the walls, rooms, plates and doors are as they were. */
+/** Nothing changed that a stroke could: the walls, plates and doors are as they were. */
 const sameWalls = (a: Variant, b: Variant) =>
-  JSON.stringify([a.walls, a.rooms, a.decor, openingsOf(a)]) === JSON.stringify([b.walls, b.rooms, b.decor, openingsOf(b)]);
+  JSON.stringify([a.walls, a.decor, openingsOf(a)]) === JSON.stringify([b.walls, b.decor, openingsOf(b)]);
 
 /** A colour on one plate of a face (the brush, a felt's palette, the wall pen): the last stroke wins, so its print on
  *  this face comes off. Decals stay. `ral` back to the wall's own colour drops the plate's own. */
@@ -133,7 +126,7 @@ export const printedCount = (v: Variant): number => printedModules(v).length;
 
 /**
  * Fyll on the Vegg pill and the stand's wall colour in the panel (Bjørn 11.11.2026, 18.11.2026): every wall on the stand
- * in one colour. It becomes the stand's colour, and the colours of their own on walls, rooms, single plates and door
+ * in one colour. It becomes the stand's colour, and the colours of their own on walls, single plates and door
  * leaves come off. Printed plates and doors stay as they are (`keep`, the default), or take the colour too and lose
  * their print (`off`). Decals and textile frames stay.
  */
@@ -142,7 +135,6 @@ export function paintAllWalls(v: Variant, ral: string, prints: PrintChoice = 'ke
     ...uncolourAll(v),
     defaultPlate: ral,
     walls: v.walls.map(({ plate: _w, ...w }) => w),
-    rooms: v.rooms.map(({ plate: _r, ...r }) => r),
   };
   const printed = printedModules(v);
   if (prints === 'off') return { v: { ...all, foils: v.foils.filter((f) => !f.full) }, skipped: 0 };
@@ -246,8 +238,7 @@ export function paintAllCounters(v: Variant, ral: string): Painted {
 
 /** What «Fjern farge og print» takes back to plain. */
 export type ClearAt =
-  /** A plate (`module`) of a wall, its upper felt with `upper` (V20), or with none the whole wall (a room wall: the
-   *  whole room's colour). */
+  /** A plate (`module`) of a wall, its upper felt with `upper` (V20), or with none the whole wall. */
   | { kind: 'wall'; wallId: string; side: FaceSide; module?: number; upper?: boolean }
   /** A door's leaf or its header. */
   | { kind: 'door'; openingId: string; side: FaceSide; part: DoorSurface }
@@ -279,7 +270,7 @@ export function clearSurface(v: Variant, at: ClearAt): Variant {
     return same(clearPrint(owned ? uncolourPlates(v, [key]) : v, w.id, at.side, [at.module], false), v);
   }
   // The whole wall in the stand's colour, its doors too (the door is part of the wall), the print off the face shown
-  const walls = reach(v, w);
+  const walls = new Set([w.id]);
   let x = setWallPlate(v, w.id, v.defaultPlate);
   x = openingsOf(v).filter((o) => walls.has(o.wallId)).reduce((y, o) => setDoorRal(y, o.id, null), x);
   return same(clearPrint(x, w.id, at.side), v);

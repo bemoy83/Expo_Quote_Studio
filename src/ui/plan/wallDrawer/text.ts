@@ -3,6 +3,7 @@ import type { ProductionPiece } from '../../../calc/textile/production'
 import { textilePos } from '../../../calc/textile/free'
 import { wallModules } from '../../../domain/grid'
 import { roomName, roomSize } from '../../../domain/rooms'
+import { onRim, rooms } from '../../../domain/areas'
 import { foilBlocked } from '../../../domain/decor'
 import { felt as feltBox, type FaceSide } from '../../../domain/faces'
 import { printsOn } from '../../../domain/print'
@@ -18,14 +19,14 @@ import { count, fmt, mm } from '../../format'
 import type { RoomRun } from './face'
 import type { PaintTool } from '../paintTools'
 
-/** The drawer's title: the frame or decal chosen, else the wall (a room's wall, an inner wall or a stand wall). */
+/** The drawer's title: the frame or decal chosen, else the wall (one round a room, an inner wall or a stand wall). */
 export function wallTitle(v: Variant, w: Wall, T?: TextileWall, F?: Foil, S?: Shelf): string {
   // One name for every textile wall, with its position (X16)
   if (T) return `Tekstilvegg ${textilePos(v, T.id)}`
   if (S) return 'Hylle'
   if (F) return F.full ? (F.upper ? 'Print på øvre felt' : 'Print på hel plate') : 'Foliedekal'
-  const room = w.room && v.rooms.find((r) => r.id === w.room!.id)
-  if (room) return `${roomName(room)} ${roomSize(room)} · vegg`
+  const room = !isStandWall(w) && rooms(v).find((r) => wallModules(w).some((m) => onRim(r, m.a, m.b)))
+  if (room) return `${roomName(room.room)} ${roomSize(room.area)} · vegg`
   if (!isStandWall(w)) return innerWallName(w, rules)
   return `Standvegg · ${wallLabel(w).toLowerCase()}`
 }
@@ -101,7 +102,7 @@ export function wallHint(x: { O?: Opening; door: boolean; surface?: 'header' | '
       ? 'Dra for å flytte til en annen plate · klikk et motiv for å bytte · Delete fjerner'
       : 'Dra for å flytte innenfor platen · hjørnene endrer størrelsen · klikk et motiv for å bytte · Delete fjerner'
   if (isStandWall(w)) return `Standveggen står fast · ${TAIL}`
-  return w.room ? `Dra veggen i planen for å endre rommet · ${TAIL}` : `Dra veggen i planen for å flytte den · ${TAIL}`
+  return `Dra veggen i planen for å flytte den · ${TAIL}`
 }
 
 /**

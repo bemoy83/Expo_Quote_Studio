@@ -82,7 +82,7 @@ function textileSub(p: CalcResult['production']) {
   return [all.length ? frameCount(all.length) : '', cut ? `${cut} kappet` : ''].filter(Boolean).join(' · ')
 }
 
-/** Stand walls apart from inner and room walls, and who pays them. */
+/** Stand walls apart from inner walls, and who pays them. */
 function wallSplit(k: CalcResult['keyFigures']) {
   if (!k.standWallLm || k.standWallLm === k.wallLm) return k.organiserWallLm ? 'standvegg fra arrangør' : ''
   return `${fmt(k.standWallLm, 2)} standvegg${k.organiserWallLm ? ' fra arrangør' : ''} · ${fmt(k.wallLm - k.standWallLm, 2)} inner`

@@ -5,6 +5,7 @@ import { parse } from '../../persistence/file'
 import type { Variant } from '../../domain/types'
 import { chosen, doorWall, hasDrawer, selectionKey } from './selection'
 import { deleteSelection } from './selected'
+import { roomById } from '../../domain/areas'
 import { doorFace } from '../../domain/doors'
 import { faces } from '../../domain/faces'
 import { freeTextiles, wallTextiles } from '../../domain/textile/mounts'
@@ -133,7 +134,7 @@ describe('What is chosen', () => {
     const o = first((v) => v.objects[0])
     expect(chosen(o.v, { objectId: o.x.id })).toEqual({ kind: 'object', object: o.x })
     const r = first((v) => v.rooms[0])
-    expect(chosen(r.v, { roomId: r.x.id })).toEqual({ kind: 'room', room: r.x })
+    expect(chosen(r.v, { roomId: r.x.id })).toEqual({ kind: 'room', at: roomById(r.v, r.x.id) })
     const b = first((v) => v.innerBeams?.[0])
     expect(chosen(b.v, { beamId: b.x.id })).toEqual({ kind: 'beam', beam: b.x })
     const ft = first((v) => freeTextiles(v)[0])

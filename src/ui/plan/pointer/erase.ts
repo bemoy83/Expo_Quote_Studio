@@ -8,7 +8,8 @@ import { foilAt, removeFoil } from '../../../domain/decor'
 import { CELL } from '../../../domain/grid'
 import { removeInnerBeam } from '../../../domain/innerBeams'
 import { removeObject } from '../../../domain/objects'
-import { removeRoom, roomAt } from '../../../domain/rooms'
+import { removeRoom } from '../../../domain/rooms'
+import { roomAt } from '../../../domain/areas'
 import { removeShelves } from '../../../domain/shelves/edit'
 import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
 import { textileAt, updateTextile } from '../../../domain/textile/inFrame'
@@ -69,14 +70,12 @@ export function eraseTargetAt(v: Variant, hits: PlanHits, standKeys: ReadonlySet
       const id = m.opening.id
       return { group: 'door', id, erase: (x) => removeOpening(x, id) }
     }
-    const w = v.walls.find((x) => x.id === m.wallId)
-    const room = w?.room && v.rooms.find((r) => r.id === w.room!.id)
-    if (room) return { group: 'room', id: room.id, erase: (x) => removeRoom(x, room.id) }
     if (standKeys.has(m.whole ?? m.key)) return { group: 'locked', id: m.key, erase: (x) => x }
     return { group: 'wall', id: m.key, erase: (x) => x }
   }
+  // A room's floor: the room with the walls only it has (R4)
   const room = roomAt(v, q.x, q.y)
-  if (room) return { group: 'room', id: room.id, erase: (x) => removeRoom(x, room.id) }
+  if (room) return { group: 'room', id: room.room.id, erase: (x) => removeRoom(x, room.room.id) }
   // Floor: the whole tile or lane of engangsteppe under the pointer
   if (q.x < 0 || q.y < 0 || q.x >= v.stand.width || q.y >= v.stand.depth) return null
   const t = tileAt(v.floor.tiles, Math.floor(q.x / CELL), Math.floor(q.y / CELL))

@@ -1,15 +1,15 @@
 import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
+import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { RULES } from '../rules/rules';
 import { eraseWalls, moveWall, paintWalls, setWallPlate } from './edit';
 import { moduleKey } from './grid';
 import { carryDecor, colourPlates, leafRal, plateColours, wallRal } from './plateDecor';
-import { addRoom, moveRoom, removeRoom, resizeRoom } from './rooms';
+import { addRoom, RECT_SIDE, removeRoom } from './rooms';
+import { moveRoom, moveRoomSides } from './roomSides';
 import { placeOpening, removeOpening } from './doors';
 import { stretchWall } from './wallEnds';
-import { roomWallId } from './roomKeys';
 import type { Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
@@ -62,12 +62,12 @@ describe('colour per plate', () => {
   });
 
   it('moves with a room side and is dropped with the room', () => {
-    let v = addRoom(island(), { x: 1, y: 1, w: 2, d: 2 })!;
+    let v = addRoom(island(), { x: 1, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.front, product: DOOR })!;
     const r = v.rooms[0];
-    const side = v.walls.find((w) => w.id === roomWallId(r.id, 0))!;
+    const side = v.walls.find((w) => w.from[1] === 1 && w.to[1] === 1)!;
     const k = builtModules(v).find((m) => m.wallId === side.id)!.key;
     v = colour(v, [k]);
-    const moved = moveRoom(v, r.id, 1, 0);
+    const moved = moveRoom(v, RULES, r.id, 1, 0)!;
     const now = builtModules(moved).find((m) => m.wallId === side.id && m.index === 0)!;
     expect(now.key).not.toBe(k);
     expect(now.plate).toBe(BLACK);
@@ -105,9 +105,9 @@ describe('V17: decor carried to where the plates went (trinn B1, Bjørn 18.11.20
   });
 
   it('a room resized: the side moved takes its colours along, the others keep them where they stand, a plate cut off loses its', () => {
-    let v = addRoom(island(), { x: 1, y: 1, w: 2, d: 2 })!;
+    let v = addRoom(island(), { x: 1, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.front, product: DOOR })!;
     v = colour(v, [moduleKey([1, 1], [2, 1])]);
-    const black = (side: number) => Object.keys(plateColours(carryDecor(v, resizeRoom(v, v.rooms[0].id, side, 1))));
+    const black = (side: number) => Object.keys(plateColours(carryDecor(v, moveRoomSides(v, RULES, v.rooms[0].id, [{ side, k: 1 }])!)));
     // Side 0 down one, 1 and 2 out one, 3 in one (it cuts off the plate)
     expect([0, 1, 2, 3].map(black)).toEqual([[moduleKey([1, 2], [2, 2])], [moduleKey([1, 1], [2, 1])], [moduleKey([1, 1], [2, 1])], []]);
   });

@@ -1,6 +1,6 @@
 {
   "format": "standskisse",
-  "versjon": 10,
+  "versjon": 11,
   "prosjekt": {
     "fields": [
       {
@@ -87,6 +87,7 @@
         {
           "id": "o1",
           "product": "6130",
+          "swing": 1,
           "from": [
             3,
             2

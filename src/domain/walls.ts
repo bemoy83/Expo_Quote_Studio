@@ -1,7 +1,6 @@
 // Byggeregler V1, V6, V10, T6, D3, R6 (docs/byggeregler.md).
 import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
-import { gapKeys, OUTSIDE } from './roomKeys';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
@@ -40,22 +39,18 @@ export interface BuiltModule extends Module {
 /**
  * All wall modules of a variant, deduplicated by edge.
  * When two walls cover the same edge the first wall wins (plate and opening). Where a later wall lies on an earlier one
- * with other module lines (a room side on the 250 grid along a wall, R6), only the stretch not yet built is built. A plate coloured on its own
- * (Variant.decor) has it by the address on the wall that builds it. Room walls come last, so a room
- * side on a stand wall or a drawn wall shares it.
+ * with other module lines (a wall on the 250 grid along another, R6), only the stretch not yet built is built. A plate coloured on its own
+ * (Variant.decor) has it by the address on the wall that builds it.
  * An opening on a later, overlapping wall still applies to the shared module.
  */
 export function builtModules(v: Variant): BuiltModule[] {
   const openingAt = new Map<string, Opening>();
   for (const o of openingsOf(v)) openingAt.set(`${o.wallId}#${o.module}`, o);
-  const gaps = gapKeys(v);
   const cuts = meetPoints(v.walls);
   const byKey = new Map<string, BuiltModule>();
   const built = new Covered();
   for (const w of v.walls) {
     wallModules(w).forEach((m, index) => {
-      // A module erased from a room is open: no wall, unless another wall covers it
-      if (w.room && gaps.has(`${w.id}#${index}`)) return;
       const opening = openingAt.get(`${w.id}#${index}`) ?? null;
       const own = w.plate ?? v.defaultPlate;
       // Another wall meeting it between its posts splits it there, the two sharing a post (V10); a door's is kept whole
@@ -260,9 +255,9 @@ export const withStandardBeams = (v: Pick<Variant, 'stand'>, on: boolean): boole
   return on === byDefault ? undefined : !on;
 };
 
-/** Stand wall (from the stand type), room wall (a side of a room) or inner wall (drawn, tilvalg). docs/vegger.md */
-export type WallKind = 'stand' | 'room' | 'inner';
-export const wallKind = (w: Wall): WallKind => (isStandWall(w) ? 'stand' : w.room ? 'room' : 'inner');
+/** Stand wall (from the stand type) or inner wall (drawn, tilvalg; round a room too). docs/vegger.md */
+export type WallKind = 'stand' | 'inner';
+export const wallKind = (w: Wall): WallKind => (isStandWall(w) ? 'stand' : 'inner');
 
 /** The side a stand wall belongs to. */
 export const standWallSide = (w: Wall): Side | null => (isStandWall(w) ? (w.id.split('-')[1] as Side) : null);
@@ -315,11 +310,9 @@ export function isPerimeterWall(stand: Stand, w: Wall): boolean {
   );
 }
 
-/** Into the stand on a perimeter wall, else to the wall's left. A room door swings out of the room, or in on the perimeter. */
+/** Into the stand on a perimeter wall, else to the wall's left. A room's door is set to swing out of it when the room
+ *  is made (rooms.ts). */
 export function defaultSwing(stand: Stand, w: Wall): 1 | -1 {
-  if (w.room) {
-    return isPerimeterWall(stand, w) ? 1 : OUTSIDE;
-  }
   const [dx, dy] = wallDirection(w);
   const n: Point = [-dy, dx];
   const mid = pointAlong(w, wallLength(w) / 2);
@@ -332,8 +325,8 @@ export function defaultSwing(stand: Stand, w: Wall): 1 | -1 {
 }
 
 /**
- * Where a door or curtain may go: anywhere but in the walls the stand type brings (standvegger). An inner wall, a room
- * side, an empty edge on the floor or an open stand edge toward the aisle are all fine.
+ * Where a door or curtain may go: anywhere but in the walls the stand type brings (standvegger). An inner wall (round a
+ * room too), an empty edge on the floor or an open stand edge toward the aisle are all fine.
  */
 export function doorAllowed(v: Variant, a: Point, b: Point): boolean {
   return !doorBlocked(v, a, b);

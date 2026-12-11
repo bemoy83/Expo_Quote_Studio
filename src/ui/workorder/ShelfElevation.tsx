@@ -42,7 +42,7 @@ export function ShelfElevation({ v, wallId, s, shelves, layout, wired, plated }:
   const raise = raiseDrawing(w, mods, parts, u, wired)
   const fr = frame(SIZE, L, H, [], { above: raise.headroom })
   const sc = planScale(1 / fr.u, { doc: true })
-  const name = w.room ? 'Romvegg' : wallLabel(w)
+  const name = wallLabel(w)
   return (
     <svg className="wo-elev" viewBox={fr.viewBox} role="img" aria-label={[name, shelves.length && `${shelves.length} hyller`, raise.wires.length && `${raise.wires.length} vaier`].filter(Boolean).join(', ')}>
       {mods.map((m, i) => {
@@ -130,7 +130,7 @@ export function CornerNotes({ v, wallId, s, layout }: { v: Variant; wallId: stri
   if (!corners.size) return null
   const name = (id: string) => {
     const w = v.walls.find((x) => x.id === id)
-    return w ? (w.room ? 'romvegg' : wallLabel(w).toLowerCase()) : 'vegg'
+    return w ? wallLabel(w).toLowerCase() : 'vegg'
   }
   return (
     <div className="wo-corner">

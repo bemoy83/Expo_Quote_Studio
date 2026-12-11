@@ -4,9 +4,7 @@ import { canMoveWall } from '../../../domain/edit'
 import { inFrontOf, sideOf } from '../../../domain/faces'
 import { CELL } from '../../../domain/grid'
 import { laneAt } from '../../../domain/floor/edit'
-import { roomAt } from '../../../domain/rooms'
-import { textileRoomAt } from '../../../domain/textile/rooms'
-import { OUTSIDE } from '../../../domain/roomKeys'
+import { roomAt } from '../../../domain/areas'
 import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
 import { textileDoorAt } from '../../../domain/textile/door'
 import { textileAt } from '../../../domain/textile/inFrame'
@@ -40,7 +38,7 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   // Anywhere along a side of the selected room takes hold of that side's grip, so a side shared with a stand wall can
   // still be dragged; a click selects the wall or door there
   const selEdge = selection.roomId ? hits.roomEdgeAt(q) : null
-  if (selEdge && selEdge.room.id === selection.roomId) return roomSide(c, selEdge.room.id, selEdge.side, q, doorSelect)
+  if (selEdge) return roomSide(c, selEdge.id, selEdge.side, q, doorSelect)
   // A corner where textile walls end, on walls or foot plates: its 92LTX or 194 (X7, X23)
   const free = freeCorners(v).find((k) => Math.hypot(k.at[0] - q.x, k.at[1] - q.y) <= CORNER_HIT)
   if (free) return { kind: 'click', select: { corner: free.at } }
@@ -77,22 +75,17 @@ export function startSelect(c: PointerCtx, q: P): Drag {
     // A textile wall is picked outside the wall's own band (hits.onWallBand), on its own side only: behind a stand wall
     // (its outside has no face) the wall is picked
     const tx = h && !hits.onWallBand(q, m) && inFrontOf(w, h.s, q) ? textileAt(v, w.id, h.s, h.t) : undefined
-    // A room's wall opens on its outside, so print does not land inside the room unnoticed (Bjørn 2.11.2026)
-    const select: PlanSelection = doorSelect ?? (tx && h ? { wallId: w.id, side: h.s, textileId: tx.id } : { wallId: w.id, side: w.room ? OUTSIDE : h?.s })
+    const select: PlanSelection = doorSelect ?? (tx && h ? { wallId: w.id, side: h.s, textileId: tx.id } : { wallId: w.id, side: h?.s })
     // A textile wall on it: dragged off the wall or along it (Byggeregel X13)
     if (tx && h) return { kind: 'textileOff', id: tx.id, p0: q, v0: v, moved: false, select }
-    // A room's own wall resizes the room; an inner wall moves
-    const room = w.room && v.rooms.find((r) => r.id === w.room!.id)
-    if (room) return roomSide(c, room.id, w.room!.side, q, select)
+    // An inner wall moves, round a room too (with what it is joined to, M2, M3)
     const loose = !!selection.loose && selection.wallId === w.id && !selection.textileId && !tx
     if (canMoveWall(w)) return { kind: 'wall', ...wallDrag(w, q, v, c.fine), loose, select: loose ? { ...select, loose } : select }
     return { kind: 'click', select }
   }
+  // A room's floor chooses it, and a drag moves it with its walls (R4)
   const room = roomAt(v, q.x, q.y)
-  if (room) return startRoom(c, room, q, { roomId: room.id })
-  // A room of textile walls (X22): its floor chooses it, and a drag moves it with its walls (M2), as a wall of it does
-  const tr = textileRoomAt(v, q.x, q.y)
-  if (tr) return { kind: 'freeMove', id: tr.area.runs[0].id, p0: q, v0: v, moved: false, select: { textileRoomId: tr.room.id } }
+  if (room) return startRoom(c, room.room.id, q, { roomId: room.room.id })
   // Engangsteppe: a fill is chosen as a whole, a lane placed on its own by itself
   const lt = q.x >= 0 && q.y >= 0 && q.x < W && q.y < D ? laneAt(v, Math.floor(q.x / CELL), Math.floor(q.y / CELL)) : undefined
   if (lt) return { kind: 'click', select: lt.fill ? { fill: lt.fill } : { lane: { i: lt.i, j: lt.j } } }

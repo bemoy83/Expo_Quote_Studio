@@ -103,7 +103,7 @@ describe('inner walls and rooms', () => {
   });
   it('a room counts as support for the walls it touches, and its corners hold its own sides', () => {
     const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
-    const v = { ...addRoom(row, { x: 0, y: 0, w: 2, d: 2 }, undefined, 'bk')!, noBeams: true };
+    const v = { ...addRoom(row, { x: 0, y: 0, w: 2, d: 2 })!, noBeams: true };
     // Room sides 2 m between corners: none. Left stand wall: held at the back and at the room (0,2), a plate at its free
     // end. Back wall: the room's side (2,0) to the corner (6,0) is 4 m, one plate between. Right wall 4 m: a metre in
     expect(feet(v)).toEqual(['0,4', '4,0', '6,3']);

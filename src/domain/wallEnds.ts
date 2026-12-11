@@ -1,6 +1,6 @@
 // Byggeregel V13: the end grips of an inner wall (Bjørn 15.11.2026, rules from 14.11.2026): a chosen inner wall shows a grip on each
 // FREE end, one no other wall or textile wall touches; a drag of it moves that end along the wall, in whole metres, 250
-// with Shift or «Fin», the other end still. Room walls and stand walls have none. A door (or a foil, shelf or InFrame
+// with Shift or «Fin», the other end still. Stand walls have none. A door (or a foil, shelf or InFrame
 // textile) the move would cut off or shift stops it. Free-standing textile walls: textile/free.ts. Pure.
 import { openingsOf } from './doorList';
 import { onSpan, uncoveredRuns, wallDirection, wallLength, wallModules, moduleEnds } from './grid';
@@ -15,8 +15,7 @@ import { freeTextiles, wallTextiles } from './textile/mounts';
 const EPS = 1e-6;
 const same = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS;
 
-/** The ends of an inner wall that have a grip: those no other wall touches (a free end). None for a room wall or a
- *  stand wall. */
+/** The ends of an inner wall that have a grip: those no other wall touches (a free end). None for a stand wall. */
 export function wallGripEnds(v: Variant, w: Wall): RunEnd[] {
   if (!canMoveWall(w)) return [];
   const others = builtModules(v).filter((m) => m.wallId !== w.id);

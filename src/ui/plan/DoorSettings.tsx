@@ -8,7 +8,8 @@ import { fabricOf } from '../../catalog/lookup'
 import { canFlipDoor, doorRal, doorSwing, flipHinge, flipSwing, openingRoom, setCurtainFabric, setOpeningProduct, sideName } from '../../domain/doors'
 import { wallDirection, wallLength } from '../../domain/grid'
 import { roomName, roomSize } from '../../domain/rooms'
-import { OUTSIDE } from '../../domain/roomKeys'
+import { roomSideOf } from '../../domain/areas'
+import { moduleEnds } from '../../domain/grid'
 import type { Opening, Point, Variant, Wall } from '../../domain/types'
 import { isPerimeterWall, isStandWall } from '../../domain/walls'
 import { LAYER_COLOR } from '../colors'
@@ -45,16 +46,18 @@ export function DoorSettings({ v, o, w, onEdit, onRemove, onClose, children }: P
   const [dx, dy] = wallDirection(w)
   const s = doorSwing(v.stand, w, o)
   const n: Point = [-dy * s, dx * s]
-  const out: Point = [-dy * OUTSIDE, dx * OUTSIDE]
+  // Out of the room: the side of the wall it is not on
+  const away = room ? (roomSideOf(room, ...moduleEnds(w, o.module)) === 1 ? -1 : 1) : 1
+  const out: Point = [-dy * away, dx * away]
   const ral = doorRal(v, o)
   const fabric = fabricOf(product, o.fabric)
 
   const where = room
-    ? `${roomName(room)} ${roomSize(room)} · ${sideName(out).toLowerCase()}`
+    ? `${roomName(room.room)} ${roomSize(room.area)} · ${sideName(out).toLowerCase()}`
     : isStandWall(w)
       ? 'Standvegg'
       : `Innervegg ${fmt(wallLength(w), 2)} m`
-  const swing = isPerimeterWall(v.stand, w) ? 'inn i standen' : room ? (s === OUTSIDE ? 'ut av rommet' : 'inn i rommet') : toward(n)
+  const swing = isPerimeterWall(v.stand, w) ? 'inn i standen' : room ? (s === away ? 'ut av rommet' : 'inn i rommet') : toward(n)
 
   return (
     <>

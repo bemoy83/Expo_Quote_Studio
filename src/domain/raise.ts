@@ -6,7 +6,6 @@
 import { shelfTop } from './shelves/model';
 import { lowPost, raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';
 import { takes } from './wallNeeds';
-import { syncRooms } from './rooms';
 import { fullTextileHeight, lowFrameHeight, textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
 import type { Point, Variant, Wall } from './types';
@@ -41,16 +40,6 @@ function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rul
   // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); a wall with a door or curtain, or a shelf over the
   // lower wall's highest (H4), is not lowered. Print and decals are fitted to the lower felt, frames follow (setWallTop).
   if (to !== undefined && to < standardTop(rules) && (isStandWall(w) || carries(v, rules, { ...w, top: to }))) return v;
-  if (w.room) {
-    const { id, side } = w.room;
-    const rooms = v.rooms.map((r) => {
-      if (r.id !== id) return r;
-      const { tops: _, ...rest } = r;
-      const tops = [...(r.tops ?? []).filter((x) => x.side !== side), ...(to ? [{ side, top: to }] : [])].sort((a, b) => a.side - b.side);
-      return tops.length ? { ...rest, tops } : rest;
-    });
-    return syncRooms({ ...v, rooms });
-  }
   return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
 }
 
@@ -98,11 +87,11 @@ export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant
  * A step in one wall (Byggeregel V21, V23, Bjørn 7.12.2026): felt `module` of the wall at its own height. The wall is
  * parted into walls in line round the felt, sharing their posts (the higher wall's post wins, V21); the felt then joins a
  * wall in line beside it that already has that height (and colour), so a run of felts at one height is one wall.
- * Everything on the wall keeps its place (replaceWalls). A room's side is the room's, and is not parted.
+ * Everything on the wall keeps its place (replaceWalls).
  */
 export function setFeltTop(v: Variant, wallId: string, module: number, top: number | undefined, rules: Rules = RULES): Variant {
   const w = v.walls.find((x) => x.id === wallId);
-  if (!w || w.room || module < 0 || module >= moduleCount(w)) return v;
+  if (!w || module < 0 || module >= moduleCount(w)) return v;
   if (moduleCount(w) === 1) return joinInLine(setWallTop(v, wallId, top, rules), wallId, rules);
   const ids = v.walls.map((x) => x.id);
   const prefix = isStandWall(w) ? `side-${standWallSide(w)}-` : 'w';
@@ -134,8 +123,6 @@ function joinInLine(v: Variant, wallId: string, rules: Rules): Variant {
   const x = v.walls.find(
     (o) =>
       o.id !== w.id &&
-      !o.room &&
-      !w.room &&
       isStandWall(o) === isStandWall(w) &&
       standWallSide(o) === standWallSide(w) &&
       o.plate === w.plate &&

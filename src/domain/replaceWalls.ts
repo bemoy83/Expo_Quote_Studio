@@ -1,5 +1,5 @@
 // Replacing the walls of a variant while openings, textiles, foils and shelves follow onto the new walls. Used by every
-// edit that redraws walls (domain/edit.ts, rooms.ts, enclosures.ts).
+// edit that redraws walls (domain/edit.ts, roomSides.ts).
 import { moduleKey, pointAlong, wallDirection, wallLength, moduleEnd, moduleStart, moduleAt, moduleFrom } from './grid';
 import type { Door, Opening, Point, Variant, Wall } from './types';
 import { spanOn } from './doorList';

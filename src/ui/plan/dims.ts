@@ -60,7 +60,7 @@ const horizontal = (w: { from: Point; to: Point }) => Math.abs(w.from[1] - w.to[
 export const chainPoints = (ts: number[]) => [...new Set(ts.map((t) => Math.round(t * 1000) / 1000))].sort((a, b) => a - b)
 
 /**
- * The placement row along a side: the corners, and where an inner wall, a room wall or a free-standing textile wall
+ * The placement row along a side: the corners, and where an inner wall or a free-standing textile wall
  * meets the side. Empty when nothing meets it (the total says it all).
  */
 export function placementRow(v: Variant, s: Side): number[] {
@@ -115,7 +115,7 @@ export interface Dims {
 
 /**
  * The dimensions shown, from what is selected: totals and placement rows when nothing is; a selected stand wall's
- * module chain replaces the placement row on its side; a selected inner or room wall gets its module chain on the side
+ * module chain replaces the placement row on its side; a selected inner wall gets its module chain on the side
  * toward the stand's centre (docs/arbeidstegning.md A5); a selected free-standing textile wall its length. In compact
  * detail there are no module chains.
  */

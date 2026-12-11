@@ -1,4 +1,4 @@
-# Vegger: standvegg, innervegg og romvegg
+# Vegger: standvegg og innervegg
 
 Låst av Bjørn 31.10.2026. Begrepene brukes likt i appen, koden og samtaler. Byggereglene for veggene (V6, V7, S1–S8,
 D3) og hvem som bygger (B1, B2) står nummerert i [byggeregler.md](byggeregler.md).
@@ -8,8 +8,7 @@ D3) og hvem som bygger (B1, B2) står nummerert i [byggeregler.md](byggeregler.m
 | Begrep | Hva | I koden |
 | --- | --- | --- |
 | **Standvegg** | Veggene standtypen gir på de lukkede sidene (rekke, hjørne, ende). De skiller utstillere som deler samme område i hallen og følger det kjøpte arealet. | `isStandWall(w)`: id `side-back`, `side-left` …, biter `side-back-1` |
-| **Innervegg** | Vegg kunden velger i tillegg (tilvalg), tegnet hvor som helst på standen, også ut mot standkanten. | Alle lagrede vegger som ikke er standvegg eller romvegg. `canMoveWall(w)` |
-| **Romvegg** | Sidene til et rom (bakrom, lager, møterom). Også tilvalg. Der et rom står inntil en standvegg, gjenbrukes standveggen. | `w.room` |
+| **Innervegg** | Vegg kunden velger i tillegg (tilvalg), tegnet hvor som helst på standen, også ut mot standkanten. Også veggene rundt et rom (bakrom, lager, møterom): et rom er det veggene og en dør lukker (R1, Bjørn 11.12.2026), og der det står inntil en standvegg, gjenbrukes standveggen. | Alle lagrede vegger som ikke er standvegg. `canMoveWall(w)` |
 
 En **frittstående tekstilvegg** er ikke en vegg i denne forstand: den er ikke en del av systemveggen og lager ikke rom
 ennå, men kan ha en tekstildør (X21). Den kan stå langs, i T mot eller ende mot ende med en systemvegg der volumet tillater det, men ikke
@@ -22,22 +21,22 @@ hva slags vegg det er.
 
 ## Egenskaper
 
-| | Standvegg | Innervegg | Romvegg |
-| --- | --- | --- | --- |
-| Kommer fra | Standtype | Tegnes | Rommet |
-| Flytte | Nei | Ja, i hele meter (250 med Shift eller «Fin»), helt ut til kanten, men ikke inn på en standvegg. Frittstående: i begge retninger. Står den inntil en annen innervegg: bare til siden, så skjøten ikke dras fra hverandre | Via rommet (dra siden eller rommet) |
-| Fjerne | Nei | Ja | Siden kan åpnes |
-| Dør eller forheng | Nei | Ja | Ja |
-| Plate-farge | Ja | Ja | Ja (per rom) |
-| Tekstilvegg og folie | Innsiden | Begge sider | Begge sider |
-| Endres når standtypen endres | Bygges på nytt | Beholdes hvis den passer, unntatt deler som havner på en ny standvegg | Beholdes innenfor standen |
+| | Standvegg | Innervegg |
+| --- | --- | --- |
+| Kommer fra | Standtype | Tegnes, eller Bakrom-knappen (bare veggene som mangler) |
+| Flytte | Nei | Ja, i hele meter (250 med Shift eller «Fin»), helt ut til kanten, men ikke inn på en standvegg. Frittstående: i begge retninger. Står den inntil en annen innervegg: bare til siden, så skjøten ikke dras fra hverandre. Rundt et rom også med rommets grep (R4, R8) |
+| Fjerne | Nei | Ja (et rom med Delete: veggene bare det bruker) |
+| Dør eller forheng | Nei | Ja |
+| Plate-farge | Ja | Ja |
+| Tekstilvegg og folie | Innsiden | Begge sider |
+| Endres når standtypen endres | Bygges på nytt | Beholdes hvis den passer, unntatt deler som havner på en ny standvegg |
 
 ## Hvorfor skillet er viktig
 
 1. **Kjøpt areal.** Standvegger er knyttet til arealet utstilleren har kjøpt. Standtypen kan da hentes
    fra kunden sitt kjøpte areal i OMS, slik at valget av standtype faller bort (ikke bygget, se [ikke-bygget.md](ikke-bygget.md)).
 2. **Fakturamottaker.** Messearrangøren baker ofte standveggene inn i prisen for standarealet. Løpemeter standvegg kan
-   derfor faktureres arrangøren, mens innervegger og romvegger faktureres utstilleren. Se under.
+   derfor faktureres arrangøren, mens innervegger faktureres utstilleren. Se under.
 
 ## Hvem betaler standveggene
 
@@ -56,7 +55,7 @@ den eksisterende veggen. Rammen, stolpene og løpemeteren vegg er fortsatt arran
 | --- | --- | --- |
 | Standvegg i arrangørens farge | Ingenting | Veggen per løpemeter |
 | Standvegg i annen farge | 6125-RAL Platebytte standvegg per lm | Veggen per løpemeter i arrangørens farge |
-| Innervegg eller romvegg | 6120-RAL veggen per løpemeter | Ingenting |
+| Innervegg (også rundt et rom) | 6120-RAL veggen per løpemeter | Ingenting |
 | Standvegg når utstilleren betaler | 6120-RAL veggen per løpemeter, egen linje «Standvegg» | Ingenting |
 | Standvegg delt av en vegg mellom stolpene (V11) | De korte modulene (6121–6123 per stk) og stolpen mellom dem | Den hele modulen per løpemeter |
 
@@ -99,8 +98,8 @@ utstilleren får:
   Utstilleren betaler og plukker bare stolpene i egne vegger.
 - **Kalkylen** viser arrangørens linjer i en egen blokk, «Faktureres arrangør», med pris, kost og DG. Den er ikke med i
   standens sum, margin eller tid. Den er et grunnlag per stand; fakturaen til arrangøren lages i OMS.
-- **Nøkkeltall**: standvegg, innervegg og romvegg i lm hver for seg (`standWallLm`, `organiserWallLm`, `innerWallLm`,
-  `roomWallLm`, `swapLm`), og takdrager fra arrangøren (`organiserBeamLm`).
+- **Nøkkeltall**: standvegg og innervegg i lm hver for seg, og innervegg rundt rom (`standWallLm`, `organiserWallLm`,
+  `innerWallLm`, `roomWallLm`, `swapLm`), og takdrager fra arrangøren (`organiserBeamLm`).
 
 ## Farge per plate
 
@@ -200,8 +199,8 @@ siden skuffen viser (domain/print.ts):
   resten av veggen, mens felt og dører med print på siden står som før, print og farge. Slik kan alle øvrige felt få ny
   farge uten å legge printen på igjen. Toasten sier hvor mange felt som ble hoppet over.
 - Siste strøk vinner (Bjørn 3.11.2026). Print over en farge tar fargen bort der den ikke lenger synes: en plate der alle
-  sidene som kan ha dekor er printet (standvegg: innsiden, innervegg og romvegg: begge sider) mister sin egen farge, og
-  er hele veggen (rommet) dekket, går veggens farge også. Platen får standens farge igjen. En innervegg printet på én
+  sidene som kan ha dekor er printet (standvegg: innsiden, innervegg: begge sider) mister sin egen farge, og
+  er hele veggen dekket, går veggens farge også. Platen får standens farge igjen. En innervegg printet på én
   side beholder fargen, for den synes på den andre. Angre tar fargen tilbake; ingen dialog.
 - Platebytte (6125) regnes ikke for en standveggplate som er printet: det er arrangørens plate med print på, også når
   standens farge er en annen enn arrangørens. Slik betales platen aldri både som farge og som print.
@@ -210,9 +209,9 @@ siden skuffen viser (domain/print.ts):
   kosten (og en valgt flate) legger hele motivet på overstykket eller dørbladet hver for seg (`Foil.door`,
   `printDoorPart`). En farge på den ene flaten tar bare dens print, så et bilde over begge blir stående på den andre
   (`withoutDoorPart`). En print på én flate prises etter sitt areal.
-- Med hele veggen valgt tar viskelæret veggen tilbake til standens farge (et rom: rommets farge går), platenes og
+- Med hele veggen valgt tar viskelæret veggen tilbake til standens farge, platenes og
   dørbladenes egne farger av, og printen på siden du ser. Dekaler og tekstilrammer blir (Bjørn 19.11.2026, V15).
-  Søppelbøtta øverst i skuffen fjerner alltid veggen (romvegg: åpner siden); angre tar den tilbake.
+  Søppelbøtta øverst i skuffen fjerner alltid veggen; angre tar den tilbake.
 - Pris: 8021 per plate. Et motiv strukket over flere plater gir i tillegg én linje 8022 «Tilpasning av trykkfil over
   flere plater» per motiv. Trykklisten i arbeidsordren har én fil per plate, med «2 av 6» for strukne motiv.
 

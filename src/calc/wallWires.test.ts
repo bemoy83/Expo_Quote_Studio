@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
-import { addRoom, RECT_SIDE, syncRooms } from '../domain/rooms';
+import { addRoom } from '../domain/rooms';
 import type { Variant } from '../domain/types';
 import { createVariant } from '../domain/variant';
 import { bom } from '../foga/engine';
@@ -51,7 +51,8 @@ describe('S9 where the wires go', () => {
   it('a wall held at the top without foot plates holds 3080: a room side in a T, the back wall of a row stand', () => {
     // A 2 × 2 room in the back left corner: its free right side is held by the T against the back wall and the corner
     const room = addRoom(corner, { x: 0, y: 0, w: 2, d: 2 }, undefined, 'r')!;
-    const up = (len: number) => syncRooms({ ...room, rooms: room.rooms.map((r) => ({ ...r, tops: [{ side: RECT_SIDE.right, top: 2540 + len }] })) });
+    const right = room.walls.find((w) => w.from[0] === 2 && w.to[0] === 2)!.id;
+    const up = (len: number) => raise(room, [right], len);
     expect(wireLine(up(540))).toBeUndefined();
     expect(wireLine(up(1040))!.qty).toBe(2);
     // A row stand: the takdrager hold the side walls, the side walls hold the back wall in the corners

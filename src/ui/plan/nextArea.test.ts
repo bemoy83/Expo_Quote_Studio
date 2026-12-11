@@ -61,16 +61,17 @@ describe('changedAreas', () => {
   });
 
   it('a wall that makes a room of a door drawn first only changes the new wall, not the stand walls by the door', () => {
-    // Door on its own module first, then the wall that closes the corner: the door is stored again on the room side
+    // Door on its own module first, then the wall that closes the corner into a room
     const corner = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
     const v = drawOpening(corner, [1, 0], [1, 1], DOOR);
     const next = editResult(v, (x) => paintWalls(x, [0, 1], [1, 1]), undefined);
     expect(next.rooms).toHaveLength(1);
     const a = changedAreas(state(v), state(next));
-    expect(a.walls.mask).toEqual([]);
-    // Only round the new wall: the back stand wall and the door's swing are not drawn again
-    expect(a.walls.clip).toHaveLength(1);
-    expect(a.walls.clip[0].y0).toBeGreaterThan(0.5);
+    // The door turned to swing out of the room (R3): only round it and the new wall, never the whole stand wall
+    expect(next.doors[0].swing).toBe(-1);
+    expect(a.walls.mask).toHaveLength(1);
+    expect(a.walls.mask[0].x1 - a.walls.mask[0].x0).toBeLessThan(2.2);
+    expect(a.walls.clip.some((b) => b.y0 > 0.5)).toBe(true);
   });
 
   it('a wall that shortens one arm of a free-standing textile corner draws the whole corner as it will be, not dimmed', () => {

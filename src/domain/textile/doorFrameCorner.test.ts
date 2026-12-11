@@ -7,7 +7,7 @@ import { RULES } from '../../rules/rules';
 import { createVariant } from '../variant';
 import { drawTextile } from './brush';
 import { placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoors } from './door';
-import { textileAreas } from './rooms';
+import { roomAreas } from '../areas';
 import { builtEnds, nodeEnds } from './mounts';
 import { calc } from '../../calc/calc';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
@@ -146,7 +146,7 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
   it('is read as a room with the stand walls as sides', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
     if ('error' in r) throw new Error(r.error);
-    expect(textileAreas(r.v).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
+    expect(roomAreas(r.v).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
   });
   it('an arm much nearer the wall than a door does not give way', () => {
     const r = drawTextile(lager(), RULES, [2, 0.5], [3, 0.5], { x: 2, y: 0.5 }, 'free');
@@ -184,7 +184,7 @@ describe('a 1 × 1 lager in the stand\'s corner with textile on both stand walls
     const side = s.textiles.find((t) => t.from[0] === 0.04 && t.to[0] === 0.04)!;
     // From the 194 in the stand's corner to the face of the door's 194 (980)
     expect(piece(s, side.id)).toMatchObject({ W: 920 });
-    expect(textileAreas(s).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
+    expect(roomAreas(s).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
   });
 });
 

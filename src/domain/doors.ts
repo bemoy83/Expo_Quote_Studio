@@ -7,9 +7,8 @@ import { paintWalls, splitWall } from './edit';
 import { moduleKey, onSpan, pointAlong, wallDirection, wallLength, wallModules, moduleEnd, moduleStart, moduleEnds } from './grid';
 import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
-import { roomOnSide } from './rooms';
-import { OUTSIDE } from './roomKeys';
-import type { Opening, Point, Room, Stand, Variant, Wall } from './types';
+import { onRim, rooms, roomSideOf, type RoomAt } from './areas';
+import type { Opening, Point, Stand, Variant, Wall } from './types';
 import { builtModules, defaultSwing, doorAllowed, isPerimeterWall, isStandWall, type BuiltModule } from './walls';
 import { RECIPES } from '../foga/recipes';
 import { aimAt, poseOf, type DoorPose } from './doorPose';
@@ -51,8 +50,14 @@ export function moveOpening(v: Variant, id: string, key: string): Variant {
   let swing: 1 | -1 | undefined = o.swing;
   let hinge: 1 | -1 | undefined = o.hinge;
   const along = dot(wallDirection(from), wallDirection(to));
-  const sameRoom = !!to.room && openingRoom(v, o)?.id === to.room.id;
-  if (!sameRoom) {
+  const room = openingRoom(v, o);
+  if (room && onRim(room, m.a, m.b)) {
+    // Round the same room: out of it as it was, or into it
+    const [a0, b0] = moduleEnds(from, o.module);
+    const out = (o.swing ?? defaultSwing(v.stand, from)) !== roomSideOf(room, a0, b0);
+    const inSide = roomSideOf(room, ...moduleEnds(to, m.index));
+    swing = out ? (inSide === 1 ? -1 : 1) : inSide;
+  } else {
     if (along !== 0) {
       swing = o.swing === undefined ? undefined : ((o.swing * along) as 1 | -1);
       hinge = ((o.hinge ?? 1) * along) as 1 | -1;
@@ -94,7 +99,10 @@ export function paintAllCurtains(v: Variant, fabric: string, isCurtain: (product
 }
 
 /** The face of its wall a door is first seen from: a room's outside, otherwise the side the leaf swings to. */
-export const doorFace = (v: Variant, w: Wall, o: Opening): 1 | -1 => (w.room ? OUTSIDE : doorSwing(v.stand, w, o));
+export function doorFace(v: Variant, w: Wall, o: Opening): 1 | -1 {
+  const room = openingRoom(v, o);
+  return room ? (roomSideOf(room, ...moduleEnds(w, o.module)) === 1 ? -1 : 1) : doorSwing(v.stand, w, o);
+}
 
 /** RAL of the door leaf: its own, else the stand's. */
 export const doorRal = (v: Variant, o: Opening): string => leafRal(v, o.id) ?? v.defaultPlate;
@@ -102,14 +110,14 @@ export const doorRal = (v: Variant, o: Opening): string => leafRal(v, o.id) ?? v
 /**
  * Take the door or curtain away (Bjørn 6.12.2026, as the textile door): standing between two things (wall on both
  * sides, in line, a corner or a T, or a textile wall's end), its module turns into wall, so the wall closes. At a free
- * end of its wall, or standing on its own, it leaves nothing: its module goes with it. A room side always closes.
+ * end of its wall, or standing on its own, it leaves nothing: its module goes with it. A room's door always closes it.
  */
 export function removeOpening(v: Variant, id: string): Variant {
   const o = openingById(v, id);
   if (!o) return v;
   const rest: Variant = { ...v, doors: v.doors.filter((x) => x.id !== id) };
   const w = v.walls.find((x) => x.id === o.wallId);
-  if (!w || w.room || isStandWall(w)) return rest;
+  if (!w || isStandWall(w) || openingRoom(v, o)) return rest;
   const [a, b] = moduleEnds(w, o.module);
   if (held(v, w, a) && held(v, w, b)) return rest;
   const parts = splitWall(w, (i) => i !== o.module, v.walls.map((x) => x.id));
@@ -122,10 +130,13 @@ function held(v: Variant, w: Wall, p: Point): boolean {
   return v.walls.some((x) => x.id !== w.id && onSpan(x.from, x.to, p)) || freeTextiles(v).some((t) => onSpan(t.from, t.to, p));
 }
 
-/** The room the door stands on a side of, if any: read where it stands, also in a module another wall shares. */
-export function openingRoom(v: Variant, o: Opening): Room | undefined {
+/** The room the door stands on the rim of, if any: its own door's room first. */
+export function openingRoom(v: Variant, o: Opening): RoomAt | undefined {
   const w = v.walls.find((x) => x.id === o.wallId);
-  return w ? roomOnSide(v, ...moduleEnds(w, o.module)) : undefined;
+  if (!w) return undefined;
+  const [a, b] = moduleEnds(w, o.module);
+  const on = rooms(v).filter((r) => onRim(r, a, b));
+  return on.find((r) => r.room.door === o.id) ?? on[0];
 }
 
 /** A module the door can be put in from the mini plan in the wall drawer, and the way out of the wall its target cell lies. */
@@ -146,8 +157,8 @@ export interface DoorSpot {
 }
 
 /**
- * Where the door can go from the mini plan: every module of the room's own sides for a door in a room (the handoff's
- * rule), else every module of its wall. Modules in a stand wall, erased ones and those holding another opening are
+ * Where the door can go from the mini plan: every module of the drawn walls round the room for a door in a room (the
+ * handoff's rule), else every module of its wall. Modules in a stand wall, erased ones and those holding another opening are
  * left out. The module it stands in is included, marked current.
  */
 export function doorSpots(v: Variant, id: string): DoorSpot[] {
@@ -156,17 +167,17 @@ export function doorSpots(v: Variant, id: string): DoorSpot[] {
   if (!o || !w) return [];
   const built = new Map(builtModules(v).map((m) => [m.key, m]));
   const room = openingRoom(v, o);
-  const walls = room ? v.walls.filter((x) => x.room?.id === room.id) : [w];
-  const s = room ? OUTSIDE : doorSwing(v.stand, w, o);
+  const walls = room ? v.walls.filter((x) => !isStandWall(x) && wallModules(x).some((m) => onRim(room, m.a, m.b))) : [w];
   const out: DoorSpot[] = [];
   for (const x of walls) {
     const [dx, dy] = wallDirection(x);
-    const n: Point = [-dy * s, dx * s];
     const mods = wallModules(x);
     const reversed = dx < 0 || dy < 0;
     mods.forEach((m, module) => {
       const b = built.get(m.key);
-      if (!b || !canTake(v, o, b)) return;
+      if (!b || !canTake(v, o, b) || (room && !onRim(room, m.a, m.b))) return;
+      const s = room ? (roomSideOf(room, m.a, m.b) === 1 ? -1 : 1) : doorSwing(v.stand, w, o);
+      const n: Point = [-dy * s, dx * s];
       out.push({ key: m.key, a: m.a, b: m.b, out: n, module, nth: reversed ? mods.length - module : module + 1, wallId: x.id, current: b.opening?.id === id });
     });
   }

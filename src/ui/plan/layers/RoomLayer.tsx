@@ -1,7 +1,8 @@
 // Rooms in the plan: name and floor area fitted into the room. The selected room's grips: Grips.tsx.
-import type { Room, Variant } from '../../../domain/types'
+import type { Variant } from '../../../domain/types'
 import { RoomLabel } from '../RoomLabel'
-import { textileRoomName, textileRooms } from '../../../domain/textile/rooms'
+import { rooms } from '../../../domain/areas'
+import { namedArea, type NamedArea } from '../../../domain/rooms'
 import { roomLabelSize } from '../roomLabelSize'
 import { INK } from '../../colors'
 import { insetOutline, labelRect } from '../../../domain/outline'
@@ -16,21 +17,17 @@ export function RoomLayer({ v, selection }: { v: Variant; selection: PlanSelecti
   const { gone } = useErasing()
   return (
     <g pointerEvents="none">
-      {v.rooms.map((r) => (
-        <g key={r.id} opacity={gone('room', r.id) ? GONE : undefined}>
-          <RoomMark r={r} selected={selection.roomId === r.id} />
+      {rooms(v).map((at) => (
+        <g key={at.room.id} opacity={gone('room', at.room.id) ? GONE : undefined}>
+          <RoomMark r={namedArea(at)} selected={selection.roomId === at.room.id} />
         </g>
-      ))}
-      {/* Rooms of textile walls (Byggeregel X22), where their walls close them */}
-      {textileRooms(v).map(({ room, area }) => (
-        <RoomMark key={room.id} r={{ id: room.id, outline: area.outline, label: textileRoomName(room) }} selected={selection.textileRoomId === room.id} />
       ))}
     </g>
   )
 }
 
 /** Room name and floor area on its floor; a dashed outline when selected. */
-function RoomMark({ r, selected }: { r: Room; selected: boolean }) {
+function RoomMark({ r, selected }: { r: NamedArea; selected: boolean }) {
   const sc = usePlanScale()
   const fit = fitRoomLabel(r)
   return (
@@ -65,7 +62,7 @@ const LABEL_MIN = 0.6
  * Fits the label box into the room's largest free rectangle, clear of its walls: full size when it fits, else
  * scaled down, turned along a narrow room when that leaves it larger, and without the size line as a last resort.
  */
-function fitRoomLabel(r: Room) {
+function fitRoomLabel(r: NamedArea) {
   const box = labelRect(r.outline)
   const aw = box.w - 2 * LABEL_GAP
   const ad = box.d - 2 * LABEL_GAP

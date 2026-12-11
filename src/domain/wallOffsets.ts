@@ -49,7 +49,6 @@ export function wallOffsets(stand: Stand, walls: readonly Wall[], mods: readonly
   // The stand's edge is read off the drawing like a metre line (Byggeregel V14)
   const on = (p: Point, i: 0 | 1) => onMetreLine(stand, p, i);
   for (const w of walls) {
-    if (w.room) continue;
     // Along: 0 for a wall along x
     const k: 0 | 1 = w.from[1] === w.to[1] ? 0 : 1;
     const j = (1 - k) as 0 | 1;

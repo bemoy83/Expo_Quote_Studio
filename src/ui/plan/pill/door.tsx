@@ -22,7 +22,7 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
   const product = productOf(o.product)
   const door = product?.opening === 'door'
   const room = openingRoom(v, o)
-  const where = room ? roomName(room).toLowerCase() : isStandWall(w) ? 'standvegg' : 'innervegg'
+  const where = room ? roomName(room.room).toLowerCase() : isStandWall(w) ? 'standvegg' : 'innervegg'
   const ral = doorRal(v, o)
   const fabric = fabricOf(product, o.fabric)
   return {

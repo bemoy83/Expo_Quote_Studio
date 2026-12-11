@@ -17,7 +17,7 @@ function matcher(v: Variant, sel: PlanSelection): ((p: Pick) => boolean) | null 
     case 'object':
       return (p) => p.objectId === c.object.id
     case 'room':
-      return (p) => p.roomId === c.room.id && !p.objectId
+      return (p) => p.roomId === c.at.room.id && !p.objectId
     case 'free':
       return (p) => p.textileId === c.textile.id
     case 'opening':

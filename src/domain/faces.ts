@@ -5,15 +5,14 @@ import { CURTAIN } from '../catalog/defaultCatalog';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import { upperFeltOf, wallSection, wallSpan } from '../foga/section';
 import { moduleCc, moduleCount, pointAlong, wallDirection, wallModules, moduleStart } from './grid';
-import { OUTSIDE } from './roomKeys';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, defaultSwing, isStandWall } from './walls';
 
 export type FaceSide = 1 | -1;
 
-/** The face new decor goes on: into the stand, and on a room side the outside of the room. */
+/** The face new decor goes on: into the stand. */
 export function defaultFace(v: Variant, w: Wall): FaceSide {
-  return w.room ? OUTSIDE : defaultSwing(v.stand, w);
+  return defaultSwing(v.stand, w);
 }
 
 /** The face a textile or foil sits on. Data without `side` uses the default face. */
@@ -25,7 +24,7 @@ export function sideOf(v: Variant, x: { wallId: string; side?: FaceSide }): Face
 
 /**
  * Faces that can carry decor: the inner face of a stand wall, both faces of an inner wall (also one on the stand's
- * edge, toward the aisle) or a room side (the outside first; inside a room is allowed too, a meeting room is profiled).
+ * edge, toward the aisle; round a room too, inside it as well: a meeting room is profiled).
  */
 export function faces(v: Variant, w: Wall): FaceSide[] {
   const d = defaultFace(v, w);
@@ -100,7 +99,7 @@ export function feltCc(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string, 
 
 /**
  * Module indices of the wall that decor must keep off: openings (also on an overlapping wall), and modules another
- * wall holds or a room left open (`foreign`). A room side lying on a stand wall leaves those modules to the stand wall.
+ * wall holds (`foreign`). A wall lying on a stand wall leaves those modules to the stand wall.
  */
 export function blockedModules(v: Variant, w: Wall): { openings: Set<number>; doors: Set<number>; foreign: Set<number> } {
   const built = new Map(builtModules(v).map((m) => [m.key, m]));
@@ -117,7 +116,7 @@ export function blockedModules(v: Variant, w: Wall): { openings: Set<number>; do
 }
 
 /** A felt on a wall that is there: the wall and its blocked modules, or null when the wall is gone, the felt lies past
- *  its end or the module is another wall's (a room side on a stand wall). Where foilBlocked (domain/decor.ts) and
+ *  its end or the module is another wall's (a wall on a stand wall). Where foilBlocked (domain/decor.ts) and
  *  feltBlocked (domain/fittings.ts) both start. */
 export function feltWall(v: Variant, wallId: string, module: number): { w: Wall; blocked: ReturnType<typeof blockedModules> } | null {
   const w = v.walls.find((x) => x.id === wallId);

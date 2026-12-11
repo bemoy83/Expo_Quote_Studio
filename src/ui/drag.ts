@@ -4,10 +4,10 @@ import { moveTextileGroup } from '../domain/joints'
 import { counterMountDrag, groupMountDrag, mountDrag, moveCornerGroup, type RunSize } from '../domain/textile/mount'
 import { mm } from './format'
 import { textileStep } from '../domain/textile/free'
-import { furthest } from '../domain/grips'
+import { furthest, stepsOf } from '../domain/grips'
 import { moveInnerBeam, shiftInnerBeam, type Run } from '../domain/innerBeams'
 import { settleAll, settleObject } from '../domain/objects'
-import { moveRoomDoors, resizeRoomDoors, sideIsHorizontal } from '../domain/rooms'
+import { moveRoom } from '../domain/roomSides'
 import { CELL } from '../domain/outline'
 import type { Point, Variant } from '../domain/types'
 import { place, rules } from './env'
@@ -154,63 +154,36 @@ export function dropObject(v: Variant, id: string, start: { x: number; y: number
 
 export interface RoomDrag {
   id: string
-  /** Move the whole room, or drag one side (its number, see outline.ts). */
-  mode: 'move' | number
-  /** A dragged side runs left–right, so it follows the pointer's y. */
-  horizontal: boolean
   p0: { x: number; y: number }
   /** The variant when the drag started; every step works from here. */
   v0: Variant
-  /** Steps applied so far ("dx,dy" or the side's delta, m). */
+  /** Steps applied so far ("dx,dy", m). */
   last: string
   /** Shift held or «Fin» on in the room's pill (`fineLock`): 250 steps instead of whole metres (Byggeregel R5). */
   fine?: boolean
   fineLock?: boolean
   moved: boolean
-  /** A door had to move to another module of the room to stay out of the stand walls (said on release). */
-  doorsMoved?: boolean
 }
 
 /** A room drag starting at p0 on the variant v0. */
-export const roomDrag = (id: string, mode: RoomDrag['mode'], p0: { x: number; y: number }, v0: Variant, fineLock = false): RoomDrag => {
-  const room = v0.rooms.find((r) => r.id === id)
-  return {
-    fineLock,
-    fine: fineLock,
-    id,
-    mode,
-    horizontal: mode !== 'move' && !!room && sideIsHorizontal(room, mode),
-    p0,
-    v0,
-    last: mode === 'move' ? '0,0' : '0',
-    moved: false,
-  }
-}
+export const roomDrag = (id: string, p0: { x: number; y: number }, v0: Variant, fineLock = false): RoomDrag => ({ fineLock, fine: fineLock, id, p0, v0, last: '0,0', moved: false })
 
-/** Move a room or one of its sides by whole metres under the pointer, or 250 with `fine` (R5): a room off the metre
- *  lines keeps its offset in whole metres. A blocked step keeps the last good one. */
+/** Move a room by whole metres under the pointer, or 250 with `fine` (R4, R5), its walls with it (moveRoom): the
+ *  furthest step each way that it can go. */
 export function dragRoom(d: RoomDrag, q: { x: number; y: number }, onEdit: Edit, onCheckpoint: () => void) {
   const step = d.fine ? CELL : 1
-  const snap = (n: number) => Math.round(n / step) * step
-  const dx = snap(q.x - d.p0.x)
-  const dy = snap(q.y - d.p0.y)
-  const along = d.horizontal ? dy : dx
-  const key = d.mode === 'move' ? `${dx},${dy}` : `${along}`
+  const r = furthest(stepsOf(q.x - d.p0.x, step), stepsOf(q.y - d.p0.y, step), (a, b) => (a || b ? moveRoom(d.v0, rules, d.id, a * step, b * step) : null))
+  const key = r ? `${r.a},${r.b}` : '0,0'
   if (key === d.last) return
-  const zero = d.mode === 'move' ? !dx && !dy : !along
-  const r = d.mode === 'move' ? moveRoomDoors(d.v0, d.id, dx, dy) : resizeRoomDoors(d.v0, d.id, d.mode, along, step)
-  const next = r.v
-  if (next === d.v0 && !zero) return
-  d.doorsMoved = r.doorsMoved
   if (!d.moved) onCheckpoint()
   d.moved = true
   d.last = key
+  const next = r?.value ?? d.v0
   onEdit(() => next, false)
 }
 
-/** End of a room drag: furniture it pushed into is moved clear where possible, and a door that had to move is told. */
-export function dropRoom(d: RoomDrag, onEdit: Edit, onToast: (text: string) => void) {
+/** End of a room drag: furniture it pushed into is moved clear where possible. */
+export function dropRoom(d: RoomDrag, onEdit: Edit) {
   if (!d.moved) return
   onEdit((x) => settleAll(x, place), false)
-  if (d.doorsMoved) onToast('Døren ble flyttet, den kan ikke stå i standveggen')
 }

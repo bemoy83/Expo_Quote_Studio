@@ -7,7 +7,7 @@ import { raiseLen, wallHeight, type Rules } from '../rules/rules';
 import { faceNormal, faces, feltCc, wallFelt, wallUpperFelt, feltWall, sideOf, type FaceSide } from './faces';
 import { pointAlong, moduleAt, moduleCount, moduleStart, wallLength } from './grid';
 import { nextId } from './ids';
-import { roomAt } from './rooms';
+import { roomAt } from './areas';
 import { faceRoom, freeSpans, spanFor, textileAt, textileHeight, textilesOn, updateTextile, type Span } from './textile/inFrame';
 import type { Foil, TextileWall, Variant, Wall } from './types';
 import { SPAN_REACH, wallTextiles, withOnWall } from './textile/mounts';

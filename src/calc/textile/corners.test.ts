@@ -6,7 +6,8 @@ import type { Stand, Textile, TextileWall, Variant } from '../../domain/types';
 import { drawTextile } from '../../domain/textile/brush';
 import { groupMountDrag, moveCornerGroup, unmountDrag } from '../../domain/textile/mount';
 import { createVariant } from '../../domain/variant';
-import { addDefaultRoom, moveRoom } from '../../domain/rooms';
+import { addDefaultRoom } from '../../domain/rooms';
+import { moveRoom } from '../../domain/roomSides';
 import { DOOR } from '../../catalog/defaultCatalog';
 import { paintWalls } from '../../domain/edit';
 import { MOUNT_OFFSET, settleCorners, wallTextiles, withOnWall } from '../../domain/textile/mounts';
@@ -342,7 +343,7 @@ describe('A room moved takes its frames along, and leaves nothing behind (X13, R
   // meeting it on a 194; the room moved, a third textile wall turned up that was never drawn
   const start = () => {
     const v = addDefaultRoom(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), DOOR)!;
-    const front = v.walls.find((w) => w.room && Math.abs(w.from[1] - 1) < 1e-9 && Math.abs(w.to[1] - 1) < 1e-9)!;
+    const front = v.walls.find((w) => !w.id.startsWith('side-') && Math.abs(w.from[1] - 1) < 1e-9 && Math.abs(w.to[1] - 1) < 1e-9)!;
     return withOnWall(v, [frame('r', front.id, 0, 1, { side: front.to[0] > front.from[0] ? 1 : -1 }), frame('l', 'side-left', 1, 2)]);
   };
 
@@ -350,11 +351,11 @@ describe('A room moved takes its frames along, and leaves nothing behind (X13, R
     const v = start();
     expect(joinedEnds(v).get('r')).toBeDefined();
     for (const [dx, dy] of [[1, 1], [2, 0], [0, 1]]) {
-      const x = moveRoom(v, v.rooms[0].id, dx, dy);
+      const x = moveRoom(v, RULES, v.rooms[0].id, dx, dy)!;
       expect(x.textiles.map((t) => t.id).sort()).toEqual(['l', 'r']);
       expect(wallTextiles(x).map((t) => t.id).sort()).toEqual(['l', 'r']);
-      // The frame on the stand wall keeps its span, its end free where the room was
-      expect(wallTextiles(x).find((t) => t.id === 'l')).toMatchObject({ from: 1, width: 2 });
+      // The frame on the stand wall stays as it stands, its end free where the room was
+      expect(x.textiles.find((t) => t.id === 'l')).toEqual(v.textiles.find((t) => t.id === 'l'));
       expect(joinedEnds(x).get('l')?.to ?? joinedEnds(x).get('l')?.from).toBeUndefined();
     }
   });

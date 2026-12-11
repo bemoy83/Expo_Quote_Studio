@@ -3,11 +3,12 @@
 // Checks Byggeregler T10, T11, T12 og B2 (docs/byggeregler.md).
 import { openingsOf } from '../../domain/doorList';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
+import { DEFAULT_CATALOG, DOOR } from '../../catalog/defaultCatalog';
 import { pointKey } from '../../domain/grid';
 import type { InnerBeam, Point, Stand, Variant } from '../../domain/types';
 import { drawOpening } from '../../domain/doors';
-import { addRoom, moveRoom } from '../../domain/rooms';
+import { addRoom, RECT_SIDE } from '../../domain/rooms';
+import { moveRoom } from '../../domain/roomSides';
 import { createVariant } from '../../domain/variant';
 import { builtModules, wallPoints } from '../../domain/walls';
 import { NO_LIFT } from './beamLift';
@@ -113,7 +114,7 @@ describe('innvendig takdrager', () => {
 
   describe('a wall along it wins (Bjørn 1.11.2026)', () => {
     // Island 10 × 6, standard beams off: a drawn beam y = 3 across the whole stand, then a room 3 × 2 whose side lies on it
-    const withRoom = () => addRoom(variant(ISLAND, [beam('b1', [0, 3], [10, 3])], true), { x: 2, y: 1, w: 3, d: 2 })!;
+    const withRoom = () => addRoom(variant(ISLAND, [beam('b1', [0, 3], [10, 3])], true), { x: 2, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!;
 
     it('a room side along the beam: that piece is not built, the beam stops on the room posts', () => {
       const l = layout(withRoom());
@@ -128,7 +129,7 @@ describe('innvendig takdrager', () => {
 
     it('the wall under it is no longer held by it, so it gets its own foot plates', () => {
       const res = calc(withRoom(), RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
-      const without = calc(addRoom(variant(ISLAND, [], true), { x: 2, y: 1, w: 3, d: 2 })!, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+      const without = calc(addRoom(variant(ISLAND, [], true), { x: 2, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
       expect(res.keyFigures.beamLm).toBe(7);
       expect(res.keyFigures.wallSupports).toBe(without.keyFigures.wallSupports + 2);
     });
@@ -136,7 +137,7 @@ describe('innvendig takdrager', () => {
     it('the beam stays in the sketch and comes back when the room moves away', () => {
       const v = withRoom();
       expect(v.innerBeams).toEqual([beam('b1', [0, 3], [10, 3])]);
-      const moved = moveRoom(v, v.rooms[0].id, 0, -1);
+      const moved = moveRoom(v, RULES, v.rooms[0].id, 0, -1)!;
       expect(layout(moved).inner.lm).toBe(10);
     });
 

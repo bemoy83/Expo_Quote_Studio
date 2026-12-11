@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { paintWalls } from './edit';
 import { raiseFor, raiseUnder, setWallTop } from './raise';
 import { RULES } from '../rules/rules';
+import { DOOR } from '../catalog/defaultCatalog';
+import type { Variant } from './types';
 import { addTextile, updateTextile } from './textile/inFrame';
 import { wallTextiles } from './textile/mounts';
-import { addRoom, dissolveRoom, moveRoom, resizeRoom } from './rooms';
+import { addRoom, RECT_SIDE } from './rooms';
+import { moveRoom, moveRoomSides } from './roomSides';
 import { createVariant } from './variant';
 
 const v = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);
@@ -23,32 +26,27 @@ describe('V18 raising a wall', () => {
     expect(setWallTop(up, id, 3080)).toBe(up);
   });
 
-  it('a room side is raised like any other wall, kept on the room per side', () => {
-    const room = addRoom(createVariant('B', { width: 6, depth: 6, type: 'island' }), { x: 1, y: 1, w: 3, d: 2 })!;
-    const side = room.walls.find((w) => w.room?.side === 1)!;
-    const up = setWallTop(room, side.id, 3580);
-    expect(up.rooms[0].tops).toEqual([{ side: 1, top: 3580 }]);
+  // A room 3 × 2 on an island, its door in the front; its right side the wall at x = 4
+  const room = () => addRoom(createVariant('B', { width: 6, depth: 6, type: 'island' }), { x: 1, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.front, product: DOOR })!;
+  const right = (v: Variant) => v.walls.find((w) => w.from[0] === w.to[0] && w.from[0] === 4)!;
+
+  it('a wall round a room is raised like any other wall (R1)', () => {
+    const v = room();
+    const side = right(v);
+    const up = setWallTop(v, side.id, 3580);
     expect(up.walls.find((w) => w.id === side.id)!.top).toBe(3580);
-    expect(up.walls.filter((w) => w.room && w.id !== side.id).every((w) => !w.top)).toBe(true);
+    expect(up.walls.filter((w) => w.id !== side.id).every((w) => !w.top)).toBe(true);
     const down = setWallTop(up, side.id, undefined);
-    expect('tops' in down.rooms[0]).toBe(false);
     expect(down.walls.some((w) => w.top)).toBe(false);
   });
 
-  it('a raised room side stays raised when the room is moved or resized', () => {
-    const room = addRoom(createVariant('B', { width: 6, depth: 6, type: 'island' }), { x: 1, y: 1, w: 3, d: 2 })!;
-    const up = setWallTop(room, room.walls.find((w) => w.room?.side === 1)!.id, 3080);
-    const moved = moveRoom(up, up.rooms[0].id, 1, 0);
-    expect(moved.walls.find((w) => w.room?.side === 1)!.top).toBe(3080);
-    const wider = resizeRoom(up, up.rooms[0].id, 0, 1);
-    expect(wider.walls.find((w) => w.room?.side === 1)!.top).toBe(3080);
-  });
-
-  it('dissolving a room keeps the raised side raised', () => {
-    const room = addRoom(createVariant('B', { width: 6, depth: 6, type: 'island' }), { x: 1, y: 1, w: 3, d: 2 })!;
-    const up = setWallTop(room, room.walls.find((w) => w.room?.side === 1)!.id, 3080);
-    const plain = dissolveRoom(up, up.rooms[0].id);
-    expect(plain.walls.filter((w) => w.top).length).toBe(1);
+  it('a raised wall round a room stays raised when the room is moved or resized', () => {
+    const up = setWallTop(room(), right(room()).id, 3080);
+    const moved = moveRoom(up, RULES, up.rooms[0].id, 1, 0)!;
+    expect(right(moved)).toBeUndefined();
+    expect(moved.walls.find((w) => w.from[0] === w.to[0] && w.from[0] === 5)!.top).toBe(3080);
+    const wider = moveRoomSides(up, RULES, up.rooms[0].id, [{ side: RECT_SIDE.back, k: -1 }])!;
+    expect(right(wider).top).toBe(3080);
   });
 });
 

@@ -17,7 +17,6 @@ import { stockSections } from './podiumStock';
 import { colourPlates, leafRal } from './plateDecor';
 import { printDoorPart, printPlate, printsOn, printWall } from './print';
 import { addRoom } from './rooms';
-import { roomWallId } from './roomKeys';
 import type { PlacedObject, Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
@@ -63,16 +62,17 @@ describe('the paint bucket on a face: print is a choice made on purpose (V16, Bj
     expect(r.v).toBe(v);
   });
 
-  it('colours the door leaves in the wall too, except a printed door; a room wall the whole room', () => {
+  it('colours the door leaves in the wall too, except a printed door; another wall round the room keeps its own', () => {
     const v = r2();
     const o = openingsOf(v)[0];
     const painted = paintWallFace(v, o.wallId, 1, '5010').v;
     expect(doorRal(painted, openingsOf(painted)[0])).toBe('5010');
     // Back to the stand colour: stored as nothing, so the door follows the stand again
     expect(leafRal(paintWallFace(painted, o.wallId, 1, v.defaultPlate).v, o.id)).toBeUndefined();
-    const other = v.walls.find((w) => w.room?.id === v.walls.find((x) => x.id === o.wallId)!.room?.id && w.id !== o.wallId)!;
+    // Colour follows the plates, not the room (Bjørn 11.12.2026)
+    const other = v.walls.find((w) => !w.id.startsWith('side-') && w.id !== o.wallId)!;
     const y = paintWallFace(v, other.id, 1, '3020').v;
-    expect(doorRal(y, openingsOf(y)[0])).toBe('3020');
+    expect(doorRal(y, openingsOf(y)[0])).toBe(v.defaultPlate);
 
     let d = door(inner());
     const w = innerWall(d);
@@ -127,7 +127,7 @@ describe('Fyll on the whole stand', () => {
     let v = paintWalls(createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' }), [4, 1], [4, 3]);
     v = setWallPlate(v, v.walls.find((w) => w.from[0] === 4)!.id, '5010');
     v = addRoom(v, { x: 1, y: 2, w: 2, d: 2 })!;
-    v = setWallPlate(v, roomWallId(v.rooms[0].id, 0), '3002');
+    v = setWallPlate(v, v.walls.find((w) => w.from[0] === 1 && w.from[1] === 2 && w.to[1] === 2)!.id, '3002');
     v = colourPlates(v, [moduleKey([0, 0], [1, 0])], '9005', () => v.defaultPlate);
     const foil = { wallId: 'side-back', module: 1, side: 1 as const, width: 0.96, height: 2.42, x: 0, y: 1.29, motif: 'logo' };
     return { ...v, foils: [{ ...foil, id: 'p', full: true }, { ...foil, id: 'd', module: 3, full: false, width: 0.5, height: 0.5 }] };
