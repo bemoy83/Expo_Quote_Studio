@@ -23,8 +23,10 @@ export function loosenCorner(v: Variant, rules: Rules, c: Pick<FreeCorner, 'at' 
   const ends = runEnds(loose, rules, placeFrames(loose, rules));
   const gap = frameInset(rules.textile.inFrame) / 1000;
   let out = loose;
+  const near = (p: Point) => Math.hypot(p[0] - c.at[0], p[1] - c.at[1]) < 0.1;
   for (const t of freeTextiles(loose)) {
-    for (const e of t.loose ?? []) {
+    // Only the ends let go here: a loose end elsewhere, already stopped, stays as it is
+    for (const e of (t.loose ?? []).filter((x) => near(t[x]))) {
       const end = ends.get(t.id)?.[e];
       if (!end || end.kind !== 'stop') continue;
       // Off the point along itself, by what it would otherwise stand in more than a free end does
@@ -41,7 +43,7 @@ export function loosenCorner(v: Variant, rules: Rules, c: Pick<FreeCorner, 'at' 
         ...out,
         textiles: out.textiles.map((x) => {
           if (x.id === t.id) return moved;
-          const mine = c.ends.filter((y) => y.id === x.id && Math.hypot(x[y.e][0] - c.at[0], x[y.e][1] - c.at[1]) < 0.1).map((y) => y.e);
+          const mine = c.ends.filter((y) => y.id === x.id && near(x[y.e])).map((y) => y.e);
           if (!mine.length || !x.loose) return x;
           const left = x.loose.filter((y) => !mine.includes(y));
           const { loose: _x, ...rest } = x;

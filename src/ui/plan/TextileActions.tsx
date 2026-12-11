@@ -39,7 +39,7 @@ export function TextileActions(p: {
   const coupled = frameCouplings(v, id).length > 0
   return (
     <>
-      <Button variant="ghost" icon={RotateCw} title="Roter 90° om midten (R)" onClick={() => turnPart(p, { kind: 'textile', id }, false)}>
+      <Button variant="ghost" icon={RotateCw} title="Roter 90° om midten (R)" onClick={() => turnPart(p, { kind: 'textile', id })}>
         Roter
       </Button>
       {coupled && (

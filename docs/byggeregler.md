@@ -675,7 +675,7 @@ og flyttes inn i regelen når den bygges.
   - *På:* dras en frittstående tekstilvegg parallelt med en systemvegg og kommer innenfor magneten (M4, 300 mm) av en
     flate den kan monteres på, tar magneten den, og planen sier «Slipp for å montere på veggen». Slippes den, monteres
     den på siden av veggen den står ved (rett på linjen: siden den kom fra), over det ledige spennet den dekker mest
-    (X2, X4), som en strek langs veggen. Med Løsne eller Alt slipper den forbi magneten og kan stå fritt langs veggen
+    (X2, X4), som en strek langs veggen. Med Alt slipper den forbi magneten og kan stå fritt langs veggen
     (F2); bare rett på veggens linje monteres den da, for der kan den ikke stå fritt. Det samme gjelder en lukket
     side av en disk (K24): planen sier da «Slipp for å montere på disken».
   - *Løsne:* samme «Løsne» i pillen som tar vegger fra hverandre (M5) gjør den frittstående der den står, rett foran
@@ -773,7 +773,7 @@ og flyttes inn i regelen når den bygges.
   Én pille og én skuff: pillen heter «Tekstilvegg» med posisjon og synlig mål (X16), motiv på siden som vises og
   standardlengdene til en kappet ramme (X9), på vegg og på fotplater. Bare det monteringen gir, kommer i tillegg: på
   vegg bytte til veggen, «Fyll ledig vegg», hjørnene (M5), «Hev veggen» (X15) og «Løsne» fra veggen; på fotplater
-  Roter og «Løsne» fra gruppen. Skuffen har de samme innstillingene, Lengde, Høyde og duk på siden som vises, og
+  Roter og «Løsne», som løser alle koblingene den har (M5, X24). Skuffen har de samme innstillingene, Lengde, Høyde og duk på siden som vises, og
   det pillen gjør (Bjørn 28.11.2026, som prinsipp): «Hev veggen» ved Høyde, og i foten
   hjørnene og «Løsne» på vegg, Roter og «Løsne» på fotplater (`TextileActions`). Standardlengdene står bare i pillen,
   for plassens skyld; skuffen har Lengde. En ramme på vegg vises i veggens skuff, sammen med veggen den henger på.
@@ -998,7 +998,7 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   eller ende mot ende), ellers på linjen (T); en tekstilende på enden av en annen tekstilvegg (92LTX-hjørne); og en
   tekstilvegg parallelt med en veggflate monteres (X13). Den trekker aldri en vegg inn mot en tekstilvegg eller
   omvendt, og aldri slik at en vegg legger seg langs en annen. Står en ende allerede mot noe, hopper ingenting. Slippes
-  den der, er de koblet (M1); mens den står der, sier planen «Slipp for å koble». Med Løsne eller Alt slipper den forbi.
+  den der, er de koblet (M1); mens den står der, sier planen «Slipp for å koble». Med Alt slipper den forbi, en innervegg også med Løsne (M5).
   *Bjørn 20.11.2026 og 21.11.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/mount.ts` · test `src/domain/joints.test.ts`*
 - **M5 Løsne.** «Løsne» i pillen på en innervegg som er koblet til noe er en innstilling
   så lenge den er valgt: dra flytter da bare den, som om ingenting var koblet til, og hjørnet blir fri ende igjen. På PC

@@ -152,6 +152,20 @@ describe('Byggeregel X24: løs opp moves the frame that yields off, its length k
     expect(l.textiles.find((t) => t.id === 's')).toMatchObject({ from: [4, 2], to: [4, 5], loose: ['from'] });
     expect(frame(l, 's')).toMatchObject({ stopped: { from: true, to: false } });
   });
+  it('only the ends let go at that point move: a frame loose elsewhere stays where it stands', () => {
+    const v: Variant = {
+      ...island,
+      textiles: [
+        { id: 'f', from: [1, 2], to: [4, 2] },
+        { id: 's', from: [4, 2], to: [4, 4], loose: ['from'] },
+        { id: 'g', from: [1, 4], to: [2, 4] },
+        { id: 'h', from: [2, 4], to: [2, 3] },
+      ],
+    };
+    const l = off(v, [2, 4]);
+    expect(l.textiles.find((t) => t.id === 's')).toEqual({ id: 's', from: [4, 2], to: [4, 4], loose: ['from'] });
+    expect(frameCouplings(l, 'g')).toEqual([]);
+  });
 });
 
 describe('Byggeregel M5, X24: «Løsne» on a frame lets all its couplings go, it yielding (Bjørn 10.12.2026)', () => {

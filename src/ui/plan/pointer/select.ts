@@ -48,9 +48,8 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   const td = textileDoorAt(v, q, 0.15)
   if (td) return gripPress(c, { type: 'door', door: 'textile', id: td.id }, q, { textileDoorId: td.id })
   const ft = freeTextileAt(v, q, 0.15)
-  // «Løsne» (M5) stays on while the same textile wall is chosen
-  const looseFt = !!ft && !!selection.loose && selection.textileId === ft.id
-  if (ft) return { kind: 'freeMove', id: ft.id, p0: q, v0: v, moved: false, loose: looseFt, select: { textileId: ft.id, face: faceOfPoint(ft, q), ...(looseFt && { loose: true }) } }
+  // Moves with what it is coupled to; «Løsne» lets its couplings go (M5, X24), Alt + dra passes the magnet
+  if (ft) return { kind: 'freeMove', id: ft.id, p0: q, v0: v, moved: false, select: { textileId: ft.id, face: faceOfPoint(ft, q) } }
   const o = hits.objectAt(q)
   // A counter of Disker og podier: the side clicked is the one its drawer shows (trinn 2)
   const side = o?.sections ? nearestSide(o, [q.x, q.y]) : undefined
