@@ -16,7 +16,8 @@ import { cornerGrips, dragCorner, groupBox, segOf, turnGroup } from '../../domai
 import { footprintBox, objectBoxes, objectFootprint, rotateObject, setMembers, settleAll, union } from '../../domain/objects'
 import { toPlan } from '../../domain/counterShape'
 import { podiumLinks } from '../../domain/podiumLinks'
-import { bounds, cellId, cellsOf, CELL, labelRect } from '../../domain/outline'
+import { bounds, CELL, labelRect } from '../../domain/outline'
+import { areaGone } from '../../domain/areaGrips'
 import { gripRoom, roomGrips, type RoomGrip } from '../../domain/roomGrips'
 import { NO_ROOM } from '../../domain/podiums'
 import { gripPodium, podiumGrips, type PodiumGrip } from '../../domain/podiumGrips'
@@ -405,17 +406,14 @@ function dragTextileDoorGrip(v: Variant, id: string, p0: Point, q: Point, fine: 
   return { v: r.v, key: `${r.door}:${r.a}:${r.b}:${JSON.stringify(r.v.textiles)}:${JSON.stringify(r.v.textileDoors)}`, pill: movedPill(d.a, d.b, r.a, r.b), select: { textileDoorId: r.door } }
 }
 /** A room's grip dragged (R5): furniture it pushes into moved clear, as a release stores it; what the room gives up
- *  hatched, cell by cell; a door that had to move is told on release. */
+ *  hatched; a door that had to move is told on release. */
 function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Point, q: Point, fine: boolean): GripDraw | null {
   const before = v.rooms.find((x) => x.id === on.id)
   if (!before) return null
   const r = gripRoom(v, on.id, on.grip, p0, q, fine)
   if ('error' in r) return { error: r.error, key: r.error }
   const b = bounds(r.room.outline)
-  const kept = new Set(cellsOf(r.room.outline).map(([i, j]) => cellId(i, j)))
-  const erased = cellsOf(before.outline)
-    .filter(([i, j]) => !kept.has(cellId(i, j)))
-    .map(([i, j]) => ({ x0: i * CELL, y0: j * CELL, x1: (i + 1) * CELL, y1: (j + 1) * CELL }))
+  const erased = areaGone(before.outline, r.room.outline)
   return {
     v: r.v === v ? v : settleAll(r.v, place),
     key: JSON.stringify(r.room.outline),

@@ -6,6 +6,7 @@
 import { builtModules } from '../walls';
 import { nextId } from '../ids';
 import { pointOut, r3 } from '../geom';
+import { insideOf } from '../areaGrips';
 import type { FreeTextile, Point, TextileRoom, Variant } from '../types';
 import { freeTextiles } from './mounts';
 import { cornerJamb, doorBuilt, doorPoints, textileDoors, type DoorAt } from './door';
@@ -285,19 +286,8 @@ export function removeTextileRoom(v: Variant, id: string): Variant {
   return out;
 }
 
-/** Is (x, y) inside the outline? Even-odd, for points not on it. */
-export function inOutline(outline: readonly Point[], x: number, y: number): boolean {
-  let hit = false;
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const [xi, yi] = outline[i];
-    const [xj, yj] = outline[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-}
-
 /** Byggeregel X22: the textile room at (x, y), the smallest when one is inside another. */
 export function textileRoomAt(v: Variant, x: number, y: number): TextileRoomAt | undefined {
-  const at = textileRooms(v).filter((r) => inOutline(r.area.outline, x, y));
+  const at = textileRooms(v).filter((r) => insideOf(r.area.outline, x, y));
   return at.sort((p, q) => Math.abs(area(p.area.outline)) - Math.abs(area(q.area.outline)))[0];
 }
