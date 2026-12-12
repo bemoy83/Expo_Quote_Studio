@@ -6,7 +6,7 @@ import { addDefaultRoom, addRoom, closeRooms, RECT_SIDE } from './rooms';
 import { rooms } from './areas';
 import { moveRoom, moveRoomSides } from './roomSides';
 import { freeTextiles } from './textile/mounts';
-import { teeAt } from './textile/free';
+import { teeAt } from './textile/tees';
 import { freeCorners } from './textile/cornerJoin';
 import { loosenCorner } from '../calc/textile/loosen';
 import { openingsOf } from './doorList';
