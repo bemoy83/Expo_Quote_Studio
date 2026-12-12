@@ -1,13 +1,12 @@
 // Linjer (Bjørn 12.12.2026, «messe-LEGO»: Flex og fabric oppfører seg likt, bare med ulike spenn mellom nodene): every
-// piece drawn as a stroke, a system wall, a free-standing textile wall or a door of either profile, read as a span on a
-// straight line between two points. Nothing here is stored: the lines are read from what is drawn, as the rooms are
+// piece drawn as a stroke, a system wall, a free-standing textile wall or a door of either profile, is read as a span on
+// a straight line between two points. Nothing here is stored: the lines are read from what is drawn, as the rooms are
 // (areas.ts). What a piece is only says how long its spans may be and what stands at its points; how pieces on a line
 // meet, cover each other and are taken out of each other is one set of rules for all of them. Pure, plan m,
 // axis-aligned.
 import { sideAlongX } from './areaGrips';
 import { contact } from './textile/corners';
-import { freeTextiles } from './textile/mounts';
-import type { Point, Variant } from './types';
+import type { Point } from './types';
 
 /** How near a point must lie to a line to stand on it, m. */
 export const ON = 1e-4;
@@ -15,27 +14,6 @@ const EPS = 1e-6;
 
 /** A straight stretch from its first point to its second. */
 export type Seg = [Point, Point];
-
-/** What a span on a line is: a system wall (stand wall or inner), a free-standing textile wall, or a door. */
-export type PieceKind = 'wall' | 'textile' | 'door' | 'textileDoor';
-
-/** One piece drawn as a stroke, as a span on its line. */
-export interface Piece {
-  kind: PieceKind;
-  id: string;
-  seg: Seg;
-}
-
-/** Every piece drawn as a stroke: system walls, free-standing textile walls (not the frames on a wall or a counter,
- *  which follow what they stand on) and both kinds of door. */
-export function linePieces(v: Pick<Variant, 'walls' | 'textiles' | 'objects' | 'doors'> & Partial<Pick<Variant, 'textileDoors'>>): Piece[] {
-  return [
-    ...v.walls.map((w): Piece => ({ kind: 'wall', id: w.id, seg: [w.from, w.to] })),
-    ...freeTextiles(v).map((t): Piece => ({ kind: 'textile', id: t.id, seg: [t.from, t.to] })),
-    ...v.doors.map((d): Piece => ({ kind: 'door', id: d.id, seg: [d.from, d.to] })),
-    ...(v.textileDoors ?? []).map((d): Piece => ({ kind: 'textileDoor', id: d.id, seg: [d.from, d.to] })),
-  ];
-}
 
 /** Is p on segment a–b, ends included (axis-aligned)? */
 export function onSeg([a, b]: Seg, p: Point): boolean {
@@ -85,14 +63,6 @@ export function wholeLine(s: Seg, segs: readonly Seg[]): Seg {
   const at = (t: number): Point => (along === 0 ? [t, c] : [c, t]);
   return [at(lo), at(hi)];
 }
-
-/** Does the line s lies on run on past either of its ends: something in line with it, touching or overlapping it,
- *  reaching beyond it? */
-export const runsPast = (s: Seg, segs: readonly Seg[]) => {
-  const line = wholeLine(s, segs);
-  const len = (x: Seg) => Math.hypot(x[1][0] - x[0][0], x[1][1] - x[0][1]);
-  return len(line) > len(s) + 1e-3;
-};
 
 /** Segment s with the stretches `by` covers along it taken out, in s's direction. */
 export function minus(s: Seg, by: readonly Seg[]): Seg[] {

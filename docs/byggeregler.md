@@ -493,7 +493,11 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   slik veggene som mangler; flyttes det tilbake, går de bort igjen (R1). Dørene følger rommet. En side på en vegg som
   går videre forbi rommets hjørner, blir også stående: rommet glir langs veggen, og veggen deles der rommets vegger
   møter den (en T; tekstilvegger og rammer på en vegg får egen 194 der, også der rommets dør treffer en ramme, X23), og blir hel igjen der rommet gikk fra
-  (Bjørn 11.12.2026). Delete på et valgt rom tar bort veggene bare
+  (Bjørn 11.12.2026), også der en dørkarm delte den (Bjørn 12.12.2026). En slik vegg blir aldri kortere av at rommet
+  flyttes; den vokser bare ut i åpent gulv der rommets hjørne trekker den med. En side som havner på linjen til en
+  vegg som står, systemvegg eller tekstilvegg likt, blir den veggen: rommets egen vegg der går bort, og en tekstilvegg
+  den møter i linje eller ligger over, tar den opp og beholder duk og farge med ny størrelse (Bjørn 12.12.2026). Slik
+  settes et løst rom inn mot en vegg eller i et hjørne, og et bakrom flyttes tilbake dit det kom fra. Delete på et valgt rom tar bort veggene bare
   rommet bruker og dørene i dem; en vegg det deler med et annet rom, en standvegg og en vegg som går videre forbi
   rommet, blir stående (Bjørn 11.12.2026).
   *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/joints.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`*
@@ -512,7 +516,12 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
 - **R8 Grep på valgt rom.** Et valgt rom viser grep som en valgt disk (K14), i Velg: ett midt på hver side og ett i
   hvert hjørne av boksen rundt (flytter de to sidene av boksen som møtes der, med alle sider av omrisset som ligger på
   dem). Hele siden tar også tak i sidens grep, så en side mot en standvegg kan dras. Et grep flytter i stegene i R5;
-  hver vei for seg stopper der rommet fortsatt får plass. En side flyttes ved å flytte det som står på den (R4). Under
+  hver vei for seg stopper der rommet fortsatt får plass. En side flyttes ved å flytte det som står på den (R4). En
+  side på en vegg som går videre forbi rommets hjørne (Bjørn 12.12.2026): dras den inn, løsner den fra veggen, veggen
+  blir stående hel, og rommet tegner sin egen vegg der siden havner; dras den ut, går rommets egne vegger på siden med,
+  og veggen forbi hjørnet blir stående, så ingenting står igjen inne i rommet. En dør som står (R5) på en side som
+  flyttes ut, får vegg ved siden av seg: Flex-veggen rundt døra vokser, og ved en tekstildør fyller en ny tekstilvegg
+  fra døra til hjørnet (Bjørn 12.12.2026). Inn gjennom døra går det ikke. Under
   draget vises rommet slik slipp lagrer det, med målet i pillen og det rommet gir fra seg skravert, og møbler som må
   flytte, der de havner. Går det ikke i noen retning: «Rommet får ikke plass slik». Midt i rommet (der navnet står)
   står et flyttegrep, et større rundt grep med fire piler, under navnet: det flytter hele rommet som et drag i gulvet.
@@ -873,7 +882,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   punktene), så tre vegger tegnet rundt en 1 × 1 lukkes med døren. Er åpningen lengre, settes døren inntil enden
   nærmest der pennen trykkes, og resten fylles med tekstilvegg: veggen i linje forlenges fram til døren, eller en ny
   vegg står mellom døren og hjørnet. En rest kortere enn den korteste tekstilveggen (X17) gir ingen dør der, og
-  ingenting kan stå i åpningen. Døren kobles rett på veggen som møter: dens
+  ingenting kan stå i åpningen. Den andre enden kan også være midt på en frittstående tekstilvegg (en T, Bjørn
+  12.12.2026): veggen som går gjennom deles der med en 194 som karm, akkurat som når en vegg tegnes der først og døren
+  settes i den. Det gjelder i åpningen, ut fra en fri ende og på åpent gulv; en dør kobler som en veggmodul. Døren kobles rett på veggen som møter: dens
   endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). **Mot Flex** (Bjørn
   6.12.2026): en Flex-stolpe kan være den andre karmen, hvor som helst den står (veggende, i T eller i linje med
   veggen), så lenge ingen vegg går fra den inn i åpningen; stolpen står sentrert på sitt punkt, så dørmodulen er 1000
@@ -897,9 +908,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   til, settes duken på innsiden av veggene og døren til «ingen duk» (X20); grepene har også «Fri» (10 mm) i pillen;
   en side som står (standvegg, eller en vegg et annet rom har) tegnes som en frittstående tekstilvegg hjørne til hjørne
   der den havner, med siden mot rommet uten duk, og en ende inntil 40 mm fra en systemveggs linje går ut til den. Dras
-  en tekstilside inn på en systemveggs linje, går tekstilveggen bort og rommet lukker mot veggen igjen (R1). En vegg som
-  går videre forbi hjørnet i en T flyttes hel når siden dras i grepet (når hele rommet flyttes, står den, R4), og et
-  løst hjørne (X24) følger med. En side som er dels tekstil og dels
+  en tekstilside inn på linjen til en systemvegg eller en tekstilvegg, går rommets tekstilvegg bort og rommet lukker
+  mot veggen igjen (R1, R4). En vegg som går videre forbi hjørnet følger R8 (Bjørn 12.12.2026: Flex og fabric
+  oppfører seg likt, bare med ulike spenn mellom nodene), og et løst hjørne (X24) følger med. En side som er dels tekstil og dels
   systemvegg står. Rommet står i romlinjen på tilbudet med navn og areal.
   *Bjørn 6.12.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/roomGrips.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`, `src/ui/plan/roomGrip.test.ts`*
 - **X23 Stolpe 194.** Der tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er meningen eller

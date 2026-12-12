@@ -7,7 +7,12 @@
 // system wall for a Flex door, a free-standing textile wall for a textile door), and a side dragged back onto a wall's
 // line goes again. The room moved whole (R4) is the same, one axis at a time: its doors go along, a side on a wall
 // running on past its corners stays (the room slides along it, splitting it in a T where its walls meet it), and what
-// was split where the room stood is whole again. Pure, plan m.
+// was split where the room stood is whole again. Bjørn 12.12.2026 (Flex og fabric likt): a side on such a long wall,
+// gripped in, comes off it and the wall stays whole; gripped out, the room's own walls on it go along and the wall past
+// the corner stays. A long wall never gets shorter, it only grows into open floor. A door that keeps its place on a side
+// that went gets a wall beside it (a textile wall from a textile door to the moved corner), and a side that lands on
+// the line of any wall that stays, system or textile, is that wall: a textile wall takes it in, keeping its textile.
+// Pure, plan m.
 import { outlineSide } from './outline';
 import { dirOf, dot, lengthOf as runLen, onStand, r3, samePoint } from './geom';
 import { sideAlongX, insideOf, type SideMove } from './areaGrips';
