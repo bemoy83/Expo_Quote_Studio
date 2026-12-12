@@ -11,7 +11,7 @@ import { rooms } from './areas';
 import { insideOf } from './areaGrips';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
-import { onStand } from './geom';
+import { onStand, samePoint } from './geom';
 import { onSeg } from './lines';
 import { ONTO } from './podiumSections';
 import { replaceWalls } from './replaceWalls';
@@ -236,7 +236,6 @@ export function joinsNew(before: Variant, after: Variant, part: Part): boolean {
 export const alone = (p: Part): Group => ({ walls: p.kind === 'wall' ? [p.id] : [], textiles: p.kind === 'textile' ? [p.id] : [], anchored: false });
 
 const horizontal = (s: Seg) => Math.abs(s.from[1] - s.to[1]) < EPS;
-const samePoint = (p: Point, q: Point) => Math.abs(p[0] - q[0]) < EPS && Math.abs(p[1] - q[1]) < EPS;
 
 /**
  * Byggeregel M2: drag a free-standing textile wall by (dx, dy) on the textile grid (250, so Shift or «Fin» changes

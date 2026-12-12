@@ -6,6 +6,7 @@ import { slideWall } from './edit';
 import { placeGroup, slideTextile, type Group, type Part } from './joints';
 import type { Point, Variant } from './types';
 import { freeTextiles } from './textile/mounts';
+import { samePoint } from './geom';
 
 const EPS = 1e-6;
 
@@ -17,7 +18,6 @@ export function segOf(v: Variant, p: Part): Seg | undefined {
 }
 
 const horizontal = (s: Seg) => Math.abs(s.from[1] - s.to[1]) < EPS;
-const same = (p: Point, q: Point) => Math.abs(p[0] - q[0]) < EPS && Math.abs(p[1] - q[1]) < EPS;
 
 /** A corner of a group: where an end of an arm along x (`h`) meets an end of an arm along y (`v`). */
 export interface CornerGrip {
@@ -36,7 +36,7 @@ export function cornerGrips(v: Variant, g: Group): CornerGrip[] {
     for (const b of parts) {
       const sb = segOf(v, b);
       if (!sb || horizontal(sb)) continue;
-      for (const p of [sa.from, sa.to]) if (same(p, sb.from) || same(p, sb.to)) out.push({ at: p, h: a, v: b });
+      for (const p of [sa.from, sa.to]) if (samePoint(p, sb.from) || samePoint(p, sb.to)) out.push({ at: p, h: a, v: b });
     }
   }
   return out;

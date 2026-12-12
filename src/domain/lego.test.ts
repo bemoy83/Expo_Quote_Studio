@@ -8,6 +8,8 @@ import { moveRoom, moveRoomSides } from './roomSides';
 import { rooms } from './areas';
 import { cornerGrips, dragCorner } from './groupGrips';
 import { groupOf } from './joints';
+import { addRoom, RECT_SIDE } from './rooms';
+import { DOOR } from '../catalog/defaultCatalog';
 import { freeTextiles } from './textile/mounts';
 import { cover, type Seg } from './lines';
 import type { Point, Variant } from './types';
@@ -206,5 +208,39 @@ describe('Eksempel 3: rom flyttet ut av hjørnet og tilbake', () => {
     for (const t of back) expect(t.a).toEqual({ fill: 'white' });
     expect(back.map((t) => t.id)).toContain('back');
     expect(cover([[0, 0], [4, 0]], back.map((t): Seg => [t.from, t.to]))).toEqual([[1, 4]]);
+  });
+});
+
+describe('Flex likt: det samme rommet av systemvegger med en Flex-dør gjør det samme (Bjørn 12.12.2026)', () => {
+  // The 2 × 1 room of Eksempel 2, its walls system walls, the back and left walls running on past it
+  const base: Variant = { ...island, walls: [...island.walls, { id: 'top', from: [0, 0], to: [4, 0] }, { id: 'lft', from: [0, 0], to: [0, 3] }] };
+  const room = addRoom(base, { x: 0, y: 0, w: 2, d: 1 }, { side: RECT_SIDE.right, product: DOOR })!;
+  const id = room.rooms[0].id;
+  const walls = (v: Variant) => v.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to]);
+  const sideOf = (v: Variant, s: string) => {
+    const o = outline(v)!;
+    return o.findIndex((_, i) => `${o[i]}|${o[(i + 1) % o.length]}` === s);
+  };
+  it('the side across from the door grows and shortens again, by the room grip and the corner grip', () => {
+    const grown = moveRoomSides(room, RULES, id, [{ side: sideOf(room, '2,1|0,1'), k: 1 }])!;
+    expect(outline(grown)).toEqual([[0, 0], [2, 0], [2, 2], [0, 2]]);
+    expect(grown.doors.map((d) => [d.from, d.to])).toEqual(room.doors.map((d) => [d.from, d.to]));
+    const back = moveRoomSides(grown, RULES, id, [{ side: sideOf(grown, '2,2|0,2'), k: -1 }])!;
+    expect(walls(back)).toEqual(walls(room));
+    const bottom = grown.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
+    const c = cornerGrips(grown, groupOf(grown, { kind: 'wall', id: bottom.id })).find((g) => String(g.at) === '2,2')!;
+    expect(outline(dragCorner(grown, RULES, c, 0, -1)!)).toEqual(outline(room));
+  });
+  it('a side on a long wall comes off it: the long wall stays, the room draws its own', () => {
+    const n = moveRoomSides(room, RULES, id, [{ side: sideOf(room, '0,1|0,0'), k: 0.5 }])!;
+    expect(outline(n)).toEqual([[0.5, 0], [2, 0], [2, 1], [0.5, 1]]);
+    expect(walls(n)).toContainEqual([[0, 0], [0, 3]]);
+    expect(walls(n)).toContainEqual([[0.5, 1], [0.5, 0]]);
+  });
+  it('moved out of the corner and back: the walls it leaves stay whole, and it goes back', () => {
+    const out = moveRoom(room, RULES, id, 1, 1)!;
+    expect(outline(out)).toEqual([[1, 1], [3, 1], [3, 2], [1, 2]]);
+    expect(walls(out)).toContainEqual([[0, 0], [4, 0]]);
+    expect(walls(moveRoom(out, RULES, id, -1, -1)!)).toEqual(walls(room));
   });
 });
