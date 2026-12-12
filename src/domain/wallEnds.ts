@@ -7,13 +7,12 @@ import { onSpan, uncoveredRuns, wallDirection, wallLength, wallModules, moduleEn
 import { canMoveWall } from './edit';
 import { replaceWalls } from './replaceWalls';
 import { movedEnd, type RunEnd } from './grips';
-import { onStand } from './geom';
+import { onStand, samePoint } from './geom';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, standWallKeys } from './walls';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 
 const EPS = 1e-6;
-const same = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS;
 
 /** The ends of an inner wall that have a grip: those no other wall touches (a free end). None for a stand wall. */
 export function wallGripEnds(v: Variant, w: Wall): RunEnd[] {
@@ -34,13 +33,13 @@ export function stretchWall(v: Variant, id: string, end: RunEnd, d: number): Var
   if (!d) return v;
   const run = movedEnd(w, end, d);
   const moved: Wall = { ...w, ...run };
-  if (wallLength(moved) < 0.25 - EPS || !same(wallDirection(moved), wallDirection(w))) return null;
+  if (wallLength(moved) < 0.25 - EPS || !samePoint(wallDirection(moved), wallDirection(w))) return null;
   if (!onStand(v.stand, moved.from, moved.to)) return null;
   if (d > 0) {
     // What it grows over must be free: no other wall along it, no stand wall
     const others = builtModules(v).filter((m) => m.wallId !== w.id);
     const grown = uncoveredRuns(others, w[end], moved[end]);
-    if (grown.length !== 1 || !same(grown[0][0], w[end]) || !same(grown[0][1], moved[end])) return null;
+    if (grown.length !== 1 || !samePoint(grown[0][0], w[end]) || !samePoint(grown[0][1], moved[end])) return null;
     const locked = standWallKeys(v);
     if (wallModules(moved).some((m) => locked.has(m.key))) return null;
   }
@@ -54,7 +53,7 @@ function keepsFelts(v: Variant, next: Variant, w: Wall, moved: Wall): boolean {
   const sameModule = (i: number, j: number) => {
     const [a, b] = at(w, i);
     const [c, e] = at(moved, j);
-    return same(a, c) && same(b, e);
+    return samePoint(a, c) && samePoint(b, e);
   };
   const on = <T extends { wallId: string }>(xs: readonly T[] | undefined) => (xs ?? []).filter((x) => x.wallId === w.id);
   const pairs = [

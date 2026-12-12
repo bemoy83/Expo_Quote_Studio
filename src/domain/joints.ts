@@ -11,7 +11,8 @@ import { rooms } from './areas';
 import { insideOf } from './areaGrips';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
-import { onStand } from './geom';
+import { onStand, samePoint } from './geom';
+import { onSeg } from './lines';
 import { ONTO } from './podiumSections';
 import { replaceWalls } from './replaceWalls';
 import { blocked, runLength, textileStep } from './textile/free';
@@ -235,7 +236,6 @@ export function joinsNew(before: Variant, after: Variant, part: Part): boolean {
 export const alone = (p: Part): Group => ({ walls: p.kind === 'wall' ? [p.id] : [], textiles: p.kind === 'textile' ? [p.id] : [], anchored: false });
 
 const horizontal = (s: Seg) => Math.abs(s.from[1] - s.to[1]) < EPS;
-const samePoint = (p: Point, q: Point) => Math.abs(p[0] - q[0]) < EPS && Math.abs(p[1] - q[1]) < EPS;
 
 /**
  * Byggeregel M2: drag a free-standing textile wall by (dx, dy) on the textile grid (250, so Shift or «Fin» changes
@@ -272,7 +272,13 @@ export function slideTextile(v: Variant, rules: Rules, id: string, ox: number, o
     }
     return next;
   });
-  if (runs.some((o) => runLength(o) < rules.textile.minLength - EPS)) return null;
-  const next = withOnFeet(v, runs);
+  // A run the slide shortens to nothing goes, as a room side does (R8): the slid wall has reached the node its other end
+  // held (a door's jamb, another wall), so a filler beside a door is taken up. A free arm folded to nothing does not.
+  const held = (p: Point, gone: FreeTextile) =>
+    (v.textileDoors ?? []).some((d) => samePoint(d.from, p) || samePoint(d.to, p)) ||
+    runs.some((o) => o !== gone && o.id !== id && runLength(o) > EPS && onSeg([o.from, o.to], p));
+  const kept = runs.filter((o) => o.id === id || runLength(o) > EPS || !held(o.from, o));
+  if (kept.some((o) => runLength(o) < rules.textile.minLength - EPS)) return null;
+  const next = withOnFeet(v, kept);
   return textilesStand(next, rules) ? next : null;
 }

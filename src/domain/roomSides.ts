@@ -186,6 +186,8 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
       moved.push(t);
       continue;
     }
+    // Shortened to nothing by a side moved up to its far end (the wall beside a door, Bjørn 12.12.2026): it goes
+    if (samePoint(n.from, n.to)) continue;
     if (!kept([t.from, t.to], [n.from, n.to]) || runLength(n) < rules.textile.minLength - EPS || !onStand(v.stand, n.from, n.to)) return null;
     moved.push(n);
   }
@@ -201,6 +203,10 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
     const n: Wall = { ...w, from: to(w.from, [w.from, w.to]), to: to(w.to, [w.from, w.to]) };
     if (samePoint(n.from, w.from) && samePoint(n.to, w.to)) {
       walls.push(w);
+      continue;
+    }
+    if (samePoint(n.from, n.to)) {
+      changed.add(w.id);
       continue;
     }
     if (!kept([w.from, w.to], [n.from, n.to]) || lengthOf([n.from, n.to]) < rules.wall.span.min - EPS || !onGrid(n.from) || !onGrid(n.to) || !onStand(v.stand, n.from, n.to)) return null;
@@ -242,7 +248,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   }
   // A side dragged onto the line of a wall that stays goes: that wall is the side again (R1), a system wall or a textile
   // wall alike (Bjørn 12.12.2026)
-  const stillRuns = moved.filter((t, i) => t === runs[i]);
+  const stillRuns = moved.filter((t) => runs.includes(t));
   const still: Seg[] = [
     ...builtModules(v)
       .filter((m) => !changed.has(m.wallId))
