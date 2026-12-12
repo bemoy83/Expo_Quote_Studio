@@ -1046,14 +1046,16 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   *Bjørn 20.11.2026, 21.11.2026 og 8.12.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/cornerJoin.ts` (`freeCorners`), `src/calc/textile/loosen.ts` (`loosenFrame`), `src/ui/plan/pill/wall.tsx`, `src/ui/plan/pointer/select.ts` · test `src/domain/joints.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/loose.test.ts`*
 - **M6 Grep på vegger og tekstilvegger.** Innervegger og frittstående tekstilvegger har de samme grepene som disker,
   rom og møbler, i det felles grepsystemet: endegrep på frie ender (V13, X12; en ramme på systemvegg på begge ender), et hjørnegrep der to armer møtes, som
-  flytter hjørnet så begge armene blir lengre eller kortere (resten som M3), og for en gruppe som står fritt et
+  flytter hjørnet så begge armene blir lengre eller kortere (resten som M3; en tekstilvegg som da blir null lang, fordi
+  armen når noden den andre enden står mot (dørkarm, annen vegg), går bort, som en romside i R8: fyllveggen ved en dør
+  tas opp; en fri arm som brettes til null går ikke), og for en gruppe som står fritt et
   flyttegrep (fire piler, midt på delen som er valgt) og et rotergrep (ut fra hjørnet nede til høyre av boksen rundt
   gruppen) som snur hele gruppen 90° om midten, på 250-rasteret og innenfor standen. Dører, hyller, tekstil og
   platefarger følger veggene. Grepene virker i Velg, med Vegg- eller Tekstil-pennen og i 3D; flyttegrepet vises bare
   med pennen, i Velg er hele delen grepet. En forankret gruppe (M3) har ikke flytte- eller rotergrep. «Roter» i pillen
   på en frittstående tekstilvegg snur gruppen den er i. Et hjørne mellom to rammer på systemvegger står der veggene står,
   så det har ikke hjørnegrep; det velges med et trykk og har pillen i M5.
-  *Bjørn 20.11.2026 · kode `src/domain/groupGrips.ts`, `src/ui/plan/grips.ts`, `src/domain/plateDecor.ts` · test `src/domain/groupGrips.test.ts`*
+  *Bjørn 20.11.2026, 12.12.2026 · kode `src/domain/groupGrips.ts`, `src/domain/joints.ts`, `src/ui/plan/grips.ts`, `src/domain/plateDecor.ts` · test `src/domain/groupGrips.test.ts`, `src/domain/lego.test.ts`*
 
 ## F · Fysisk volum
 

@@ -6,6 +6,8 @@ import { createVariant } from './variant';
 import { doorBuilt, placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from './textile/door';
 import { moveRoom, moveRoomSides } from './roomSides';
 import { rooms } from './areas';
+import { cornerGrips, dragCorner } from './groupGrips';
+import { groupOf } from './joints';
 import { freeTextiles } from './textile/mounts';
 import { cover, type Seg } from './lines';
 import type { Point, Variant } from './types';
@@ -106,6 +108,20 @@ describe('Eksempel 2: rommets sider dras med grepene, ikke bare dørsiden', () =
     expect(outline(back)).toEqual(outline(room));
     expect(lineCover(back, [[2, 0], [2, 3]])).toEqual([]);
     expect(lineCover(back, [[0, 0], [0, 3]])).toEqual([[0, 3]]);
+    noOverlaps(back);
+  });
+  it('grown, the corner grip of the walls takes it back too: the wall beside the door goes (Bjørn 12.12.2026)', () => {
+    const grown = moveRoomSides(room, RULES, 'r1', [{ side: side('2,1|0,1'), k: 1 }])!;
+    const bottom = freeTextiles(grown).find((t) => t.from[1] === 2 && t.to[1] === 2)!;
+    const c = cornerGrips(grown, groupOf(grown, { kind: 'textile', id: bottom.id })).find((g) => String(g.at) === '2,2')!;
+    expect(c).toBeDefined();
+    const half = dragCorner(grown, RULES, c, 0, -0.5)!;
+    expect(lineCover(half, [[2, 0], [2, 3]])).toEqual([[1, 1.5]]);
+    const back = dragCorner(grown, RULES, c, 0, -1)!;
+    expect(back).not.toBeNull();
+    expect(lineCover(back, [[2, 0], [2, 3]])).toEqual([]);
+    expect(lineCover(back, [[0, 1], [2, 1]])).toEqual([[0, 2]]);
+    expect(outline(back)).toEqual(outline(room));
     noOverlaps(back);
   });
   it('a side shorter than the door cannot be', () => {
