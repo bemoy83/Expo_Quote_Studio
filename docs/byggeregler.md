@@ -521,7 +521,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   blir stående hel, og rommet tegner sin egen vegg der siden havner; dras den ut, går rommets egne vegger på siden med,
   og veggen forbi hjørnet blir stående, så ingenting står igjen inne i rommet. En dør som står (R5) på en side som
   flyttes ut, får vegg ved siden av seg: Flex-veggen rundt døra vokser, og ved en tekstildør fyller en ny tekstilvegg
-  fra døra til hjørnet (Bjørn 12.12.2026). Inn gjennom døra går det ikke. Under
+  fra døra til hjørnet (Bjørn 12.12.2026). Dras siden inn igjen, krymper veggen ved døra, og når siden står ved
+  dørens ende, går den bort, og døra står i hjørnet. Inn gjennom døra går det ikke. Under
   draget vises rommet slik slipp lagrer det, med målet i pillen og det rommet gir fra seg skravert, og møbler som må
   flytte, der de havner. Går det ikke i noen retning: «Rommet får ikke plass slik». Midt i rommet (der navnet står)
   står et flyttegrep, et større rundt grep med fire piler, under navnet: det flytter hele rommet som et drag i gulvet.

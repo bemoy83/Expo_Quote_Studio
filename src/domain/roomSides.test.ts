@@ -68,8 +68,12 @@ describe('Byggeregel R8, X22: grep på rom av tekstilvegger', () => {
   it('not past the opposite side, not off the stand, not shorter than a wall may be', () => {
     expect(moveRoomSides(v, RULES, id(v), [{ side: RIGHT, k: -3 }])).toBeNull();
     expect(moveRoomSides(v, RULES, id(v), [{ side: LEFT, k: -2 }])).toBeNull();
-    // The front piece right of the door is 1 long: the door's side jamb wall would go under its least
-    expect(moveRoomSides(v, RULES, id(v), [{ side: RIGHT, k: -1 }])).toBeNull();
+    // The front piece right of the door would go under its least
+    expect(moveRoomSides(v, RULES, id(v), [{ side: RIGHT, k: -0.9 }])).toBeNull();
+    // Moved up to the door it goes, and the door stands in the corner (Bjørn 12.12.2026)
+    const up = moveRoomSides(v, RULES, id(v), [{ side: RIGHT, k: -1 }])!;
+    expect(outline(up)).toEqual([[1, 1], [3, 1], [3, 3], [1, 3]]);
+    expect(up.textileDoors).toEqual(v.textileDoors);
   });
   it('a wall from outside ending on the side (a T) grows with it (M3)', () => {
     const t = teeAt({ ...v, textiles: [...v.textiles, { id: 'arm', from: [6, 2], to: [4, 2] }] }, [4, 2]);

@@ -94,6 +94,20 @@ describe('Eksempel 2: rommets sider dras med grepene, ikke bare dørsiden', () =
     expect(lineCover(n, [[0, 0], [0, 3]])).toEqual([[0, 3]]);
     noOverlaps(n);
   });
+  it('grown, it shortens again: the wall beside the door shrinks, and goes when the side is back at the door (Bjørn 12.12.2026)', () => {
+    const grown = moveRoomSides(room, RULES, 'r1', [{ side: side('2,1|0,1'), k: 1 }])!;
+    expect(outline(grown)).toEqual([[0, 0], [2, 0], [2, 2], [0, 2]]);
+    const o = outline(grown)!;
+    const bottom = o.findIndex((p, k) => String(p) === '2,2' && String(o[(k + 1) % o.length]) === '0,2');
+    const half = moveRoomSides(grown, RULES, 'r1', [{ side: bottom, k: -0.5 }])!;
+    expect(lineCover(half, [[2, 0], [2, 3]])).toEqual([[1, 1.5]]);
+    const back = moveRoomSides(grown, RULES, 'r1', [{ side: bottom, k: -1 }])!;
+    expect(back).not.toBeNull();
+    expect(outline(back)).toEqual(outline(room));
+    expect(lineCover(back, [[2, 0], [2, 3]])).toEqual([]);
+    expect(lineCover(back, [[0, 0], [0, 3]])).toEqual([[0, 3]]);
+    noOverlaps(back);
+  });
   it('a side shorter than the door cannot be', () => {
     expect(moveRoomSides(room, RULES, 'r1', [{ side: side('2,1|0,1'), k: -0.5 }])).toBeNull();
   });
