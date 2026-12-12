@@ -130,3 +130,14 @@ export function postOn(t: FreeTextile, p: Point): FreeTextile {
   return { ...t, posts: [...new Set([...(t.posts ?? []), ...here])] };
 }
 
+
+/** Byggeregel X23 at p, read from what is drawn: a free-standing run passing through p split there (teeAt), and two runs
+ *  ending at p in line, where only a 194 lets them meet so (something else meets them there, a T), on that 194. */
+export function teeOrPost(v: Variant, p: Point): Variant {
+  const next = teeAt(v, p);
+  const ending = freeTextiles(next).filter((t) => isEnd(t, p) && !t.loose?.some((e) => same(t[e], p)));
+  const inLine = ending.filter((t) => ending.some((o) => o !== t && contact(t, o).kind === 'line'));
+  if (inLine.length < 2) return next;
+  const ids = new Set(inLine.map((t) => t.id));
+  return { ...next, textiles: next.textiles.map((t) => (ids.has(t.id) ? postOn(t as FreeTextile, p) : t)) };
+}

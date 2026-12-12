@@ -1,0 +1,180 @@
+// Bjørn's three examples from the audit «Tekstilmotoren etter LEGO-prinsippet» (12.12.2026), on a 4 × 3 island with
+// free-standing textile walls along the back and the left side. Flex and fabric behave alike, only with other spans
+// between the nodes; a door couples as a wall module does, with only its swing checked besides.
+import { describe, expect, it } from 'vitest';
+import { createVariant } from './variant';
+import { doorBuilt, placeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from './textile/door';
+import { moveRoom, moveRoomSides } from './roomSides';
+import { rooms } from './areas';
+import { freeTextiles } from './textile/mounts';
+import { cover, type Seg } from './lines';
+import type { Point, Variant } from './types';
+import { RULES } from '../rules/rules';
+
+const island = createVariant('A', { width: 4, depth: 3, type: 'island' });
+
+/** v with room r1 on its textile door td1, on whichever side closes an area. */
+function withRoom(v: Variant): Variant {
+  for (const side of [1, -1] as const) {
+    const t = { ...v, rooms: [{ id: 'r1', door: 'td1', side }] };
+    if (rooms(t).length) return t;
+  }
+  throw new Error('no room');
+}
+
+/** The stretches along the line of s the free-standing textile walls cover, m. */
+const lineCover = (v: Variant, s: Seg) => cover(s, freeTextiles(v).map((t): Seg => [t.from, t.to]));
+const outline = (v: Variant) => rooms(v)[0]?.area.outline;
+/** No two textile walls overlap along a line. */
+function noOverlaps(v: Variant) {
+  const runs = freeTextiles(v);
+  for (const a of runs)
+    for (const b of runs) {
+      if (a === b) continue;
+      const iv = cover([a.from, a.to], [[b.from, b.to]]);
+      const own = cover([a.from, a.to], [[a.from, a.to]])[0];
+      for (const [x, y] of iv) expect(Math.min(y, own[1]) - Math.max(x, own[0]), `${a.id} over ${b.id}`).toBeLessThan(1e-3);
+    }
+}
+
+describe('Eksempel 1: tekstildør i hjørnet mot midten av en tekstilvegg (T)', () => {
+  const v: Variant = {
+    ...island,
+    textiles: [
+      { id: 'top', from: [0, 0], to: [4, 0] },
+      { id: 'l1', from: [0, 0], to: [0, 1] },
+      { id: 'l2', from: [0, 1], to: [0, 3] },
+      { id: 'br', from: [0, 1], to: [1, 1] },
+    ],
+  };
+  const check = (target: { id: string } | undefined, q: Point) => {
+    expect(target).toBeDefined();
+    const r = placeTextileDoor(v, RULES, target!.id, q, 'metre');
+    if ('error' in r) throw new Error(r.error);
+    const [d] = textileDoors(r.v);
+    expect(doorBuilt(d)).toBe(true);
+    expect([d.door.from, d.door.to].map(String).sort()).toEqual(['1,0', '1,1']);
+    // The wall running through stays one wall over the T, the door hangs on the 194 there
+    expect(lineCover(r.v, [[0, 0], [4, 0]])).toEqual([[0, 4]]);
+    expect(d.posts.map(String)).toContain('1,0');
+  };
+  it('from the free end of the wall, as a gap closed by the wall running through', () => check(textileDoorGap(v, RULES, { x: 1, y: 0.5 }), [1, 0.5]));
+  it('out from the free end', () => check(textileDoorEnd(v, { x: 1, y: 0.5 }), [1, 0.5]));
+  it('drawn on open floor', () => check(textileDoorFloor(v, { x: 1, y: 0.5 }), [1, 0.5]));
+});
+
+describe('Eksempel 2: rommets sider dras med grepene, ikke bare dørsiden', () => {
+  // A 2 × 1 Bakrom in the corner, its door on the right side
+  const room = withRoom({
+    ...island,
+    textiles: [
+      { id: 'top', from: [0, 0], to: [4, 0] },
+      { id: 'l1', from: [0, 0], to: [0, 1] },
+      { id: 'l2', from: [0, 1], to: [0, 3] },
+      { id: 'bot', from: [0, 1], to: [2, 1] },
+    ],
+    textileDoors: [{ id: 'td1', from: [2, 0], to: [2, 1] }],
+  });
+  const side = (s: string) => outline(room)!.findIndex((_, i, o) => {
+    const [a, b] = [o[i], o[(i + 1) % o.length]];
+    return `${a}|${b}` === s;
+  });
+  it('the door side moves', () => {
+    const n = moveRoomSides(room, RULES, 'r1', [{ side: side('2,0|2,1'), k: 0.5 }])!;
+    expect(outline(n)).toEqual([[0, 0], [2.5, 0], [2.5, 1], [0, 1]]);
+    expect(lineCover(n, [[0, 0], [4, 0]])).toEqual([[0, 4]]);
+  });
+  it('the side across from the door grows: the door stays, a textile wall fills between it and the moved corner', () => {
+    const n = moveRoomSides(room, RULES, 'r1', [{ side: side('2,1|0,1'), k: 0.5 }])!;
+    expect(n).not.toBeNull();
+    expect(outline(n)).toEqual([[0, 0], [2, 0], [2, 1.5], [0, 1.5]]);
+    expect(n.textileDoors).toEqual(room.textileDoors);
+    expect(lineCover(n, [[2, 0], [2, 3]])).toEqual([[1, 1.5]]);
+    // The long left wall stays whole
+    expect(lineCover(n, [[0, 0], [0, 3]])).toEqual([[0, 3]]);
+    noOverlaps(n);
+  });
+  it('a side shorter than the door cannot be', () => {
+    expect(moveRoomSides(room, RULES, 'r1', [{ side: side('2,1|0,1'), k: -0.5 }])).toBeNull();
+  });
+  it('a side on a long wall comes off it: the long wall stays, the room draws its own where the side went', () => {
+    const n = moveRoomSides(room, RULES, 'r1', [{ side: side('0,1|0,0'), k: 0.5 }])!;
+    expect(n).not.toBeNull();
+    expect(outline(n)).toEqual([[0.5, 0], [2, 0], [2, 1], [0.5, 1]]);
+    expect(lineCover(n, [[0, 0], [0, 3]])).toEqual([[0, 3]]);
+    expect(lineCover(n, [[0, 0], [4, 0]])).toEqual([[0, 4]]);
+    expect(lineCover(n, [[0.5, 0], [0.5, 3]])).toEqual([[0, 1]]);
+    noOverlaps(n);
+  });
+  it('the side on the back wall too, on a room with its door in front', () => {
+    const front = withRoom({
+      ...island,
+      textiles: [
+        { id: 'top', from: [0, 0], to: [4, 0] },
+        { id: 'l1', from: [0, 0], to: [0, 2] },
+        { id: 'l2', from: [0, 2], to: [0, 3] },
+        { id: 'r', from: [2, 0], to: [2, 2] },
+        { id: 'f', from: [2, 2], to: [1, 2] },
+      ],
+      textileDoors: [{ id: 'td1', from: [1, 2], to: [0, 2] }],
+    });
+    const o = outline(front)!;
+    const i = o.findIndex((p, k) => String(p) === '0,0' && String(o[(k + 1) % o.length]) === '2,0');
+    const n = moveRoomSides(front, RULES, 'r1', [{ side: i, k: 0.5 }])!;
+    expect(n).not.toBeNull();
+    expect(lineCover(n, [[0, 0], [4, 0]])).toEqual([[0, 4]]);
+    expect(lineCover(n, [[0, 0.5], [4, 0.5]])).toEqual([[0, 2]]);
+    noOverlaps(n);
+  });
+});
+
+describe('Eksempel 3: rom flyttet ut av hjørnet og tilbake', () => {
+  const corner = withRoom({
+    ...island,
+    textiles: [
+      { id: 'tl', from: [0, 0], to: [1, 0] },
+      { id: 'top', from: [1, 0], to: [4, 0] },
+      { id: 'l1', from: [0, 0], to: [0, 1] },
+      { id: 'l2', from: [0, 1], to: [0, 3] },
+      { id: 'bot', from: [0, 1], to: [1, 1] },
+    ],
+    textileDoors: [{ id: 'td1', from: [1, 0], to: [1, 1] }],
+  });
+  for (const [dx, dy] of [[1, 0], [0, 1], [2, 1]] as const) {
+    it(`moved ${dx}, ${dy}: the walls it leaves are whole again, and it goes back into the corner`, () => {
+      const out = moveRoom(corner, RULES, 'r1', dx, dy)!;
+      expect(out).not.toBeNull();
+      expect(outline(out)).toEqual([[dx, dy], [dx + 1, dy], [dx + 1, dy + 1], [dx, dy + 1]]);
+      expect(lineCover(out, [[0, 0], [4, 0]])).toEqual([[0, 4]]);
+      expect(lineCover(out, [[0, 0], [0, 3]])).toEqual([[0, 3]]);
+      noOverlaps(out);
+      const back = moveRoom(out, RULES, 'r1', -dx, -dy)!;
+      expect(back).not.toBeNull();
+      expect(outline(back)).toEqual(outline(corner));
+      expect(lineCover(back, [[0, 0], [4, 0]])).toEqual([[0, 4]]);
+      expect(lineCover(back, [[0, 0], [0, 3]])).toEqual([[0, 3]]);
+      noOverlaps(back);
+    });
+  }
+  it('a loose room is set against a wall: the wall is its side, and keeps its textile at its new size', () => {
+    const loose = withRoom({
+      ...island,
+      textiles: [
+        { id: 'back', from: [2, 0], to: [4, 0], a: { fill: 'white' } },
+        { id: 'rl', from: [1, 1], to: [1, 2] },
+        { id: 'rt', from: [1, 1], to: [2, 1] },
+        { id: 'rb', from: [1, 2], to: [2, 2] },
+      ],
+      textileDoors: [{ id: 'td1', from: [2, 1], to: [2, 2] }],
+    });
+    const n = moveRoom(loose, RULES, 'r1', 0, -1)!;
+    expect(n).not.toBeNull();
+    expect(outline(n)).toEqual([[1, 0], [2, 0], [2, 1], [1, 1]]);
+    noOverlaps(n);
+    const back = freeTextiles(n).filter((t) => t.from[1] === 0 && t.to[1] === 0);
+    // Split only where the room's door meets it in a T, every piece with the wall's textile
+    for (const t of back) expect(t.a).toEqual({ fill: 'white' });
+    expect(back.map((t) => t.id)).toContain('back');
+    expect(cover([[0, 0], [4, 0]], back.map((t): Seg => [t.from, t.to]))).toEqual([[1, 4]]);
+  });
+});
