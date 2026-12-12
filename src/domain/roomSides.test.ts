@@ -6,7 +6,8 @@ import { addDefaultRoom, addRoom, closeRooms, RECT_SIDE } from './rooms';
 import { rooms } from './areas';
 import { moveRoom, moveRoomSides } from './roomSides';
 import { freeTextiles } from './textile/mounts';
-import { teeAt } from './textile/free';
+import { teeAt } from './textile/tees';
+import { cover, type Seg } from './lines';
 import { freeCorners } from './textile/cornerJoin';
 import { loosenCorner } from '../calc/textile/loosen';
 import { openingsOf } from './doorList';
@@ -76,13 +77,17 @@ describe('Byggeregel R8, X22: grep på rom av tekstilvegger', () => {
     expect(runs(n).arm).toEqual([[6, 2], [4.5, 2]]);
     expect(runs(n).rt).toEqual([[4.5, 1], [4.5, 2]]);
   });
-  it('a wall running on past the corner (a T) moves whole, what ends on it along', () => {
+  it('a wall running on past the corner (a T): moved out, the room\'s own frame goes along, the wall past the corner stays (Bjørn 12.12.2026)', () => {
     const t = teeAt({ ...v, textiles: [...v.textiles.map((x) => (x.id === 'rt' ? { ...x, from: [4, 0] as Point } : x)), { id: 'top', from: [3, 0], to: [4, 0] }] }, [4, 1]);
     const n = moveRoomSides(t, RULES, id(t), [{ side: RIGHT, k: 0.5 }])!;
-    expect(Object.values(runs(n)).filter((r) => r[0][0] === 4.5 && r[1][0] === 4.5).flat()).toEqual([[4.5, 0], [4.5, 1], [4.5, 1], [4.5, 3]]);
-    expect(runs(n).top).toEqual([[3, 0], [4.5, 0]]);
-    // The back ends on it in a T: it grows too
-    expect(runs(n).bk).toEqual([[1, 1], [4.5, 1]]);
+    expect(Object.values(runs(n)).filter((r) => r[0][0] === 4.5 && r[1][0] === 4.5)).toEqual([[[4.5, 1], [4.5, 3]]]);
+    expect(runs(n).rt).toEqual([[4, 0], [4, 1]]);
+    expect(runs(n).top).toEqual([[3, 0], [4, 0]]);
+    // The back grows past it: the wall that stays meets it in a T
+    expect(cover([[0, 1], [9, 1]], Object.values(runs(n)).filter((r) => r[0][1] === 1 && r[1][1] === 1) as Seg[])).toEqual([[1, 4.5]]);
+    // Moved in, the long wall stays whole and the room draws its own
+    const m = moveRoomSides(t, RULES, id(t), [{ side: RIGHT, k: -0.5 }]);
+    if (m) expect(cover([[4, 0], [4, 9]], Object.values(runs(m)).filter((r) => r[0][0] === 4 && r[1][0] === 4) as Seg[])).toEqual([[0, 3]]);
   });
   it('a side that is a stand wall, dragged off it, becomes a textile wall; back on the wall it goes again', () => {
     const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });

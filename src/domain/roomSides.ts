@@ -7,10 +7,16 @@
 // system wall for a Flex door, a free-standing textile wall for a textile door), and a side dragged back onto a wall's
 // line goes again. The room moved whole (R4) is the same, one axis at a time: its doors go along, a side on a wall
 // running on past its corners stays (the room slides along it, splitting it in a T where its walls meet it), and what
-// was split where the room stood is whole again. Pure, plan m.
+// was split where the room stood is whole again. Bjørn 12.12.2026 (Flex og fabric likt): a side on such a long wall,
+// gripped in, comes off it and the wall stays whole; gripped out, the room's own walls on it go along and the wall past
+// the corner stays. A long wall never gets shorter, it only grows into open floor. A door that keeps its place on a side
+// that went gets a wall beside it (a textile wall from a textile door to the moved corner), and a side that lands on
+// the line of any wall that stays, system or textile, is that wall: a textile wall takes it in, keeping its textile.
+// Pure, plan m.
 import { outlineSide } from './outline';
-import { lengthOf as runLen, onStand, r3, samePoint } from './geom';
+import { dirOf, dot, lengthOf as runLen, onStand, r3, samePoint } from './geom';
 import { sideAlongX, insideOf, type SideMove } from './areaGrips';
+import { cover, covered, inLine, minus, ON, onSeg, wholeLine, type Seg } from './lines';
 import type { Rules } from '../rules/rules';
 import type { Door, FreeTextile, Point, TextileDoor, Variant, Wall } from './types';
 import { freeTextiles, mountedOn, wallTextiles, withOnFeet, withOnWall } from './textile/mounts';
@@ -18,71 +24,19 @@ import { blocked, runLength } from './textile/free';
 import { cornerJamb } from './textile/posts';
 import { builtModules, isStandWall } from './walls';
 import { pointAlong } from './grid';
-import { splitFramesAtTees } from './textile/tees';
+import { splitFramesAtTees, teeOrPost } from './textile/tees';
 import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
 import { roomById, roomProfile, rooms, type RoomAt } from './areas';
 
 const EPS = 1e-6;
-/** How near a point must lie to a side to stand on it, m. */
-const ON = 1e-4;
 /** The grid system walls stand on (R7), m. */
 const GRID = 0.25;
-
-type Seg = [Point, Point];
-
-/** Is p on segment a–b, ends included (axis-aligned)? */
-function onSeg([a, b]: Seg, p: Point): boolean {
-  const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
-  const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
-  return p[0] >= x0 - ON && p[0] <= x1 + ON && p[1] >= y0 - ON && p[1] <= y1 + ON && (Math.abs(a[0] - b[0]) < EPS ? Math.abs(p[0] - a[0]) < ON : Math.abs(p[1] - a[1]) < ON);
-}
-
-/** The stretches of s the segments lying along it cover, as intervals along it, merged. */
-function cover(s: Seg, segs: Seg[]): [number, number][] {
-  const along = sideAlongX(s) ? 0 : 1;
-  const across = 1 - along;
-  const iv = segs
-    .filter(([a, b]) => Math.abs(a[across] - s[0][across]) < ON && Math.abs(b[across] - s[0][across]) < ON)
-    .map(([a, b]) => [Math.min(a[along], b[along]), Math.max(a[along], b[along])] as [number, number])
-    .sort((x, y) => x[0] - y[0]);
-  const out: [number, number][] = [];
-  for (const [a, b] of iv) {
-    const last = out[out.length - 1];
-    if (last && a <= last[1] + ON) last[1] = Math.max(last[1], b);
-    else out.push([a, b]);
-  }
-  return out;
-}
-
-/** How much of side s the segments lying along it cover, m. */
-function covered(s: Seg, segs: Seg[]): number {
-  const along = sideAlongX(s) ? 0 : 1;
-  const [lo, hi] = [Math.min(s[0][along], s[1][along]), Math.max(s[0][along], s[1][along])];
-  return cover(s, segs).reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, hi) - Math.max(a, lo)), 0);
-}
-
-/** The straight wall a side is part of: the side, and on along its line as far as what stands in line with it reaches
- *  (a wall running on past the room's corner moves whole, and what ends on it goes along). */
-function wholeLine(s: Seg, segs: Seg[]): Seg {
-  const along = sideAlongX(s) ? 0 : 1;
-  let [lo, hi] = [Math.min(s[0][along], s[1][along]), Math.max(s[0][along], s[1][along])];
-  for (const [a, b] of cover(s, segs)) {
-    if (b < lo - ON || a > hi + ON) continue;
-    [lo, hi] = [Math.min(lo, a), Math.max(hi, b)];
-  }
-  const c = s[0][1 - along];
-  const at = (t: number): Point => (along === 0 ? [t, c] : [c, t]);
-  return [at(lo), at(hi)];
-}
 
 /** Same direction (not turned round by the move) and along an axis. */
 const kept = (a: Seg, b: Seg) =>
   (Math.abs(b[0][0] - b[1][0]) < EPS || Math.abs(b[0][1] - b[1][1]) < EPS) && (a[1][0] - a[0][0]) * (b[1][0] - b[0][0]) + (a[1][1] - a[0][1]) * (b[1][1] - b[0][1]) > 0;
 
-/** Do the two segments lie on one line (axis-aligned)? */
-const inLine = ([a, b]: Seg, [c, d]: Seg) =>
-  Math.abs(a[0] - b[0]) < EPS ? [c, d].every((p) => Math.abs(p[0] - a[0]) < EPS) : [c, d].every((p) => Math.abs(p[1] - a[1]) < EPS);
 const lengthOf = ([from, to]: Seg) => runLen({ from, to });
 const onGrid = (p: Point) => p.every((x) => Math.abs(x / GRID - Math.round(x / GRID)) < 1e-6);
 
@@ -98,24 +52,6 @@ function near(s: Seg, p: Point, reach: number): Point | null {
 /** Does another room have a stretch of side s on its rim? */
 function sharedWith(others: RoomAt[], s: Seg): boolean {
   return others.some((o) => o.area.outline.some((_, i) => covered(s, [outlineSide(o.area.outline, i) as Seg]) > ON));
-}
-
-/** Segment s with the stretches `by` covers along it taken out. */
-function minus(s: Seg, by: Seg[]): Seg[] {
-  const along = sideAlongX(s) ? 0 : 1;
-  const flip = s[0][along] > s[1][along];
-  const [lo, hi] = [Math.min(s[0][along], s[1][along]), Math.max(s[0][along], s[1][along])];
-  const c = s[0][1 - along];
-  const at = (t: number): Point => (along === 0 ? [t, c] : [c, t]);
-  const out: Seg[] = [];
-  let from = lo;
-  for (const [a, b] of cover(s, by)) {
-    if (b <= from + ON || a >= hi - ON) continue;
-    if (a > from + ON) out.push([at(from), at(a)]);
-    from = Math.max(from, b);
-  }
-  if (hi > from + ON) out.push([at(from), at(hi)]);
-  return out.map(([a, b]) => (flip ? [b, a] : [a, b]));
 }
 
 /** One side moved: `shift` across it. */
@@ -174,13 +110,23 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   const inner = v.walls.filter((w) => !isStandWall(w));
   const movable: Seg[] = [...runs.map((t): Seg => [t.from, t.to]), ...tdoors.map((d): Seg => [d.from, d.to]), ...inner.map((w): Seg => [w.from, w.to])];
   const sides: { s: Seg; line: Seg; shift: Point; wall: boolean }[] = [];
+  /** Does side s moved by `shift` go out of the room (the room grows)? */
+  const outward = (q: Seg, shift: Point) => {
+    const m: Point = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2];
+    const l = Math.hypot(shift[0], shift[1]) || 1;
+    return !insideOf(at.area.outline, m[0] + (shift[0] / l) * 1e-3, m[1] + (shift[1] / l) * 1e-3);
+  };
   for (const { s, shift } of moves) {
     const len = lengthOf(s);
     const own = covered(s, movable);
     // All its own: it moves with what stands on it. None, or another room's too: it stays, and is drawn anew. Both: null
     const line = wholeLine(s, movable);
-    if (own < 1e-3 || sharedWith(others, s) || (whole && lengthOf(line) > len + 1e-3)) sides.push({ s, line: s, shift, wall: true });
-    else if (own >= len - 1e-3) sides.push({ s, line, shift, wall: false });
+    // A side on a wall running on past the room's corner (Bjørn 12.12.2026): moved in, it comes off the wall, which stays
+    // whole, and the room draws its own; moved out, the room's own frames on it go along and the wall past the corner
+    // stays, so nothing is left standing inside the room
+    const past = lengthOf(line) > len + 1e-3;
+    if (own < 1e-3 || sharedWith(others, s) || (past && !outward(s, shift))) sides.push({ s, line: s, shift, wall: true });
+    else if (own >= len - 1e-3) sides.push({ s, line: past ? s : line, shift, wall: false });
     else return null;
   }
   // Moved whole: the doors on the room's other sides go along, and the walls ending at their jambs with them
@@ -196,7 +142,28 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   // from outside (another room's wall at a shared side)
   const reach = 2 * cornerJamb() + EPS;
   const rim = at.area.outline.map((_, i) => outlineSide(at.area.outline, i) as Seg);
+  // What lies along a side that stays, or along a rim side whose wall runs on past the room's corner, is not the room's:
+  // it stays where it stands, and only the room's own walls meet it anew (Bjørn 12.12.2026: the long wall stays whole)
+  // Such a wall only grows at an end the room's moved corner draws out along it, never shorter: what it leaves outside
+  // the room stays standing. The room's own frames on a side moved out go along with it.
+  const longRim = rim.filter((r) => lengthOf(wholeLine(r, movable)) > lengthOf(r) + 1e-3);
+  const fixed = [...longRim, ...sides.filter((x) => x.wall).map((x) => x.s)].map((f) => wholeLine(f, movable));
+  const goesOut = sides.filter((x) => !x.wall).map((x) => x.s);
+  const frozen = (seg: Seg) => fixed.some((f) => inLine(f, seg) && covered(f, [seg]) > ON) && !goesOut.some((s) => onSeg(s, seg[0]) && onSeg(s, seg[1]));
   const to = (p: Point, seg: Seg): Point => {
+    const q = mapped(p, seg);
+    if (!frozen(seg)) return q;
+    // Grows: q out along the wall's own line, beyond p
+    const [o, e] = samePoint(seg[0], p) ? [seg[1], seg[0]] : [seg[0], seg[1]];
+    const grows =
+      inLine([o, e], [o, q]) &&
+      runLen({ from: o, to: q }) > runLen({ from: o, to: e }) + EPS &&
+      dot(dirOf({ from: o, to: e }), dirOf({ from: o, to: q })) > 0 &&
+      // into open floor only, not over what stands on in line
+      covered([e, q], movable.filter((m) => !(samePoint(m[0], seg[0]) && samePoint(m[1], seg[1])))) < ON;
+    return grows ? q : p;
+  };
+  const mapped = (p: Point, seg: Seg): Point => {
     let [x, y] = p;
     const own = rim.some((r) => covered(r, [seg]) > ON);
     if (own && atJamb(p, seg) && !sides.some((x) => !x.wall && onSeg(x.line, p))) return [r3(x + pass[0]), r3(y + pass[1])];
@@ -257,10 +224,31 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   if (!drawn) return null;
   moved.push(...drawn.textiles);
   walls.push(...drawn.walls);
-  // A side dragged onto the line of a wall that stays goes: that wall is the side again (R1)
-  const still: Seg[] = builtModules(v)
-    .filter((m) => !changed.has(m.wallId))
-    .map((m): Seg => [m.a, m.b]);
+  // A textile door that stays where it is (R5) on a side that went: the side reaches past it, a free-standing textile
+  // wall filling from the door to the moved corner, in line with it (Bjørn 12.12.2026, as a Flex wall grows round its
+  // door)
+  for (const d of nextTd) {
+    if (tdoors.some((o) => o.id === d.id && (!samePoint(o.from, d.from) || !samePoint(o.to, d.to)))) continue;
+    for (const { s, shift } of sides) {
+      for (const p of [d.from, d.to]) {
+        if (!onSeg(s, p) || inLine(s, [d.from, d.to])) continue;
+        const q: Point = [r3(p[0] + shift[0]), r3(p[1] + shift[1])];
+        const out = dirOf({ from: p, to: q });
+        // Only out from the door: in through it the side would cut the door
+        if (dot(out, dirOf({ from: p === d.from ? d.to : d.from, to: p })) <= 0) continue;
+        moved.push(fillerRun(v, at, [...v.textiles.map((t) => t.id), ...moved.map((t) => t.id)], p, q));
+      }
+    }
+  }
+  // A side dragged onto the line of a wall that stays goes: that wall is the side again (R1), a system wall or a textile
+  // wall alike (Bjørn 12.12.2026)
+  const stillRuns = moved.filter((t, i) => t === runs[i]);
+  const still: Seg[] = [
+    ...builtModules(v)
+      .filter((m) => !changed.has(m.wallId))
+      .map((m): Seg => [m.a, m.b]),
+    ...stillRuns.map((t): Seg => [t.from, t.to]),
+  ];
   const onWall = sides
     .filter((x) => !x.wall)
     .map(({ s, shift }): Seg => [
@@ -269,13 +257,15 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
     ])
     .filter((s) => covered(s, still) >= lengthOf(s) - 1e-3);
   if (onWall.some((s) => [...nextTd, ...nextDoors].some((d) => onSeg(s, d.from) && onSeg(s, d.to)))) return null;
-  let stays = moved.filter((t) => !onWall.some((s) => onSeg(s, t.from) && onSeg(s, t.to)));
-  // Where the room's corner left a wall it was split on in a T, the wall is one again (Bjørn 11.12.2026)
-  if (whole) {
-    const taken = (p: Point) =>
-      [...nextTd, ...nextDoors].some((d) => samePoint(d.from, p) || samePoint(d.to, p)) || walls.some((w) => onSeg([w.from, w.to], p));
-    for (const p of at.area.outline) if (!taken(p)) stays = joinInLine(stays, p);
-  }
+  let stays = mergeInLine(
+    moved.filter((t) => !onWall.some((s) => onSeg(s, t.from) && onSeg(s, t.to))),
+    new Set(stillRuns.map((t) => t.id)),
+  );
+  // Where the room's corner or door left a wall it was split on in a T, the wall is one again (Bjørn 11.12.2026,
+  // 12.12.2026: also when only a side is moved, and where a door stood)
+  const taken = (p: Point) =>
+    [...nextTd, ...nextDoors].some((d) => samePoint(d.from, p) || samePoint(d.to, p)) || walls.some((w) => onSeg([w.from, w.to], p));
+  for (const p of [...at.area.outline, ...tdoors.flatMap((d) => [d.from, d.to])]) if (!taken(p)) stays = joinInLine(stays, p);
   if (onWall.length) {
     const ids = walls.map((w) => w.id);
     walls = walls.flatMap((w) => {
@@ -315,10 +305,56 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   // Only what moved or is new is asked whether it can stand there (F1)
   const was = new Map(runs.map((t) => [t.id, t]));
   const fresh = new Set(stays.filter((t) => t !== was.get(t.id)).map((t) => t.id));
+  // Where a moved or new wall, or a door, now meets the middle of a free-standing textile wall, that wall is split in a
+  // T, as when it is drawn there (X23)
+  const freshRuns = stays.filter((t) => fresh.has(t.id));
+  const ends = (t: FreeTextile) => (['from', 'to'] as const).filter((e) => !t.loose?.includes(e)).map((e) => t[e]);
+  const meets = [
+    ...freshRuns.flatMap(ends),
+    ...(next.textileDoors ?? []).flatMap((d) => [d.from, d.to]),
+    // and the ends of what stood that a moved wall now runs past
+    ...freeTextiles(next).flatMap(ends).filter((p) => freshRuns.some((t) => onSeg([t.from, t.to], p))),
+  ];
+  for (const p of meets) next = teeOrPost(next, p);
   const all = freeTextiles(next);
   if (all.some((t) => fresh.has(t.id) && blocked(next, rules, t, all.filter((o) => o.id !== t.id)))) return null;
   const after = new Set(rooms(next).map((x) => x.room.id));
   return after.has(id) && others.every((o) => after.has(o.room.id)) ? next : null;
+}
+
+/** A free-standing textile wall the room draws from p to q, its face toward the room without textile, as a side drawn
+ *  anew (drawnSides): the room on face A as its outline runs along that line. */
+function fillerRun(v: Variant, at: RoomAt, ids: string[], p: Point, q: Point): FreeTextile {
+  const o = at.area.outline;
+  const along = o.map((_, i) => outlineSide(o, i) as Seg).find((s) => inLine(s, [p, q]));
+  const u = along ? dirOf({ from: along[0], to: along[1] }) : dirOf({ from: p, to: q });
+  const forward = dot(u, dirOf({ from: p, to: q })) > 0;
+  return { id: nextId([...v.textiles.map((t) => t.id), ...ids], 'ft'), from: forward ? p : q, to: forward ? q : p, a: { fill: 'none' } };
+}
+
+/** The room's moved and new free-standing textile walls (not in `still`) that lie in line with a wall that stays,
+ *  touching or over it, taken into it: the wall that stays keeps its id, way and faces and reaches over both (Bjørn
+ *  12.12.2026: a room's side set against a wall takes the wall, which keeps its textile and colour at its new size); one
+ *  it covers whole only goes. */
+function mergeInLine(list: FreeTextile[], still: ReadonlySet<string>): FreeTextile[] {
+  let out = list;
+  for (const m of list.filter((t) => !still.has(t.id))) {
+    const ms: Seg = [m.from, m.to];
+    const ax = sideAlongX(ms) ? 0 : 1;
+    const [lo, hi] = [Math.min(m.from[ax], m.to[ax]), Math.max(m.from[ax], m.to[ax])];
+    // In line, touching it or over it
+    const touches = (r: FreeTextile) => inLine(ms, [r.from, r.to]) && Math.max(r.from[ax], r.to[ax]) >= lo - ON && Math.min(r.from[ax], r.to[ax]) <= hi + ON;
+    const hit = out.filter((r) => still.has(r.id) && touches(r));
+    if (!hit.length) continue;
+    const [a, b] = cover(ms, [ms, ...hit.map((r): Seg => [r.from, r.to])])[0];
+    const keep = hit[0];
+    const c = keep.from[1 - ax];
+    const at = (t: number): Point => (ax === 0 ? [t, c] : [c, t]);
+    const forward = keep.to[ax] >= keep.from[ax];
+    const whole: FreeTextile = { ...keep, from: forward ? at(a) : at(b), to: forward ? at(b) : at(a) };
+    out = out.flatMap((t) => (t === keep ? [whole] : t === m || hit.includes(t) ? [] : [t]));
+  }
+  return out;
 }
 
 /** The sides that stay, drawn anew where they went as the room's door's profile: a free-standing textile wall (the room

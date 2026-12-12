@@ -17,6 +17,8 @@ import { tooShort, type TextileStep } from './limits';
 import { contact, cornerEnds } from './corners';
 import { freeTextiles, mountedOn, standsFree } from './mounts';
 import { doorShift, flexJambAt, wallAcross } from './doorShift';
+import { teeAt } from './tees';
+import { spanClear, type Seg } from '../lines';
 
 const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
@@ -269,8 +271,16 @@ function withNewDoor(v: Variant, from: Point, to: Point, faces: Pick<TextileDoor
   const b = pointOut(to, u, -j);
   const aimed = aim ? aimAt(a, b, { x: aim[0], y: aim[1] }) : null;
   const door: TextileDoor = { id: nextId((v.textileDoors ?? []).map((f) => f.id), 'td'), from, to, swing: aimed?.side ?? 1, ...hingeOf(aimed?.hinge), ...faces };
-  return { v: { ...v, textileDoors: [...(v.textileDoors ?? []), door] }, door: door.id, a, b };
+  // A point on the middle of a free-standing textile wall is a T: the wall running through is split there, a 194 for
+  // the door to hang on, as when a wall is drawn there first (Bjørn 12.12.2026: a door couples as a wall module does)
+  const split = teeAt(teeAt({ ...v, textileDoors: [...(v.textileDoors ?? []), door] }, from), to);
+  return { v: split, door: door.id, a, b };
 }
+
+/** Does nothing of the free-standing textile walls stand in the span from → to: only touching it along its line, ending
+ *  at one of its points, or running through one of them at a right angle (a T, split when the door is put there)? The
+ *  one check for every way a door is put (lines.ts spanClear). */
+const runsClear = (v: DoorScene, from: Point, to: Point) => spanClear(from, to, freeTextiles(v).map((r): Seg => [r.from, r.to]));
 
 /** Run t with 194s only at the ends given: a run cut short keeps none at its new end. */
 function postsOnly(t: FreeTextile, keep: 'from' | 'to'): FreeTextile {
@@ -380,16 +390,10 @@ export function textileDoorFloor(
 function freeDoorFits(v: DoorScene & Pick<Variant, 'stand'>, from: Point, to: Point): boolean {
   if (!onStand(v.stand, from, to)) return false;
   const seg = { from, to };
-  const endsOnly = (r: Pick<FreeTextile, 'from' | 'to'>) => {
-    const k = contact(r, seg);
-    if (k.kind === 'none') return true;
-    if (k.kind === 'line') return k.touchOnly;
-    return (near(k.p, from) || near(k.p, to)) && (near(r.from, k.p) || near(r.to, k.p));
-  };
-  if (!freeTextiles(v).every(endsOnly)) return false;
+  if (!runsClear(v, from, to)) return false;
   // Nothing of it in a frame on a system wall or a counter, not even its ends
   if (!fixedRuns(v).every((r) => contact(r, seg).kind === 'none')) return false;
-  if (!v.walls.every((w) => wallModules(w).every((m) => endsOnly({ from: m.a, to: m.b })))) return false;
+  if (!spanClear(from, to, v.walls.flatMap((w) => wallModules(w).map((m): Seg => [m.a, m.b])), { tees: false })) return false;
   if (textileDoors(v).some((d) => { const k = contact(drawnOpening(d), seg); return k.kind !== 'none' && !(k.kind === 'line' && k.touchOnly); })) return false;
   const u = dirOf(seg);
   return ([[from, [-u[0], -u[1]]], [to, u]] as [Point, Point][]).every(([p, o]) => flexJambAt(v, p, o) || clearOfWalls(v, p));
@@ -472,19 +476,13 @@ function endDoor(v: Variant, t: FreeTextile, end: 'from' | 'to', turn: 0 | 1 | -
   const o = doorOut(t, { end, turn });
   const c: Point = pointOut(p, o, doorModule());
   const seg = { from: p, to: c };
-  const touches = (r: Pick<FreeTextile, 'from' | 'to'>) => {
-    const k = contact(r, seg);
-    if (k.kind === 'none') return true;
-    if (k.kind === 'line') return k.touchOnly && !near(r.from, c) && !near(r.to, c);
-    return near(k.p, p);
-  };
   // A wall across its far point only: the door stands against it
   const across = wallAcross(v, c, o);
   const wallOk = (m: { a: Point; b: Point }) => {
     const k = contact({ from: m.a, to: m.b }, seg);
     return k.kind === 'none' || (across && k.kind === 'point' && near(k.p, c));
   };
-  if (!runs.every(touches) || !fixedRuns(v).every((r) => contact(r, seg).kind === 'none') || !v.walls.every((w) => wallModules(w).every(wallOk))) return undefined;
+  if (!runsClear(v, p, c) || !fixedRuns(v).every((r) => contact(r, seg).kind === 'none') || !v.walls.every((w) => wallModules(w).every(wallOk))) return undefined;
   const shift = across ? doorShift(v, runs, seg) : undefined;
   if (shift === null) return undefined;
   const s = shift?.s ?? [0, 0];
@@ -574,6 +572,19 @@ function doorGaps(v: DoorScene, rules: Pick<Rules, 'textile'>): Gap[] {
             if (inLine && dot(endOut(r, e), o) > 0) continue;
             if (!best || g < best.g) best = { g, far: { run: r, end: e, corner: !inLine, at: 'to' } };
           }
+        }
+        // A textile wall running across the line, the door against its middle: a T, split there when the door is put
+        // (Bjørn 12.12.2026: the wall running through is a jamb as any wall end is)
+        for (const r of runs) {
+          if (r.id === t.id || Math.abs(dot(dirOf(r), o)) > EPS) continue;
+          const rd = dirOf(r);
+          // Where the gap's line crosses r's line, and that it is inside r, not at its ends
+          const along = (p[0] - r.from[0]) * rd[0] + (p[1] - r.from[1]) * rd[1];
+          if (along <= EPS || along >= lengthOf(r) - EPS) continue;
+          const e = pointOut(r.from, rd, along);
+          const g = outTo(e);
+          if (g === null || (best && best.g <= g)) continue;
+          best = { g, far: { post: e } };
         }
         // A Flex post on the line (Bjørn 6.12.2026)
         for (const w of v.walls) {

@@ -7,10 +7,11 @@
 import { dirOf, dot } from '../geom';
 import { wallDirection } from '../grid';
 import { nextId } from '../ids';
-import type { Point, Textile, TextileWall, Variant } from '../types';
+import type { FreeTextile, Point, Textile, TextileWall, Variant } from '../types';
 import type { Rules } from '../../rules/rules';
-import { freeTextiles, mountedOn, MOUNT_OFFSET, wallTextiles, withOnWall } from './mounts';
+import { freeTextiles, mountedOn, MOUNT_OFFSET, standsFree, wallTextiles, withOnWall } from './mounts';
 import { minSpan } from './limits';
+import { contact, isEnd, same } from './corners';
 
 const EPS = 1e-4;
 
@@ -101,3 +102,42 @@ export function splitFramesAtTees<V extends Pick<Variant, 'textiles' | 'walls' |
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
 
+
+/** Byggeregel X23, X24: the free-standing run passing through p split there again, and every end at p on a 194 (a T
+ *  coupled again after it was loose). v itself when none passes through. */
+export function teeAt(v: Variant, p: Point): Variant {
+  const runs = freeTextiles(v);
+  const through = runs.find((t) => !isEnd(t, p) && contact(t, { from: p, to: p }).kind !== 'none');
+  if (!through) return v;
+  const [x, y] = splitRun(through, p, nextId(v.textiles.map((t) => t.id), 'ft'));
+  return { ...v, textiles: v.textiles.flatMap((t) => (t.id === through.id ? [x, y] : isEnd(t, p) && standsFree(v, t.id) ? [postOn(t, p)] : [t])) };
+}
+
+/** A run split at p into the part before (its id) and after (a new id), each holding its posts at its own ends, and a
+ *  194 at p (Byggeregel X23). */
+export function splitRun(t: FreeTextile, p: Point, id: string): [FreeTextile, FreeTextile] {
+  const keep = (e: 'from' | 'to', x: FreeTextile): FreeTextile => {
+    const posts = [...(t.posts ?? []).filter((x) => x === e), e === 'from' ? 'to' : 'from'] as ('from' | 'to')[];
+    const { posts: _p, ...base } = x;
+    return { ...base, posts };
+  };
+  return [keep('from', { ...t, to: p }), keep('to', { ...t, id, from: p })];
+}
+
+/** With a 194 at p on the ends of t there. */
+export function postOn(t: FreeTextile, p: Point): FreeTextile {
+  const here = (['from', 'to'] as const).filter((e) => same(t[e], p));
+  return { ...t, posts: [...new Set([...(t.posts ?? []), ...here])] };
+}
+
+
+/** Byggeregel X23 at p, read from what is drawn: a free-standing run passing through p split there (teeAt), and two runs
+ *  ending at p in line, where only a 194 lets them meet so (something else meets them there, a T), on that 194. */
+export function teeOrPost(v: Variant, p: Point): Variant {
+  const next = teeAt(v, p);
+  const ending = freeTextiles(next).filter((t) => isEnd(t, p) && !t.loose?.some((e) => same(t[e], p)));
+  const inLine = ending.filter((t) => ending.some((o) => o !== t && contact(t, o).kind === 'line'));
+  if (inLine.length < 2) return next;
+  const ids = new Set(inLine.map((t) => t.id));
+  return { ...next, textiles: next.textiles.map((t) => (ids.has(t.id) ? postOn(t as FreeTextile, p) : t)) };
+}

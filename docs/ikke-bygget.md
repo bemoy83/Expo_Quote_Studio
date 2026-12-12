@@ -50,16 +50,19 @@ Sist gått gjennom mot `main` 8.12.2026.
 - **Tekstildørens blad usynlig mens pekeren er nede** (Bjørn 6.12.2026, iPad): når slagsiden velges ved å trykke og dra,
   vises dørbladet noen ganger ikke før slipp. Bare Fabric-døra, aldri Flex-døra, og bare på iPad (lar seg ikke
   gjenskape i Chromium). Parkert denne runden.
-- **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: egen hengselstolpe for dør mot systemvegg midt i et felt,
-  og en dør som møter midten av en frittstående tekstilvegg (T med dør). To rammer på samme vegg som ble delt av en T,
+- **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: egen hengselstolpe for dør mot systemvegg midt i et felt.
+  To rammer på samme vegg som ble delt av en T,
   blir ikke én igjen når T-en tas bort. Prisen på 194 er et eksempel.
 - **«Løs opp» ved dørkarm** (Bjørn 9.12.2026): motoren kan løse opp et hjørne der en tekstildør har karm (døren står
   da alene på egne 194 på fotplate, X24), men bryteren er skjult i hjørnepillen der en dør står.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt
   under Profilering i venstre skinne «for nå». En egen fane for Fabric er ikke bygget.
 - Tekstildør senere: utenpåliggende lås, og forheng i tekstilvegg (på vent). En
-  dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En tekstilvegg som møter åpningen i en
-  T (midt på veggen) er heller ikke karm. En dør som står alene flytter ikke med en vegg den bare står inntil.
+  dør mot en systemvegg midt i et felt står uten egen stolpe (ikke bygget). En dør som står alene flytter ikke med en
+  vegg den bare står inntil.
+- **Én lagret linjeliste** (Bjørn 12.12.2026, «Tekstilmotoren etter LEGO-prinsippet»): Flex og fabric oppfører seg
+  likt og leses som spenn på linjer (`domain/lines.ts`), men lagres fortsatt hver for seg (`Wall`, `Textile`, `Door`,
+  `TextileDoor`). Én lagret liste med vegger og dører tas når oppførselen er lik.
 - LED: tekstilvegg med kantlys og Samba-duk foran. Appen tegner ikke LED ennå.
 
 ## Disk og podie

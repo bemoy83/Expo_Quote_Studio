@@ -7,7 +7,7 @@ import { dirOf, dot, r3 } from '../geom';
 import type { Point, Textile, Variant } from '../types';
 import { textilePosts, type PostReason } from './posts';
 import { looseWallCorners, nodeEnds, standsFree, wallTextiles, withOnWall } from './mounts';
-import { teeAt } from './free';
+import { teeAt } from './tees';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 type End = { id: string; e: 'from' | 'to' };

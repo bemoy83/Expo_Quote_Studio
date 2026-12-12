@@ -20,6 +20,7 @@ import { onSpan } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
 import { doorEnds, drawnOpening, textileDoors } from './door';
 import { postAt } from './posts';
+import { postOn, splitRun } from './tees';
 
 export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
@@ -170,39 +171,12 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
   return { v: { ...v, textiles: [...textiles, ...tee.runs] }, id: tee.runs[0].id };
 }
 
-/** Byggeregel X23, X24: the free-standing run passing through p split there again, and every end at p on a 194 (a T
- *  coupled again after it was loose). v itself when none passes through. */
-export function teeAt(v: Variant, p: Point): Variant {
-  const runs = freeTextiles(v);
-  const through = runs.find((t) => !isEnd(t, p) && contact(t, { from: p, to: p }).kind !== 'none');
-  if (!through) return v;
-  const [x, y] = splitRun(through, p, nextId(v.textiles.map((t) => t.id), 'ft'));
-  return { ...v, textiles: v.textiles.flatMap((t) => (t.id === through.id ? [x, y] : isEnd(t, p) && standsFree(v, t.id) ? [postOn(t, p)] : [t])) };
-}
-
 /** Do t and o meet end to end at a point where one of them stands at a 194? */
 function onPost(t: Pick<FreeTextile, 'from' | 'to' | 'posts'>, o: Pick<FreeTextile, 'from' | 'to' | 'posts'>): boolean {
   const at = [o.from, o.to].find((p) => isEnd(t, p));
   if (!at) return false;
   const flagged = (x: typeof t) => (x.posts ?? []).some((e) => same(x[e], at));
   return flagged(t) || flagged(o);
-}
-
-/** A run split at p into the part before (its id) and after (a new id), each holding its posts at its own ends, and a
- *  194 at p (Byggeregel X23). */
-function splitRun(t: FreeTextile, p: Point, id: string): [FreeTextile, FreeTextile] {
-  const keep = (e: 'from' | 'to', x: FreeTextile): FreeTextile => {
-    const posts = [...(t.posts ?? []).filter((x) => x === e), e === 'from' ? 'to' : 'from'] as ('from' | 'to')[];
-    const { posts: _p, ...base } = x;
-    return { ...base, posts };
-  };
-  return [keep('from', { ...t, to: p }), keep('to', { ...t, id, from: p })];
-}
-
-/** With a 194 at p on the ends of t there. */
-function postOn(t: FreeTextile, p: Point): FreeTextile {
-  const here = (['from', 'to'] as const).filter((e) => same(t[e], p));
-  return { ...t, posts: [...new Set([...(t.posts ?? []), ...here])] };
 }
 
 /**
