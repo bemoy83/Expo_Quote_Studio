@@ -230,9 +230,9 @@ export interface Textile {
    *  where a mounted one does (the counter stands over its foot plates, K23): where it stands cannot tell them apart.
    *  It is mounted only while it also stands against a closed side of that counter. */
   counter?: string;
-  /** Byggeregel X23: the ends of this run that stand at a 194 post rather than a 92LTX, chosen (Bjørn 6.12.2026: a
-   *  four-way coupling point for a corner where seamless textile round the outside is not wanted). Stored on the run
-   *  so it moves with it; a post is there when any run ending at the point has it. */
+  /** Byggeregel X23: the ends of this run that stand at a 194 because a T split the run there (Bjørn 9.12.2026: a T
+   *  always splits the wall running through). Stored on the run so it moves with it; a post is there when any run
+   *  ending at the point has it. In a corner the engine chooses 92LTX or 194 itself (posts.ts), never stored. */
   posts?: ('from' | 'to')[];
   /** Byggeregel X24 «Løs opp»: the ends of this run that are not coupled to what they meet (a corner, a T, a frame on a
    *  wall), chosen (Bjørn 9.12.2026: one switch for every coupling; coupled is the default). There one frame stands

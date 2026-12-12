@@ -37,8 +37,6 @@ Sist gått gjennom mot `main` 8.12.2026.
 
 ## Tekstil
 
-- **X7** Hjørne mellom rammer med ulik høyde. I dag kobles bare rammer med samme høyde (Bjørn 21.11.2026); spørsmål til
-  Bjørn hvordan det skal bygges.
 - **X18** Tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står

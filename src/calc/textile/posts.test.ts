@@ -5,7 +5,7 @@ import { createVariant } from '../../domain/variant';
 import { placeTextileDoor, textileDoorEnd, textileDoorGap, textileDoors } from '../../domain/textile/door';
 import { cornerEnds } from '../../domain/textile/corners';
 import { freeCorners } from '../../domain/textile/cornerJoin';
-import { setTextilePost, textilePosts } from '../../domain/textile/posts';
+import { textilePosts } from '../../domain/textile/posts';
 import type { Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
 import { addFreeTextile } from '../../domain/textile/free';
@@ -18,9 +18,9 @@ const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
 const ell: Variant = { ...base, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
 
 describe('Byggeregel X23: stolpe 194', () => {
-  it('chosen in a corner: no 92LTX, the frames end against the post, bolted to it, held by it as by a corner', () => {
-    const v = setTextilePost(ell, [4, 2], true);
-    expect(v.textiles.map((t) => t.posts)).toEqual([['to'], ['from']]);
+  it('in a corner seen only from inside: no 92LTX, the frames end against the post, bolted to it, held by it as by a corner', () => {
+    // No textile on the outside of the corner (face B of both)
+    const v: Variant = { ...ell, textiles: ell.textiles.map((t) => ({ ...t, b: { fill: 'none' as const } })) };
     expect(cornerEnds(v).get('f')).toEqual({});
     const res = run(v);
     expect(res.production.cornerPosts).toEqual([]);
@@ -33,10 +33,8 @@ describe('Byggeregel X23: stolpe 194', () => {
     // The post holds the end as a corner would: 3 m needs two supports, the post one of them
     expect(f.supports).toHaveLength(1);
     expect(res.bom.lines.find((l) => l.artnr === '873 074 22')).toMatchObject({ qty: 1, name: 'Stolpe 194' });
-    // And back: a seamless 92LTX
-    const back = setTextilePost(v, [4, 2], false);
-    expect(back.textiles.every((t) => !t.posts)).toBe(true);
-    expect(run(back).production.cornerPosts).toHaveLength(1);
+    // Textile outside again: a seamless 92LTX
+    expect(run(ell).production.cornerPosts).toHaveLength(1);
   });
   it('a door with its jamb in a corner of two walls gets a 194 there, which is the jamb', () => {
     // Two 1 × 1 lagers side by side sharing the wall at x = 2; the left one's front left open
@@ -129,16 +127,22 @@ describe('Byggeregel X23: T tatt bort', () => {
 });
 
 
-describe('Byggeregel X7, X23: 92LTX bare der hjørnet sees utenfra (Bjørn 8.12.2026)', () => {
+describe('Byggeregel X7, X23: 92LTX der hjørnet sees utenfra (Bjørn 12.12.2026)', () => {
   it('two free-standing walls with textile on both faces, the same height: a seamless 92LTX, 194 to choose', () => {
     expect(textilePosts(ell).size).toBe(0);
     expect(cornerEnds(ell).get('f')?.to).toBeDefined();
     expect(freeCorners(ell)[0]).toMatchObject({ post: false });
     expect(freeCorners(ell)[0].forced).toBeUndefined();
   });
-  it('a face without textile (a lager’s inside) makes the corner one-sided: a 194, no choice', () => {
-    const v: Variant = { ...ell, textiles: [ell.textiles[0], { ...ell.textiles[1], a: { fill: 'none' } }] };
-    expect([...textilePosts(v).values()]).toEqual([{ p: [4, 2], ends: 2, forced: 'oneSided' }]);
+  it('no textile on the inside of the corner (a lager’s inside): the outside is still seen, a 92LTX (Bjørn 12.12.2026)', () => {
+    // f runs along x, s leaves the corner toward +y: the inside is face A of both
+    const v: Variant = { ...ell, textiles: [{ ...ell.textiles[0], a: { fill: 'none' } }, { ...ell.textiles[1], a: { fill: 'none' } }] };
+    expect(textilePosts(v).size).toBe(0);
+    expect(run(v).production.cornerPosts).toHaveLength(1);
+  });
+  it('no textile on the outside of the corner: it is seen only from inside, a 194, no choice', () => {
+    const v: Variant = { ...ell, textiles: [ell.textiles[0], { ...ell.textiles[1], b: { fill: 'none' } }] };
+    expect([...textilePosts(v).values()]).toEqual([{ p: [4, 2], ends: 2, forced: 'inside' }]);
     expect(cornerEnds(v).get('f')).toEqual({});
     expect(run(v).production.cornerPosts).toEqual([]);
     expect(run(v).production.textilePosts).toEqual([{ p: [4, 2], H: 2540 }]);

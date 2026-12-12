@@ -177,7 +177,8 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
   (`calcContext`, `production`, `placeFrames`) og planen leser standen gjennom den. Skissen lagrer rammen med standardinnstikket
   (`MOUNT_INSET`). Standardlengder, 1 m-gapet og X8-slakken etter reglene: `textileFrameOf` i `foga/recipes.ts`.
 - Hjørner (X7, X23): hvilke hjørner som er 92LTX og hvilke som er 194, avgjøres ett sted: `cornerReason` og
-  `textilePosts` i `domain/textile/posts.ts` (ramme på vegg, side uten duk, ulik høyde, dørkarm, T). `cornerEnds` i
+  `textilePosts` i `domain/textile/posts.ts` (92LTX der hjørnets utside ses: duk på siden bort fra den andre rammen,
+  ikke mot en vegg; ellers 194: bare sett innenfra, ulik høyde, dørkarm, T). `cornerEnds` i
   `domain/textile/corners.ts` er endene i en 92LTX, `joinedEnds` alle ender som er koblet i et hjørne uansett profil
   (grupper som dras sammen). Rammer på vegg kobles i `coupleCorners` (i `withOnWall`) og leses tilbake i `cornerLine`,
   `settleCorners` i `ui/edits.ts` `settle`; enden mot en 194 kortes i `placeFrames`/`framePosts` og i `production`

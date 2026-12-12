@@ -1,6 +1,6 @@
-// Byggeregel X7: where two textile walls meet in a 92LTX corner. Two free-standing runs with textile on both faces whose
-// ends meet at a right angle at the same height share a corner post there (Bjørn 8.12.2026: perfect-corner only where
-// the corner is seen from outside too; every other corner is a 194, posts.ts); a 92LTX makes corners, never a T.
+// Byggeregel X7: where two textile walls meet in a 92LTX corner. Two runs whose ends meet at a right angle at the same
+// height, with the corner's outside seen, share a corner post there (Bjørn 12.12.2026: 92LTX where an outside corner is
+// seen; seen only from inside it is a 194, posts.ts); a 92LTX makes corners, never a T.
 // Read from where the runs stand, never stored. Pure, and free of how a run is mounted (mounts.ts uses it).
 import type { FreeTextile, Point, Variant } from '../types';
 import { postAt } from './posts';

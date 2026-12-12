@@ -37,10 +37,10 @@ describe('194 between frames on system walls (X7, X23)', () => {
     const [a, b] = v.textiles;
     expect(a.from).toEqual([MOUNT_OFFSET, MOUNT_OFFSET]);
     expect(b.from).toEqual([MOUNT_OFFSET, MOUNT_OFFSET]);
-    // Joined, but not a 92LTX: a frame on a wall is seen from one side only
+    // Joined, but not a 92LTX: the corner's outside is against the walls, it is seen only from inside
     expect(joinedEnds(v).get('t1')?.from).toBeDefined();
     expect(cornerEnds(v).get('t1')?.from).toBeUndefined();
-    expect([...textilePosts(v).values()]).toEqual([{ p: [MOUNT_OFFSET, MOUNT_OFFSET], ends: 2, forced: 'wall' }]);
+    expect([...textilePosts(v).values()]).toEqual([{ p: [MOUNT_OFFSET, MOUNT_OFFSET], ends: 2, forced: 'inside' }]);
     // Read back, each still spans from the other wall's line, as drawn
     expect(wallTextiles(v).map((t) => [t.from, t.width])).toEqual([[0, 2], [0, 1]]);
     expect(posts(v)).toEqual([]);
@@ -74,7 +74,7 @@ describe('194 between frames on system walls (X7, X23)', () => {
     expect(alone.parts.loose.find(([c]) => c === '520')?.[1]).toBe(2);
   });
 
-  it('an outside corner of system walls joins the frames on the outer faces on a 194, past the wall ends', () => {
+  it('an outside corner of system walls joins the frames on the outer faces in a seamless 92LTX, past the wall ends (Bjørn 12.12.2026)', () => {
     let v = createVariant('A', { width: 8, depth: 6, type: 'island' });
     v = paintWalls(paintWalls(v, [2, 2], [4, 2]), [2, 2], [2, 4]);
     const [h, w] = [v.walls.find((x) => x.from[1] === 2 && x.to[1] === 2)!, v.walls.find((x) => x.from[0] === 2 && x.to[0] === 2)!];
@@ -88,9 +88,15 @@ describe('194 between frames on system walls (X7, X23)', () => {
     v = withOnWall(v, [frame('a', h.id, 0, 2, { side: out(h, [0, -1]) }), frame('b', w.id, 0, 2, { side: out(w, [-1, 0]) })]);
     const c = 2 - MOUNT_OFFSET;
     expect(v.textiles.map((t) => (t.from[0] === c && t.from[1] === c) || (t.to[0] === c && t.to[1] === c))).toEqual([true, true]);
-    expect(posts194(v)).toEqual([{ p: [c, c], H: 2540, floor: true }]);
-    // The frame reaches past the wall's end to the post's face
-    expect(production(v, RULES, '').pieces[0].W).toBe(2000 - 15 + MOUNT_OFFSET * 1000 - 20);
+    // The outside of the corner is seen: a 92LTX, no 194
+    expect(posts194(v)).toEqual([]);
+    expect(posts(v)).toEqual([{ qty: 1, H: 2526 }]);
+    // Each frame reaches past the wall's end to the corner point, its rails stopping where the 92LTX's leg ends (X7)
+    const [pa, pb] = production(v, RULES, '').pieces;
+    expect([pa.corners, pb.corners]).toEqual([{ from: true, to: false }, { from: true, to: false }]);
+    expect([pa.railStart, pb.railStart]).toEqual([37, 37]);
+    // The 92LTX holds the corner end: one 520 left on each (X2)
+    expect(pa.parts.loose.find(([x]) => x === '520')?.[1]).toBe(1);
   });
 
   it('a T in the system wall: two inner corners, one on each side of the stem', () => {
