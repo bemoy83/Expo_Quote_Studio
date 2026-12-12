@@ -1,6 +1,6 @@
 // Byggeregel X23: the 194 post, a four-way coupling point for textile walls (Bjørn 6.12.2026). Where two textile walls
-// meet at a right angle they share a 92LTX, the textile running seamless round the outside. Where that is not wanted,
-// or where a door's jamb is the corner (a 92LTX has only textile slots, so hinges and header have nothing to hold), a
+// meet at a right angle with the corner's outside seen, they share a 92LTX, the textile running seamless round it.
+// Where the corner is seen only from inside, in a T or a cross, or where a door's jamb is the corner (a 92LTX has only textile slots, so hinges and header have nothing to hold), a
 // 194 stands there instead: 40 × 40 with a Flex channel and a whole flat face on each side, as tall as the textile, no
 // foot. Each frame ends against its face and is bolted to it (two through bolts, each in a 505), as the door's header.
 import { RECIPES, doorOpening } from '../../foga/recipes';
@@ -9,7 +9,7 @@ import { dirOf, leftOf, r3 } from '../geom';
 import { onFace, wallFaces } from '../flexFaces';
 import type { Point, Textile, Variant, Wall } from '../types';
 import { hasFabric } from './fill';
-import { builtEnds, freeTextiles, nodeEnds } from './mounts';
+import { builtEnds, freeTextiles, mountOf, nodeEnds, outFace } from './mounts';
 import { doorShift, wallAcross } from './doorShift';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
@@ -42,29 +42,40 @@ export const doorOut = (t: Pick<Textile, 'from' | 'to'>, d: { end: 'from' | 'to'
 const jambPoints = (v: Partial<Pick<Variant, 'textileDoors'>>): Point[] => (v.textileDoors ?? []).flatMap((d) => [d.from, d.to]);
 
 /** Why a corner cannot be a 92LTX and gets a 194 (Byggeregel X7, X23), or null where the seamless 92LTX may stand. */
-export type PostReason = 'wall' | 'oneSided' | 'height' | 'door' | 'tee';
+export type PostReason = 'inside' | 'height' | 'door' | 'tee';
 
 /** Stands run t against a system wall's face (a frame on a wall, X13)? Read as mounts.ts does, on the Flex faces. */
 const onWall = (walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>) => walls.some((w) => wallFaces(w).some((f) => f.host.kind === 'wall' && !!onFace(f, t)));
-
-/** Textile on both faces: the run is seen from both sides (a face «ingen duk», a lager's inside, is not). */
-const twoSided = (t: Textile) => hasFabric(t.a?.fill ?? 'print') && hasFabric(t.b?.fill ?? 'print');
 
 const perpendicular = (a: Pick<Textile, 'from' | 'to'>, b: Pick<Textile, 'from' | 'to'>) => {
   const [p, q] = [dirOf(a), dirOf(b)];
   return Math.abs(p[0] * q[0] + p[1] * q[1]) < 1e-6;
 };
 
+/** The face of run t on the outside of the corner it makes with a run leaving point p toward `far`: the face turned
+ *  away from that run. */
+const outerFace = (t: Pick<Textile, 'from' | 'to'>, p: Point, far: Point): 'a' | 'b' => {
+  const l = leftOf(dirOf(t));
+  return (far[0] - p[0]) * l[0] + (far[1] - p[1]) * l[1] > 0 ? 'b' : 'a';
+};
+
+/** Is face f of run t seen: textile on it, and not turned to the wall it is mounted on (X13). */
+function seen(walls: readonly Wall[], t: Textile, f: 'a' | 'b'): boolean {
+  if (!hasFabric(t[f]?.fill ?? 'print')) return false;
+  const m = mountOf(walls, t);
+  return !m || outFace(t, m.wall, m.side) === f;
+}
+
 /**
- * Byggeregel X7, X23 (Bjørn 8.12.2026): two runs ending in a right angle share a seamless 92LTX only where the corner is
- * seen from outside as well: both stand free on foot plates with textile on both faces, at the same height. A frame on
- * a wall, a face without textile (a lager's inside) or unequal heights give a 194 the frames end against (the 194 then
- * as tall as the lower one: it only links the two). Null where the 92LTX may stand.
+ * Byggeregel X7, X23 (Bjørn 12.12.2026): two runs ending in a right angle share a seamless 92LTX where the outside of
+ * the corner is seen: each run has textile on its face turned away from the other, and that face is not against a
+ * wall. A corner seen only from inside (frames in a system walls' inner corner, a frame running out from a frame on a
+ * wall, faces without textile outside) gets a 194, and so do unequal heights (as tall as the lower one: it only links
+ * the two). Null where the 92LTX may stand. `fa`, `fb`: each run's far end, as drawn.
  */
-function cornerReason(walls: readonly Wall[], a: Textile, b: Textile): PostReason | null {
+function cornerReason(walls: readonly Wall[], p: Point, a: Textile, fa: Point, b: Textile, fb: Point): PostReason | null {
   if (!perpendicular(a, b)) return null;
-  if (onWall(walls, a) || onWall(walls, b)) return 'wall';
-  if (!twoSided(a) || !twoSided(b)) return 'oneSided';
+  if (!seen(walls, a, outerFace(a, p, fb)) || !seen(walls, b, outerFace(b, p, fa))) return 'inside';
   if ((a.height ?? null) !== (b.height ?? null)) return 'height';
   return null;
 }
@@ -74,7 +85,8 @@ export interface TextilePost {
    *  from the wall's line, so a 194 between it and another run stands there, not on the drawn point). */
   p: Point;
   ends: number;
-  /** Why it must be a 194 (no 92LTX choice there); omitted where it is chosen (`Textile.posts`). */
+  /** Why it is a 194 and not a 92LTX: the engine's choice (Bjørn 9.12.2026, no switch); omitted for the two pieces of a
+   *  run split by a T whose branch has gone (`Textile.posts`). */
   forced?: PostReason;
 }
 
@@ -92,7 +104,7 @@ function crossing(a: Point, u: Point, b: Point, w: Point): Point | null {
 /**
  * Byggeregel X23: where the 194 posts stand, by the point the runs were drawn to (nodeEnds, Bjørn 8.12.2026: coupled by
  * what is drawn, never by where a profile happens to stand): where two or more textile walls end (a corner), and a run
- * ending there has chosen one (`Textile.posts`), a door's jamb is there, or the corner may not be a 92LTX
+ * ending there was split by a T (`Textile.posts`), a door's jamb is there, or the corner may not be a 92LTX
  * (`cornerReason`). Frames on counters never meet one (K24).
  */
 export function textilePosts(v: V): Map<string, TextilePost> {
@@ -123,7 +135,8 @@ function posts(v: V): Map<string, Post> {
       if (here.length > 2 || want.has(k)) want.set(k, 'tee');
       continue;
     }
-    const why = cornerReason(v.walls, a, b);
+    const far = (x: { t: Textile; e: 'from' | 'to' }) => end(x.t, x.e === 'from' ? 'to' : 'from');
+    const why = cornerReason(v.walls, end(a, here[0].e), a, far(here[0]), b, far(here[1]));
     if (why) want.set(k, why);
   }
   for (const p of jambPoints(v)) want.set(keyOf(p), 'door');
@@ -190,19 +203,3 @@ export const postRuns = (v: V): { p: Point; ids: string[] }[] => [...posts(v).va
 
 /** Every 194 with its drawn point's key and the run ends at it, which end of each (X23). */
 export const postMeets = (v: V): { key: string; meets: { id: string; e: 'from' | 'to' }[] }[] => [...posts(v)].map(([key, x]) => ({ key, meets: x.meets }));
-
-/** Byggeregel X23: a 194 at the corner p (`on`), or the seamless 92LTX again: set on every run ending there. */
-export function setTextilePost(v: Variant, p: Point, on: boolean): Variant {
-  const k = keyOf(p);
-  return {
-    ...v,
-    textiles: v.textiles.map((t) => {
-      const here = (['from', 'to'] as const).filter((e) => keyOf(t[e]) === k);
-      if (!here.length) return t;
-      const rest = (t.posts ?? []).filter((e) => !here.includes(e));
-      const posts = on ? [...rest, ...here] : rest;
-      const { posts: _p, ...base } = t;
-      return posts.length ? { ...base, posts } : base;
-    }),
-  };
-}

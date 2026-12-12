@@ -33,8 +33,7 @@ const ratioOf = (p: PillActions, id?: string | null) => findMotif(p.motifs, id ?
 
 /** Why a corner can only be a 194 (Byggeregler X7, X23), as the pill says it. */
 const WHY: Record<PostReason, string> = {
-  wall: 'ramme på vegg',
-  oneSided: 'en side uten duk',
+  inside: 'hjørnet ses bare innenfra',
   height: 'ulik høyde',
   door: 'dørkarm',
   tee: 'rammer møtes',

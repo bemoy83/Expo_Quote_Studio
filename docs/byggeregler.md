@@ -561,7 +561,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   *Bjørn 31.10.2026 · `rules.textile.inFrame` · kode `src/calc/textile/inFrame.ts` · test `src/calc/fabric.test.ts`*
 - **X4 Plass på veggen.** InFrame står aldri over en åpning og overlapper ikke en annen på samme side; det er
   kollisjonsdelen av X19, ingen egne forbud. Standvegg har bare innsiden, innervegg begge. To rammer på samme
-  flate kobles ikke sammen; to rammer på vegger i rett vinkel møtes i et 92LTX-hjørne (X7).
+  flate kobles ikke sammen; to rammer på vegger i rett vinkel kobles i hjørnet (X7).
   *Bjørn 30.10.2026 og 21.11.2026 · kode `src/domain/textile/inFrame.ts` · test `src/domain/decor.test.ts`*
 - **X5 På fotplater (frittstående).** Samme ramme som X2, på fotplater, med tekstil på begge sider (trykt, hvit, kundens egen eller ingen, X20), høyde fri som på vegg (X14, X18), minst
   like lang som korteste ramme (X17). Tegnes med samme verktøy som veggen og disken (Bjørn 14.11.2026: ett tegneverktøy, alle pensler på samme
@@ -577,26 +577,29 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   begge ender.
   *Bjørn 31.10.2026, skjøt 7.11.2026 · `RECIPES.textileFrame` · kode `src/calc/textile/free.ts`, `src/calc/textile/inFrame.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/fabric.test.ts`*
 - **X7 Hjørne.** To tekstilvegger som møtes ende mot ende i rett vinkel, kobles i hjørnet. Perfect-corner (92LTX,
-  kappet 2526 for full høyde, endelokk 7 mm under og over, ikke plukket) er forbeholdt sømløse, synlige utvendige
-  hjørner (Bjørn 8.12.2026): begge veggene står frittstående på fotplater, har duk på begge sider og samme høyde. Bare
-  der gir 92LTX sømløst hjørne både innvendig og utvendig. Alle andre hjørner får en stolpe 194 (X23), som uansett gir
-  et sømløst innvendig hjørne mellom to rammer i 90°: en ramme på systemvegg (sett fra én side), en side uten duk
-  («ingen duk», for eksempel innsiden av et lager, X20) eller ulik høyde (194-en tar da laveste høyde, den er bare et
-  bindeledd der rammene møtes). En 92LTX lager hjørner, aldri en T: en ende mot midt på en annen står bare der (X11).
-  Retningen respekteres: hjørnet er der to ender møtes, ikke der to vegger krysser.
+  kappet 2526 for full høyde, endelokk 7 mm under og over, ikke plukket) står der hjørnet er synlig utvendig (Bjørn
+  12.12.2026): hver ramme har duk på siden som vender bort fra den andre (hjørnets utside), og den siden står ikke mot
+  en vegg, og rammene er like høye. Da går duken sømløst rundt utsiden. Er hjørnet bare synlig innvendig, står en
+  stolpe 194 (X23), som gir et sømløst innvendig hjørne mellom to rammer i 90°: rammer i et innvendig hjørne av
+  systemvegger (utsiden står mot veggene), en frittstående vegg som går ut fra en ramme på vegg, eller ingen duk på
+  utsiden («ingen duk», X20). Innsiden avgjør ikke: et lager med «ingen duk» inni og duk utenpå får 92LTX i hjørnet
+  sitt. Ulik høyde gir også 194 (den tar da laveste høyde, den er bare et bindeledd der rammene møtes). En 92LTX lager
+  hjørner, aldri en T: i en T eller et kryss står alltid en 194 (X23). Retningen respekteres: hjørnet er der to ender
+  møtes, ikke der to vegger krysser.
   - *På systemvegger* kobles rammer i alle hjørner der de møtes: innvendig og utvendig hjørne, og på begge sider av en T
     i systemveggen (to innvendige hjørner), uansett høyde. Hjørnet kobles når hver ramme er tegnet helt til den andre
-    veggens linje, på flater som danner samme hjørne. Rammene løper til der senterlinjene krysses, der 194-en står
-    inntil begge stolpeflatene, og hver ramme stopper mot stolpens flate (X23). Ingen 520 trengs i den enden (X2). En
-    ramme alene i hjørnet stopper som før (X2). En frittstående vegg som møter en ramme på vegg ende mot ende, kobles
-    også på en 194.
+    veggens linje, på flater som danner samme hjørne. Rammene løper til der senterlinjene krysses. I et innvendig
+    hjørne står 194-en der, inntil begge stolpeflatene, og hver ramme stopper mot stolpens flate (X23). Rundt et
+    utvendig hjørne, med rammene på veggenes ytre flater, er hjørnet synlig utvendig, og rammene møtes i en 92LTX
+    utenfor veggenes hjørne. Ingen 520 trengs i den enden (X2). En ramme alene i hjørnet stopper som før (X2). En
+    frittstående vegg som møter en ramme på vegg ende mot ende, kobles etter samme regel.
   - En ramme med hjørneende er en kapplengde (X9).
   - Skinnene stopper der 92LTX-ens ben slutter: benet regnes fra ytterhjørnet, en halv rammedybde utenfor senterlinjen
     (37 mm fra hjørnepunktet med dagens mål). Duken på utsiden av hjørnet er en halv rammedybde lengre og på innsiden
     like mye kortere per hjørne. Målene regnes av profilene, aldri som faste tall.
   - En strek i forlengelsen blir samme vegg. 43TX er gjæret i rammens hjørner; mot en 92LTX er
     enden butt; en skinneskjøt er gjæret (X9, Bjørn 27.11.2026). Plukklisten på arbeidsordren sier hvilke lengder som har butte ender.
-  *Bjørn 31.10.2026, 6.11.2026, 8.11.2026, 21.11.2026 og 8.12.2026 · `RECIPES.textileFrame` · kode `src/domain/textile/corners.ts`, `src/domain/textile/posts.ts` (`cornerReason`), `src/domain/textile/mounts.ts` (`coupleCorners`), `src/calc/textile/free.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/corners.test.ts`, `src/calc/textile/posts.test.ts`*
+  *Bjørn 31.10.2026, 6.11.2026, 8.11.2026, 21.11.2026, 8.12.2026 og 12.12.2026 · `RECIPES.textileFrame` · kode `src/domain/textile/corners.ts`, `src/domain/textile/posts.ts` (`cornerReason`), `src/domain/textile/mounts.ts` (`coupleCorners`), `src/calc/textile/free.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/corners.test.ts`, `src/calc/textile/posts.test.ts`*
 - **X8 Føtter og stag.** Fotplate 740 under bunnskinnen etter S3 og S4; en 92LTX teller som støtte. Stagene er rammens
   egne (som X2) og står uavhengig av føttene: en fotplate har ikke stag.
   En fot i en fri ende står i flukt med rammeenden (200 mm inn for 740), resten jevnt fordelt. Under 1 m: én 730 midt på.
@@ -629,7 +632,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   skjøtebit annenhver. Skjøten og stagene ved den (X8) følger. Rammer på
   systemvegg bruker standardlengdene (X2). Tekstilpennen tegner i standardlengder (Bjørn 28.11.2026): uten Fin i hele
   meter c/c. En frittstående ramme lagres som streken, og kalkylen bygger rammen på den (Bjørn 29.11.2026: den mest
-  robuste løsningen, så strøk tegnet videre fra hverandre møtes i et 92LTX-hjørne, X7). En fri ende står halve
+  robuste løsningen, så strøk tegnet videre fra hverandre kobles i hjørnet, X7). En fri ende står halve
   sidetrekket og luften inn (15 mm), så 1 m blir 970 og 2 m 1970 uansett hvilken vei den ble tegnet, som en ramme som
   fyller 1 m av en vegg. En ende i et 92LTX-hjørne går til hjørnepunktet, butt mot 92LTX, og rammen er da kapp til
   92LTX får egne standardlengder. En ende mot en systemvegg eller en ramme på den stopper som i X11. Bredden bygges i
@@ -914,8 +917,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   oppfører seg likt, bare med ulike spenn mellom nodene), og et løst hjørne (X24) følger med. En side som er dels tekstil og dels
   systemvegg står. Rommet står i romlinjen på tilbudet med navn og areal.
   *Bjørn 6.12.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/roomGrips.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`, `src/ui/plan/roomGrip.test.ts`*
-- **X23 Stolpe 194.** Der tekstilvegger møtes i et 90°-hjørne og sømløs tekstil rundt utsiden ikke er meningen eller
-  mulig (X7), står en stolpe 194 i stedet for 92LTX (Bjørn 6.12.2026 og 8.12.2026): som 94, 40 × 40 med en Flex-kanal på
+- **X23 Stolpe 194.** Der tekstilvegger møtes i et 90°-hjørne som bare er synlig innvendig, eller ikke kan få 92LTX
+  (X7), står en stolpe 194 i stedet for 92LTX (Bjørn 6.12.2026, 8.12.2026 og 12.12.2026): som 94, 40 × 40 med en Flex-kanal på
   hver side, men med hel flat side, så 43TX ligger flatt mot den; et fireveis koblingspunkt. Den står sentrert på
   hjørnepunktet, like høy som den laveste rammen som ender der (Bjørn 8.12.2026), uten fot, og flukter med rammene: de
   står på fotplatenes tykkelse (5 mm), så stolpen står like høyt (Bjørn 6.12.2026); mellom rammer på systemvegger står
@@ -1041,7 +1044,7 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   hvert punkt (Bjørn 10.12.2026: én funksjon, to innganger). Knappen vises bare når rammen er koblet. På en tekstilvegg
   montert på vegg tar «Løsne» den av veggen med en gang, så den står fritt foran veggen (X13).
   Hvert hjørne der tekstilvegger møtes, har sin egen pille: klikk på hjørnet. Den sier om det er en 92LTX eller en 194
-  og hvorfor (ramme på vegg, en side uten duk, ulik høyde, dørkarm, rammer møtes), og har bryteren «Løs opp» / «Koble»
+  og hvorfor (hjørnet ses bare innenfra, ulik høyde, dørkarm, rammer møtes), og har bryteren «Løs opp» / «Koble»
   (X24).
   *Bjørn 20.11.2026, 21.11.2026 og 8.12.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/cornerJoin.ts` (`freeCorners`), `src/calc/textile/loosen.ts` (`loosenFrame`), `src/ui/plan/pill/wall.tsx`, `src/ui/plan/pointer/select.ts` · test `src/domain/joints.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/loose.test.ts`*
 - **M6 Grep på vegger og tekstilvegger.** Innervegger og frittstående tekstilvegger har de samme grepene som disker,
