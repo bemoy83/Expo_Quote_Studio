@@ -11,6 +11,7 @@
 import { outlineSide } from './outline';
 import { lengthOf as runLen, onStand, r3, samePoint } from './geom';
 import { sideAlongX, insideOf, type SideMove } from './areaGrips';
+import { covered, inLine, minus, ON, onSeg, wholeLine, type Seg } from './lines';
 import type { Rules } from '../rules/rules';
 import type { Door, FreeTextile, Point, TextileDoor, Variant, Wall } from './types';
 import { freeTextiles, mountedOn, wallTextiles, withOnFeet, withOnWall } from './textile/mounts';
@@ -24,65 +25,13 @@ import { nextId } from './ids';
 import { roomById, roomProfile, rooms, type RoomAt } from './areas';
 
 const EPS = 1e-6;
-/** How near a point must lie to a side to stand on it, m. */
-const ON = 1e-4;
 /** The grid system walls stand on (R7), m. */
 const GRID = 0.25;
-
-type Seg = [Point, Point];
-
-/** Is p on segment a–b, ends included (axis-aligned)? */
-function onSeg([a, b]: Seg, p: Point): boolean {
-  const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
-  const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
-  return p[0] >= x0 - ON && p[0] <= x1 + ON && p[1] >= y0 - ON && p[1] <= y1 + ON && (Math.abs(a[0] - b[0]) < EPS ? Math.abs(p[0] - a[0]) < ON : Math.abs(p[1] - a[1]) < ON);
-}
-
-/** The stretches of s the segments lying along it cover, as intervals along it, merged. */
-function cover(s: Seg, segs: Seg[]): [number, number][] {
-  const along = sideAlongX(s) ? 0 : 1;
-  const across = 1 - along;
-  const iv = segs
-    .filter(([a, b]) => Math.abs(a[across] - s[0][across]) < ON && Math.abs(b[across] - s[0][across]) < ON)
-    .map(([a, b]) => [Math.min(a[along], b[along]), Math.max(a[along], b[along])] as [number, number])
-    .sort((x, y) => x[0] - y[0]);
-  const out: [number, number][] = [];
-  for (const [a, b] of iv) {
-    const last = out[out.length - 1];
-    if (last && a <= last[1] + ON) last[1] = Math.max(last[1], b);
-    else out.push([a, b]);
-  }
-  return out;
-}
-
-/** How much of side s the segments lying along it cover, m. */
-function covered(s: Seg, segs: Seg[]): number {
-  const along = sideAlongX(s) ? 0 : 1;
-  const [lo, hi] = [Math.min(s[0][along], s[1][along]), Math.max(s[0][along], s[1][along])];
-  return cover(s, segs).reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, hi) - Math.max(a, lo)), 0);
-}
-
-/** The straight wall a side is part of: the side, and on along its line as far as what stands in line with it reaches
- *  (a wall running on past the room's corner moves whole, and what ends on it goes along). */
-function wholeLine(s: Seg, segs: Seg[]): Seg {
-  const along = sideAlongX(s) ? 0 : 1;
-  let [lo, hi] = [Math.min(s[0][along], s[1][along]), Math.max(s[0][along], s[1][along])];
-  for (const [a, b] of cover(s, segs)) {
-    if (b < lo - ON || a > hi + ON) continue;
-    [lo, hi] = [Math.min(lo, a), Math.max(hi, b)];
-  }
-  const c = s[0][1 - along];
-  const at = (t: number): Point => (along === 0 ? [t, c] : [c, t]);
-  return [at(lo), at(hi)];
-}
 
 /** Same direction (not turned round by the move) and along an axis. */
 const kept = (a: Seg, b: Seg) =>
   (Math.abs(b[0][0] - b[1][0]) < EPS || Math.abs(b[0][1] - b[1][1]) < EPS) && (a[1][0] - a[0][0]) * (b[1][0] - b[0][0]) + (a[1][1] - a[0][1]) * (b[1][1] - b[0][1]) > 0;
 
-/** Do the two segments lie on one line (axis-aligned)? */
-const inLine = ([a, b]: Seg, [c, d]: Seg) =>
-  Math.abs(a[0] - b[0]) < EPS ? [c, d].every((p) => Math.abs(p[0] - a[0]) < EPS) : [c, d].every((p) => Math.abs(p[1] - a[1]) < EPS);
 const lengthOf = ([from, to]: Seg) => runLen({ from, to });
 const onGrid = (p: Point) => p.every((x) => Math.abs(x / GRID - Math.round(x / GRID)) < 1e-6);
 
@@ -98,24 +47,6 @@ function near(s: Seg, p: Point, reach: number): Point | null {
 /** Does another room have a stretch of side s on its rim? */
 function sharedWith(others: RoomAt[], s: Seg): boolean {
   return others.some((o) => o.area.outline.some((_, i) => covered(s, [outlineSide(o.area.outline, i) as Seg]) > ON));
-}
-
-/** Segment s with the stretches `by` covers along it taken out. */
-function minus(s: Seg, by: Seg[]): Seg[] {
-  const along = sideAlongX(s) ? 0 : 1;
-  const flip = s[0][along] > s[1][along];
-  const [lo, hi] = [Math.min(s[0][along], s[1][along]), Math.max(s[0][along], s[1][along])];
-  const c = s[0][1 - along];
-  const at = (t: number): Point => (along === 0 ? [t, c] : [c, t]);
-  const out: Seg[] = [];
-  let from = lo;
-  for (const [a, b] of cover(s, by)) {
-    if (b <= from + ON || a >= hi - ON) continue;
-    if (a > from + ON) out.push([at(from), at(a)]);
-    from = Math.max(from, b);
-  }
-  if (hi > from + ON) out.push([at(from), at(hi)]);
-  return out.map(([a, b]) => (flip ? [b, a] : [a, b]));
 }
 
 /** One side moved: `shift` across it. */
