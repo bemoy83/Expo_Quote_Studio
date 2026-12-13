@@ -44,7 +44,7 @@ kostgrunnlaget). Regel og kilde føres i `docs/byggeregler.md`.
 (`plan/quick/parts.tsx`) er bryteren i pennenes hurtigvalg og i pillene til rom og takdrager; planen gir den til pekeren
 som `PointerCtx.fine`, 3D som `PointerProps.fine`. Den gjelder som Shift.
 
-**Grep på noe valgt (felles grepsystem):** stegene og letingen etter lengste lovlige steg er i `domain/grips.ts`.
+**Grep på noe valgt (felles grepsystem):** stegene og letingen etter lengste lovlige steg er i `domain/grips.ts` (`furthest` i hele steg fra der det står, `gridMoves`/`furthestOf` når draget skal lande på rutenettet, som rommets flytt, R5).
 Hva som har grep (rom R8, disk K14), hvor de står og hva et drag lagrer, står i `ui/plan/grips.ts` (`GripOn`, `gripsOf`, `dragGrip`, `gripHint`):
 nytt objekt med grep legges til der, med en ren domenefunksjon som gir objektet etter draget (som `gripPodium` i
 `domain/podiumGrips.ts` og `gripRoom` i `domain/roomGrips.ts`). Resten er felles: treff `hits.grips`/`hits.gripAt`, draget `plan/pointer/grip.ts` (Velg i

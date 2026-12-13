@@ -50,12 +50,8 @@ export function furthestOf<T>(xs: readonly number[], ys: readonly number[], at: 
  * steps back toward 0, so a drag stopped one way still goes the other. Null when not even (0, 0) is accepted.
  */
 export function furthest<T>(na: number, nb: number, at: (a: number, b: number) => T | null): { a: number; b: number; value: T } | null {
-  for (const a of toward0(na))
-    for (const b of toward0(nb)) {
-      const value = at(a, b);
-      if (value !== null) return { a, b, value };
-    }
-  return null;
+  const r = furthestOf(toward0(na), toward0(nb), at);
+  return r && { a: r.x, b: r.y, value: r.value };
 }
 
 /** An end of a straight run (a wall, a textile wall): its `from` or its `to`. */
