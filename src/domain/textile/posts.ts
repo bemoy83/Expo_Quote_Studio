@@ -6,7 +6,6 @@
 import { RECIPES, doorOpening } from '../../foga/recipes';
 import { nodeReach } from '../../foga/nodes';
 import { dirOf, leftOf, r3 } from '../geom';
-import { onFace, wallFaces } from '../flexFaces';
 import type { Point, Textile, Variant, Wall } from '../types';
 import { hasFabric } from './fill';
 import { builtEnds, freeTextiles, mountOf, nodeEnds, outFace } from './mounts';
@@ -44,8 +43,8 @@ const jambPoints = (v: Partial<Pick<Variant, 'textileDoors'>>): Point[] => (v.te
 /** Why a corner cannot be a 92LTX and gets a 194 (Byggeregel X7, X23), or null where the seamless 92LTX may stand. */
 export type PostReason = 'inside' | 'height' | 'door' | 'tee';
 
-/** Stands run t against a system wall's face (a frame on a wall, X13)? Read as mounts.ts does, on the Flex faces. */
-const onWall = (walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>) => walls.some((w) => wallFaces(w).some((f) => f.host.kind === 'wall' && !!onFace(f, t)));
+/** Stands run t against a system wall's face (a frame on a wall, X13)? */
+const onWall = (walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>) => !!mountOf(walls, t);
 
 const perpendicular = (a: Pick<Textile, 'from' | 'to'>, b: Pick<Textile, 'from' | 'to'>) => {
   const [p, q] = [dirOf(a), dirOf(b)];
