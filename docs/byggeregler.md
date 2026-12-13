@@ -502,10 +502,11 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   rommet, blir stående (Bjørn 11.12.2026).
   *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/joints.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`*
 - **R5 Steg.** Uten Shift flyttes og strekkes rommet i hele meter fra der det står; med Shift, eller «Fin» i rommets
-  pille, i 250, i planen og i 3D. Et rom med tekstildør har også «Fri» (10 mm), siden tekstilvegger er frie lengder
+  pille, i 250, i planen og i 3D. Et drag i planen flytter rommet til hele meter på rutenettet: står det utenfor etter
+  Fin, er første steg til nærmeste linje, så det kan settes inntil en vegg igjen uten Fin (Bjørn 13.12.2026). Et rom med tekstildør har også «Fri» (10 mm), siden tekstilvegger er frie lengder
   (X22). En dør på en side som ikke flyttes, beholder plassen sin (D8); døren går bare med når siden den står langs, eller
   veggen den står i, flyttes hel. En dør blir aldri bredere eller smalere av et grep.
-  *Bjørn 14.11.2026 og 11.12.2026 · kode `src/domain/roomGrips.ts`, `src/domain/roomSides.ts`, `src/domain/outline.ts` · test `src/ui/plan/roomGrip.test.ts`, `src/domain/roomSides.test.ts`*
+  *Bjørn 14.11.2026, 11.12.2026 og 13.12.2026 · kode `src/domain/roomGrips.ts`, `src/domain/roomSides.ts`, `src/domain/outline.ts`, `src/domain/grips.ts` (`gridMoves`), `src/ui/drag.ts` · test `src/ui/plan/roomGrip.test.ts`, `src/domain/roomSides.test.ts`, `src/ui/drag.test.ts`*
 - **R6 Vegg langs en vegg.** Ligger en vegg på samme linje som en annen vegg med andre modulgrenser, bygges bare
   strekningen som mangler, regnet etter hvor veggene står og ikke etter modulene. Det som bygges av en modul som bare
   delvis mangler, er en del av den modulen med egen stolpe (V10).

@@ -25,6 +25,26 @@ export const toward0 = (n: number): number[] => Array.from({ length: Math.abs(n)
 /** How many whole steps of `step` a travel `d` makes, the nearest. */
 export const stepsOf = (d: number, step: number): number => Math.round(d / step);
 
+/** The moves of a thing standing at `at` (a corner of it, along one axis) that land it on the grid of `step`: the one
+ *  nearest `at + d`, then one step at a time back toward where it stands, ending on 0 (Bjørn 13.12.2026: a room moved
+ *  off the metres with Fin goes back onto them without Fin). On the grid already, the same as `toward0(stepsOf)`. */
+export function gridMoves(at: number, d: number, step: number): number[] {
+  const first = r3(Math.round((at + d) / step) * step - at);
+  const out: number[] = [];
+  for (let m = first; Math.abs(m) > 1e-6 && Math.sign(m) === Math.sign(first); m = r3(m - Math.sign(first) * step)) out.push(m);
+  return [...out, 0];
+}
+
+/** As `furthest`, over the moves each way listed (`gridMoves`), first to last. */
+export function furthestOf<T>(xs: readonly number[], ys: readonly number[], at: (x: number, y: number) => T | null): { x: number; y: number; value: T } | null {
+  for (const x of xs)
+    for (const y of ys) {
+      const value = at(x, y);
+      if (value !== null) return { x, y, value };
+    }
+  return null;
+}
+
 /**
  * The furthest steps toward (na, nb) that `at` accepts (it returns null when not): na first, each way from the pointer's
  * steps back toward 0, so a drag stopped one way still goes the other. Null when not even (0, 0) is accepted.

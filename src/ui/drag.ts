@@ -4,7 +4,8 @@ import { moveTextileGroup } from '../domain/joints'
 import { counterMountDrag, groupMountDrag, mountDrag, moveCornerGroup, type RunSize } from '../domain/textile/mount'
 import { mm } from './format'
 import { textileStep } from '../domain/textile/free'
-import { furthest, stepsOf } from '../domain/grips'
+import { furthest, furthestOf, gridMoves } from '../domain/grips'
+import { rooms } from '../domain/areas'
 import { moveInnerBeam, shiftInnerBeam, type Run } from '../domain/innerBeams'
 import { settleAll, settleObject } from '../domain/objects'
 import { moveRoom } from '../domain/roomSides'
@@ -172,8 +173,10 @@ export const roomDrag = (id: string, p0: { x: number; y: number }, v0: Variant, 
  *  furthest step each way that it can go. */
 export function dragRoom(d: RoomDrag, q: { x: number; y: number }, onEdit: Edit, onCheckpoint: () => void) {
   const step = d.fine ? CELL : 1
-  const r = furthest(stepsOf(q.x - d.p0.x, step), stepsOf(q.y - d.p0.y, step), (a, b) => (a || b ? moveRoom(d.v0, rules, d.id, a * step, b * step) : null))
-  const key = r ? `${r.a},${r.b}` : '0,0'
+  // Onto the grid of the step: a room moved off the metres with Fin lands on them again without (Bjørn 13.12.2026)
+  const [ox, oy] = rooms(d.v0).find((r) => r.room.id === d.id)?.area.outline[0] ?? [0, 0]
+  const r = furthestOf(gridMoves(ox, q.x - d.p0.x, step), gridMoves(oy, q.y - d.p0.y, step), (a, b) => (a || b ? moveRoom(d.v0, rules, d.id, a, b) : null))
+  const key = r ? `${r.x},${r.y}` : '0,0'
   if (key === d.last) return
   if (!d.moved) onCheckpoint()
   d.moved = true
