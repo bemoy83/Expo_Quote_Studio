@@ -135,6 +135,9 @@ function posts(v: V): Map<string, Post> {
       if (here.length > 2 || want.has(k)) want.set(k, 'tee');
       continue;
     }
+    // A corner of two: the engine alone chooses (X7). A 194 mark from a T (`Textile.posts`) counts only in line, so one
+    // carried along by a frame that has left the T (a room moved out of a corner, Bjørn 13.12.2026) does not stay
+    want.delete(k);
     const far = (x: { t: Textile; e: 'from' | 'to' }) => end(x.t, x.e === 'from' ? 'to' : 'from');
     const why = cornerReason(v.walls, end(a, here[0].e), a, far(here[0]), b, far(here[1]));
     if (why) want.set(k, why);
