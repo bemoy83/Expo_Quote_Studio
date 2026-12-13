@@ -1,7 +1,7 @@
 // Byggeregel X21, X23 (Bjørn 8.12.2026, 9.12.2026): a textile wall drawn off a frame on a stand wall. A door in the
 // corner wins: it stands its own 194 against the wall where the frame ended, and the frame on the wall ends at the
-// 194's face, as does the textile wall in line with the door. The pen never turns the wall back on itself, never lays a
-// door along the frame, and puts no 194 in the middle of a frame on the wall.
+// 194's face, as does the textile wall in line with the door. The pen never turns the wall back on itself and never lays
+// a door along the frame; a door to the middle of a frame on the wall splits it there, as a wall does (13.12.2026).
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../rules/rules';
 import { createVariant } from '../variant';
@@ -81,8 +81,8 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     expect(textileDoorEnd(v, { x: 0.05, y: 1.5 })?.id).toBeUndefined();
     expect(textileDoorEnd(v, { x: 1.5, y: 1 })?.id).toBe('end:ft1:to:0');
   });
-  it('is not put on open floor through the frame', () => {
-    expect(textileDoorFloor(lShape(1), { x: 0.5, y: 2 })).toBeUndefined();
+  it('on open floor out from the middle of the frame, it is a T: the frame is split there (Bjørn 13.12.2026)', () => {
+    expect(textileDoorFloor(lShape(1), { x: 0.5, y: 2 })?.id).toBe('floor:0:2:h');
   });
 });
 
@@ -136,12 +136,18 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     expect(res.production.textilePosts.filter((x) => x.p[0] === 1 && x.p[1] === 0.04)).toEqual([{ p: [1, 0.04], H: 2540, floor: true }]);
     expect(res.bom.lines.find((l) => l.artnr === '876 750 93')).toBeUndefined();
   });
-  it('no 194 in the middle of a frame on the wall', () => {
+  it('a door to the middle of a frame on the wall is a T: the frame is split there, both pieces on the door’s 194 (Bjørn 13.12.2026)', () => {
     const r = drawTextile(lager(), RULES, [2.5, 2], [2.5, 1.04], { x: 2.5, y: 2 }, 'free');
     if ('error' in r) throw new Error(r.error);
     const id = 'free' in r ? r.free.id : '';
     expect(id).not.toBe('');
-    expect(placeTextileDoor(r.v, RULES, `end:${id}:to:0`, [2.5, 0.5])).toHaveProperty('error');
+    const d = placeTextileDoor(r.v, RULES, `end:${id}:to:0`, [2.5, 0.5]);
+    if ('error' in d) throw new Error(d.error);
+    const s = settle(d.v, () => 0);
+    // The frame on the back wall, 1–4 m, is two now, meeting at the door's point
+    const back = s.textiles.filter((t) => t.from[1] === 0.04 && t.to[1] === 0.04).map((t) => [t.from[0], t.to[0]].sort((x, y) => x - y));
+    expect(back).toHaveLength(2);
+    expect(back.some(([, hi]) => hi < 2.5) && back.some(([lo]) => lo > 2.5)).toBe(true);
   });
   it('is read as a room with the stand walls as sides', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
