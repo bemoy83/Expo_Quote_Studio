@@ -967,8 +967,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   194 mellom rammer (over). Rammen ender mot 194-ens side og boltes til den (to bolter, hver i en 505), og 194-en står på
   gulvet uten fotplate. Egen 194 på fotplate får døren bare der ingenting kobles til punktet. Ingen ramme står inn i en
   annen ramme eller stolpe (Bjørn 8.12.2026): en ramme på veggen ved 194-en bygges så lang som det ledige spennet.
-  Spennet regnes av hvor stolpen står og hvor bred den er, ikke av et fast mål; står 194-en midt foran en ramme,
-  avvises døren. Rommet leses av det tegnede, med standveggene som sider (X22).
+  Spennet regnes av hvor stolpen står og hvor bred den er, ikke av et fast mål. Står 194-en midt foran en ramme på
+  veggen, er det en T som når en vegg tegnes dit (X11, Bjørn 13.12.2026): rammen deles i punktet, og begge delene og
+  døren kobles på 194-en, også når døren settes ut fra en fri ende og svinges mot veggen. Rommet leses av det tegnede, med standveggene som sider (X22).
   **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm
