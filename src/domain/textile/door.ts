@@ -388,16 +388,25 @@ export function textileDoorFloor(
 
 /** Can a door stand alone from → to: on the stand, nothing in its module but what ends on its points, no other door's
  *  module over it, and a post to hang on at each point (a Flex post, or open floor for a 194). */
-function freeDoorFits(v: DoorScene & Pick<Variant, 'stand'>, from: Point, to: Point): boolean {
-  if (!onStand(v.stand, from, to)) return false;
+function freeDoorFits(v0: DoorScene & Pick<Variant, 'stand'>, from: Point, to: Point): boolean {
+  if (!onStand(v0.stand, from, to)) return false;
+  // Drawn to the middle of a frame on a wall it is a T, as a wall drawn there: read what stands as it will be
+  const v = asWithDoor(v0 as Variant, from, to);
   const seg = { from, to };
   if (!runsClear(v, from, to)) return false;
   // Nothing of it in a frame on a system wall or a counter, not even its ends
   if (!fixedRuns(v).every((r) => contact(r, seg).kind === 'none')) return false;
-  if (!spanClear(from, to, v.walls.flatMap((w) => wallModules(w).map((m): Seg => [m.a, m.b])), { tees: false })) return false;
-  if (textileDoors(v).some((d) => { const k = contact(drawnOpening(d), seg); return k.kind !== 'none' && !(k.kind === 'line' && k.touchOnly); })) return false;
+  // Nor in a system wall, but with a point on a wall's line across it: there the door's own 194 stands against the wall,
+  // 40 mm out, or is the coupling of a frame on the wall that ends there (X23, Bjørn 13.12.2026: a door has its own
+  // 194s and only uses a coupling point that is there already)
   const u = dirOf(seg);
-  return ([[from, [-u[0], -u[1]]], [to, u]] as [Point, Point][]).every(([p, o]) => flexJambAt(v, p, o) || clearOfWalls(v, p));
+  const ends: [Point, Point][] = [[from, [-u[0], -u[1]]], [to, u]];
+  const across = ends.filter(([p, o]) => wallAcross(v, p, o)).map(([p]) => p);
+  if (across.length && !doorShift(v, freeTextiles(v), seg)) return false;
+  const walls = v.walls.flatMap((w) => wallModules(w).map((m): Seg => [m.a, m.b])).filter(([a, b]) => !across.some((p) => distToSegment({ x: p[0], y: p[1] }, a, b) < 1e-4));
+  if (!spanClear(from, to, walls, { tees: false })) return false;
+  if (textileDoors(v).some((d) => { const k = contact(drawnOpening(d), seg); return k.kind !== 'none' && !(k.kind === 'line' && k.touchOnly); })) return false;
+  return ends.every(([p, o]) => flexJambAt(v, p, o) || across.includes(p) || clearOfWalls(v, p));
 }
 
 /** Byggeregel X21: the door put on open floor at `id` (textileDoorFloor), turned toward `aim`. */
@@ -468,6 +477,12 @@ export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within =
   return undefined;
 }
 
+/** v as it will stand once a door from → to is there: a frame on a system wall it is drawn to the middle of split at
+ *  the point, as a wall drawn there splits it (Bjørn 13.12.2026, splitFramesAtTees). */
+function asWithDoor<V extends Variant>(v: V, from: Point, to: Point): V {
+  return { ...v, textiles: splitFramesAtTees({ ...v, textileDoors: [...(v.textileDoors ?? []), { id: '', from, to }] }, RULES).textiles };
+}
+
 /** The door out from run t's free end `end`, turned `turn`, as it would stand: its opening. Nothing may stand in the
  *  door module but what ends at its first point; its other point may be on a system wall's line across it, where its
  *  own 194 stands against the wall and the door is built back from it (X23, doorShift.ts). */
@@ -476,9 +491,8 @@ function endDoor(v: Variant, t: FreeTextile, end: 'from' | 'to', turn: 0 | 1 | -
   const o = doorOut(t, { end, turn });
   const c: Point = pointOut(p, o, doorModule());
   const seg = { from: p, to: c };
-  // Drawn to the middle of a frame on a wall it is a T, as a wall drawn there (Bjørn 13.12.2026): the frame is split at
-  // the point (splitFramesAtTees), so what stands is read as it will be once the door is there
-  v = { ...v, textiles: splitFramesAtTees({ ...v, textileDoors: [...(v.textileDoors ?? []), { id: '', from: p, to: c }] }, RULES).textiles };
+  // Drawn to the middle of a frame on a wall it is a T, as a wall drawn there: read what stands as it will be
+  v = asWithDoor(v, p, c);
   const runs = freeTextiles(v);
   // A wall across its far point only: the door stands against it
   const across = wallAcross(v, c, o);

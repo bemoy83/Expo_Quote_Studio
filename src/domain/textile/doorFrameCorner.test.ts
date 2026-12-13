@@ -81,8 +81,8 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     expect(textileDoorEnd(v, { x: 0.05, y: 1.5 })?.id).toBeUndefined();
     expect(textileDoorEnd(v, { x: 1.5, y: 1 })?.id).toBe('end:ft1:to:0');
   });
-  it('is not put on open floor through the frame', () => {
-    expect(textileDoorFloor(lShape(1), { x: 0.5, y: 2 })).toBeUndefined();
+  it('on open floor out from the middle of the frame, it is a T: the frame is split there (Bjørn 13.12.2026)', () => {
+    expect(textileDoorFloor(lShape(1), { x: 0.5, y: 2 })?.id).toBe('floor:0:2:h');
   });
 });
 

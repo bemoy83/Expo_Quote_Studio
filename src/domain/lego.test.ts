@@ -286,4 +286,26 @@ describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 
     expect(out.textiles.filter((t) => Math.abs(t.from[1] - 0.04) < 1e-6 && Math.abs(t.to[1] - 0.04) < 1e-6)).toHaveLength(2);
     expect([...textilePosts(out).values()].find((p) => p.forced === 'door')).toMatchObject({ p: [1, 0.04], ends: 2 });
   });
+  it('a door alone on the floor, drawn out from the frame mid-felt, splits it there too: its 194 is the frame’s coupling; without a frame its own 194 stands against the wall', () => {
+    const v = withOnWall(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), [{ id: 'b', wallId: 'side-back', from: 0, width: 4 }]);
+    // With Fin (250): across the back wall, its point midway between the posts at 1 and 2 m
+    const target = textileDoorFloor(v, { x: 1.5, y: 0.45 }, 'standard');
+    expect(target?.id).toBe('floor:1.5:0:v');
+    const r = placeTextileDoor(v, RULES, target!.id, [1.5, 0.45], 'standard');
+    if ('error' in r) throw new Error(r.error);
+    const out = settle(r.v, () => 0);
+    const [d] = textileDoors(out);
+    expect(doorBuilt(d)).toBe(true);
+    expect(out.textiles.filter((t) => Math.abs(t.from[1] - 0.04) < 1e-6 && Math.abs(t.to[1] - 0.04) < 1e-6)).toHaveLength(2);
+    expect([...textilePosts(out).values()].find((p) => p.forced === 'door' && p.ends === 2)?.p).toEqual([1.5, 0.04]);
+    // On a Flex post the frame covers, in whole metres, the same
+    expect(textileDoorFloor(v, { x: 1.05, y: 0.45 })?.id).toBe('floor:1:0:v');
+    // Without a frame on the wall the door stands its own 194 against the wall, 40 mm out (Bjørn 13.12.2026)
+    const bare = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
+    const own = placeTextileDoor(bare, RULES, textileDoorFloor(bare, { x: 1.5, y: 0.45 }, 'standard')!.id, [1.5, 0.45], 'standard');
+    if ('error' in own) throw new Error(own.error);
+    const [o] = textileDoors(settle(own.v, () => 0));
+    expect(doorBuilt(o)).toBe(true);
+    expect(o.own).toContainEqual([1.5, 0.04]);
+  });
 });

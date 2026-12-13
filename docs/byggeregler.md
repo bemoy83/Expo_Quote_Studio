@@ -950,7 +950,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   der, på en fotplate 750 med søylen 795 i senterkanalen (som 94), like høy som veggen. Tekstildør-pennen finner da
   også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
-  Står punktet på en systemvegg midt i et felt, får døren ingen egen stolpe (ikke bygget).
+  Står punktet på en systemvegg midt i et felt, står den egne 194-en mot veggen (se «194 mot veggen»): en dør har
+  alltid egne 194 som karmer, og bruker bare et koblingspunkt som finnes der fra før (Bjørn 13.12.2026).
   **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): tegnes døren fra en fri ende til en systemveggs linje, står
   den egne 194 med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Tegningen står der
   den ble tegnet, på rutenettet; byggelaget flytter det som bygges 40 mm tilbake fra veggen (Bjørn 8.12.2026: planen
@@ -973,7 +974,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   **Dør som står alene** (Bjørn 6.12.2026: brukeren står fritt i rekkefølgen på hva som tegnes): pennen setter også
   døren på åpent gulv, som Flex-døra på en tom standkant, med samme forhåndsvisning og sikte før slipp. Linjen er
   rutelinjen nærmest pekeren, langs eller på tvers, og modulen sentreres på pekeren i hele meter, 250 med Fin og 10 mm
-  med Fri. Hver karm er en Flex-stolpe der, ellers en egen 194 på fotplate. Ingenting kan stå i modulen, og den må stå
+  med Fri. Hver karm er en Flex-stolpe der, ellers en egen 194 på fotplate; et punkt på en systemveggs linje får sin
+  egen 194 mot veggen, eller deler 194-en med en ramme på veggen som deles der (X11, Bjørn 13.12.2026). Ingenting kan stå i modulen, og den må stå
   på standen. Tegnes en tekstilvegg som ender i et av dørens punkter, i linje eller i hjørne, er den karmen der fra da
   av; døren er den samme seksjonen, med samme slag, hengsel og dekor. Tas veggen bort, står døren alene igjen. Pillen sier «frittstående», og Delete tar
   døren bort.
