@@ -1,12 +1,21 @@
 // The steps every grip shares (domain/grips.ts).
 import { describe, expect, it } from 'vitest';
-import { furthest, stepsOf, toward0, turnOf } from './grips';
+import { furthest, gridMoves, stepsOf, toward0, turnOf } from './grips';
 
 describe('grips', () => {
   it('measures a turn round a middle clockwise in the plan, the short way round', () => {
     expect(turnOf([0, 0], [1, 0], [0, 1])).toBeCloseTo(90);
     expect(turnOf([0, 0], [1, 0], [0, -1])).toBeCloseTo(-90);
     expect(turnOf([0, 0], [-1, 0.01], [-1, -0.01])).toBeCloseTo(1.15, 1);
+  });
+
+  it('moves onto the grid of the step: from off it the nearest line first, back toward where it stands (Bjørn 13.12.2026)', () => {
+    expect(gridMoves(0.25, -0.3, 1)).toEqual([-0.25, 0]);
+    expect(gridMoves(0.25, 0.8, 1)).toEqual([0.75, 0]);
+    expect(gridMoves(0.25, 2.1, 1)).toEqual([1.75, 0.75, 0]);
+    // On the grid already: whole steps, as toward0
+    expect(gridMoves(1, -2.2, 1)).toEqual([-2, -1, 0]);
+    expect(gridMoves(0.5, 0.3, 0.25)).toEqual([0.25, 0]);
   });
 
   it('counts down toward 0 either way', () => {
