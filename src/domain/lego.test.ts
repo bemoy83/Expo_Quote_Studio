@@ -11,6 +11,7 @@ import { groupOf } from './joints';
 import { addRoom, RECT_SIDE } from './rooms';
 import { DOOR } from '../catalog/defaultCatalog';
 import { freeTextiles } from './textile/mounts';
+import { textilePosts } from './textile/posts';
 import { cover, type Seg } from './lines';
 import type { Point, Variant } from './types';
 import { RULES } from '../rules/rules';
@@ -188,6 +189,18 @@ describe('Eksempel 3: rom flyttet ut av hjørnet og tilbake', () => {
       noOverlaps(back);
     });
   }
+  it('moved out with the 194 marks of the T it stood in: its corners are the engine’s again, a 92LTX outside (Bjørn 13.12.2026)', () => {
+    // The left wall split by the room's side in a T, as the pen leaves it: each piece marked for the 194 there
+    const marked: Variant = {
+      ...corner,
+      textiles: corner.textiles.map((t) => (t.id === 'l1' ? { ...t, posts: ['to' as const] } : t.id === 'l2' || t.id === 'bot' ? { ...t, posts: ['from' as const] } : t)),
+    };
+    expect(textilePosts(marked).get('0,1')).toMatchObject({ forced: 'tee' });
+    const out = moveRoom(marked, RULES, 'r1', 1, 1)!;
+    // The two corners away from the door are seen from outside: no 194 there
+    expect(textilePosts(out).has('1,1')).toBe(false);
+    expect(textilePosts(out).has('1,2')).toBe(false);
+  });
   it('a loose room is set against a wall: the wall is its side, and keeps its textile at its new size', () => {
     const loose = withRoom({
       ...island,

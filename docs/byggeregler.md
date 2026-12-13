@@ -931,7 +931,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   Er hjørnet en karm for en tekstildør, er det alltid 194: 92LTX har bare tekstilspor, så hengsler og overstykke har
   ingenting å feste i. Der står bladet i hengsel 400 og overstykket boltes i stolpens kanal, og dørmodulen er fortsatt
   1000 c/c mellom tegnede punkter. En 194 i en T eller i linje lagres på rammenes ender (`Textile.posts`), så den
-  følger med når de flyttes.
+  følger med når de flyttes. Merket gjelder bare i linje: der to ender møtes i hjørne, velger motoren alltid selv (X7),
+  også når en ramme har tatt med seg merket fra en T (et rom flyttet ut av hjørnet, Bjørn 13.12.2026).
   **T og kryss** (Bjørn 6.12.2026: stolpen er et fireveis koblingspunkt): tegnes en tekstilvegg til midten av en annen,
   eller tvers over den, deles veggen som går gjennom i punktet, og alle endene der står mot en 194 (en 92LTX lager
   bare hjørner). Tre eller flere ender i ett punkt står alltid på en 194. Det gjelder også en ramme på systemvegg (X11).
