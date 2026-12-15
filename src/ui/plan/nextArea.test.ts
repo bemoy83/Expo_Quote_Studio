@@ -4,6 +4,7 @@ import { calc } from '../../calc/calc';
 import { DOOR } from '../../catalog/defaultCatalog';
 import { drawOpening } from '../../domain/doors';
 import { paintWalls } from '../../domain/edit';
+import { addTextile } from '../../domain/textile/inFrame';
 import { createVariant } from '../../domain/variant';
 import { editResult } from '../edits';
 import { applyFloor, floorAction } from '../../domain/floor/brush';
@@ -97,6 +98,19 @@ describe('changedAreas', () => {
     const a = changedAreas(state(v), state(next));
     expect(a.textile.clip.some((b) => inside(b, 2, 2.95))).toBe(true);
     expect(a.textile.mask.some((b) => inside(b, 2, 2.95))).toBe(true);
+  });
+
+  it('a new run 1 m from another dims neither that run nor the textile on the stand wall behind it', () => {
+    // Bjørn 15.12.2026: a room's side from the stand wall, and a new run drawn 1 m past its end
+    const s = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
+    const left = s.walls.find((w) => w.from[0] === 0 && w.to[0] === 0)!;
+    const onWall = addTextile(s, rules, left.id, 1, 1.5) ?? addTextile(s, rules, left.id, -1, 1.5);
+    const v: Variant = { ...onWall!.v, textiles: [...onWall!.v.textiles, { id: 'f1', from: [0, 1], to: [1, 1] }] };
+    const next: Variant = { ...v, textiles: [...v.textiles, { id: 'f2', from: [2, 1], to: [2, 2] }] };
+    const a = changedAreas(state(v), state(next));
+    expect(a.textile.mask).toEqual([]);
+    for (const [x, y] of [[0.5, 1], [0.05, 1.2]]) expect(a.textile.clip.some((b) => inside(b, x, y))).toBe(false);
+    expect(a.textile.clip.some((b) => inside(b, 2, 1.5))).toBe(true);
   });
 
   it('a free-standing textile run out of reach of the change is left alone', () => {
