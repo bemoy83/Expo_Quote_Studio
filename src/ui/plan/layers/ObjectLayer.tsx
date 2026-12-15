@@ -9,7 +9,7 @@ import { lineOf } from '../../../domain/podiumSections'
 import { counterBuildOf, toPlan } from '../../../domain/counterShape'
 import { RECIPES } from '../../../foga/recipes'
 import { counterRal, objectBoxes, objectFootprint } from '../../../domain/objects'
-import type { Motif, PlacedObject, Variant } from '../../../domain/types'
+import type { Motif, PlacedObject } from '../../../domain/types'
 import { podiumDecals, podiumPrints } from '../../../domain/podiumDecor'
 import type { Crop } from '../../../domain/print'
 import { findMotif } from '../../motifs'
@@ -17,73 +17,73 @@ import { Print } from '../drawerParts'
 import { BLOCK, INK } from '../../colors'
 import { idx, place, plateColor, productOf } from '../../env'
 import { linePx, usePlanScale } from '../planScale'
+import type { PlanState } from '../nextArea'
+import type { LayerCtx, Part, PartGroup } from './parts'
 import type { Layer, Tool } from '../../tools'
 import type { PlanSelection } from '../selection'
 import { counterOutline } from '../counterOutline'
 import { COUNTER_EDGE, DIMMED, HALO, HALO_OPACITY, outlineHalo } from '../planStyle'
 import { CounterLines } from './CounterLines'
-import { GONE_FILL, useErasing } from './erasing'
+import { GONE_FILL } from './erasing'
 
-/** Furniture by its footprint; one that collides is outlined in red. */
-export function ObjectLayer(props: {
-  v: Variant
+/** Furniture by its footprint; one that collides is outlined in red. As parts (parts.tsx): one per piece. */
+export function objectParts({ v, bad }: PlanState, { gone, hatch, sc }: LayerCtx, props: {
   selection: PlanSelection
   tool: Tool
-  /** Objects that collide with a wall or each other. */
-  bad: Set<string>
   dim: (...layers: Layer[]) => number
   /** A main product group the panel has hidden. */
   off: (group: string) => boolean
   /** The motifs print and decals on a counter show (K20). */
   motifs?: Motif[]
-}) {
-  const { v, selection, tool, bad, dim, off, motifs } = props
-  const { gone, hatch } = useErasing()
-  const sc = usePlanScale()
+}): PartGroup[] {
+  const { selection, tool, dim, off, motifs } = props
   // A piece of a furniture set chosen: its whole set has the halo, as it moves and turns as one (Bjørn 14.11.2026)
   const chosenSet = v.objects.find((o) => o.id === selection.objectId)?.set
-  return (
-    <g opacity={dim('objects')}>
-      {v.objects.map((o) => {
-        const f = objectFootprint(place, o)
-        const counter = productOf(o.product)?.counter
-        // A counter in its plates' colour (K6), other furniture in its own
-        const col = counter ? plateColor(counterRal(o)) : (idx.byArtnr.get(o.product)?.variant.color ?? 'oklch(0.3 0.004 250)')
-        if (!f) return null
-        const isBad = bad.has(o.id)
-        const sel = selection.objectId === o.id || (!!chosenSet && o.set === chosenSet)
-        const stroke = isBad ? BLOCK : INK
-        // A thin ink edge round the furniture's own colour (Bjørn 04.11.2026), red and heavier when colliding; chosen is
-        // the plan's halo round it, as for walls, takdrager, textile and shelves (Bjørn 12.11.2026)
-        const sw = isBad ? Math.max(0.06, linePx(sc, 2)) : linePx(sc, 0.75)
-        const halo = { fill: 'none', stroke: HALO, strokeWidth: outlineHalo(sc) }
-        const g = gone('object', o.id)
-        const op = off(mainGroupOf(productOf(o.product)?.group)) ? DIMMED : undefined
-        // A counter (K1, K10): one shape round all its sections, closed sides solid, open sides a hairline (CounterShape)
-        if (counter)
-          return (
-            <g key={o.id}>
-              <CounterShape o={o} fill={col} stroke={stroke} bad={isBad} sel={sel} gone={g ? hatch : null} opacity={op} motifs={motifs} />
-              <CounterLines b={counterBuildOf(o)} at={o} divide={linePx(sc, 0.75)} opacity={op} />
-            </g>
-          )
-        // Turned round its middle: also between the quarters (15° steps, the turn grip)
-        const shape = (fill: string, props: object) =>
-          f.round ? (
-            <circle cx={o.x} cy={o.y} r={f.w / 2} fill={fill} {...props} />
-          ) : (
-            <rect x={-f.w / 2} y={-f.d / 2} width={f.w} height={f.d} rx={0.03} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`} fill={fill} {...props} />
-          )
-        return (
-          <g key={o.id}>
-            {sel && shape('none', { ...halo, strokeOpacity: HALO_OPACITY })}
-            {shape(col, { stroke, strokeWidth: sw, opacity: op, fillOpacity: g ? GONE_FILL : undefined, style: { cursor: tool === 'select' && f.round ? 'move' : undefined } })}
-            {g && shape(hatch, {})}
+  const parts: Part[] = v.objects.flatMap((o) => {
+    const f = objectFootprint(place, o)
+    const counter = productOf(o.product)?.counter
+    // A counter in its plates' colour (K6), other furniture in its own
+    const col = counter ? plateColor(counterRal(o)) : (idx.byArtnr.get(o.product)?.variant.color ?? 'oklch(0.3 0.004 250)')
+    if (!f) return []
+    const isBad = bad.has(o.id)
+    const sel = selection.objectId === o.id || (!!chosenSet && o.set === chosenSet)
+    const stroke = isBad ? BLOCK : INK
+    // A thin ink edge round the furniture's own colour (Bjørn 04.11.2026), red and heavier when colliding; chosen is
+    // the plan's halo round it, as for walls, takdrager, textile and shelves (Bjørn 12.11.2026)
+    const sw = isBad ? Math.max(0.06, linePx(sc, 2)) : linePx(sc, 0.75)
+    const halo = { fill: 'none', stroke: HALO, strokeWidth: outlineHalo(sc) }
+    const g = gone('object', o.id)
+    const op = off(mainGroupOf(productOf(o.product)?.group)) ? DIMMED : undefined
+    // A counter (K1, K10): one shape round all its sections, closed sides solid, open sides a hairline (CounterShape)
+    if (counter)
+      return {
+        key: o.id,
+        el: (
+          <g>
+            <CounterShape o={o} fill={col} stroke={stroke} bad={isBad} sel={sel} gone={g ? hatch : null} opacity={op} motifs={motifs} />
+            <CounterLines b={counterBuildOf(o)} at={o} divide={linePx(sc, 0.75)} opacity={op} />
           </g>
-        )
-      })}
-    </g>
-  )
+        ),
+      }
+    // Turned round its middle: also between the quarters (15° steps, the turn grip)
+    const shape = (fill: string, props: object) =>
+      f.round ? (
+        <circle cx={o.x} cy={o.y} r={f.w / 2} fill={fill} {...props} />
+      ) : (
+        <rect x={-f.w / 2} y={-f.d / 2} width={f.w} height={f.d} rx={0.03} transform={`translate(${o.x} ${o.y}) rotate(${o.rot})`} fill={fill} {...props} />
+      )
+    return {
+      key: o.id,
+      el: (
+        <g>
+          {sel && shape('none', { ...halo, strokeOpacity: HALO_OPACITY })}
+          {shape(col, { stroke, strokeWidth: sw, opacity: op, fillOpacity: g ? GONE_FILL : undefined, style: { cursor: tool === 'select' && f.round ? 'move' : undefined } })}
+          {g && shape(hatch, {})}
+        </g>
+      ),
+    }
+  })
+  return [{ key: 'objects', opacity: dim('objects'), events: true, parts }]
 }
 
 /**

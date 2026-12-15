@@ -1,5 +1,6 @@
 // Rooms in the plan: name and floor area fitted into the room. The selected room's grips: Grips.tsx.
-import type { Variant } from '../../../domain/types'
+import type { PlanState } from '../nextArea'
+import type { LayerCtx, PartGroup } from './parts'
 import { RoomLabel } from '../RoomLabel'
 import { rooms } from '../../../domain/areas'
 import { namedArea, type NamedArea } from '../../../domain/rooms'
@@ -9,21 +10,20 @@ import { insetOutline, labelRect } from '../../../domain/outline'
 import type { PlanSelection } from '../selection'
 import { PLAN_WALL } from '../planStyle'
 import { linePx, sizePx, usePlanScale } from '../planScale'
-import { GONE, useErasing } from './erasing'
+import { GONE } from './erasing'
 
-/** Room names and sizes over the floor and furniture, the selected room outlined. */
-export function RoomLayer({ v, selection }: { v: Variant; selection: PlanSelection }) {
+/** Room names and sizes over the floor and furniture, the selected room outlined. As parts (parts.tsx): one per room. */
+export function roomParts({ v }: PlanState, { gone }: LayerCtx, { selection }: { selection: PlanSelection }): PartGroup[] {
   // Tøm: a room about to go has its label dimmed here, its walls hatched in the wall layer
-  const { gone } = useErasing()
-  return (
-    <g pointerEvents="none">
-      {rooms(v).map((at) => (
-        <g key={at.room.id} opacity={gone('room', at.room.id) ? GONE : undefined}>
-          <RoomMark r={namedArea(at)} selected={selection.roomId === at.room.id} />
-        </g>
-      ))}
-    </g>
-  )
+  const parts = rooms(v).map((at) => ({
+    key: at.room.id,
+    el: (
+      <g opacity={gone('room', at.room.id) ? GONE : undefined}>
+        <RoomMark r={namedArea(at)} selected={selection.roomId === at.room.id} />
+      </g>
+    ),
+  }))
+  return [{ key: 'rooms', parts }]
 }
 
 /** Room name and floor area on its floor; a dashed outline when selected. */

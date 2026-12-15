@@ -24,13 +24,13 @@ import { place, rules } from '../env'
 import { standardRuns as standardBeamRuns } from '../../calc/beams/beams'
 import { penLayers, type Brush, type Highlight, type Layer, type Tool } from '../tools'
 import { totalSides } from './dims'
-import { BeamLayer } from './layers/BeamLayer'
+import { beamParts } from './layers/BeamLayer'
 import { DimLayer } from './layers/DimLayer'
 import { ErasingProvider } from './layers/ErasingProvider'
 import { FloorLayer } from './layers/FloorLayer'
 import { Labels } from './layers/Labels'
 import { Legend } from './layers/Legend'
-import { ObjectLayer } from './layers/ObjectLayer'
+import { objectParts } from './layers/ObjectLayer'
 import { PosLayer } from './layers/PosLayer'
 import { NextDefs } from './layers/NextDefs'
 import { PickLayer } from './layers/PickLayer'
@@ -39,13 +39,15 @@ import type { Positioned } from '../../calc/positions'
 import { PreviewLayer } from './layers/PreviewLayer'
 import { SnapDots } from './layers/Previews'
 import { BEAM_UNIT, RUN_UNIT } from '../../domain/runDraw'
-import { RoomLayer } from './layers/RoomLayer'
-import { ShelfLayer } from './layers/ShelfLayer'
-import { TextileLayer } from './layers/TextileLayer'
-import { WallLayer } from './layers/WallLayer'
+import { roomParts } from './layers/RoomLayer'
+import { shelfParts } from './layers/ShelfLayer'
+import { textileParts } from './layers/TextileLayer'
+import { wallParts } from './layers/WallLayer'
+import type { DrawParts, TwinNext } from './layers/parts'
+import { Twin } from './layers/Twin'
 import { nextTarget } from './next'
 import { nextOf, type Preview } from './nextState'
-import type { AreaLayer, PlanState } from './nextArea'
+import type { PlanState } from './nextArea'
 import { linePx, planScale, PlanScaleContext, sizePx, usePxPerMetre, type PlanScale } from './planScale'
 import { DIMMED, GRID, GRID_FINE, GRID_PX, PLAN_MARGIN } from './planStyle'
 import { eraseTargetAt, type Erasing } from './pointer/erase'
@@ -178,24 +180,21 @@ export function PlanView(p: Props) {
   const next = target && p.preview ? nextOf(target, base, p.preview) : null
   const ghost = next?.scene ?? null
   const ids = `next${useId().replace(/:/g, '')}`
-  /**
-   * One plan layer as it is, and over it, where the next variant differs, the same layer drawn from the next variant at
-   * preview strength; the old things there are hidden, so nothing is drawn twice.
-   */
-  const twin = (layer: AreaLayer, draw: (s: PlanState) => ReactNode) => {
-    const a = ghost?.areas[layer]
-    const on = !!a && a.clip.length > 0
-    const follow = !!a?.follow?.length
+  // Each layer draws the next variant's changed parts over the sketch, dimmed (layers/parts.tsx); what only follows from
+  // the edit at full strength (nextFollow.ts)
+  const twinNext: TwinNext | null = ghost && { s: ghost, strength: next!.outcome.strength, follow: new Set(ghost.follows.map((f) => f.id)) }
+  const twin = (draw: DrawParts) => <Twin draw={draw} base={base} next={twinNext} />
+  /** The floor as it is, and over it the next variant's floor in the cells that change, dimmed (nextArea.ts). */
+  const floorTwin = (draw: (s: PlanState) => ReactNode) => {
+    const on = !!ghost?.floor.clip.length
     return (
       <>
-        <g mask={(on || follow) && a!.mask.length ? `url(#${ids}-m-${layer})` : undefined}>{draw(base)}</g>
+        <g mask={on ? `url(#${ids}-m)` : undefined}>{draw(base)}</g>
         {on && (
-          <g clipPath={`url(#${ids}-c-${layer})`} mask={follow ? `url(#${ids}-n-${layer})` : undefined} opacity={next!.outcome.strength}>
+          <g clipPath={`url(#${ids}-c)`} opacity={next!.outcome.strength}>
             {draw(ghost!)}
           </g>
         )}
-        {/* What only follows from the edit, as it will be (nextFollow.ts) */}
-        {follow && <g clipPath={`url(#${ids}-f-${layer})`}>{draw(ghost!)}</g>}
       </>
     )
   }
@@ -294,11 +293,11 @@ export function PlanView(p: Props) {
         ))}
       </g>
 
-      {ghost && <NextDefs id={ids} areas={ghost.areas} />}
+      {ghost && <NextDefs id={ids} floor={ghost.floor} />}
 
       <ErasingProvider erasing={erasingShown}>
       {/* Floor: carpet tiles with a joint at every tile edge, rolled floor without */}
-      {twin('floor', (s) => <FloorLayer v={s.v} dim={dim} full={!!p.floorFull || floorTool || highlight === 'floor' || !!selection.lane || !!selection.fill} />)}
+      {floorTwin((s) => <FloorLayer v={s.v} dim={dim} full={!!p.floorFull || floorTool || highlight === 'floor' || !!selection.lane || !!selection.fill} />)}
 
       {/* Drawing grids: every half metre while painting floor, snap dots for straight runs */}
       <g pointerEvents="none">
@@ -316,22 +315,22 @@ export function PlanView(p: Props) {
       </g>
 
       {/* Walls and openings */}
-      {twin('walls', (s) => <WallLayer v={s.v} mods={s.mods} selection={selection} dim={dim} />)}
+      {twin((s, c) => wallParts(s, c, { selection, dim }))}
 
       {/* Free-standing textile walls, textile walls on a wall face, foil decor */}
-      {twin('textile', (s) => <TextileLayer v={s.v} res={s.res} selection={selection} dim={dim} />)}
+      {twin((s, c) => textileParts(s, c, { selection, dim }))}
 
       {/* Shelves in front of their wall face */}
-      {twin('shelves', (s) => <ShelfLayer v={s.v} selection={selection} dim={dim} />)}
+      {twin((s, c) => shelfParts(s, c, { selection, dim }))}
 
       {/* Beams and posts */}
-      {twin('beams', (s) => <BeamLayer v={s.v} res={s.res} selection={selection} dim={dim} measured={p.mini ? undefined : dragging?.kind === 'beam' ? dragging.id : (selection.beamId ?? (p.beamMeasures || undefined))} />)}
+      {twin((s, c) => beamParts(s, c, { selection, dim, measured: p.mini ? undefined : dragging?.kind === 'beam' ? dragging.id : (selection.beamId ?? (p.beamMeasures || undefined)) }))}
 
       {/* Objects */}
-      {twin('objects', (s) => <ObjectLayer v={s.v} selection={selection} tool={tool} bad={s.bad} dim={dim} off={off} motifs={p.motifs} />)}
+      {twin((s, c) => objectParts(s, c, { selection, tool, dim, off, motifs: p.motifs }))}
 
       {/* Rooms: name and size over the floor and furniture, the selected one outlined */}
-      {!p.mini && twin('rooms', (s) => <RoomLayer v={s.v} selection={selection} />)}
+      {!p.mini && twin((s, c) => roomParts(s, c, { selection }))}
 
       </ErasingProvider>
 

@@ -1,6 +1,7 @@
 // Walls and doors in the plan.
 import { onRim, rooms } from '../../../domain/areas'
-import type { Point, Variant } from '../../../domain/types'
+import type { Point } from '../../../domain/types'
+import type { DoorPose } from '../../../domain/doorPose'
 import { openingPose } from '../../../domain/doors'
 import { isStandWall, type BuiltModule } from '../../../domain/walls'
 import { INK } from '../../colors'
@@ -9,17 +10,17 @@ import type { Layer } from '../../tools'
 import type { PlanSelection } from '../selection'
 import { HALO, HALO_OPACITY, haloWidth, headerCore, headerWidth, wallCore, wallWidth } from '../planStyle'
 import { linePx, usePlanScale } from '../planScale'
+import type { PlanState } from '../nextArea'
+import type { LayerCtx, PartGroup } from './parts'
 import { DoorMark } from './DoorMark'
 import { Seg } from './Seg'
-import { GONE, useErasing } from './erasing'
+import { GONE } from './erasing'
 
 /**
  * Walls and openings. A wall is an ink line with its plate's RAL in the core, so a white and a blue wall differ without
- * a note; a selected wall gets the plan's chosen halo.
+ * a note; a selected wall gets the plan's chosen halo. Drawn as parts (parts.tsx): one per module and opening.
  */
-export function WallLayer({ v, mods, selection, dim }: { v: Variant; mods: BuiltModule[]; selection: PlanSelection; dim: (...layers: Layer[]) => number }) {
-  const { gone, hatch } = useErasing()
-  const sc = usePlanScale()
+export function wallParts({ v, mods }: PlanState, { gone, hatch, sc }: LayerCtx, { selection, dim }: { selection: PlanSelection; dim: (...layers: Layer[]) => number }): PartGroup[] {
   const ww = wallWidth(sc)
   /** A wall module about to be erased, on its own or with the room it stands round (R4: the walls only it has). */
   const all = rooms(v)
@@ -27,46 +28,52 @@ export function WallLayer({ v, mods, selection, dim }: { v: Variant; mods: Built
   const goneWall = (m: BuiltModule) =>
     gone('wall', m.key) ||
     (going.some((r) => onRim(r, m.a, m.b)) && !all.some((r) => !going.includes(r) && onRim(r, m.a, m.b)) && !isStandWall(v.walls.find((w) => w.id === m.wallId)!))
-  return (
-    <>
-      <g opacity={dim('walls')} pointerEvents="none">
-        {mods.filter((m) => !m.opening).map((m) => {
-          const sel = selection.wallId === m.wallId
-          const g = goneWall(m)
-          return (
-            <g key={m.key} opacity={g ? GONE : undefined}>
-              {sel && <Seg a={m.a} b={m.b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, ww)} />}
+  const walls = mods.filter((m) => !m.opening)
+  return [
+    {
+      key: 'walls',
+      opacity: dim('walls'),
+      parts: [
+        ...walls.map((m) => ({
+          key: m.key,
+          el: (
+            <g opacity={goneWall(m) ? GONE : undefined}>
+              {selection.wallId === m.wallId && <Seg a={m.a} b={m.b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, ww)} />}
               <Seg a={m.a} b={m.b} stroke={INK} strokeWidth={ww} />
               <Seg a={m.a} b={m.b} stroke={plateColor(m.plate)} strokeWidth={wallCore(sc)} />
             </g>
-          )
-        })}
-        {mods.filter((m) => !m.opening && goneWall(m)).map((m) => <Seg key={m.key} a={m.a} b={m.b} stroke={hatch} strokeWidth={ww} />)}
-      </g>
-
-      {/* Openings */}
-      <g opacity={dim('openings')} pointerEvents="none">
-        {mods.filter((m) => m.opening).map((m) => {
+          ),
+        })),
+        ...walls.filter(goneWall).map((m) => ({ key: `gone:${m.key}`, el: <Seg a={m.a} b={m.b} stroke={hatch} strokeWidth={ww} /> })),
+      ],
+    },
+    {
+      key: 'openings',
+      opacity: dim('openings'),
+      parts: mods
+        .filter((m) => m.opening)
+        .map((m) => {
           const g = gone('door', m.opening!.id) || goneWall(m)
-          return (
-            <g key={m.key}>
-              <g opacity={g ? GONE : undefined}>
-                <OpeningMark v={v} m={m} selected={selection.wallId === m.wallId || selection.openingId === m.opening!.id} />
+          const w = v.walls.find((x) => x.id === m.opening!.wallId)!
+          return {
+            key: m.key,
+            el: (
+              <g>
+                <g opacity={g ? GONE : undefined}>
+                  <OpeningMark pose={openingPose(v.stand, w, m.opening!, rules)} m={m} selected={selection.wallId === m.wallId || selection.openingId === m.opening!.id} />
+                </g>
+                {g && <Seg a={m.a} b={m.b} stroke={hatch} strokeWidth={ww} />}
               </g>
-              {g && <Seg a={m.a} b={m.b} stroke={hatch} strokeWidth={ww} />}
-            </g>
-          )
-        })}
-      </g>
-    </>
-  )
+            ),
+          }
+        }),
+    },
+  ]
 }
 
-export function OpeningMark({ v, m, selected }: { v: Variant; m: BuiltModule; selected: boolean }) {
+/** A door or curtain where its module lies (off the whole metres too, Byggeregel D8), hung and swinging as `pose`. */
+export function OpeningMark({ pose, m, selected }: { pose: DoorPose; m: BuiltModule; selected: boolean }) {
   const o = m.opening!
-  const w = v.walls.find((x) => x.id === o.wallId)!
-  // Where its module lies (off the whole metres too, Byggeregel D8), the hinge and the side it swings to
-  const pose = openingPose(v.stand, w, o, rules)
   const [a, b] = pose.ends
   const door = productOf(o.product)?.opening === 'door'
   const sc = usePlanScale()

@@ -1,23 +1,19 @@
 // What the pen's edit changes as a consequence (docs/forhandsvisning.md «Følger»): a free-standing textile wall that is
 // stored as it was but built differently because of what the pen adds next to it, such as a frame that stops at a new
 // inner wall (X11) and gets a smaller foot plate. The plan draws it as it will be, at full strength, rings where it
-// changes and says what changes in the hint line; only what the pen itself stores is dimmed (nextArea.ts).
+// changes and says what changes in the hint line; only what the pen itself stores is dimmed (layers/parts.tsx).
 import { alongRun, type FreeFrame } from '../../calc/textile/free'
 import { freeTextiles } from '../../domain/textile/mounts'
 import type { FreeTextile, Point } from '../../domain/types'
-import type { Box, PlanState } from './nextArea'
+import type { PlanState } from './nextArea'
 import { samePoint } from '../../domain/geom'
 
-/** One consequence: the textile wall, its box in the plan, where it changes and what changes, in words. */
+/** One consequence: the textile wall, where it changes and what changes, in words. */
 export interface Follow {
   id: string
-  box: Box
   marks: Point[]
   text: string
 }
-
-/** Room around a free-standing textile wall: foot plates, corner posts and its label (as nextArea's FREE_PAD). */
-const PAD = 0.55
 
 const near = samePoint
 const sameJson = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y)
@@ -35,18 +31,9 @@ export function textileFollows(a: PlanState, b: PlanState): Follow[] {
     const ta = before.get(fb.textileId)
     const fa = frameA.get(fb.textileId)
     if (!t || !ta || !fa || !sameJson(t, ta) || sameJson(built(fa), built(fb))) continue
-    out.push({ id: t.id, box: runBox(t), marks: marksOf(t, fa, fb), text: textOf(fa, fb) })
+    out.push({ id: t.id, marks: marksOf(t, fa, fb), text: textOf(fa, fb) })
   }
   return out
-}
-
-function runBox(t: FreeTextile): Box {
-  return {
-    x0: Math.min(t.from[0], t.to[0]) - PAD,
-    y0: Math.min(t.from[1], t.to[1]) - PAD,
-    x1: Math.max(t.from[0], t.to[0]) + PAD,
-    y1: Math.max(t.from[1], t.to[1]) + PAD,
-  }
 }
 
 /** Where it changes: a frame end that moves, a foot plate that comes, goes or changes size. */
