@@ -7,6 +7,7 @@ import { joinedEnds } from '../../../domain/textile/corners'
 import { freeTextiles, mountedOn, nodeEnds, wallTextiles } from '../../../domain/textile/mounts'
 import { faceSegment, sideOf } from '../../../domain/faces'
 import type { Point, Variant } from '../../../domain/types'
+import { dirOf, dot } from '../../../domain/geom'
 import { RULES } from '../../../rules/rules'
 
 export const key = (p: Point) => `${Math.round(p[0] * 1e6) / 1e6},${Math.round(p[1] * 1e6) / 1e6}`
@@ -38,17 +39,21 @@ export function drawnFrames(v: Variant, res: CalcResult, o: number, rules = RULE
       if (!joined.get(run.id)?.[e] && !postOn(v, at)) return null
       const others = v.textiles.filter((x) => x.id !== run.id && (['from', 'to'] as const).some((f) => key({ ...x, ...nodes.get(x.id) }[f]) === key(at)))
       const arms = others.length > 0 && others.every((x) => free.has(x.id))
-      // Round a corner of system walls: inside when the run's end lies within its span
+      // Round a corner of system walls, a frame on the other wall: the strokes meet at the plan's offset, inside when the
+      // run's end lies within its span. Anything else (the other piece of a frame split by a T or a door, a free run)
+      // shares the post where it stands along the wall, so both pieces end on the one post
+      const turn = others.some((x) => !free.has(x.id) && Math.abs(dot(dirOf(x), [dx, dy])) < 1e-6)
       const k = along(run[e]) > edge + 1e-9 ? 1 : along(run[e]) < edge - 1e-9 ? -1 : 0
+      const stop = turn ? edge + k * o : along(at)
       // The free run's end may be read at the node or where the span ends on the wall's line
-      return { p: [at, [w.from[0] + dx * edge, w.from[1] + dy * edge] as Point], arms, k }
+      return { p: [at, [w.from[0] + dx * edge, w.from[1] + dy * edge] as Point], arms, stop }
     }
     const lowEnd = end(t.from, lowE)
     const highEnd = end(t.from + t.width, highE)
     // A free end stops at the post's face (X2: `inFrame.side` from its centre)
     const face = rules.textile.inFrame.side / 1000
-    const lo = lowEnd ? (lowEnd.arms ? t.from : t.from + lowEnd.k * o) : t.from + shift + face
-    const hi = highEnd ? (highEnd.arms ? t.from + t.width : t.from + t.width + highEnd.k * o) : t.from + shift + t.width - face
+    const lo = lowEnd ? lowEnd.stop : t.from + shift + face
+    const hi = highEnd ? highEnd.stop : t.from + shift + t.width - face
     const [a, b] = faceSegment(w, sideOf(v, t), lo, hi, o)
     const joinedTo: [string, Point][] = [
       ...(lowEnd?.arms ? lowEnd.p.map((p) => [key(p), a] as [string, Point]) : []),

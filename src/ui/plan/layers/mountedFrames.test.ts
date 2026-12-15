@@ -9,6 +9,9 @@ import { DEFAULT_CATALOG } from '../../../catalog/defaultCatalog'
 import { RULES } from '../../../rules/rules'
 import { paintWalls } from '../../../domain/edit'
 import { drawTextile } from '../../../domain/textile/brush'
+import { addFreeTextile } from '../../../domain/textile/free'
+import { placeTextileDoor, textileDoorEnd } from '../../../domain/textile/door'
+import { settle } from '../../edits'
 import { drawnFrames } from './mountedFrames'
 
 const CORNER: Stand = { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }
@@ -61,5 +64,25 @@ describe('frames on walls in the plan', () => {
     expect(f.b[0]).toBeCloseTo(3)
     expect(f.b[1]).toBeCloseTo(O)
     expect(f.joined.length).toBeGreaterThan(0)
+  })
+
+  it('a bakrom against frames on both walls: the side wall’s T and the door split the frames, each on ONE post (Bjørn 15.12.2026)', () => {
+    let v = withOnWall(createVariant('A', CORNER), [frame('b', 'side-back', 0, 4), frame('l', 'side-left', 0, 3)])
+    const r = addFreeTextile(v, RULES, [0, 1], [1, 1])
+    if ('error' in r) throw new Error(r.error)
+    v = settle(r.v, () => 0)
+    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre')
+    if ('error' in d) throw new Error(d.error)
+    const fs = drawn(settle(d.v, () => 0))
+    const at = (x: number, y: number) => fs.flatMap((f) => [...(f.c.lo ? [f.a] : []), ...(f.c.hi ? [f.b] : [])]).filter((p) => Math.abs(p[0] - x) < 0.02 && Math.abs(p[1] - y) < 0.02)
+    // The inner corner at the plan's offset; the T on the left wall and the door's 194 on the back wall where they stand,
+    // both pieces of the split frame ending on the same point
+    expect(at(O, O)).toHaveLength(2)
+    const tee = at(O, 1.04)
+    expect(tee).toHaveLength(2)
+    expect(tee[0]).toEqual(tee[1])
+    const door = at(1, O)
+    expect(door).toHaveLength(2)
+    expect(door[0]).toEqual(door[1])
   })
 })
