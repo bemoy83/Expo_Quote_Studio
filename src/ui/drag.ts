@@ -66,12 +66,12 @@ export interface FreeDrag {
 }
 
 /** Move a free-standing textile wall with what it is joined to (Byggeregel M2), on the textile grid (250); parallel to a
- *  system wall within the magnet it is mounted there (X13, M4), and a group of them joined at 92LTX corners with it; by a
+ *  system wall within the magnet it is mounted there (X13, M4), and a group of them joined at corners (92LTX or 194) with it; by a
  *  closed side of a counter, on the counter (K24). */
 export function dragFreeTextile(d: FreeDrag, q: { x: number; y: number }, onEdit: Edit) {
   const dx = q.x - d.p0.x
   const dy = q.y - d.p0.y
-  // In a 92LTX corner with a frame on a wall: the whole corner follows (X13, M4)
+  // In a corner (92LTX or 194) with a frame on a wall: the whole corner follows (X13, M4)
   const corner = d.loose ? null : moveCornerGroup(d.v0, rules, d.id, textileStep(rules, dx), textileStep(rules, dy))
   if (corner) {
     d.mounted = undefined

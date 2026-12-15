@@ -10,7 +10,8 @@ import { cornerGrips, dragCorner } from './groupGrips';
 import { groupOf } from './joints';
 import { addRoom, RECT_SIDE } from './rooms';
 import { DOOR } from '../catalog/defaultCatalog';
-import { freeTextiles } from './textile/mounts';
+import { builtEnds, freeTextiles } from './textile/mounts';
+import { cornerPosts } from '../calc/textile/free';
 import { textilePosts } from './textile/posts';
 import { cover, type Seg } from './lines';
 import type { Point, Variant } from './types';
@@ -307,5 +308,31 @@ describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 
     const [o] = textileDoors(settle(own.v, () => 0));
     expect(doorBuilt(o)).toBe(true);
     expect(o.own).toContainEqual([1.5, 0.04]);
+  });
+});
+
+describe('Bakrom flyttet ut langs bakveggen (Bjørn 15.12.2026)', () => {
+  it('the door built 40 mm back from the wall takes the corner at the arm’s far end with it: one post there, not two', () => {
+    let v = withOnWall(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), [
+      { id: 'b', wallId: 'side-back', from: 0, width: 4 },
+      { id: 'l', wallId: 'side-left', from: 0, width: 3 },
+    ]);
+    const r = addFreeTextile(v, RULES, [0, 1], [1, 1]);
+    if ('error' in r) throw new Error(r.error);
+    v = settle(r.v, () => 0);
+    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre');
+    if ('error' in d) throw new Error(d.error);
+    v = withRoom(settle(d.v, () => 0));
+    // Out of the corner, 2 m along the back wall: the left side is drawn anew, a free run from the back wall
+    const out = settle(moveRoom(v, RULES, 'r1', 2, 0)!, () => 0);
+    const side = freeTextiles(out).find((t) => t.from[0] === 2 && t.to[0] === 2)!;
+    const front = freeTextiles(out).find((t) => t.from[1] === 1 && t.to[1] === 1)!;
+    // The front (the door's other jamb) is built 40 mm back from the back wall; the side meets it there, built on to it
+    const built = builtEnds(out);
+    const corner: Point = [2, 1.04];
+    expect([built.get(side.id)!.from, built.get(side.id)!.to]).toContainEqual(corner);
+    expect([built.get(front.id)!.from, built.get(front.id)!.to]).toContainEqual(corner);
+    // One corner post there, as calc, plan and 3D read it (its outside seen: a 92LTX)
+    expect(cornerPosts(out).map((c) => c.p)).toEqual([corner]);
   });
 });

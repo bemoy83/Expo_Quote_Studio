@@ -50,6 +50,11 @@ Sist gått gjennom mot `main` 8.12.2026.
   gjenskape i Chromium). Parkert denne runden.
 - **Stolpe 194** (X23, Bjørn 6.12.2026), det som gjenstår: to rammer på samme vegg som ble delt av en T,
   blir ikke én igjen når T-en tas bort. Prisen på 194 er et eksempel.
+- **Tekstil koblet til Flex** (Bjørn 12.12.2026: «nei, ikke foreløpig»): en tekstilvegg som ender mot en Flex-stolpe
+  eller -flate (ende, hjørne, T, i linje) står bare inntil på egne fotplater (M1). Ramme mot 94-flaten festet med 520
+  er foreslått, ikke bestemt. (Tekstildøren kobler alt i dag mot en Flex-stolpe, X21.)
+- **194 i linje ved ulik høyde** (Bjørn 12.12.2026: «ikke foreløpig»): to tekstilvegger ende mot ende i linje som ikke
+  blir én (ulik høyde eller duk), står inntil hverandre uten stolpe, med hver sine fotplater.
 - **«Løs opp» ved dørkarm** (Bjørn 9.12.2026): motoren kan løse opp et hjørne der en tekstildør har karm (døren står
   da alene på egne 194 på fotplate, X24), men bryteren er skjult i hjørnepillen der en dør står.
 - **Fabric i venstre skinne** (Bjørn 6.12.2026): Fabric er eget verktøy i docken, men tekstilveggene står fortsatt

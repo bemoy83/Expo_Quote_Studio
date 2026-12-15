@@ -71,7 +71,7 @@ export const LINE_ENDS = {
     no: '',
     hint: `Dra for å forlenge eller korte tekstilveggen · ${TEXTILE_STEPS}`,
   },
-  /** A textile frame on a system wall (X12): both ends, also one in a 92LTX corner, which a drag takes out of it. */
+  /** A textile frame on a system wall (X12): both ends, also one in a coupled corner, which a drag takes out of it. */
   frame: {
     run: (v, id) => v.textiles.find((t) => t.id === id),
     ends: both,

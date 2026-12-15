@@ -100,7 +100,7 @@ function doorAt(v: DoorScene, runs: readonly FreeTextile[], d: TextileDoor): Doo
     // A 194 there is the jamb itself, whatever runs end at it (X23); they are still joined through the door (M1)
     if (jamb) jambs.push(jamb);
     if (postAt(v, p)) posts.push(p);
-    // In a corner with a run, where the door is built, the 194 they share (posts.ts)
+    // In a corner with a run, where the door is built, the 194 they share (Byggeregel M7, posts.ts)
     else if (shift && postAt(v, by(p))) posts.push(by(p));
     else if (jamb) continue;
     else if (flexJambAt(v, p, o)) posts.push(p);

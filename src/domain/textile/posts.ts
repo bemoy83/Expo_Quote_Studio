@@ -146,7 +146,7 @@ function posts(v: V): Map<string, Post> {
   // a frame that cannot be its jamb (one on a system wall) ends at a door's point, the 194 there is shared by both
   const doorNodes = doorPostNodes(v);
   for (const [k] of doorNodes) if ((at.get(k) ?? []).some((x) => onWall(v.walls, x.t))) want.set(k, 'door');
-  // A door's point where one free run ends at a right angle to it: the door couples to the side of the run's end
+  // Byggeregel M7: a door's point where one free run ends at a right angle to it: the door couples to the side of the run's end
   // profile turned toward it, a channel like any other (X21), unless textile is on that side, its groove kept free
   // for mounting (Bjørn 15.12.2026). Then the door stands its own 194 there, shared with the run, where it is built.
   // In line the door couples to the end channel, which never carries textile: the run's end is the jamb
