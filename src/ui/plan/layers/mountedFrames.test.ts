@@ -12,6 +12,7 @@ import { drawTextile } from '../../../domain/textile/brush'
 import { addFreeTextile } from '../../../domain/textile/free'
 import { placeTextileDoor, textileDoorEnd } from '../../../domain/textile/door'
 import { settle } from '../../edits'
+import { postRuns } from '../../../domain/textile/posts'
 import { drawnFrames } from './mountedFrames'
 
 const CORNER: Stand = { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }
@@ -73,7 +74,10 @@ describe('frames on walls in the plan', () => {
     v = settle(r.v, () => 0)
     const d = placeTextileDoor(v, RULES, textileDoorEnd(v, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre')
     if ('error' in d) throw new Error(d.error)
-    const fs = drawn(settle(d.v, () => 0))
+    const out = settle(d.v, () => 0)
+    const fs = drawn(out)
+    // The door's lower jamb in the corner with the side wall's end: a 194 they share (Bjørn 15.12.2026)
+    expect(postRuns(out).map((x) => x.p)).toContainEqual([1, 1.04])
     const at = (x: number, y: number) => fs.flatMap((f) => [...(f.c.lo ? [f.a] : []), ...(f.c.hi ? [f.b] : [])]).filter((p) => Math.abs(p[0] - x) < 0.02 && Math.abs(p[1] - y) < 0.02)
     // The inner corner at the plan's offset; the T on the left wall and the door's 194 on the back wall where they stand,
     // both pieces of the split frame ending on the same point

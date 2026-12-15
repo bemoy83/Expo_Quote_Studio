@@ -108,14 +108,16 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     expect(nodeEnds(r.v).get('t1')).toEqual({ from: [0.04, 1.04], to: [0.04, 3] });
     expect(nodeEnds(r.v).get('ft1')!.from).toEqual([0.04, 1.04]);
     const d = textileDoors(r.v)[0];
-    expect(d.posts).toEqual([[1, 0.04]]);
+    // Against the wall the 194 there; at the arm's end, in a corner, the 194 the door shares with it (Bjørn 15.12.2026)
+    expect(d.posts).toEqual([[1, 1.04], [1, 0.04]]);
     expect(d.own).toEqual([]);
     expect([d.a, d.b]).toEqual([[1, 1.02], [1, 0.06]]);
     expect([r.a, r.b]).toEqual([d.a, d.b]);
-    // The calc builds the arm on the moved line: from the 194's face at the left wall to half a profile past the jamb
+    // The calc builds the arm on the moved line: from the 194's face at the left wall to the face of the 194 it shares
+    // with the door (Bjørn 15.12.2026)
     const res = calc(r.v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
     const arm = res.production.free.find((f) => f.textileId === 'ft1')!;
-    expect(arm).toMatchObject({ origin: [0, 1.04], start: 60, length: 1000 - 60 + 20 });
+    expect(arm).toMatchObject({ origin: [0, 1.04], start: 60, length: 1000 - 60 - 20 });
     expect(alongRun(r.v.textiles.find((t) => t.id === 'ft1') as FreeTextile, 0, arm)).toEqual([0.06, 1.04]);
   });
   it('the frame on the back wall ends at the 194\'s side, bolted to it: never into the post', () => {
@@ -184,7 +186,7 @@ describe('a 1 × 1 lager in the stand\'s corner with textile on both stand walls
     const s = settle(r.v, () => 0);
     const [d] = textileDoors(s);
     expect(d.open).toBeUndefined();
-    expect(d.posts).toEqual([[0.04, 1]]);
+    expect(d.posts).toEqual([[0.04, 1], [1.04, 1]]);
     expect(d.own).toEqual([]);
     expect(d.jambs.map((j) => j.corner)).toEqual([true]);
     const side = s.textiles.find((t) => t.from[0] === 0.04 && t.to[0] === 0.04)!;

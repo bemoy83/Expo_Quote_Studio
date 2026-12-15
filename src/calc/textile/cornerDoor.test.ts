@@ -6,6 +6,8 @@ import type { FreeTextile, Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
 import { clearTextileSwing } from '../../domain/doors';
 import { calc } from '../calc';
+import { textilePosts } from '../../domain/textile/posts';
+import { runNormal } from '../../domain/textile/free';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
@@ -43,17 +45,34 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     expect(runs(r.v)).toEqual([['f1', [1, 2], [3, 2]], ['f2', [4, 2], [4, 4]]]);
     const [d] = textileDoors(r.v);
     expect(d.jambs[1]).toMatchObject({ run: { id: 'f2' }, end: 'from', corner: true, at: 'to' });
-    // The wall in the corner is the jamb: it stands on the corner point
-    expect(doorEnds(r.v).get('f2')).toMatchObject({ from: true });
+    // In the corner the door and the wall share a 194 on the corner point: textile on the wall's side toward the door,
+    // its groove kept free (Bjørn 15.12.2026); the wall's end is no jamb of its own
+    expect([...textilePosts(r.v).values()]).toEqual([{ p: [4, 2], ends: 1, forced: 'door' }]);
+    expect(doorEnds(r.v).get('f2')).toBeUndefined();
   });
-  it('hung in the corner it hangs straight on the end upright of the wall there, no post of its own', () => {
+  it('the side of the wall’s end turned to the door without textile is a channel the door couples to: no 194 (Bjørn 15.12.2026)', () => {
+    // f2 leaves the corner (4, 2) toward +y; the door lies toward −x of it: its face toward the door is the one whose
+    // normal points to −x
+    const face = (['a', 'b'] as const).find((k) => runNormal(ell.textiles[1] as FreeTextile, k)[0] < 0)!;
+    const other = face === 'a' ? 'b' : 'a';
+    const bare = (k: 'a' | 'b'): Variant => ({ ...ell, textiles: [ell.textiles[0], { ...ell.textiles[1], [k]: { fill: 'none' } }] });
+    // No textile toward the door: the frame's end is the jamb, as in a lager (X21)
+    const lager = put(bare(face), 'f1', [3.6, 2]).v;
+    expect([...textilePosts(lager).values()]).toEqual([]);
+    expect(doorEnds(lager).get('f2')).toMatchObject({ from: true });
+    // Textile toward the door, none on the far side: its groove stays free, the door stands its own 194 there
+    const seen = put(bare(other), 'f1', [3.6, 2]).v;
+    expect([...textilePosts(seen).values()]).toEqual([{ p: [4, 2], ends: 1, forced: 'door' }]);
+    expect(doorEnds(seen).get('f2')).toBeUndefined();
+  });
+  it('hung in the corner it hangs on the 194 it shares with the wall there, which stops at the post’s face', () => {
     const v = flipTextileHinge(put(ell, 'f1', [3.6, 2]).v, 'td1');
     const res = run(v);
     const side = res.production.free.find((f) => f.textileId === 'f2')!;
-    // 2 m drawn: half a profile past the corner point at the door, so its end is flush with the door's face, and 15
-    // in at the free end
-    expect(side).toMatchObject({ length: 2000 + 20 - 15, start: -20 });
+    // 2 m drawn: half a profile short of the corner point at the post, and 15 in at the free end
+    expect(side).toMatchObject({ length: 2000 - 20 - 15, start: 20 });
     expect(res.bom.lines.filter((l) => l.name.startsWith('Stolpe 94')).reduce((a, l) => a + l.qty, 0)).toBe(0);
+    expect(res.bom.lines.filter((l) => l.name.startsWith('Stolpe 194')).reduce((a, l) => a + l.qty, 0)).toBe(1);
   });
   it('a corner at the run start works the same way', () => {
     const v: Variant = { ...base, textiles: [{ id: 'f2', from: [1, 4], to: [1, 2] }, { id: 'f1', from: [1, 2], to: [4, 2] }] };
@@ -117,9 +136,11 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     if ('error' in r) throw new Error(r.error);
     const [d] = textileDoors(r.v);
     expect(d.jambs.map((x) => x && [x.run.id, x.corner])).toEqual([['h', false], ['s', true]]);
-    // Both jambs flush: each frame reaches half a profile past its drawn point
+    // In line the frame is the jamb, reaching half a profile past its drawn point; in the corner a 194 shared with the
+    // side wall (Bjørn 15.12.2026)
     expect(doorEnds(r.v).get('h')).toMatchObject({ to: true, trim: { to: -0.02 }, corner: { to: false } });
-    expect(doorEnds(r.v).get('s')).toMatchObject({ to: true, trim: { to: -0.02 }, corner: { to: true } });
+    expect(doorEnds(r.v).get('s')).toBeUndefined();
+    expect([...textilePosts(r.v).values()].map((x) => x.p)).toEqual([[3, 2]]);
   });
   it('a gap longer than one module takes the door at the end nearest the pointer and fills the rest with textile wall', () => {
     const v: Variant = { ...base, textiles: [{ id: 'h', from: [0, 2], to: [1, 2] }, { id: 's', from: [3, 0], to: [3, 2] }] };
@@ -157,13 +178,14 @@ describe('Byggeregel X21: tekstildør mot en Flex-stolpe (Bjørn 6.12.2026)', ()
     const r = placeTextileDoor(stand, RULES, g.id, [0.5, 3], 'metre', [0.5, 3.6]);
     if ('error' in r) throw new Error(r.error);
     const [d] = textileDoors(r.v);
-    expect(d).toMatchObject({ posts: [[0, 3]], own: [] });
+    // The Flex post at one end; at the textile wall's end, in a corner, a 194 they share (Bjørn 15.12.2026)
+    expect(d).toMatchObject({ posts: [[1, 3], [0, 3]], own: [] });
     expect(d.jambs.map((j) => j.run.id)).toEqual(['t']);
     const res = run(r.v);
-    // Built, the leaf and header as against a textile wall; the textile wall is a jamb in a corner: no foot plate there
+    // Built, the leaf and header as against a textile wall; the textile wall meets the door on their 194, no jamb of its own
     expect(res.production.doors).toHaveLength(1);
     expect(res.production.doors[0].header.W).toBe(960);
-    expect(doorEnds(r.v).get('t')).toMatchObject({ to: true, trim: { to: -0.02 }, corner: { to: true } });
+    expect(doorEnds(r.v).get('t')).toBeUndefined();
   });
   it('on the stand edge it swings into the stand, aimed out or not (D7: no floor outside the stand)', () => {
     const g = textileDoorGap(stand, RULES, { x: 0.5, y: 3 })!;
