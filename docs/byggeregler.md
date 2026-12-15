@@ -569,7 +569,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   grid): et klikk på gulvet setter 1 m, et drag vokser fra modulen du ser i hele meter, med Shift eller «Fin» er
   tegnestørrelsen 250 (som V1). Den kan stå overalt der volumet tillater det (F1, F2): langs en systemvegg, i T mot
   den, ende mot ende med den. Inntil en systemvegg uten å være montert står den bare der, den er ikke koblet (M1). Den
-  lager ikke rom ennå, men kan ha dør (X21).
+  kan ha dør (X21) og lukke rom (X22).
   *Bjørn 31.10.2026 og 21.11.2026 · `rules.textile` · kode `src/domain/textile/free.ts` · test `src/domain/textile/free.test.ts`*
 - **X6 Skinner.** Gjelder rammen uansett montering. Topp- og bunnskinne går hele rammen; over 5000 skjøtes de i like stykker. Skjøten er 2 × 609 per
   skjøt (tres inn, krever plass i enden), eller 4 × 604 i sporet når begge ender er holdt av en vegg, en ramme på vegg
@@ -673,8 +673,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
 
 - **X10 Rammer overlapper aldri.** Det regelen hindrer, er at to rammer tar samme plass (F1). Hver ramme har et
   volum i plan: langs veggen rammens egen bredde (X2), ut fra veggen rammedybden fra stolpens flate (inntil stolpen,
-  uten luft). I et koblet hjørne (X7) står 194 mellom rammene, og hver ramme stopper mot stolpens flate: de
-  overlapper ikke. To rammer på vegger i rett vinkel som ikke er tegnet inn i hjørnet (ikke koblet), ville tatt samme
+  uten luft). I et koblet innvendig hjørne (X7) står 194 mellom rammene, og hver ramme stopper mot stolpens flate: de
+  overlapper ikke; rundt et utvendig hjørne møtes de i en 92LTX utenfor veggene. To rammer på vegger i rett vinkel som ikke er tegnet inn i hjørnet (ikke koblet), ville tatt samme
   plass i et innvendig hjørne. Da blir rammen på den lengste veggen stående (like lange: den langs x, i planen bakveggen). Den
   andre beholder standardlengden (X9) og flyttes langs sin vegg bort fra hjørnet, akkurat så langt at volumene ikke
   lenger overlapper: den står da inntil den andre rammens flate. Flyttet er ikke et fast tall, det regnes av volumene
@@ -687,8 +687,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
 - **X11 Frittstående mot ramme.** En frittstående tekstilvegg eller en tekstildør som er tegnet til midten av en ramme på
   systemvegg (en T), deler rammen i punktet (Bjørn 9.12.2026: en T deler alltid veggen som går gjennom). De to delene
   og det som møter dem kobles på en 194 der senterlinjene møtes (X23), og hver ramme ender mot stolpens side. Ingen
-  ramme står utenpå en annen ramme: da blir rammens tekstilspor sperret, og alle tekstilspor skal være tilgjengelige for
-  montering og demontering (en myk regel). Der det likevel er ønsket, kan T-en løses opp i hjørnepillen (X24): rammen
+  ramme står utenpå en annen ramme: da blir rammens tekstilspor sperret (M7). Der det likevel er ønsket, kan T-en løses opp i hjørnepillen (X24): rammen
   blir hel igjen og veggen stopper mot rammens flate; «Koble» deler den igjen. Delt er standard. En T
   nærmere en rammeende enn den korteste rammen deler ikke rammen; der stopper veggen mot rammens flate (F1). Uten ramme stopper den mot stolpene. Er den tegnet til systemveggens linje
   der en ramme på samme flate har sin ende (rammens spenn ender på løpets linje, som når begge er tegnet på rutenettet),
@@ -698,12 +697,12 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   den andre flaten. Det gjelder uansett hvilken som ble tegnet først. Skisser fra før 8.12.2026, der løpet ble flyttet
   inn på rammens ende, kobles også. Planen tegner hjørnet der rammens strek ender.
   *Bjørn 6.11.2026, 21.11.2026, 8.12.2026 og 9.12.2026 · kode `src/domain/textile/tees.ts` (`splitFramesAtTees`), `src/domain/textile/mounts.ts` (`nodeEnds`), `src/domain/textile/posts.ts`, `src/calc/textile/ends.ts` (`endCuts`), `src/calc/textile/placement.ts`, `src/calc/textile/free.ts`, `src/domain/joints.ts` (`magnet`), `src/ui/plan/layers/TextileLayer.tsx` · test `src/calc/textile/placement.test.ts`, `src/calc/textile/corners.test.ts`*
-- **X12 Endegrep på tekstilvegg.** En valgt frittstående tekstilvegg har grep på hver ende som ikke står i
-  et 92LTX-hjørne, også en ende inntil en systemvegg (den står bare der, M1), i Velg og med Tekstil-pennen, som innervegger (V13): hele meter, standardlengder med Shift eller Fin, fri lengde med Alt eller Fri (X9), kontrollert som når den tegnes, og
-  grunnen vises når det ikke går. En ramme på systemvegg har grep på begge ender, også en ende i et 92LTX-hjørne, i Velg
+- **X12 Endegrep på tekstilvegg.** En valgt frittstående tekstilvegg har grep på hver ende som ikke er koblet til en
+  annen tekstilvegg (hjørne eller T, 92LTX eller 194) eller er en dørkarm, også en ende inntil en systemvegg (den står bare der, M1), i Velg og med Tekstil-pennen, som innervegger (V13): hele meter, standardlengder med Shift eller Fin, fri lengde med Alt eller Fri (X9), kontrollert som når den tegnes, og
+  grunnen vises når det ikke går. En ramme på systemvegg har grep på begge ender, også en ende i et koblet hjørne, i Velg
   og med Tekstil-pennen: den dras langs veggen i hele meter, med Shift eller Fin i 500-steg og standardlengder, med Alt eller Fri i 10 mm (X9), og stopper der X19 sier nei: ved åpninger, vegger som
-  møter flaten, andre rammer og gangen. Forbi en fri ende står den brutto i hele meter, med Fin på nærmeste standardlengde og med Fri så langt den har plass. Dras enden inn i hjørnet der det står en ramme på den andre veggen, møtes de
-  i 92LTX (X7); dras den ut, er enden fri igjen (X2). Begge leses av hvor endene står. «Fyll ledig vegg» fyller på samme
+  møter flaten, andre rammer og gangen. Forbi en fri ende står den brutto i hele meter, med Fin på nærmeste standardlengde og med Fri så langt den har plass. Dras enden inn i hjørnet der det står en ramme på den andre veggen, kobles de
+  (X7: 194 i et innvendig hjørne, 92LTX rundt et utvendig); dras den ut, er enden fri igjen (X2). Begge leses av hvor endene står. «Fyll ledig vegg» fyller på samme
   måte helt inn i et slikt hjørne.
   *Bjørn 14.11.2026, 15.11.2026 og 21.11.2026 · kode `src/domain/textile/free.ts`, `src/domain/textile/inFrame.ts` (`stretchFrame`), `src/ui/plan/grips.ts` · test `src/domain/wallEnds.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X13 Av og på systemveggen.** Tekstilveggen er ett produkt uansett montering (X1). Montert på en systemvegg er den
@@ -720,18 +719,18 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   - *Av:* dras en tekstilvegg på systemvegg ut forbi magneten på sin egen side, står den fritt på fotplater der den
     slippes, like lang; nærmere holder magneten den på veggen, og langs veggen flyttes den langs flaten.
   - Siden som vender ut beholder duk og motiv. Siden mot veggen huskes og kommer tilbake når den tas av igjen. En
-    tekstilvegg i et 92LTX-hjørne (M1) monteres ikke alene, bare med Løsne (M5). Høyden følger med av og på veggen (X18);
+    tekstilvegg i et koblet hjørne (M1) monteres ikke alene, bare med Løsne (M5). Høyden følger med av og på veggen (X18);
     på fotplater står den alltid på gulvet, så en ramme som står høyere på veggen settes ned, og en melding sier det.
-  - *En gruppe:* frittstående tekstilvegger koblet i 92LTX-hjørner (uten innervegger i gruppen) dras sammen. Ligger en
+  - *En gruppe:* frittstående tekstilvegger koblet i hjørner og T-er (92LTX eller 194, uten innervegger i gruppen) dras sammen. Ligger en
     av dem parallelt med en systemvegg innenfor magneten, tar magneten hele gruppen på tvers inn til veggflaten, og
     hver tekstilvegg som da står langs en vegg monteres der; inn i et hjørne av systemvegger monteres begge armene. En
     montert arm dekker spennet den står over: en fri ende på nærmeste stolpe, en ende i hjørnet på den andre armens
-    linje, så 92LTX-en blir stående (X7). En arm som står ut i standen beholder lengden og møter rammen i enden (X11).
+    linje, så hjørnet blir stående (X7). En arm som står ut i standen beholder lengden og møter rammen i enden (X11).
     Inn i en nisje (en U mellom to vegger): har en arm fortsatt en veggflate innenfor magneten, tas den inn på flaten
     som vender inn i nisjen, og tekstilveggene den møter i hjørnene blir like mye lengre eller kortere. Ryggen får da
     nisjens bredde og blir en kapplengde (X9). En tekstilvegg er et helt spenn; rutenettet er bare en hjelp til å
     treffe ender og hjørner når en tegner (Bjørn 22.11.2026).
-    Er det ikke plass på veggen (X4), flyttes gruppen som før. Dras en tekstilvegg i et 92LTX-hjørne, montert eller
+    Er det ikke plass på veggen (X4), flyttes gruppen som før. Dras en tekstilvegg i et koblet hjørne, montert eller
     ikke, følger hele hjørnet med, alle tekstilveggene den er koblet til gjennom hjørnene, like langt, og hjørnene blir
     stående (Bjørn 21.11.2026: «også når en drar i en arm»). En ramme på vegg holder gruppen på veggen til draget går ut
     forbi magneten på dens egen side; innenfor flyttes gruppen bare langs veggen. Hver står der den havner: fritt på
@@ -821,11 +820,11 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   1. *Ligger inntil.* Parallell med flaten, senterlinjen en halv stolpe og en halv ramme fra veggens linje (X2, X13).
   2. *Har plass.* Rammens volum kolliderer ikke med noe: en åpning (X4), en vegg som møter flaten (dens stolpe står
      der), en vegg eller ramme på tvers av veien forbi enden, eller en annen ramme på samme flate. Unntaket er
-     92LTX-hjørnet (X7): står det en ramme rett rundt hjørnet, kobles de der. En ramme kan gå forbi en fri veggende; det
+     hjørnet (X7): står det en ramme rett rundt hjørnet, kobles de der (194 eller 92LTX). En ramme kan gå forbi en fri veggende; det
      som stopper den, er gangsonen og standgrensen, med samme toleranse som Flex-veggen selv (en halv stolpe, 20 mm
      utenfor standarealet).
   3. *Kan festes.* Rammen holdes av det som finnes langs den, etter én støtteregel (fotplateregelen, S3, S4, X8):
-     en stolpe den når over (520 eller plassholder), en 92LTX, og ellers en fotplate. Minst to støtter, ingen mer enn
+     en stolpe den når over (520 eller plassholder), en 92LTX eller 194 i et koblet hjørne, og ellers en fotplate. Minst to støtter, ingen mer enn
      3 m fra hverandre. Under 1 m (under 970, X9) holder én: rammen står på gulvet, og 520 sikrer mot velt som en
      fotplate gjør (Bjørn 29.11.2026: «det holder med en veltesikring under 1 m», `supportsNeeded`). Når rammen går forbi en fri veggende, regnes den delen som en fri ende ut fra den ytterste
      stolpen: opp til 1 m står den selv (S4), lenger ut får den fotplate i flukt med rammeenden og ellers jevnt fordelt,
@@ -890,14 +889,13 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   ingenting kan stå i åpningen. Den andre enden kan også være midt på en frittstående tekstilvegg (en T, Bjørn
   12.12.2026): veggen som går gjennom deles der med en 194 som karm, akkurat som når en vegg tegnes der først og døren
   settes i den. Det gjelder i åpningen, ut fra en fri ende og på åpent gulv; en dør kobler som en veggmodul. I linje kobles døren rett på veggen som møter: dens
-  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). **Koblingspunkt** (Bjørn
-  15.12.2026): hver kanal i en profil er et mulig koblingspunkt, en 43TX har tre (enden og de to sidene). En dør har
-  alltid egne 194 som karm og erstatter dem bare der den møter et koblingspunkt den kan kobles på. Det kobles aldri mot
-  en side med duk: tekstilsporet må være tilgjengelig for montering og demontering. En side uten duk (X20, som innsiden
-  av et bakrom eller lager, der det som standard ikke er duk) kan kobles på. I linje kobles døren i rammens endekanal,
-  som aldri har duk, så rammeenden er alltid karm. I hjørne kobles den på siden av rammeendens profil som vender mot
-  døren: uten duk der er rammeenden karm (overstykket med flat side og gjennomgående bolter i forborrede hull); med duk
-  der står en 194 som døren og veggen deler, og veggen ender mot stolpens flate (X23). **Mot Flex** (Bjørn
+  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). En dør har
+  alltid egne 194 som karm og erstatter dem bare der den møter et koblingspunkt den kan kobles på (M7, Bjørn
+  13.12.2026 og 15.12.2026). I linje kobles døren i rammens endekanal, som aldri har duk, så rammeenden er alltid
+  karm. I hjørne kobles den på siden av rammeendens profil som vender mot døren: uten duk der (X20, som innsiden av et
+  bakrom) er rammeenden karm, overstykket med flat side og gjennomgående bolter i forborrede hull; med duk der står en
+  194 som døren og veggen deler, og veggen ender mot stolpens flate (X23). Rammeenden er karm i begge tilfeller, så den
+  har ikke endegrep (X12). **Mot Flex** (Bjørn
   6.12.2026): en Flex-stolpe kan være den andre karmen, hvor som helst den står (veggende, i T eller i linje med
   veggen), så lenge ingen vegg går fra den inn i åpningen; stolpen står sentrert på sitt punkt, så dørmodulen er 1000
   c/c der også. Alle kanaler i Flex og Fabric er i praksis like: bladet henger i hengsel 400 og overstykket boltes med
@@ -936,8 +934,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   gjennomgående bolter, hver i en 505 (som overstykket, X21). Stolpen teller som et hjørne i fotplateregelen (X8).
   Motoren velger profilen etter reglene (Bjørn 9.12.2026: 92LTX der X7 tillater det, ellers 194); pillen på
   hjørnepunktet sier hva som står der og hvorfor, og har bare bryteren «Løs opp» (X24).
-  Er hjørnet en karm for en tekstildør, er det alltid 194: 92LTX har bare tekstilspor, så hengsler og overstykke har
-  ingenting å feste i. Der står bladet i hengsel 400 og overstykket boltes i stolpens kanal, og dørmodulen er fortsatt
+  Er hjørnet en karm for en tekstildør, er det alltid 194: 92LTX har bare tekstilspor, ingen kanal (M7), så hengsler
+  og overstykke har ingenting å feste i. Der står bladet i hengsel 400 og overstykket boltes i stolpens kanal, og dørmodulen er fortsatt
   1000 c/c mellom tegnede punkter. En 194 i en T eller i linje lagres på rammenes ender (`Textile.posts`), så den
   følger med når de flyttes. Merket gjelder bare i linje: der to ender møtes i hjørne, velger motoren alltid selv (X7),
   også når en ramme har tatt med seg merket fra en T (et rom flyttet ut av hjørnet, Bjørn 13.12.2026).
@@ -959,8 +957,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
   Står punktet på en systemvegg midt i et felt, står den egne 194-en mot veggen (se «194 mot veggen»): en dør har
   alltid egne 194 som karmer, og bruker bare et koblingspunkt som finnes der fra før (Bjørn 13.12.2026). Møter døren en
-  tekstilveggs ende i hjørne med duk på siden mot døren, står 194-en der og deles med veggen (X21 «Koblingspunkt»,
-  Bjørn 15.12.2026).
+  tekstilveggs ende i hjørne med duk på siden mot døren, står 194-en der og deles med veggen (X21, M7).
   **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): tegnes døren fra en fri ende til en systemveggs linje, står
   den egne 194 med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Tegningen står der
   den ble tegnet, på rutenettet; byggelaget flytter det som bygges 40 mm tilbake fra veggen (Bjørn 8.12.2026: planen
@@ -1009,7 +1006,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   tekstilvegg, standens kant), står den der den er, med enden løs (`Textile.loose`), og bygges så mye kortere. Mellom
   rammer på to systemvegger flyttes rammen på den korteste veggen inntil den andre (X10), og pillen har «Koble» der.
   Ellers kobles de igjen ved å dra dem sammen (magnet, M4). En ramme mot en ramme sperrer sporet der, så det er en
-  dårligere løsning enn koblet (X11). Der en dørkarm står, finnes ikke bryteren ennå (Bjørn 9.12.2026: bygget i
+  dårligere løsning enn koblet (M7). Der en dørkarm står, finnes ikke bryteren ennå (Bjørn 9.12.2026: bygget i
   motoren, skjult): er hjørnet løst opp, står døren alene på egne 194 på fotplate, og rammene står mot stolpens flate.
   Det er én funksjon med to innganger (Bjørn 10.12.2026): «Løs opp» i hjørnepillen løser det ene punktet, og «Løsne» i
   pillen eller skuffen til en valgt frittstående ramme løser alle punktene rammen har, med den valgte rammen som den som
@@ -1025,7 +1022,8 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
 - **M1 Hva som er koblet.** Bare det byggesystemet fester: to systemvegger der en ende står på den andre (et hjørne, en
   T, ende mot ende), to frittstående tekstilvegger i et 92LTX-hjørne (X7) eller på en 194 i hjørne, T eller kryss (X23), og en tekstilvegg montert på en systemvegg
   (X13), som da er en del av veggen. En tekstilvegg som ender mot en systemvegg, eller en systemvegg som ender mot en
-  tekstilvegg, står bare inntil: det finnes ikke beslag for den T-en (Bjørn 21.11.2026). Koblingen lagres ikke, den
+  tekstilvegg, står bare inntil: det finnes ikke beslag for den T-en (Bjørn 21.11.2026; kobling mellom tekstil og Flex
+  er utsatt, Bjørn 12.12.2026, se ikke-bygget). Koblingen lagres ikke, den
   leses av hvor delene står (som V10). Delene som henger sammen slik, er en gruppe: vegger eller tekstilvegger, aldri
   begge. En gruppe vegger koblet til en vegg som står fast (standvegg), er forankret.
   En vegg tar med seg tekstilveggene som er montert på den: flyttes, snus, strekkes eller kortes den, følger de med på
@@ -1046,7 +1044,7 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
 - **M4 Magnet.** Magneten hjelper å treffe en kobling (M1), og er oppførsel i verktøyet, ikke en regel om hvor noe kan
   stå. Under draget hopper en ende av gruppen som står fritt, inn på en del den kan kobles til når den kommer innenfor
   300 mm på hver led, samme avstand som når diskene slås sammen: en veggende på en annen vegg, helst på enden (hjørne
-  eller ende mot ende), ellers på linjen (T); en tekstilende på enden av en annen tekstilvegg (92LTX-hjørne); og en
+  eller ende mot ende), ellers på linjen (T); en tekstilende på enden av en annen tekstilvegg (hjørne, 92LTX eller 194); og en
   tekstilvegg parallelt med en veggflate monteres (X13). Den trekker aldri en vegg inn mot en tekstilvegg eller
   omvendt, og aldri slik at en vegg legger seg langs en annen. Står en ende allerede mot noe, hopper ingenting. Slippes
   den der, er de koblet (M1); mens den står der, sier planen «Slipp for å koble». Med Alt slipper den forbi, en innervegg også med Løsne (M5).
@@ -1073,6 +1071,17 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   på en frittstående tekstilvegg snur gruppen den er i. Et hjørne mellom to rammer på systemvegger står der veggene står,
   så det har ikke hjørnegrep; det velges med et trykk og har pillen i M5.
   *Bjørn 20.11.2026, 12.12.2026 · kode `src/domain/groupGrips.ts`, `src/domain/joints.ts`, `src/ui/plan/grips.ts`, `src/domain/plateDecor.ts` · test `src/domain/groupGrips.test.ts`, `src/domain/lego.test.ts`*
+- **M7 Koblingspunkt.** Hver kanal i en profil er et mulig koblingspunkt (Bjørn 15.12.2026): en 43TX har tre (enden
+  og de to sidene), en 94 og en 194 fire, en 92LTX bare tekstilspor og ingen kanal. Det kobles aldri mot en side med
+  duk, for tekstilsporet der må være tilgjengelig for montering og demontering; en side uten duk (X20, som innsiden av
+  et bakrom eller lager, der det som standard ikke er duk) kan kobles på. Der en kobling ellers ville tatt et spor, står
+  en 194 som delene deler. Slik leses:
+  - en dør i hjørne mot en tekstilveggs ende: siden mot døren uten duk er karm, med duk står en delt 194 (X21, X23);
+  - en dør i linje: endekanalen har aldri duk, så rammeenden er karm (X21);
+  - en dørkarm i et hjørne er aldri 92LTX (X23);
+  - en ramme som står mot en annen ramme (en løst opp T eller et hjørne, X24, og en ramme utenpå en ramme, X11), sperrer
+    sporet: en dårligere løsning enn koblet, og koblet er standard.
+  *Bjørn 15.12.2026 (presiserer «koblingspunkt» i regelen 13.12.2026) · kode `src/domain/textile/posts.ts`, `src/domain/textile/door.ts`, `src/domain/textile/free.ts` · test `src/calc/textile/cornerDoor.test.ts`*
 
 ## F · Fysisk volum
 

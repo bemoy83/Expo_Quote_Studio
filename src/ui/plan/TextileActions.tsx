@@ -1,5 +1,5 @@
 // What the pill on a textile wall does that its settings do not (Byggeregler X13, M5, M6), in the drawer's foot as
-// well, so the drawer has what the pill has (docs/pille-og-skuff.md): on a wall «Løsne» from it and its 92LTX corners;
+// well, so the drawer has what the pill has (docs/pille-og-skuff.md): on a wall «Løsne» from it and its corners;
 // on foot plates Roter and «Løsne», every coupling let go (X24). The standard lengths (X9) stay in the pill, the drawer has Lengde.
 import { RotateCw, Unlink } from 'lucide-react'
 import { loosenMounted } from '../../domain/textile/mount'

@@ -49,7 +49,7 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
   const onWallEnds = new Set(v.textiles.filter((t) => mountedOn(v, t.id)).flatMap((t) => [`${t.from[0]},${t.from[1]}`, `${t.to[0]},${t.to[1]}`]))
   // Byggeregel X2, X19: frames on walls where the project's rules put them, as the calc has them
   const frames = drawnFrames(asBuilt(v, rules), res, textileOffset(sc), rules)
-  // A free-standing run's end in a 92LTX with a frame on a wall is drawn where that frame's stroke ends (X7)
+  // A free-standing run's end at a coupling with a frame on a wall is drawn where that frame's stroke ends (X7, X23)
   const drawnEnd = new Map(frames.flatMap((f) => f.joined))
   const toDrawn = (p: Point) => drawnEnd.get(pointKey(p)) ?? p
   return (
@@ -118,7 +118,7 @@ export function TextileLayer({ v, res, selection, dim }: { v: Variant; res: Calc
         {selection.corner && (
           <circle cx={selection.corner[0]} cy={selection.corner[1]} r={postSize(sc) * 1.2} fill={HALO} fillOpacity={HALO_OPACITY} />
         )}
-        {/* 92LTX corner posts: white squares with an ink edge, like the system wall posts; those between frames on walls
+        {/* 92LTX corner posts: white squares with an ink edge, like the system wall posts; those at frames on walls
             are drawn with them, where their strokes meet */}
         {cornerPosts(v)
           .filter(({ p }) => !onWallEnds.has(`${p[0]},${p[1]}`))

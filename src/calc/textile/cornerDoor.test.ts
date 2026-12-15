@@ -7,7 +7,7 @@ import { RULES } from '../../rules/rules';
 import { clearTextileSwing } from '../../domain/doors';
 import { calc } from '../calc';
 import { textilePosts } from '../../domain/textile/posts';
-import { runNormal } from '../../domain/textile/free';
+import { freeGripEnds, runNormal } from '../../domain/textile/free';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
@@ -50,7 +50,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     expect([...textilePosts(r.v).values()]).toEqual([{ p: [4, 2], ends: 1, forced: 'door' }]);
     expect(doorEnds(r.v).get('f2')).toBeUndefined();
   });
-  it('the side of the wall’s end turned to the door without textile is a channel the door couples to: no 194 (Bjørn 15.12.2026)', () => {
+  it('Byggeregel M7: the side of the wall’s end turned to the door without textile is a channel the door couples to: no 194 (Bjørn 15.12.2026)', () => {
     // f2 leaves the corner (4, 2) toward +y; the door lies toward −x of it: its face toward the door is the one whose
     // normal points to −x
     const face = (['a', 'b'] as const).find((k) => runNormal(ell.textiles[1] as FreeTextile, k)[0] < 0)!;
@@ -64,6 +64,8 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     const seen = put(bare(other), 'f1', [3.6, 2]).v;
     expect([...textilePosts(seen).values()]).toEqual([{ p: [4, 2], ends: 1, forced: 'door' }]);
     expect(doorEnds(seen).get('f2')).toBeUndefined();
+    // Still the door's jamb: no end grip there (X12)
+    expect(freeGripEnds(seen, seen.textiles.find((t) => t.id === 'f2') as FreeTextile)).toEqual(['to']);
   });
   it('hung in the corner it hangs on the 194 it shares with the wall there, which stops at the post’s face', () => {
     const v = flipTextileHinge(put(ell, 'f1', [3.6, 2]).v, 'td1');
