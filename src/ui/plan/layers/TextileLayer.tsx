@@ -48,7 +48,7 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
   const onWallEnds = new Set(v.textiles.filter((t) => mountedOn(v, t.id)).flatMap((t) => [`${t.from[0]},${t.from[1]}`, `${t.to[0]},${t.to[1]}`]))
   // Byggeregel X2, X19: frames on walls where the project's rules put them, as the calc has them
   const frames = drawnFrames(asBuilt(v, rules), res, textileOffset(sc), rules)
-  // A free-standing run's end in a 92LTX with a frame on a wall is drawn where that frame's stroke ends (X7)
+  // A free-standing run's end at a coupling with a frame on a wall is drawn where that frame's stroke ends (X7, X23)
   const drawnEnd = new Map(frames.flatMap((f) => f.joined))
   const toDrawn = (p: Point) => drawnEnd.get(pointKey(p)) ?? p
   const foot = (x: number, y: number, w: number, d: number) => (
@@ -111,7 +111,7 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
       return { key: `feet:${t.id}:${at}`, owner: t.id, el: foot(t.from[0] + (t.to[0] - t.from[0]) * k, t.from[1] + (t.to[1] - t.from[1]) * k, w, d) }
     })
   })
-  // 92LTX corner posts: white squares with an ink edge, like the system wall posts; those between frames on walls are
+  // 92LTX corner posts: white squares with an ink edge, like the system wall posts; those at frames on walls are
   // drawn with them, where their strokes meet. 194 posts where textile walls meet without a 92LTX (X23): drawn as a post
   const posts: Part[] = [
     ...cornerPosts(v)

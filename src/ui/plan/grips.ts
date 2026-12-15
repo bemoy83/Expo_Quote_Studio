@@ -126,7 +126,7 @@ function endGrips(v: Variant, s: PlanSelection): PlanGrip[] | null {
   if (wall) return []
   const t = s.textileId ? freeTextiles(v).find((x) => x.id === s.textileId) : undefined
   if (t) return [...lineEndGrips(v, 'textile', t.id), ...groupGrips(v, { kind: 'textile', id: t.id })]
-  // A frame on a system wall: both ends, also one in a 92LTX corner, which a drag takes out of it (X12)
+  // A frame on a system wall: both ends, also one in a coupled corner, which a drag takes out of it (X12)
   const f = s.textileId && mountedOn(v, s.textileId) ? v.textiles.find((x) => x.id === s.textileId) : undefined
   if (f) return lineEndGrips(v, 'frame', f.id)
   // A drawn takdrager: both ends (Byggeregel T8), and in its middle the move Velg does on it, for the Takdrager pen

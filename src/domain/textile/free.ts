@@ -18,7 +18,7 @@ import { movedEnd, type RunEnd } from '../grips';
 import { counterTextiles, freeTextiles, standsFree, withOnFeet } from './mounts';
 import { onSpan } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
-import { doorEnds, drawnOpening, textileDoors } from './door';
+import { doorAtPoint, doorEnds, drawnOpening, textileDoors } from './door';
 import { postAt } from './posts';
 import { postOn, splitRun } from './tees';
 
@@ -324,9 +324,9 @@ export function rotateFreeTextile(v: Variant, rules: Rules, id: string): { v: Va
  *  one too. */
 export function freeGripEnds(v: Variant, t: FreeTextile): RunEnd[] {
   const free = (p: Point) => !freeTextiles(v).some((o) => o.id !== t.id && onSpan(o.from, o.to, p));
-  // Byggeregel X21: a door's jamb stays where the door is
+  // Byggeregel X21: a door's jamb stays where the door is, also where they share a 194 (Byggeregel M7)
   const jamb = doorEnds(v).get(t.id);
-  return (['from', 'to'] as const).filter((e) => free(t[e]) && !jamb?.[e]);
+  return (['from', 'to'] as const).filter((e) => free(t[e]) && !jamb?.[e] && !doorAtPoint(v, t[e]));
 }
 
 /** The run `id` with its end `end` moved `d` m along it (out when d > 0), checked as when drawn; or why not. With Fin

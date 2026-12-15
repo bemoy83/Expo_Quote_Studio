@@ -69,7 +69,7 @@ export function textilePill(p: PillActions, c: ChosenOf<'textile'> | ChosenOf<'f
   }
 }
 
-/** What a frame on a wall has because it hangs there: Fyll ledig vegg and the 92LTX corners it is in (M5). */
+/** What a frame on a wall has because it hangs there: Fyll ledig vegg and the corners it is in (M5). */
 function OnWall({ p, id }: { p: PillActions; id: string }) {
   const { v, onEdit } = p
   const view = wallTextiles(v).find((x) => x.id === id)

@@ -76,7 +76,7 @@ export function FreeTextileDrawer(p: Props) {
   const view = frame(size, W, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
   const sc = planScale(1 / view.u, {})
   px.current = (n) => sizePx(sc, n)
-  // Its grips (elevationGrips.tsx): the height on top, and each end that is not in a 92LTX corner (X12)
+  // Its grips (elevationGrips.tsx): the height on top, and each end that is not coupled to another textile wall or a door's jamb (X12)
   const len = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) || 1
   const sign = face === 'a' ? 1 : -1
   const clampX = (n: number) => Math.min(Math.max(n, 0), W)
