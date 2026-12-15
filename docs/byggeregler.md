@@ -889,8 +889,15 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   vegg står mellom døren og hjørnet. En rest kortere enn den korteste tekstilveggen (X17) gir ingen dør der, og
   ingenting kan stå i åpningen. Den andre enden kan også være midt på en frittstående tekstilvegg (en T, Bjørn
   12.12.2026): veggen som går gjennom deles der med en 194 som karm, akkurat som når en vegg tegnes der først og døren
-  settes i den. Det gjelder i åpningen, ut fra en fri ende og på åpent gulv; en dør kobler som en veggmodul. Døren kobles rett på veggen som møter: dens
-  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). **Mot Flex** (Bjørn
+  settes i den. Det gjelder i åpningen, ut fra en fri ende og på åpent gulv; en dør kobler som en veggmodul. I linje kobles døren rett på veggen som møter: dens
+  endestolpe i 43TX er karmen, enten bladet henger der eller slår mot den (Bjørn 6.12.2026). **Koblingspunkt** (Bjørn
+  15.12.2026): hver kanal i en profil er et mulig koblingspunkt, en 43TX har tre (enden og de to sidene). En dør har
+  alltid egne 194 som karm og erstatter dem bare der den møter et koblingspunkt den kan kobles på. Det kobles aldri mot
+  en side med duk: tekstilsporet må være tilgjengelig for montering og demontering. En side uten duk (X20, som innsiden
+  av et bakrom eller lager, der det som standard ikke er duk) kan kobles på. I linje kobles døren i rammens endekanal,
+  som aldri har duk, så rammeenden er alltid karm. I hjørne kobles den på siden av rammeendens profil som vender mot
+  døren: uten duk der er rammeenden karm (overstykket med flat side og gjennomgående bolter i forborrede hull); med duk
+  der står en 194 som døren og veggen deler, og veggen ender mot stolpens flate (X23). **Mot Flex** (Bjørn
   6.12.2026): en Flex-stolpe kan være den andre karmen, hvor som helst den står (veggende, i T eller i linje med
   veggen), så lenge ingen vegg går fra den inn i åpningen; stolpen står sentrert på sitt punkt, så dørmodulen er 1000
   c/c der også. Alle kanaler i Flex og Fabric er i praksis like: bladet henger i hengsel 400 og overstykket boltes med
@@ -951,7 +958,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   også åpent gulv ut fra en fri ende av en tekstilvegg som ingen annen vegg møter, i linje med veggen eller vinkelrett
   på den, når ingenting står i dørmodulen. Stolpen og fotplaten plukkes som enheter og bærer kost på dørens linje.
   Står punktet på en systemvegg midt i et felt, står den egne 194-en mot veggen (se «194 mot veggen»): en dør har
-  alltid egne 194 som karmer, og bruker bare et koblingspunkt som finnes der fra før (Bjørn 13.12.2026).
+  alltid egne 194 som karmer, og bruker bare et koblingspunkt som finnes der fra før (Bjørn 13.12.2026). Møter døren en
+  tekstilveggs ende i hjørne med duk på siden mot døren, står 194-en der og deles med veggen (X21 «Koblingspunkt»,
+  Bjørn 15.12.2026).
   **194 mot veggen** (Bjørn 8.12.2026, lager i hjørnet): tegnes døren fra en fri ende til en systemveggs linje, står
   den egne 194 med flaten mot veggen, 40 mm fra veggens linje, og dørmodulen er fortsatt 1000 c/c. Tegningen står der
   den ble tegnet, på rutenettet; byggelaget flytter det som bygges 40 mm tilbake fra veggen (Bjørn 8.12.2026: planen

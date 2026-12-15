@@ -146,11 +146,30 @@ function posts(v: V): Map<string, Post> {
   // a frame that cannot be its jamb (one on a system wall) ends at a door's point, the 194 there is shared by both
   const doorNodes = doorPostNodes(v);
   for (const [k] of doorNodes) if ((at.get(k) ?? []).some((x) => onWall(v.walls, x.t))) want.set(k, 'door');
+  // A door's point where one free run ends at a right angle to it: the door couples to the side of the run's end
+  // profile turned toward it, a channel like any other (X21), unless textile is on that side, its groove kept free
+  // for mounting (Bjørn 15.12.2026). Then the door stands its own 194 there, shared with the run, where it is built.
+  // In line the door couples to the end channel, which never carries textile: the run's end is the jamb
+  const corners = new Set<string>();
+  for (const d of v.textileDoors ?? []) {
+    for (const [p, far] of [[d.from, d.to], [d.to, d.from]]) {
+      const q = doorNodes.get(keyOf(p));
+      const k = q ? keyOf(q) : keyOf(p);
+      const here = at.get(k) ?? [];
+      const t = here[0]?.t;
+      if (here.length !== 1 || onWall(v.walls, t) || !perpendicular(d, t)) continue;
+      const toward = outerFace(t, p, far) === 'a' ? 'b' : 'a';
+      if (hasFabric(t[toward]?.fill ?? 'print')) {
+        corners.add(k);
+        want.set(k, 'door');
+      }
+    }
+  }
   const out = new Map<string, Post>();
   for (const [k, forced] of want) {
     const here = at.get(k) ?? [];
     const door = doorNodes.get(k);
-    if (here.length < 2 && !(door && here.length && here.every((x) => onWall(v.walls, x.t)))) continue;
+    if (here.length < 2 && !corners.has(k) && !(door && here.length && here.every((x) => onWall(v.walls, x.t)))) continue;
     // The node: where the centre lines of a frame on a wall and the run it meets cross; else the drawn point
     const mounted = here.filter((x) => onWall(v.walls, x.t));
     // The run meeting it at an angle (the other piece of a frame split by a T lies in line with it)
@@ -173,8 +192,10 @@ function doorPostNodes(v: V): Map<string, Point> {
     const u = dirOf(d);
     const shift = doorShift(v, runs, d);
     for (const [p, o] of [[d.from, [-u[0], -u[1]]], [d.to, u]] as [Point, Point][]) {
+      // The other point is built moved back with the door, where its 194 then stands
       const q = shift && wallAcross(v, p, o) ? shift.post : p;
-      out.set(keyOf(q), [r3(q[0]), r3(q[1])]);
+      const at: Point = shift && q === p ? [p[0] + shift.s[0], p[1] + shift.s[1]] : q;
+      out.set(keyOf(q), [r3(at[0]), r3(at[1])]);
     }
   }
   return out;
