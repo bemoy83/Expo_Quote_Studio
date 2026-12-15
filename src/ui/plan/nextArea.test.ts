@@ -122,16 +122,14 @@ describe('what the preview dims', () => {
     expect(c.some((x) => x.includes('/frame:') || (x.includes('/free:') && !x.endsWith(added.id)))).toBe(false);
   });
 
-  it('a run drawn from a back room corner dims the room side it shortens, not the stand wall textile beside it', () => {
-    // Bjørn 15.12.2026. The back room's door drops out of the calc here (a fault of its own, not the preview's): the back
-    // wall's frames then end differently at its jamb and are dimmed as they will be. The left wall's are left alone.
-    let v = stroke(dressed(), [0, 1], [1, 1]);
-    v = editResult(v, (x) => ({ ...x, textileDoors: [{ id: 'd1', from: [1, 0], to: [1, 1] }] }), undefined);
+  it('a run drawn on from the end of another dims the run it shortens, not the stand wall textile beside it', () => {
+    // Bjørn 15.12.2026, his back room without its door: with the door, the door drops out of the calc here (a fault of
+    // its own), and the frames at its jambs and the room's corner then truly end elsewhere, so they are dimmed as they
+    // will be
+    const v = stroke(dressed(), [0, 1], [1, 1]);
     const next = stroke(v, [1, 1], [1, 2]);
     const c = changed(v, next);
     expect(has(c, 'free:ft1')).toBe(true);
-    const left = v.textiles.filter((t) => t.from[0] === 0.04 && t.to[0] === 0.04);
-    expect(left.length).toBeGreaterThan(0);
-    for (const t of left) expect(has(c, `frame:${t.id}`)).toBe(false);
+    expect(c.some((x) => x.includes('/frame:'))).toBe(false);
   });
 });
