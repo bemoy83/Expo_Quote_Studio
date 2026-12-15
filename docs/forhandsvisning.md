@@ -11,26 +11,23 @@
 >   `fillCarpet`, `applyDrop`), gjennom det samme som App lagrer med (`ui/edits.ts`: tilpasset dekor og tekstil, rom
 >   av lukkede områder). Ingenting lagres og ingen historikk skrives før slipp. Neste variant og kalkylen regnes ut bare
 >   når målet endrer seg.
-> - **Tegnet gjennom de vanlige lagene.** `PlanView` tegner hvert lag (gulv, vegger, tekstil, takdragere og stolper,
->   møbler, rom) en gang til fra neste variant, med 40 % (vegg, tekstil, gulv) eller 60 % (takdrager, dør, dekal,
->   møbel) styrke. `plan/nextArea.ts` finner per lag hva som er forskjellig: neste variant klippes til området rundt
->   det (`clipPath`), og det som står der nå skjules (`mask`), så resten av planen ikke tegnes dobbelt. Konsekvenser
->   kommer med: stolper, fotplater, delte takdragere, og møbler som kommer i konflikt med en ny vegg.
->   Ting sammenlignes etter det som tegnes, ikke slik de er lagret: en dør etter modul, hengsel og slagside
->   (`openingPose`). Når vegger blir rom, lagres døren på romsiden med ny vegg-id og eksplisitt slag, men den står likt,
->   så den og standveggene rundt tegnes ikke svakt på nytt (Bjørn 21.11.2026: standveggene så viskede ut).
+> - **Det pennen tegner, dempes, ingenting rundt det** (Bjørn 15.12.2026). Hvert lag gir det det tegner som deler med
+>   en nøkkel (`plan/layers/parts.ts`): en veggmodul, en dør, en ramme med fotplatene sine, en stolpe, en fotplate, en
+>   wire, et dekalbånd, en hylle, et takdragerstykke, et møbel, et rom. `layers/Twin.tsx` tegner hvert lag fra skissen
+>   og fra neste variant og sammenligner del for del etter det som tegnes (samme komponent, samme egenskaper). En del
+>   som er lik, tegnes én gang som den er. En del som er ny eller tegnes annerledes, tegnes slik den blir, med 40 % (vegg,
+>   tekstil, gulv) eller 60 % (takdrager, dør, dekal, møbel) styrke, og skissens del der utelates. En del som forsvinner,
+>   utelates. Ingenting annet skjules eller tegnes på nytt, så en nabo blir aldri dempet fordi den står nær.
+>   Konsekvenser kommer med av seg selv når de tegnes annerledes: stolper, fotplater, delte takdragere, en dør som
+>   slår til en annen side, og møbler som kommer i konflikt med en ny vegg. Gulvet sammenlignes rute for rute
+>   (`plan/nextArea.ts`, klipp og maske i `layers/NextDefs.tsx`), for rutene er det gulvet tegner.
+>   Før ble neste variant klippet til rektangler rundt det som endret seg, og alt i laget inne i rektanglene ble dempet:
+>   tekstilen på standveggen ved et bakrom, halve hjørner og stolper ved siden av.
 > - **Følger tegnes som de blir, ikke dempet** (Bjørn 22.11.2026). En frittstående tekstilvegg som er lagret som før,
 >   men bygges annerledes på grunn av det pennen legger til (en ramme som stopper ved en ny innervegg, X11, og får
->   annen fotplate), er en følge (`plan/nextFollow.ts`). Den tegnes slik den blir med full styrke (`follow` i
->   `nextArea.ts`), en ring står der den endres (rammeenden, fotplater som kommer, går eller byttes), og hintlinjen sier
->   hva som skjer: «Tekstilvegg F1 kortes 20 mm · fotplater 2 → 1 · fotplate 740 → 730». Bare det pennen selv lagrer,
->   dempes. En frittstående ramme klippes aldri: når et endret område når inn over den, tas hele rammen med, dempet
->   eller som følge, og videre gjennom rammene den igjen når (hele hjørnet, #311).
-> - **Bare det som endres, dempes** (Bjørn 15.12.2026). Området rundt en endring er det tingen selv tegner: rammen,
->   fotplatene under den, stolpen, døren med bladet og slaget på den siden det slår til. Ingen ekstra margin som når inn
->   over naboen. En frittstående ramme tas med bare når det dempede faktisk treffer det den tegner, ikke fordi den står
->   i nærheten. Før dempet en ny tekstilvegg 1 m fra en romside hele romsiden, døren ved den og tekstilen på standveggen
->   bak.
+>   annen fotplate), er en følge (`plan/nextFollow.ts`). Delene den eier tegnes slik de blir med full styrke, en ring
+>   står der den endres (rammeenden, fotplater som kommer, går eller byttes), og hintlinjen sier hva som skjer:
+>   «Tekstilvegg F1 kortes 20 mm · fotplater 2 → 1 · fotplate 740 → 730». Bare det pennen selv lagrer, dempes.
 > - **Motiv:** selve motivet vises aldri i planen. Det som forhåndsvises er det som lander i planen: dekalen på et
 >   veggfelt (også på frittstående systemvegg). Trykk på tekstil er en del av tekstilveggen og tegnes ikke, så der
 >   vises ingenting (Bjørn 6.11.2026).

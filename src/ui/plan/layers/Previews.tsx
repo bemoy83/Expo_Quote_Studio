@@ -1,6 +1,6 @@
 // The shared parts of the preview while drawing (docs/forhandsvisning.md): the invalid hatch, the measure pill, Tøm's
 // stroke with its rings, the dashed outline of the chosen engangsteppe lanes, and the snap dots. What the pen would
-// store is not drawn here: PlanView draws the next variant through the plan's own layers, dimmed (next.ts, nextArea.ts).
+// store is not drawn here: PlanView draws the next variant through the plan's own layers, dimmed (next.ts, layers/Twin.tsx).
 import { useId, type SVGProps } from 'react'
 import { cellsUpTo, onMetreLine } from '../../../domain/grid'
 import type { Point, Wall } from '../../../domain/types'

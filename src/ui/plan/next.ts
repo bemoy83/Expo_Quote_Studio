@@ -1,6 +1,6 @@
 // What the pen in hand would store (docs/forhandsvisning.md): the target under the pointer, as a key, and the edit a
 // click or release there makes, worked out with the same domain call the pointer handlers in pointer/ use. The plan draws
-// the next variant through its own layers at preview strength (PlanView, nextArea.ts); this file only says what it is.
+// the next variant through its own layers at preview strength (PlanView, layers/Twin.tsx); this file only says what it is.
 // The key changes only when the target does (edge, module, cell, tile, spot), so the next variant and its calc are
 // worked out again only then.
 import { runEnds } from '../../calc/textile/ends';

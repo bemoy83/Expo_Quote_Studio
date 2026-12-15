@@ -1,5 +1,6 @@
 // The next variant the plan previews (docs/forhandsvisning.md): what the target's edit would store, its calc and where
-// it differs from the sketch per layer (nextArea.ts). Worked out again only when the target or the sketch changes, so
+// what follows from it (nextFollow.ts); the layers compare it with the sketch thing by thing (layers/parts.tsx), the
+// floor by cell (nextArea.ts). Worked out again only when the target or the sketch changes, so
 // moving the pointer within one target costs nothing.
 import type { CalcResult } from '../../calc/calc'
 import { conflicts } from '../../domain/objects'
@@ -7,7 +8,7 @@ import type { Variant } from '../../domain/types'
 import { builtModules } from '../../domain/walls'
 import { place } from '../env'
 import type { NextOutcome, NextTarget } from './next'
-import { changedAreas, unchanged, type Areas, type PlanState } from './nextArea'
+import { floorDiff, type FloorArea, type PlanState } from './nextArea'
 import { textileFollows, type Follow } from './nextFollow'
 
 /** What an edit would store (App's onEdit without storing it) and its calc. */
@@ -16,10 +17,10 @@ export interface Preview {
   calc: (v: Variant) => CalcResult
 }
 
-/** What the pen would store, and the next variant as the plan draws it with where it differs (null: nothing changes). */
+/** What the pen would store, and the next variant as the plan draws it (null: the pen stores nothing). */
 export interface NextState {
   outcome: NextOutcome
-  scene: (PlanState & { areas: Areas; follows: Follow[] }) | null
+  scene: (PlanState & { floor: FloorArea; follows: Follow[] }) | null
 }
 
 /** The last next state worked out per sketch: moving the pointer within the same target reuses it. */
@@ -40,9 +41,7 @@ function nextStateOf(outcome: NextOutcome, base: PlanState, preview: Preview): N
   const nv = preview.result(outcome.edit)
   if (nv === v) return { outcome, scene: null }
   const scene: PlanState = { v: nv, res: onlyObjects(v, nv) ? res : preview.calc(nv), mods: builtModules(nv), bad: conflicts(nv, place) }
-  const follows = textileFollows(base, scene)
-  const areas = changedAreas(base, scene, follows)
-  return { outcome, scene: unchanged(areas) ? null : { ...scene, areas, follows } }
+  return { outcome, scene: { ...scene, floor: floorDiff(v, nv), follows: textileFollows(base, scene) } }
 }
 
 /** Only the furniture differs: the calc's frame (beams, posts, foot plates, free-standing textile) is the same. */
