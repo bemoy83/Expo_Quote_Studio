@@ -240,7 +240,14 @@ function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
     const add = (p: Point): Point => r([p[0] + x.s[0], p[1] + x.s[1]]);
     const moved = x.run.ends.map((e) => n[e]);
     const at = (p: Point) => moved.some((q) => Math.abs(q[0] - p[0]) < EPS && Math.abs(q[1] - p[1]) < EPS);
-    for (const [id, m] of out) if (at(m.from) || at(m.to)) out.set(id, { from: at(m.from) ? add(m.from) : m.from, to: at(m.to) ? add(m.to) : m.to });
+    for (const [id, m] of out) {
+      if (!at(m.from) && !at(m.to)) continue;
+      out.set(id, { from: at(m.from) ? add(m.from) : m.from, to: at(m.to) ? add(m.to) : m.to });
+      // A free-standing run meeting the moved one there (a corner at the arm's far end) is built on to the moved node
+      // too, so the corner stays one (Bjørn 15.12.2026: a bakrom moved out along the back wall lost its corner)
+      const o = id !== x.run.id ? built.get(id) : undefined;
+      if (o) built.set(id, { from: at(m.from) ? add(o.from) : o.from, to: at(m.to) ? add(o.to) : o.to });
+    }
     built.set(x.run.id, { from: x.run.ends.includes('from') ? add(b.from) : b.from, to: x.run.ends.includes('to') ? add(b.to) : b.to });
   }
   const res = { doors: v.textileDoors, nodes: out, built };

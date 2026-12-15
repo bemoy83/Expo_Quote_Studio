@@ -963,7 +963,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   den ble tegnet, på rutenettet; byggelaget flytter det som bygges 40 mm tilbake fra veggen (Bjørn 8.12.2026: planen
   «Tekstilmotoren fra grunnen», steg 2): døren, og tekstilveggen som er den andre karmen. Står veggen i linje med døren,
   bygges den 40 mm lengre; står den i hjørne (en arm), bygges den flyttet ut, med hjørnet sitt og rammen på standveggen
-  det står mot. En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040, mens tegningen står på 1000, og neste
+  det står mot, eller den frittstående veggen det står mot, som da bygges like mye lengre så hjørnet blir ett (Bjørn
+  15.12.2026: et bakrom flyttet ut langs bakveggen mistet hjørnet sitt). En arm tegnet på 1 m fra bakveggen gir slik et lager på 1040, mens tegningen står på 1000, og neste
   vegg som tegnes i hele meter, kobler seg på. Står punktet på en Flex-stolpe med ledig flate mot døren, er stolpen
   karmen; dekker en ramme på veggen stolpens flate, står 194-en mot veggen som midt i et felt. Det som er tegnet, sjekkes
   mot døråpningen slik den er tegnet: en tekstilvegg i linje med døren blir stående og bygges videre fra døren, selv
