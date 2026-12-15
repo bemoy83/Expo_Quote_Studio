@@ -26,6 +26,11 @@
 >   hva som skjer: «Tekstilvegg F1 kortes 20 mm · fotplater 2 → 1 · fotplate 740 → 730». Bare det pennen selv lagrer,
 >   dempes. En frittstående ramme klippes aldri: når et endret område når inn over den, tas hele rammen med, dempet
 >   eller som følge, og videre gjennom rammene den igjen når (hele hjørnet, #311).
+> - **Bare det som endres, dempes** (Bjørn 15.12.2026). Området rundt en endring er det tingen selv tegner: rammen,
+>   fotplatene under den, stolpen, døren med bladet og slaget på den siden det slår til. Ingen ekstra margin som når inn
+>   over naboen. En frittstående ramme tas med bare når det dempede faktisk treffer det den tegner, ikke fordi den står
+>   i nærheten. Før dempet en ny tekstilvegg 1 m fra en romside hele romsiden, døren ved den og tekstilen på standveggen
+>   bak.
 > - **Motiv:** selve motivet vises aldri i planen. Det som forhåndsvises er det som lander i planen: dekalen på et
 >   veggfelt (også på frittstående systemvegg). Trykk på tekstil er en del av tekstilveggen og tegnes ikke, så der
 >   vises ingenting (Bjørn 6.11.2026).
