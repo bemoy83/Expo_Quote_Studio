@@ -26,11 +26,12 @@ const draw = (v: Variant, a: [number, number], b: [number, number], step: Textil
 const loose = (p: { parts: { loose: readonly (readonly [string, number])[] } }, code: string) => p.parts.loose.find(([c]) => c === code)?.[1] ?? 0;
 
 describe('X19: inside a span and gross are two positions of one frame', () => {
-  it('drawn between the posts it is c/c − 40 on two 520', () => {
+  it('drawn between the posts it is c/c − 40, against their faces: the placeholder, as 520 needs its rail to cross a post', () => {
     const { piece } = draw(lone(), [2, 2], [3, 2]);
     expect(piece.W).toBe(960);
-    expect(loose(piece, '520')).toBe(2);
-    expect(loose(piece, 'kobling-tbd')).toBe(0);
+    // Bjørn 16.12.2026: 520 only where the rail's underside crosses a 94; no solution against its face yet
+    expect(loose(piece, '520')).toBe(0);
+    expect(loose(piece, 'kobling-tbd')).toBe(2);
   });
 
   it('drawn on past both free ends it stands gross, c/c + 40, flush with the end posts, on placeholder couplings', () => {
@@ -47,7 +48,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     // Along the wall from its start: 1 m wall, 0.3 m past it, plus half the side deduction and air
     expect(r3(t.from + t.width)).toBe(1.315);
     expect(piece.feetAt).toBeUndefined();
-    expect(loose(piece, '520')).toBe(2);
+    expect([loose(piece, '520'), loose(piece, 'kobling-tbd')]).toEqual([1, 1]);
   });
 
   it('more than 1 m past its post it gets a foot plate flush with its end, as a free end (Bjørn 29.11.2026)', () => {
@@ -56,7 +57,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     expect(piece.feetAt).toEqual([2280]);
     expect(piece.foot?.code).toBe('740');
     expect(loose(piece, '740')).toBe(1);
-    expect(loose(piece, '520')).toBe(2);
+    expect([loose(piece, '520'), loose(piece, 'kobling-tbd')]).toEqual([1, 1]);
   });
 
   it('under a metre one post holds it, 520 as one foot plate (Bjørn 29.11.2026: one guard against toppling)', () => {
@@ -109,8 +110,9 @@ describe('X19: room is read from the walls around', () => {
 
 describe('X19: fastened where the frame reaches over a post', () => {
   const posts = [0, 1, 2];
-  it('520 where no standing 43TX covers the post, the placeholder where one does', () => {
+  it('520 where the rail crosses a post no standing 43TX covers, the placeholder where one does or it only reaches the face', () => {
     expect(fixingPosts(posts, 0.015, 0.985, RULES).map((f) => f.code)).toEqual(['520', '520']);
+    expect(fixingPosts(posts, 0.02, 0.98, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
     expect(fixingPosts(posts, -0.02, 1.02, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
     expect(fixingPosts(posts, 0.015, 1.985, RULES).map((f) => [f.at, f.code])).toEqual([
       [0, '520'],

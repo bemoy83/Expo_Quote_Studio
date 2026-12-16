@@ -132,8 +132,9 @@ export interface Fixing {
 /**
  * Byggeregel X19, fastening: the posts of a wall a frame from `f0` to `f1` (m along the wall) can be fastened to. 520 is
  * an angle bracket from the underside of a lying 43TX to a standing 94 in the span (Bjørn 29.11.2026), so it goes on a
- * post the frame reaches over and whose centre channel no standing 43TX of the frame covers. Where one does (gross,
- * the upright on the end post) the coupling is a placeholder until a solution is chosen. A 92LTX corner end (`held`)
+ * post the frame's rail crosses and whose centre channel no standing 43TX of the frame covers. Where one does (gross,
+ * the upright on the end post), or the frame only reaches the post's face (960 in 1000 c/c, Bjørn 16.12.2026: no
+ * solution designed yet), the coupling is a placeholder until one is chosen. A 92LTX corner end (`held`)
  * has no 43TX upright; it counts as a support itself (X2), so its posts are not counted.
  */
 export function fixingPosts(posts: readonly number[], f0: number, f1: number, rules: Rules, held: { from: boolean; to: boolean } = { from: false, to: false }): Fixing[] {
@@ -142,11 +143,14 @@ export function fixingPosts(posts: readonly number[], f0: number, f1: number, ru
   const w = RECIPES.textileFrame.wall;
   const out: Fixing[] = [];
   for (const p of posts) {
-    // Reaching to the post's face is enough: a frame on standard lengths stands from face to face (960 in 1000 c/c)
+    // A frame on standard lengths stands from face to face (960 in 1000 c/c): it reaches the post but does not cross it
     if (p < f0 - half - EPS || p > f1 + half + EPS) continue;
     if ((held.from && p <= f0 + prof + EPS) || (held.to && p >= f1 - prof - EPS)) continue;
     const covered = (!held.from && p >= f0 - EPS && p <= f0 + prof + EPS) || (!held.to && p >= f1 - prof - EPS && p <= f1 + EPS);
-    out.push({ at: p, code: covered ? w.placeholder : w.fixing.code });
+    // 520 only where the rail's underside lies over the post (Bjørn 16.12.2026: 970 overlapped it 5 mm); flush with its face
+    // the placeholder, as gross
+    const crosses = p > f0 - half + EPS && p < f1 + half - EPS;
+    out.push({ at: p, code: covered || !crosses ? w.placeholder : w.fixing.code });
   }
   return out;
 }

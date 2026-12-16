@@ -6963,7 +6963,15 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         "group": "prof.tekstil",
         "name": "520 · Universalbrakett / hyllebrakett",
         "preassembled": false,
-        "qty": 4,
+        "qty": 1,
+      },
+      {
+        "artnr": "",
+        "detail": "",
+        "group": "prof.tekstil",
+        "name": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)",
+        "preassembled": false,
+        "qty": 3,
       },
       {
         "artnr": "876 740 92",
@@ -7013,7 +7021,11 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             ],
             [
               "520",
-              2,
+              1,
+            ],
+            [
+              "kobling-tbd",
+              1,
             ],
           ],
         },
@@ -7042,7 +7054,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               2,
             ],
           ],
@@ -7127,7 +7139,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
     "modules": [],
     "posts": 0,
   },
-  "gross": 28187.399999999998,
+  "gross": 28169.399999999998,
   "groups": [
     {
       "cost": 22.26,
@@ -7168,13 +7180,13 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
       "sum": 180,
     },
     {
-      "cost": 12607.05142,
+      "cost": 12602.94142,
       "id": "prof",
       "lines": [
         {
           "artnr": "8000",
-          "cost": 978.4402,
-          "dg": 0.7485375995887946,
+          "cost": 977.0702,
+          "dg": 0.748501879021879,
           "drawn": [
             "t1",
           ],
@@ -7183,7 +7195,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 3960 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3891,
+          "price": 3885,
           "qty": 1,
           "quote": {
             "key": "tekstil:3960 × 2540 mm",
@@ -7191,7 +7203,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 3960 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 3891,
+          "sum": 3885,
           "time": {
             "demontering": 6,
             "montering": 12,
@@ -7212,7 +7224,11 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             },
             {
               "id": "520",
-              "qty": 2,
+              "qty": 1,
+            },
+            {
+              "id": "kobling-tbd",
+              "qty": 1,
             },
             {
               "id": "stag-90-m",
@@ -7234,8 +7250,8 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "8000",
-          "cost": 659.54,
-          "dg": 0.7450560494781601,
+          "cost": 656.8,
+          "dg": 0.7449320388349515,
           "drawn": [
             "t2",
           ],
@@ -7244,7 +7260,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 1960 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 2587,
+          "price": 2575,
           "qty": 1,
           "quote": {
             "key": "tekstil:1960 × 2540 mm",
@@ -7252,7 +7268,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 1960 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 2587,
+          "sum": 2575,
           "time": {
             "demontering": 4,
             "montering": 8,
@@ -7272,7 +7288,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
               "qty": 4,
             },
             {
-              "id": "520",
+              "id": "kobling-tbd",
               "qty": 2,
             },
             {
@@ -7668,7 +7684,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         },
       ],
       "name": "Profilering",
-      "sum": 28007.399999999998,
+      "sum": 27989.399999999998,
     },
   ],
   "hooks": [],
@@ -7721,9 +7737,9 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
     "walls": [],
   },
   "margin": {
-    "cost": 13672.985459847998,
-    "db": 14514.414540152,
-    "dg": 0.5149256242204674,
+    "cost": 13668.875459847997,
+    "db": 14500.524540152,
+    "dg": 0.5147615689419015,
     "order": [
       {
         "cost": 527.5077279999999,
@@ -7747,7 +7763,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 28187.399999999998,
+    "sum": 28169.399999999998,
     "unknown": 0,
   },
   "organiser": {
@@ -8169,7 +8185,11 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             ],
             [
               "520",
-              2,
+              1,
+            ],
+            [
+              "kobling-tbd",
+              1,
             ],
           ],
         },
@@ -8231,7 +8251,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               2,
             ],
           ],
@@ -8253,7 +8273,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
     "textilePosts": [],
     "textileWires": [],
   },
-  "sum": 28187.399999999998,
+  "sum": 28169.399999999998,
   "wallSupports": [],
 }
 `;
@@ -8343,8 +8363,20 @@ exports[`08-tekstil.json > variant A > picking list 1`] = `
     "nobb": true,
     "note": undefined,
     "preassembled": false,
-    "qty": "4 stk",
+    "qty": "1 stk",
     "title": "520 · Universalbrakett / hyllebrakett",
+  },
+  {
+    "code": "",
+    "detail": "",
+    "group": "prof.tekstil",
+    "key": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)|",
+    "lm": undefined,
+    "nobb": false,
+    "note": undefined,
+    "preassembled": false,
+    "qty": "3 stk",
+    "title": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)",
   },
   {
     "code": "876 740 92",
@@ -8675,7 +8707,11 @@ exports[`08-tekstil.json > variant A > production: textile and print rows 1`] = 
             ],
             [
               "520",
-              2,
+              1,
+            ],
+            [
+              "kobling-tbd",
+              1,
             ],
           ],
         },
@@ -8737,7 +8773,7 @@ exports[`08-tekstil.json > variant A > production: textile and print rows 1`] = 
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               2,
             ],
           ],
@@ -8877,13 +8913,13 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
     "sum": 180,
   },
   {
-    "cost": 12607.05142,
+    "cost": 12602.94142,
     "id": "prof",
     "lines": [
       {
         "artnr": "8000+8040",
-        "cost": 3599.9802,
-        "dg": 0.5686114965668475,
+        "cost": 3598.6102,
+        "dg": 0.5684653979446223,
         "drawn": [
           "t1",
         ],
@@ -8893,7 +8929,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 3960 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 8345.099999999999,
+        "price": 8339.099999999999,
         "qty": 1,
         "quote": {
           "key": "tekstil:3960 × 2540 mm",
@@ -8901,7 +8937,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 3960 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 8345.099999999999,
+        "sum": 8339.099999999999,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 6,
@@ -8923,7 +8959,11 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
           },
           {
             "id": "520",
-            "qty": 2,
+            "qty": 1,
+          },
+          {
+            "id": "kobling-tbd",
+            "qty": 1,
           },
           {
             "id": "stag-90-m",
@@ -8945,8 +8985,8 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "8000+8041",
-        "cost": 1665.92,
-        "dg": 0.6307801418439716,
+        "cost": 1663.18,
+        "dg": 0.6304044444444444,
         "drawn": [
           "t2",
         ],
@@ -8956,7 +8996,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1960 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 4512,
+        "price": 4500,
         "qty": 1,
         "quote": {
           "key": "tekstil:1960 × 2540 mm",
@@ -8964,7 +9004,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 1960 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 4512,
+        "sum": 4500,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -8985,7 +9025,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
             "qty": 4,
           },
           {
-            "id": "520",
+            "id": "kobling-tbd",
             "qty": 2,
           },
           {
@@ -9152,7 +9192,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
       },
     ],
     "name": "Profilering",
-    "sum": 28007.399999999998,
+    "sum": 27989.399999999998,
   },
 ]
 `;
@@ -15006,10 +15046,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "qty": 32,
       },
       {
-        "artnr": "876 520 22",
+        "artnr": "",
         "detail": "",
         "group": "prof.tekstil",
-        "name": "520 · Universalbrakett / hyllebrakett",
+        "name": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)",
         "preassembled": false,
         "qty": 4,
       },
@@ -15067,7 +15107,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -15173,7 +15213,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -15211,7 +15251,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -15249,7 +15289,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -15360,7 +15400,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     ],
     "wallFeet": 1,
   },
-  "gross": 50744.1,
+  "gross": 50720.1,
   "groups": [
     {
       "cost": 457.36,
@@ -15451,13 +15491,13 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       "sum": 1650,
     },
     {
-      "cost": 21901.8092,
+      "cost": 21896.3292,
       "id": "prof",
       "lines": [
         {
           "artnr": "8000",
-          "cost": 2012.5712999999998,
-          "dg": 0.7455983693591203,
+          "cost": 2008.4613,
+          "dg": 0.7455389205625238,
           "drawn": [
             "t1",
             "t4",
@@ -15468,7 +15508,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 1920 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 2637,
+          "price": 2631,
           "qty": 3,
           "quote": {
             "key": "tekstil:1920 × 2540 mm",
@@ -15476,7 +15516,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 1920 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 7911,
+          "sum": 7893,
           "time": {
             "demontering": 12,
             "montering": 24,
@@ -15496,7 +15536,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 12,
             },
             {
-              "id": "520",
+              "id": "kobling-tbd",
               "qty": 3,
             },
             {
@@ -15659,8 +15699,8 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "8000",
-          "cost": 1116.4291,
-          "dg": 0.6301990394170255,
+          "cost": 1115.0591,
+          "dg": 0.6299173249253236,
           "drawn": [
             "t6",
           ],
@@ -15669,7 +15709,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 945 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3019,
+          "price": 3013,
           "qty": 1,
           "quote": {
             "key": "tekstil:945 × 2540 mm",
@@ -15677,7 +15717,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 945 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 3019,
+          "sum": 3013,
           "time": {
             "demontering": 4,
             "forhåndsmontering": 30,
@@ -15710,7 +15750,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               "qty": 4,
             },
             {
-              "id": "520",
+              "id": "kobling-tbd",
               "qty": 1,
             },
             {
@@ -15943,7 +15983,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         },
       ],
       "name": "Profilering",
-      "sum": 49094.1,
+      "sum": 49070.1,
     },
   ],
   "hooks": [],
@@ -15980,9 +16020,9 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     "wallSupports": 1,
   },
   "margin": {
-    "cost": 23402.843239847996,
-    "db": 27341.256760152002,
-    "dg": 0.5388066151562843,
+    "cost": 23397.363239848,
+    "db": 27322.736760151998,
+    "dg": 0.5386964292292798,
     "order": [
       {
         "cost": 527.5077279999999,
@@ -16006,7 +16046,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 50744.1,
+    "sum": 50720.1,
     "unknown": 0,
   },
   "organiser": {
@@ -16423,7 +16463,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -16643,7 +16683,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -16719,7 +16759,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -16795,7 +16835,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -16869,7 +16909,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     ],
     "textileWires": [],
   },
-  "sum": 50744.1,
+  "sum": 50720.1,
   "wallSupports": [
     {
       "at": [
@@ -16995,16 +17035,16 @@ exports[`15-tekstilhjorner.json > variant A > picking list 1`] = `
     "title": "617 · Vinkelkobling i kanal",
   },
   {
-    "code": "876 520 22",
+    "code": "",
     "detail": "",
     "group": "prof.tekstil",
-    "key": "520 · Universalbrakett / hyllebrakett|",
+    "key": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)|",
     "lm": undefined,
-    "nobb": true,
+    "nobb": false,
     "note": undefined,
     "preassembled": false,
     "qty": "4 stk",
-    "title": "520 · Universalbrakett / hyllebrakett",
+    "title": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)",
   },
   {
     "code": "",
@@ -17386,7 +17426,7 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -17606,7 +17646,7 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -17682,7 +17722,7 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -17758,7 +17798,7 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               1,
             ],
             [
@@ -18048,13 +18088,13 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
     "sum": 1650,
   },
   {
-    "cost": 21901.8092,
+    "cost": 21896.3292,
     "id": "prof",
     "lines": [
       {
         "artnr": "8000+8000+8040",
-        "cost": 13345.5047,
-        "dg": 0.5702816585309309,
+        "cost": 13341.3947,
+        "dg": 0.5701648699675241,
         "drawn": [
           "t1",
           "t4",
@@ -18066,7 +18106,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1920 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 6211.280000000001,
+        "price": 6207.68,
         "qty": 5,
         "quote": {
           "key": "tekstil:1920 × 2540 mm",
@@ -18074,7 +18114,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 1920 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 31056.4,
+        "sum": 31038.4,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 12,
@@ -18095,7 +18135,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
             "qty": 12,
           },
           {
-            "id": "520",
+            "id": "kobling-tbd",
             "qty": 3,
           },
           {
@@ -18262,8 +18302,8 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "8000+8040",
-        "cost": 1956.5262,
-        "dg": 0.574279516079899,
+        "cost": 1955.1562,
+        "dg": 0.5740214824175346,
         "drawn": [
           "t6",
         ],
@@ -18273,7 +18313,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 945 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 4595.8,
+        "price": 4589.8,
         "qty": 1,
         "quote": {
           "key": "tekstil:945 × 2540 mm",
@@ -18281,7 +18321,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 945 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 4595.8,
+        "sum": 4589.8,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -18315,7 +18355,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
             "qty": 4,
           },
           {
-            "id": "520",
+            "id": "kobling-tbd",
             "qty": 1,
           },
           {
@@ -18338,7 +18378,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
       },
     ],
     "name": "Profilering",
-    "sum": 49094.1,
+    "sum": 49070.1,
   },
 ]
 `;
@@ -18444,14 +18484,6 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
         "group": "prof.tekstil",
         "name": "520 · Universalbrakett / hyllebrakett",
         "preassembled": false,
-        "qty": 4,
-      },
-      {
-        "artnr": "876 740 92",
-        "detail": "",
-        "group": "prof.tekstil",
-        "name": "740 · Fotplate 400 × 400 × 5 mm",
-        "preassembled": false,
         "qty": 1,
       },
       {
@@ -18460,7 +18492,15 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
         "group": "prof.tekstil",
         "name": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)",
         "preassembled": false,
-        "qty": 2,
+        "qty": 5,
+      },
+      {
+        "artnr": "876 740 92",
+        "detail": "",
+        "group": "prof.tekstil",
+        "name": "740 · Fotplate 400 × 400 × 5 mm",
+        "preassembled": false,
+        "qty": 1,
       },
     ],
   },
@@ -18493,7 +18533,11 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
             ],
             [
               "520",
-              2,
+              1,
+            ],
+            [
+              "kobling-tbd",
+              1,
             ],
             [
               "740",
@@ -18556,7 +18600,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               2,
             ],
           ],
@@ -18585,7 +18629,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
     "posts": 7,
     "wallFeet": 6,
   },
-  "gross": 19604.5,
+  "gross": 19586.5,
   "groups": [
     {
       "cost": 1212.5900000000001,
@@ -18676,13 +18720,13 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
       "sum": 3780,
     },
     {
-      "cost": 6942.434,
+      "cost": 6938.324,
       "id": "prof",
       "lines": [
         {
           "artnr": "8000",
-          "cost": 1642.154,
-          "dg": 0.5728007284079084,
+          "cost": 1640.7839999999999,
+          "dg": 0.5724898384575301,
           "drawn": [
             "t1",
           ],
@@ -18691,7 +18735,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 2480 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 3844,
+          "price": 3838,
           "qty": 1,
           "quote": {
             "key": "tekstil:2480 × 2540 mm",
@@ -18699,7 +18743,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 2480 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 3844,
+          "sum": 3838,
           "time": {
             "demontering": 4,
             "forhåndsmontering": 30,
@@ -18733,7 +18777,11 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
             },
             {
               "id": "520",
-              "qty": 2,
+              "qty": 1,
+            },
+            {
+              "id": "kobling-tbd",
+              "qty": 1,
             },
             {
               "id": "fotplate-740",
@@ -18804,8 +18852,8 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
         },
         {
           "artnr": "8000",
-          "cost": 659.54,
-          "dg": 0.7450560494781601,
+          "cost": 656.8,
+          "dg": 0.7449320388349515,
           "drawn": [
             "t3",
           ],
@@ -18814,7 +18862,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
           "name": "Tekstilramme, leie, 1960 × 2540 mm, på vegg",
           "payer": "utstiller",
           "placeholder": false,
-          "price": 2587,
+          "price": 2575,
           "qty": 1,
           "quote": {
             "key": "tekstil:1960 × 2540 mm",
@@ -18822,7 +18870,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 1960 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 2587,
+          "sum": 2575,
           "time": {
             "demontering": 4,
             "montering": 8,
@@ -18842,7 +18890,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
               "qty": 4,
             },
             {
-              "id": "520",
+              "id": "kobling-tbd",
               "qty": 2,
             },
             {
@@ -18968,7 +19016,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
         },
       ],
       "name": "Profilering",
-      "sum": 15824.5,
+      "sum": 15806.5,
     },
   ],
   "hooks": [],
@@ -19005,9 +19053,9 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
     "wallSupports": 6,
   },
   "margin": {
-    "cost": 9198.698039848001,
-    "db": 10405.801960151999,
-    "dg": 0.5307863990487898,
+    "cost": 9194.588039848,
+    "db": 10391.911960152,
+    "dg": 0.5305650300029101,
     "order": [
       {
         "cost": 527.5077279999999,
@@ -19031,7 +19079,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 19604.5,
+    "sum": 19586.5,
     "unknown": 0,
   },
   "organiser": {
@@ -19131,7 +19179,11 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
             ],
             [
               "520",
-              2,
+              1,
+            ],
+            [
+              "kobling-tbd",
+              1,
             ],
             [
               "740",
@@ -19260,7 +19312,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               2,
             ],
           ],
@@ -19282,7 +19334,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
     "textilePosts": [],
     "textileWires": [],
   },
-  "sum": 19604.5,
+  "sum": 19586.5,
   "wallSupports": [
     {
       "at": [
@@ -19439,8 +19491,20 @@ exports[`16-brutto-og-fot.json > variant A > picking list 1`] = `
     "nobb": true,
     "note": undefined,
     "preassembled": false,
-    "qty": "4 stk",
+    "qty": "1 stk",
     "title": "520 · Universalbrakett / hyllebrakett",
+  },
+  {
+    "code": "",
+    "detail": "",
+    "group": "prof.tekstil",
+    "key": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)|",
+    "lm": undefined,
+    "nobb": false,
+    "note": undefined,
+    "preassembled": false,
+    "qty": "5 stk",
+    "title": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)",
   },
   {
     "code": "876 740 92",
@@ -19453,18 +19517,6 @@ exports[`16-brutto-og-fot.json > variant A > picking list 1`] = `
     "preassembled": false,
     "qty": "1 stk",
     "title": "740 · Fotplate 400 × 400 × 5 mm",
-  },
-  {
-    "code": "",
-    "detail": "",
-    "group": "prof.tekstil",
-    "key": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)|",
-    "lm": undefined,
-    "nobb": false,
-    "note": undefined,
-    "preassembled": false,
-    "qty": "2 stk",
-    "title": "kobling-tbd · Kobling ramme mot stolpe (ikke bestemt)",
   },
   {
     "code": "T1",
@@ -19558,7 +19610,11 @@ exports[`16-brutto-og-fot.json > variant A > production: textile and print rows 
             ],
             [
               "520",
-              2,
+              1,
+            ],
+            [
+              "kobling-tbd",
+              1,
             ],
             [
               "740",
@@ -19687,7 +19743,7 @@ exports[`16-brutto-og-fot.json > variant A > production: textile and print rows 
               4,
             ],
             [
-              "520",
+              "kobling-tbd",
               2,
             ],
           ],
@@ -19841,13 +19897,13 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
     "sum": 3780,
   },
   {
-    "cost": 6942.434,
+    "cost": 6938.324,
     "id": "prof",
     "lines": [
       {
         "artnr": "8000+8040",
-        "cost": 3389.2212,
-        "dg": 0.5078741959372141,
+        "cost": 3387.8512,
+        "dg": 0.5076441744539232,
         "drawn": [
           "t1",
         ],
@@ -19857,7 +19913,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 2480 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 6886.9,
+        "price": 6880.9,
         "qty": 1,
         "quote": {
           "key": "tekstil:2480 × 2540 mm",
@@ -19865,7 +19921,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 2480 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 6886.9,
+        "sum": 6880.9,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -19900,7 +19956,11 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
           },
           {
             "id": "520",
-            "qty": 2,
+            "qty": 1,
+          },
+          {
+            "id": "kobling-tbd",
+            "qty": 1,
           },
           {
             "id": "fotplate-740",
@@ -19973,8 +20033,8 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
       },
       {
         "artnr": "8000+8040",
-        "cost": 2099.3599999999997,
-        "dg": 0.5909275136399066,
+        "cost": 2096.62,
+        "dg": 0.59050390625,
         "drawn": [
           "t3",
         ],
@@ -19984,7 +20044,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1960 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 5132,
+        "price": 5120,
         "qty": 1,
         "quote": {
           "key": "tekstil:1960 × 2540 mm",
@@ -19992,7 +20052,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 1960 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 5132,
+        "sum": 5120,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -20013,7 +20073,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
             "qty": 4,
           },
           {
-            "id": "520",
+            "id": "kobling-tbd",
             "qty": 2,
           },
           {
@@ -20028,7 +20088,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
       },
     ],
     "name": "Profilering",
-    "sum": 15824.5,
+    "sum": 15806.5,
   },
 ]
 `;

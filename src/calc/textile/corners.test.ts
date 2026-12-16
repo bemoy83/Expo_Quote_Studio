@@ -67,11 +67,13 @@ describe('194 between frames on system walls (X7, X23)', () => {
 
   it('520 by the foot plate rule: two on a frame alone, the 194 counting as one (X2)', () => {
     const p = production(inner(), RULES, '').pieces;
-    const n520 = (id: string) => p.find((x) => x.textileId === id)!.parts.loose.find(([c]) => c === '520')?.[1] ?? 0;
-    expect(n520('t1')).toBe(1);
-    expect(n520('t2')).toBe(1);
+    const n = (id: string, code: string) => p.find((x) => x.textileId === id)!.parts.loose.find(([c]) => c === code)?.[1] ?? 0;
+    // Standard lengths stand against the post's face: the placeholder there, 520 only where the rail lies over a post
+    // (Bjørn 16.12.2026)
+    const fix = (id: string) => n(id, '520') + n(id, 'kobling-tbd');
+    expect([fix('t1'), fix('t2')]).toEqual([1, 1]);
     const alone = production(on(CORNER, [frame('t1', 'side-back', 2, 1)]), RULES, '').pieces[0];
-    expect(alone.parts.loose.find(([c]) => c === '520')?.[1]).toBe(2);
+    expect(alone.parts.loose.find(([c]) => c === 'kobling-tbd')?.[1]).toBe(2);
   });
 
   it('an outside corner of system walls joins the frames on the outer faces in a seamless 92LTX, past the wall ends (Bjørn 12.12.2026)', () => {
@@ -96,7 +98,7 @@ describe('194 between frames on system walls (X7, X23)', () => {
     expect([pa.corners, pb.corners]).toEqual([{ from: true, to: false }, { from: true, to: false }]);
     expect([pa.railStart, pb.railStart]).toEqual([37, 37]);
     // The 92LTX holds the corner end: one 520 left on each (X2)
-    expect(pa.parts.loose.find(([x]) => x === '520')?.[1]).toBe(1);
+    expect(pa.parts.loose.filter(([x]) => x === '520' || x === 'kobling-tbd').reduce((a, [, q]) => a + q, 0)).toBe(1);
   });
 
   it('a T in the system wall: two inner corners, one on each side of the stem', () => {

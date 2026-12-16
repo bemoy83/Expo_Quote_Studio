@@ -102,7 +102,9 @@ describe('R2 · corner stand 6 × 4, backroom 2 × 2, textile wall 4 m', () => {
   const FRAME: [string, number][] = [
     [ITEM.frameProfileM, (2 * 3960 + 2 * 2540) / 1000],
     [ITEM.corner, 4],
-    [ITEM.wallFixing, 2],
+    // A standard length stands against the end post's face: the placeholder there (Bjørn 16.12.2026), 520 on a post it crosses
+    [ITEM.wallFixing, 1],
+    [ITEM.wallFixingTbd, 1],
     [ITEM.braceM, 2.46],
     [ITEM.bracePiece, 1],
     [ITEM.frameCoupling, 4 + 2],
