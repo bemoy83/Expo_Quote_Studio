@@ -278,13 +278,14 @@ og flyttes inn i regelen når den bygges.
   toppen uten fotplater (S1, S4, S5, S6): en romside i T mot standveggen, eller bakveggen på en radstand, som holdes av
   hjørnene mot sideveggene, mens dragerne holder sideveggene. En rett strekning som står på fotplater (S2, S3), får vaier
   på den hevede delen uansett høyde, i stedet for platene. Over 3080 får alle hevede vegger vaier (Bjørn 27.11.2026,
-  28.11.2026). Vaierne fordeles over den hevede veggen etter samme regel som fotplatene (S3, S4), men takdrager og
-  fotplater teller ikke som støtte, bare et hjørne der begge veggene er hevet. En stolpe med vaier får ingen fotplate.
+  28.11.2026). Vaierne står der fotplateregelen uten takdrager (S3, S4, S7) setter en fotplate, på den hevede veggens
+  stolper: takdrageren rekker ikke over 3080, men hvert hjørne og hver T med en annen vegg er støtte, hevet eller ikke
+  (Bjørn 16.12.2026, som for tekstil, X14: det er koblingen som holder, ikke høyden). En stolpe med vaier får ingen fotplate.
   Hver vaier er en V fra veggtoppen til to punkter i taket, én på hver side. Tilbudet har én linje 4300 Vaieroppheng
   (1570 kr per stk, «Støttevaier for vegg»), alltid utstillerens. På oppriss er vaieren en sirkel med kryss over
   stolpen (hanefotens samlepunkt), i plan en sirkel med kryss på stolpen, i 3D en V. Arbeidsordren tegner veggriss av
   hver hevet vegg med vaierpunktene, og planen der viser dem (Bjørn 27.11.2026).
-  *Bjørn 27.11.2026 · kode `src/calc/wallWires.ts`, `src/calc/context.ts`, `src/calc/lines/feet.ts`, `src/catalog/defaultCatalog.ts`, `src/ui/plan/elevation.tsx`, `src/ui/plan/raiseDrawing.ts`, `src/ui/plan/layers/BeamLayer.tsx`, `src/ui/workorder/WorkOrderPage.tsx`, `src/ui/scene3d/build/frame.ts` · test `src/calc/wallWires.test.ts`*
+  *Bjørn 27.11.2026 og 16.12.2026 · kode `src/calc/wallWires.ts`, `src/calc/context.ts`, `src/calc/lines/feet.ts`, `src/catalog/defaultCatalog.ts`, `src/ui/plan/elevation.tsx`, `src/ui/plan/raiseDrawing.ts`, `src/ui/plan/layers/BeamLayer.tsx`, `src/ui/workorder/WorkOrderPage.tsx`, `src/ui/scene3d/build/frame.ts` · test `src/calc/wallWires.test.ts`*
 - **S10 Feste for vaier.** Vaieren festes i en øyebolt M5 med 503 (876 503 95) i toppskinnen 292. Plukklisten har
   «Vaieroppheng, V til taket» og «Øyebolt M5 med 503» per vaier (øyebolten er plassholder til artikkelen er kjent).
   Kalkylen har V-en og øyebolten som egne innkjøp, 503 som Foga-del, og tid for å henge opp og ta ned.

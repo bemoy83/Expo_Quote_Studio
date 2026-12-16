@@ -68,9 +68,8 @@ export function FreeTextileDrawer(p: Props) {
   // Splices along the rails, from the frame start (the corner post's face when `from` is a corner)
   const splices = f.railCuts.slice(0, -1).reduce<number[]>((a, c) => [...a, (a[a.length - 1] ?? f.railStart) + c], [])
   const cornerAt = [f.corners.from ? x(0) : null, f.corners.to ? x(f.length) : null].filter((c): c is number => c !== null)
-  // Over the standard top it hangs in ceiling wires (Byggeregel X14, X18), a 92LTX corner in its own, over the top rail
-  const over = f.wireAt ?? []
-  const wires = (over.length ? [...over, ...(f.corners.from ? [0] : []), ...(f.corners.to ? [f.length] : [])] : []).map((a) => ({ x: Math.min(Math.max(x(a), 0), W), len: 0 }))
+  // Over the standard top it hangs in ceiling wires where its foot plates stand (Byggeregel X14, X18, S9), over the top rail
+  const wires = (f.wireAt ?? []).map((a) => ({ x: Math.min(Math.max(x(a), 0), W), len: 0 }))
   const PAD = 0.18
   // The drawers' one zoom rule (frame): the frame fills the drawing's height, at least 2 540 shown, the floor still
   const view = frame(size, W, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
