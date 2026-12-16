@@ -1,6 +1,7 @@
 // The settings of a textile wall in its drawer, one for every textile wall whatever it stands on (Byggeregel X18,
 // Bjørn 28.11.2026): the frame's length and height, and the textile on the face shown. Every textile wall stands on the
-// floor (X14).
+// floor (X14). «Lengde» is the frame as the calc built it (Bjørn 16.12.2026: the frame's size governs all decor); a
+// length typed there is the frame's, the drawn run following by what the build takes off it.
 import { frameLength, resizeTextile, setTextileSize, updateFace } from '../../domain/textile/edit'
 import { textileHeight } from '../../domain/textile/inFrame'
 import type { FaceKey } from '../../domain/textile/free'
@@ -14,6 +15,8 @@ import { FabricSection } from './drawerParts'
 
 export function TextileSettings(p: {
   v: Variant
+  /** The frame's length as the calc built it, mm (`frameSize`). */
+  size: number | undefined
   id: string
   face: FaceKey
   /** Byggeregel K24: the size is the counter's, so no Mål section. */
@@ -28,8 +31,11 @@ export function TextileSettings(p: {
   const raise = useRaiseOffer(v, id)
   const t = v.textiles.find((x) => x.id === id)
   if (!t) return null
+  // The drawn run, and what the build takes off it (in at a 194, X23; stopped at a frame on a wall, X11)
+  const drawn = frameLength(v, id)
+  const built = (p.size ?? drawn * 1000) / 1000
   const setLength = (n: number) => {
-    const next = resizeTextile(v, rules, id, n)
+    const next = resizeTextile(v, rules, id, n + drawn - built)
     if (!next) return p.onToast('Tekstilveggen får ikke plass med den lengden')
     p.onEdit(() => next)
   }
@@ -40,7 +46,7 @@ export function TextileSettings(p: {
         <>
           <Section title="Mål">
             <div className="wd-dims">
-              <Dim big label="Lengde" value={frameLength(v, id)} decimals={2} min={rules.textile.minLength} onChange={setLength} />
+              <Dim big label="Lengde" value={built} decimals={2} min={rules.textile.minLength} onChange={setLength} />
               <Dim big label="Høyde" value={textileHeight(t, rules)} decimals={2} min={rules.textile.minHeight} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { height: n }))} />
             </div>
             {raise && (

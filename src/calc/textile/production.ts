@@ -37,6 +37,9 @@ export interface ProductionPiece extends FramePiece {
   railStart: number;
   /** Where the run's from end is, mm along the wall from its start: braces, rails and textile are measured from it. */
   runAt: number;
+  /** The frame as built along its wall, mm from the wall's start, low end first: from the run's start (moved in an inner
+   *  corner, X10; in at a 194, X23) its run length on, to the 92LTX's centre in a corner (X7). What the plan measures. */
+  along: [number, number];
   /** Byggeregel X23: how far each end stands in from the drawn run, at a 194, mm. Only when it does. */
   trim?: { from: number; to: number };
   /** Byggeregel X23: its share of the 194 posts its ends stand at (one post shared by the frames ending there). */
@@ -187,6 +190,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
       corners: x.corners,
       railStart: x.railStart,
       runAt: mm(alongWall(m.wall, run.from)),
+      along: [Math.min(start, start + sign * x.length), Math.max(start, start + sign * x.length)],
       ...(cut.from || cut.to ? { trim: { from: mm(cut.from), to: mm(cut.to) } } : {}),
       fill: f.fill,
       motif: f.motif,
@@ -334,6 +338,14 @@ export interface BuiltFrame {
   stopped?: { from: boolean; to: boolean };
   faces: { pos: string; W: number }[];
   wires: number;
+}
+
+/** Byggeregel X18: textile wall `id`'s frame as built, end to end (to a 92LTX's centre in a corner), mm: what the plan's
+ *  chain and the drawer's «Lengde» show (Bjørn 16.12.2026: the frame's size governs all decor). */
+export function frameSize(P: Production, id: string): number | undefined {
+  const p = P.pieces.find((x) => x.textileId === id);
+  if (p) return p.along[1] - p.along[0];
+  return P.free.find((x) => x.textileId === id)?.length;
 }
 
 export function builtFrame(P: Production, id: string): BuiltFrame | undefined {

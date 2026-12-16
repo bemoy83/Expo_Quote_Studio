@@ -1,6 +1,7 @@
 // Dimension chains in the plan, in millimetres (docs/arbeidstegning.md, «Mål»). What is measured comes from
 // plan/dims.ts; the chains are drawn by plan/DimChain.tsx, shared with the wall drawing.
 import type { Variant } from '../../../domain/types'
+import type { CalcResult } from '../../../calc/calc'
 import type { PlanSelection } from '../selection'
 import { sizePx, usePlanScale, type PlanScale } from '../planScale'
 import { counterChains, counterDimSides, DIM_NEAR, DIM_TOTAL, planDims, sideLine, type InnerChain } from '../dims'
@@ -14,9 +15,9 @@ import { isCounter, place, productOf, rules } from '../../env'
 import { textileOffset, textileWidth, wallWidth } from '../planStyle'
 
 /** All dimension chains for the current selection. */
-export function DimLayer({ v, selection, counters, walls, off }: { v: Variant; selection: PlanSelection; counters?: boolean; /** The measures of the walls off the metre lines (V12), on the work order. */ walls?: boolean; off?: (group: string) => boolean }) {
+export function DimLayer({ v, res, selection, counters, walls, off }: { v: Variant; res: CalcResult; selection: PlanSelection; counters?: boolean; /** The measures of the walls off the metre lines (V12), on the work order. */ walls?: boolean; off?: (group: string) => boolean }) {
   const sc = usePlanScale()
-  const dims = planDims(v, selection, sc.detail === 'compact')
+  const dims = planDims(v, res, selection, sc.detail === 'compact')
   return (
     <g pointerEvents="none">
       {dims.sides.map(({ side, near, total }) => {

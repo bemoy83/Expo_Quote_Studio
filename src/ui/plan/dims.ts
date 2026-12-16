@@ -5,14 +5,14 @@ import { moduleSpans, moduleStart, openSides, pointAlong, sideLength, wallLength
 import type { Point, Side, Variant, Wall } from '../../domain/types'
 import { isStandWall, physicalEnds } from '../../domain/walls'
 import { runNormal } from '../../domain/textile/free'
-import { frameInset } from '../../calc/textile/inFrame'
+import { alongRun } from '../../calc/textile/free'
+import type { CalcResult } from '../../calc/calc'
 import { rules } from '../env'
 import { chosenShelves, type PlanSelection } from './selection'
 import { shelvesOf } from '../../domain/shelves/model'
 import { sizePx, type PlanScale } from './planScale'
 import { PLAN_MARGIN } from './planStyle'
-import { freeTextiles, mountedOn, wallTextiles } from '../../domain/textile/mounts'
-import { asBuilt } from '../../domain/textile/asBuilt'
+import { freeTextiles, wallTextiles } from '../../domain/textile/mounts'
 
 const EPS = 1e-6
 
@@ -117,9 +117,10 @@ export interface Dims {
  * The dimensions shown, from what is selected: totals and placement rows when nothing is; a selected stand wall's
  * module chain replaces the placement row on its side; a selected inner wall gets its module chain on the side
  * toward the stand's centre (docs/arbeidstegning.md A5); a selected free-standing textile wall its length. In compact
- * detail there are no module chains.
+ * detail there are no module chains. A textile frame is measured as the calc built it (`res`), never worked out here
+ * (Bjørn 28.11.2026: the stand is built once).
  */
-export function planDims(v: Variant, selection: PlanSelection, compact: boolean): Dims {
+export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, selection: PlanSelection, compact: boolean): Dims {
   // A selected textile wall on a wall face is measured on its own, not as the wall it hangs on (Bjørn 6.11.2026)
   const mounted = selection.textileId ? wallTextiles(v).find((t) => t.id === selection.textileId) : undefined
   // So are selected shelves: the wall's own chain shows only when the wall itself is chosen (Bjørn 9.11.2026)
@@ -139,24 +140,23 @@ export function planDims(v: Variant, selection: PlanSelection, compact: boolean)
     inner = { axis: hz ? 'x' : 'y', at, dir: at < mid ? 1 : -1, ts: moduleChain(wall), clear: 'wall' }
   }
   const free = selection.textileId ? freeTextiles(v).find((t) => t.id === selection.textileId) : undefined
-  if (free) {
+  const built = free && res.production.free.find((f) => f.textileId === free.id)
+  if (free && built) {
     const hz = horizontal(free)
     const k = hz ? 0 : 1
-    // On face A
-    inner = { axis: hz ? 'x' : 'y', at: hz ? free.from[1] : free.from[0], dir: toward(runNormal(free, 'a'), hz), ts: chainPoints([free.from[k], free.to[k]]), clear: 'textile' }
+    // The frame, end to end as built (X8, X11, X23), not the stroke drawn; on face A
+    const ends = [alongRun(free, 0, built), alongRun(free, built.length, built)].map((p) => p[k])
+    inner = { axis: hz ? 'x' : 'y', at: hz ? free.from[1] : free.from[0], dir: toward(runNormal(free, 'a'), hz), ts: chainPoints(ends), clear: 'textile' }
   }
   const on = mounted && v.walls.find((w) => w.id === mounted.wallId)
-  if (mounted && on) {
+  const piece = mounted && res.production.pieces.find((p) => p.textileId === mounted.id)
+  if (mounted && on && piece) {
     const hz = horizontal(on)
     const k = hz ? 0 : 1
     const along = (t: number) => pointAlong(on, t)[k]
-    // The physical frame, as in calc and production (970 in a 1 000 span), not the span it fills: its run, to the
-    // 92LTX's centre in a corner (X7)
-    const m = mountedOn(asBuilt(v, rules), mounted.id)
-    const inset = frameInset(rules.textile.inFrame) / 1000
-    const [lo, hi] = m ? [m.t0, m.t1] : [mounted.from + inset, mounted.from + mounted.width - inset]
-    // From the outside of the end posts, as on the wall drawing
-    const ends = [...physicalEnds(rules, wallLength(on)), lo, hi].map(along)
+    // The frame as the calc built it (970 in a 1 000 span, in at a 194, moved in an inner corner), not the span it fills,
+    // and only the frame: the size its decor follows, read as the frame's own (Bjørn 16.12.2026)
+    const ends = piece.along.map((a) => along(a / 1000))
     inner = { axis: hz ? 'x' : 'y', at: hz ? on.from[1] : on.from[0], dir: toward(faceNormal(on, sideOf(v, mounted)), hz), ts: chainPoints(ends), clear: 'mounted' }
   }
   const under = shelf && v.walls.find((w) => w.id === shelf.wallId)

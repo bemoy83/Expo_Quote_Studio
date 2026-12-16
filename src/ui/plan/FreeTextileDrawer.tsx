@@ -115,7 +115,7 @@ export function FreeTextileDrawer(p: Props) {
             .join(' · ')}
         </p>
         {/* Byggeregel X18: the same settings as a frame on a wall */}
-        <TextileSettings v={v} id={t.id} face={face} fixed={onCounter} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />
+        <TextileSettings v={v} size={f.length} id={t.id} face={face} fixed={onCounter} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />
 
         {onCounter && (
           <div className="wd-foot">

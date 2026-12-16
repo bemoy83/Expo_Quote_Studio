@@ -8121,6 +8121,10 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 3970,
+        "along": [
+          1015,
+          4985,
+        ],
         "area": 10.3458,
         "at": 1000,
         "braceAt": [
@@ -8185,6 +8189,10 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 1970,
+        "along": [
+          1015,
+          2985,
+        ],
         "area": 5.1858,
         "at": 1000,
         "braceAt": [],
@@ -8619,6 +8627,10 @@ exports[`08-tekstil.json > variant A > production: textile and print rows 1`] = 
       {
         "H": 2540,
         "W": 3970,
+        "along": [
+          1015,
+          4985,
+        ],
         "area": 10.3458,
         "at": 1000,
         "braceAt": [
@@ -8683,6 +8695,10 @@ exports[`08-tekstil.json > variant A > production: textile and print rows 1`] = 
       {
         "H": 2540,
         "W": 1970,
+        "along": [
+          1015,
+          2985,
+        ],
         "area": 5.1858,
         "at": 1000,
         "braceAt": [],
@@ -16391,6 +16407,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 1925,
+        "along": [
+          60,
+          1985,
+        ],
         "area": 5.0697,
         "at": 0,
         "braceAt": [],
@@ -16463,6 +16483,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 2880,
+        "along": [
+          60,
+          2940,
+        ],
         "area": 7.5336,
         "at": 0,
         "braceAt": [],
@@ -16531,6 +16555,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 1905,
+        "along": [
+          3060,
+          4965,
+        ],
         "area": 5.0181,
         "at": 3000,
         "braceAt": [],
@@ -16599,6 +16627,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 1925,
+        "along": [
+          60,
+          1985,
+        ],
         "area": 5.0697,
         "at": 0,
         "braceAt": [],
@@ -16671,6 +16703,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 1925,
+        "along": [
+          60,
+          1985,
+        ],
         "area": 5.0697,
         "at": 0,
         "braceAt": [],
@@ -16743,6 +16779,10 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 950,
+        "along": [
+          3035,
+          3985,
+        ],
         "area": 2.5542,
         "at": 3000,
         "braceAt": [],
@@ -17330,6 +17370,10 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
       {
         "H": 2540,
         "W": 1925,
+        "along": [
+          60,
+          1985,
+        ],
         "area": 5.0697,
         "at": 0,
         "braceAt": [],
@@ -17402,6 +17446,10 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
       {
         "H": 2540,
         "W": 2880,
+        "along": [
+          60,
+          2940,
+        ],
         "area": 7.5336,
         "at": 0,
         "braceAt": [],
@@ -17470,6 +17518,10 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
       {
         "H": 2540,
         "W": 1905,
+        "along": [
+          3060,
+          4965,
+        ],
         "area": 5.0181,
         "at": 3000,
         "braceAt": [],
@@ -17538,6 +17590,10 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
       {
         "H": 2540,
         "W": 1925,
+        "along": [
+          60,
+          1985,
+        ],
         "area": 5.0697,
         "at": 0,
         "braceAt": [],
@@ -17610,6 +17666,10 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
       {
         "H": 2540,
         "W": 1925,
+        "along": [
+          60,
+          1985,
+        ],
         "area": 5.0697,
         "at": 0,
         "braceAt": [],
@@ -17682,6 +17742,10 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
       {
         "H": 2540,
         "W": 950,
+        "along": [
+          3035,
+          3985,
+        ],
         "area": 2.5542,
         "at": 3000,
         "braceAt": [],
@@ -19055,6 +19119,10 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 2485,
+        "along": [
+          15,
+          2500,
+        ],
         "area": 6.5145,
         "at": 0,
         "braceAt": [],
@@ -19126,6 +19194,10 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 1040,
+        "along": [
+          -20,
+          1020,
+        ],
         "area": 2.7864,
         "at": -35,
         "braceAt": [],
@@ -19185,6 +19257,10 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
       {
         "H": 2540,
         "W": 1970,
+        "along": [
+          15,
+          1985,
+        ],
         "area": 5.1858,
         "at": 0,
         "braceAt": [],
@@ -19470,6 +19546,10 @@ exports[`16-brutto-og-fot.json > variant A > production: textile and print rows 
       {
         "H": 2540,
         "W": 2485,
+        "along": [
+          15,
+          2500,
+        ],
         "area": 6.5145,
         "at": 0,
         "braceAt": [],
@@ -19541,6 +19621,10 @@ exports[`16-brutto-og-fot.json > variant A > production: textile and print rows 
       {
         "H": 2540,
         "W": 1040,
+        "along": [
+          -20,
+          1020,
+        ],
         "area": 2.7864,
         "at": -35,
         "braceAt": [],
@@ -19600,6 +19684,10 @@ exports[`16-brutto-og-fot.json > variant A > production: textile and print rows 
       {
         "H": 2540,
         "W": 1970,
+        "along": [
+          15,
+          1985,
+        ],
         "area": 5.1858,
         "at": 0,
         "braceAt": [],
