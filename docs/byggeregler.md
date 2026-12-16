@@ -516,7 +516,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   *Bjørn 14.11.2026 · kode `src/domain/roomSides.ts` · test `src/domain/roomSides.test.ts`*
 - **R8 Grep på valgt rom.** Et valgt rom viser grep som en valgt disk (K14), i Velg: ett midt på hver side og ett i
   hvert hjørne av boksen rundt (flytter de to sidene av boksen som møtes der, med alle sider av omrisset som ligger på
-  dem). Hele siden tar også tak i sidens grep, så en side mot en standvegg kan dras. Et grep flytter i stegene i R5;
+  dem). Hele siden tar også tak i sidens grep, så en side mot en standvegg kan dras. Et klikk der velger det samme som uten rommet valgt: døra, veggen eller en tekstilvegg på den, også en ramme på standveggen inne i rommet, så den kan slettes (Bjørn 16.12.2026: rammene som blir igjen inne i et bakrom tegnet over rammer på standveggen). Et grep flytter i stegene i R5;
   hver vei for seg stopper der rommet fortsatt får plass. En side flyttes ved å flytte det som står på den (R4). En
   side på en vegg som går videre forbi rommets hjørne (Bjørn 12.12.2026): dras den inn, løsner den fra veggen, veggen
   blir stående hel, og rommet tegner sin egen vegg der siden havner; dras den ut, går rommets egne vegger på siden med,
@@ -530,7 +530,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   Det vises med en penn i hånden, ikke i Velg, der hele rommet flyttes ved å dra i gulvet. Grepene virker også med
   Vegg- og Tekstil-pennen: et valgt rom forblir valgt når pennen velges. Et drag i en vegg rundt rommet flytter veggen,
   som andre vegger. Grepene er like for rom av alle profiler (Bjørn 11.12.2026), i planen og i 3D.
-  *Bjørn 15.11.2026 og 11.12.2026 · kode `src/domain/areaGrips.ts`, `src/domain/roomGrips.ts`, `src/ui/plan/grips.ts` · test `src/domain/areaGrips.test.ts`, `src/ui/plan/roomGrip.test.ts`*
+  *Bjørn 15.11.2026, 11.12.2026 og 16.12.2026 · kode `src/domain/areaGrips.ts`, `src/domain/roomGrips.ts`, `src/ui/plan/grips.ts`, `src/ui/plan/pointer/select.ts` · test `src/domain/areaGrips.test.ts`, `src/ui/plan/roomGrip.test.ts`, `src/ui/plan/pointer/select.test.ts`*
 
 ## X · Tekstilvegg (43TX)
 

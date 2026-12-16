@@ -7,6 +7,14 @@ import { planScale } from '../planScale';
 import { planHits } from './hits';
 import { startSelect } from './select';
 import type { PointerCtx } from './types';
+import { roomAt } from '../../../domain/areas';
+import { closeRooms } from '../../../domain/rooms';
+import { placeTextileDoor } from '../../../domain/textile/door';
+import { createVariant } from '../../../domain/variant';
+import { RULES } from '../../../rules/rules';
+import type { PlanSelection } from '../selection';
+import { settle } from '../../edits';
+import { deleteSelection } from '../selected';
 
 const TEXTS = import.meta.glob<string>('../../../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const sketch = (name: string): Variant => {
@@ -50,5 +58,40 @@ describe('Velg tells what a press selects (the plan marks it before the click)',
   });
   it('engangsteppe laid by Fyll is chosen as a whole', () => {
     expect(picked(sketch('07-engangsteppe'), 1, 1)).toEqual({ fill: 'f1' });
+  });
+});
+
+describe('Velg on the side of a chosen room (R8)', () => {
+  // Bjørn 16.12.2026: frames on both stand walls, then a bakrom drawn over them in the corner; the pieces left inside
+  // the room are picked by a click and deleted, while a drag on the side still takes the room's side grip
+  const bakrom = () => {
+    const corner = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
+    let v: Variant = settle({ ...corner, textiles: [
+      { id: 't1', from: [0.04, 0.04], to: [3.985, 0.04] },
+      { id: 't2', from: [0.04, 0.04], to: [0.04, 2.985] },
+    ] }, () => 1);
+    v = settle({ ...v, textiles: [...v.textiles, { id: 's', from: [0, 1], to: [1, 1] }, { id: 'd', from: [1, 1], to: [1, 0] }] }, () => 1);
+    const r = placeTextileDoor(v, RULES, 'd', [1, 0.5], 'metre', [1.5, 0.5]);
+    if ('error' in r) throw new Error(r.error);
+    const after = settle(r.v, () => 1);
+    return settle(closeRooms(v, after)?.v ?? after, () => 1);
+  };
+  const press = (v: Variant, x: number, y: number) => {
+    const selection = { roomId: roomAt(v, 0.5, 0.5)!.room.id };
+    const hits = planHits(v, builtModules(v), selection, () => planScale(100, {}));
+    return startSelect({ v, selection, hits } as unknown as PointerCtx, { x, y });
+  };
+  it('a click on a frame inside the room picks it, and Delete takes it away for good', () => {
+    const v = bakrom();
+    const d = press(v, 0.5, 0.1);
+    expect(d).toMatchObject({ kind: 'grip', on: { type: 'room' }, select: { wallId: 'side-back', textileId: 't1' } });
+    const gone = deleteSelection(v, (d as { select: PlanSelection }).select)!;
+    const after = settle(gone.edit(v), () => 1);
+    expect(after.textiles.some((t) => t.id === 't1')).toBe(false);
+    expect(roomAt(after, 0.5, 0.5)).toBeDefined();
+    expect(press(v, 0.1, 0.5)).toMatchObject({ select: { wallId: 'side-left', textileId: 't2' } });
+  });
+  it('a click on the side the room drew itself picks that textile wall', () => {
+    expect(press(bakrom(), 0.5, 0.95)).toMatchObject({ kind: 'grip', select: { textileId: 's' } });
   });
 });
