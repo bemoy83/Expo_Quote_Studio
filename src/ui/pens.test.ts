@@ -26,6 +26,7 @@ describe('what each tool remembers behind its Pensel buttons', () => {
     expect(rememberPick(tall, { kind: 'motif', motif: 'm2', pen: 'print' }, products)).toEqual({ fabric: { motif: 'm1', height: '3.54' }, profile: { motif: 'm2' } })
     expect(rememberPick(tall, { kind: 'textile' }, products)).toEqual({ fabric: { motif: 'm1' } })
     expect(rememberPick(tall, { kind: 'textileDoor' }, products)).toEqual(tall)
+    expect(rememberPick(tall, { kind: 'textileDoor', height: 3.04 }, products)).toEqual({ fabric: { motif: 'm1', height: '3.04' } })
   })
   it('nothing for a pen with nothing behind it', () => {
     expect(rememberPick({}, { kind: 'shelf' }, products)).toEqual({})

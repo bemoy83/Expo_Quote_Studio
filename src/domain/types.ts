@@ -262,6 +262,9 @@ export interface TextileDoor {
   /** The header's own textile on a side, where it differs from the leaf's (Bjørn 16.12.2026: each surface its own, as
    *  on a Flex door). Omitted: as the leaf. */
   header?: { a?: TextileFace; b?: TextileFace };
+  /** Its own height, m from the floor (Bjørn 16.12.2026: as any side, not the walls beside it). Omitted: the full
+   *  textile height (2540). */
+  height?: number;
 }
 
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall

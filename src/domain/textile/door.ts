@@ -266,7 +266,7 @@ const fixedRuns = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Textile[
 export const ownPosts = (v: DoorScene): Point[] => textileDoors(v).flatMap((d) => d.own ?? []);
 
 /** v with door from → to added, turned toward `aim` as a Flex door is (D-regler): its id and opening. */
-function withNewDoor(v: Variant, from: Point, to: Point, faces: Pick<TextileDoor, 'a' | 'b'>, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } {
+function withNewDoor(v: Variant, from: Point, to: Point, faces: Pick<TextileDoor, 'a' | 'b' | 'height'>, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } {
   const u = dirOf({ from, to });
   const j = cornerJamb();
   const a = pointOut(from, u, j);
@@ -349,8 +349,30 @@ function putTextileDoor(
   if (after > EPS) runs.push(postsOnly({ ...t, id: before > EPS ? nextId(v.textiles.map((x) => x.id), 'ft') : t.id, from: to }, 'to'));
   const textiles = [...v.textiles.slice(0, i), ...runs, ...v.textiles.slice(i + 1)];
   // The door takes the run's faces: it runs the run's way
-  return withNewDoor({ ...v, textiles }, from, to, facesAs(t.a, t.b), aim);
+  // The door takes the run's height too (Bjørn 16.12.2026: its own from then on)
+  return withNewDoor({ ...v, textiles }, from, to, { ...facesAs(t.a, t.b), ...heightOf(t) }, aim);
 }
+
+/** The height a new door takes from the run it is put in or out from (none: full height). */
+const heightOf = (t: Pick<FreeTextile, 'height'>): Pick<TextileDoor, 'height'> => (t.height !== undefined ? { height: t.height } : {});
+
+/**
+ * Byggeregel X21 (Bjørn 16.12.2026): the door section's own height, as any side: raised independently of the walls
+ * beside it, never lower than the standard set (2540), at most the tallest textile (X14). Over the jambs' top the
+ * header spans free and hangs in wire (X14), as a Flex door's header in a raised wall.
+ */
+export function setTextileDoorHeight(v: Variant, rules: Rules, id: string, h: number): Variant {
+  const lo = RECIPES.textileDoor.standardTop / 1000;
+  const to = Math.round(Math.min(rules.textile.maxHeight, Math.max(lo, h)) * 1000) / 1000;
+  return withDoorList(v, (v.textileDoors ?? []).map((d) => {
+    if (d.id !== id) return d;
+    const { height: _h, ...rest } = d;
+    return Math.abs(to - wallHeight(rules)) < EPS ? rest : { ...rest, height: to };
+  }));
+}
+
+/** A door's height, m from the floor: its own, else the full textile height (X14). */
+export const textileDoorHeight = (d: Pick<TextileDoor, 'height'>, rules: Rules) => d.height ?? wallHeight(rules);
 
 /** Byggeregel X21: the wall must be as tall as a standard door's top, so the header has room over the leaf. */
 function tooLowForDoor(t: Pick<FreeTextile, 'height'>, rules: Rules): { error: string } | null {
@@ -522,7 +544,7 @@ function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | und
   if (!endDoor(v, t0, end, turn)) return { error: 'Døren får ikke plass her' };
   const o = doorOut(t0, { end, turn });
   const p = t0[end];
-  return withNewDoor(v, p, pointOut(p, o, doorModule()), facesFrom(t0, end, o), aim);
+  return withNewDoor(v, p, pointOut(p, o, doorModule()), { ...facesFrom(t0, end, o), ...heightOf(t0) }, aim);
 }
 
 /** No system wall module through `p`: a door against a wall mid-felt has no post of its own yet (ikke-bygget). */
@@ -697,7 +719,7 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
     // Or a new run out of the corner
     textiles = [...textiles, newRun(x.p, gapAt(x, rest))];
   }
-  return withNewDoor({ ...v, textiles }, gapAt(x, s), gapAt(x, s + M), facesFrom(x.t, x.end, x.out), aim);
+  return withNewDoor({ ...v, textiles }, gapAt(x, s), gapAt(x, s + M), { ...facesFrom(x.t, x.end, x.out), ...heightOf(x.t) }, aim);
 }
 
 /** Byggeregel X21: take door `door` away. Between two textile walls the opening fills with textile again: two runs in

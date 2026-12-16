@@ -32,7 +32,8 @@ export type Brush =
   | { kind: 'textile'; motif?: string; height?: number }
   /** Tekstildør med overstykke (Byggeregel X21): put in a free-standing textile wall where it is clicked, in the
    *  textile's steps. Its own pen on Fabric (Bjørn 6.12.2026); the Dør of Flex places system doors only. */
-  | { kind: 'textileDoor' }
+  /** Byggeregel X21: the textile door; alone on the floor it stands as high as `height` m (the Fabric pen's, X14). */
+  | { kind: 'textileDoor'; height?: number }
   /** Print (`print`, the whole felt 960 × 2420 in foil) or Dekal (`decal`, a foil decal) on a wall felt, each its own pen
    *  of Profilering (Bjørn 14.11.2026). Omitted `pen` only as asked for (panel, upload): the tool's pen takes the motif
    *  (profilePen.ts withMotif). */

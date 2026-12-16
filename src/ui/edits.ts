@@ -92,8 +92,11 @@ export function editNote(v: Variant, fn: (v: Variant) => Variant, ratio: (id: st
 
 /** What N1 changed from `before` to `after` by itself, said in a toast; null when nothing. */
 export function neighbourNote(before: Variant, after: Variant): string | null {
+  const was = neighbourNotes(before, rules)
   const white = neighbourNotes(after, rules).filter((n) => {
     if (!n.face) return false
+    // A textile door (X21): its side was not white before
+    if (n.kind === 'textileDoor') return was.some((b) => b.kind === n.kind && b.id === n.id && !b.neutral)
     const t = before.textiles.find((x) => x.id === n.id)
     return !!t && t[n.face]?.fill !== 'white'
   }).length

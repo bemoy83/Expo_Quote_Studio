@@ -9,22 +9,27 @@ import type { TextileDoorBuild } from '../../calc/textile/door'
 import { canFlipTextileDoor, textileDoorRoom } from '../../domain/doors'
 import { leftOf } from '../../domain/geom'
 import { roomName } from '../../domain/rooms'
-import { doorSide, flipTextileDoor, flipTextileHinge, removeTextileDoor, type DoorAt } from '../../domain/textile/door'
+import { doorSide, flipTextileDoor, flipTextileHinge, removeTextileDoor, setTextileDoorHeight, textileDoorHeight, type DoorAt } from '../../domain/textile/door'
 import { doorFaceOf, updateDoorFace, wholeDoorFace } from '../../domain/textile/doorDecor'
 import type { FaceKey } from '../../domain/textile/free'
 import type { DoorSurface, Motif, Point, Variant } from '../../domain/types'
 import { doorOpening, RECIPES } from '../../foga/recipes'
 import { ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR } from '../colors'
-import { Button, IconButton, Section } from '../controls'
-import { floorBoxes } from '../env'
-import { mm } from '../format'
+import { Button, Dim, IconButton, Section } from '../controls'
+import { floorBoxes, rules } from '../env'
+import { fmt, mm } from '../format'
 import { findMotif } from '../motifs'
 import { useElementSize } from '../useElementSize'
 import { Chain } from './DimChain'
 import { DIM_NEAR as NEAR, DIM_TOTAL as TOTAL } from './dims'
 import { DrawerHead, FabricSection } from './drawerParts'
 import { hintLine, REUSE_NOTE, toward } from './drawerText'
-import { TextileFace } from './elevation'
+import { Raise, TextileFace } from './elevation'
+import { useElevationGrips } from './elevationGrips'
+import { WIRE_ROOM } from './raiseDrawing'
+import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
+import { beamNote } from '../../calc/beams/beamLift'
+import { fullTextileHeight } from '../../domain/textile/inFrame'
 import { planScale, sizePx } from './planScale'
 import type { PlanSelection } from './selection'
 import { turnTextileDoor } from './turn'
@@ -53,6 +58,8 @@ export function TextileDoorDrawer(p: Props) {
   const { v, door: d, built: b, motifs } = p
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)
+  const px0 = useRef((n: number) => n)
+  const { heightGrip } = useElevationGrips({ v, px: (n) => px0.current(n), onEdit: p.onEdit, onToast: p.onToast })
   const id = d.id
   const face: FaceKey = p.selection.face ?? 'a'
   const part = p.selection.doorSurface
@@ -101,9 +108,20 @@ export function TextileDoorDrawer(p: Props) {
   const hinges = [leafY + inset, leafY + b.leaf.H / 1000 - inset]
   // Its own 194s stand on a foot plate (X23)
   const ownAt = b.own.map((o) => x(dist(o.p, d.door.from) < dist(o.p, d.door.to) ? 0 : M))
-  const view = frame(size, M, H, [], { chainOver: true, minView: MIN_VIEW.wall })
+  // Over the standard top the header hangs in wire (X14), as a frame on foot plates
+  const wires = (b.wireAt ?? []).map((a) => ({ x: x(e + a / 1000), len: 0 }))
+  const view = frame(size, M, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
   const sc = planScale(1 / view.u, {})
   const px = (n: number) => sizePx(sc, n)
+  px0.current = px
+  // Each jamb as tall as what it is: a textile wall's end its wall, a 194 or Flex post the door (the header spans free
+  // over a lower jamb, Bjørn 16.12.2026)
+  const jambTop = (at: 'from' | 'to') => {
+    const j = d.jambs.find((q) => q.at === at)
+    return j ? (j.run.height ?? fullTextileHeight(rules)) : H
+  }
+  const near = noteFor(neighbourNotes(v, rules), id)
+  const beams = beamNote(v, rules, id)
   const PAD = 0.18
 
   const surface = (s: DoorSurface, y: number, w: number, h: number, x0: number) => {
@@ -137,13 +155,20 @@ export function TextileDoorDrawer(p: Props) {
             `åpning ${mm(doorOpening(RECIPES.textileDoor) / 1000)}`,
             `blad ${mm(b.leaf.W / 1000)} × ${mm(b.leaf.H / 1000)}`,
             `overstykke ${mm(b.header.W / 1000)} × ${mm(b.header.H / 1000)}`,
-            b.standard ? 'standardsett' : 'høyere enn standard',
+            b.standard ? 'standardsett' : `høyere enn standard · ${fmt(H, 2)} m`,
+            b.wireAt?.length ? `${b.wireAt.length} vaier` : '',
             // The print file of the surface chosen, as on a textile wall
             file?.fill === 'print' ? `fil ${mm(file.pw / 1000)} × ${mm(file.ph / 1000)}` : '',
           ]
             .filter(Boolean)
             .join(' · ')}
         </p>
+        <Section title="Mål">
+          <div className="wd-dims">
+            <Dim big label="Høyde" value={textileDoorHeight(d.door, rules)} decimals={2} min={RECIPES.textileDoor.standardTop / 1000} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileDoorHeight(x, rules, id, n))} />
+          </div>
+        </Section>
+        <hr className="set-rule" />
         <Section
           title="Slag"
           aside={swing}
@@ -188,9 +213,12 @@ export function TextileDoorDrawer(p: Props) {
             {surface('header', 0, b.header.W / 1000, headerH, e)}
             {surface('leaf', leafY, b.leaf.W / 1000, b.leaf.H / 1000, leafX)}
             {/* The jambs: the uprights the leaf hangs on and the header is bolted to, centred on the door's points */}
-            {[0, M].map((cx) => (
-              <rect key={`j${cx}`} x={cx - 0.02} y={0} width={0.04} height={H} fill={ALU_POST} />
-            ))}
+            {(['from', 'to'] as const).map((at) => {
+              const cx = x(at === 'from' ? 0 : M)
+              const jt = Math.min(jambTop(at), H + 1)
+              return <rect key={at} x={cx - 0.02} y={H - jt} width={0.04} height={jt} fill={ALU_POST} />
+            })}
+            {wires.length > 0 && <Raise felts={[]} posts={[]} wires={wires} x={() => 0} />}
             {/* Hinges 400 on the jamb side of the leaf */}
             {hinges.map((hy) => (
               <rect key={`h${hy}`} x={hx - 0.012} y={hy - 0.04} width={0.024} height={0.08} fill={INK_MUTED} />
@@ -208,11 +236,14 @@ export function TextileDoorDrawer(p: Props) {
               <Chain sc={sc} axis="y" at={-px(NEAR)} ts={[0, headerH, H]} dir={-1} />
               <Chain sc={sc} axis="y" at={-px(TOTAL)} ts={[0, H]} dir={-1} />
             </g>
+            {heightGrip({ what: 'textileDoor', id }, M / 2, 0)}
           </svg>
         </div>
       </div>
       <div className="wd-hint">
         {hintLine(
+          near && neighbourText(near),
+          beams,
           fill === 'reuse' && REUSE_NOTE,
           part ? `Duken gjelder bare ${SURFACE_THE[part]} · trykk igjen for hele døren` : 'Trykk på dørbladet eller overstykket for å gi det egen duk',
           `slår ${swing} · karm: ${jambs}`,

@@ -381,7 +381,7 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 15.11.2026 · `RECIPES.beam.half` · kode `src/foga/fromVariant.ts`, `src/foga/engine.ts`, `src/calc/lines/beams.ts`, 3D `src/calc/built.ts` (`beamJoints`) · test `src/calc/beams/halfBeams.test.ts`, `src/calc/built.test.ts`*
 - **T19 Ingen hevet drager over 3 m.** En hevet takdrager (T13) går ikke høyere enn en hel 3040-stolpe på 40 mm
   justeringsfot, topp 3080 (`rules.beam.maxTop`). Høyden løftet tar er det korteste 94-stykket som går klar av den
-  høyeste rammen under en hevet drager: 80 for en ramme i veggens høyde, ellers en av hevelengdene (V19), så toppen blir
+  høyeste rammen under en hevet drager (en tekstildør regnes som en ramme i sin høyde, X21): 80 for en ramme i veggens høyde, ellers en av hevelengdene (V19), så toppen blir
   2540 + lengden. Alle hevede dragere ligger i samme høyde (T16), og stykkene i T14 og T15 er like lange. En ramme som
   når høyere enn en hevet drager går klar av (toppen minus dragerhøyden, 3000 i dag), tar drageren bort: lengdene over
   den bygges ikke, med stolper og fotplater bare de trengte, og det samme gjelder dragere som henger på dem (T9).
@@ -858,12 +858,19 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   boltes i hver ende med to gjennomgående bolter i forborrede hull, hver i en 505 (876 505 22) skjøvet inn i karmens
   motstående kanal (boltens art.nr er en plassholder). Karmrammen går en halv profil forbi det tegnede punktet (ikke
   15 mm inn som en fri ende), så den flukter med blad og overstykke; har karmen ingen vegg som møter, får den fotplate etter X8, og
-  bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy. Døren er
+  bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy, så
+  overstykket har noe å boltes i. Døren er
   en egen seksjon med egen dekor på blad og overstykke (Bjørn 8.12.2026): når den settes i en vegg, tar den veggens
   sider med seg (en side uten duk, X20, er uten duk der også), og siden endres så for seg. Duken settes for hele døren
   på én side (blad og overstykke likt), eller for bladet eller overstykket alene (Bjørn 16.12.2026, som flatene på en
   Flex-dør); overstykket lagrer sin egen duk bare der den er ulik bladets (`TextileDoor.header`). Hver ramme har sin trykkfil
-  (TD1dA, TD1oA …), og døren er like høy som den laveste veggen den henger i. De to veggene flyttes som én gruppe
+  (TD1dA, TD1oA …). **Høyde** (Bjørn 16.12.2026): dørseksjonen har egen høyde som enhver side, og heves uavhengig av
+  veggene ved siden av. Den tar høyden til veggen den settes i (eller går ut fra), og står den alene, høyden som er valgt
+  i Fabric-pennen; flyttes den, beholder den sin. Laveste er standardsettet (2540), høyeste som tekstil (X14), i skuffen
+  (Høyde) og med høydegrepet på toppen i risset og i 3D, i 500 på standardhøydene og 10 mm med Fri. Overstykket
+  vokser med høyden og boltes i karmene som på 2540; over en lavere karm spenner det fritt, og over standardtoppen
+  henger det i vaier etter fotplateregelen langs overstykket (X14), slik overstykket på en Flex-dør i en hevet vegg.
+  Høyere enn standard gjelder også nabogodkjenning (N1), takdrager (T19) og lift som for en tekstilvegg. De to veggene flyttes som én gruppe
   gjennom døren (M2), og døren følger med; en vegg som strekkes bort fra døren, tar den med seg når ingen annen vegg
   ender i punktet. Ingenting kan stå i åpningen, og karmendene har ikke endegrep. Tekstildør-pennen i Fabric (tast T, Bjørn 6.12.2026) setter døren i en frittstående tekstilvegg
   der den trykkes: dørmodulens start i hele meter, 250 med Fin og 10 mm med Fri. Pennen finner veggen eller åpningen
@@ -875,9 +882,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   på siden det ble klikket (Bjørn 16.12.2026). Pillen er bygget som tekstilveggens: «Tekstildør · TD1 · i tekstilvegg
   (eller rommets navn, eller frittstående) · side A», motivet på den siden for hele døren, «Snu slag» og «Snu hengsel»
   som Flex-døra, Roter (M6: med veggens gruppe, alene 90° om midten), Detaljer og Delete, som gjør åpningen om til
-  tekstilvegg igjen. Skuffen (én for dør og overstykke) har tekstilveggskuffens oppsett: mål og standardsett, Slag
+  tekstilvegg igjen. Skuffen (én for dør og overstykke) har tekstilveggskuffens oppsett: Høyde, mål og standardsett, Slag
   (inn i eller ut av rommet, eller retningen), Duk på siden som vises, Side A/B og Roter, og døren sett forfra med
-  karmer, hengsler, blad, overstykke og egne 194 på fotplate. Et klikk på bladet eller overstykket i tegningen velger
+  karmer (hver i sin høyde), hengsler, blad, overstykke, vaier og egne 194 på fotplate. Et klikk på bladet eller overstykket i tegningen velger
   den flaten, så duken gjelder bare den; «Hele døren» gir begge samme duk igjen. Slagflaten følger D7 som Flex-døra (åpningens bredde og 1 m
   ut fra veggen): snu slag skjules når den andre siden ikke er fri, en plassering der ingen side er fri blir avvist, og
   en endring som stenger slaget snur døren, eller nektes om begge sider stenges.
@@ -919,7 +926,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   eller en egen 194 (X23). Skisser fra filversjon 9, der døren sto på enden av en vegg, åpnes og gjøres om. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
-  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx`, `src/domain/textile/doorDecor.ts`, `src/ui/plan/TextileDoorDrawer.tsx` · test `src/domain/textile/doorDecor.test.ts`, `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
+  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx`, `src/domain/textile/doorDecor.ts`, `src/ui/plan/TextileDoorDrawer.tsx`, `src/ui/plan/heightGrips.ts`, `src/calc/textile/production.ts`, `src/domain/neighbour.ts` · test `src/domain/textile/doorDecor.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
 - **X22 Rom av tekstilvegger.** Tekstilvegger og en tekstildør lukker et rom som systemvegger gjør (R1–R8, Bjørn
   6.12.2026 og 11.12.2026), også med systemvegger og standvegger som sider. Det som er eget for tekstil: når rommet blir
   til, settes duken på innsiden av veggene og døren til «ingen duk» (X20); grepene har også «Fri» (10 mm) i pillen;
@@ -1509,7 +1516,7 @@ K22 standardvarene og K23 disker over en fotplate.
 ## N · Nabo
 
 - **N1 Nabogodkjenning.** Messehusets regel: alt som er høyere enn standardveggen (2540), en hevet vegg (V18) eller
-  en høy tekstilvegg (X14, også på fotplater, X18), og som står nærmere enn 1000 mm fra en standgrense mot en nabo og parallelt med den,
+  en høy tekstilvegg (X14, også på fotplater, X18) eller en høy tekstildør (X21, blad og overstykke må begge være hvite mot naboen), og som står nærmere enn 1000 mm fra en standgrense mot en nabo og parallelt med den,
   krever godkjenning fra naboen, og siden mot naboen skal være nøytral. Nabogrensene er standens sider som ikke
   ligger mot gangen; en øy har ingen. Avstanden måles fra nærmeste kant (stolpens eller rammens flate) til grensen
   (`rules.neighbour.distance`). En vegg på tvers av grensen er ikke parallell, og enden teller ikke. Bare det naboen

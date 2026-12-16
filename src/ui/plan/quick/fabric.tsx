@@ -28,6 +28,7 @@ export function MotifPicks({ p, cur }: { p: QuickPicksProps; cur: ProfilePen | n
 export function FabricPicks({ p, head, more }: QuickCtx) {
   const { brush, onPick } = p
   const wall = brush?.kind === 'textile' ? brush : null
+  const doorPen = brush?.kind === 'textileDoor' ? brush : null
   const last = p.picks.fabric?.motif ?? p.picks.profile?.motif
   const lastHeight = p.picks.fabric?.height ? Number(p.picks.fabric.height) : undefined
   const textile = shortName(productOf(catalog.system.textile) ?? { name: 'Tekstilvegg' })
@@ -44,7 +45,7 @@ export function FabricPicks({ p, head, more }: QuickCtx) {
         <i className="tex-thumb q-tex" />
         Tekstilvegg
       </QBtn>
-      <QBtn on={brush?.kind === 'textileDoor'} title={`${door} · klikk en frittstående tekstilvegg · døra slår mot siden du klikker`} label="Tekstildør" onClick={() => onPick({ kind: 'textileDoor' })}>
+      <QBtn on={brush?.kind === 'textileDoor'} title={`${door} · klikk en frittstående tekstilvegg · døra slår mot siden du klikker`} label="Tekstildør" onClick={() => onPick(doorPen ?? { kind: 'textileDoor', ...(lastHeight !== undefined ? { height: lastHeight } : {}) })}>
         <DoorClosed size={15} />
         Tekstildør
       </QBtn>
@@ -53,6 +54,13 @@ export function FabricPicks({ p, head, more }: QuickCtx) {
           <MotifPicks p={p} cur={wall} />
           <Sep />
           <TextileHeights value={wall.height} onPick={(height) => onPick({ ...wall, height })} />
+        </>
+      )}
+      {/* A door alone on the floor stands as high as this (X21); in a wall it takes the wall's */}
+      {doorPen && (
+        <>
+          <Sep />
+          <TextileHeights value={doorPen.height} onPick={(height) => onPick({ ...doorPen, height })} />
         </>
       )}
       <Sep />

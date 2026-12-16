@@ -14,6 +14,7 @@ import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { fabricsOf } from './across';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
+import { dirOf, pointOut } from '../../domain/geom';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
@@ -221,7 +222,15 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   const heights = new Map<number, number>();
   for (const p of cornerPosts(v)) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
-  const doors = doorBuilds(v, rules, r, s, customer);
+  // Byggeregel X21, X14 (Bjørn 16.12.2026): a door taller than the standard top has its header spanning free over its
+  // jambs, held by wire as a frame on foot plates is, by the foot plate rule along it
+  const doors = doorBuilds(v, rules, r, s, customer).map((d) => {
+    if (d.top <= mm(wallHeight(rules))) return d;
+    const dir = dirOf({ from: d.a, to: d.b });
+    const wireAt = supportPoints(d.header.W, r.feet.support);
+    for (const a of wireAt) wiresAt.push({ at: pointOut(d.a, dir, a / 1000), top: d.top, dir, textileId: d.id });
+    return { ...d, wireAt };
+  });
   const mountedIds = new Set(pieces.map((p) => p.textileId));
   const wallsOnly = new Map(postRuns(v).map(({ p, ids }) => [`${p[0]},${p[1]}`, ids.every((id) => mountedIds.has(id))]));
   const onlyWalls = (p: Point) => !!wallsOnly.get(`${p[0]},${p[1]}`);
