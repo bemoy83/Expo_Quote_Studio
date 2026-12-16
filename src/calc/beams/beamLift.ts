@@ -17,6 +17,7 @@ import { onSegment } from './beamSegments';
 import { boxOf, overlaps, placement, type Box } from '../textile/placement';
 import { wallCrossings, type Ray } from './wallLines';
 import { freeTextiles, wallTextiles } from '../../domain/textile/mounts';
+import { textileDoorHeight } from '../../domain/textile/door';
 
 export interface BeamLift {
   /** The lifted lengths (the same objects as in the layout). */
@@ -95,6 +96,12 @@ export function textileFootprints(v: Variant, rules: Rules): Footprint[] {
     const b: Point = [t.to[0] - dx * b0, t.to[1] - dy * b0];
     out.push({ box: boxOf(a, b, -depth / 2, depth / 2), id: t.id, top });
   }
+  // Byggeregel X21 (Bjørn 16.12.2026): a textile door reaches up as a textile wall of its height does, jamb to jamb
+  for (const d of v.textileDoors ?? []) {
+    const top = textileDoorHeight(d, rules);
+    if (top <= underside + EPS) continue;
+    out.push({ box: boxOf(d.from, d.to, -depth / 2, depth / 2), id: d.id, top });
+  }
   return out;
 }
 
@@ -143,7 +150,7 @@ function runsOf(segments: readonly BeamSegment[]): BeamSegment[][] {
  */
 export function liftBeams(v: Variant, rules: Rules, all: BeamLayout, wallPosts: ReadonlyMap<string, Point>, mods: readonly Module[]): BeamLift {
   if (!all.segments.length) return NO_LIFT;
-  const frames = wallTextiles(v).length || freeTextiles(v).length ? textileFootprints(v, rules) : [];
+  const frames = wallTextiles(v).length || freeTextiles(v).length || v.textileDoors?.length ? textileFootprints(v, rules) : [];
   const half = rules.wall.post / 2;
   const t = rules.beam.thickness / 2;
   const underside = wallHeight(rules) - rules.beam.height;

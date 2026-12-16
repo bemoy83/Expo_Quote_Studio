@@ -62,3 +62,14 @@ describe('a textile door moved with its grip', () => {
     expect(gripsOf(w, { openingId: openingsOf(w)[0].id }).map((g) => g.on.type)).toEqual(['door', 'turn'])
   })
 });
+
+describe('a textile door moved keeps what is its own (Bjørn 16.12.2026)', () => {
+  it('its height and its header’s own textile go with it', () => {
+    const r = placed({ ...base, textiles: [{ id: 'f1', from: [0, 2], to: [6, 2] }] }, 'f1', [2.5, 2])
+    const own: Variant = { ...r.v, textileDoors: r.v.textileDoors!.map((d) => ({ ...d, height: 3.04, header: { a: { fill: 'white' as const } } })) }
+    const [g] = gripsOf(own, { textileDoorId: r.door })
+    const m = dragGrip(own, g.on, [2.5, 2], [3.6, 2.05], false)!
+    if ('error' in m) throw new Error(m.error)
+    expect(m.v.textileDoors![0]).toMatchObject({ height: 3.04, header: { a: { fill: 'white' } } })
+  })
+})

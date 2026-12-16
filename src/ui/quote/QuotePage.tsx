@@ -313,7 +313,7 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
               {/* Byggeregel N1: approval from the neighbour for what is tall near them */}
               {neighbour.length > 0 && (
                 <li>
-                  Over {mm(rules.wall.height + rules.wall.feet)} mm nærmere enn {mm(rules.neighbour.distance)} mm fra nabostand ({[...new Set(neighbour.map((n) => (n.kind === 'wall' ? 'hevet vegg' : 'høy tekstilvegg')))].join(' og ')}): krever godkjenning fra nabo, og siden mot naboen skal være nøytral (hvit tekstil, systemvegg eller
+                  Over {mm(rules.wall.height + rules.wall.feet)} mm nærmere enn {mm(rules.neighbour.distance)} mm fra nabostand ({[...new Set(neighbour.map((n) => (n.kind === 'wall' ? 'hevet vegg' : n.kind === 'textileDoor' ? 'høy tekstildør' : 'høy tekstilvegg')))].join(' og ')}): krever godkjenning fra nabo, og siden mot naboen skal være nøytral (hvit tekstil, systemvegg eller
                   slett plate i arrangørens farge, uten print eller dekal) om ikke annet er avtalt med naboen.
                 </li>
               )}

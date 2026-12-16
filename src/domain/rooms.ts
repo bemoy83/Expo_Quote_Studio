@@ -3,6 +3,7 @@
 // curtain. Stored is only that the area is a room and its name, found again by its door and the side of it the room is
 // on. The walls round it are walls like any other: colour, decor and height follow their plates and felts; the room
 // steers only its grips and how it is moved, named and taken away. An area closed with no door is only walls.
+import { updateDoorFace } from './textile/doorDecor';
 import { areaKey, onRim, roomAreas, roomAt, roomById, rooms, type Area } from './areas';
 import { insideOf } from './areaGrips';
 import { eraseWalls } from './edit';
@@ -66,14 +67,10 @@ function noTextileInside(v: Variant, inside: Area[]): Variant {
   // A textile door's face toward the room (side A is left of the door's way)
   const inDoor = new Map<string, Set<'a' | 'b'>>();
   for (const a of inside) for (const d of a.doors) if (d.profile === 'textile') inDoor.set(d.id, (inDoor.get(d.id) ?? new Set()).add(d.side === 1 ? 'a' : 'b'));
-  const doors = v.textileDoors?.map((d) => {
-    const faces = inDoor.get(d.id);
-    if (!faces) return d;
-    const x = { ...d };
-    for (const f of faces) x[f] = { ...x[f], fill: 'none' };
-    return x;
-  });
-  return { ...v, textiles, ...(doors ? { textileDoors: doors } : {}) };
+  // Leaf and header alike (doorDecor.ts)
+  let out: Variant = { ...v, textiles };
+  for (const [id, faces] of inDoor) for (const f of faces) out = updateDoorFace(out, id, f, undefined, { fill: 'none' });
+  return out;
 }
 
 /** The room's name; the default is kept as none. */

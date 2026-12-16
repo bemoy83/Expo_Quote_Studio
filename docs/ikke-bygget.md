@@ -41,10 +41,11 @@ Sist gått gjennom mot `main` 8.12.2026.
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
-- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: skuff for valgt tekstildør (dør i veggrisset), og grep på
-  døren i 3D. Døren er en egen seksjon med egen dekor på blad og overstykke (Bjørn 8.12.2026), men dekoren settes i dag
-  bare når døren settes i en vegg (veggens sider) og når et rom blir til (innsiden «ingen duk»); å male eller printe
-  døren for seg med Fabric- og Profilering-pennene eller i en skuff er ikke bygget.
+- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: flyttegrep på døren i 3D (der velges den og har høydegrep), og å male eller
+  printe døren med Fabric- og Profilering-pennene i planen (Bjørn 16.12.2026: venter; pillen og skuffen gjør det).
+  Karmvegg lavere enn døren (Bjørn 16.12.2026, ikke nå): kravet om 2540 gjelder dør med overstykke, og en karmvegg
+  lavere enn overstykket kan likevel koble der rammene overlapper. Et dørblad uten overstykke krever ikke høyere karm enn
+  bladet selv. I dag må karmveggen være minst 2540.
 - **Tekstildørens blad usynlig mens pekeren er nede** (Bjørn 6.12.2026, iPad): når slagsiden velges ved å trykke og dra,
   vises dørbladet noen ganger ikke før slipp. Bare Fabric-døra, aldri Flex-døra, og bare på iPad (lar seg ikke
   gjenskape i Chromium). Parkert denne runden.

@@ -255,9 +255,16 @@ export interface TextileDoor {
   swing?: 1 | -1;
   /** The jamb it hangs on: 1 at `from`, −1 at `to`. Omitted: 1. */
   hinge?: 1 | -1;
-  /** The textile on leaf and header, side A left of from → to (as a textile wall's faces). Omitted: print, no motif. */
+  /** The textile on the door, side A left of from → to (as a textile wall's faces): the leaf's, and the header's unless
+   *  `header` has its own. Omitted: print, no motif. */
   a?: TextileFace;
   b?: TextileFace;
+  /** The header's own textile on a side, where it differs from the leaf's (Bjørn 16.12.2026: each surface its own, as
+   *  on a Flex door). Omitted: as the leaf. */
+  header?: { a?: TextileFace; b?: TextileFace };
+  /** Its own height, m from the floor (Bjørn 16.12.2026: as any side, not the walls beside it). Omitted: the full
+   *  textile height (2540). */
+  height?: number;
 }
 
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall

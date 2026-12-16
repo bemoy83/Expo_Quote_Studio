@@ -130,6 +130,15 @@ function held(v: Variant, w: Wall, p: Point): boolean {
   return v.walls.some((x) => x.id !== w.id && onSpan(x.from, x.to, p)) || freeTextiles(v).some((t) => onSpan(t.from, t.to, p));
 }
 
+/** The room a textile door (Byggeregel X21, X22) stands on the rim of, its own room first, and the side of the door
+ *  it is on (1: left of from → to, the side of face A). */
+export function textileDoorRoom(v: Variant, id: string): { at: RoomAt; side: 1 | -1 } | undefined {
+  const on = rooms(v).filter((r) => r.area.doors.some((d) => d.id === id));
+  const at = on.find((r) => r.room.door === id) ?? on[0];
+  const d = at?.area.doors.find((x) => x.id === id);
+  return at && d ? { at, side: d.side } : undefined;
+}
+
 /** The room the door stands on the rim of, if any: its own door's room first. */
 export function openingRoom(v: Variant, o: Opening): RoomAt | undefined {
   const w = v.walls.find((x) => x.id === o.wallId);

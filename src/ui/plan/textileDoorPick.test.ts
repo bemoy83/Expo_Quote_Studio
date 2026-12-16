@@ -11,10 +11,11 @@ describe('a chosen textile door', () => {
   const r = placeTextileDoor({ ...base, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }, RULES, 'f1', [2.5, 2])
   if ('error' in r) throw new Error(r.error)
   const sel = { textileDoorId: r.door }
-  it('is its own kind, with no drawer yet', () => {
+  it('is its own kind, with its own drawer, on side A unless a side is chosen', () => {
     expect(kindOf(sel)).toEqual({ kind: 'textileDoor', id: 'td1' })
-    expect(chosen(r.v, sel)).toMatchObject({ kind: 'textileDoor', door: { a: [2.02, 2], b: [2.98, 2] } })
-    expect(hasDrawer(sel)).toBe(false)
+    expect(chosen(r.v, sel)).toMatchObject({ kind: 'textileDoor', door: { a: [2.02, 2], b: [2.98, 2] }, face: 'a' })
+    expect(chosen(r.v, { ...sel, face: 'b' })).toMatchObject({ face: 'b' })
+    expect(hasDrawer(sel)).toBe(true)
   })
   it('Delete takes the door away and joins the wall again', () => {
     const d = deleteSelection(r.v, sel)!

@@ -17,6 +17,7 @@ import { FlatChoice, IconButton, Section } from '../controls'
 import { floorBoxes, openingProducts, plateColor, productOf, rules } from '../env'
 import { fmt } from '../format'
 import { DrawerHead } from './drawerParts'
+import { toward } from './drawerText'
 import { Sw } from './quick/parts'
 import { fabricSwatches } from './swatches'
 
@@ -30,13 +31,6 @@ interface Props {
   onClose: () => void
   /** Header buttons beside delete and close (the wall drawer's face switch). */
   children?: ReactNode
-}
-
-/** Where a direction in the plan points, as people say it. */
-function toward([x, y]: Point): string {
-  if (y < -0.5) return 'bakover'
-  if (y > 0.5) return 'mot fronten'
-  return x < 0 ? 'mot venstre' : 'mot høyre'
 }
 
 export function DoorSettings({ v, o, w, onEdit, onRemove, onClose, children }: Props) {

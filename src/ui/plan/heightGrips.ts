@@ -9,6 +9,7 @@ import { toPlan } from '../../domain/counterShape'
 import { HEIGHTS, heightName, outerHeight, setSectionHeight } from '../../domain/podiums'
 import { cornerGroup } from '../../domain/textile/corners'
 import { setTextileSize } from '../../domain/textile/edit'
+import { setTextileDoorHeight, textileDoorHeight } from '../../domain/textile/door'
 import { textileHeight } from '../../domain/textile/inFrame'
 import { textileHeightStep } from '../../domain/textile/limits'
 import { setWallTop } from '../../domain/raise'
@@ -18,9 +19,9 @@ import { isFence } from '../../domain/wallProducts'
 import { rules } from '../env'
 import { midOf } from '../../domain/geom'
 
-/** What a height grip belongs to: a textile wall (X14), a section of a counter or podium of Disker og podier (K18), or a
+/** What a height grip belongs to: a textile wall (X14), a textile door (X21, its own height), a section of a counter or podium of Disker og podier (K18), or a
  *  system wall (its raise, V18, V19). */
-export type HeightOn = { what: 'textile'; id: string } | { what: 'podium'; id: string; section: number } | { what: 'wall'; id: string }
+export type HeightOn = { what: 'textile'; id: string } | { what: 'textileDoor'; id: string } | { what: 'podium'; id: string; section: number } | { what: 'wall'; id: string }
 
 /** The heights a system wall takes, mm from the floor: the standard 2540, then each raise of V19 (0 = not raised). */
 const wallSteps = () => wallTops(rules)
@@ -45,6 +46,9 @@ export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
     // A fence's height is hidden for now (Bjørn 8.12.2026)
     return w && !isFence(w) ? [{ on: { what: 'wall', id: w.id }, at: midOf(w.from, w.to), top: wallTopOf(w) }] : []
   }
+  // A textile door (X21): its own height, as a side (Bjørn 16.12.2026)
+  const d = s.textileDoorId ? v.textileDoors?.find((x) => x.id === s.textileDoorId) : undefined
+  if (d) return [{ on: { what: 'textileDoor', id: d.id }, at: midOf(d.from, d.to), top: textileDoorHeight(d, rules) }]
   const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined
   if (t) return [{ on: { what: 'textile', id: t.id }, at: midOf(t.from, t.to), top: textileHeight(t, rules) }]
   const o = s.objectId ? v.objects.find((x) => x.id === s.objectId) : undefined
@@ -65,6 +69,10 @@ export function heightOf(v: Variant, on: HeightOn): number {
   if (on.what === 'podium') {
     const s = v.objects.find((x) => x.id === on.id)?.sections?.[on.section]
     return s ? outerHeight(s.h) / 1000 : 0
+  }
+  if (on.what === 'textileDoor') {
+    const d = v.textileDoors?.find((x) => x.id === on.id)
+    return d ? textileDoorHeight(d, rules) : 0
   }
   const t = v.textiles.find((x) => x.id === on.id)
   return t ? textileHeight(t, rules) : 0
@@ -107,5 +115,7 @@ export function dragHeight(v0: Variant, on: HeightOn, h: number, free: boolean):
   }
   const to = textileHeightStep(rules, h, free ? 'free' : 'standard')
   if (to === heightOf(v0, on)) return v0
+  // A textile door: its own height, never lower than the standard set (X21)
+  if (on.what === 'textileDoor') return setTextileDoorHeight(v0, rules, on.id, to)
   return cornerGroup(v0, on.id).reduce((v, id) => setTextileSize(v, rules, id, { height: to }), v0)
 }

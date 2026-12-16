@@ -3,6 +3,7 @@
 // before the click, so the two never differ.
 import { closeRooms } from '../domain/rooms'
 import { carryDoors } from '../domain/textile/door'
+import { doorFaceOf } from '../domain/textile/doorDecor'
 import { fitDecor } from '../domain/decor'
 import { facesNeighbour, neighbourDistance, neighbourNotes, whiteToNeighbour } from '../domain/neighbour'
 import { sideOf } from '../domain/faces'
@@ -94,6 +95,11 @@ export function editNote(v: Variant, fn: (v: Variant) => Variant, ratio: (id: st
 export function neighbourNote(before: Variant, after: Variant): string | null {
   const white = neighbourNotes(after, rules).filter((n) => {
     if (!n.face) return false
+    // A textile door (X21): its leaf or header on that side was not white before
+    if (n.kind === 'textileDoor') {
+      const d = before.textileDoors?.find((x) => x.id === n.id)
+      return !!d && (['leaf', 'header'] as const).some((p) => doorFaceOf(d, n.face!, p)?.fill !== 'white')
+    }
     const t = before.textiles.find((x) => x.id === n.id)
     return !!t && t[n.face]?.fill !== 'white'
   }).length

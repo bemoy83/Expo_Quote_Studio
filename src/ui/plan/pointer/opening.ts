@@ -11,8 +11,8 @@ import { distToSegment } from '../geometry'
 import { floorBoxes, productOf, rules } from '../../env'
 import { freeTextileAt } from '../../../domain/textile/free'
 import { flipsToKeep } from '../../../domain/doorPose'
-import { textileDoorPose, flipTextileDoor, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from '../../../domain/textile/door'
-import type { Point, Variant } from '../../../domain/types'
+import { textileDoorPose, flipTextileDoor, flipTextileHinge, placeTextileDoor, removeTextileDoor, setTextileDoorHeight, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from '../../../domain/textile/door'
+import type { Point, TextileDoor, Variant } from '../../../domain/types'
 import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
 import { dot } from '../../../domain/geom'
@@ -131,8 +131,10 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
   if (flip.hinge) out = flipTextileHinge(out, r.door)
   // A section of its own (Bjørn 8.12.2026): it keeps its id and its decor, side A where it was in the plan
   const back = dot(d.dir, n.dir) < 0
-  const { a: _a, b: _b, ...rec } = out.textileDoors!.find((x) => x.id === r.door)!
-  const kept = { ...rec, id, ...(back ? { ...(d.door.b ? { a: d.door.b } : {}), ...(d.door.a ? { b: d.door.a } : {}) } : { ...(d.door.a ? { a: d.door.a } : {}), ...(d.door.b ? { b: d.door.b } : {}) }) }
+  const { a: _a, b: _b, height: _ht, header: _hd, ...rec } = out.textileDoors!.find((x) => x.id === r.door)!
+  // and its own height (Bjørn 16.12.2026); turned round, its sides swap
+  const { from: _f, to: _t, swing: _s, hinge: _h, id: _i, ...own } = keptLook(d.door, back)
+  const kept = { ...rec, ...own, id }
   out = { ...out, textileDoors: out.textileDoors!.map((x) => (x.id === r.door ? kept : x)) }
   const clear = clearTextileSwing(out, id, floorBoxes)
   return clear ? { v: clear, door: id, a: r.a, b: r.b } : { error: DOOR_NO_SWING }
@@ -140,20 +142,33 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
 
 const NO_TEXTILE_DOOR = 'Døren kan ikke stå der'
 
+/** The height the Tekstildør pen puts a door alone at, the Fabric pen's (X14), if one is chosen. */
+export const doorPenHeight = (b: PointerCtx['brush']) => (b?.kind === 'textileDoor' ? b.height : undefined)
+
+/** Door d's decor (its sides, the header's own) as seen after a move, A and B swapped when it runs the other way. */
+function keptLook(d: TextileDoor, back: boolean): TextileDoor {
+  if (!back) return d
+  const { a, b, header, ...rest } = d
+  const h = header && { ...(header.b ? { a: header.b } : {}), ...(header.a ? { b: header.a } : {}) }
+  return { ...rest, ...(b ? { a: b } : {}), ...(a ? { b: a } : {}), ...(h ? { header: h } : {}) }
+}
+
 /** Put a door in textile wall `id` at q, turned toward `aim` (the pointer at release, as a Flex door), or say why it
  *  cannot go there. */
 export function textileDoorAt(c: PointerCtx, id: string, q: P, step: TextileStep, aim: P | null = null) {
-  const r = placeTextileDoorClear(c.v, id, q, step, aim)
+  const r = placeTextileDoorClear(c.v, id, q, step, aim, doorPenHeight(c.brush))
   if ('error' in r) return c.onToast(r.error)
   c.onEdit(() => r.v)
 }
 
 /** Byggeregel X21 with D7: the textile door put in run `id` at q, turned toward `aim`, then to the side with 1 m² free
  *  floor if its own has none (the same rule as a Flex door, placeOpening); refused when neither side has. */
-export function placeTextileDoorClear(v: Variant, id: string, q: P, step: TextileStep, aim: P | null) {
+export function placeTextileDoorClear(v: Variant, id: string, q: P, step: TextileStep, aim: P | null, height?: number) {
   const r = placeTextileDoor(v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
   if ('error' in r) return r
-  const clear = clearTextileSwing(r.v, r.door, floorBoxes)
+  // Alone on the floor it takes the pen's height (Bjørn 16.12.2026); in or out from a wall it took the wall's
+  const alone = height !== undefined && !textileDoors(r.v).find((x) => x.id === r.door)?.jambs.length
+  const clear = clearTextileSwing(alone ? setTextileDoorHeight(r.v, rules, r.door, height) : r.v, r.door, floorBoxes)
   return clear ? { ...r, v: clear } : { error: DOOR_NO_SWING }
 }
 

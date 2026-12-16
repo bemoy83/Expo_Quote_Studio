@@ -8,14 +8,16 @@ import { inward, openSides, SIDES } from './grid';
 import { textileHeight } from './textile/inFrame';
 import { freeTextiles, mountedOn, outFace, wallTextiles } from './textile/mounts';
 import { updateFace } from './textile/edit';
+import { textileDoorHeight } from './textile/door';
+import { doorFaceOf, updateDoorFace } from './textile/doorDecor';
 import type { FaceKey } from './textile/free';
 import type { Point, Side, Variant, Wall } from './types';
 import type { BuiltModule } from './walls';
 import { raiseLen, standardTop, wallHeight, wallTop, type Rules } from '../rules/rules';
 
 export interface NeighbourNote {
-  kind: 'wall' | 'textile';
-  /** The wall or textile run. */
+  kind: 'wall' | 'textile' | 'textileDoor';
+  /** The wall, textile run or textile door. */
   id: string;
   /** The stand side the neighbour is on. */
   side: Side;
@@ -86,17 +88,22 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
       out.push({ kind: 'textile', id: t.id, side, distance: d, top, neutral, ...(towards && { face: outFace(run, m.wall, m.side) }) });
     }
   }
-  // Byggeregel X18: a tall textile wall on foot plates the same way (one product); both its faces are seen, so the
-  // one toward the neighbour must be white
-  for (const t of freeTextiles(v)) {
-    const top = Math.round((t.height ?? wallHeight(rules)) * 1000);
-    if (top <= std) continue;
+  // A frame standing free shows both its faces: the one toward the neighbour must be white
+  const twoFaced = (kind: 'textile' | 'textileDoor', id: string, from: Point, to: Point, top: number, white: (f: FaceKey) => boolean) => {
+    if (top <= std) return;
     for (const side of sides) {
-      const d = parallelDistance(v, side, t.from, t.to, rules.textile.depth / 2);
+      const d = parallelDistance(v, side, from, to, rules.textile.depth / 2);
       if (d === null || d >= distance - EPS) continue;
-      const face = faceToward({ from: t.from, to: t.to }, side) === 1 ? 'a' : 'b';
-      out.push({ kind: 'textile', id: t.id, side, distance: d, top, neutral: t[face]?.fill === 'white', face });
+      const face = faceToward({ from, to }, side) === 1 ? 'a' : 'b';
+      out.push({ kind, id, side, distance: d, top, neutral: white(face), face });
     }
+  };
+  // Byggeregel X18: a tall textile wall on foot plates the same way (one product)
+  for (const t of freeTextiles(v)) twoFaced('textile', t.id, t.from, t.to, Math.round((t.height ?? wallHeight(rules)) * 1000), (f) => t[f]?.fill === 'white');
+  // Byggeregel X21 (Bjørn 16.12.2026): a tall textile door too, its leaf and header both seen
+  for (const t of v.textileDoors ?? []) {
+    const white = (f: FaceKey) => (['leaf', 'header'] as const).every((p) => doorFaceOf(t, f, p)?.fill === 'white');
+    twoFaced('textileDoor', t.id, t.from, t.to, Math.round(textileDoorHeight(t, rules) * 1000), white);
   }
   return out;
 }
@@ -120,12 +127,16 @@ export function facesNeighbour(v: Variant, rules: Rules, wallId: string, s: 1 | 
  * kept off by `foilBlocked` (decor.ts). With the faces turned white, or v itself when none was.
  */
 export function whiteToNeighbour(v: Variant, rules: Rules): { v: Variant; faces: { id: string; face: FaceKey }[] } {
-  const faces = neighbourNotes(v, rules).flatMap((n) => {
+  const notes = neighbourNotes(v, rules);
+  const faces = notes.flatMap((n) => {
     if (n.kind !== 'textile' || !n.face) return [];
     const t = v.textiles.find((x) => x.id === n.id);
     return t && t[n.face]?.fill !== 'white' ? [{ id: n.id, face: n.face }] : [];
   });
-  return { v: faces.reduce((x, f) => updateFace(x, f.id, f.face, { fill: 'white' }), v), faces };
+  // A textile door's side toward the neighbour, leaf and header (X21)
+  const doors = notes.flatMap((n) => (n.kind === 'textileDoor' && n.face && !n.neutral ? [{ id: n.id, face: n.face }] : []));
+  const walls = faces.reduce((x, f) => updateFace(x, f.id, f.face, { fill: 'white' }), v);
+  return { v: doors.reduce((x, f) => updateDoorFace(x, f.id, f.face, undefined, { fill: 'white' }), walls), faces: [...faces, ...doors] };
 }
 
 /** Why print and decals cannot go toward the neighbour (N1), for the hint and the toast. */

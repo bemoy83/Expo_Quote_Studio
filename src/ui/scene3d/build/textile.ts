@@ -106,11 +106,10 @@ export function buildTextile(c: BuildContext) {
   // Byggeregel X21: a door in a textile wall, leaf and header in 43TX between the runs that are its jambs, standing as
   // they do on the foot plates' thickness; the textile on each as the wall's faces have it (none inside a lager, X20)
   for (const d of res.production.doors) {
-    // A door on its own (no run holds it) is picked as nothing yet
-    const t = v.textiles.find((x) => x.id === d.textileId)
-    const glow = selectGlow(!!t && sel.textileId === t.id)
+    // Picked as the door, on the side clicked (its pill and drawer, as in the plan)
+    const glow = selectGlow(sel.textileDoorId === d.id)
     const alu = mat('textile', ALU, { ...ALU_FINISH, ...glow })
-    const tag: Tag = t ? { layer: 'textile', pick: { textileId: t.id } } : { layer: 'textile' }
+    const tag: Tag = { layer: 'textile', pick: { textileDoorId: d.id } }
     const [ox, oy] = [d.b[0] - d.a[0], d.b[1] - d.a[1]]
     const L0 = Math.hypot(ox, oy) || 1
     // Byggeregel X23: its own 194 stands on a foot plate 750 (80 along the door line, 500 across); the post is drawn
@@ -130,7 +129,7 @@ export function buildTextile(c: BuildContext) {
         const m = x.fill === 'print' ? findMotif(opts.motifs, x.motif ?? undefined) : undefined
         const look = m ? printMaterial(m, L / h, opts.onLoad, glow) : x.fill === 'white' ? white(glow) : bare(x.fill, L, h, glow)
         // Each face on its side of the opening: the local +z is left of a → b
-        textile(g, -L / 2, L, h, y0, look, x.side, tag)
+        textile(g, -L / 2, L, h, y0, look, x.side, { layer: 'textile', pick: { textileDoorId: d.id, face: x.face } })
       }
     }
     part(d.leaf, (L0 * 1000 - d.leaf.W) / 2000, 'leaf')

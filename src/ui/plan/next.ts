@@ -41,7 +41,7 @@ import { textileClick, textileRun, type TextileClick, type TextilePen } from './
 import { textileStepOf, type TextileStep } from '../../domain/textile/limits'
 import type { FloorBrush } from './pointer/floorBrush'
 import type { PlanHits } from './pointer/hits'
-import { isDoor, openingEdge, placeTextileDoorClear, textileDoorRun } from './pointer/opening'
+import { isDoor, openingEdge, doorPenHeight, placeTextileDoorClear, textileDoorRun } from './pointer/opening'
 import type { Pens } from './pointer/pens'
 import { counterUnder, drawPodiumAt, podiumStart } from './pointer/podium'
 import { runOf, runStep, runTextileStep } from './pointer/run'
@@ -218,7 +218,7 @@ function targetOf(p: NextInput): NextTarget | null {
       return placing.what === 'opening' && e && !doorAllowed(v, e.a, e.b) ? target(`door:${e.key}`, () => doorInvalid(v, e)) : null
     }
     if (placing.what === 'opening' && placing.module && brush?.kind === 'opening') return doorTarget(v, placing.module, brush, hover, true)
-    if (placing.tdoor) return textileDoorTarget(v, placing.tdoor.id, placing.tdoor.at, textileStepOf(!!placing.fine, !!p.free), hover)
+    if (placing.tdoor) return textileDoorTarget(v, placing.tdoor.id, placing.tdoor.at, textileStepOf(!!placing.fine, !!p.free), hover, doorPenHeight(p.brush))
     if (placing.what === 'decor') return decorTarget(p, hover)
     if (placing.what === 'object') return objectTarget(v, brush, hover)
     return null
@@ -296,7 +296,7 @@ function targetOf(p: NextInput): NextTarget | null {
     // Byggeregel X21: the Tekstildør pen over a free-standing textile wall puts a textile door in it
     const step = textileStepOf(!!p.fine, !!p.free)
     const run = textileDoorRun({ v, brush }, hover, step)
-    return run ? textileDoorTarget(v, run.id, hover, step, null) : null
+    return run ? textileDoorTarget(v, run.id, hover, step, null, doorPenHeight(p.brush)) : null
   }
   if (pens.openingTool && brush?.kind === 'opening') {
     const e = openingEdge({ v, hits }, hover, !!p.fine)
@@ -383,8 +383,8 @@ function doorTarget(v: Variant, e: Module, pen: Extract<Brush, { kind: 'opening'
  * Byggeregel X21: a textile door in run `id` at q, as a release stores it. Held (`aim`), it turns toward the pointer as
  * a Flex door does: the key follows the side and the half of the opening the pointer is in (the stored door).
  */
-function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim: P | null): NextTarget {
-  const r = placeTextileDoorClear(v, id, q, step, aim)
+function textileDoorTarget(v: Variant, id: string, q: P, step: TextileStep, aim: P | null, height?: number): NextTarget {
+  const r = placeTextileDoorClear(v, id, q, step, aim, height)
   if ('error' in r) return target(`tdoor:${id}:none`, () => line({ hint: r.error }))
   const key = JSON.stringify([r.v.textiles.find((t) => t.id === id), r.v.textileDoors?.find((f) => f.id === r.door)])
   return target(`tdoor:${id}:${key}`, () => line({ edit: () => r.v, hint: aim ? DOOR_HELD : null }))
