@@ -173,3 +173,19 @@ describe('a free-standing textile wall dragged in 3D, as in the plan (Bjørn 21.
     expect(P.onSelect).not.toHaveBeenCalled()
   })
 })
+
+describe('a textile door chosen in 3D (Byggeregel X21, Bjørn 16.12.2026)', () => {
+  it('its move grip stands at the top of the opening, under its height grip: a press on the height grip raises it', async () => {
+    const { placeTextileDoor } = await import('../../../domain/textile/door')
+    const island = createVariant('A', { width: 10, depth: 8, type: 'island' })
+    const r = placeTextileDoor({ ...island, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }, rules, 'f1', [2.5, 2.1], 'metre')
+    if ('error' in r) throw new Error(r.error)
+    const grips = sceneGrips(r.v, calc(r.v, rules, catalog).built, { textileDoorId: r.door, face: 'a' })
+    const move = grips.find((g) => g.kind !== 'height' && g.on.type === 'door')!
+    const height = grips.find((g) => g.kind === 'height')!
+    // The door at the standard height: the height grip on its top, the move grip under the header
+    expect(height.y).toBe(wallHeight(rules))
+    expect(move.y).toBeLessThan(height.y - 0.3)
+    expect(move.at).toEqual(height.at)
+  })
+})
