@@ -110,15 +110,20 @@ describe('X19: room is read from the walls around', () => {
 
 describe('X19: fastened where the frame reaches over a post', () => {
   const posts = [0, 1, 2];
-  it('520 where the rail crosses a post no standing 43TX covers, the placeholder where one does or it only reaches the face', () => {
-    expect(fixingPosts(posts, 0.015, 0.985, RULES).map((f) => f.code)).toEqual(['520', '520']);
+  it('520 where the post\'s whole channel is free of the standing 43TX, the placeholder where it is not (Bjørn 16.12.2026)', () => {
+    // Against the end posts' faces (960) or 5 mm over them (970): the uprights are on the channel
     expect(fixingPosts(posts, 0.02, 0.98, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
+    expect(fixingPosts(posts, 0.015, 0.985, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
+    // Gross: the upright lies over the post
     expect(fixingPosts(posts, -0.02, 1.02, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
-    expect(fixingPosts(posts, 0.015, 1.985, RULES).map((f) => [f.at, f.code])).toEqual([
-      [0, '520'],
+    // A post the rail runs over, the upright's inside 30 or more from its centre: 520
+    expect(fixingPosts(posts, 0.02, 1.98, RULES).map((f) => [f.at, f.code])).toEqual([
+      [0, 'kobling-tbd'],
       [1, '520'],
-      [2, '520'],
+      [2, 'kobling-tbd'],
     ]);
+    expect(fixingPosts(posts, -0.07, 0.98, RULES).map((f) => f.code)).toEqual(['520', 'kobling-tbd']);
+    expect(fixingPosts(posts, -0.06, 0.98, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
   });
 
   it('a frame over only one post cannot be fastened, nor one reaching too far past its last post', () => {

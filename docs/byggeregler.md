@@ -837,8 +837,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
      som stopper den, er gangsonen og standgrensen, med samme toleranse som Flex-veggen selv (en halv stolpe, 20 mm
      utenfor standarealet).
   3. *Kan festes.* Rammen holdes av det som finnes langs den, etter én støtteregel (fotplateregelen, S3, S4, X8):
-     en stolpe den når over (520 eller plassholder), en stolpe den bare når inntil flaten på (plassholder: 960 i et
-     1000-spenn står fra flate til flate, og 520 sitter bare der undersiden av 43TX krysser en 94, Bjørn 16.12.2026), en 92LTX eller 194 i et koblet hjørne, og ellers en fotplate. Minst to støtter, ingen mer enn
+     en stolpe den når over eller inntil flaten på (520 eller plassholder), en 92LTX eller 194 i et koblet hjørne, og ellers en fotplate. Minst to støtter, ingen mer enn
      3 m fra hverandre. Under 1 m (under 960, X9) holder én: rammen står på gulvet, og 520 sikrer mot velt som en
      fotplate gjør (Bjørn 29.11.2026: «det holder med en veltesikring under 1 m», `supportsNeeded`). Når rammen går forbi en fri veggende, regnes den delen som en fri ende ut fra den ytterste
      stolpen: opp til 1 m står den selv (S4), lenger ut får den fotplate i flukt med rammeenden og ellers jevnt fordelt,
@@ -847,9 +846,11 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
      én stolpe og er 1 m eller lengre, får den en fotplate i den frie enden der det er plass. Bak rammen forbi veggen er det ingen duk;
      baksiden er rammen. Vaier over 2540 følger samme regel (X14). 520 er et vinkelbeslag fra undersiden
      av en liggende 43TX til en stående 94 rammen når over, og brukes der ingen stående 43TX dekker stolpens midtkanal.
-     Der en stående 43TX ligger utenpå en 94 (brutto), blokkeres 520, og der står en uspesifisert plassholderkobling
-     uten pris til en løsning er valgt. Det samme gjelder en ramme som slutter i flukt med stolpens flate (standardlengdene,
-     X9): skinnen krysser ikke stolpen, og ingen løsning er designet ennå (Bjørn 16.12.2026). Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.
+     520 kan bare monteres der rammen går så langt forbi stolpen at hele kanalen er fri: innsiden av den stående 43TX
+     minst 30 mm fra stolpens senter (Bjørn 16.12.2026, `wall.fixing.clear`). Der den ikke er det, står en uspesifisert
+     plassholderkobling uten pris til en løsning er valgt: brutto (den stående 43TX ligger utenpå 94) og en
+     standardlengde inntil stolpens flate (960 i et 1000-spenn), så endestolpene til en ramme i spennet har alltid
+     plassholder og 520 sitter på stolpene inne i rammen. Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.
   Standardposisjonene for en rammeende utledes av stolpen: *inne i spennet* er rammen c/c − 40, *brutto* er den i flukt
   med stolpens ytterside i en fri ende, c/c + 40 (X9). Uten Fin står en strek eller et grep forbi en fri ende brutto;
   med Fin så langt rammen har plass. Alle mål regnes av profilene og reglene, aldri som faste tall. En rammeende som

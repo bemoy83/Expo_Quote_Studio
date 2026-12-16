@@ -45,7 +45,7 @@ Sist gått gjennom mot `main` 8.12.2026.
 - **X18** Tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520, og der rammen
-  slutter i flukt med stolpens flate uten å krysse den (standardlengdene c/c − 40, Bjørn 16.12.2026). I dag står
+  ikke går minst 30 mm forbi kanalen, som ved stolpens flate (standardlengdene c/c − 40, Bjørn 16.12.2026). I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
 - **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: å male eller
   printe døren med Fabric- og Profilering-pennene i planen (Bjørn 16.12.2026: venter; pillen og skuffen gjør det).
