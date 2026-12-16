@@ -210,7 +210,8 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
   - **Modulmål** (Bjørn 6.11.2026): en modul er 1 000 senter til senter stolpe, og veggene i et løp deler stolper.
     Modulkjeden står derfor merket «c/c». Totalen er fysisk, fra utsiden av endestolpene: 4 000 c/c er 4 040.
     Plasseringsraden over veggen regnes fra de samme utsidene, så den går opp i totalen (1 035 + 3 970 + 1 035 =
-    6 040). Valgt tekstilvegg i planen måles likt. Senere kanskje: fra innvendig hjørne der en vegg møter, slik
+    6 040). Valgt tekstilvegg i planen måles likt, med rammen slik kalkylen bygde den (inn ved 194 i hjørne og T,
+    X23), aldri regnet ut på nytt i planen (Bjørn 16.12.2026). Senere kanskje: fra innvendig hjørne der en vegg møter, slik
     montøren måler.
 - **Henvisningslinjer:** ingen merkelapp eller farge i veggrisset. Det valgte objektet får en prikk på toppen og en
   hårstrek (0,6 px, `--ink-muted`) opp til en tekst i målskriften (mono 10,5 px): produkttypen, med nummeret foran

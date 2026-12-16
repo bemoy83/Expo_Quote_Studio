@@ -338,7 +338,7 @@ export function PlanView(p: Props) {
       {!p.mini && <Labels W={W} D={D} sideText={sideText} totals={totals} />}
 
       {/* Dimension chains in millimetres: totals, placement rows, module chain of the selected wall */}
-      {!p.mini && <DimLayer v={v} selection={selection} counters={p.counterMeasures} walls={p.wallMeasures} off={off} />}
+      {!p.mini && <DimLayer v={v} res={res} selection={selection} counters={p.counterMeasures} walls={p.wallMeasures} off={off} />}
       {p.positions && <PosLayer v={v} res={res} dim={dim} textileLabels={p.textileLabels} />}
 
       {/* Legend and drawing head in the front aisle: always on the documents; while drawing only with Velg, when no
