@@ -7,12 +7,12 @@ import { ArrowLeftRight, DoorOpen, FlipHorizontal2, RotateCw } from 'lucide-reac
 import { useRef } from 'react'
 import type { TextileDoorBuild } from '../../calc/textile/door'
 import { canFlipTextileDoor, textileDoorRoom } from '../../domain/doors'
-import { leftOf } from '../../domain/geom'
-import { roomName } from '../../domain/rooms'
+import { leftOf, lengthOf, samePoint } from '../../domain/geom'
 import { doorSide, flipTextileDoor, flipTextileHinge, removeTextileDoor, setTextileDoorHeight, textileDoorHeight, type DoorAt } from '../../domain/textile/door'
+import { doorModule } from '../../domain/textile/posts'
 import { doorFaceOf, updateDoorFace, wholeDoorFace } from '../../domain/textile/doorDecor'
 import type { FaceKey } from '../../domain/textile/free'
-import type { DoorSurface, Motif, Point, Variant } from '../../domain/types'
+import type { DoorSurface, Motif, Variant } from '../../domain/types'
 import { doorOpening, RECIPES } from '../../foga/recipes'
 import { ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR } from '../colors'
 import { Button, Dim, IconButton, Section } from '../controls'
@@ -23,7 +23,7 @@ import { useElementSize } from '../useElementSize'
 import { Chain } from './DimChain'
 import { DIM_NEAR as NEAR, DIM_TOTAL as TOTAL } from './dims'
 import { DrawerHead, FabricSection } from './drawerParts'
-import { hintLine, REUSE_NOTE, toward } from './drawerText'
+import { hintLine, REUSE_NOTE, textileDoorRemove, textileDoorWhere, toward } from './drawerText'
 import { Raise, TextileFace } from './elevation'
 import { useElevationGrips } from './elevationGrips'
 import { WIRE_ROOM } from './raiseDrawing'
@@ -78,7 +78,7 @@ export function TextileDoorDrawer(p: Props) {
 
   // Where it stands and which way it swings, said as on a Flex door
   const room = textileDoorRoom(v, id)
-  const where = room ? roomName(room.at.room) : d.jambs.length ? 'I tekstilvegg' : 'Frittstående'
+  const where = textileDoorWhere(room, d)
   const s = doorSide(d)
   const n = leftOf(d.dir)
   const swing = room ? (s === room.side ? 'inn i rommet' : 'ut av rommet') : toward([n[0] * s, n[1] * s])
@@ -87,15 +87,14 @@ export function TextileDoorDrawer(p: Props) {
     const j = d.jambs.find((x) => x.at === at)
     if (j) return j.corner ? 'tekstilvegg i hjørne' : 'tekstilvegg'
     const pt = at === 'from' ? d.door.from : d.door.to
-    const near = (q: Point) => Math.hypot(q[0] - pt[0], q[1] - pt[1]) < 0.06
-    if (d.own.some(near)) return 'egen 194'
+    if (d.own.some((q) => samePoint(q, pt, 0.06))) return 'egen 194'
     return 'stolpe'
   }
   const jambs = [...new Set([jambOf('from'), jambOf('to')])].join(' og ')
 
   // The drawing in metres: the door module from jamb centre to jamb centre, seen from the face shown; from face A the
   // door's from point is to the left, from face B it is mirrored (as the textile wall's drawing)
-  const M = (doorOpening(RECIPES.textileDoor) + 2 * 20) / 1000
+  const M = doorModule()
   const H = b.top / 1000
   const x = (t: number) => (face === 'a' ? t : M - t)
   const e = (M - b.header.W / 1000) / 2
@@ -107,7 +106,7 @@ export function TextileDoorDrawer(p: Props) {
   const inset = RECIPES.textileDoor.hinge.inset / 1000
   const hinges = [leafY + inset, leafY + b.leaf.H / 1000 - inset]
   // Its own 194s stand on a foot plate (X23)
-  const ownAt = b.own.map((o) => x(dist(o.p, d.door.from) < dist(o.p, d.door.to) ? 0 : M))
+  const ownAt = b.own.map((o) => x(lengthOf({ from: o.p, to: d.door.from }) < lengthOf({ from: o.p, to: d.door.to }) ? 0 : M))
   // Over the standard top the header hangs in wire (X14), as a frame on foot plates
   const wires = (b.wireAt ?? []).map((a) => ({ x: x(e + a / 1000), len: 0 }))
   const view = frame(size, M, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
@@ -146,7 +145,7 @@ export function TextileDoorDrawer(p: Props) {
         <DrawerHead
           dot={LAYER_COLOR.textile}
           title={`Tekstildør ${b.pos}`}
-          remove={{ label: d.jambs.length === 2 ? 'Gjør om til tekstilvegg (Delete)' : 'Fjern døren (Delete)', onClick: remove }}
+          remove={{ label: textileDoorRemove(d), onClick: remove }}
           onClose={p.onClose}
         />
         <p className="wd-meta num">
@@ -254,5 +253,3 @@ export function TextileDoorDrawer(p: Props) {
     </section>
   )
 }
-
-const dist = (a: Point, q: Point) => Math.hypot(a[0] - q[0], a[1] - q[1])

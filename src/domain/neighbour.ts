@@ -88,29 +88,22 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
       out.push({ kind: 'textile', id: t.id, side, distance: d, top, neutral, ...(towards && { face: outFace(run, m.wall, m.side) }) });
     }
   }
-  // Byggeregel X18: a tall textile wall on foot plates the same way (one product); both its faces are seen, so the
-  // one toward the neighbour must be white
-  for (const t of freeTextiles(v)) {
-    const top = Math.round((t.height ?? wallHeight(rules)) * 1000);
-    if (top <= std) continue;
+  // A frame standing free shows both its faces: the one toward the neighbour must be white
+  const twoFaced = (kind: 'textile' | 'textileDoor', id: string, from: Point, to: Point, top: number, white: (f: FaceKey) => boolean) => {
+    if (top <= std) return;
     for (const side of sides) {
-      const d = parallelDistance(v, side, t.from, t.to, rules.textile.depth / 2);
+      const d = parallelDistance(v, side, from, to, rules.textile.depth / 2);
       if (d === null || d >= distance - EPS) continue;
-      const face = faceToward({ from: t.from, to: t.to }, side) === 1 ? 'a' : 'b';
-      out.push({ kind: 'textile', id: t.id, side, distance: d, top, neutral: t[face]?.fill === 'white', face });
+      const face = faceToward({ from, to }, side) === 1 ? 'a' : 'b';
+      out.push({ kind, id, side, distance: d, top, neutral: white(face), face });
     }
-  }
-  // Byggeregel X21 (Bjørn 16.12.2026): a tall textile door the same way, its leaf and header both seen
+  };
+  // Byggeregel X18: a tall textile wall on foot plates the same way (one product)
+  for (const t of freeTextiles(v)) twoFaced('textile', t.id, t.from, t.to, Math.round((t.height ?? wallHeight(rules)) * 1000), (f) => t[f]?.fill === 'white');
+  // Byggeregel X21 (Bjørn 16.12.2026): a tall textile door too, its leaf and header both seen
   for (const t of v.textileDoors ?? []) {
-    const top = Math.round(textileDoorHeight(t, rules) * 1000);
-    if (top <= std) continue;
-    for (const side of sides) {
-      const d = parallelDistance(v, side, t.from, t.to, rules.textile.depth / 2);
-      if (d === null || d >= distance - EPS) continue;
-      const face = faceToward({ from: t.from, to: t.to }, side) === 1 ? 'a' : 'b';
-      const neutral = (['leaf', 'header'] as const).every((p) => doorFaceOf(t, face, p)?.fill === 'white');
-      out.push({ kind: 'textileDoor', id: t.id, side, distance: d, top, neutral, face });
-    }
+    const white = (f: FaceKey) => (['leaf', 'header'] as const).every((p) => doorFaceOf(t, f, p)?.fill === 'white');
+    twoFaced('textileDoor', t.id, t.from, t.to, Math.round(textileDoorHeight(t, rules) * 1000), white);
   }
   return out;
 }

@@ -11,6 +11,7 @@ import { floorBoxes, openingProducts, productOf, rules } from '../../env'
 import { flipTextileDoor, flipTextileHinge } from '../../../domain/textile/door'
 import { updateDoorFace, wholeDoorFace } from '../../../domain/textile/doorDecor'
 import { turnTextileDoor } from '../turn'
+import { textileDoorRemove, textileDoorWhere } from '../drawerText'
 import { mm } from '../../format'
 import { QBtn, Sep, Sw } from '../quick/parts'
 import { fabricSwatches } from '../swatches'
@@ -88,7 +89,7 @@ export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'text
   // The motif shown as chosen only when leaf and header carry the same print
   const motif = whole === 'mixed' || whole?.fill ? undefined : (whole?.motif ?? null)
   // As short as the textile wall's: where it stands (its room, else in a wall or alone) and the side; sizes in the drawer
-  const meta = [built?.pos, room ? roomName(room.at.room).toLowerCase() : d.jambs.length ? 'i tekstilvegg' : 'frittstående', `side ${face.toUpperCase()}`]
+  const meta = [built?.pos, textileDoorWhere(room, d).toLowerCase(), `side ${face.toUpperCase()}`]
     .filter(Boolean)
     .join(' · ')
   return {
@@ -114,6 +115,6 @@ export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'text
     ),
     more: true,
     remove,
-    removeLabel: d.jambs.length === 2 ? 'Gjør om til tekstilvegg (Delete)' : 'Fjern døren (Delete)',
+    removeLabel: textileDoorRemove(d),
   }
 }

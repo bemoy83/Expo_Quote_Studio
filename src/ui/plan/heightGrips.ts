@@ -115,7 +115,7 @@ export function dragHeight(v0: Variant, on: HeightOn, h: number, free: boolean):
   }
   const to = textileHeightStep(rules, h, free ? 'free' : 'standard')
   if (to === heightOf(v0, on)) return v0
-  // A textile door alone, never lower than the standard set (X21)
+  // A textile door: its own height, never lower than the standard set (X21)
   if (on.what === 'textileDoor') return setTextileDoorHeight(v0, rules, on.id, to)
   return cornerGroup(v0, on.id).reduce((v, id) => setTextileSize(v, rules, id, { height: to }), v0)
 }
