@@ -703,8 +703,10 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   og med Tekstil-pennen: den dras langs veggen i hele meter, med Shift eller Fin i 500-steg og standardlengder, med Alt eller Fri i 10 mm (X9), og stopper der X19 sier nei: ved åpninger, vegger som
   møter flaten, andre rammer og gangen. Forbi en fri ende står den brutto i hele meter, med Fin på nærmeste standardlengde og med Fri så langt den har plass. Dras enden inn i hjørnet der det står en ramme på den andre veggen, kobles de
   (X7: 194 i et innvendig hjørne, 92LTX rundt et utvendig); dras den ut, er enden fri igjen (X2). Begge leses av hvor endene står. «Fyll ledig vegg» fyller på samme
-  måte helt inn i et slikt hjørne.
-  *Bjørn 14.11.2026, 15.11.2026 og 21.11.2026 · kode `src/domain/textile/free.ts`, `src/domain/textile/inFrame.ts` (`stretchFrame`), `src/ui/plan/grips.ts` · test `src/domain/wallEnds.test.ts`, `src/calc/textile/corners.test.ts`*
+  måte helt inn i et slikt hjørne. En ramme fra «Fyll ledig vegg» vokser og krymper med det ledige spennet; slettes en
+  ramme på samme linje, beholder de andre rammene der størrelsen de har og slutter å fylle, så de ikke vokser inn der
+  igjen (Bjørn 16.12.2026: rammene som blir igjen inne i et bakrom tegnet over rammer på standveggen, slettes).
+  *Bjørn 14.11.2026, 15.11.2026, 21.11.2026 og 16.12.2026 · kode `src/domain/textile/free.ts`, `src/domain/textile/inFrame.ts` (`stretchFrame`), `src/domain/textile/edit.ts` (`removeTextile`), `src/ui/plan/grips.ts` · test `src/domain/wallEnds.test.ts`, `src/calc/textile/corners.test.ts`, `src/ui/bakromDelete.test.ts`*
 - **X13 Av og på systemveggen.** Tekstilveggen er ett produkt uansett montering (X1). Montert på en systemvegg er den
   koblet til veggen, ikke et annet produkt (Bjørn 21.11.2026), så den tas av og settes på som andre koblinger:
   - *På:* dras en frittstående tekstilvegg parallelt med en systemvegg og kommer innenfor magneten (M4, 300 mm) av en
