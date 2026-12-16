@@ -54,7 +54,8 @@ export function totalSides(v: Variant): Side[] {
   return (['back', 'left', 'right', 'front'] as Side[]).filter((s) => out.has(s))
 }
 
-const horizontal = (w: { from: Point; to: Point }) => Math.abs(w.from[1] - w.to[1]) < EPS
+/** Whether a wall or run lies along x. */
+export const horizontal = (w: { from: Point; to: Point }) => Math.abs(w.from[1] - w.to[1]) < EPS
 
 /** Positions along a chain: rounded to the millimetre, sorted, each once. */
 export const chainPoints = (ts: number[]) => [...new Set(ts.map((t) => Math.round(t * 1000) / 1000))].sort((a, b) => a - b)
@@ -89,8 +90,7 @@ function onSide(v: Variant, w: Wall, s: Side): boolean {
 /** The wall's modules as a chain, as positions along its axis: post to post as they stand (moduleSpans: whole metres
  *  from its start, a shorter one last, and round a door off the whole metres, Byggeregler V1, D8). */
 function moduleChain(w: Wall): number[] {
-  const k = horizontal(w) ? 0 : 1
-  return chainPoints([w.from[k], w.to[k], ...moduleSpans(w).map(([s]) => pointAlong(w, s)[k])])
+  return chainPoints(alongWall(w, [0, wallLength(w), ...moduleSpans(w).map(([s]) => s)]))
 }
 
 /** A chain drawn beside a wall or run inside the stand. */
@@ -134,45 +134,48 @@ export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, select
   })
   let inner: InnerChain | null = null
   if (wall && !isStandWall(wall) && !compact) {
+    // Toward the stand's middle
     const hz = horizontal(wall)
     const at = hz ? wall.from[1] : wall.from[0]
     const mid = hz ? v.stand.depth / 2 : v.stand.width / 2
-    inner = { axis: hz ? 'x' : 'y', at, dir: at < mid ? 1 : -1, ts: moduleChain(wall), clear: 'wall' }
+    inner = beside(wall, at < mid ? 1 : -1, moduleChain(wall), 'wall')
   }
   const free = selection.textileId ? freeTextiles(v).find((t) => t.id === selection.textileId) : undefined
   const built = free && res.production.free.find((f) => f.textileId === free.id)
   if (free && built) {
-    const hz = horizontal(free)
-    const k = hz ? 0 : 1
     // The frame, end to end as built (X8, X11, X23), not the stroke drawn; on face A
+    const k = horizontal(free) ? 0 : 1
     const ends = [alongRun(free, 0, built), alongRun(free, built.length, built)].map((p) => p[k])
-    inner = { axis: hz ? 'x' : 'y', at: hz ? free.from[1] : free.from[0], dir: toward(runNormal(free, 'a'), hz), ts: chainPoints(ends), clear: 'textile' }
+    inner = beside(free, toward(free, runNormal(free, 'a')), ends, 'textile')
   }
   const on = mounted && v.walls.find((w) => w.id === mounted.wallId)
   const piece = mounted && res.production.pieces.find((p) => p.textileId === mounted.id)
   if (mounted && on && piece) {
-    const hz = horizontal(on)
-    const k = hz ? 0 : 1
-    const along = (t: number) => pointAlong(on, t)[k]
     // The frame as the calc built it (970 in a 1 000 span, in at a 194, moved in an inner corner), not the span it fills,
     // and only the frame: the size its decor follows, read as the frame's own (Bjørn 16.12.2026)
-    const ends = piece.along.map((a) => along(a / 1000))
-    inner = { axis: hz ? 'x' : 'y', at: hz ? on.from[1] : on.from[0], dir: toward(faceNormal(on, sideOf(v, mounted)), hz), ts: chainPoints(ends), clear: 'mounted' }
+    inner = beside(on, toward(on, faceNormal(on, sideOf(v, mounted))), alongWall(on, piece.along.map((a) => a / 1000)), 'mounted')
   }
   const under = shelf && v.walls.find((w) => w.id === shelf.wallId)
   if (shelf && under && !compact) {
     // The chosen shelves' felts, post to post, from the outside of the wall's end posts, beyond the boards
-    const hz = horizontal(under)
-    const k = hz ? 0 : 1
     const ms = chosenShelves(v, selection).flatMap((id) => shelvesOf(v).filter((f) => f.id === id).map((f) => f.module))
-    const ends = [...physicalEnds(rules, wallLength(under)), moduleStart(under, Math.min(...ms)), moduleStart(under, Math.max(...ms)) + 1].map((t) => pointAlong(under, t)[k])
-    inner = { axis: hz ? 'x' : 'y', at: hz ? under.from[1] : under.from[0], dir: toward(faceNormal(under, sideOf(v, shelf)), hz), ts: chainPoints(ends), clear: 'shelf' }
+    const ends = [...physicalEnds(rules, wallLength(under)), moduleStart(under, Math.min(...ms)), moduleStart(under, Math.max(...ms)) + 1]
+    inner = beside(under, toward(under, faceNormal(under, sideOf(v, shelf))), alongWall(under, ends), 'shelf')
   }
   return { sides, inner }
 }
 
+/** A chain along a wall or run's line through `ts` (plan coordinates along it), standing `dir` off the line. */
+const beside = (line: { from: Point; to: Point }, dir: 1 | -1, ts: number[], clear: InnerChain['clear']): InnerChain => {
+  const hz = horizontal(line)
+  return { axis: hz ? 'x' : 'y', at: hz ? line.from[1] : line.from[0], dir, ts: chainPoints(ts), clear }
+}
+
+/** Offsets along a wall (m from its start) as plan coordinates along its axis. */
+const alongWall = (w: Wall, ts: number[]) => ts.map((t) => pointAlong(w, t)[horizontal(w) ? 0 : 1])
+
 /** Which way from a run's line its chain stands: the side its normal `n` points to, across the run. */
-const toward = (n: Point, hz: boolean): 1 | -1 => ((hz ? n[1] : n[0]) < 0 ? -1 : 1)
+const toward = (line: { from: Point; to: Point }, n: Point): 1 | -1 => ((horizontal(line) ? n[1] : n[0]) < 0 ? -1 : 1)
 
 /** A chosen counter's dimensions, m (Byggeregel K8): its whole outer size across x and along y.
  *  An L gives its two outer lengths; the depth (always 520) needs no line of its own (Bjørn 12.11.2026). */
