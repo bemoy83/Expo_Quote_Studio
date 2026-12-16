@@ -37,9 +37,10 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   // A door is a thing of its own, not the wall (Bjørn 6.12.2026): a drag on it moves it, as furniture; a click chooses it
   if (door && doorSelect) return gripPress(c, { type: 'door', door: 'flex', id: door.id }, q, doorSelect)
   // Anywhere along a side of the selected room takes hold of that side's grip, so a side shared with a stand wall can
-  // still be dragged; a click selects the wall or door there
+  // still be dragged; a click selects what a press there picks with no room chosen: the door, the wall, or a textile
+  // wall on it, also one inside the room (Bjørn 16.12.2026: frames left on the stand wall inside a bakrom are deleted)
   const selEdge = selection.roomId ? hits.roomEdgeAt(q) : null
-  if (selEdge) return roomSide(c, selEdge.id, selEdge.side, q, doorSelect)
+  if (selEdge) return roomSide(c, selEdge.id, selEdge.side, q, plainSelect(c, q))
   // A corner where textile walls end, on walls or foot plates: its 92LTX or 194 (X7, X23)
   const free = freeCorners(v).find((k) => Math.hypot(k.at[0] - q.x, k.at[1] - q.y) <= CORNER_HIT)
   if (free) return { kind: 'click', select: { corner: free.at } }
@@ -91,6 +92,12 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   const lt = q.x >= 0 && q.y >= 0 && q.x < W && q.y < D ? laneAt(v, Math.floor(q.x / CELL), Math.floor(q.y / CELL)) : undefined
   if (lt) return { kind: 'click', select: lt.fill ? { fill: lt.fill } : { lane: { i: lt.i, j: lt.j } } }
   return { kind: 'click', select: {} }
+}
+
+/** What a click at q selects with no room chosen; the room's own floor keeps the room. */
+function plainSelect(c: PointerCtx, q: P): PlanSelection | null {
+  const d = startSelect({ ...c, selection: {} }, q)
+  return 'select' in d && d.select && !d.select.roomId ? d.select : null
 }
 
 /** A press on a side of a room: its side grip (R5), a click selecting `select` (the wall or door there). */

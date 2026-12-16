@@ -41,8 +41,22 @@ export function removeTextile(v: Variant, id: string): Variant {
       });
     }
   }
+  // A frame that fills its wall ("Fyll veggen") would grow back into the span just emptied: frames left on its line keep
+  // the size they have (Bjørn 16.12.2026: frames left inside a bakrom are deleted)
+  if (gone) textiles = textiles.map((t) => (t.fit && onLine(t, gone) ? unfit(t) : t));
   return { ...v, textiles };
 }
+
+const unfit = (t: FreeTextile): FreeTextile => {
+  const { fit: _f, ...rest } = t;
+  return rest;
+};
+/** True when b lies on the line through a. */
+const onLine = (a: FreeTextile, b: FreeTextile) => {
+  const [ax, ay] = [a.to[0] - a.from[0], a.to[1] - a.from[1]];
+  const cross = (p: readonly number[]) => ax * (p[1] - a.from[1]) - ay * (p[0] - a.from[0]);
+  return Math.abs(cross(b.from)) < 1e-6 && Math.abs(cross(b.to)) < 1e-6;
+};
 
 const same = (a: readonly number[], b: readonly number[]) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
 const inLine = (a: FreeTextile, b: FreeTextile) => {
