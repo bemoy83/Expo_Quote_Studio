@@ -107,7 +107,7 @@ export function TextileDoorDrawer(p: Props) {
   const hinges = [leafY + inset, leafY + b.leaf.H / 1000 - inset]
   // Its own 194s stand on a foot plate (X23)
   const ownAt = b.own.map((o) => x(lengthOf({ from: o.p, to: d.door.from }) < lengthOf({ from: o.p, to: d.door.to }) ? 0 : M))
-  // Over the standard top the header hangs in wire (X14), as a frame on foot plates
+  // Over the standard top it hangs in wire where nothing holds it (X14, S9): mid header in line, at its own 194s alone
   const wires = (b.wireAt ?? []).map((a) => ({ x: x(e + a / 1000), len: 0 }))
   const view = frame(size, M, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
   const sc = planScale(1 / view.u, {})
