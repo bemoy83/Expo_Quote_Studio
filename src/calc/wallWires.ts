@@ -3,8 +3,9 @@
 // sideways up to a height: a foot plate the wall's own height, a corner or T the lower of the two walls, a takdrager
 // across it the top of the wall. A raise up to `rules.wall.raise.wireAbove` (3080: 3040 and 3080 count as 3 m) stands
 // where its wall is held at the top without foot plates (S1, S4, S5, S6); a wall standing on foot plates gets wires.
-// Over 3080 only a corner raised on both walls holds the raise, so the wires go on the posts by the foot plates'
-// rule (S3, S4) over each straight run of raised wall, the takdrager and the floor's plates and corners not counting.
+// Over 3080 the takdrager does not reach, so the raise is held as if there were none. Every coupling holds (Bjørn
+// 16.12.2026, as for textile, X14): a corner or T with any wall, raised or not, is a support. The wires stand where the
+// foot plate rule without takdrager (S3, S4, S7) puts a plate, on the raised walls' posts.
 import { pointKey } from '../domain/grid';
 import type { Variant } from '../domain/types';
 import { wallKind, wallPoints, type BuiltModule } from '../domain/walls';
@@ -26,9 +27,12 @@ function wiredModules(mods: readonly BuiltModule[], plated: ReadonlySet<string>,
   return mods.filter((m) => m.raise && (onPlates.has(m) || raiseTop(m.raise.len, rules) > rules.wall.raise.wireAbove));
 }
 
-/** One wire per post the rule picks on the wired modules: its point on the wall and the wall's direction (the V spreads across it). */
-function wallWires(wired: readonly BuiltModule[]): WallSupport[] {
-  return wired.length ? wallSupports(wired, NO_BEAMS, RECIPES.wall.support.rule, () => false) : [];
+/** One wire per post where the foot plate rule without takdrager puts a plate (S3, S4, S7), on the wired modules'
+ *  posts: every corner and T with another wall counts as a support, raised or not (Bjørn 16.12.2026). */
+function wallWires(mods: readonly BuiltModule[], wired: readonly BuiltModule[]): WallSupport[] {
+  if (!wired.length) return [];
+  const posts = wallPoints(wired);
+  return wallSupports(mods, NO_BEAMS, RECIPES.wall.support.rule, () => false).filter((f) => posts.has(pointKey(f.at)));
 }
 
 /**
@@ -44,5 +48,5 @@ export function wallHolds(v: Variant, mods: readonly BuiltModule[], all: BeamLay
   const plates = freeWallSupports(mods, all, standard, kindOf);
   const wired = wiredModules(mods, new Set(plates.map((f) => pointKey(f.at))), rules);
   const wiredPosts = wallPoints(wired);
-  return { feet: plates.filter((f) => !wiredPosts.has(pointKey(f.at))), wires: wallWires(wired) };
+  return { feet: plates.filter((f) => !wiredPosts.has(pointKey(f.at))), wires: wallWires(mods, wired) };
 }
