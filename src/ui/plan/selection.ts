@@ -42,7 +42,8 @@ export interface PlanSelection {
   upper?: boolean
   /** A door or curtain, chosen in the wall drawer of the wall it stands in. */
   openingId?: string
-  /** A textile door (Byggeregel X21), by its id (domain/textile/door.ts doorId): it has a pill, no drawer yet. */
+  /** A textile door (Byggeregel X21), by its id, with the side shown (`face`) and the surface chosen in its drawer
+   *  (`doorSurface`). */
   textileDoorId?: string
   /** With a door: the surface chosen in the wall drawing, its header or its leaf, to colour and print (Bjørn 18.11.2026);
    *  none: the door itself (type, swing, where it stands). */
@@ -95,13 +96,13 @@ export function selectionKey(s: PlanSelection): string {
   return k ? `${k.kind}:${k.id}` : ''
 }
 
-/** Whether the selection has a drawer: a wall with its doors, frames and decals, a textile wall, a counter
+/** Whether the selection has a drawer: a wall with its doors, frames and decals, a textile wall or textile door, a counter
  *  of Disker og podier (its sides, trinn 2), or engangsteppe (only under the plan). Other furniture, 6560, rooms and
  *  drawn takdragere have none. */
 export function hasDrawer(s: PlanSelection, view: 'plan' | '3d' = 'plan', v?: Variant): boolean {
   const k = kindOf(s)?.kind
   if (k === 'object') return !!v?.objects.find((o) => o.id === s.objectId)?.sections
-  return k === 'fill' || k === 'lane' ? view === 'plan' : !!k && (k === 'textile' || ON_WALL.has(k))
+  return k === 'fill' || k === 'lane' ? view === 'plan' : !!k && (k === 'textile' || k === 'textileDoor' || ON_WALL.has(k))
 }
 
 /** A wall and the face its drawer and pill act on, with what on it is chosen. */
@@ -131,7 +132,7 @@ export type Chosen =
    *  the one that looks out. */
   | { kind: 'free'; textile: FreeTextile; face: FaceKey; counter?: PlacedObject }
   /** A textile door between two textile walls (Byggeregel X21). */
-  | { kind: 'textileDoor'; door: DoorAt }
+  | { kind: 'textileDoor'; door: DoorAt; face: FaceKey }
   | OnWall
 
 /** One kind of what is chosen. */
@@ -163,7 +164,7 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
     }
     case 'textileDoor': {
       const door = textileDoors(v).find((x) => x.id === k.id && doorBuilt(x))
-      return door ? { kind: 'textileDoor', door } : null
+      return door ? { kind: 'textileDoor', door, face: sel.face ?? 'a' } : null
     }
     case 'room': {
       const at = roomById(v, k.id)

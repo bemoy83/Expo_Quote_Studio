@@ -2,6 +2,7 @@
 // key (docs/pille-og-skuff.md). When it cannot turn, nothing changes and a toast says why.
 import { rotateObject } from '../../domain/objects'
 import { rotateFreeTextile } from '../../domain/textile/free'
+import { textileDoors, turnFreeDoor } from '../../domain/textile/door'
 import { alone, groupOf, groupSize, type Part } from '../../domain/joints'
 import { turnGroup } from '../../domain/groupGrips'
 import type { Variant } from '../../domain/types'
@@ -36,6 +37,18 @@ export function turnPart(p: Turn, part: Part, loose = false) {
   }
   const next = turnGroup(p.v, rules, g, 1)
   if (!next) return p.onToast('Ikke plass til å rotere her')
+  p.onEdit(() => next)
+}
+
+/** Byggeregel M6, X23 «Flytt og roter»: a textile door in a textile wall turns with the wall's group, as the wall
+ *  does; a door alone turns 90° round its middle. */
+export function turnTextileDoor(p: Turn, id: string) {
+  const d = textileDoors(p.v).find((x) => x.id === id)
+  if (!d) return
+  const run = d.jambs[0]?.run
+  if (run) return turnPart(p, { kind: 'textile', id: run.id })
+  const next = turnFreeDoor(p.v, id, 1)
+  if (!next) return p.onToast('Ikke plass til å rotere døren her')
   p.onEdit(() => next)
 }
 

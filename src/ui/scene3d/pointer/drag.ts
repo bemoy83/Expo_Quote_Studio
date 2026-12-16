@@ -258,6 +258,8 @@ export function endDrag(P0: PointerProps, hits: SceneHits, d: Drag | null, hit: 
     if (deco) return P.onSelect({ wallId: deco.wallId, side: sideOf(P.v, deco), ...(hit.textileId ? { textileId: deco.id } : { foilId: deco.id }) })
   }
   if (hit?.objectId) P.onSelect({ objectId: hit.objectId })
+  // A textile door (X21), on the side clicked; its frame picks side A
+  else if (hit?.textileDoorId) P.onSelect({ textileDoorId: hit.textileDoorId, face: hit.face ?? 'a' })
   else if (hit?.beamId) P.onSelect({ beamId: hit.beamId })
   else if (onFeet(P.v, hit)) {
     const t = onFeet(P.v, hit)!

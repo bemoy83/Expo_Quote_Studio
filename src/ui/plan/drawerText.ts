@@ -15,3 +15,10 @@ export const REUSE_NOTE = 'Kunden har duken fra før, i samme størrelse: bare m
 
 /** What Profilering says beside its title: the motif print and decals lay, or that there is none yet. */
 export const motifAside = (m: Motif | undefined) => (m ? `motiv ${m.name}` : 'last opp et motiv')
+
+/** Where a direction in the plan points, as people say it. */
+export function toward([x, y]: readonly [number, number]): string {
+  if (y < -0.5) return 'bakover'
+  if (y > 0.5) return 'mot fronten'
+  return x < 0 ? 'mot venstre' : 'mot høyre'
+}

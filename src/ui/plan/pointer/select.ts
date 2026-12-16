@@ -7,6 +7,7 @@ import { laneAt } from '../../../domain/floor/edit'
 import { roomAt } from '../../../domain/areas'
 import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
 import { textileDoorAt } from '../../../domain/textile/door'
+import { doorFaceAt } from '../../../domain/textile/doorDecor'
 import { textileAt } from '../../../domain/textile/inFrame'
 import { chosenShelves, type PlanSelection } from '../selection'
 import { shelfRow } from '../../../domain/shelves/model'
@@ -44,7 +45,7 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   if (free) return { kind: 'click', select: { corner: free.at } }
   // A textile door (X21): a click in its opening chooses it, as a door in a wall
   const td = textileDoorAt(v, q, 0.15)
-  if (td) return gripPress(c, { type: 'door', door: 'textile', id: td.id }, q, { textileDoorId: td.id })
+  if (td) return gripPress(c, { type: 'door', door: 'textile', id: td.id }, q, { textileDoorId: td.id, face: doorFaceAt(td, q) })
   const ft = freeTextileAt(v, q, 0.15)
   // Moves with what it is coupled to; «Løsne» lets its couplings go (M5, X24), Alt + dra passes the magnet
   if (ft) return { kind: 'freeMove', id: ft.id, p0: q, v0: v, moved: false, select: { textileId: ft.id, face: faceOfPoint(ft, q) } }

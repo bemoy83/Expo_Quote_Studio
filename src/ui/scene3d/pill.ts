@@ -34,6 +34,8 @@ function matcher(v: Variant, sel: PlanSelection): ((p: Pick) => boolean) | null 
       return (p) => p.wallId === c.wall.id && !p.textileId && !p.foilId && !p.shelfId && !p.openingId
     case 'beam':
       return (p) => p.beamId === c.beam.id
+    case 'textileDoor':
+      return (p) => p.textileDoorId === c.door.id
     default:
       // Not chosen in 3D (floor): no pill
       return null

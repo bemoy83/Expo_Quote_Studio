@@ -69,25 +69,34 @@ export function seenFaces(v: Variant, id: string): FaceKey[] {
 
 /** Change one face: print, white or the customer's own textile, and the motif shown. The motif is kept when the face
  *  turns white or the customer's, so it comes back with print (Byggeregel V15, Bjørn 18.11.2026, as on a textile in a wall). */
-export function updateFace(v: Variant, id: string, face: FaceKey, patch: { fill?: TextileFace['fill']; motif?: string | null }): Variant {
+export function updateFace(v: Variant, id: string, face: FaceKey, patch: FacePatch): Variant {
   return {
     ...v,
     textiles: v.textiles.map((t) => {
       if (t.id !== id) return t;
-      const f: TextileFace = { ...t[face] };
-      if (patch.fill !== undefined) {
-        if (patch.fill === 'print') delete f.fill;
-        else f.fill = patch.fill;
-      }
-      if (patch.motif === null) delete f.motif;
-      else if (patch.motif !== undefined) f.motif = patch.motif;
-      // A motif picked is a print
-      if (patch.motif) delete f.fill;
+      const f = patchFace(t[face], patch);
       const out: FreeTextile = { ...t, [face]: f };
-      if (!Object.keys(f).length) delete out[face];
+      if (!f) delete out[face];
       return out;
     }),
   };
+}
+
+/** A change to a textile face: its fill, its motif (null: none). */
+export type FacePatch = { fill?: TextileFace['fill']; motif?: string | null };
+
+/** Face `f` with `patch`: a motif picked is a print; undefined when nothing is left (print, no motif). Shared by
+ *  textile walls and textile doors. */
+export function patchFace(f0: TextileFace | undefined, patch: FacePatch): TextileFace | undefined {
+  const f: TextileFace = { ...f0 };
+  if (patch.fill !== undefined) {
+    if (patch.fill === 'print') delete f.fill;
+    else f.fill = patch.fill;
+  }
+  if (patch.motif === null) delete f.motif;
+  else if (patch.motif !== undefined) f.motif = patch.motif;
+  if (patch.motif) delete f.fill;
+  return Object.keys(f).length ? f : undefined;
 }
 
 /** Byggeregel X18: the frame's length, m, the same for every textile wall: from frame end to frame end (or corner). */

@@ -1,20 +1,21 @@
 // The pill on a door or curtain: door or curtain, swing and hinge, the leaf's colour or the curtain's; remove makes it
 // wall again
 // (docs/pille-og-skuff.md).
-import { ArrowLeftRight, Blinds, DoorClosed, FlipHorizontal2 } from 'lucide-react'
+import { ArrowLeftRight, Blinds, DoorClosed, FlipHorizontal2, RotateCw } from 'lucide-react'
 import { fabricOf, shortName } from '../../../catalog/lookup'
-import { canFlipDoor, canFlipTextileDoor, doorFace, doorRal, flipHinge, flipSwing, openingRoom, setCurtainFabric, setOpeningProduct } from '../../../domain/doors'
+import { canFlipDoor, canFlipTextileDoor, doorFace, doorRal, flipHinge, flipSwing, openingRoom, setCurtainFabric, setOpeningProduct, textileDoorRoom } from '../../../domain/doors'
 import { paintLeaf } from '../../../domain/paint'
 import { roomName } from '../../../domain/rooms'
 import { isStandWall } from '../../../domain/walls'
-import { catalog, floorBoxes, openingProducts, productOf, rules } from '../../env'
+import { floorBoxes, openingProducts, productOf, rules } from '../../env'
 import { flipTextileDoor, flipTextileHinge } from '../../../domain/textile/door'
-import { doorOpening, RECIPES } from '../../../foga/recipes'
+import { updateDoorFace, wholeDoorFace } from '../../../domain/textile/doorDecor'
+import { turnTextileDoor } from '../turn'
 import { mm } from '../../format'
 import { QBtn, Sep, Sw } from '../quick/parts'
 import { fabricSwatches } from '../swatches'
 import type { Chosen } from '../selection'
-import { Colours, type Content, type PillActions } from './parts'
+import { Colours, Motifs, type Content, type PillActions } from './parts'
 
 export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>, remove: () => void): Content {
   const { v, onEdit } = p
@@ -72,18 +73,31 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
 }
 
 /**
- * The pill on a textile door (Byggeregel X21): swing and hinge as on a Flex door, from the same door block (D7: «Snu
- * slag» only when the other side has free floor); remove fills the opening with textile again.
+ * The pill on a textile door (Byggeregel X21), built as the textile wall's (Bjørn 16.12.2026): name and where it stands,
+ * the motif on the side clicked (leaf and header alike), swing and hinge as on a Flex door, from the same door block
+ * (D7: «Snu slag» only when the other side has free floor), Roter as a textile wall, and Detaljer; remove fills the
+ * opening with textile again.
  */
 export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'textileDoor' }>, remove: () => void): Content {
   const { v, onEdit } = p
-  const id = c.door.id
-  const standard = catalog.system.textileDoor.standard
+  const { door: d, face } = c
+  const id = d.id
+  const built = p.res.production.doors.find((x) => x.id === id)
+  const room = textileDoorRoom(v, id)
+  const whole = wholeDoorFace(d.door, face)
+  // The motif shown as chosen only when leaf and header carry the same print
+  const motif = whole === 'mixed' || whole?.fill ? undefined : (whole?.motif ?? null)
+  // As short as the textile wall's: where it stands (its room, else in a wall or alone) and the side; sizes in the drawer
+  const meta = [built?.pos, room ? roomName(room.at.room).toLowerCase() : d.jambs.length ? 'i tekstilvegg' : 'frittstående', `side ${face.toUpperCase()}`]
+    .filter(Boolean)
+    .join(' · ')
   return {
-    name: productOf(standard)?.name ?? 'Tekstildør med overstykke',
-    meta: `${c.door.jambs.length ? 'i tekstilvegg' : 'frittstående'} · ${mm(doorOpening(RECIPES.textileDoor) / 1000)}`,
+    name: 'Tekstildør',
+    meta,
     body: (
       <>
+        <Motifs motifs={p.motifs} value={motif} onPick={(m) => onEdit((y) => updateDoorFace(y, id, face, undefined, { motif: m }))} />
+        <Sep />
         {canFlipTextileDoor(v, id, floorBoxes) && (
           <QBtn title="Snu slagretning" label="Snu slag" onClick={() => onEdit((y) => flipTextileDoor(y, id))}>
             <FlipHorizontal2 size={15} />
@@ -92,9 +106,14 @@ export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'text
         <QBtn title="Bytt hengselside" label="Snu hengsel" onClick={() => onEdit((y) => flipTextileHinge(y, id))}>
           <ArrowLeftRight size={15} />
         </QBtn>
+        <Sep />
+        <QBtn title="Roter 90° om midten (R)" label="Roter" onClick={() => turnTextileDoor(p, id)}>
+          <RotateCw size={15} />
+        </QBtn>
       </>
     ),
+    more: true,
     remove,
-    removeLabel: c.door.jambs.length === 2 ? 'Gjør om til tekstilvegg (Delete)' : 'Fjern døren (Delete)',
+    removeLabel: d.jambs.length === 2 ? 'Gjør om til tekstilvegg (Delete)' : 'Fjern døren (Delete)',
   }
 }

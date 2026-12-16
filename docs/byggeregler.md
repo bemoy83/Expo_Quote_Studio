@@ -860,7 +860,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   15 mm inn som en fri ende), så den flukter med blad og overstykke; har karmen ingen vegg som møter, får den fotplate etter X8, og
   bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy. Døren er
   en egen seksjon med egen dekor på blad og overstykke (Bjørn 8.12.2026): når den settes i en vegg, tar den veggens
-  sider med seg (en side uten duk, X20, er uten duk der også), og siden endres så for seg. Hver ramme har sin trykkfil
+  sider med seg (en side uten duk, X20, er uten duk der også), og siden endres så for seg. Duken settes for hele døren
+  på én side (blad og overstykke likt), eller for bladet eller overstykket alene (Bjørn 16.12.2026, som flatene på en
+  Flex-dør); overstykket lagrer sin egen duk bare der den er ulik bladets (`TextileDoor.header`). Hver ramme har sin trykkfil
   (TD1dA, TD1oA …), og døren er like høy som den laveste veggen den henger i. De to veggene flyttes som én gruppe
   gjennom døren (M2), og døren følger med; en vegg som strekkes bort fra døren, tar den med seg når ingen annen vegg
   ender i punktet. Ingenting kan stå i åpningen, og karmendene har ikke endegrep. Tekstildør-pennen i Fabric (tast T, Bjørn 6.12.2026) setter døren i en frittstående tekstilvegg
@@ -869,9 +871,14 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   slipp») dras pekeren ut før slipp: bladet slår mot siden pekeren er på og henger i karmen på halvdelen den er i;
   nærmere linjen enn 0,15 m gir standard (side A, første karm). Forhåndsvisningen viser døra fra pekeren er over veggen
   til slipp. Sikte, slagområde og tegning i planen er felles med Flex-døra (én dør-kloss, Bjørn 6.12.2026):
-  bare lagring, deler, 3D og kalkyle er tekstildørens egne. Et klikk på døren i Velg velger den (pille «Tekstildør med
-  overstykke · i tekstilvegg · 960»): «Snu slag» og «Snu hengsel» som Flex-døra, og Delete gjør åpningen om til
-  tekstilvegg igjen. Slagflaten følger D7 som Flex-døra (åpningens bredde og 1 m
+  bare lagring, deler, 3D og kalkyle er tekstildørens egne. Et klikk på døren i Velg, i planen eller i 3D, velger den
+  på siden det ble klikket (Bjørn 16.12.2026). Pillen er bygget som tekstilveggens: «Tekstildør · TD1 · i tekstilvegg
+  (eller rommets navn, eller frittstående) · side A», motivet på den siden for hele døren, «Snu slag» og «Snu hengsel»
+  som Flex-døra, Roter (M6: med veggens gruppe, alene 90° om midten), Detaljer og Delete, som gjør åpningen om til
+  tekstilvegg igjen. Skuffen (én for dør og overstykke) har tekstilveggskuffens oppsett: mål og standardsett, Slag
+  (inn i eller ut av rommet, eller retningen), Duk på siden som vises, Side A/B og Roter, og døren sett forfra med
+  karmer, hengsler, blad, overstykke og egne 194 på fotplate. Et klikk på bladet eller overstykket i tegningen velger
+  den flaten, så duken gjelder bare den; «Hele døren» gir begge samme duk igjen. Slagflaten følger D7 som Flex-døra (åpningens bredde og 1 m
   ut fra veggen): snu slag skjules når den andre siden ikke er fri, en plassering der ingen side er fri blir avvist, og
   en endring som stenger slaget snur døren, eller nektes om begge sider stenges.
   **I hjørne** (Bjørn 6.12.2026): en karm kan også være en tekstilvegg som møter dørens linje i et hjørne, med
@@ -912,7 +919,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   eller en egen 194 (X23). Skisser fra filversjon 9, der døren sto på enden av en vegg, åpnes og gjøres om. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
-  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx` · test `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
+  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/plan/pill/door.tsx`, `src/domain/textile/doorDecor.ts`, `src/ui/plan/TextileDoorDrawer.tsx` · test `src/domain/textile/doorDecor.test.ts`, `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/plan/textileDoorPick.test.ts`*
 - **X22 Rom av tekstilvegger.** Tekstilvegger og en tekstildør lukker et rom som systemvegger gjør (R1–R8, Bjørn
   6.12.2026 og 11.12.2026), også med systemvegger og standvegger som sider. Det som er eget for tekstil: når rommet blir
   til, settes duken på innsiden av veggene og døren til «ingen duk» (X20); grepene har også «Fri» (10 mm) i pillen;

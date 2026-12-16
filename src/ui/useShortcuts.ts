@@ -5,7 +5,7 @@ import { rotateLane } from '../domain/floor/edit'
 import type { Variant } from '../domain/types'
 import { doorWall, type PlanSelection } from './plan/selection'
 import { deleteSelection } from './plan/selected'
-import { turnObject, turnPart, turnableWall } from './plan/turn'
+import { turnObject, turnPart, turnTextileDoor, turnableWall } from './plan/turn'
 import { turnApplies, turned } from './podiumPen'
 import type { DockTool } from './tools'
 import type { Tools } from './useTools'
@@ -55,6 +55,7 @@ export function useShortcuts(s: Shortcuts) {
           setSelection({ lane: { i: r.lane.i, j: r.lane.j } })
         }
       } else if (k === 'r' && selection.objectId && tools.tool === 'select') turnObject({ v, onEdit, onToast: s.onToast }, selection.objectId)
+      else if (k === 'r' && selection.textileDoorId && tools.tool === 'select') turnTextileDoor({ v, onEdit, onToast: s.onToast }, selection.textileDoorId)
       else if (k === 'r' && selection.textileId && tools.tool === 'select') turnPart({ v, onEdit, onToast: s.onToast }, { kind: 'textile', id: selection.textileId })
       else if (k === 'r' && turnableWall(v, selection) && tools.tool === 'select') turnPart({ v, onEdit, onToast: s.onToast }, { kind: 'wall', id: selection.wallId! }, !!selection.loose)
       else if (k === 'r' && tools.tool === 'brush' && tools.brush?.kind === 'podium' && turnApplies(tools.brush)) tools.pick(turned(tools.brush))
