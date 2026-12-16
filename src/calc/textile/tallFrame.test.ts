@@ -105,7 +105,9 @@ describe('X18 a tall textile wall on foot plates', () => {
     const v = setTextileSize(r.v, RULES, r.id, { height: 5.03 });
     const res = run(v);
     const [f] = res.production.free;
-    expect(f).toMatchObject({ H: 5030, top: 5030, wires: 3, wireAt: [0, 2985, 5970] });
+    // A wire in each foot plate's place (S9, Bjørn 16.12.2026)
+    expect(f).toMatchObject({ H: 5030, top: 5030, wires: 3 });
+    expect(f.wireAt).toEqual(f.supports);
     // Uprights over 5000 are spliced with 609 inside (X14)
     expect(f.parts.cuts).toEqual(expect.arrayContaining([[4540, 2], [490, 2]]));
     expect(res.production.textileWires).toHaveLength(3);
@@ -120,18 +122,18 @@ describe('X18 a tall textile wall on foot plates', () => {
     expect(run(r.v).production.textileWires).toEqual([]);
   });
 
-  it('a 92LTX corner between tall frames has its own wire, once for both', () => {
+  it('a coupled corner holds as a support: a wire only where a foot plate stands (S9, Bjørn 16.12.2026)', () => {
     let v = draw(island(), [1, 2], [4, 2]).v;
     v = draw(v, [4, 2], [4, 5]).v;
     for (const t of v.textiles) v = setTextileSize(v, RULES, t.id, { height: 3.04 });
     const P = run(v).production;
-    // Each arm 3 m with the corner as a wire point: one at its free end, and the corner's own
+    // Each arm 3 m from the 92LTX: one at its free end, none in the corner (as a raised Flex L)
     expect(P.free.map((f) => f.wires)).toEqual([1, 1]);
-    expect(P.textileWires.map((w) => w.at)).toContainEqual([4, 2]);
-    expect(P.textileWires).toHaveLength(3);
+    expect(P.textileWires.map((w) => w.at)).not.toContainEqual([4, 2]);
+    expect(P.textileWires).toHaveLength(2);
   });
 
-  it('X14, X23: a corner between tall frames on walls is a 194; each frame hangs in wire at its end there', () => {
+  it('X14, X23: a corner between tall frames on walls is a 194, which holds them: a wire only at each free end', () => {
     const v0 = createVariant('A', { width: 4, depth: 3, type: 'corner' });
     const back = v0.walls.find((w) => w.from[1] === 0 && w.to[1] === 0)!;
     const left = v0.walls.find((w) => w.from[0] === 0 && w.to[0] === 0)!;
@@ -145,8 +147,8 @@ describe('X18 a tall textile wall on foot plates', () => {
     const P = production(v, RULES, '');
     expect(P.pieces.map((p) => p.corners.from || p.corners.to)).toEqual([false, false]);
     expect(P.textilePosts).toHaveLength(1);
-    // No corner wire of its own: the frames' wires by the foot plate rule, one at each end
+    // The 194 is a coupling and counts as a support: 2 m out from it, one wire at the far end of each
     expect(P.textileWires.length).toBe(P.pieces.reduce((a, p) => a + (p.wires ?? 0), 0));
-    expect(P.pieces.every((p) => (p.wires ?? 0) >= 2)).toBe(true);
+    expect(P.pieces.map((p) => p.wires)).toEqual([1, 1]);
   });
 });

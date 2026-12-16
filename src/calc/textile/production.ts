@@ -14,7 +14,7 @@ import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { fabricsOf } from './across';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
-import { dirOf, pointOut } from '../../domain/geom';
+import { dirOf } from '../../domain/geom';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
@@ -137,15 +137,6 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   const r = textileFrameOf(s);
   const pieces: ProductionPiece[] = [];
   const wiresAt: Production['textileWires'] = [];
-  const cornerAt = new Map<string, Production['textileWires'][number]>();
-  /** Byggeregel X14: a 92LTX corner of a frame hung in wire gets its own, once for the frames meeting there. */
-  const cornerWire = (run: Textile, c: { from: boolean; to: boolean }, top: number) => {
-    const dir = runDirection(run);
-    for (const p of [...(c.from ? [run.from] : []), ...(c.to ? [run.to] : [])]) {
-      const k = `${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)}`;
-      if (!cornerAt.has(k)) cornerAt.set(k, { at: p, top, dir, textileId: run.id });
-    }
-  };
   const placed = placeFrames(v, rules);
   const shiftOf = new Map(placed.map((f) => [f.t.id, f.shift]));
   const corners = cornerEnds(v);
@@ -172,20 +163,18 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     const parts = nPost ? { ...x.parts, loose: [...x.parts.loose, [joint.bolt, nPost * joint.perEnd], [joint.nut, nPost * joint.perEnd]] as [string, number][] } : x.parts;
     const postShare = (atPost.from ? 1 / pe.from : 0) + (atPost.to ? 1 / pe.to : 0);
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot
-    // plate rule along the frame (as S3, S9); a 92LTX corner counts as a wire point and has its own wire (Bjørn
-    // 28.11.2026), counted once for the two frames (`cornerWires`)
+    // plate rule along the frame (as S3, S9). Every coupling counts as a support, as a corner does (Bjørn 16.12.2026:
+    // two frames coupled into a corner hold each other along their legs): a 92LTX, a 194
     const top = H;
     const over = top > (wallTop(m.wall, rules));
-    const wireAt = over ? supportPoints(x.length, r.feet.support, x.corners) : [];
+    const coupled = { from: x.corners.from || atPost.from, to: x.corners.to || atPost.to };
+    const wireAt = over ? supportPoints(x.length, r.feet.support, coupled) : [];
     const wires = wireAt.length;
-    if (over) cornerWire(run, x.corners, top);
     // Along the wall: the run's start, the shift in an inner corner (X10), then along the run one way or the other
     const [wx, wy] = wallDirection(m.wall);
     const sign = (run.to[0] - run.from[0]) * wx + (run.to[1] - run.from[1]) * wy >= 0 ? 1 : -1;
     const start = mm(alongWall(m.wall, run.from)) + (shiftOf.get(t.id) ? mm(shiftOf.get(t.id)!) : 0);
-    // In the elevation the corner's wire too, at the frame's end
-    const ends = [...(over && x.corners.from ? [0] : []), ...(over && x.corners.to ? [x.length] : [])];
-    const wireAlong = [...wireAt, ...ends].sort((a, b) => a - b).map((a) => start + sign * a);
+    const wireAlong = wireAt.map((a) => start + sign * a);
     for (const a of wireAt) wiresAt.push({ at: wallPoint(m.wall, m.side, start + sign * a), top, dir: [wx * sign, wy * sign], textileId: t.id });
     pieces.push({
       ...wallPiece({ ...x, parts }, mm(t.width)),
@@ -203,18 +192,18 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
       motif: f.motif,
       fileName: f.fileName,
       top,
-      ...(wires || ends.length ? { wires, wireAt, wireAlong } : {}),
+      ...(wires ? { wires, wireAt, wireAlong } : {}),
       ...(hold.feetAt.length ? { feetAt: hold.feetAt, foot: hold.foot } : {}),
     });
   }
   // Free-standing runs stop at a frame on the wall they end at (byggeregel X11)
   const free = freeFrames(v, r, s, customer, runEnds(v, rules, placed)).map((f) => {
-    // Byggeregel X14, X18: on foot plates over the standard wall top it always hangs in wire, by the foot plate rule
-    // along the frame, its 92LTX corners with their own (Bjørn 28.11.2026: as on a wall, one product)
+    // Byggeregel X14, X18, S9: on foot plates over the standard wall top a wire takes each foot plate's place (Bjørn
+    // 16.12.2026: the foot plate rule, as a Flex wall): every coupling (92LTX, 194, a door's jamb in a corner) counts as
+    // a support, so a frame held at both ends has none
     if (f.top <= mm(wallHeight(rules))) return f;
     const run = runs.get(f.textileId)!;
-    const wireAt = supportPoints(f.length, r.feet.support, f.corners);
-    cornerWire(run, f.corners, f.top);
+    const wireAt = f.supports;
     for (const a of wireAt) wiresAt.push({ at: alongRun(run, a, f), top: f.top, dir: runDirection(run), textileId: f.textileId });
     return { ...f, wires: wireAt.length, wireAt };
   }).concat(counterFrames(v, r, s, customer));
@@ -222,14 +211,16 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   const heights = new Map<number, number>();
   for (const p of cornerPosts(v)) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
-  // Byggeregel X21, X14 (Bjørn 16.12.2026): a door taller than the standard top has its header spanning free over its
-  // jambs, held by wire as a frame on foot plates is, by the foot plate rule along it
+  // Byggeregel X21, X14, S9 (Bjørn 16.12.2026): a door taller than the standard top has its header spanning free over
+  // its jambs, hung in wire by the foot plate rule as a Flex door in a raised wall: a jamb coupled into a corner holds
+  // it, its own 194s stand on foot plates and take a wire in their place
   const doors = doorBuilds(v, rules, r, s, customer).map((d) => {
     if (d.top <= mm(wallHeight(rules))) return d;
     const dir = dirOf({ from: d.a, to: d.b });
-    const wireAt = supportPoints(d.header.W, r.feet.support);
-    for (const a of wireAt) wiresAt.push({ at: pointOut(d.a, dir, a / 1000), top: d.top, dir, textileId: d.id });
-    return { ...d, wireAt };
+    const along = (p: Point) => mm((p[0] - d.a[0]) * dir[0] + (p[1] - d.a[1]) * dir[1]);
+    const wireAt = d.own.length ? d.own.map((o) => along(o.p)) : supportPoints(d.header.W, r.feet.support, d.held);
+    for (const a of wireAt) wiresAt.push({ at: [d.a[0] + (dir[0] * a) / 1000, d.a[1] + (dir[1] * a) / 1000], top: d.top, dir, textileId: d.id });
+    return wireAt.length ? { ...d, wireAt } : d;
   });
   const mountedIds = new Set(pieces.map((p) => p.textileId));
   const wallsOnly = new Map(postRuns(v).map(({ p, ids }) => [`${p[0]},${p[1]}`, ids.every((id) => mountedIds.has(id))]));
@@ -240,7 +231,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     free,
     doors,
     freeLm: free.reduce((a, f) => a + f.length, 0) / 1000,
-    textileWires: [...wiresAt, ...cornerAt.values()],
+    textileWires: wiresAt,
     cornerPosts: posts,
     textilePosts: [...posts194, ...doors.flatMap((d) => d.own)],
     area:

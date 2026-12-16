@@ -3,9 +3,10 @@
 // hinges 400 on one jamb, and over it the header, a 43TX frame from the leaf's top (plus air) to the wall's top, bolted
 // at each end through the jamb into a 505 in its opposite channel. The textile on leaf and header follows the wall's
 // faces (an inside without textile stays without, X20). Every measure is read from RECIPES.textileDoor.
+import { samePoint } from '../../domain/geom';
 import type { DoorPose } from '../../domain/doorPose';
 import { doorOpening, headerBottom, RECIPES, type TextileDoorRecipe, type TextileFrameRecipe } from '../../foga/recipes';
-import { doorBuilt, textileDoorHeight, textileDoorPose, textileDoors } from '../../domain/textile/door';
+import { doorBuilt, textileDoorHeight, textileDoorPose, textileDoors, type DoorAt } from '../../domain/textile/door';
 import { doorFaceOf } from '../../domain/textile/doorDecor';
 import type { FaceKey } from '../../domain/textile/free';
 import type { Point, TextileFill, Variant } from '../../domain/types';
@@ -59,6 +60,10 @@ export interface TextileDoorBuild {
   /** Byggeregel X23: the door's own 194s as its jambs, where nothing is there to couple to: as tall as the wall, each on
    *  a foot plate 750 with its 795 in the centre channel (Bjørn 6.12.2026), mm. */
   own: { p: Point; H: number }[];
+  /** Byggeregel S9, X14 (Bjørn 16.12.2026): the jambs that hold the door sideways, as a support in the foot plate rule:
+   *  a coupling into a corner (a textile wall's end at a right angle, or the 194 they share) or a Flex post. A jamb in
+   *  line holds nothing sideways. `a` is the jamb at the door's `from`. */
+  held: { from: boolean; to: boolean };
   /** Byggeregel X14: over the standard top the header hangs in wire, mm along the opening from `a` (production.ts). */
   wireAt?: number[];
 }
@@ -125,7 +130,19 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
         header,
         faces,
         own: x.own.map((p) => ({ p, H: top })),
+        held: heldEnds(x),
       },
     ];
   });
+}
+
+/** Which of a door's jambs hold it sideways (S9): a corner coupling, or a Flex post (a wall's end, held itself). */
+function heldEnds(x: DoorAt): { from: boolean; to: boolean } {
+  const at = (e: 'from' | 'to') => {
+    if (x.jambs.some((j) => j.at === e && j.corner)) return true;
+    const p = x.door[e];
+    // A post there that is no textile wall's 194 in line: a Flex post
+    return !x.jambs.some((j) => j.at === e) && x.posts.some((q) => samePoint(q, p, 0.06));
+  };
+  return { from: at('from'), to: at('to') };
 }

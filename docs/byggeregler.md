@@ -773,9 +773,14 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   gjennomgående øyebolt i rammens toppskinne (plassholder uten art.nr). Vaierne står på samme linje 4300 som vaierne
   på hevet vegg (S9), alltid utstillerens. Står rammen innenfor en hevet vegg, holder veggen den; senkes veggen igjen,
   får rammen vaierne tilbake. Vaierne vises som på hevet vegg: sirkel med kryss i planen og over rammens toppskinne i
-  veggrisset, og som en V i 3D. Det samme gjelder på fotplater (X18): over 2540 henger rammen i vaier fordelt
-  etter fotplateregelen, fotplatene står som før. Et 92LTX-hjørne over toppen henger i sin egen vaier, både på vegg
-  og på fotplater (Bjørn 28.11.2026), én for hjørnet, ved hjørnestolpen; ingen ende henger i et hjørne alene.
+  veggrisset, og som en V i 3D. Det samme gjelder på fotplater (X18): over 2540 står en vaier der fotplateregelen
+  setter en fotplate, og fotplatene står som før.
+  *Koblinger er støtte* (Bjørn 16.12.2026, som S9 for Flex): det er ikke profilen som støtter, men at to rammer er
+  koblet sammen til et hjørne eller en T og holder hverandre langs bena. Hver kobling teller derfor som støtte i
+  fotplateregelen, også for vaieren: en 92LTX, en 194 (hjørne, T eller dørkarm) og en rammeende koblet mot en annen
+  rammes side uten duk (M7, som karm i et bakrom). En ramme som er holdt slik i begge ender, får verken fotplate eller
+  vaier, uansett høyden på den den er koblet til. En ramme som bare står mot en annen (løst opp, X24) er ikke koblet og
+  teller ikke. 92LTX-hjørnet har ingen egen vaier lenger (erstatter Bjørn 28.11.2026).
   *Bjørn 28.11.2026 og 29.11.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/elevationGrips.tsx`, `src/ui/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/foga/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/plan/heightGrips.test.ts`*
 - **X15 Forslag om å heve veggen.** Når en ramme på vegg over veggens topp, tilbyr pillen og skuffen (ved Høyde) å heve veggen til laveste
   høyde i V19 som tar rammen inn («Hev veggen til 3080»), med hva det gjør med tilbudet. Høyeste tekstil (5040) får
@@ -871,7 +876,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   i Fabric-pennen; flyttes den, beholder den sin. Laveste er standardsettet (2540), høyeste som tekstil (X14), i skuffen
   (Høyde) og med høydegrepet på toppen i risset og i 3D, i 500 på standardhøydene og 10 mm med Fri. Overstykket
   vokser med høyden og boltes i karmene som på 2540; over en lavere karm spenner det fritt, og over standardtoppen
-  henger det i vaier etter fotplateregelen langs overstykket (X14), slik overstykket på en Flex-dør i en hevet vegg.
+  henger det i vaier etter fotplateregelen langs overstykket (X14), slik overstykket på en Flex-dør i en hevet vegg: en
+  karm koblet i et hjørne (eller en Flex-stolpe) er støtte, en karm i linje holder ikke sideveis (én vaier midt på
+  overstykket når begge står i linje), og en dør alene får vaier i stedet for fotplatene under sine egne 194.
   Høyere enn standard gjelder også nabogodkjenning (N1), takdrager (T19) og lift som for en tekstilvegg. De to veggene flyttes som én gruppe
   gjennom døren (M2), og døren følger med; en vegg som strekkes bort fra døren, tar den med seg når ingen annen vegg
   ender i punktet. Ingenting kan stå i åpningen, og karmendene har ikke endegrep. Tekstildør-pennen i Fabric (tast T, Bjørn 6.12.2026) setter døren i en frittstående tekstilvegg
@@ -945,7 +952,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   hjørnepunktet, like høy som den laveste rammen som ender der (Bjørn 8.12.2026), uten fot, og flukter med rammene: de
   står på fotplatenes tykkelse (5 mm), så stolpen står like høyt (Bjørn 6.12.2026); mellom rammer på systemvegger står
   den på gulvet som de. I et hjørne mellom rammer på systemvegger står den inntil begge stolpeflatene, og en ramme over
-  veggens topp henger i wire i sin ende ved stolpen (X14), uten egen wire for stolpen. Den plukkes som enhet («Stolpe 194», 873 074 22). Hver ramme ender mot
+  veggens topp holdes der av stolpen (en kobling er støtte, X14), uten egen wire for stolpen. Den plukkes som enhet («Stolpe 194», 873 074 22). Hver ramme ender mot
   stolpens flate, en halv profil (20 mm) før punktet, med vanlig 43TX-stående og 617, og boltes til den med to
   gjennomgående bolter, hver i en 505 (som overstykket, X21). Stolpen teller som et hjørne i fotplateregelen (X8).
   Motoren velger profilen etter reglene (Bjørn 9.12.2026: 92LTX der X7 tillater det, ellers 194); pillen på
