@@ -86,6 +86,15 @@ describe('N1 neighbour approval', () => {
     expect(whiteToNeighbour(setTextileSize(f.v, RULES, f.id, { height: 3.04 }), RULES).faces).toEqual([]);
   });
 
+  it('Byggeregel N1: a face with no textile (X20) is left without, and stays not neutral (Bjørn 16.12.2026)', () => {
+    const r = addFreeTextile(row(), RULES, [1, 0.5], [4, 0.5]);
+    if ('error' in r) throw new Error(r.error);
+    // A lager's inside toward the back neighbour: white there would add textile, and a 194 at its door (M7)
+    const tall = updateFace(setTextileSize(r.v, RULES, r.id, { height: 3.04 }), r.id, 'b', { fill: 'none' });
+    expect(whiteToNeighbour(tall, RULES)).toEqual({ v: tall, faces: [] });
+    expect(neighbourNotes(tall, RULES).find((n) => n.side === 'back')?.neutral).toBe(false);
+  });
+
   it('Byggeregel N1: no print or decal on an upper felt facing a near neighbour; a metre in it may', () => {
     const near = paintWalls(row(), [1, 0.5], [4, 0.5]);
     const far = paintWalls(row(), [1, 1.5], [4, 1.5]);

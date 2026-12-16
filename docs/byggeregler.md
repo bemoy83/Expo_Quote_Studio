@@ -846,7 +846,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   fotplater og på disk. Et lager har som regel duk bare utvendig; begge sider brukes der rommet skal se ferdig ut inne,
   for eksempel et møterom (Bjørn 6.12.2026). Uten duk på begge sider står rammen alene («kun ramme»). Rammen og alt den
   står på regnes som før; en side uten duk har ingen duklinje i kalkylen, ingen trykkfil, ingen rad på arbeidsordren og
-  teller ikke i dukarealet. I veggrisset og 3D står rammen åpen der. Mot en nabo gjelder N1 som før: siden blir hvit.
+  teller ikke i dukarealet. I veggrisset og 3D står rammen åpen der. Mot en nabo får en side uten duk ikke duk av seg selv (Bjørn 16.12.2026):
+  den er ikke nøytral, og hintet ber om nøytral side, så brukeren velger hvit duk eller å heve veggen (N1). Hvit duk
+  der ville ellers gitt duk mot en dør og dermed egen 194 (M7).
   *Bjørn 6.12.2026 · kode `src/domain/textile/fill.ts` (`hasFabric`, `madeFabric`), `src/calc/textile/production.ts`, `src/ui/plan/drawerParts.tsx` · test `src/calc/calc.test.ts`*
 - **X21 Tekstildør.** En dør kan stå i en frittstående tekstilvegg, alt i 43TX (Bjørn 6.12.2026, målt på hans lager på
   1 × 1). Veggen deles ved døren i to tekstilvegger, én på hver side, og endene deres mot døren er karmene. Mellom
@@ -1531,7 +1533,8 @@ K22 standardvarene og K23 disker over en fotplate.
   **Print mot naboen sperres** (Bjørn 28.11.2026): nærmere grensen enn avstanden får siden naboen ser, ikke print eller
   dekal; veggen eller tekstilen må stå minst 1 m inn for det. Øvre felt mot naboen tar ikke print eller dekal
   (`facesNeighbour`, sperret i `foilBlocked`, så det som lå der, tas bort når veggen heves eller flyttes inn). En tekstilside
-  naboen ser, blir hvit duk av seg selv, også når den heves, flyttes eller tegnes dit (`whiteToNeighbour`, i `settle`);
+  naboen ser, blir hvit duk av seg selv, også når den heves, flyttes eller tegnes dit (`whiteToNeighbour`, i `settle`),
+  men ikke en side uten duk (X20, Bjørn 16.12.2026: den forblir uten og er ikke nøytral, brukeren velger);
   motivet huskes og kommer tilbake med print når den står lenger inn. En toast sier hva som ble gjort (`editNote`).
   Farge på øvre felt løses fortsatt med arrangørens plate rygg i rygg (V20). Baksiden av en ramme over veggen sin
   løses ved å heve veggen (X15).

@@ -7,7 +7,7 @@ import { neighbourNotes, whiteToNeighbour } from '../neighbour';
 import type { Variant } from '../types';
 import { createVariant } from '../variant';
 import { placeTextileDoor, setTextileDoorHeight, textileDoorHeight } from './door';
-import { doorFaceOf } from './doorDecor';
+import { doorFaceOf, updateDoorFace } from './doorDecor';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
@@ -60,5 +60,8 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
     const w = whiteToNeighbour(tall, RULES).v.textileDoors![0];
     expect(doorFaceOf(w, n!.face!, 'leaf')?.fill).toBe('white');
     expect(doorFaceOf(w, n!.face!, 'header')?.fill).toBe('white');
+    // A lager door's side without textile (X20) is left without (Bjørn 16.12.2026)
+    const bare = updateDoorFace(tall, 'td1', n!.face!, undefined, { fill: 'none' });
+    expect(whiteToNeighbour(bare, RULES).v).toBe(bare);
   });
 });
