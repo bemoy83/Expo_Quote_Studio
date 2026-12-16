@@ -116,14 +116,14 @@ describe('X19: fastened where the frame reaches over a post', () => {
     expect(fixingPosts(posts, 0.015, 0.985, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
     // Gross: the upright lies over the post
     expect(fixingPosts(posts, -0.02, 1.02, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
-    // A post the rail runs over, the upright's inside 30 or more from its centre: 520
+    // A post the rail runs over, the upright 25 or more past c/c with it (its inside 5 past the post's centre): 520
     expect(fixingPosts(posts, 0.02, 1.98, RULES).map((f) => [f.at, f.code])).toEqual([
       [0, 'kobling-tbd'],
       [1, '520'],
       [2, 'kobling-tbd'],
     ]);
-    expect(fixingPosts(posts, -0.07, 0.98, RULES).map((f) => f.code)).toEqual(['520', 'kobling-tbd']);
-    expect(fixingPosts(posts, -0.06, 0.98, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
+    expect(fixingPosts(posts, -0.045, 0.98, RULES).map((f) => f.code)).toEqual(['520', 'kobling-tbd']);
+    expect(fixingPosts(posts, -0.04, 0.98, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
   });
 
   it('a frame over only one post cannot be fastened, nor one reaching too far past its last post', () => {

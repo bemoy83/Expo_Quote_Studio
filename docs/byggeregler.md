@@ -846,8 +846,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
      én stolpe og er 1 m eller lengre, får den en fotplate i den frie enden der det er plass. Bak rammen forbi veggen er det ingen duk;
      baksiden er rammen. Vaier over 2540 følger samme regel (X14). 520 er et vinkelbeslag fra undersiden
      av en liggende 43TX til en stående 94 rammen når over, og brukes der ingen stående 43TX dekker stolpens midtkanal.
-     520 kan bare monteres der rammen går så langt forbi stolpen at hele kanalen er fri: innsiden av den stående 43TX
-     minst 30 mm fra stolpens senter (Bjørn 16.12.2026, `wall.fixing.clear`). Der den ikke er det, står en uspesifisert
+     520 kan bare monteres der rammen går så langt forbi stolpen at hele kanalen er fri: den stående 43TX
+     minst 25 mm forbi c/c med stolpen (Bjørn 16.12.2026: hans anslag til det er skissert, `wall.fixing.shift`). Der den ikke er det, står en uspesifisert
      plassholderkobling uten pris til en løsning er valgt: brutto (den stående 43TX ligger utenpå 94) og en
      standardlengde inntil stolpens flate (960 i et 1000-spenn), så endestolpene til en ramme i spennet har alltid
      plassholder og 520 sitter på stolpene inne i rammen. Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.

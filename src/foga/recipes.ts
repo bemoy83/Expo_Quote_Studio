@@ -77,8 +77,8 @@ export interface TextileFrameRecipe {
    *  has two of its own: one bracket cannot hold it upright the way one wide foot plate holds a short frame; a 92LTX
    *  corner counts as one (X2). */
   /** On a wall: 520 to the posts, by the foot plate rule; `placeholder` where a standing 43TX covers the post (X19). */
-  /** `clear`: how far, mm, the inside of a standing 43TX must stand from a post's centre for 520 to reach its channel. */
-  wall: { fixing: { code: string; support: SupportRule; clear: number }; placeholder: string };
+  /** `shift`: how far, mm, a standing 43TX must stand past the post, from c/c with it, for 520 to reach its channel. */
+  wall: { fixing: { code: string; support: SupportRule; shift: number }; placeholder: string };
   /** On a counter of Disker og podier (Byggeregel K24, Bjørn 6.12.2026): at each point of the foot plate rule `perPoint`
    *  bridges, one across the bottom rails and one across the top rails, in the channels the counter's plates leave
    *  empty there. A bridge is `bridge.length` mm of `bridge.profile` lying back down across the two profiles, a hole
@@ -342,9 +342,9 @@ export const RECIPES: Recipes = {
     wire: { eyebolt: 'Gjennomgående øyebolt' },
     braceCoupling: '600',
     // Byggeregel X19 (Bjørn 29.11.2026): 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
-    // 520 needs the post's whole channel free: the inside of the frame's standing 43TX at least 30 from the post's
-    // centre (Bjørn 16.12.2026)
-    wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 }, clear: 30 }, placeholder: 'kobling-tbd' },
+    // 520 needs the post's channel free: the frame's standing 43TX moved at least 25 past c/c with the post (Bjørn
+    // 16.12.2026: his estimate, to be confirmed by a sketch)
+    wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 }, shift: 25 }, placeholder: 'kobling-tbd' },
     counter: { fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 }, bridge: { profile: '01', length: 60, holes: [20, 10], screw: 'M5 × 10', nut: '503' } },
     feet: {
       cornerPost: SYSTEM.cornerPost,

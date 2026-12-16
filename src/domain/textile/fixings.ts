@@ -146,10 +146,11 @@ export function fixingPosts(posts: readonly number[], f0: number, f1: number, ru
     // A frame on standard lengths stands from face to face (960 in 1000 c/c): it reaches the post but does not cross it
     if (p < f0 - half - EPS || p > f1 + half + EPS) continue;
     if ((held.from && p <= f0 + prof + EPS) || (held.to && p >= f1 - prof - EPS)) continue;
-    // 520 only where the rail runs far enough past the post that its whole channel is free of the standing 43TX
-    // (Bjørn 16.12.2026: the upright's inside at least `clear` from the post's centre); else the placeholder, as at an
-    // end post a standard length stands against (960 in 1000 c/c) or lies over (gross). A 92LTX end has no upright.
-    const clear = w.fixing.clear / 1000;
+    // 520 only where the frame runs far enough past the post that its channel is free of the standing 43TX (Bjørn
+    // 16.12.2026: the upright at least `shift` past c/c with the post, his estimate until sketched); else the
+    // placeholder, as at an end post a standard length stands against (960 in 1000 c/c) or lies over (gross). A 92LTX
+    // end has no upright.
+    const clear = (w.fixing.shift - prof * 500) / 1000;
     const free = (held.from || p - (f0 + prof) >= clear - EPS) && (held.to || f1 - prof - p >= clear - EPS) && p > f0 + EPS && p < f1 - EPS;
     out.push({ at: p, code: free ? w.fixing.code : w.placeholder });
   }

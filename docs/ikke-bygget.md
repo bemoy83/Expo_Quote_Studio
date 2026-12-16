@@ -46,7 +46,7 @@ Sist gått gjennom mot `main` 8.12.2026.
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520, og der rammen
   ikke går langt nok forbi stolpen til at kanalen er fri, som ved stolpens flate (standardlengdene c/c − 40, Bjørn
-  16.12.2026). Hvor langt 520 krever, venter på Bjørns skisse (`wall.fixing.clear` = 30 fra senter er foreløpig). Der en
+  16.12.2026). Hvor langt 520 krever, venter på Bjørns skisse (`wall.fixing.shift` = 25 forbi c/c er Bjørns anslag). Der en
   stående 43TX står c/c likt med 94, 194 eller en annen 43TX, ligger kanalene på linje, og en kobling kanal mot kanal
   (ikke 520) er mulig. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
