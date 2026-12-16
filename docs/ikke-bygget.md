@@ -41,7 +41,7 @@ Sist gått gjennom mot `main` 8.12.2026.
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
-- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: flyttegrep på døren i 3D (der velges den og har høydegrep), og å male eller
+- **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: å male eller
   printe døren med Fabric- og Profilering-pennene i planen (Bjørn 16.12.2026: venter; pillen og skuffen gjør det).
   Karmvegg lavere enn døren (Bjørn 16.12.2026, ikke nå): kravet om 2540 gjelder dør med overstykke, og en karmvegg
   lavere enn overstykket kan likevel koble der rammene overlapper. Et dørblad uten overstykke krever ikke høyere karm enn

@@ -874,7 +874,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   (TD1dA, TD1oA …). **Høyde** (Bjørn 16.12.2026): dørseksjonen har egen høyde som enhver side, og heves uavhengig av
   veggene ved siden av. Den tar høyden til veggen den settes i (eller går ut fra), og står den alene, høyden som er valgt
   i Fabric-pennen; flyttes den, beholder den sin. Laveste er standardsettet (2540), høyeste som tekstil (X14), i skuffen
-  (Høyde) og med høydegrepet på toppen i risset og i 3D, i 500 på standardhøydene og 10 mm med Fri. Overstykket
+  (Høyde) og med høydegrepet på toppen i risset og i 3D, i 500 på standardhøydene og 10 mm med Fri; i 3D står
+  flyttegrepet øverst i åpningen, under overstykket, så de to grepene aldri er samme punkt. Overstykket
   vokser med høyden og boltes i karmene som på 2540; over en lavere karm spenner det fritt, og over standardtoppen
   henger det i vaier etter fotplateregelen langs overstykket (X14), slik overstykket på en Flex-dør i en hevet vegg: en
   karm koblet i et hjørne (eller en Flex-stolpe) er støtte, en karm i linje holder ikke sideveis (én vaier midt på

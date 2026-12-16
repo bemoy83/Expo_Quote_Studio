@@ -5,6 +5,7 @@
 // Bjørn 29.11.2026), on the middle of its top, dragged up and down on an upright plane; while it is dragged the height
 // stands beside it.
 import { openingsOf } from '../../domain/doorList';
+import { headerBottom, RECIPES } from '../../foga/recipes';
 import * as THREE from 'three'
 import { objectFootprint } from '../../domain/objects'
 import type { Variant } from '../../domain/types'
@@ -45,7 +46,9 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
     case 'room':
       return built.roomTop.get(on.id) ?? H
     case 'door': {
-      if (on.door === 'textile') return H
+      // A textile door's at the top of its opening, under the header: its height grip stands on the door's top, and
+      // at the standard height (2540) the two would be one spot and the press would move the door (Bjørn 16.12.2026)
+      if (on.door === 'textile') return headerBottom(RECIPES.textileDoor) / 1000
       const o = openingsOf(v).find((x) => x.id === on.id)
       return (o && built.wallTop.get(o.wallId)) ?? H
     }
