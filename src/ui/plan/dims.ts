@@ -154,10 +154,9 @@ export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, select
     const hz = horizontal(on)
     const k = hz ? 0 : 1
     const along = (t: number) => pointAlong(on, t)[k]
-    // The frame as the calc built it (970 in a 1 000 span, in at a 194, moved in an inner corner), not the span it fills
-    const [lo, hi] = piece.along.map((a) => a / 1000)
-    // From the outside of the end posts, as on the wall drawing
-    const ends = [...physicalEnds(rules, wallLength(on)), lo, hi].map(along)
+    // The frame as the calc built it (970 in a 1 000 span, in at a 194, moved in an inner corner), not the span it fills,
+    // and only the frame: the size its decor follows, read as the frame's own (Bjørn 16.12.2026)
+    const ends = piece.along.map((a) => along(a / 1000))
     inner = { axis: hz ? 'x' : 'y', at: hz ? on.from[1] : on.from[0], dir: toward(faceNormal(on, sideOf(v, mounted)), hz), ts: chainPoints(ends), clear: 'mounted' }
   }
   const under = shelf && v.walls.find((w) => w.id === shelf.wallId)

@@ -811,7 +811,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   ulikt (520 og vaier på vegg, føtter og vaier på fotplater). Et valg er tekstilveggen selv, og den forblir valgt når
   den tas av eller settes på en vegg; hvor den står leses av plasseringen (X13). 43TX har alltid to sider, A og B;
   plasseringen avgjør hvilke som er synlige: begge på fotplater, siden ut fra veggen når den er montert. Lengde er
-  rammens lengde fra ende til ende for alle; på vegg vokser den i spennet sitt (X2, X4), på fotplater fra enden den
+  rammens lengde fra ende til ende for alle, slik kalkylen bygger den (inn ved 194, stoppet mot ramme på vegg, X11,
+  X23), fordi rammemålet styrer all dekor (Bjørn 16.12.2026); en lengde som skrives inn gjelder rammen. På vegg vokser den i spennet sitt (X2, X4), på fotplater fra enden den
   startet i (F2). Høyden er fri innenfor de samme grensene (X14, X17); på fotplater står den alltid på gulvet.
   Én pille og én skuff: pillen heter «Tekstilvegg» med posisjon og synlig mål (X16), motiv på siden som vises og
   standardlengdene til en kappet ramme (X9), på vegg og på fotplater. Bare det monteringen gir, kommer i tillegg: på

@@ -340,6 +340,14 @@ export interface BuiltFrame {
   wires: number;
 }
 
+/** Byggeregel X18: textile wall `id`'s frame as built, end to end (to a 92LTX's centre in a corner), mm: what the plan's
+ *  chain and the drawer's «Lengde» show (Bjørn 16.12.2026: the frame's size governs all decor). */
+export function frameSize(P: Production, id: string): number | undefined {
+  const p = P.pieces.find((x) => x.textileId === id);
+  if (p) return p.along[1] - p.along[0];
+  return P.free.find((x) => x.textileId === id)?.length;
+}
+
 export function builtFrame(P: Production, id: string): BuiltFrame | undefined {
   const p = P.pieces.find((x) => x.textileId === id);
   if (p) {

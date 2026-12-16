@@ -10,6 +10,7 @@
 // this file puts it together.
 import { openingsOf } from '../../domain/doorList';
 import { TextileSettings } from './TextileSettings'
+import { frameSize } from '../../calc/textile/production'
 import { TextileActions } from './TextileActions'
 import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
 import { beamNote } from '../../calc/beams/beamLift'
@@ -263,7 +264,7 @@ export function WallDrawer(p: Props) {
               {wallMeta(v, w, { L, T, F, S, piece, openings, plates: parts.filter((q) => !q.mod.opening).length, odd, tex, rooms, shelves, held })}
             </p>
 
-            {T && <TextileSettings v={v} id={T.id} face={seenFaces(v, T.id)[0]} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />}
+            {T && <TextileSettings v={v} size={frameSize(p.res.production, T.id)} id={T.id} face={seenFaces(v, T.id)[0]} motifs={motifs} onEdit={p.onEdit} onUpload={p.onUpload} onToast={p.onToast} />}
 
             {F && <FoilPanel F={F} ratioOf={ratioOf} onEdit={p.onEdit} />}
 

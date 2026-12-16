@@ -12,6 +12,8 @@ import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog'
 import { drawTextile } from '../../domain/textile/brush'
 import { MOUNT_OFFSET } from '../../domain/textile/mounts'
 import { settle } from '../edits'
+import { frameSize } from '../../calc/textile/production'
+import { frameLength, resizeTextile } from '../../domain/textile/edit'
 import type { Point, Variant } from '../../domain/types'
 
 const built = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG)
@@ -63,8 +65,8 @@ describe('plan dimensions', () => {
     const x = withTextiles(v, [t])
     const d = planDims(x, built(x), { wallId: back.id, textileId: 't1' }, false)
     expect(d.inner).toMatchObject({ axis: 'x', at: 0, dir: 1, clear: 'mounted' })
-    // The frame: 2 000 span − 30 = 1 970, centred; the wall from the outside of its end posts
-    expect(d.inner!.ts).toEqual([...new Set([Math.min(back.from[0], back.to[0]) - 0.02, Math.max(back.from[0], back.to[0]) + 0.02, 1.015, 2.985])].sort((a, b) => a - b))
+    // Only the frame: 2 000 span − 30 = 1 970, centred
+    expect(d.inner!.ts).toEqual([1.015, 2.985])
     // The wall's module chain is not shown
     expect(d.sides.find((s) => s.side === 'back')!.near).not.toEqual([0, 1, 2, 3, 4, 5, 6])
   })
@@ -115,8 +117,9 @@ describe('a textile frame measured as the calc built it (Bjørn 16.12.2026)', ()
     const p = res.production.pieces.find((x) => x.textileId === t.id)!
     expect(p.W).toBe(920)
     const ts = planDims(v, res, { wallId: left.id, textileId: t.id }, false).inner!.ts
-    // From the outside of the end posts: 80 to the frame, the frame 920, then on to the wall's end
-    expect(ts).toEqual([-0.02, 0.06, 0.98, 3.02])
+    // Only the frame, 920, as the decor follows it (Bjørn 16.12.2026): not 945 drawn, nothing to the wall's ends
+    expect(ts).toEqual([0.06, 0.98])
+    expect(frameSize(res.production, t.id)).toBe(920)
   })
 
   it('a free-standing frame by its length as built, stopping at the frame on the wall (X11)', () => {
@@ -125,5 +128,15 @@ describe('a textile frame measured as the calc built it (Bjørn 16.12.2026)', ()
     const f = res.production.free[0]
     const ts = planDims(v, res, { textileId: f.textileId }, false).inner!.ts
     expect(Math.round((ts[ts.length - 1] - ts[0]) * 1000)).toBe(f.length)
+  })
+
+  it('a frame length typed in the drawer is the frame built: the drawn run follows by what the build takes off', () => {
+    const v = bakrom()
+    const t = v.textiles.find((x) => x.from[0] === MOUNT_OFFSET && x.to[1] > 1)!
+    const res = built(v)
+    const size = frameSize(res.production, t.id)! / 1000
+    // As TextileSettings does: the drawn length less what the build takes off (a span on a wall in 100 mm steps)
+    const next = resizeTextile(v, RULES, t.id, 1.465 + frameLength(v, t.id) - size)!
+    expect(frameSize(built(next).production, t.id)).toBe(1465)
   })
 })
