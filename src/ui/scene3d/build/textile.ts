@@ -23,7 +23,7 @@ import { RECIPES } from '../../../foga/recipes'
 /** The textile corner post, and its node point (where the two runs' centre lines meet), from the profile library. */
 const CORNER_POST = RECIPES.textileFrame.feet.cornerPost
 const corner = nodePoint(CORNER_POST)
-import { mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
+import { builtEnds, mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
 
 export function buildTextile(c: BuildContext) {
   const { v, res, opts, at, mat, add, along, sel } = c
@@ -232,7 +232,11 @@ function cornerPosts(c: BuildContext) {
     if (view) stands.set(p.textileId, { h: p.H / 1000, y0: (p.top - p.H) / 1000, pick: { wallId: view.wallId, textileId: view.id } })
   }
   for (const f of res.production.free) stands.set(f.textileId, { h: f.H / 1000, y0: frameBottom(res, f), pick: { textileId: f.textileId } })
-  for (const t of v.textiles) {
+  // Where the runs are built, as the calc reads them (a door built back from a wall moves a run and its corner, X23):
+  // never where they were drawn (Bjørn 16.12.2026: the plan had the corner, 3D two of them)
+  const built = builtEnds(v)
+  for (const drawn of v.textiles) {
+    const t = { ...drawn, ...built.get(drawn.id) }
     const ends = corners.get(t.id)
     const st = stands.get(t.id)
     if (!ends || !st) continue
