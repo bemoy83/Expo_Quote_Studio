@@ -115,8 +115,8 @@ export interface FreeFrame {
   mount: 'fotplater' | 'disk';
   /** The frame's top from the floor, mm: on foot plates it stands on the floor; on a counter as high as the counter. */
   top: number;
-  /** Ceiling wires holding a frame over the standard wall top (Byggeregel X14, X18), by the foot plate rule, and where,
-   *  mm along the frame from its start. A 92LTX corner has its own wire (Production.textileWires). */
+  /** Ceiling wires holding a frame over the standard wall top (Byggeregel X14, X18), one in each foot plate's place (S9:
+   *  every coupling counts as a support), and where, mm along the frame from its start. */
   wires?: number;
   wireAt?: number[];
   /** What it is built of: 43TX rails and uprights, 617 top and bottom at every free end and into every corner post,

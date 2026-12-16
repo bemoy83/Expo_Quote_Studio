@@ -124,17 +124,25 @@ export function facesNeighbour(v: Variant, rules: Rules, wallId: string, s: 1 | 
 /**
  * Byggeregel N1 (Bjørn 28.11.2026): print never faces a neighbour closer than the neighbour distance. Every textile face
  * the neighbour sees there turns white, its motif kept for when it moves away; the upper felts' print and decals are
- * kept off by `foilBlocked` (decor.ts). With the faces turned white, or v itself when none was.
+ * kept off by `foilBlocked` (decor.ts). With the faces turned white, or v itself when none was. A face with no textile
+ * («ingen duk», X20) is left as it is (Bjørn 16.12.2026): white there would add textile, and with it a 194 at a door
+ * (M7); it stays not neutral, so the hint asks for a neutral side and the user chooses.
  */
 export function whiteToNeighbour(v: Variant, rules: Rules): { v: Variant; faces: { id: string; face: FaceKey }[] } {
   const notes = neighbourNotes(v, rules);
   const faces = notes.flatMap((n) => {
     if (n.kind !== 'textile' || !n.face) return [];
     const t = v.textiles.find((x) => x.id === n.id);
-    return t && t[n.face]?.fill !== 'white' ? [{ id: n.id, face: n.face }] : [];
+    const fill = t?.[n.face]?.fill;
+    return t && fill !== 'white' && fill !== 'none' ? [{ id: n.id, face: n.face }] : [];
   });
   // A textile door's side toward the neighbour, leaf and header (X21)
-  const doors = notes.flatMap((n) => (n.kind === 'textileDoor' && n.face && !n.neutral ? [{ id: n.id, face: n.face }] : []));
+  const doors = notes.flatMap((n) => {
+    if (n.kind !== 'textileDoor' || !n.face || n.neutral) return [];
+    const d = v.textileDoors?.find((x) => x.id === n.id);
+    const bare = d && (['leaf', 'header'] as const).some((p) => doorFaceOf(d, n.face!, p)?.fill === 'none');
+    return bare ? [] : [{ id: n.id, face: n.face }];
+  });
   const walls = faces.reduce((x, f) => updateFace(x, f.id, f.face, { fill: 'white' }), v);
   return { v: doors.reduce((x, f) => updateDoorFace(x, f.id, f.face, undefined, { fill: 'white' }), walls), faces: [...faces, ...doors] };
 }
