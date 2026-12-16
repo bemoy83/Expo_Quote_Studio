@@ -120,7 +120,9 @@ export const RULES: Rules = {
     grid: 0.25,
     // Bjørn 5.12.2026: 5040, the next standard height over 4540 (5000 c/c + 40), so Fin's 500 steps reach it (X14)
     maxHeight: 5.04,
-    inFrame: { side: POST_REACH, air: 10, wallH: POST_LEN, feet: 50, bleed: 20, scale: 10, prof: FRAME, stag: 3000 },
+    // Bjørn 16.12.2026: air 20, so side + air is 40 and a frame end at a post or free stands in 20, as at a 194: one
+    // family of standard lengths, c/c − 40 like Flex (X9), less cut and waste
+    inFrame: { side: POST_REACH, air: 20, wallH: POST_LEN, feet: 50, bleed: 20, scale: 10, prof: FRAME, stag: 3000 },
   },
   // Bjørn 28.11.2026: the hall's rule, 1000 mm from a parallel stand boundary
   neighbour: { distance: 1 },

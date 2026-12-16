@@ -37,6 +37,9 @@ Sist gått gjennom mot `main` 8.12.2026.
 
 ## Tekstil
 
+- **X9** Egne standardlengder for 92LTX-hjørnet (butt ende mot 92LTX): i dag er en ramme med hjørneende kapp. I
+  studien av standardlengder (Bjørn 16.12.2026, 220 simulerte stander) var 24 % av skinnene slike; de faste lengdene
+  for c/c − 40, c/c + 40 og c/c − 80 er bygget.
 - **X18** Tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme
   her (X14).
 - **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står

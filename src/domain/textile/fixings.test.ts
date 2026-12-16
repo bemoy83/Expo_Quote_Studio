@@ -26,9 +26,9 @@ const draw = (v: Variant, a: [number, number], b: [number, number], step: Textil
 const loose = (p: { parts: { loose: readonly (readonly [string, number])[] } }, code: string) => p.parts.loose.find(([c]) => c === code)?.[1] ?? 0;
 
 describe('X19: inside a span and gross are two positions of one frame', () => {
-  it('drawn between the posts it is c/c − 30 on two 520', () => {
+  it('drawn between the posts it is c/c − 40 on two 520', () => {
     const { piece } = draw(lone(), [2, 2], [3, 2]);
-    expect(piece.W).toBe(970);
+    expect(piece.W).toBe(960);
     expect(loose(piece, '520')).toBe(2);
     expect(loose(piece, 'kobling-tbd')).toBe(0);
   });
@@ -52,8 +52,8 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
 
   it('more than 1 m past its post it gets a foot plate flush with its end, as a free end (Bjørn 29.11.2026)', () => {
     const { piece } = draw(lone(), [2, 2], [4.5, 2], 'free');
-    expect(piece.W).toBe(2485);
-    expect(piece.feetAt).toEqual([2285]);
+    expect(piece.W).toBe(2480);
+    expect(piece.feetAt).toEqual([2280]);
     expect(piece.foot?.code).toBe('740');
     expect(loose(piece, '740')).toBe(1);
     expect(loose(piece, '520')).toBe(2);

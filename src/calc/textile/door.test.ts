@@ -53,9 +53,9 @@ describe('Byggeregel X21: tekstildør', () => {
   it('the side frames end exactly at the opening; leaf and header are 43TX frames with hinges and bolts', () => {
     const res = run(placed(wall));
     const [l, r] = res.production.free;
-    // Drawn 1 m and 2 m: in 15 mm at the free ends (X8), half a profile past the drawn point at the door, the end
+    // Drawn 1 m and 2 m: in 20 mm at the free ends (X8), half a profile past the drawn point at the door, the end
     // upright centred on it as a Flex post (1000 c/c)
-    expect([l.length, r.length]).toEqual([1005, 2005]);
+    expect([l.length, r.length]).toEqual([1000, 2000]);
     const [d] = res.production.doors;
     expect(d.leaf).toMatchObject({ W: 950, H: 2090, bottom: 20 });
     expect(d.header).toMatchObject({ W: 960, H: 420, bottom: 2120 });

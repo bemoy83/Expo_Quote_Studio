@@ -105,18 +105,18 @@ describe('wall drawing dimensions', () => {
 
   it('a textile frame is measured at its physical width, as in production', () => {
     const [t] = elevationItems(RULES, [{ id: 't1', wallId: 'w', side: 1, from: 1, width: 4 }], [], new Set(), (x) => x)
-    expect(t.x0).toBeCloseTo(1.015)
-    expect(t.x1 - t.x0).toBeCloseTo(3.97)
+    expect(t.x0).toBeCloseTo(1.02)
+    expect(t.x1 - t.x0).toBeCloseTo(3.96)
   })
 
   it('a spliced frame is drawn as built: braces, the splice, moved in a corner (X10), and named in the leader', () => {
-    const p = { ...framePiece(6000, RULES.textile.inFrame), shift: 45, runAt: 1015, railStart: 0 }
+    const p = { ...framePiece(6000, RULES.textile.inFrame), shift: 40, runAt: 1020, railStart: 0 }
     const [t] = elevationItems(RULES, [{ id: 't1', wallId: 'w', side: 1, from: 1, width: 6 }], [], new Set(), (x) => x, () => p)
     const r = (n: number) => Math.round(n * 1000)
     expect(r(t.x0)).toBe(1060)
-    // Between the uprights: none more than 3 000 apart, 150 each side of the splice at 4970 (X9: standard + splice piece)
-    expect(t.uprights!.map((x) => r(x - t.x0))).toEqual([0, 2410, 4820, 5120, 5970])
-    expect(textileLabel(p)).toBe('Tekstil 5\u00a0970 × 2\u00a0540')
+    // Between the uprights: none more than 3 000 apart, 150 each side of the splice at 4920 (X9: two standard lengths)
+    expect(t.uprights!.map((x) => r(x - t.x0))).toEqual([0, 2385, 4770, 5070, 5960])
+    expect(textileLabel(p)).toBe('Tekstil 5\u00a0960 × 2\u00a0540')
   })
 
   it('the note on a textile: a print without motif, the customer\'s own, never on white or a chosen motif', () => {

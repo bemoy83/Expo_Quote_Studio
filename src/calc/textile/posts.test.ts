@@ -26,9 +26,9 @@ describe('Byggeregel X23: stolpe 194', () => {
     expect(res.production.cornerPosts).toEqual([]);
     expect(res.production.textilePosts).toEqual([{ p: [4, 2], H: 2540 }]);
     const [f, s] = res.production.free;
-    // 3 m drawn: 15 in at the free end, 20 short of the post's centre
-    expect(f).toMatchObject({ length: 3000 - 15 - 20, postShare: 0.5 });
-    expect(s).toMatchObject({ length: 2000 - 15 - 20, postShare: 0.5 });
+    // 3 m drawn: 20 in at the free end, 20 short of the post's centre
+    expect(f).toMatchObject({ length: 3000 - 20 - 20, postShare: 0.5 });
+    expect(s).toMatchObject({ length: 2000 - 20 - 20, postShare: 0.5 });
     expect(f.parts.loose).toEqual(expect.arrayContaining([['bolt-m8-tbd', 2], ['505', 2]]));
     // The post holds the end as a corner would: 3 m needs two supports, the post one of them
     expect(f.supports).toHaveLength(1);
@@ -79,7 +79,7 @@ describe('Byggeregel X23: T og kryss på 194', () => {
     expect(res.production.cornerPosts).toEqual([]);
     // Each frame ends against the post, a third of it each
     expect(res.production.free.map((f) => f.postShare)).toEqual([1 / 3, 1 / 3, 1 / 3]);
-    expect(res.production.free.map((f) => f.length)).toEqual([2000 - 15 - 20, 2000 - 15 - 20, 2000 - 15 - 20]);
+    expect(res.production.free.map((f) => f.length)).toEqual([2000 - 20 - 20, 2000 - 20 - 20, 2000 - 20 - 20]);
   });
   it('a run crossing another makes a cross: both split, four ends on one 194', () => {
     const r = addFreeTextile(line, RULES, [3, 0], [3, 4]);

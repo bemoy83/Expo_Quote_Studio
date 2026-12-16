@@ -41,7 +41,6 @@ describe('X14 a tall textile on a wall', () => {
     const p = framePiece(3000, S, 5030);
     // The longest standard that leaves the splice piece long enough: 4540 + 490
     expect(p.parts.cuts).toEqual(expect.arrayContaining([[4540, 2], [490, 2]]));
-    expect(p.parts.spliced).toEqual(expect.arrayContaining([[490, 2]]));
     expect(p.parts.loose).toEqual(expect.arrayContaining([['609', 2]]));
     // Under the longest piece nothing is spliced
     expect(framePiece(3000, S, 4540).parts.loose.some(([c]) => c === '609')).toBe(false);

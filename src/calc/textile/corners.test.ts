@@ -50,12 +50,12 @@ describe('194 between frames on system walls (X7, X23)', () => {
   it('each frame stops against the 194’s face: half a profile short of the corner point', () => {
     const p = production(inner(), RULES, '').pieces;
     const back = p.find((x) => x.textileId === 't1')!;
-    // Run 40 → 1 985 mm along the back wall: 1 945, less the 20 to the post's face; rails from the upright
+    // Run 40 → 1 980 mm along the back wall: 1 940, less the 20 to the post's face; rails from the upright
     expect(back.trim).toEqual({ from: 20, to: 0 });
     expect(back.runAt).toBe(60);
     expect(back.railStart).toBe(0);
-    expect(back.railCuts).toEqual([1925]);
-    expect(back.W).toBe(1925);
+    expect(back.railCuts).toEqual([1920]);
+    expect(back.W).toBe(1920);
   });
 
   it('frames in a corner never overlap: no X10 move, the post between them', () => {
@@ -183,9 +183,9 @@ describe('A free-standing run drawn to a frame’s end (X11, X23, M4)', () => {
     // The 194 on the frame's centre line, the run reaching past the wall's line to its face
     expect(posts194(r.v)).toEqual([{ p: [3, MOUNT_OFFSET], H: 2540, floor: undefined }].map(({ floor: _f, ...x }) => x));
     const P = production(r.v, RULES, '');
-    expect(P.free[0]).toMatchObject({ start: (MOUNT_OFFSET + 0.02) * 1000, length: 2000 - 15 - MOUNT_OFFSET * 1000 - 20 });
+    expect(P.free[0]).toMatchObject({ start: (MOUNT_OFFSET + 0.02) * 1000, length: 2000 - 20 - MOUNT_OFFSET * 1000 - 20 });
     // The frame reaches on to the post's face: its drawn span 1–3, the post 20 short of the end
-    expect(P.pieces[0].W).toBe(2000 - 15 - 20);
+    expect(P.pieces[0].W).toBe(2000 - 20 - 20);
   });
 });
 

@@ -11,7 +11,9 @@ import { catalog, place, rules } from '../env';
 import type { PlanState } from './nextArea';
 import { followHint, textileFollows } from './nextFollow';
 
-const state = (v: Variant): PlanState => ({ v, res: calc(v, rules, catalog), mods: builtModules(v), bad: conflicts(v, place) });
+const state = (v: Variant, r = rules): PlanState => ({ v, res: calc(v, r, catalog), mods: builtModules(v), bad: conflicts(v, place) });
+/** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
+const AIR10 = { ...rules, textile: { ...rules.textile, inFrame: { ...rules.textile.inFrame, air: 10 } } };
 const corner = (): Variant => {
   const s = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
   return { ...s, textiles: [{ id: 't1', from: [1, 2], to: [2, 2] }, { id: 't2', from: [2, 2], to: [2, 3] }] };
@@ -21,9 +23,11 @@ describe('textileFollows', () => {
   it('a new inner wall at a free-standing corner: the arm it stops is a consequence, ringed at its end, told in words', () => {
     const v = corner();
     const next = editResult(v, (x) => paintWalls(x, [1, 2], [1, 3]), undefined);
-    const fs = textileFollows(state(v), state(next));
+    // With today's rules a free end and a frame stopped by a wall both stand 20 mm in: the arm stays as it is
+    expect(textileFollows(state(v), state(next))).toEqual([]);
+    const fs = textileFollows(state(v, AIR10), state(next, AIR10));
     expect(fs.map((f) => f.id)).toEqual(['t1']);
-    // It stood 15 mm in from its free end (X8), now 20 from the wall line (F1)
+    // With air 10 it stood 15 mm in from its free end (X8), now 20 from the wall line (F1)
     expect(fs[0].text).toBe('Tekstilvegg T1 kortes 5 mm');
     // The ring at the frame end that now stops at the wall
     expect(fs[0].marks).toHaveLength(1);

@@ -13,8 +13,8 @@ export const tooShort = (rules: Rules) => `Tekstilveggen må være minst ${Strin
 
 /**
  * How the textile pen and a textile wall's end grips step (Bjørn 29.11.2026): `metre` without Fin, whole metres (a
- * frame filling a metre is 970, X9); `standard` with Fin or Shift, the standard lengths on the shelf (X9: c/c − 30 and
- * c/c + 40 in 500 c/c steps), never a cut; `free` with Fri or Alt, any length in 10 mm, cut.
+ * frame filling a metre is 960, X9); `standard` with Fin or Shift, the standard lengths on the shelf (X9: c/c − 40, c/c + 40
+ * and c/c − 80 in 500 c/c steps), never a cut; `free` with Fri or Alt, any length in 10 mm, cut.
  */
 export type TextileStep = 'metre' | 'standard' | 'free';
 
@@ -22,7 +22,7 @@ export type TextileStep = 'metre' | 'standard' | 'free';
 export const textileStepOf = (fine: boolean, free: boolean): TextileStep => (free ? 'free' : fine ? 'standard' : 'metre');
 
 /** Byggeregel X9: with Fin the textile pen draws in 500 on the stand's 500 grid, on a wall too (Bjørn 29.11.2026: «500 steg»),
- *  so inside a span it is a c/c − 30 standard and past a free end gross. m. */
+ *  so inside a span it is a c/c − 40 standard and past a free end gross. m. */
 export const STANDARD_STEP = STANDARD_CC.step / 1000;
 
 let shelf: { key: string; lengths: number[] } | null = null;

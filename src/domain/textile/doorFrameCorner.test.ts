@@ -39,8 +39,8 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     const [d] = textileDoors(s);
     expect(d.posts).toEqual([[0.04, 1]]);
     expect(d.own).toEqual([[1.04, 1]]);
-    // Stored as drawn; built from the 194's face (1020) to 15 mm in from the front (2985)
-    expect(piece(s, 't1')).toMatchObject({ W: 1965, trim: { from: 5, to: 0 } });
+    // Stored as drawn; built from the 194's face (1020) to 20 mm in from the front (2980)
+    expect(piece(s, 't1')).toMatchObject({ W: 1960, trim: { from: 5, to: 0 } });
   });
   it('goes into the corner of a longer arm: the rest of the arm stays, built on from the door (Bjørn 9.12.2026)', () => {
     const r = placeTextileDoor(lShape(3), RULES, 'ft1', [0.5, 1]);
@@ -53,10 +53,10 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     const [d] = textileDoors(s);
     expect(d.posts).toEqual([[0.04, 1]]);
     expect(d.own).toEqual([]);
-    expect(piece(s, 't1')).toMatchObject({ W: 1965 });
+    expect(piece(s, 't1')).toMatchObject({ W: 1960 });
     expect(d.jambs.map((j) => j.run.id)).toEqual(['ft1']);
     const res = calc(s, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
-    expect(res.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ origin: [1.04, 1], start: -20, length: 1965 });
+    expect(res.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ origin: [1.04, 1], start: -20, length: 1960 });
   });
   it('where the frame on the wall runs on past the corner, the T splits it on a 194 the door hangs on (Bjørn 9.12.2026)', () => {
     const r = placeTextileDoor(settle(lShape(1, 0), () => 0), RULES, 'ft1', [0.5, 1]);
@@ -126,8 +126,8 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     const s = settle(r.v, () => 0);
     const back = s.textiles.find((t) => t.id === 't2')!;
     expect(back.from).toEqual([1.015, 0.04]);
-    // From the 194's face (1020) to 15 mm in from the stand's end (3985)
-    expect(piece(s, 't2')).toMatchObject({ W: 2965, trim: { from: 5, to: 0 } });
+    // From the 194's face (1020) to 20 mm in from the stand's end (3980)
+    expect(piece(s, 't2')).toMatchObject({ W: 2960, trim: { from: 5, to: 0 } });
   });
   it('the 194 is a coupled corner of door and frame: on the floor, no foot plate (Bjørn 9.12.2026)', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);

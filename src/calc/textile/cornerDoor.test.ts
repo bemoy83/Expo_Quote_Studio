@@ -71,8 +71,8 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     const v = flipTextileHinge(put(ell, 'f1', [3.6, 2]).v, 'td1');
     const res = run(v);
     const side = res.production.free.find((f) => f.textileId === 'f2')!;
-    // 2 m drawn: half a profile short of the corner point at the post, and 15 in at the free end
-    expect(side).toMatchObject({ length: 2000 - 20 - 15, start: 20 });
+    // 2 m drawn: half a profile short of the corner point at the post, and 20 in at the free end
+    expect(side).toMatchObject({ length: 2000 - 20 - 20, start: 20 });
     expect(res.bom.lines.filter((l) => l.name.startsWith('Stolpe 94')).reduce((a, l) => a + l.qty, 0)).toBe(0);
     expect(res.bom.lines.filter((l) => l.name.startsWith('Stolpe 194')).reduce((a, l) => a + l.qty, 0)).toBe(1);
   });

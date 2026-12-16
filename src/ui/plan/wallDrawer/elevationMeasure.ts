@@ -63,7 +63,7 @@ const LABEL: Record<ElevationItem['kind'], string> = { textile: 'Tekstil', decal
  *  corner (byggeregel X10). */
 export type FrameFacts = Pick<ProductionPiece, 'W' | 'H' | 'railCuts' | 'braceAt' | 'shift' | 'runAt' | 'railStart' | 'faceStart'>
 
-/** A frame on a wall as built, x in the drawing: the physical frame (970 in a 1 000 span, moved where X10 moves it), the
+/** A frame on a wall as built, x in the drawing: the physical frame (960 in a 1 000 span, moved where X10 moves it), the
  *  braces and the rail splices. Without production facts, the frame as the span gives it, with no braces. */
 export function textileDrawing(rules: Rules, t: TextileWall, p: FrameFacts | undefined, x: (t: number) => number): { x0: number; x1: number; braces: number[]; splices: number[] } {
   const inset = frameInset(rules.textile.inFrame) / 1000
@@ -81,7 +81,7 @@ export function textileDrawing(rules: Rules, t: TextileWall, p: FrameFacts | und
   }
 }
 
-/** «Tekstil 5 970 × 2 540»: the frame as built. The print file, braces and splice are in the drawer's text (text.ts). */
+/** «Tekstil 5 960 × 2 540»: the frame as built. The print file, braces and splice are in the drawer's text (text.ts). */
 export const textileLabel = (p: Pick<FrameFacts, 'W' | 'H'>): string => `Tekstil ${mm(p.W / 1000)} × ${mm(p.H / 1000)}`
 
 /**

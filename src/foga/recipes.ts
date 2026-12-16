@@ -3,6 +3,7 @@
 import { RULES, type InFrameParams } from '../rules/rules';
 import type { ProfileName } from './profiles';
 import { SYSTEM } from './system';
+import { nodeReach } from './nodes';
 
 export interface WallRecipe {
   /** Post profile for every wall post (end, straight, corner, T, cross): the 94, a channel on every face so shelves
@@ -93,7 +94,7 @@ export interface TextileFrameRecipe {
     /** End cap under and over the corner post (876 900 92), mm thick: the post is cut this much shorter at each end.
      *  The caps are not picked (Bjørn 6.11.2026). */
     cornerPostCap: number;
-    /** Foot plate under the frame, one per support. `smallFoot` on a frame shorter than `minLength(support)` (970). */
+    /** Foot plate under the frame, one per support. `smallFoot` on a frame shorter than `minLength(support)` (960). */
     foot: FootPlate;
     smallFoot: FootPlate;
     /** Feet: evenly spread, at least `min` supports (corner posts count) from `minFrom` mm and up, else one; the outer
@@ -110,7 +111,7 @@ export interface SupportRule {
   maxEnd: number;
   maxGap: number;
   /** Byggeregel X8: a run free at both ends this much shorter than `minFrom` still counts as `minFrom` for `min` (a
-   *  standard 1 m frame is 970), mm. Out from a corner (S4) `minFrom` stands as it is. */
+   *  standard 1 m frame is 960), mm. Out from a corner (S4) `minFrom` stands as it is. */
   slack?: number;
   /** Byggeregel S3 (Bjørn 8.12.2026): two whole spans this long in a row (a fence's 2000) may stand without a plate on
    *  the post between, though more than `maxGap` apart: no post lies where the gap rule wants one. mm. */
@@ -273,8 +274,8 @@ export interface Recipes {
 /** Same rule for a free-standing textile wall and a system wall that stands free (Bjørn 1.11.2026). */
 const SUPPORT: SupportRule = { min: 2, minFrom: 1000, maxEnd: 1000, maxGap: 3000 };
 
-/** Byggeregel X2, X9: a 43TX frame for whole metres c/c stands the side deduction and the air shorter (970 is 1 m, 1970
- *  is 2 m … with today's 20 + 10). Read from the rules, so a changed air changes every standard size (Bjørn 29.11.2026:
+/** Byggeregel X2, X9: a 43TX frame for whole metres c/c stands the side deduction and the air shorter (960 is 1 m, 1960
+ *  is 2 m … with today's 20 + 20). Read from the rules, so a changed air changes every standard size (Bjørn 29.11.2026:
  *  the rules never say two things). */
 export const metreGap = (s: Pick<InFrameParams, 'side' | 'air'>) => s.side + s.air;
 
@@ -284,14 +285,25 @@ const MAX_RAIL = 5000;
 const FRAME_PROFILE = SYSTEM.frame;
 
 /**
- * Byggeregel X9 (Bjørn 29.11.2026): standard textile walls on Flex follow Flex's standards. Every c/c step gives two
- * lengths: inside a span, c/c − `gap` (470, 970 …), and the gross size, c/c + one profile (`profile`, 40 like 94 and
- * 92: 540, 1040 … and the heights 2540, 3040 …), at most `maxRail`. Derived, never a list typed in.
+ * Byggeregel X9 (Bjørn 29.11.2026, 16.12.2026): standard textile walls on Flex follow Flex's standards. Every c/c step
+ * gives the lengths: inside a span, c/c − `gap` (460, 960 … with today's rules: between two posts, two 194s or free
+ * ends alike); the gross size, c/c + one profile (`profile`, 40 like 94 and 92: 540, 1040 … and the heights 2540, 3040
+ * …); and, given `corner`, a frame on a wall into an inner corner, c/c − `corner` (920, 1920 …), at most `maxRail`.
+ * Derived, never a list typed in.
  */
-export function standardLengths(cc: { step: number; max: number }, gap: number, profile: number, maxRail: number): number[] {
+export function standardLengths(cc: { step: number; max: number }, gap: number, profile: number, maxRail: number, corner?: number): number[] {
   const out = new Set<number>();
-  for (let c = cc.step; c <= cc.max; c += cc.step) for (const x of [c - gap, c + profile]) if (x <= maxRail) out.add(x);
+  for (let c = cc.step; c <= cc.max; c += cc.step) for (const x of [c - gap, c + profile, ...(corner === undefined ? [] : [c - corner])]) if (x > 0 && x <= maxRail) out.add(x);
   return [...out].sort((a, b) => a - b);
+}
+
+/**
+ * Byggeregel X9, X23 (Bjørn 16.12.2026): what a frame on a wall running into an inner corner stands short of a whole
+ * c/c, mm: at its far end half the gap (as any frame end at a post), at the corner the other frame's centre line (half
+ * a post and half a frame out from the wall, X2) and the 194's reach from it (X23). With today's rules 20 + 40 + 20 = 80.
+ */
+export function innerCornerGap(s: Pick<InFrameParams, 'side' | 'air' | 'prof'>): number {
+  return metreGap(s) / 2 + Math.round((RULES.wall.post * 1000) / 2 + s.prof / 2) + Math.round(nodeReach({ profile: '194', turns: 0 }, [1, 0]));
 }
 
 export const RECIPES: Recipes = {
@@ -322,7 +334,7 @@ export const RECIPES: Recipes = {
     // threadMin: placeholder until Bjørn gives the shortest piece 609 fits
     splice: { thread: '609', slide: { code: '604', perRail: 2 }, threadMin: 300 },
     maxRail: MAX_RAIL,
-    standard: standardLengths(STANDARD_CC, metreGap(RULES.textile.inFrame), RULES.textile.inFrame.prof, MAX_RAIL),
+    standard: standardLengths(STANDARD_CC, metreGap(RULES.textile.inFrame), RULES.textile.inFrame.prof, MAX_RAIL, innerCornerGap(RULES.textile.inFrame)),
     minSplice: 50,
     brace: '90',
     spliceBrace: 150,
@@ -337,7 +349,7 @@ export const RECIPES: Recipes = {
       cornerPostCap: 7,
       foot: { code: '740', along: 400, across: 400 },
       smallFoot: { code: '730', along: 250, across: 300 },
-      // Byggeregel X8 (Bjørn 29.11.2026): «1 m» is the standard 1 m frame, 970 (1000 − 30 in the building system)
+      // Byggeregel X8 (Bjørn 29.11.2026): «1 m» is the standard 1 m frame, 960 (1000 − 40 in the building system)
       support: { ...SUPPORT, slack: metreGap(RULES.textile.inFrame) },
     },
   },
@@ -406,7 +418,7 @@ export function textileFrameOf(s: InFrameParams): TextileFrameRecipe {
   const gap = metreGap(s);
   const own: TextileFrameRecipe = {
     ...r,
-    standard: standardLengths(STANDARD_CC, gap, s.prof, MAX_RAIL),
+    standard: standardLengths(STANDARD_CC, gap, s.prof, MAX_RAIL, innerCornerGap(s)),
     feet: { ...r.feet, support: { ...r.feet.support, slack: gap } },
   };
   ofRules.set(s, own);
