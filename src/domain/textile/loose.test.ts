@@ -34,8 +34,8 @@ describe('Byggeregel X24: loose ends, where a frame cannot move off', () => {
     expect(res(l).production.cornerPosts).toEqual([]);
     // 3 m: a free end at the corner too; 2 m: stops where its plates are clear of the 3 m's plate at its end (740,
     // 400 across: 200 from its centre line), with a plate of its own there (Bjørn 9.12.2026: a plate holds only its frame)
-    expect(frame(l, 'f').length).toBe(3000 - 2 * 15);
-    expect(frame(l, 's')).toMatchObject({ length: 2000 - 15 - 200, stopped: { from: true, to: false } });
+    expect(frame(l, 'f').length).toBe(3000 - 2 * 20);
+    expect(frame(l, 's')).toMatchObject({ length: 2000 - 20 - 200, stopped: { from: true, to: false } });
     expect(frame(l, 's').supports[0]).toBe(200);
     expect(at(l, [4, 2])).toMatchObject({ loose: true, canLoose: true });
     // «Koble»: the 92LTX again
@@ -54,8 +54,8 @@ describe('Byggeregel X24: loose ends, where a frame cannot move off', () => {
     ]);
     expect(textilePosts(l).size).toBe(0);
     // No plate of the 4 m wall where the branch meets it: the branch stands right against its face
-    expect(frame(l, l.textiles[0].id).supports).toEqual([485, 3485]);
-    expect(frame(l, l.textiles[1].id)).toMatchObject({ stopped: { from: true, to: false }, length: 2000 - RULES.textile.depth * 500 - 15 });
+    expect(frame(l, l.textiles[0].id).supports).toEqual([480, 3480]);
+    expect(frame(l, l.textiles[1].id)).toMatchObject({ stopped: { from: true, to: false }, length: 2000 - RULES.textile.depth * 500 - 20 });
     // «Koble»: split on a 194 again
     const back = loosen(l, [3, 2], false);
     expect(back.textiles).toHaveLength(3);
@@ -103,8 +103,8 @@ describe('Byggeregel X24: loose ends, where a frame cannot move off', () => {
     const v = draw(draw(island, [1, 2], [5, 2], { x: 1, y: 2 }), [1.5, 2], [1.5, 4], { x: 1.5, y: 4 });
     const l = loosen(v, [1.5, 2]);
     const [through, branch] = l.textiles;
-    expect(frame(l, through.id).supports).toEqual([485, 3485]);
-    expect(frame(l, branch.id)).toMatchObject({ stopped: { from: true, to: false }, length: 2000 - 200 - 15 });
+    expect(frame(l, through.id).supports).toEqual([480, 3480]);
+    expect(frame(l, branch.id)).toMatchObject({ stopped: { from: true, to: false }, length: 2000 - 200 - 20 });
   });
 });
 
@@ -113,37 +113,39 @@ describe('Byggeregel X24: løs opp moves the frame that yields off, its length k
   it('a 92LTX corner: the shorter frame moves off clear of the other\'s foot plate, and both move on their own', () => {
     const v: Variant = { ...island, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
     const l = off(v, [4, 2]);
-    // 740 is 400 across: 200 from the 3 m's line, less the 15 its own free end stands in
+    // 740 is 400 across: 200 from the 3 m's line, less the 20 its own free end stands in
     expect(l.textiles.map((t) => [t.id, t.from, t.to, t.loose])).toEqual([
       ['f', [1, 2], [4, 2], undefined],
-      ['s', [4, 2.185], [4, 4.185], undefined],
+      ['s', [4, 2.18], [4, 4.18], undefined],
     ]);
     expect(cornerEnds(l).get('f')).toEqual({});
-    expect([frame(l, 'f').length, frame(l, 's').length]).toEqual([2970, 1970]);
+    expect([frame(l, 'f').length, frame(l, 's').length]).toEqual([2960, 1960]);
     expect(cornerGroup(l, 'f')).toEqual(['f']);
     expect(freeCorners(l)).toEqual([]);
   });
   it('a T: the wall running through is one again, the branch moves off its face', () => {
     const v = draw(draw(island, [1, 2], [5, 2], { x: 1, y: 2 }), [3, 2], [3, 4], { x: 3, y: 4 });
     const l = off(v, [3, 2]);
-    const half = RULES.textile.depth / 2;
     expect(l.textiles.map((t) => [t.from, t.to, t.loose])).toEqual([
       [[1, 2], [5, 2], undefined],
-      [[3, 2 + half - 0.015], [3, 4 + half - 0.015], undefined],
+      // Its free end stands in 20, as deep as half the wall's 40: it already stands at the face, so it stays
+      // where it is drawn, loose (or it would couple again)
+      [[3, 2], [3, 4], ['from']],
     ]);
     expect(textilePosts(l).size).toBe(0);
   });
   it('a T where the wall running through has a plate: the branch moves clear of it', () => {
     const v = draw(draw(island, [1, 2], [5, 2], { x: 1, y: 2 }), [1.5, 2], [1.5, 4], { x: 1.5, y: 4 });
     const l = off(v, [1.5, 2]);
-    expect(l.textiles[1]).toMatchObject({ from: [1.5, 2.185], to: [1.5, 4.185] });
+    expect(l.textiles[1]).toMatchObject({ from: [1.5, 2.18], to: [1.5, 4.18] });
   });
   it('a free-standing wall coupled to a frame on a stand wall moves off its face', () => {
     const corner = createVariant('A', { width: 4, depth: 3, type: 'corner' });
     const v = draw(draw(corner, [0, 3], [0, 1], { x: 0.05, y: 2 }), [0, 1], [1, 1], { x: 0.5, y: 1 });
     const l = off(v, [...textilePosts(v).values()][0].p);
-    expect(l.textiles.find((t) => t.id === 'ft1')).toMatchObject({ from: [0.045, 1], to: [1.045, 1] });
-    expect(l.textiles.every((t) => !t.loose)).toBe(true);
+    expect(l.textiles.find((t) => t.id === 'ft1')).toMatchObject({ from: [0.04, 1], to: [1.04, 1] });
+    // It stands at the frame's face, its end on that frame's line: loose there, or it would couple again
+    expect(l.textiles.find((t) => t.id === 'ft1')?.loose).toEqual(['from']);
     expect(textilePosts(l).size).toBe(0);
   });
   it('where it cannot move off (the stand\'s edge), its end stays loose and it is built shorter', () => {
@@ -174,7 +176,7 @@ describe('Byggeregel M5, X24: «Løsne» on a frame lets all its couplings go, i
     expect(frameCouplings(v, 'f')).toHaveLength(1);
     const l = settle(loosenFrame(v, RULES, 'f'), () => 0);
     expect(l.textiles.map((t) => [t.id, t.from, t.to, t.loose])).toEqual([
-      ['f', [0.815, 2], [3.815, 2], undefined],
+      ['f', [0.82, 2], [3.82, 2], undefined],
       ['s', [4, 2], [4, 4], undefined],
     ]);
     expect(frameCouplings(l, 'f')).toEqual([]);
@@ -198,7 +200,7 @@ describe('Byggeregel M5, X24: «Løsne» on a frame lets all its couplings go, i
     const l = settle(loosenFrame(v, RULES, v.textiles[0].id), () => 0);
     expect(l.textiles.map((t) => [t.from, t.to])).toEqual([
       [[1, 2], [5, 2]],
-      [[3, 2.005], [3, 4.005]],
+      [[3, 2], [3, 4]],
     ]);
   });
 });

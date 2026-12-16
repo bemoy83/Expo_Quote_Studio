@@ -19,9 +19,10 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** From the wall line to the centre line of a frame mounted on it, m: half a post plus half a frame (Byggeregel X2). */
 export const MOUNT_OFFSET = mountOffset({ out: RULES.wall.post / 2 });
-/** From each end of a mounted frame's span to the frame's end, m: half the side deduction and air (X2) of the app's
- *  default rules. The sketch stores frames with this; the project's own side and air are put on by `asBuilt`. */
-export const MOUNT_INSET = (RULES.textile.inFrame.side + RULES.textile.inFrame.air) / 2000;
+/** From each end of a mounted frame's span to where the sketch stores the frame's end, m. A storage convention, not a
+ *  rule: half the side deduction and air the rules had when it was set (20 + 10, X2), kept so saved sketches open as
+ *  they were. The rules' own side and air are put on by `asBuilt` (Bjørn 16.12.2026: air 20, so 20 mm in). */
+export const MOUNT_INSET = 0.015;
 /** How far past its wall's end a frame reaches when it only goes round a corner, m: to the outer face of a frame on the
  *  other wall (a 92LTX round the outside, or a corner let go, X7, X10). Farther out it is drawn past a free end (X19). */
 const MOUNT_REACH = MOUNT_OFFSET + RULES.textile.depth / 2;

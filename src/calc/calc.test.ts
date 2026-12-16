@@ -88,39 +88,41 @@ describe('R2 · corner stand 6 × 4, backroom 2 × 2, textile wall 4 m', () => {
     expect(res.keyFigures.openings).toBe(1);
   });
   it('textile wall follows InFrame rules', () => {
-    // Span 4000 → W = 4000 − 20 − 10 = 3970, H = 2490 + 50 = 2540.
-    // Braces at most 2 m apart, the frame sides count (Bjørn 7.11.2026): ceil(3970 / 2000) − 1 = 1, 2540 − 2 × 40 = 2460.
-    // Profile: 2 × 3970 + 2 × 2540 + 1 × 2460 = 15 480 mm → 15,48 lm.
-    // Print: (3970 + 40) × (2540 + 40) = 4010 × 2580 mm = 10,3458 m² → 10,3.
-    expect(res.production.lm).toBeCloseTo(15.48);
-    expect(res.keyFigures.textileM2).toBeCloseTo(10.3458);
+    // Span 4000 → W = 4000 − 20 − 20 = 3960, H = 2490 + 50 = 2540.
+    // Braces by the foot plate rule, the frame sides count: one, 2540 − 2 × 40 = 2460.
+    // Profile: 2 × 3960 + 2 × 2540 + 1 × 2460 = 15 460 mm → 15,46 lm.
+    // Print: (3960 + 40) × (2540 + 40) = 4000 × 2580 mm = 10,32 m² → 10,3.
+    expect(res.production.lm).toBeCloseTo(15.46);
+    expect(res.keyFigures.textileM2).toBeCloseTo(10.32);
     const [p] = res.production.pieces;
-    expect(p).toMatchObject({ W: 3970, H: 2540, pw: 4010, ph: 2580, braces: { qty: 1, length: 2460 } });
+    expect(p).toMatchObject({ W: 3960, H: 2540, pw: 4000, ph: 2580, braces: { qty: 1, length: 2460 } });
   });
   // Textile is priced by the cost engine (sum of its items), not from OMS: the frame parts rented out, the textile
   // bought for the job, the work (Bjørn 7.11.2026). Catalog fixed prices are what it will be calibrated against.
   const FRAME: [string, number][] = [
-    [ITEM.frameProfileM, (2 * 3970 + 2 * 2540) / 1000],
+    [ITEM.frameProfileM, (2 * 3960 + 2 * 2540) / 1000],
     [ITEM.corner, 4],
-    [ITEM.wallFixing, 2],
+    // A standard length stands against the end post's face: the placeholder there (Bjørn 16.12.2026), 520 on a post it crosses
+    [ITEM.wallFixing, 1],
+    [ITEM.wallFixingTbd, 1],
     [ITEM.braceM, 2.46],
     [ITEM.bracePiece, 1],
     [ITEM.frameCoupling, 4 + 2],
-    // no splice: 3970 is under 5000
+    // no splice: 3960 is under 5000
     [ITEM.frame, 1],
   ];
-  const EDGE = (2 * (3970 + 2540)) / 1000;
+  const EDGE = (2 * (3960 + 2540)) / 1000;
   it('textile wall: frame rented per piece and textile bought per m², two lines here and one on the quote', () => {
     const frame = lines(res).find((x) => x.artnr === S.textile)!;
-    expect(frame).toMatchObject({ name: 'Tekstilramme, leie, 3970 × 2540 mm, på vegg', qty: 1, unit: 'stk', price: Math.round(sumOf(FRAME, 'price')), strategy: 'sum', transfer: 'leie' });
+    expect(frame).toMatchObject({ name: 'Tekstilramme, leie, 3960 × 2540 mm, på vegg', qty: 1, unit: 'stk', price: Math.round(sumOf(FRAME, 'price')), strategy: 'sum', transfer: 'leie' });
     expect(frame.cost).toBeCloseTo(sumOf(FRAME, 'cost'));
-    // Textile: visible 3,970 × 2,540 = 10,0838 → 10,1 m². Print incl. bleed 4,010 × 2,580 = 10,3458 m², pressed in
-    // along 2 × (3,97 + 2,54) = 13,02 m
-    const textile: [string, number][] = [[ITEM.print, 4.01 * 2.58], [ITEM.textileEdge, EDGE]];
+    // Textile: visible 3,960 × 2,540 = 10,0584 → 10,1 m². Print incl. bleed 4,000 × 2,580 = 10,32 m², pressed in
+    // along 2 × (3,96 + 2,54) = 13,00 m
+    const textile: [string, number][] = [[ITEM.print, 4.0 * 2.58], [ITEM.textileEdge, EDGE]];
     const print = lines(res).find((x) => x.artnr === S.textileFill.print)!;
     expect(print).toMatchObject({ qty: 10.1, unit: 'm²', price: Math.round(sumOf(textile, 'price') / 10.1), strategy: 'sum' });
     const [q] = quoteLines(res.groups.find((g) => g.id === 'prof')!.lines);
-    expect(q).toMatchObject({ name: 'Tekstilvegg 3970 × 2540 mm', qty: 1, unit: 'stk', sum: frame.sum + print.sum, terms: 'Leie av ramme, kjøp av tekstil' });
+    expect(q).toMatchObject({ name: 'Tekstilvegg 3960 × 2540 mm', qty: 1, unit: 'stk', sum: frame.sum + print.sum, terms: 'Leie av ramme, kjøp av tekstil' });
   });
   it("the customer's own textile is only mounted", () => {
     const v = r2();
@@ -511,17 +513,17 @@ describe('frittstående tekstilvegg', () => {
   const res = run({ ...v, textiles: [{ id: 'f1', from: [1, 2], to: [7, 2], b: { fill: 'white' } }] });
   it('the same frame as on a wall, per piece by size, on foot plates; textile per face', () => {
     const frame = lines(res).find((x) => x.artnr === S.textile)!;
-    expect(frame).toMatchObject({ name: 'Tekstilramme, leie, 5970 × 2540 mm, på fotplater', qty: 1, unit: 'stk', strategy: 'sum' });
-    // Drawn 6 m, built 5970 (15 mm in at each free end, X8): 5,97 × 2,54 = 15,16 m² each side
-    expect(qty(res, S.textileFill.print)).toBeCloseTo(15.2);
-    expect(qty(res, S.textileFill.white)).toBeCloseTo(15.2);
+    expect(frame).toMatchObject({ name: 'Tekstilramme, leie, 5960 × 2540 mm, på fotplater', qty: 1, unit: 'stk', strategy: 'sum' });
+    // Drawn 6 m, built 5960 (20 mm in at each free end, X8): 5,96 × 2,54 = 15,14 m² each side
+    expect(qty(res, S.textileFill.print)).toBeCloseTo(15.1);
+    expect(qty(res, S.textileFill.white)).toBeCloseTo(15.1);
     const [q] = quoteLines(res.groups.find((g) => g.id === 'prof')!.lines);
-    expect(q).toMatchObject({ name: 'Tekstilvegg 5970 × 2540 mm', qty: 1, unit: 'stk' });
+    expect(q).toMatchObject({ name: 'Tekstilvegg 5960 × 2540 mm', qty: 1, unit: 'stk' });
   });
   it('picking list', () => {
     const tx = res.bom.lines.filter((l) => l.group === 'prof.tekstil');
-    expect(tx.find((l) => l.name.startsWith('43TX'))).toMatchObject({ qty: 6, detail: '2 × 4970 · 2 × 2540 · 2 × 1000 mm' });
-    // Braces 150 each side of the splice at 4970 and between, at most 3 m apart; none at the feet
+    expect(tx.find((l) => l.name.startsWith('43TX'))).toMatchObject({ qty: 6, detail: '2 × 4920 · 2 × 2540 · 2 × 1040 mm' });
+    // Braces 150 each side of the splice at 4920 and between, at most 3 m apart; none at the feet
     expect(tx.find((l) => l.name.startsWith('Støttestag'))).toMatchObject({ qty: 3 });
     // 617: top and bottom at both free ends · 609: top and bottom splice (both ends free)
     expect(tx.find((l) => l.artnr === '871 045 92')).toMatchObject({ qty: 4 });
@@ -530,7 +532,7 @@ describe('frittstående tekstilvegg', () => {
   });  it('X20: a face without textile has no textile line, no print file and no row to fit; the frame stays', () => {
     const one = run({ ...v, textiles: [{ id: 'f1', from: [1, 2], to: [7, 2], b: { fill: 'none' } }] });
     expect(qty(one, S.textile)).toBe(1);
-    expect(qty(one, S.textileFill.print)).toBeCloseTo(15.2);
+    expect(qty(one, S.textileFill.print)).toBeCloseTo(15.1);
     expect(qty(one, S.textileFill.white)).toBe(0);
     expect(one.production.area).toBeCloseTo(res.production.area / 2, 1);
     expect(textileRows(one.production).map((r) => r.pos)).toEqual(['T1A']);

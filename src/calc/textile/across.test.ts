@@ -26,7 +26,7 @@ describe('Byggeregel X23: hel duk over T', () => {
     const [l, r] = res.production.free;
     // Face B looks away from the branch (y < 2): T1B carries it, T2B is sewn into it
     const b = l.faces.find((x) => x.face === 'b')!;
-    expect(b.whole).toMatchObject({ W: 4000 - 30, start: 0, with: ['T2B'] });
+    expect(b.whole).toMatchObject({ W: 4000 - 40, start: 0, with: ['T2B'] });
     expect(r.faces.find((x) => x.face === 'b')!.joined).toBe('T1B');
     // The frames are as before, each its own length
     expect(b.W).toBe(l.length);
@@ -36,7 +36,7 @@ describe('Byggeregel X23: hel duk over T', () => {
     const rows = textileRows(res.production).filter((x) => /^T[12]/.test(x.pos));
     expect(rows.map((x) => [x.pos, x.W])).toEqual([
       ['T1A', l.length],
-      ['T1B', 3970],
+      ['T1B', 3960],
       ['T2A', r.length],
     ]);
     expect(rows[1].where).toContain('hel over stolpe 194 med T2B');

@@ -134,7 +134,7 @@ export function TextileSteps({ what }: { what: 'draw' | 'drag' | 'door' | 'room'
   const verb = what === 'draw' ? 'tegn tekstilvegg' : 'dra endene'
   return (
     <>
-      <FinBtn title={{ on: 'Fin · standardlengder, ikke kapp · trykk for hele meter igjen', off: `Fin · ${verb} i standardlengder (470, 540, 970, 1040 …), ikke kapp · på desktop også Shift` }} />
+      <FinBtn title={{ on: 'Fin · standardlengder, ikke kapp · trykk for hele meter igjen', off: `Fin · ${verb} i standardlengder (460, 540, 960, 1040 …), ikke kapp · på desktop også Shift` }} />
       <FriBtn title={{ on: 'Fri · fri lengde i 10 mm, blir kapp · trykk for hele meter igjen', off: `Fri · ${verb} i fri lengde, 10 mm, blir kapp · på desktop også Alt (Option)` }} />
     </>
   )

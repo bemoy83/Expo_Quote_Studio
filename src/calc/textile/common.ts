@@ -20,18 +20,11 @@ export function frameParts(r: TextileFrameRecipe, railCuts: readonly number[], s
   const add = (len: number, qty: number) => qty && cuts.set(len, (cuts.get(len) ?? 0) + qty);
   for (const c of railCuts) add(c, 2);
   for (const c of sides.cuts) add(c, sides.qty);
-  // Byggeregel X9: in a spliced rail every other piece (from the first) is a standard length, the ones between are
-  // splice pieces, cut for the job; an upright taller than the longest piece is spliced the same way (X14)
-  const spliced = new Map<number, number>();
-  const mark = (len: number, qty: number) => qty && spliced.set(len, (spliced.get(len) ?? 0) + qty);
-  if (railCuts.length > 1) railCuts.forEach((c, i) => i % 2 && mark(c, 2));
-  if (sides.cuts.length > 1) sides.cuts.forEach((c, i) => i % 2 && mark(c, sides.qty));
   const kept = loose.filter(([, q]) => q > 0);
   const connectors = new Set([r.corner, r.splice.thread, r.splice.slide.code]);
   return {
     cuts: [...cuts],
     ...(butt.length ? { butt } : {}),
-    ...(spliced.size ? { spliced: [...spliced] } : {}),
     braces,
     loose: kept,
     couplings: kept.filter(([c]) => connectors.has(c)).reduce((a, [, q]) => a + q, 0) + braces.qty * 2 * endSeats(r.brace),
@@ -77,17 +70,20 @@ export function printFileName(customer: string, pos: string, p: Pick<FramePiece,
 }
 
 /**
- * Byggeregel X9: a rail of `len` mm in pieces of at most `max`. Longer than `max`: a standard length and a splice piece
- * cut for the job (Bjørn 27.11.2026: nearest standard whole length and a splice piece; two standard lengths cannot be
- * spliced onto each other). Longer than one such pair: equal pairs, standard and splice piece in turn. The standard is
- * the longest one that leaves the splice piece at least `minSplice`.
+ * Byggeregel X9: a rail of `len` mm in pieces of at most `max`. Longer than `max`: a standard length and a splice
+ * piece (Bjørn 27.11.2026: nearest standard whole length and a splice piece). The splice is mitred, so where two
+ * standard lengths make the pair the splice piece is one too and is picked, not cut (Bjørn 16.12.2026); else the
+ * standard is the longest one that leaves the splice piece at least `minSplice`, cut for the job. Longer than one such
+ * pair: equal pairs, standard and splice piece in turn.
  */
 export function splitRail(len: number, max: number, standard: readonly number[] = RECIPES.textileFrame.standard, minSplice: number = shortestSplice()): number[] {
   if (len <= max + 1e-9) return [len];
   const longest = Math.max(...standard.filter((x) => x <= max));
   const pairs = Math.max(1, Math.ceil(len / (longest + max) - 1e-9));
   const pair = len / pairs;
-  const s = [...standard].filter((x) => x <= max && pair - x >= minSplice && pair - x <= max).sort((a, b) => b - a)[0];
+  const fits = (x: number) => x <= max && pair - x >= minSplice && pair - x <= max;
+  const both = [...standard].filter((x) => fits(x) && standard.includes(Math.round(pair - x))).sort((a, b) => b - a)[0];
+  const s = both ?? [...standard].filter(fits).sort((a, b) => b - a)[0];
   if (s === undefined) return Array.from({ length: 2 * pairs }, () => Math.round(len / (2 * pairs)));
   const cut = Math.round(pair - s);
   const out = Array.from({ length: pairs }, () => [s, cut]).flat();

@@ -37,14 +37,15 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
     expect(setTextileDoorHeight(v, RULES, 'td1', 9).textileDoors![0].height).toBe(RULES.textile.maxHeight);
   });
   it('over the standard top is not the standard set, its header grows and hangs in wire by the foot plate rule (S9)', () => {
-    // In line in a wall its jambs hold nothing sideways: one wire mid header
+    // In line in a wall its jambs hold nothing sideways. The header (960) is a standard 1 m frame (X8, Bjørn 16.12.2026:
+    // c/c − 40), so the foot plate rule puts a wire at each end, as two foot plates under a 1 m frame
     const P = built(setTextileDoorHeight(door(), RULES, 'td1', 3.04));
     const d = P.doors[0];
     expect(d.standard).toBe(false);
     expect(d.header.H).toBe(3040 - 2120);
     expect(d.held).toEqual({ from: false, to: false });
-    expect(d.wireAt).toEqual([480]);
-    expect(P.textileWires.filter((w) => w.textileId === 'td1')).toHaveLength(1);
+    expect(d.wireAt).toEqual([0, 960]);
+    expect(P.textileWires.filter((w) => w.textileId === 'td1')).toHaveLength(2);
     expect(built(door()).doors[0].wireAt).toBeUndefined();
   });
   it('in a corner its jamb is a coupling and holds it: no wire (S9, Bjørn 16.12.2026)', () => {

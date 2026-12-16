@@ -1,6 +1,6 @@
 // InFrame (SEG) production sizes. Ported rule for rule from the approved mockup (stand/fabric.js), which is authoritative.
 // All sizes in mm.
-//   Frame width  W = span − side deduction − air            (cc 1000 → 1000 − 20 − 10 = 970)
+//   Frame width  W = span − side deduction − air            (cc 1000 → 1000 − 20 − 20 = 960)
 //   Frame height H = system wall + feet = 2540, or the textile wall's own height when lower
 //   Print file   = frame + 2 × bleed;  file at `scale` %
 //   Upright braces at most `stag` apart; brace length = H − 2 × profile

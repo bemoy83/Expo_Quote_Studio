@@ -34,10 +34,10 @@ describe('a T against a frame on a stand wall splits the frame on a 194', () => 
     const r = res(v);
     // Each piece ends at the 194's side; the free run from its side too (not 60 mm from the wall line against the frame)
     expect(r.production.pieces.map((p) => [p.textileId, p.W, p.trim])).toEqual([
-      ['t1', 965, { from: 0, to: 5 }],
-      ['t2', 1965, { from: 5, to: 0 }],
+      ['t1', 960, { from: 0, to: 5 }],
+      ['t2', 1960, { from: 5, to: 0 }],
     ]);
-    expect(r.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ start: 60, length: 925 });
+    expect(r.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ start: 60, length: 920 });
     expect(r.production.textilePosts).toEqual([{ p: [0.04, 1], H: 2540 }]);
   });
   it('whichever is drawn first', () => {
