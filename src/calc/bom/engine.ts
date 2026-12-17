@@ -75,7 +75,8 @@ function cutDetail(cuts: Map<number, number>, butt: Map<string, number>): string
   return `${mmList(cuts)} · ${byEnds.join(' · ')}, resten gjæret`;
 }
 
-export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
+/** The parts list as it is written: lines merged by key in their group, and the helpers every section writes with. */
+function kit(r: Recipes, z: BomSizes) {
   const lines = new Map<string, { line: BomLine; size: number }>();
   /** Add to a line, merged by key within its group. `size` (mm) orders lines in the group, largest first. */
   const put = (group: BomGroup, key: string, line: Omit<BomLine, 'qty' | 'group'>, qty: number, size = 0) => {
@@ -122,6 +123,24 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   /** A module's c/c, mm: a shorter one is cut (Byggeregel V1), its rails c/c − 40 and its plate that much narrower. */
   const ccOf = (m: ModuleSpec) => m.cc ?? z.cc;
 
+  /** A rail's name on the list, by its role in the section. */
+  const railName = (x: SectionRail) => (x.role === 'top' ? 'Toppskinne' : 'Bunnskinne');
+  /** Rails merged by profile, role and c/c, each between the posts with a coupling in each end. */
+  const sectionRails = (rails: { cc: number; rail: SectionRail; note: string }[]) => {
+    const byKey = new Map<string, { cc: number; rail: SectionRail; note: string; n: number }>();
+    for (const x of rails) {
+      const k = `${x.rail.profile}|${x.rail.role}|${x.cc}`;
+      byKey.set(k, { ...x, n: (byKey.get(k)?.n ?? 0) + 1 });
+    }
+    for (const { cc, rail, note, n } of [...byKey.values()].sort((a, b) => b.cc - a.cc)) unit(BOM_GROUP.rails, railName(rail), rail.profile, between(cc), r.wall.railCoupling, n, note);
+  };
+  return { r, z, lines, put, part, unit, putPlate, between, rail, ccOf, railName, sectionRails };
+}
+type Kit = ReturnType<typeof kit>;
+
+/** Stolper with their feet, støtteplater (posts and takdrager posts alike). */
+function postLines(s: FogaStructure, k: Kit): void {
+  const { put, r, z } = k;
   // Stolper: wall and takdrager alike, stored with the foot mounted. A post on a støtteplate has the plate's pin in its
   // centre channel instead, so it is picked without the foot.
   const bare = s.barePosts ?? 0;
@@ -158,20 +177,15 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     { artnr: '', name: `Fotplate ${sp.foot.code} med ${sp.pin}`, detail: [sp.foot.code, sp.pin].map((c) => `1 × ${c} (${fogaPart(c).artnr})`).join(' · '), preassembled: true },
     s.wallFeet ?? 0,
   );
+}
 
+/** The rails of every module and header, and the plates: modules, colour swaps, headers. */
+function railAndPlateLines(s: FogaStructure, k: Kit): void {
+  const { unit, putPlate, rail, ccOf, railName, sectionRails, r, z } = k;
   // Skinner: the rails of every module's section (foga/section.ts), each between the posts with a coupling in each end:
   // a standard wall's 91 and 92, a lav vegg's 92 and 92 (V23), and over the joint of a raised wall its own (below). An
   // opening (door or curtain) gets the same rails in its header (overstykke) with a lower plate; the header is listed
   // with the doors. A curtain's header has 92 at the bottom too: the glider runs in its channel.
-  const railName = (x: SectionRail) => (x.role === 'top' ? 'Toppskinne' : 'Bunnskinne');
-  const sectionRails = (rails: { cc: number; rail: SectionRail; note: string }[]) => {
-    const byKey = new Map<string, { cc: number; rail: SectionRail; note: string; n: number }>();
-    for (const x of rails) {
-      const k = `${x.rail.profile}|${x.rail.role}|${x.cc}`;
-      byKey.set(k, { ...x, n: (byKey.get(k)?.n ?? 0) + 1 });
-    }
-    for (const { cc, rail, note, n } of [...byKey.values()].sort((a, b) => b.cc - a.cc)) unit(BOM_GROUP.rails, railName(rail), rail.profile, between(cc), r.wall.railCoupling, n, note);
-  };
   // Top rail first, as the picking list has always had it
   sectionRails(
     s.modules
@@ -184,7 +198,11 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   for (const m of s.modules.filter((x) => !x.opening)) putPlate(modulePlate(m, r, z));
   for (const ral of s.swaps ?? []) putPlate(swapPlate(ral, r));
   for (const m of headers) putPlate(modulePlate(m, r, z));
+}
 
+/** Raised walls (V18–V20) and the wires of walls and tall textile (S10, X14). */
+function raisedLines(s: FogaStructure, k: Kit): void {
+  const { put, putPlate, sectionRails, r, z } = k;
   // Raised walls (Byggeregel V18): a piece of 94 joined onto each post with a 609, stored mounted; the old top rail is
   // the middle rail, and each upper felt gets a 292 top rail (couplings mounted) and its plate
   const rz = r.wall.raise;
@@ -218,7 +236,11 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   const tw = r.textileFrame.wire;
   put(BOM_GROUP.posts, 'wire-textile', { artnr: '', name: 'Vaieroppheng, V til taket', detail: 'to punkter i taket på tvers av rammen, ett i rammens toppskinne', note: 'støttevaier for høy tekstil', preassembled: true }, s.textileWires ?? 0);
   put(BOM_GROUP.posts, 'wire-textile-eyebolt', { artnr: '', name: tw.eyebolt, detail: `${tw.eyebolt} (plassholder, uten art.nr) · gjennom rammens toppskinne`, note: 'feste for vaier', preassembled: true }, s.textileWires ?? 0);
+}
 
+/** Takdrager with their half-metre joints, hooks and lifts (T15, T18, T19). */
+function beamLines(s: FogaStructure, k: Kit): void {
+  const { put, unit, between, r } = k;
   // Takdrager: 292 between the posts with two 600 in each end, one piece per length
   for (const b of s.beams) unit(BOM_GROUP.beams, 'Takdrager', r.beam.profile, between(b.lengthMm), r.beam.coupling, 1);
   // Byggeregel T18: a half metre is joined onto the whole length with a standing 92, the couplings in both beams' ends
@@ -270,7 +292,11 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   liftPiece(liftKey('lift-hook'), lift.hook, 'oppå tverrgående takdrager, takdrager over tekstilvegg', s.beamLift?.hooks ?? 0);
   // Byggeregel T15: a lifted beam ending on a wall between its posts, the same piece on top of the wall
   liftPiece(liftKey('lift-wall'), lift.hook, 'oppå vegg, takdrager over tekstilvegg', s.beamLift?.walls ?? 0);
+}
 
+/** Textile frames: 43TX cuts, 92LTX corner posts, 194 posts, braces and loose parts. */
+function textileLines(s: FogaStructure, k: Kit): void {
+  const { put, part, unit, r } = k;
   // Tekstilvegger, one frame on a wall or on foot plates (Bjørn 7.11.2026), each counted once in its parts
   // (calc/textile/common.ts): 43TX per cut length in one line, a 92LTX post per corner, the upright braces in 90 with
   // a 600 in each end, stored pre-assembled (the brace line names the frames it belongs to), and the loose parts:
@@ -316,7 +342,11 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   // Loose parts in a fixed order (connectors, splices, brackets), then the foot plates as they come
   const first = [tf.corner, tf.splice.thread, tf.splice.slide.code, tf.wall.fixing.code];
   for (const code of [...first, ...[...loose.keys()].filter((c) => !first.includes(c))]) part(BOM_GROUP.textile, code, loose.get(code) ?? 0);
+}
 
+/** Shelves: brackets, corner rails and boards (H2, H3, H10–H13). */
+function shelfLines(s: FogaStructure, k: Kit): void {
+  const { put, r } = k;
   // Hyller (Byggeregler H2, H3, H10–H12): the brackets with their 600 into the post, stored mounted, and the boards (not Foga)
   const sh = r.shelf;
   const bracket = (code: string, qty: number, note: string) =>
@@ -368,7 +398,11 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
     const b = co.boards[k];
     put(BOM_GROUP.shelves, `board|${k}`, { artnr: '', name: b.name, detail: `${b.w} × ${b.d} mm · ${board}`, preassembled: false }, kinds[k] ?? 0);
   }
+}
 
+/** Counters built on site (K13, K23): posts, rails, plates, boards, inserts. */
+function counterLines(s: FogaStructure, k: Kit): void {
+  const { put, unit, putPlate, r } = k;
   // Disker built on site (Byggeregler K13): posts by profile, rails with their 600 mounted (stored so, like the wall's),
   // plates in their colour, tops and shelves. A standard counter is a calc line, picked whole (K22)
   const dk = r.counter;
@@ -398,6 +432,13 @@ export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
   // K23: under a counter over a foot plate, standard counters too, an insert 700 without set screw in each upright
   const ins = fogaPart(dk.insert.code);
   put(BOM_GROUP.counters, 'insert', { artnr: ins.artnr, name: `${ins.code} · ${ins.name}`, detail: 'Under disk over fotplate, uten settskrue: i stolpene på gulvet, ikke på platen', preassembled: false }, s.counterInserts ?? 0);
+}
+
+export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {
+  const k = kit(r, z);
+  const { lines } = k;
+  // The order lines are added in decides the order within a subgroup where size does not
+  for (const section of [postLines, railAndPlateLines, raisedLines, beamLines, textileLines, shelfLines, counterLines]) section(s, k);
 
   // Tree order; inside a subgroup beams longest first, plates tallest first then by RAL, the rest as added
   const order = (l: BomLine) => resolveGroup(l.group).order;
