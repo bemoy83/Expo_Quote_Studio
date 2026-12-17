@@ -412,6 +412,13 @@ og kalkyle med 6560, som er et ferdig oppsett i det (K22).
 - **Eksempelskisser:** `src/test/fixtures/*.json`, lagrede skissefiler som dekker alle produktene over.
 - **Fasit:** `src/test/fixtures.test.ts` leser skissene med `parse()` og sammenligner kalkyle, tilbudslinjer,
   plukkliste, produksjon og kappliste med lagrede snapshots. Den sjekker også at hver fil lagres tilbake uendret.
+  Kalkylen, også det som er bygget (`built`), lagres som kompakt tekst uten tap (`src/test/project.ts`: én linje per
+  listeelement, kart og mengder sortert).
+- **Referansestander:** `src/test/examples.ts` bygger de 24 standene fra kalkyletesten 17.12.2026 (E1–E15, E1b,
+  E3b–c, E5b–g) med domenefunksjonene, og `src/test/examples.test.ts` kjører dem gjennom kalkylen på eksempelprisene:
+  én lesbar tekst per stand som snapshot, og en navngitt påstand for hver konklusjon (S5 motvekt E5c–g, X14 høy
+  tekstil E13, X23 hel duk E14, hele kroner, ordrekost under DG, telte varer uten kost, hvem som betaler standveggene).
+  En endret påstand er en regelendring som PR-en skal si fra om.
   En refaktorering skal ikke endre noen snapshot. Kjør aldri `vitest -u` i en refaktorering: et avvik er en feil til
   det er forklart.
 - **Skjermbilder:** `scripts/shots.mjs` tar bilder av plan, 3D, skuffer, Tilbud og

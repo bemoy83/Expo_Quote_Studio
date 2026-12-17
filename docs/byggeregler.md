@@ -267,7 +267,7 @@ og flyttes inn i regelen når den bygges.
   den andre enden (hjørne, T, takdrager) holder begge veier. Mot en 2540-vegg holder et ben på 1 m i standardhøyde,
   1 m lav vegg 2040 og 1,5 m lav vegg 1090; ben på 250 og 500 holder ikke, et kryss holder alltid. Vaierne (S9)
   regner fortsatt hvert hjørne og hver T som støtte (Bjørn 16.12.2026).
-  *Bjørn 1.11.2026, 17.12.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
+  *Bjørn 1.11.2026, 17.12.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`, `src/test/examples.test.ts`*
 - **S6 Fire låste sider.** Med takdrager på får en strekning som er holdt i begge ender, og der endene henger sammen
   rundt en annen vei med vegger og takdragere (en lukket firkant), ingen plater. Det gjelder også vegger og dragere
   utenfor hele meter (V9, T15): en drager henger sammen med hver stolpe og dragerende som ligger på den, og en drager
@@ -799,7 +799,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   rammes side uten duk (M7, som karm i et bakrom). En ramme som er holdt slik i begge ender, får verken fotplate eller
   vaier, uansett høyden på den den er koblet til. En ramme som bare står mot en annen (løst opp, X24) er ikke koblet og
   teller ikke. 92LTX-hjørnet har ingen egen vaier lenger (erstatter Bjørn 28.11.2026).
-  *Bjørn 28.11.2026, 29.11.2026 og 16.12.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/elevationGrips.tsx`, `src/ui/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/foga/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/bakromRaise.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/ui/plan/heightGrips.test.ts`*
+  *Bjørn 28.11.2026, 29.11.2026 og 16.12.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/elevationGrips.tsx`, `src/ui/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/foga/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/bakromRaise.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/ui/plan/heightGrips.test.ts`, `src/test/examples.test.ts`*
 - **X15 Forslag om å heve veggen.** Når en ramme på vegg over veggens topp, tilbyr pillen og skuffen (ved Høyde) å heve veggen til laveste
   høyde i V19 som tar rammen inn («Hev veggen til 3080»), med hva det gjør med tilbudet. Høyeste tekstil (5040) får
   høyeste hevede vegg (5030) og står 10 over toppen (Bjørn 5.12.2026). Ett trykk hever hele veggen
@@ -1040,7 +1040,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   med Fin og 10 mm med Fri. Den beholder slagsiden og hengselenden og følger D7; kan den ikke stå der, stopper den på
   siste plass bakover langs draget. Den er den samme seksjonen etterpå, med sin egen dekor. Planen viser resultatet før slipp, og døren er fortsatt valgt etterpå. Roter gjør
   det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`*
+  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/edits.ts`, `src/ui/plan/pointer/opening.ts`, `src/ui/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`, `src/test/examples.test.ts`*
 
 - **X24 Løs opp.** Hvert koblingspunkt mellom tekstilvegger har én bryter, «Løs opp», i hjørnepillen (Bjørn 9.12.2026):
   et hjørne eller en T, frittstående, på systemvegg eller mellom dem. Koblet er standard, og motoren velger 92LTX eller

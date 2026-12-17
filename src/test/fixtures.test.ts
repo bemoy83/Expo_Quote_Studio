@@ -1,5 +1,5 @@
 // Safety net for refactoring (docs/kodekart.md): the example sketches in fixtures/ are saved sketch files, read the way
-// the app reads them. For each, everything the app derives without React is kept as a snapshot: the calculation (what is built, placed, apart), the
+// the app reads them. For each, everything the app derives without React is kept as a snapshot: the calculation as compact text (project.ts), the
 // quote lines, the picking list, the production rows and the engangsteppe cut list. A refactor that changes nothing
 // keeps every snapshot. Never update them (vitest -u) as part of a refactor: a difference is a bug until explained.
 // The work order and the drawings are covered by the screenshot script (scripts/shots.mjs).
@@ -16,6 +16,7 @@ import { parse, serialize } from '../persistence/file';
 import { RULES } from '../rules/rules';
 import { cutRows } from '../ui/cutList';
 import { pickRows } from '../ui/workorder/pickRows';
+import { project } from './project';
 
 const TEXTS = import.meta.glob<string>('./fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const FILES = Object.keys(TEXTS).sort();
@@ -43,10 +44,9 @@ describe.each(FILES.map((f) => [f.replace('./fixtures/', ''), f]))('%s', (_name,
     const res = calc(v, RULES, DEFAULT_CATALOG, standWallTerms(sketch.project));
     const customer = customerName(sketch.project);
 
-    it('calculation', () => {
-      // What is built, placed (calc/built.ts), has its own snapshot below: its modules are builtModules as laid out
-      const { built: _built, ...rest } = res;
-      expect(rest).toMatchSnapshot();
+    it('calculation (projected)', () => {
+      // The whole result as compact, lossless text (project.ts), what is built included
+      expect(project(res)).toMatchSnapshot();
     });
     it('built: tops', () => {
       const { built } = res;

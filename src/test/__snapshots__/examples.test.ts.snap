@@ -1,0 +1,710 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reference stands (calc test 17.12.2026) > E1: Rekke 3×3, arrangør, platebytte, fliser, møbler 1`] = `
+"E1 · Rekke 3×3, arrangør, platebytte, fliser, møbler · standvegger arrangør
+-- Vegger og bakrom
+  6125-5012 | Platebytte standvegg lys blå (i standvegg · RAL 5012) | 3 lm = 1200 | kost 246.36 | fast *
+-- Tepper og gulv
+  5902 | Teppefliser grå (5902 · ferdig lagt) | 9 m² = 1350 | kost 747 | fast *
+  5911 | Monteringsbeskyttelse 0,1 mm | 9 m² = 270 | kost 153 | fast *
+-- Møbler
+  5221 | Bord, sort plate/krom, 120 × 60 | 1 stk = 606 | kost 333 | fast
+  5186 | Barkrakk sort | 1 stk = 350 | kost 193 | fast *
+arrangør 7248: 6120-9010 9, 6110 3
+sum 3776 brutto 3776 rabatt 0 dg 0.42 ukjent 0 ordrekost under DG —
+nøkkeltall areal 9 vegg 9 takdrager 3 tekstil 0 stolper 10 tid {"plukk":7.52,"vask":16.060000000000002,"transport":9.52,"montering":71.12,"demontering":37.58}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[0,1],[0,2],[0,3],[3,1],[3,2],[3,3]]
+plukk:
+  gulv.belegg | 5902 | Teppefliser grå 100 × 100 | 9 stk
+  gulv.beskyttelse | 5911 | Monteringsbeskyttelse 0,1 mm | 9 m²
+  mob.bord | 5221 | Bord, sort plate/krom, 120 × 60 | 1 stk
+  mob.sitte | 5186 | Barkrakk sort | 1 stk
+  vegg.plater | RAL 5012 | Lakkert HDF-plate 3 mm · Lys blå | 976 × 2440 mm · platebytte i standvegg | 3 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E1b: Rekke 3×3, utstiller betaler, samme 1`] = `
+"E1b · Rekke 3×3, utstiller betaler, samme · standvegger utstiller
+-- Vegger og bakrom
+  6120-5012 | Rammevegg m/plate, komplett lys blå (Standvegg · RAL 5012) | 3 lm = 2295 | kost 628.84 | fast
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 6 lm = 4590 | kost 1257.67 | fast
+  6110 | Takdrager 80 × 20 mm (1 lengde) | 3 lm = 363 | kost 85.38 | fast *
+-- Tepper og gulv
+  5902 | Teppefliser grå (5902 · ferdig lagt) | 9 m² = 1350 | kost 747 | fast *
+  5911 | Monteringsbeskyttelse 0,1 mm | 9 m² = 270 | kost 153 | fast *
+-- Møbler
+  5221 | Bord, sort plate/krom, 120 × 60 | 1 stk = 606 | kost 333 | fast
+  5186 | Barkrakk sort | 1 stk = 350 | kost 193 | fast *
+arrangør 0: 
+sum 9824 brutto 9824 rabatt 0 dg 0.6 ukjent 0 ordrekost under DG —
+nøkkeltall areal 9 vegg 9 takdrager 3 tekstil 0 stolper 10 tid {"plukk":16.17,"vask":28.79,"transport":18.17,"montering":122.78,"demontering":71.57}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[0,1],[0,2],[0,3],[3,1],[3,2],[3,3]]
+plukk:
+  gulv.belegg | 5902 | Teppefliser grå 100 × 100 | 9 stk
+  gulv.beskyttelse | 5911 | Monteringsbeskyttelse 0,1 mm | 9 m²
+  mob.bord | 5221 | Bord, sort plate/krom, 120 × 60 | 1 stk
+  mob.sitte | 5186 | Barkrakk sort | 1 stk
+  vegg.plater | RAL 5012 | Lakkert HDF-plate 3 mm · Lys blå | 976 × 2440 mm | 3 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 6 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 10 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 9 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 9 stk
+  vegg.takdrager |  | Takdrager 292, 2960 mm, med 600 | 292 × 2960 mm · 4 × 600 (871 003 92) | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E2: Hjørne 6×4 utstiller, Bakrom m/dør, tekstil på vegg, hyller, dekal, print 1`] = `
+"E2 · Hjørne 6×4 utstiller, Bakrom m/dør, tekstil på vegg, hyller, dekal, print · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 10 lm = 7650 | kost 2054.6 | fast
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 616.38 | fast
+  6110 | Takdrager 80 × 20 mm (2 lengder) | 10 lm = 1210 | kost 327.73 | fast *
+  6130 | Dør med overstykke · hvit (RAL 9010) | 1 stk = 2620 | kost 311.9 | fast *
+-- Hyller og heng
+  6311 | Rett hylle, d:30cm | 2 stk = 494 | kost 171.08 | fast
+-- Profilering
+  8000+8040 | Tekstilvegg 3960 × 2540 mm | 1 stk = 8339 | kost 3598.61 | sum
+  8020 | Foliedekor, dekal (innenfor ett veggfelt) | 0.6 m² = 312 | kost 171.6 | fast *
+arrangør 0: 
+sum 22920 brutto 22920 rabatt 0 dg 0.64 ukjent 0 ordrekost under DG 1043.674039848
+nøkkeltall areal 24 vegg 13 takdrager 10 tekstil 10.32 stolper 15 tid {"plukk":28.82,"vask":27.110000000000003,"transport":17.82,"montering":172.03,"demontering":99.52}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[0,2],[0,3],[0,4],[2,1],[2,2],[1,2],[6,4]]
+plukk:
+  vegg.dorer | 6130 | Dør med overstykke · hvit | 1 stk
+  prof.folie | 8020 | Foliedekor, dekal | 0,6 m²
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 13 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 15 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 13 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 13 stk
+  vegg.takdrager |  | Takdrager 292, 5960 mm, med 600 | 292 × 5960 mm · 4 × 600 (871 003 92) | 1 stk
+  vegg.takdrager |  | Takdrager 292, 3960 mm, med 600 | 292 × 3960 mm · 4 × 600 (871 003 92) | 1 stk
+  vegg.dorer | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 406 mm · overstykke | 1 stk
+  vegg.dorer |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk
+  vegg.dorer |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk
+  hyll.hyller |  | Hylleknekt 91F, 290 mm, med 600 | 91F × 290 mm · 1 × 600 (871 003 92) · ende | 1 stk
+  hyll.hyller |  | Hylleknekt 91FF, 290 mm, med 600 | 91FF × 290 mm · 1 × 600 (871 003 92) · mellom to hylleplater | 1 stk
+  hyll.hyller |  | Hylleknekt 91, 80 mm, med 600 | 91 (873 042 22) × 80 mm · 1 × 600 (871 003 92) · i 01-skinne under hjørnehylle | 2 stk
+  hyll.hyller |  | Hylleskinne 01, 1290 mm, med 01-kanal-krok | 01 (873 001 22) × 1290 mm · 1 × 01-kanal-krok · henger på toppskinne i hjørnet | 2 stk
+  hyll.hyller |  | Hobbyplate melamin hvit 18 mm | 976 × 300 mm | 1 stk
+  hyll.hyller |  | Hjørne hylleplate | 960 × 290 mm · Hobbyplate melamin hvit 18 mm | 1 stk
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 2 × 3960 · 2 × 2540 mm | 4 stk
+  prof.tekstil |  | Støttestag 90, 2460 mm, med 600 | 90 × 2460 mm · 2 × 600 (871 003 92) · til T1 | 1 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 4 stk
+  prof.tekstil | 876 520 22 | 520 · Universalbrakett / hyllebrakett | 1 stk
+  prof.tekstil |  | kobling-tbd · Kobling ramme mot stolpe (ikke bestemt) | 1 stk
+  prof.tekstil | T1 | Trykt tekstil | 4000 × 2580 mm inkl. bleed · Bak | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E3: Øy 8×6 takdrager, tekstil-L + dør, 6560, disk m/ramme, podie 1`] = `
+"E3 · Øy 8×6 takdrager, tekstil-L + dør, 6560, disk m/ramme, podie · standvegger utstiller
+-- Vegger og bakrom
+  6110 | Takdrager 80 × 20 mm (7 lengder) | 34 lm = 4114 | kost 1263.82 | fast *
+  6111 | Skjøt takdrager over tekstilvegg (2 stolper skjøtet opp) | 2 stk = 180 | kost 22.26 | fast *
+-- Disker og podier
+  6560 | Bardisk | 1 stk = 1320 | kost 243.74 | fast
+  6571 | Disk (bygget på stedet 2020 × 520 × 1040 mm · 1 åpen side · 2 hyller) | 1 stk = 2214 | kost 670.22 | sum
+  6572 | Podie (bygget på stedet 1020 × 1020 × 290 mm) | 1 stk = 1029 | kost 317.33 | sum
+-- Profilering
+  8000+8040 | Tekstilvegg 2000/2040 × 2540 mm | 1 stk = 8599 | kost 4381.6 | sum
+  8000+8040 | Tekstilvegg 1000 × 2540 mm | 1 stk = 6578 | kost 2941.86 | sum
+  8000+8040 | Tekstilvegg 3000/2960 × 2540 mm | 1 stk = 10882 | kost 5829.4 | sum
+  8000+8040 | Tekstilvegg 2020 × 1040 mm | 1 stk = 4128 | kost 2027.2 | sum
+  8050+8040 | Tekstildør med overstykke | 1 stk = 6848 | kost 3809.05 | fast *
+arrangør 0: 
+sum 45892 brutto 45892 rabatt 0 dg 0.51 ukjent 0 ordrekost under DG —
+nøkkeltall areal 48 vegg 0 takdrager 34 tekstil 38.9414 stolper 6 tid {"plukk":29.61,"vask":22.41,"transport":24.61,"montering":437.72,"demontering":220.86,"forhåndsmontering":150}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[8,0],[4,0],[0,6],[8,6],[4,6]]
+ramme ft1 2020 × 2540 hjørner 10 føtter 1820 stag  vaiere 0
+ramme ft3 1000 × 2540 hjørner 00 føtter 200,800 stag  vaiere 0
+ramme ft2 2980 × 2540 hjørner 10 føtter 2780 stag  vaiere 0
+ramme t1 2020 × 1040 hjørner 00 føtter  stag  vaiere 0
+plukk:
+  disk.disker | 6560 | Bardisk | 1 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 6 stk
+  vegg.takdrager |  | Takdrager 292, 5960 mm, med 600 | 292 × 5960 mm · 4 × 600 (871 003 92) | 3 stk
+  vegg.takdrager |  | Takdrager 292, 3960 mm, med 600 | 292 × 3960 mm · 4 × 600 (871 003 92) | 4 stk
+  vegg.takdrager |  | Skjøt 94, 80 mm, med 609 | 94 × 80 mm · 1 × 609 (871 037 92) · på stolpe, takdrager over tekstilvegg | 2 stk
+  disk.disker |  | Diskstolpe 92L, 1040 mm | 92L (873 050 22) × 1040 mm | 4 stk
+  disk.disker |  | Diskstolpe 92L, 290 mm | 92L (873 050 22) × 290 mm | 4 stk
+  disk.disker |  | Diskstolpe 93, 1040 mm | 93 (873 060 22) × 1040 mm | 2 stk
+  disk.disker |  | Disk bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 8 stk
+  disk.disker |  | Disk bunnskinne 92, 460 mm, med 600 | 92 × 460 mm · 2 × 600 (871 003 92) | 2 stk
+  disk.disker |  | Disk skinne 93, 960 mm, med 600 | 93 × 960 mm · 2 × 600 (871 003 92) | 12 stk
+  disk.disker |  | Disk skinne 93, 460 mm, med 600 | 93 × 460 mm · 2 × 600 (871 003 92) | 4 stk
+  disk.disker |  | Disk tverrskinne 94, 460 mm, med 600 | 94 × 460 mm · 2 × 600 (871 003 92) | 2 stk
+  disk.disker |  | Topp- og hylleplate, MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 mm | 976 × 976 mm | 1 stk
+  disk.disker |  | Topp- og hylleplate, MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 mm | 976 × 476 mm | 4 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 976 × 226 mm | 4 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 476 × 726 mm | 2 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 476 × 226 mm | 2 stk
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 2 × 2943 · 4 × 2540 · 2 × 2090 · 2 × 2020 · 2 × 1983 · 2 × 1040 · 2 × 1000 · 2 × 960 · 2 × 950 · 2 × 420 mm · 2 × 2943 og 2 × 1983 har én butt ende, resten gjæret | 22 stk
+  prof.tekstil | 873 809 22 | 92LTX · Tekstilprofil, hjørne | 1 × 2526 mm | 1 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 24 stk
+  prof.tekstil | 876 740 92 | 740 · Fotplate 400 × 400 × 5 mm | 4 stk
+  prof.tekstil |  | bru-disk · Bru 01, 60 mm, med 2 × skrue M5 × 10 og 2 × 503 | 4 stk
+  prof.tekstil | 876 400 22 | 400 · Hengsel for 40 mm profil, med skruer og bevel nuts | 2 stk
+  prof.tekstil |  | bolt-m8-tbd · Gjennomgående bolt M8 (art.nr avklares) | 4 stk
+  prof.tekstil | 876 505 22 | 505 · Mutter M8 for standard kanal, med fjærkule | 4 stk
+  prof.tekstil | T1A | Trykt tekstil | 2040 × 2580 mm inkl. bleed · T1 frittstående, side A | 1 stk
+  prof.tekstil | T1B | Trykt tekstil | 2080 × 2580 mm inkl. bleed · T1 frittstående, side B | 1 stk
+  prof.tekstil | T2A | Trykt tekstil | 1040 × 2580 mm inkl. bleed · T2 frittstående, side A | 1 stk
+  prof.tekstil | T2B | Trykt tekstil | 1040 × 2580 mm inkl. bleed · T2 frittstående, side B | 1 stk
+  prof.tekstil | T3A | Trykt tekstil | 3040 × 2580 mm inkl. bleed · T3 frittstående, side A | 1 stk
+  prof.tekstil | T3B | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T3 frittstående, side B | 1 stk
+  prof.tekstil | T4 | Trykt tekstil | 2060 × 1080 mm inkl. bleed · T4 på disk | 1 stk
+  prof.tekstil | TD1dA | Trykt tekstil | 990 × 2130 mm inkl. bleed · TD1 dørblad, side A | 1 stk
+  prof.tekstil | TD1oA | Trykt tekstil | 1000 × 460 mm inkl. bleed · TD1 overstykke, side A | 1 stk
+  prof.tekstil | TD1dB | Trykt tekstil | 990 × 2130 mm inkl. bleed · TD1 dørblad, side B | 1 stk
+  prof.tekstil | TD1oB | Trykt tekstil | 1000 × 460 mm inkl. bleed · TD1 overstykke, side B | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E3b: Disk 2 m uten ramme (sammenlign E3c) 1`] = `
+"E3b · Disk 2 m uten ramme (sammenlign E3c) · standvegger utstiller
+-- Disker og podier
+  6571 | Disk (bygget på stedet 2020 × 520 × 1040 mm · 1 åpen side · 2 hyller) | 1 stk = 2395 | kost 711.32 | sum
+arrangør 0: 
+sum 2395 brutto 2395 rabatt 0 dg 0.49 ukjent 0 ordrekost under DG 516.166311848
+nøkkeltall areal 48 vegg 0 takdrager 0 tekstil 0 stolper 0 tid {"plukk":3.8,"vask":2.7800000000000002,"transport":3.8,"montering":24,"demontering":12}
+fotplater []
+vaiere []
+takdragerstolper []
+plukk:
+  disk.disker |  | Diskstolpe 92L, 1040 mm | 92L (873 050 22) × 1040 mm | 4 stk
+  disk.disker |  | Diskstolpe 93, 1040 mm | 93 (873 060 22) × 1040 mm | 2 stk
+  disk.disker |  | Disk bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 4 stk
+  disk.disker |  | Disk bunnskinne 92, 460 mm, med 600 | 92 × 460 mm · 2 × 600 (871 003 92) | 2 stk
+  disk.disker |  | Disk skinne 93, 960 mm, med 600 | 93 × 960 mm · 2 × 600 (871 003 92) | 8 stk
+  disk.disker |  | Disk skinne 93, 460 mm, med 600 | 93 × 460 mm · 2 × 600 (871 003 92) | 4 stk
+  disk.disker |  | Disk tverrskinne 94, 460 mm, med 600 | 94 × 460 mm · 2 × 600 (871 003 92) | 2 stk
+  disk.disker |  | Topp- og hylleplate, MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 mm | 976 × 476 mm | 4 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 976 × 726 mm | 2 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 976 × 226 mm | 2 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 476 × 726 mm | 2 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 476 × 226 mm | 2 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E3c: Disk 2 m med ramme foran 1`] = `
+"E3c · Disk 2 m med ramme foran · standvegger utstiller
+-- Disker og podier
+  6571 | Disk (bygget på stedet 2020 × 520 × 1040 mm · 1 åpen side · 2 hyller) | 1 stk = 2214 | kost 670.22 | sum
+-- Profilering
+  8000+8040 | Tekstilvegg 2020 × 1040 mm | 1 stk = 4128 | kost 2027.2 | sum
+arrangør 0: 
+sum 6342 brutto 6342 rabatt 0 dg 0.41 ukjent 0 ordrekost under DG 1043.674039848
+nøkkeltall areal 48 vegg 0 takdrager 0 tekstil 2.2248 stolper 0 tid {"plukk":6.54,"vask":4,"transport":5.54,"forhåndsmontering":30,"montering":56.480000000000004,"demontering":28.240000000000002}
+fotplater []
+vaiere []
+takdragerstolper []
+ramme t1 2020 × 1040 hjørner 00 føtter  stag  vaiere 0
+plukk:
+  disk.disker |  | Diskstolpe 92L, 1040 mm | 92L (873 050 22) × 1040 mm | 4 stk
+  disk.disker |  | Diskstolpe 93, 1040 mm | 93 (873 060 22) × 1040 mm | 2 stk
+  disk.disker |  | Disk bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 4 stk
+  disk.disker |  | Disk bunnskinne 92, 460 mm, med 600 | 92 × 460 mm · 2 × 600 (871 003 92) | 2 stk
+  disk.disker |  | Disk skinne 93, 960 mm, med 600 | 93 × 960 mm · 2 × 600 (871 003 92) | 8 stk
+  disk.disker |  | Disk skinne 93, 460 mm, med 600 | 93 × 460 mm · 2 × 600 (871 003 92) | 4 stk
+  disk.disker |  | Disk tverrskinne 94, 460 mm, med 600 | 94 × 460 mm · 2 × 600 (871 003 92) | 2 stk
+  disk.disker |  | Topp- og hylleplate, MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 mm | 976 × 476 mm | 4 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 476 × 726 mm | 2 stk
+  disk.disker | RAL 9010 | Diskplate, Lakkert HDF-plate 3 mm · Hvit | 476 × 226 mm | 2 stk
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 2 × 2020 · 2 × 1040 mm | 4 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 4 stk
+  prof.tekstil |  | bru-disk · Bru 01, 60 mm, med 2 × skrue M5 × 10 og 2 × 503 | 4 stk
+  prof.tekstil | T1 | Trykt tekstil | 2060 × 1080 mm inkl. bleed · T1 på disk | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E4: Ende 6×6, hevet bakvegg 3580, hevet innervegg 3080, innv. takdrager 1`] = `
+"E4 · Ende 6×6, hevet bakvegg 3580, hevet innervegg 3080, innv. takdrager · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 6 lm = 4590 | kost 1282.59 | fast
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 641.29 | fast
+  6124-540 | Forhøyning systemvegg til 3080 mm (+540 mm) | 3 lm = 1398 | kost 433.03 | sum
+  6124-1040 | Forhøyning systemvegg til 3580 mm (+1040 mm) | 6 lm = 3510 | kost 1085.53 | sum
+  4300 | Vaieroppheng (hevet vegg) | 5 stk = 7850 | kost 953.3 | fast *
+  6110 | Takdrager 80 × 20 mm (5 lengder · 3 kroker) | 26 lm = 3146 | kost 816.01 | fast *
+arrangør 0: 
+sum 22789 brutto 22789 rabatt 0 dg 0.62 ukjent 0 ordrekost under DG 3417.166311848
+nøkkeltall areal 36 vegg 9 takdrager 26 tekstil 0 stolper 13 tid {"plukk":20.11,"vask":28.24,"transport":20.11,"montering":207.94,"demontering":124.31}
+fotplater []
+vaiere [[0,0],[3,0],[6,0],[2,3],[5,3]]
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[2,3],[3,3],[4,3],[5,3],[0,6],[6,6]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 9 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 976 mm · øvre felt | 6 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 476 mm · øvre felt | 3 stk
+  vegg.stolper |  | Stolpeskjøt 94, 1040 mm, med 609 | 94 × 1040 mm · 1 × 609 (871 037 92) · skjøtes oppå stolpen | 7 stk
+  vegg.stolper |  | Stolpeskjøt 94, 540 mm, med 609 | 94 × 540 mm · 1 × 609 (871 037 92) · skjøtes oppå stolpen | 4 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 13 stk
+  vegg.stolper |  | Vaieroppheng, V til taket | to punkter i taket på tvers av veggen, ett i toppskinnen | 5 stk
+  vegg.stolper |  | Øyebolt M5 med 503 | Øyebolt M5 (plassholder, uten art.nr) · 1 × 503 (876 503 95) · i toppskinnens kanal | 5 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 9 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 9 stk
+  vegg.skinner |  | Toppskinne 292, 960 mm, med 600 | 292 × 960 mm · 4 × 600 (871 003 92) · hevet vegg | 9 stk
+  vegg.takdrager |  | Takdrager 292, 5960 mm, med 600 | 292 × 5960 mm · 4 × 600 (871 003 92) | 4 stk
+  vegg.takdrager |  | Takdrager 292, 1960 mm, med 600 | 292 × 1960 mm · 4 × 600 (871 003 92) | 1 stk
+  vegg.takdrager |  | Krok 01 enveis | 01 (873 001 22) × 20 mm + 1 × 80 mm · M5 maskinskrue · 1 × 503 (876 503 95) | 3 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E5: Rekke 5×3 uten takdrager, innervegg, gjerde 1`] = `
+"E5 · Rekke 5×3 uten takdrager, innervegg, gjerde · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 11 lm = 8415 | kost 2323.3 | fast
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 2 lm = 1530 | kost 422.42 | fast
+  6127-1040 | Gjerde 1090 mm (1090 mm) | 3 lm = 1299 | kost 386.88 | sum
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 5 stk = 600 | kost 232.2 | fast *
+arrangør 0: 
+sum 11844 brutto 11844 rabatt 0 dg 0.67 ukjent 0 ordrekost under DG —
+nøkkeltall areal 15 vegg 16 takdrager 0 tekstil 0 stolper 17 tid {"plukk":16.570000000000004,"vask":26.230000000000004,"transport":16.570000000000004,"montering":96.89999999999999,"demontering":64.60000000000001,"forhåndsmontering":4}
+fotplater [[3,0],[0,3],[1,1],[1,3],[2,3]]
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[0,2],[0,3],[5,1],[5,2],[5,3],[1,1],[1,2],[1,3],[2,3],[4,3]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 13 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 1976 × 976 mm · gjerde | 1 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 976 mm · gjerde | 1 stk
+  vegg.stolper |  | Stolpe 94, 1040 mm, med justeringsfot | 94 × 1040 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 1 stk
+  vegg.stolper |  | Stolpe 94, 1040 mm, uten fot | 94 × 1040 mm · til fotplate | 1 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 11 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 4 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 5 stk
+  vegg.skinner |  | Toppskinne 92, 1960 mm, med 600 | 92 × 1960 mm · 2 × 600 (871 003 92) | 1 stk
+  vegg.skinner |  | Bunnskinne 92, 1960 mm, med 600 | 92 × 1960 mm · 2 × 600 (871 003 92) · gjerde | 1 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 14 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 13 stk
+  vegg.skinner |  | Bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · gjerde | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E5b: Rekke 5×3 uten takdrager, innervegg, uten gjerde 1`] = `
+"E5b · Rekke 5×3 uten takdrager, innervegg, uten gjerde · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 11 lm = 8415 | kost 2323.3 | fast
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 2 lm = 1530 | kost 422.42 | fast
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 5 stk = 600 | kost 232.2 | fast *
+arrangør 0: 
+sum 10545 brutto 10545 rabatt 0 dg 0.67 ukjent 0 ordrekost under DG —
+nøkkeltall areal 15 vegg 13 takdrager 0 tekstil 0 stolper 15 tid {"plukk":14.790000000000001,"vask":23.630000000000003,"transport":14.790000000000001,"montering":84.66,"demontering":56.440000000000005}
+fotplater [[3,0],[0,3],[5,3],[1,1],[1,3]]
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[0,2],[0,3],[5,1],[5,2],[5,3],[1,1],[1,2],[1,3]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 13 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 10 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 5 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 5 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 13 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 13 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E5c: Øy 6x6: 2540-vegg 3 m med lav vegg 1090 i T midt på 1`] = `
+"E5c · Øy 6x6: 2540-vegg 3 m med lav vegg 1090 i T midt på · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 653.75 | fast
+  6126-1040 | Lav systemvegg 1090 mm (1090 mm) | 3 lm = 1587 | kost 475.95 | sum
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 2 stk = 240 | kost 92.88 | fast *
+arrangør 0: 
+sum 4122 brutto 4122 rabatt 0 dg 0.58 ukjent 0 ordrekost under DG —
+nøkkeltall areal 36 vegg 6 takdrager 0 tekstil 0 stolper 7 tid {"plukk":6.2,"vask":9.05,"transport":6.2,"montering":38.76,"demontering":25.84}
+fotplater [[1,2],[4,5]]
+vaiere []
+takdragerstolper [[1,2],[2,2],[3,2],[4,2],[4,3],[4,4],[4,5]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 3 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 976 mm · lav vegg | 3 stk
+  vegg.stolper |  | Stolpe 94, 1040 mm, med justeringsfot | 94 × 1040 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 2 stk
+  vegg.stolper |  | Stolpe 94, 1040 mm, uten fot | 94 × 1040 mm · til fotplate | 1 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 3 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 1 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 2 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 6 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.skinner |  | Bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · lav vegg | 3 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E5d: Øy 6x6: 2540-vegg 3 m + ben til 4,3 1090 1`] = `
+"E5d · Øy 6x6: 2540-vegg 3 m + ben til 4,3 1090 · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 653.75 | fast
+  6126-1040 | Lav systemvegg 1090 mm (1090 mm) | 1 lm = 529 | kost 158.65 | sum
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 2 stk = 240 | kost 92.88 | fast *
+arrangør 0: 
+sum 3064 brutto 3064 rabatt 0 dg 0.54 ukjent 0 ordrekost under DG —
+nøkkeltall areal 36 vegg 4 takdrager 0 tekstil 0 stolper 5 tid {"plukk":4.5600000000000005,"vask":6.87,"transport":4.5600000000000005,"montering":26.52,"demontering":17.68}
+fotplater [[1,2],[4,2]]
+vaiere []
+takdragerstolper [[1,2],[2,2],[3,2],[4,2],[4,3]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 3 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 976 mm · lav vegg | 1 stk
+  vegg.stolper |  | Stolpe 94, 1040 mm, med justeringsfot | 94 × 1040 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 1 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 2 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 2 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 2 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 4 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.skinner |  | Bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · lav vegg | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E5e: Øy 6x6: 2540-vegg 3 m + ben til 4,3.5 1090 1`] = `
+"E5e · Øy 6x6: 2540-vegg 3 m + ben til 4,3.5 1090 · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 653.75 | fast
+  6126-1040 | Lav systemvegg 1090 mm (1090 mm) | 1.5 lm = 1067 | kost 334.14 | sum
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 2 stk = 240 | kost 92.88 | fast *
+arrangør 0: 
+sum 3602 brutto 3602 rabatt 0 dg 0.56 ukjent 0 ordrekost under DG —
+nøkkeltall areal 36 vegg 4.5 takdrager 0 tekstil 0 stolper 6 tid {"plukk":5.3100000000000005,"vask":7.75,"transport":5.3100000000000005,"montering":32.64,"demontering":21.759999999999998,"forhåndsmontering":4}
+fotplater [[1,2],[4,3.5]]
+vaiere []
+takdragerstolper [[1,2],[2,2],[3,2],[4,2],[4,3],[4,3.5]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 3 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 976 mm · lav vegg | 1 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 476 × 976 mm · lav vegg | 1 stk
+  vegg.stolper |  | Stolpe 94, 1040 mm, med justeringsfot | 94 × 1040 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 1 stk
+  vegg.stolper |  | Stolpe 94, 1040 mm, uten fot | 94 × 1040 mm · til fotplate | 1 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 3 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 1 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 2 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 4 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.skinner |  | Bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · lav vegg | 1 stk
+  vegg.skinner |  | Toppskinne 92, 460 mm, med 600 | 92 × 460 mm · 2 × 600 (871 003 92) | 1 stk
+  vegg.skinner |  | Bunnskinne 92, 460 mm, med 600 | 92 × 460 mm · 2 × 600 (871 003 92) · lav vegg | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E5f: Øy 6x6: 2540-vegg 3 m + ben til 4,2.25 standard 1`] = `
+"E5f · Øy 6x6: 2540-vegg 3 m + ben til 4,2.25 standard · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 644.41 | fast
+  6123-9010 | Rammevegg 250 mm m/plate, komplett hvit (Innervegg · RAL 9010) | 1 stk = 765 | kost 199.42 | fast
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 2 stk = 240 | kost 92.88 | fast *
+arrangør 0: 
+sum 3300 brutto 3300 rabatt 0 dg 0.56 ukjent 0 ordrekost under DG —
+nøkkeltall areal 36 vegg 3.25 takdrager 0 tekstil 0 stolper 5 tid {"plukk":4.5,"vask":6.7,"transport":4.5,"montering":26.52,"demontering":17.68,"forhåndsmontering":4}
+fotplater [[1,2],[4,2]]
+vaiere []
+takdragerstolper [[1,2],[2,2],[3,2],[4,2],[4,2.25]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 3 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 226 × 2440 mm | 1 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 3 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 2 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 2 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.skinner |  | Toppskinne 92, 210 mm, med 600 | 92 × 210 mm · 2 × 600 (871 003 92) | 1 stk
+  vegg.skinner |  | Bunnskinne 91, 210 mm, med 600 | 91 × 210 mm · 2 × 600 (871 003 92) | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E5g: Øy 6x6: 2540-vegg 3 m + ben til 4,3 2040 1`] = `
+"E5g · Øy 6x6: 2540-vegg 3 m + ben til 4,3 2040 · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 653.75 | fast
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 1 stk = 120 | kost 46.44 | fast *
+-- Tilbehør
+  6126-1990 | 6126-1990 (2040 mm) | 1 stk = 0 | kost — | fast *
+arrangør 0: 
+sum 2415 brutto 2415 rabatt 0 dg 0.5 ukjent 1 ordrekost under DG —
+nøkkeltall areal 36 vegg 4 takdrager 0 tekstil 0 stolper 5 tid {"plukk":3.5700000000000003,"vask":5.61,"transport":3.5700000000000003,"montering":19.38,"demontering":12.92}
+fotplater [[1,2]]
+vaiere []
+takdragerstolper [[1,2],[2,2],[3,2],[4,2],[4,3]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 3 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 1926 mm · lav vegg · utenfor sortimentet | 1 stk
+  vegg.stolper |  | Stolpe 94, 1990 mm, med justeringsfot | 94 × 1990 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 1 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 3 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 1 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 1 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 4 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.skinner |  | Bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · lav vegg | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E6: Øy 10×8 tekstilrom m/dør, høy tekstil 4040, engangsteppe 1`] = `
+"E6 · Øy 10×8 tekstilrom m/dør, høy tekstil 4040, engangsteppe · standvegger utstiller
+-- Vegger og bakrom
+  4300 | Vaieroppheng (høy tekstil) | 2 stk = 3140 | kost 381.14 | fast *
+-- Tepper og gulv
+  5920 | Engangsteppe grå (5920 · 4 baner · 40,8 lm rull) | 80 m² = 7600 | kost 4160 | fast *
+-- Profilering
+  8000+8040 | Tekstilvegg 2960/3040 × 2540 mm | 3 stk = 31576 | kost 17283.06 | sum
+  8000+8040 | Tekstilvegg 1000/1040 × 2540 mm | 2 stk = 12456 | kost 5746.96 | sum
+  8000+8040 | Tekstilvegg 2960 × 4040 mm | 1 stk = 15270 | kost 7466.04 | sum
+  8050+8040 | Tekstildør med overstykke | 1 stk = 6848 | kost 3809.05 | fast *
+arrangør 0: 
+sum 76890 brutto 76890 rabatt 0 dg 0.42 ukjent 0 ordrekost under DG 5878.674039848
+nøkkeltall areal 80 vegg 0 takdrager 0 tekstil 87.6158 stolper 0 tid {"plukk":67,"vask":99,"transport":59,"montering":1161.56,"demontering":580.78,"forhåndsmontering":180}
+fotplater []
+vaiere []
+takdragerstolper []
+ramme ft1 3000 × 2540 hjørner 11 føtter  stag  vaiere 0
+ramme ft2 3000 × 2540 hjørner 11 føtter  stag  vaiere 0
+ramme ft3 1020 × 2540 hjørner 10 føtter 820 stag  vaiere 0
+ramme ft5 1020 × 2540 hjørner 01 føtter 200 stag  vaiere 0
+ramme ft4 3000 × 2540 hjørner 11 føtter  stag  vaiere 0
+ramme ft6 2960 × 4040 hjørner 00 føtter 200,2760 stag  vaiere 2
+plukk:
+  gulv.belegg | 5920 | Engangsteppe grå · rull 2 m | 4 × 10,2 m · svinn 1,6 m² | 40,8 lm
+  gulv.belegg |  | Teppeteip til engangsteppe grå | omriss og skjøter | 66 lm
+  vegg.stolper |  | Vaieroppheng, V til taket | to punkter i taket på tvers av rammen, ett i rammens toppskinne | 2 stk
+  vegg.stolper |  | Gjennomgående øyebolt | Gjennomgående øyebolt (plassholder, uten art.nr) · gjennom rammens toppskinne | 2 stk
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 2 × 4040 · 2 × 2960 · 6 × 2926 · 2 × 2540 · 2 × 2090 · 4 × 983 · 2 × 960 · 2 × 950 · 2 × 420 mm · 4 × 983 har én butt ende · 6 × 2926 har to butte ender, resten gjæret | 24 stk
+  prof.tekstil | 873 809 22 | 92LTX · Tekstilprofil, hjørne | 4 × 2526 mm | 4 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 32 stk
+  prof.tekstil | 876 740 92 | 740 · Fotplate 400 × 400 × 5 mm | 4 stk
+  prof.tekstil | 876 400 22 | 400 · Hengsel for 40 mm profil, med skruer og bevel nuts | 2 stk
+  prof.tekstil |  | bolt-m8-tbd · Gjennomgående bolt M8 (art.nr avklares) | 4 stk
+  prof.tekstil | 876 505 22 | 505 · Mutter M8 for standard kanal, med fjærkule | 4 stk
+  prof.tekstil | T1A | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T1 frittstående, side A | 1 stk
+  prof.tekstil | T1B | Trykt tekstil | 3080 × 2580 mm inkl. bleed · T1 frittstående, side B | 1 stk
+  prof.tekstil | T2A | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T2 frittstående, side A | 1 stk
+  prof.tekstil | T2B | Trykt tekstil | 3080 × 2580 mm inkl. bleed · T2 frittstående, side B | 1 stk
+  prof.tekstil | T3A | Trykt tekstil | 1040 × 2580 mm inkl. bleed · T3 frittstående, side A | 1 stk
+  prof.tekstil | T3B | Trykt tekstil | 1080 × 2580 mm inkl. bleed · T3 frittstående, side B | 1 stk
+  prof.tekstil | T4A | Trykt tekstil | 1040 × 2580 mm inkl. bleed · T4 frittstående, side A | 1 stk
+  prof.tekstil | T4B | Trykt tekstil | 1080 × 2580 mm inkl. bleed · T4 frittstående, side B | 1 stk
+  prof.tekstil | T5A | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T5 frittstående, side A | 1 stk
+  prof.tekstil | T5B | Trykt tekstil | 3080 × 2580 mm inkl. bleed · T5 frittstående, side B | 1 stk
+  prof.tekstil | T6A | Trykt tekstil | 3000 × 4080 mm inkl. bleed · T6 frittstående, side A | 1 stk
+  prof.tekstil | T6B | Trykt tekstil | 3000 × 4080 mm inkl. bleed · T6 frittstående, side B | 1 stk
+  prof.tekstil | TD1dA | Trykt tekstil | 990 × 2130 mm inkl. bleed · TD1 dørblad, side A | 1 stk
+  prof.tekstil | TD1oA | Trykt tekstil | 1000 × 460 mm inkl. bleed · TD1 overstykke, side A | 1 stk
+  prof.tekstil | TD1dB | Trykt tekstil | 990 × 2130 mm inkl. bleed · TD1 dørblad, side B | 1 stk
+  prof.tekstil | TD1oB | Trykt tekstil | 1000 × 460 mm inkl. bleed · TD1 overstykke, side B | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E7: Hjørne 5×3 arrangør, hevet standvegg, hylle+tekstil+print på standvegg 1`] = `
+"E7 · Hjørne 5×3 arrangør, hevet standvegg, hylle+tekstil+print på standvegg · standvegger arrangør
+-- Vegger og bakrom
+  6124-540 | Forhøyning systemvegg til 3080 mm (+540 mm) | 5 lm = 2285 | kost 710.69 | sum
+-- Hyller og heng
+  6311 | Rett hylle, d:30cm | 2 stk = 494 | kost 162.07 | fast
+-- Profilering
+  8000+8040 | Tekstilvegg 2960 × 2540 mm | 1 stk = 6545 | kost 2795.28 | sum
+  8021 | Foliedekor, helt veggfelt 960 × 2420 mm (2 felt · 960 × 2420 mm · 5 øvre felt) | 6.9 m² = 3588 | kost 1973.4 | fast *
+  8022 | Tilpasning av trykkfil over flere plater (7 plater) | 1 stk = 450 | kost 248 | fast *
+arrangør 7088: 6120-9010 8, 6110 8
+sum 13362 brutto 13362 rabatt 0 dg 0.48 ukjent 0 ordrekost under DG —
+nøkkeltall areal 15 vegg 8 takdrager 8 tekstil 7.74 stolper 10 tid {"plukk":16.240000000000002,"vask":5.890000000000001,"transport":5.24,"montering":204.1,"demontering":87.9}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[0,2],[0,3],[5,3]]
+plukk:
+  prof.folie | 8021 | Foliedekor, helt veggfelt 960 × 2420 mm | 6,9 m²
+  prof.folie | 8022 | Tilpasning av trykkfil over flere plater | 1 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 476 mm · øvre felt | 5 stk
+  vegg.stolper |  | Stolpeskjøt 94, 540 mm, med 609 | 94 × 540 mm · 1 × 609 (871 037 92) · skjøtes oppå stolpen | 6 stk
+  vegg.skinner |  | Toppskinne 292, 960 mm, med 600 | 292 × 960 mm · 4 × 600 (871 003 92) · hevet vegg | 5 stk
+  hyll.hyller |  | Hylleknekt 91F, 290 mm, med 600 | 91F × 290 mm · 1 × 600 (871 003 92) · ende | 2 stk
+  hyll.hyller |  | Hylleknekt 91FF, 290 mm, med 600 | 91FF × 290 mm · 1 × 600 (871 003 92) · mellom to hylleplater | 1 stk
+  hyll.hyller |  | Hobbyplate melamin hvit 18 mm | 976 × 300 mm | 2 stk
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 2 × 2960 · 2 × 2540 mm | 4 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 4 stk
+  prof.tekstil |  | kobling-tbd · Kobling ramme mot stolpe (ikke bestemt) | 2 stk
+  prof.tekstil | T1 | Trykt tekstil | 3000 × 2580 mm inkl. bleed · Bak | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E8: Rekke 4×3 arrangør, Bakrom m/forheng 1`] = `
+"E8 · Rekke 4×3 arrangør, Bakrom m/forheng · standvegger arrangør
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 2 lm = 1530 | kost 386.01 | fast
+  6131 | Forheng med overstykke · sort (Sort) | 1 stk = 870 | kost 217.31 | fast *
+arrangør 8134: 6120-9010 10, 6110 4
+sum 2400 brutto 2400 rabatt 0 dg 0.53 ukjent 0 ordrekost under DG 516.166311848
+nøkkeltall areal 12 vegg 12 takdrager 4 tekstil 0 stolper 13 tid {"plukk":2.7800000000000002,"vask":5.61,"transport":2.7800000000000002,"montering":18.36,"demontering":12.24}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[4,1],[4,2],[4,3],[3,1],[2,1]]
+plukk:
+  vegg.dorer | 6131 | Forheng med overstykke · sort | 1 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 2 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 2 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 2 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 2 stk
+  vegg.dorer | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 406 mm · overstykke | 1 stk
+  vegg.dorer |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk
+  vegg.dorer |  | Bunnskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E9: Øy 6×6, fri Flex-vegg 4 m med dør 1`] = `
+"E9 · Øy 6×6, fri Flex-vegg 4 m med dør · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 644.41 | fast
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 2 stk = 240 | kost 92.88 | fast *
+  6130 | Dør med overstykke · hvit (RAL 9010) | 1 stk = 2620 | kost 321.24 | fast *
+arrangør 0: 
+sum 5155 brutto 5155 rabatt 0 dg 0.69 ukjent 0 ordrekost under DG 516.166311848
+nøkkeltall areal 36 vegg 3 takdrager 0 tekstil 0 stolper 5 tid {"plukk":5.16,"vask":7.65,"transport":5.16,"montering":26.52,"demontering":17.68}
+fotplater [[1,3],[4,3]]
+vaiere []
+takdragerstolper [[1,3],[2,3],[3,3],[4,3],[5,3]]
+plukk:
+  vegg.dorer | 6130 | Dør med overstykke · hvit | 1 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 3 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 3 stk
+  vegg.stolper |  | Stolpe 94 uten fot | 94 × 2490 mm · til fotplate | 2 stk
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 2 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 3 stk
+  vegg.dorer | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 406 mm · overstykke | 1 stk
+  vegg.dorer |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk
+  vegg.dorer |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E10: Hjørne 4×3 utstiller, 10 % rabatt + fri linje 1`] = `
+"E10 · Hjørne 4×3 utstiller, 10 % rabatt + fri linje · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 7 lm = 5355 | kost 1475.59 | fast
+  6110 | Takdrager 80 × 20 mm (2 lengder) | 7 lm = 847 | kost 252.55 | fast *
+-- Strøm, lys og oppheng
+  7010 | Strømuttak 230 V, 2 kW | 2 stk = 2500 | kost — | fast *
+  7100 | LED-spot på takdrager | 4 stk = 1560 | kost — | fast *
+-- Andre tjenester
+   | Catering | 1 stk = 2000 | kost — | fast
+arrangør 0: 
+sum 11036 brutto 12262 rabatt 1226 dg 0.6 ukjent 3 ordrekost under DG —
+nøkkeltall areal 12 vegg 7 takdrager 7 tekstil 0 stolper 9 tid {"plukk":8.120000000000001,"vask":12.880000000000003,"transport":8.120000000000001,"montering":50.49,"demontering":32.61}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[4,3]]
+plukk:
+  lys.strom | 7010 | Strømuttak 230 V, 2 kW | 2 stk
+  lys.lys | 7100 | LED-spot på takdrager | 4 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 7 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 9 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 7 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 7 stk
+  vegg.takdrager |  | Takdrager 292, 3960 mm, med 600 | 292 × 3960 mm · 4 × 600 (871 003 92) | 1 stk
+  vegg.takdrager |  | Takdrager 292, 2960 mm, med 600 | 292 × 2960 mm · 4 × 600 (871 003 92) | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E11: Rekke 4×3 arrangør, takdrager valgt bort 1`] = `
+"E11 · Rekke 4×3 arrangør, takdrager valgt bort · standvegger arrangør
+-- Vegger og bakrom
+  6115 | Støtteplate systemvegg (Fotplate 500 × 80 × 5 mm · frittstående vegg) | 3 stk = 360 | kost 139.32 | fast *
+arrangør 7650: 6120-9010 10
+sum 360 brutto 360 rabatt 0 dg -0.82 ukjent 0 ordrekost under DG —
+nøkkeltall areal 12 vegg 10 takdrager 0 tekstil 0 stolper 11 tid {"plukk":0.51,"vask":0.51,"transport":0.51,"montering":3.06,"demontering":2.04}
+fotplater [[2,0],[0,3],[4,3]]
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[4,1],[4,2],[4,3]]
+plukk:
+  vegg.stolper |  | Fotplate 750 med 795 | 1 × 750 (876 750 93) · 1 × 795 (876 745 92) | 3 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E12: Hjørne 6×4 utstiller, Bakrom m/dør, romvegg m/dør hevet 3080 1`] = `
+"E12 · Hjørne 6×4 utstiller, Bakrom m/dør, romvegg m/dør hevet 3080 · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 10 lm = 7650 | kost 2054.6 | fast
+  6120-9010 | Rammevegg m/plate, komplett hvit (Innervegg · RAL 9010) | 3 lm = 2295 | kost 616.38 | fast
+  6124-540 | Forhøyning systemvegg til 3080 mm (+540 mm) | 2 lm = 956 | kost 294.2 | sum
+  6110 | Takdrager 80 × 20 mm (2 lengder) | 10 lm = 1210 | kost 327.73 | fast *
+  6130 | Dør med overstykke · hvit (RAL 9010) | 1 stk = 2620 | kost 311.9 | fast *
+arrangør 0: 
+sum 14731 brutto 14731 rabatt 0 dg 0.72 ukjent 0 ordrekost under DG 516.166311848
+nøkkeltall areal 24 vegg 13 takdrager 10 tekstil 0 stolper 15 tid {"plukk":16.820000000000004,"vask":26.370000000000005,"transport":16.820000000000004,"montering":108.27,"demontering":70.68}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[0,2],[0,3],[0,4],[2,1],[2,2],[1,2],[6,4]]
+plukk:
+  vegg.dorer | 6130 | Dør med overstykke · hvit | 1 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 13 stk
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 476 mm · øvre felt | 2 stk
+  vegg.stolper |  | Stolpeskjøt 94, 540 mm, med 609 | 94 × 540 mm · 1 × 609 (871 037 92) · skjøtes oppå stolpen | 3 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 15 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 13 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 13 stk
+  vegg.skinner |  | Toppskinne 292, 960 mm, med 600 | 292 × 960 mm · 4 × 600 (871 003 92) · hevet vegg | 2 stk
+  vegg.takdrager |  | Takdrager 292, 5960 mm, med 600 | 292 × 5960 mm · 4 × 600 (871 003 92) | 1 stk
+  vegg.takdrager |  | Takdrager 292, 3960 mm, med 600 | 292 × 3960 mm · 4 × 600 (871 003 92) | 1 stk
+  vegg.dorer | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 406 mm · overstykke | 1 stk
+  vegg.dorer |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk
+  vegg.dorer |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) · overstykke | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E13: Rekke 6×3 utstiller, høy tekstil 4040 på bakvegg (ikke hevet) 1`] = `
+"E13 · Rekke 6×3 utstiller, høy tekstil 4040 på bakvegg (ikke hevet) · standvegger utstiller
+-- Vegger og bakrom
+  6120-9010 | Rammevegg m/plate, komplett hvit (Standvegg · RAL 9010) | 12 lm = 9180 | kost 2502.89 | fast
+  4300 | Vaieroppheng (høy tekstil) | 2 stk = 3140 | kost 381.14 | fast *
+  6110 | Takdrager 80 × 20 mm (1 lengde) | 6 lm = 726 | kost 160.56 | fast *
+-- Profilering
+  8000+8040 | Tekstilvegg 3960 × 4040 mm | 1 stk = 11748 | kost 5315.83 | sum
+arrangør 0: 
+sum 24794 brutto 24794 rabatt 0 dg 0.5 ukjent 0 ordrekost under DG 3944.6740398479997
+nøkkeltall areal 18 vegg 12 takdrager 6 tekstil 16.32 stolper 13 tid {"plukk":17.23,"vask":24.39,"transport":16.23,"montering":198.84,"demontering":111.66}
+fotplater []
+vaiere []
+takdragerstolper [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[0,2],[0,3],[6,1],[6,2],[6,3]]
+plukk:
+  vegg.plater | RAL 9010 | Lakkert HDF-plate 3 mm · Hvit | 976 × 2440 mm | 12 stk
+  vegg.stolper |  | Stolpe 94 med justeringsfot | 94 × 2490 mm · 1 × 700 (876 700 95) · 1 × M10x65 (896 232 95) | 13 stk
+  vegg.stolper |  | Vaieroppheng, V til taket | to punkter i taket på tvers av rammen, ett i rammens toppskinne | 2 stk
+  vegg.stolper |  | Gjennomgående øyebolt | Gjennomgående øyebolt (plassholder, uten art.nr) · gjennom rammens toppskinne | 2 stk
+  vegg.skinner |  | Toppskinne 92, 960 mm, med 600 | 92 × 960 mm · 2 × 600 (871 003 92) | 12 stk
+  vegg.skinner |  | Bunnskinne 91, 960 mm, med 600 | 91 × 960 mm · 2 × 600 (871 003 92) | 12 stk
+  vegg.takdrager |  | Takdrager 292, 5960 mm, med 600 | 292 × 5960 mm · 4 × 600 (871 003 92) | 1 stk
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 2 × 4040 · 2 × 3960 mm | 4 stk
+  prof.tekstil |  | Støttestag 90, 3960 mm, med 600 | 90 × 3960 mm · 2 × 600 (871 003 92) · til T1 | 1 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 4 stk
+  prof.tekstil | 876 520 22 | 520 · Universalbrakett / hyllebrakett | 1 stk
+  prof.tekstil |  | kobling-tbd · Kobling ramme mot stolpe (ikke bestemt) | 1 stk
+  prof.tekstil | T1 | Trykt tekstil | 4000 × 4080 mm inkl. bleed · Bak | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E14: Øy 8×6: tekstil-T, sider hvit/kundens/ingen 1`] = `
+"E14 · Øy 8×6: tekstil-T, sider hvit/kundens/ingen · standvegger utstiller
+-- Profilering
+  8000+8040+8041+8042 | Tekstilvegg 2960 × 2540 mm | 3 stk = 24131 | kost 10150.07 | sum | hel duk 5960 × 2540 mm hel over T1B og T2B
+arrangør 0: 
+sum 24131 brutto 24131 rabatt 0 dg 0.54 ukjent 0 ordrekost under DG —
+nøkkeltall areal 48 vegg 0 takdrager 0 tekstil 30.96 stolper 0 tid {"plukk":10.5,"vask":7.5,"transport":7.5,"montering":268,"demontering":134}
+fotplater []
+vaiere []
+takdragerstolper []
+ramme ft1 2960 × 2540 hjørner 00 føtter 200 stag  vaiere 0
+ramme ft3 2960 × 2540 hjørner 00 føtter 2760 stag  vaiere 0
+ramme ft2 2960 × 2540 hjørner 00 føtter 2760 stag  vaiere 0
+plukk:
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 6 × 2960 · 6 × 2540 mm | 12 stk
+  prof.tekstil | 873 074 22 | Stolpe 194 | 1 × 2540 mm | 1 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 12 stk
+  prof.tekstil | 876 740 92 | 740 · Fotplate 400 × 400 × 5 mm | 3 stk
+  prof.tekstil |  | bolt-m8-tbd · Gjennomgående bolt M8 (art.nr avklares) | 6 stk
+  prof.tekstil | 876 505 22 | 505 · Mutter M8 for standard kanal, med fjærkule | 6 stk
+  prof.tekstil | T1A | Hvit tekstil | 3000 × 2580 mm inkl. bleed · T1 frittstående, side A | 1 stk
+  prof.tekstil | T1B | Kundens tekstil | 5960 × 2540 mm synlig · T1 frittstående, side B, hel over stolpe 194 med T2B | 1 stk
+  prof.tekstil | T2A | Hvit tekstil | 3000 × 2580 mm inkl. bleed · T2 frittstående, side A | 1 stk
+  prof.tekstil | T3A | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T3 frittstående, side A | 1 stk
+  prof.tekstil | T3B | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T3 frittstående, side B | 1 stk"
+`;
+
+exports[`reference stands (calc test 17.12.2026) > E15: Øy 8×6: fri tekstil 3 m + 6560 inntil på innsats 1`] = `
+"E15 · Øy 8×6: fri tekstil 3 m + 6560 inntil på innsats · standvegger utstiller
+-- Disker og podier
+  6560 | Bardisk | 1 stk = 1320 | kost 257.66 | fast
+-- Profilering
+  8000+8040 | Tekstilvegg 2960 × 2540 mm | 1 stk = 10395 | kost 4906.62 | sum
+arrangør 0: 
+sum 11715 brutto 11715 rabatt 0 dg 0.47 ukjent 0 ordrekost under DG 1043.674039848
+nøkkeltall areal 48 vegg 0 takdrager 0 tekstil 15.48 stolper 0 tid {"plukk":5,"vask":5,"transport":5,"montering":97.75,"demontering":49.75}
+fotplater []
+vaiere []
+takdragerstolper []
+ramme ft1 2960 × 2540 hjørner 00 føtter 200,2760 stag  vaiere 0
+plukk:
+  disk.disker | 6560 | Bardisk | 1 stk
+  disk.disker | 876 700 95 | 700 · Innsats for 90-serien, M10 | Under disk over fotplate, uten settskrue: i stolpene på gulvet, ikke på platen | 3 stk
+  prof.tekstil | 873 805 22 | 43TX · Tekstilprofil | 2 × 2960 · 2 × 2540 mm | 4 stk
+  prof.tekstil | 871 045 92 | 617 · Vinkelkobling i kanal | 4 stk
+  prof.tekstil | 876 740 92 | 740 · Fotplate 400 × 400 × 5 mm | 2 stk
+  prof.tekstil | T1A | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T1 frittstående, side A | 1 stk
+  prof.tekstil | T1B | Trykt tekstil | 3000 × 2580 mm inkl. bleed · T1 frittstående, side B | 1 stk"
+`;
