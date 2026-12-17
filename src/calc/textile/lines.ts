@@ -150,17 +150,23 @@ export function textileWallLines(c: CalcContext): CalcLine[] {
   const bySize = new Map<string, { size: Size; faces: Face[] }>();
   const add = (size: Size, faces: Face[]) => bySize.set(size.name, { size, faces: [...(bySize.get(size.name)?.faces ?? []), ...faces] });
   for (const p of c.prod.pieces) add(sizeOf([p]), [p]);
-  // A fabric carried whole across a T (X23) is its own size
+  // A fabric carried whole across a T (X23) is its own line, on the quote under the frame that carries it, as a side of
+  // its own (Bjørn 17.12.2026: the frames are split, the fabric is not)
+  const whole: CalcLine[] = [];
   for (const f of c.prod.free) {
     const own = f.faces.filter((x) => !x.joined && !x.whole);
     if (own.length) add(sizeOf(f.faces), own);
-    for (const x of fabricsOf(f).filter((y) => y.whole)) add(sizeOf([x]), [x]);
+    for (const x of fabricsOf(f).filter((y) => y.whole)) {
+      const side = `${x.W} × ${x.H} mm hel over ${[x.pos, ...x.whole!.with].join(' og ')}`;
+      whole.push(...textileLines(c, [x], sizeOf([x]), { ...quoteOf(sizeOf(f.faces), false), whole: [side] }));
+    }
   }
   // Byggeregel X21: the textile on a door's leaf and header goes with the door on the quote
   const doors = new Map<string, Face[]>();
   for (const d of c.prod.doors) doors.set(String(d.top), [...(doors.get(String(d.top)) ?? []), ...d.faces]);
   return [
     ...[...bySize.values()].flatMap(({ size, faces }) => textileLines(c, faces, size)),
+    ...whole,
     ...[...doors].flatMap(([top, faces]) => textileLines(c, faces, { name: `dør ${top}` }, doorQuote(c, Number(top), false), Number(top))),
   ];
 }

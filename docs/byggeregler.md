@@ -981,7 +981,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   **Hel duk over T** (Bjørn 9.12.2026): deler en T en tosidig vegg, går duken på siden bort fra T-en hel over begge
   rammene og stolpen, så veggen ikke ser delt ut. Den monteres som vanlig; bare gummilisten som er sydd på duken klippes
   40 mm oppe og nede der duken krysser stolpen og ikke treffer noe spor. Det er én duk med én trykkfil og én størrelse
-  på tilbudet og i arbeidsordren (på den første rammens flate, «hel over stolpe 194 med T2B»); rammene er som før.
+  i arbeidsordren (på den første rammens flate, «hel over stolpe 194 med T2B»); rammene er som før. På tilbudet står
+  duken under tilbudslinjen til rammen som bærer den, som en egen side: «Hel duk: 3960 × 2540 mm hel over T1B og T2B»
+  (Bjørn 17.12.2026: rammene er delt, duken er det ikke), aldri som en linje alene.
   Gjelder når dukene har samme fyll, motiv og høyde, og bare når grenen står på én side (ikke i et kryss). Ingen
   maksimal lengde: duker sys sammen til ønsket størrelse. Ligger flere T-er på samme side etter hverandre, går duken
   hel over alle.
