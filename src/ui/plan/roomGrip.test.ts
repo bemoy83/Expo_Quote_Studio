@@ -6,7 +6,7 @@ import { addRoom, closeRooms, RECT_SIDE } from '../../domain/rooms'
 import { rooms } from '../../domain/areas'
 import { DOOR } from '../../catalog/defaultCatalog'
 import type { Variant } from '../../domain/types'
-import { rules } from '../env'
+import { current } from '../grunnlag'
 import { mm } from './dims'
 import { dragGrip, gripsOf, gripWith, keptFor } from './grips'
 
@@ -20,7 +20,7 @@ function lager(): { v: Variant; id: string } {
       { id: 'lt', from: [1, 3], to: [1, 1] },
     ],
   }
-  const r = placeTextileDoor(b, rules, 'fr', [2.5, 3])
+  const r = placeTextileDoor(b, current().rules, 'fr', [2.5, 3])
   if ('error' in r) throw new Error(r.error.kode)
   const v = closeRooms(b, r.v)!.v
   return { v, id: v.rooms[0].id }

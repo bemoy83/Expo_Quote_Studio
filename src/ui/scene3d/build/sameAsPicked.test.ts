@@ -8,7 +8,7 @@ import { calc } from '../../../calc/calc'
 import { fromVariant } from '../../../calc/bom/fromVariant'
 import { parse } from '../../../persistence/file'
 import { standWallTerms } from '../../../domain/variant'
-import { grunnlag, rules } from '../../env'
+import { current } from '../../grunnlag'
 import { build, type Tag } from '../build'
 
 const TEXTS = import.meta.glob<string>('../../../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true })
@@ -18,8 +18,8 @@ describe.each(Object.keys(TEXTS).sort().map((f) => [f.replace(/.*\//, ''), f]))(
   if (!read.ok) throw new Error(read.error.kode)
   const { sketch } = read
   it.each(sketch.variants.map((v) => [v.name, v] as const))('variant %s: 3D draws what is picked', (_, v) => {
-    const res = calc(v, grunnlag, standWallTerms(sketch.project))
-    const s = fromVariant(v, rules)
+    const res = calc(v, current().grunnlag, standWallTerms(sketch.project))
+    const s = fromVariant(v, current().rules)
     const meshes: THREE.Mesh[] = []
     build(v, res).traverse((o) => meshes.push(o as THREE.Mesh))
     const n = (name: string, layer?: string) => meshes.filter((m) => m.geometry?.name === name && (!layer || (m.userData as Tag).layer === layer)).length

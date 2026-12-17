@@ -12,7 +12,7 @@ import type { Wall } from '../../../domain/types'
 import type { FaceSide } from '../../../domain/faces'
 import { physicalEnds } from '../../../domain/walls'
 import { moduleCount, moduleStart } from '../../../domain/grid'
-import { rules } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { INK_MUTED } from '../../colors'
 import { Chain } from '../DimChain'
 import { EM, sizePx, textPx, type PlanScale } from '../planScale'
@@ -24,6 +24,7 @@ import { elevationHeading } from './face'
 const HEAD_FONT = 11.5
 
 export function ElevationDims({ w, s, name, L, H, posts, items, leaders, top, width, right, sc, fields, fieldCc, shelves = [], above = 0, headroom = above }: { w: Wall; s: FaceSide; name: string; L: number; H: number; /** Post centres along the wall, when another wall split a module (V10); else every module's start. */ posts?: number[]; items: ElevationItem[]; leaders: Leader[]; top: number; width: number; /** The drawing's right edge, x: a leader text that would run past it goes to the left of its line. */ right: number; sc: PlanScale; /** Print being laid on the wall: where each plate field starts, for its lysmål. */ fields?: number[]; /** Each field's module c/c, m (a whole one where none). */ fieldCc?: number[]; /** Shelves on the face, a height chain per felt. */ shelves?: ShelfChain[]; /** How far a raise goes over the wall's top, m (V18): the height chain goes on to it. */ above?: number; /** Room drawn over the wall's top, m (the raise and its wire marks): the leaders over the wall stand over it. */ headroom?: number }) {
+  const { rules } = useGrunnlag()
   const px = (n: number) => sizePx(sc, n)
   const head = elevationHeading(w, s, name)
   // Post centres, as seen from the face: each module's start (a fence's 2000, V26; a shorter last module, V1), and where

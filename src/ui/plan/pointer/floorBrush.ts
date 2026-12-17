@@ -4,7 +4,7 @@ import { CELL } from '../../../domain/grid'
 import { floorAction, type FloorAction, type FloorBrushSize } from '../../../domain/floor/brush'
 import { type Rect, standCells } from '../../../domain/floor/tiles'
 import type { Variant } from '../../../domain/types'
-import { idx } from '../../env'
+import { current } from '../../grunnlag'
 import type { Brush, Tool } from '../../tools'
 import type { P } from './types'
 
@@ -15,7 +15,7 @@ export interface FloorPen {
 }
 
 // Rolled floor (engangsteppe) is laid in lanes one roll wide
-export const rollWidthOf = (brush: Brush | null) => (brush?.kind === 'floor' ? idx.byArtnr.get(brush.product)?.product.roll : undefined)
+export const rollWidthOf = (brush: Brush | null) => (brush?.kind === 'floor' ? current().idx.byArtnr.get(brush.product)?.product.roll : undefined)
 
 /** The carpet brush: engangsteppe is laid by the engine, an area dragged or the free floor clicked. */
 export const isCarpetFill = (tool: Tool, brush: Brush | null) => !!rollWidthOf(brush) && tool === 'brush'

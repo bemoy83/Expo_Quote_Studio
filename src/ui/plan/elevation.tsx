@@ -11,7 +11,7 @@ import { ALU, ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR, SURFAC
 import { NOTE_ICON, NOTE_PILL, noteAngle, textileNote, type TextileNote } from '../textileNote'
 import { standardPost, wallHeight } from '../../rules/rules'
 import { EM, textPx } from './planScale'
-import { rules } from '../env'
+import { current, useGrunnlag } from '../grunnlag'
 import { Print } from './drawerParts'
 import type { RaisedFelt } from './raiseDrawing'
 
@@ -19,6 +19,7 @@ import type { RaisedFelt } from './raiseDrawing'
 /** One plate of the wall drawing from `at` along the wall, `cc` long: the plate between its posts and the top and bottom
  *  rails. `x(a, b)`: where the stretch a–b starts in the drawing. */
 export function Plate({ at, cc, fill, x, H, wall }: { at: number; cc: number; fill: string; x: (a: number, b: number) => number; H: number; wall?: { top?: number } }) {
+  const { rules } = useGrunnlag()
   const f = felt(rules, at, cc, wall)
   return (
     <g>
@@ -34,6 +35,7 @@ export function Plate({ at, cc, fill, x, H, wall }: { at: number; cc: number; fi
  * rail): each raised felt's plate and its 292 top rail, and the 94 joined onto the posts. Lengths in m.
  */
 export function Raise({ felts, posts, wires = [], x }: { felts: RaisedFelt[]; posts: { x: number; len: number }[]; wires?: { x: number; len: number }[]; x: (a: number, b: number) => number }) {
+  const { rules } = useGrunnlag()
   const { post } = rules.wall
   const base = standardPost()
   // Heights over the joint from the section the calc built (V20, V25): the 292 on top, or 91 over the joint and 92 on top
@@ -73,6 +75,7 @@ const WIRE_R = 0.1
 /** System wall posts at each x, on an adjustable foot, or on a foot plate 750 where the wall stands free (`plated`,
  *  Byggeregel S2): the plate seen end on across the wall, the post on its 795 without a foot. */
 export function Posts({ xs, H, plated = [] }: { xs: number[]; H: number; plated?: readonly number[] }) {
+  const { rules } = useGrunnlag()
   const { post, feet } = rules.wall
   const plate = RECIPES.wall.support.foot
   const on = (x: number) => plated.some((p) => Math.abs(p - x) < 1e-6)
@@ -106,6 +109,7 @@ const PLATE_H = 0.03
  * drawing. `print`: foil over the door, drawn on the header and on the leaf.
  */
 export function Opening({ x, H, plate, door, print }: { x: number; H: number; plate: SVGProps<SVGRectElement>; door?: { color: string; hinge: number; free: number }; print?: { header: ReactNode; leaf: ReactNode } }) {
+  const { rules } = useGrunnlag()
   const { post, profile } = rules.wall
   const lv = doorLevels(rules)
   const { leaf: win, frame } = doorWindows(rules)
@@ -142,6 +146,7 @@ const LOCK = '#1d1e20'
  * dashed; `splices`: x where the rails are spliced, marked across them. `u`: metres per screen pixel, for the note.
  */
 export function TextileFace({ x, y, w, h, m, fill, u, braces = [], splices = [] }: { x: number; y: number; w: number; h: number; m?: Motif; fill: TextileFill; u: number; braces?: number[]; splices?: number[] }) {
+  const { rules } = useGrunnlag()
   const fr = rules.textile.depth
   const note = textileNote(fill, !!m)
   return (
@@ -216,7 +221,7 @@ export function ShelfFront({
   u,
   on,
   grip,
-  width = rules.shelf.board.width,
+  width = current().rules.shelf.board.width,
   brackets,
   ...rest
 }: {
@@ -231,6 +236,7 @@ export function ShelfFront({
   /** The brackets under it as spans in drawing x, m; by default one in each post. */
   brackets?: [number, number][]
 } & SVGProps<SVGGElement>) {
+  const { rules } = useGrunnlag()
   const { thickness } = rules.shelf.board
   const t = Math.max(thickness, 3 * u)
   const z = H - y

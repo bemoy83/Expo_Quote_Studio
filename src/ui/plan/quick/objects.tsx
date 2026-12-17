@@ -1,7 +1,7 @@
 // Møbel by use (Bjørn 14.11.2026): Pensel is one button per furniture set (Møte, Lounge, Mingle) with the set seen from
 // above, and «Enkelt» with the piece behind it; Tilpasset with a single piece in hand picks which piece.
 import { productWith, shortName } from '../../../catalog/lookup'
-import { catalog } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { setContents, setInHand, singlePen, singles, penSets } from '../../furniturePen'
 import { ObjectThumb } from '../../panel/ProductRow'
 import type { Brush } from '../../tools'
@@ -10,6 +10,7 @@ import { QBtn, Sep } from './parts'
 import type { QuickCtx } from './types'
 
 export function ObjectPicks({ p, head, more, is }: QuickCtx) {
+  const { catalog } = useGrunnlag()
   const { onPick, brush } = p
   const products = catalog.products
   const picks = p.picks.object ?? {}

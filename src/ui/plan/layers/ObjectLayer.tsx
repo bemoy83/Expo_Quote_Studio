@@ -15,7 +15,7 @@ import type { Crop } from '../../../domain/print'
 import { findMotif } from '../../motifs'
 import { Print } from '../drawerParts'
 import { BLOCK, INK } from '../../colors'
-import { idx, place, plateColor, productOf } from '../../env'
+import { current, plateColor, productOf, useGrunnlag } from '../../grunnlag'
 import { linePx, usePlanScale } from '../planScale'
 import type { PlanState } from '../nextArea'
 import type { LayerCtx, Part, PartGroup } from './parts'
@@ -40,10 +40,10 @@ export function objectParts({ v, bad }: PlanState, { gone, hatch, sc }: LayerCtx
   // A piece of a furniture set chosen: its whole set has the halo, as it moves and turns as one (Bjørn 14.11.2026)
   const chosenSet = v.objects.find((o) => o.id === selection.objectId)?.set
   const parts: Part[] = v.objects.flatMap((o) => {
-    const f = objectFootprint(place, o)
+    const f = objectFootprint(current().place, o)
     const counter = productOf(o.product)?.counter
     // A counter in its plates' colour (K6), other furniture in its own
-    const col = counter ? plateColor(counterRal(o)) : (idx.byArtnr.get(o.product)?.variant.color ?? 'oklch(0.3 0.004 250)')
+    const col = counter ? plateColor(counterRal(o)) : (current().idx.byArtnr.get(o.product)?.variant.color ?? 'oklch(0.3 0.004 250)')
     if (!f) return []
     const isBad = bad.has(o.id)
     const sel = selection.objectId === o.id || (!!chosenSet && o.set === chosenSet)
@@ -93,6 +93,7 @@ export function objectParts({ v, bad }: PlanState, { gone, hatch, sc }: LayerCtx
  * wider than it is: each is twice as wide and clipped to the counter.
  */
 function CounterShape({ o, fill, stroke, bad, sel, gone, opacity, motifs }: { o: PlacedObject; fill: string; stroke: string; bad: boolean; sel: boolean; gone: string | null; opacity?: number; motifs?: Motif[] }) {
+  const { place } = useGrunnlag()
   const sc = usePlanScale()
   const clip = `counter${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const boxes = objectBoxes(place, o)

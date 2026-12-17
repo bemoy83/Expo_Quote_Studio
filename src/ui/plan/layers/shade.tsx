@@ -13,7 +13,7 @@ import { wallTextiles } from '../../../domain/textile/mounts'
 import type { Point, Variant } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
 import { INK } from '../../colors'
-import { place, rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { PlanScale } from '../planScale'
 import { beamBody, printBand, printOffset, textileOffset, textileWidth, wallWidth } from '../planStyle'
 import type { PlanSelection } from '../selection'
@@ -29,7 +29,7 @@ export function shadeOf(v: Variant, mods: readonly BuiltModule[], sc: PlanScale,
   const om = picked.openingId ? mods.find((m) => m.opening?.id === picked.openingId) : undefined
   if (om) return band(om.a, om.b, wallWidth(sc))
   const ib = picked.beamId ? (v.innerBeams ?? []).find((b) => b.id === picked.beamId) : undefined
-  if (ib) return band(ib.from, ib.to, beamBody(sc, rules.beam.thickness))
+  if (ib) return band(ib.from, ib.to, beamBody(sc, current().rules.beam.thickness))
   // Engangsteppe: the whole fill, or the lane on its own
   if (picked.fill) return cells(fillTilesOf(v, picked.fill))
   const lane = picked.lane ? laneAt(v, picked.lane.i, picked.lane.j) : undefined
@@ -43,11 +43,11 @@ export function shadeOf(v: Variant, mods: readonly BuiltModule[], sc: PlanScale,
   const ft = picked.textileId ? v.textiles.find((x) => x.id === picked.textileId) : undefined
   if (ft) return band(ft.from, ft.to, textileWidth(sc))
   const sh = picked.shelfId ? shelvesOf(v).find((x) => x.id === picked.shelfId) : undefined
-  const sb = sh && shelfBox(v, rules, sh)
+  const sb = sh && shelfBox(v, current().rules, sh)
   if (sb) return <rect x={sb.x0} y={sb.y0} width={sb.x1 - sb.x0} height={sb.y1 - sb.y0} fill={INK} fillOpacity={opacity} />
   const o = picked.objectId ? v.objects.find((x) => x.id === picked.objectId) : undefined
   // One shade over what it covers (an L's pieces overlap in the corner)
-  const boxes = o ? objectBoxes(place, o) : []
+  const boxes = o ? objectBoxes(current().place, o) : []
   if (boxes.length)
     return (
       <g opacity={opacity}>
@@ -60,7 +60,7 @@ export function shadeOf(v: Variant, mods: readonly BuiltModule[], sc: PlanScale,
   const f = picked.foilId ? v.foils.find((x) => x.id === picked.foilId) : undefined
   const fw = f && v.walls.find((x) => x.id === f.wallId)
   if (f && fw) {
-    const [from, to] = foilSpan(v, rules, f)
+    const [from, to] = foilSpan(v, current().rules, f)
     const [a, b] = faceSegment(fw, sideOf(v, f), from, to, printOffset(sc))
     return band(a, b, printBand(sc))
   }

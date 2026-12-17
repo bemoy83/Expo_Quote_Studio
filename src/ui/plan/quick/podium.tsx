@@ -3,7 +3,7 @@
 import { RotateCw } from 'lucide-react'
 import { heightName, outerHeight } from '../../../domain/podiums'
 import { stockByArtnr } from '../../../domain/podiumStock'
-import { artnrName, catalog, idx } from '../../env'
+import { artnrName, useGrunnlag } from '../../grunnlag'
 import { fineApplies, funcOf, penFuncs, penHeights, stockFor, turnApplies, turned, withFunc, withHeight } from '../../podiumPen'
 import type { Brush } from '../../tools'
 import { ralSwatches } from '../swatches'
@@ -12,6 +12,7 @@ import { FinBtn, Palette, QBtn, Sep } from './parts'
 import type { QuickCtx } from './types'
 
 export function PodiumPicks({ p, head, more, brush }: Omit<QuickCtx, 'is'> & { brush: Extract<Brush, { kind: 'podium' }> }) {
+  const { catalog, idx } = useGrunnlag()
   const { onPick } = p
   const { ral } = brush
   const func = funcOf(brush)

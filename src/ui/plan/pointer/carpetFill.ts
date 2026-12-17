@@ -1,7 +1,7 @@
 // The carpet brush (rolled floor): drag an area and the engine lays it the cheapest way on release; a click recolours
 // the lane under it or fills the free floor (carpetClick).
 import { carpetClick, fillCarpet } from '../../../domain/floor/rollFill'
-import { pricing } from '../../env'
+import { current } from '../../grunnlag'
 import { rectOf } from './floorBrush'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
 
@@ -23,8 +23,8 @@ export const carpetFill: DragHandlers<'carpetFill'> = {
     c.setFillRect(null)
     if (brush?.kind !== 'floor' || !rollWidth) return
     const product = brush.product
-    if (!d.moved) return c.onEdit((x) => carpetClick(x, product, rollWidth, pricing.carpet, [d.from.i, d.from.j]))
+    if (!d.moved) return c.onEdit((x) => carpetClick(x, product, rollWidth, current().pricing.carpet, [d.from.i, d.from.j]))
     const rect = rectOf(d.from, c.floor.cellOf(q))
-    c.onEdit((x) => fillCarpet(x, product, rollWidth, pricing.carpet, rect))
+    c.onEdit((x) => fillCarpet(x, product, rollWidth, current().pricing.carpet, rect))
   },
 }

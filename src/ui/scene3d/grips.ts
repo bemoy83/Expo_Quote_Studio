@@ -13,7 +13,7 @@ import { outerHeight } from '../../domain/podiums'
 import type { Built } from '../../calc/built'
 import type { Part } from '../../domain/joints'
 import { wallHeight } from '../../rules/rules'
-import { place } from '../env'
+import { current } from '../grunnlag'
 import { gripsOf, gripWith, type GripOn, type PlanGrip } from '../plan/grips'
 import { heightGripsOf, sameHeightOn, type HeightOn } from '../plan/heightGrips'
 import type { Point } from '../../domain/types'
@@ -79,7 +79,7 @@ function objectTop(v: Variant, id: string): number {
   const o = v.objects.find((x) => x.id === id)
   if (!o) return 0
   if (isPodium(o)) return outerHeight(Math.max(...o.sections.map((s) => s.h))) / 1000
-  return objectFootprint(place, o)?.h ?? 0
+  return objectFootprint(current().place, o)?.h ?? 0
 }
 
 /** Model point at height y → world. */

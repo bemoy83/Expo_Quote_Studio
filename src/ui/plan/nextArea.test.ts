@@ -14,7 +14,7 @@ import { createVariant } from '../../domain/variant';
 import { builtModules } from '../../domain/walls';
 import { parse } from '../../persistence/file';
 import { editResult } from '../edits';
-import { catalog, grunnlag, place, rules } from '../env';
+import { current } from '../grunnlag';
 import { withRules } from '../../calc/grunnlag';
 import { beamParts } from './layers/BeamLayer';
 import { objectParts } from './layers/ObjectLayer';
@@ -32,9 +32,9 @@ const sketch = (name: string): Variant => {
   if (!r.ok) throw new Error(r.error.kode);
   return r.sketch.variants[0];
 };
-const state = (v: Variant, r = rules): PlanState => ({ v, res: calc(v, withRules(grunnlag, r)), mods: builtModules(v), bad: conflicts(v, place) });
+const state = (v: Variant, r = current().rules): PlanState => ({ v, res: calc(v, withRules(current().grunnlag, r)), mods: builtModules(v), bad: conflicts(v, current().place) });
 /** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
-const AIR10 = { ...rules, textile: { ...rules.textile, inFrame: { ...rules.textile.inFrame, air: 10 } } };
+const AIR10 = { ...current().rules, textile: { ...current().rules.textile, inFrame: { ...current().rules.textile.inFrame, air: 10 } } };
 const ctx: LayerCtx = { gone: () => false, hatch: 'none', sc: { u: 0.01, lw: 1, detail: 'full' }, uid: 't' };
 const opts = { selection: {}, dim: () => 1, tool: 'select' as const, off: () => false };
 const layers = (s: PlanState): PartGroup[] =>
@@ -46,11 +46,11 @@ const has = (xs: string[], part: string) => xs.some((x) => x.endsWith(`/${part}`
 /** A corner stand 4 × 3 with textile on both its stand walls (left and back). */
 const dressed = (): Variant => {
   let v = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
-  for (const w of v.walls) for (const s of [1, -1] as const) for (const at of [0.5, 1.5, 2.5, 3.5]) v = addTextile(v, rules, w.id, s, at)?.v ?? v;
+  for (const w of v.walls) for (const s of [1, -1] as const) for (const at of [0.5, 1.5, 2.5, 3.5]) v = addTextile(v, current().rules, w.id, s, at)?.v ?? v;
   return v;
 };
 const stroke = (v: Variant, a: [number, number], b: [number, number]) => {
-  const r = drawTextile(v, rules, a, b, { x: a[0], y: a[1] });
+  const r = drawTextile(v, current().rules, a, b, { x: a[0], y: a[1] });
   if ('error' in r) throw new Error(r.error.kode);
   return editResult(v, () => r.v, undefined);
 };
@@ -80,14 +80,14 @@ describe('what the preview dims', () => {
     const o = v.objects[0];
     const x = Math.round(o.x);
     const next = paintWalls(v, [x, 0], [x, v.stand.depth]);
-    const hit = conflicts(next, place).size > conflicts(v, place).size;
+    const hit = conflicts(next, current().place).size > conflicts(v, current().place).size;
     expect(changed(v, next).some((k) => k.startsWith('4:'))).toBe(hit);
   });
 
   it('a carpet tile laid over others: only the cells it covers', () => {
     const v = sketch('01-hjorne-arrangor');
     const product = v.floor.tiles.length ? v.floor.tiles[0].product : 'x';
-    const other = catalog.products.find((p) => p.tiles && p.variants.some((x) => x.artnr !== product))!;
+    const other = current().catalog.products.find((p) => p.tiles && p.variants.some((x) => x.artnr !== product))!;
     const artnr = other.variants.find((x) => x.artnr !== product)!.artnr;
     const act = floorAction(v, { x: 2.4, y: 2.4, size: { w: 2, h: 2 }, product: artnr, anchor: null });
     const area = floorDiff(v, applyFloor(v, act, artnr)).clip.reduce((s, b) => s + (b.x1 - b.x0 - 0.04) * (b.y1 - b.y0 - 0.04), 0);

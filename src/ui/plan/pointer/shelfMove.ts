@@ -4,7 +4,7 @@
 // A plain click selects as any click does.
 
 import { placeShelves } from '../../../domain/shelves/edit'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { DragHandlers } from './types'
 import { goneFrom } from './moved'
 
@@ -13,7 +13,7 @@ export const shelfMove: DragHandlers<'shelfMove'> = {
     if (!goneFrom(d, q, 0.15, c.onCheckpoint)) return
     const h = c.hits.faceHit(q, 0.6)
     if (!h) return
-    const r = placeShelves(d.v0, rules, d.ids, d.anchor, { wallId: h.w.id, s: h.s, module: h.module }, d.copy)
+    const r = placeShelves(d.v0, current().rules, d.ids, d.anchor, { wallId: h.w.id, s: h.s, module: h.module }, d.copy)
     const a = d.v0.shelves?.find((x) => x.id === d.anchor)
     const home = a && h.w.id === a.wallId && h.module === a.module && h.s === d.start.side
     if (r) {

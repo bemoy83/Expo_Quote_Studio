@@ -10,7 +10,7 @@ import { linePx, sizePx, usePlanScale, type PlanScale } from '../planScale'
 import type { PlanState } from '../nextArea'
 import type { Part, PartGroup, LayerCtx } from './parts'
 import { BEAM_FILL, beamBody, beamDash, footDash, footStroke, HALO, HALO_OPACITY, haloWidth, postSize } from '../planStyle'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { Point as P } from '../../../domain/types'
 import type { Layer } from '../../tools'
 import type { PlanSelection } from '../selection'
@@ -26,7 +26,7 @@ import type { Segment } from '../../../domain/ends'
 export function beamParts({ v, res }: PlanState, { gone, hatch, sc }: LayerCtx, { selection, dim, measured }: { selection: PlanSelection; dim: (...layers: Layer[]) => number; measured?: string | true }): PartGroup[] {
   const goneBeam = (v.innerBeams ?? []).find((b) => gone('beam', b.id))
   const ps = postSize(sc)
-  const body = beamBody(sc, rules.beam.thickness)
+  const body = beamBody(sc, current().rules.beam.thickness)
   const { along: fa, across: fd } = RECIPES.wall.support.foot
   return [
     {
@@ -101,7 +101,7 @@ export function BeamStroke({ a, b, body }: { a: P; b: P; body: number }) {
  *  and the stand's own measures and inside the work order's plan. */
 function offsetMeasures(v: Variant, res: CalcResult, sc: PlanScale, id?: string): Part[] {
   const centre: Point = [v.stand.width / 2, v.stand.depth / 2]
-  const clear = beamBody(sc, rules.beam.thickness) / 2 + sizePx(sc, DIM_NEAR)
+  const clear = beamBody(sc, current().rules.beam.thickness) / 2 + sizePx(sc, DIM_NEAR)
   return beamOffsets(v, res, id).map((o) => {
     const hz = Math.abs(o.from[1] - o.to[1]) < 1e-6
     const k = hz ? 1 : 0

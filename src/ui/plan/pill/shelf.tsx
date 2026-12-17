@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Copy, Layers, MoveVertical, Plus } from 'lucide-react'
 import { offRow, shelvesIn } from '../../../domain/shelves/model'
 import { Segmented } from '../../controls'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { mm } from '../../format'
 import { QBtn, Sep } from '../quick/parts'
 import type { Chosen } from '../selection'
@@ -18,7 +18,7 @@ export function shelfPill(p: PillActions, c: Extract<Chosen, { kind: 'shelf' }>,
   const { n, row, what } = a
   const go = a.move
   const stack = shelvesIn(v, H.wallId, H.module, s)
-  const step = rules.shelf.step
+  const step = current().rules.shelf.step
   return {
     name: n > 1 ? 'Hyllerad' : 'Hylle',
     meta: [
@@ -38,7 +38,7 @@ export function shelfPill(p: PillActions, c: Extract<Chosen, { kind: 'shelf' }>,
             go({ y }, `${what} kan ikke stå på ${mm(y)} her`)
             heights.set(false)
           }}
-          options={rules.shelf.heights.map((h) => ({ value: h, title: `${mm(h)} mm fra gulvet`, label: <span className="num">{mm(h)}</span> }))}
+          options={current().rules.shelf.heights.map((h) => ({ value: h, title: `${mm(h)} mm fra gulvet`, label: <span className="num">{mm(h)}</span> }))}
         />
         <Sep />
         <QBtn title="Tilbake til Ned og Opp" label="Tilbake" onClick={() => heights.set(false)}>

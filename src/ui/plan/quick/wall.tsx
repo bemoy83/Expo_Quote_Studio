@@ -4,7 +4,7 @@
 // with an opening in hand; then a bakrom to add.
 import { Blinds, BrickWall, Box, DoorClosed, Fence } from 'lucide-react'
 import { shortName } from '../../../catalog/lookup'
-import { catalog } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { standardTop, wallFeet, wallTops } from '../../../rules/rules'
 import type { Brush } from '../../tools'
 import { openingLabel, openingPen, openingProducts, openingShown, penColour, withColour, withOpening, type WallPen } from '../../wallPen'
@@ -15,6 +15,7 @@ import type { QuickCtx } from './types'
 const isWallPen = (b: Brush | null): b is WallPen => b?.kind === 'wall' || b?.kind === 'opening' || b?.kind === 'beam'
 
 export function WallPicks({ p, head, more }: QuickCtx) {
+  const { catalog } = useGrunnlag()
   const { onPick } = p
   const brush: WallPen = isWallPen(p.brush) ? p.brush : { kind: 'wall', ral: p.wallRal }
   const picks = p.picks.wall ?? {}

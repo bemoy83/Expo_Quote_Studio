@@ -23,8 +23,7 @@ import { CostBasisPage } from './costbasis/CostBasisPage'
 import { BASIS_EVENT } from './costbasis/link'
 import { IconButton, Toast } from './controls'
 import { download } from './download'
-import { catalog, costBasis, idx, place, plateColor, pricing, productOf } from './env'
-import { useGrunnlag } from './grunnlag'
+import { current, plateColor, productOf, useGrunnlag } from './grunnlag'
 import { hint, HINT_3D } from './hints'
 import { motifLibrary, readMotif } from './motifs'
 import { NameTip } from './NameTip'
@@ -60,15 +59,15 @@ const Scene3DPreview = lazy(() => import('./scene3d/Scene3DPreview').then((m) =>
 
 function exampleSketch(): Sketch {
   let v: Variant = fillFloor(r2(), '5903')
-  v = addObject(v, place, '5276', 4, 2.7) ?? v
-  v = addObject(v, place, '5186', 3.3, 2.7) ?? v
-  v = addObject(v, place, '5186', 4.7, 2.7) ?? v
+  v = addObject(v, current().place, '5276', 4, 2.7) ?? v
+  v = addObject(v, current().place, '5186', 3.3, 2.7) ?? v
+  v = addObject(v, current().place, '5186', 4.7, 2.7) ?? v
   return { ...newSketch(), variants: [v] }
 }
 
 export default function App() {
   // The grunnlag in use: a new one (product list, assumptions, kostgrunnlag) re-renders the app and calculates anew
-  const { grunnlag } = useGrunnlag()
+  const { catalog, costBasis, grunnlag, idx, pricing } = useGrunnlag()
   const [state, dispatch] = useReducer(reduce, undefined, () => initState(loadSketch() ?? exampleSketch()))
   const { sketch, current } = state
   const v = sketch.variants[current]
@@ -195,8 +194,8 @@ export default function App() {
   const [loads, setLoads] = useState(0)
   const change = usePriceChange(res.sum, `${loads}:${current}`)
   // The plan and the kalkyle point at each other through the position numbers (ui/calc/link.ts)
-  const pos = useMemo(() => positionsOf(v, res, catalog), [v, res])
-  const chosen = useMemo(() => chosenLines(selection, pos, res.built.mods, res.groups, catalog), [selection, pos, res])
+  const pos = useMemo(() => positionsOf(v, res, catalog), [v, res, catalog])
+  const chosen = useMemo(() => chosenLines(selection, pos, res.built.mods, res.groups, catalog), [selection, pos, res, catalog])
   const others = sketch.variants
     .filter((_, i) => i !== current)
     .map((x) => {

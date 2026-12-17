@@ -3,7 +3,7 @@ import { foilCenter } from '../../../domain/decor'
 import { doorWindows } from '../../../domain/doors'
 import { cropWindow, onDoorPart, plateCrop } from '../../../domain/print'
 import { pointAlong } from '../../../domain/grid'
-import { productOf, rules } from '../../env'
+import { current, productOf } from '../../grunnlag'
 import { findMotif } from '../../motifs'
 import { sideOf } from '../../../domain/faces'
 import { cropMaterial, printMaterial } from './motifs'
@@ -17,12 +17,12 @@ export function buildDecor(c: BuildContext) {
     const w = v.walls.find((x) => x.id === f.wallId)
     if (!w) continue
     const s = sideOf(v, f)
-    const c = foilCenter(v, rules, f)
+    const c = foilCenter(v, current().rules, f)
     const m = findMotif(opts.motifs, f.motif)
     const glow = selectGlow(sel.foilId === f.id)
     const tag: Tag = { layer: 'foil', pick: { wallId: w.id, foilId: f.id } }
     const blank = mat('foil', FABRIC, { roughness: 0.6, ...glow })
-    const face = s * (rules.wall.profile.thickness / 2 + 0.002)
+    const face = s * (current().rules.wall.profile.thickness / 2 + 0.002)
     // A print on the upper felt (V20) is over the door, not on it
     const onDoor = !f.upper && doorAt.has(`${f.wallId}|${f.module}`)
     if (!f.full || (!f.crop && !onDoor)) {
@@ -45,7 +45,7 @@ export function buildDecor(c: BuildContext) {
     }
     // Door: the picture shows through the header plate between its rails and the leaf plate inside its 292 frame
     // (lysåpning); rails and frame hide their strip of it. The leaf plate sits in the middle of the 20 mm frame.
-    const { header, leaf } = doorWindows(rules)
+    const { header, leaf } = doorWindows(current().rules)
     // One picture over both, or a print on one of them (the brush)
     if (onDoorPart(f, 'header')) band(header.y0, header.y1, header.w, face)
     if (onDoorPart(f, 'leaf')) band(leaf.y0, leaf.y1, leaf.w, s * (0.0015 + 0.001))

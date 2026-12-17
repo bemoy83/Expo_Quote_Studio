@@ -6,12 +6,12 @@ import { addFreeTextile } from '../domain/textile/free';
 import { freeTextiles } from '../domain/textile/mounts';
 import type { CounterSection, Point, Variant } from '../domain/types';
 import { createVariant } from '../domain/variant';
-import { rules } from './env';
+import { current } from './grunnlag';
 import { editNote, guarded, ratioFor, refused } from './edits';
 import { setTextileSize } from '../domain/textile/edit';
 
 const draw = (a: Point, b: Point) => (v: Variant) => {
-  const r = addFreeTextile(v, rules, a, b);
+  const r = addFreeTextile(v, current().rules, a, b);
   return 'error' in r ? v : r.v;
 };
 
@@ -52,10 +52,10 @@ describe('what the neighbour rule does by itself (N1)', () => {
   it('a textile raised over 2540 by a neighbour turns white toward them, and the toast says so', () => {
     const v = draw([1, 0.5], [4, 0.5])(createVariant('A', { width: 6, depth: 3, type: 'row' }));
     const id = freeTextiles(v)[0].id;
-    const tall = (x: Variant) => setTextileSize(x, rules, id, { height: 3.04 });
+    const tall = (x: Variant) => setTextileSize(x, current().rules, id, { height: 3.04 });
     expect(editNote(v, tall, ratioFor([]))).toMatch(/hvit duk/);
     expect(freeTextiles(guarded(v, tall, ratioFor([])))[0].b?.fill).toBe('white');
     // At the standard height nothing changes by itself
-    expect(editNote(v, (x) => setTextileSize(x, rules, id, { height: 2.4 }), ratioFor([]))).toBeNull();
+    expect(editNote(v, (x) => setTextileSize(x, current().rules, id, { height: 2.4 }), ratioFor([]))).toBeNull();
   });
 });

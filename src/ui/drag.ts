@@ -11,7 +11,7 @@ import { settleAll, settleObject } from '../domain/objects'
 import { moveRoom } from '../domain/roomSides'
 import { CELL } from '../domain/outline'
 import type { Point, Variant } from '../domain/types'
-import { place, rules } from './env'
+import { current } from './grunnlag'
 
 type Edit = (fn: (v: Variant) => Variant, history?: boolean) => void
 
@@ -47,7 +47,7 @@ export const wallDrag = (line: { id: string; from: Point; to: Point }, p0: { x: 
  *  stands free, else only sideways. Past the stand's edge (or onto a stand wall) it stops at the last place it fits.
  *  One undo step per drag. */
 export function dragWall(d: WallDrag, q: { x: number; y: number }, onEdit: Edit, onCheckpoint: () => void) {
-  dragStep(d, q, (v, s, a) => moveWall(v, d.id, s, a, rules, d.loose), onEdit, onCheckpoint, d.fine ? CELL : 1)
+  dragStep(d, q, (v, s, a) => moveWall(v, d.id, s, a, current().rules, d.loose), onEdit, onCheckpoint, d.fine ? CELL : 1)
 }
 
 /** A drag of a free-standing textile wall, plan and 3D alike (Bjørn 21.11.2026: the same as an inner wall). */
@@ -72,14 +72,14 @@ export function dragFreeTextile(d: FreeDrag, q: { x: number; y: number }, onEdit
   const dx = q.x - d.p0.x
   const dy = q.y - d.p0.y
   // In a corner (92LTX or 194) with a frame on a wall: the whole corner follows (X13, M4)
-  const corner = d.loose ? null : moveCornerGroup(d.v0, rules, d.id, textileStep(rules, dx), textileStep(rules, dy))
+  const corner = d.loose ? null : moveCornerGroup(d.v0, current().rules, d.id, textileStep(current().rules, dx), textileStep(current().rules, dy))
   if (corner) {
     d.mounted = undefined
     d.onCounter = undefined
     if (!('error' in corner)) onEdit(() => corner.v, false)
     return
   }
-  const m = mountDrag(d.v0, rules, d.id, dx, dy, d.loose) ?? (d.loose ? null : groupMountDrag(d.v0, rules, d.id, dx, dy))
+  const m = mountDrag(d.v0, current().rules, d.id, dx, dy, d.loose) ?? (d.loose ? null : groupMountDrag(d.v0, current().rules, d.id, dx, dy))
   if (m && !('error' in m)) {
     d.mounted = m.id
     d.onCounter = undefined
@@ -87,10 +87,10 @@ export function dragFreeTextile(d: FreeDrag, q: { x: number; y: number }, onEdit
   }
   d.mounted = undefined
   // Byggeregel K24: by a closed side of a counter within the magnet it is mounted there, with the counter's sizes
-  const c = counterMountDrag(d.v0, rules, d.id, dx, dy, d.loose)
+  const c = counterMountDrag(d.v0, current().rules, d.id, dx, dy, d.loose)
   d.onCounter = c ? counterSizes(c) : undefined
   if (c) return onEdit(() => c.v, false)
-  const next = moveTextileGroup(d.v0, rules, d.id, dx, dy, d.loose)
+  const next = moveTextileGroup(d.v0, current().rules, d.id, dx, dy, d.loose)
   if (next) onEdit(() => next, false)
 }
 
@@ -148,7 +148,7 @@ function dragStep(d: WallDrag, q: { x: number; y: number }, move: (v: Variant, s
 
 /** Drop a dragged object: keep it where it is, or move it back to `start` when it does not fit. */
 export function dropObject(v: Variant, id: string, start: { x: number; y: number }, onEdit: Edit, onToast: (text: string) => void) {
-  const r = settleObject(v, place, id, start)
+  const r = settleObject(v, current().place, id, start)
   if (r.v !== v) onEdit(() => r.v, false)
   if (!r.ok) onToast('Ikke plass der')
 }
@@ -175,7 +175,7 @@ export function dragRoom(d: RoomDrag, q: { x: number; y: number }, onEdit: Edit,
   const step = d.fine ? CELL : 1
   // Onto the grid of the step: a room moved off the metres with Fin lands on them again without (Bjørn 13.12.2026)
   const [ox, oy] = rooms(d.v0).find((r) => r.room.id === d.id)?.area.outline[0] ?? [0, 0]
-  const r = furthestOf(gridMoves(ox, q.x - d.p0.x, step), gridMoves(oy, q.y - d.p0.y, step), (a, b) => (a || b ? moveRoom(d.v0, rules, d.id, a, b) : null))
+  const r = furthestOf(gridMoves(ox, q.x - d.p0.x, step), gridMoves(oy, q.y - d.p0.y, step), (a, b) => (a || b ? moveRoom(d.v0, current().rules, d.id, a, b) : null))
   const key = r ? `${r.x},${r.y}` : '0,0'
   if (key === d.last) return
   if (!d.moved) onCheckpoint()
@@ -188,5 +188,5 @@ export function dragRoom(d: RoomDrag, q: { x: number; y: number }, onEdit: Edit,
 /** End of a room drag: furniture it pushed into is moved clear where possible. */
 export function dropRoom(d: RoomDrag, onEdit: Edit) {
   if (!d.moved) return
-  onEdit((x) => settleAll(x, place), false)
+  onEdit((x) => settleAll(x, current().place), false)
 }

@@ -10,7 +10,7 @@ import type { FaceSide } from '../../../domain/faces'
 import type { DoorSurface, Foil, Motif, Opening, Variant, Wall } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
 import { Button, Dim, FlatChoice, IconButton, Section } from '../../controls'
-import { plateColor, productOf, rules } from '../../env'
+import { plateColor, productOf, useGrunnlag } from '../../grunnlag'
 import { DoorSettings } from '../DoorSettings'
 import { ColourSection, DrawerHead, PrevNext, PRINT, Shelf } from '../drawerParts'
 import { findMotif } from '../../motifs'
@@ -23,6 +23,7 @@ type Edit = (fn: (v: Variant) => Variant, history?: boolean) => void
 
 /** A chosen foil: a decal within its plate, or print over the whole plate. */
 export function FoilPanel({ F, ratioOf, onEdit }: { F: Foil; ratioOf: (id?: string) => number; onEdit: Edit }) {
+  const { rules } = useGrunnlag()
   return (
     <>
       <Section title="Dekning">
@@ -66,6 +67,7 @@ export function WallShelf(props: {
   onUpload: (f: File) => void
   children?: ReactNode
 }) {
+  const { rules } = useGrunnlag()
   const { F, felt, printing, pm, motifs, ratioOf, setMotif, onEdit, onUpload, children } = props
   const [title, aside] = F
     ? ['Motiv', findMotif(motifs, F.motif)?.name ?? 'ikke valgt']

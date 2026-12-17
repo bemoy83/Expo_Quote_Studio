@@ -14,7 +14,7 @@ import type { Motif, Project, Variant } from '../../domain/types'
 import { customerName, projectField } from '../../domain/variant'
 import { addTime, type HandlingStep, type Time } from '../../cost/time'
 import { Button } from '../controls'
-import { idx, rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import { raiseLen } from '../../rules/rules'
 import { CUT_FOOT, cutRows } from '../cutList'
 import { lanesOf, rollPieces } from '../../domain/floor/lanes'
@@ -53,6 +53,7 @@ const aToB = (t: Time) => A_TO_B.reduce((a, st) => a + (t[st] ?? 0), 0)
 const h = (min: number | undefined) => (min ? hours(min) : '–')
 
 export function WorkOrderPage({ project, variants, current, onSelect, calcOf, motifs }: Props) {
+  const { idx, rules } = useGrunnlag()
   const v = variants[current]
   const res = calcOf(v)
   const k = res.keyFigures

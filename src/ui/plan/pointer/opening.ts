@@ -8,7 +8,7 @@ import { doorBlocked } from '../../../domain/walls'
 import { clearSwing, clearTextileSwing, flipHinge, flipSwing, openingById, openingPose, placeOpening, removeOpening, swingBlocked } from '../../../domain/doors'
 import { builtModules } from '../../../domain/walls'
 import { distToSegment } from '../geometry'
-import { floorBoxes, productOf, rules } from '../../env'
+import { current, floorBoxes, productOf } from '../../grunnlag'
 import { freeTextileAt } from '../../../domain/textile/free'
 import { flipsToKeep } from '../../../domain/doorPose'
 import { textileDoorPose, flipTextileDoor, flipTextileHinge, placeTextileDoor, removeTextileDoor, setTextileDoorHeight, textileDoorEnd, textileDoorFloor, textileDoorGap, textileDoors } from '../../../domain/textile/door'
@@ -68,7 +68,7 @@ export function moveFlexDoor(v: Variant, id: string, q: P, fine: boolean): { v: 
   const w = o && v.walls.find((x) => x.id === o.wallId)
   if (!o || !w) return { error: NO_FLEX_DOOR }
   const door = isDoor(o.product)
-  const was = openingPose(v.stand, w, o, rules)
+  const was = openingPose(v.stand, w, o, current().rules)
   const rest = removeOpening(v, id)
   const e = edgeOf(rest, q, fine)
   if (!e) return { error: NO_FLEX_DOOR }
@@ -82,7 +82,7 @@ export function moveFlexDoor(v: Variant, id: string, q: P, fine: boolean): { v: 
   if (!door) return { v: out, a: e.a, b: e.b }
   const pose = () => {
     const x = openingById(out, id)!
-    return openingPose(out.stand, out.walls.find((y) => y.id === x.wallId)!, x, rules)
+    return openingPose(out.stand, out.walls.find((y) => y.id === x.wallId)!, x, current().rules)
   }
   const flip = flipsToKeep(was, pose())
   if (flip.side) out = flipSwing(out, id)
@@ -107,7 +107,7 @@ export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P, step: T
   // Right over a free-standing textile wall, else an open gap between two of them (textileDoorGap), else open floor
   // out from a free end, the door on its own 194 (X23), else a wall near, else open floor: the door on its own, its
   // walls drawn to it later (Bjørn 6.12.2026: in any order), as a Flex door on an empty edge
-  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, rules, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK) ?? textileDoorFloor(c.v, rules, q, step)
+  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, current().rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, current().rules, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK) ?? textileDoorFloor(c.v, current().rules, q, step)
 }
 
 /**
@@ -122,7 +122,7 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
   const rest = removeTextileDoor(v, id)
   const t = textileDoorRun({ v: rest, brush: { kind: 'textileDoor' } }, q, step)
   if (!t) return { error: NO_TEXTILE_DOOR }
-  const r = placeTextileDoor(rest, rules, t.id, [q.x, q.y], step)
+  const r = placeTextileDoor(rest, current().rules, t.id, [q.x, q.y], step)
   if ('error' in r) return { error: feilTekst(r.error) }
   const n = textileDoors(r.v).find((x) => x.id === r.door)
   if (!n) return { error: NO_TEXTILE_DOOR }
@@ -166,11 +166,11 @@ export function textileDoorAt(c: PointerCtx, id: string, q: P, step: TextileStep
 /** Byggeregel X21 with D7: the textile door put in run `id` at q, turned toward `aim`, then to the side with 1 m² free
  *  floor if its own has none (the same rule as a Flex door, placeOpening); refused when neither side has. */
 export function placeTextileDoorClear(v: Variant, id: string, q: P, step: TextileStep, aim: P | null, height?: number): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
-  const r = placeTextileDoor(v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
+  const r = placeTextileDoor(v, current().rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
   if ('error' in r) return { error: feilTekst(r.error) }
   // Alone on the floor it takes the pen's height (Bjørn 16.12.2026); in or out from a wall it took the wall's
   const alone = height !== undefined && !textileDoors(r.v).find((x) => x.id === r.door)?.jambs.length
-  const clear = clearTextileSwing(alone ? setTextileDoorHeight(r.v, rules, r.door, height) : r.v, r.door, floorBoxes)
+  const clear = clearTextileSwing(alone ? setTextileDoorHeight(r.v, current().rules, r.door, height) : r.v, r.door, floorBoxes)
   return clear ? { ...r, v: clear } : { error: feilTekst(feil('dør-slagrom')) }
 }
 

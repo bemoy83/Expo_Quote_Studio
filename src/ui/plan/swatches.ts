@@ -1,6 +1,6 @@
 // The wall colours as a row of swatches, shared by the dock's quick picks and the selection pill.
 import type { Fabric } from '../../catalog/types'
-import { wallPlates } from '../env'
+import { wallPlates } from '../grunnlag'
 
 /** Colours on a pill, as many as fit beside the bucket. */
 const MAX = 8

@@ -3,7 +3,7 @@
 import type * as THREE from 'three'
 import { textileOffset } from '../../domain/textile/inFrame'
 import { applyDrop, decorDrag, dropSpot, endDecorDrag, type DropSpot, type FaceTarget } from '../dnd'
-import { rules } from '../env'
+import { current } from '../grunnlag'
 import { findMotif } from '../motifs'
 import { clearOverlay, previewMesh, showOverlay, type Overlay } from './overlays'
 import type { PointerProps } from './pointer/drag'
@@ -25,7 +25,7 @@ export function listenForDrops(el: HTMLElement, scene: THREE.Scene, hits: SceneH
         const P = props()
         const w = P.v.walls.find((x) => x.id === h.wallId)
         if (!w) return null
-        const off = spot.on === 'wall' ? rules.wall.profile.thickness / 2 + 0.006 : textileOffset(rules) + rules.textile.depth / 2 + 0.008
+        const off = spot.on === 'wall' ? current().rules.wall.profile.thickness / 2 + 0.006 : textileOffset(current().rules) + current().rules.textile.depth / 2 + 0.008
         return previewMesh(P.v.stand, w, h.s, spot, off, !spot.error)
       },
       render,

@@ -5,7 +5,7 @@ import { wallLabel } from '../../../domain/walls'
 import { textileHeight } from '../../../domain/textile/inFrame'
 import { Button, IconButton, ImageInput } from '../../controls'
 import { decorSource } from '../../dnd'
-import { catalog, productOf } from '../../env'
+import { productOf, useGrunnlag } from '../../grunnlag'
 import { count, fmt, kr } from '../../format'
 import { findMotif, SAMPLE_MOTIFS } from '../../motifs'
 import { motifOn } from '../../profilePen'
@@ -18,6 +18,7 @@ const FILL_SHORT = { print: 'trykk', white: 'hvit', reuse: 'kundens', none: 'ute
 
 /** Profilering: textile walls (on a system wall or free-standing, one brush) and the motif library. Counted profiling items follow below. */
 export function ProfileSection({ v, res, brush, tool, pick, motifs, onUpload, onSelect }: RailProps) {
+  const { catalog } = useGrunnlag()
   const file = useRef<HTMLInputElement>(null)
   const pen = penOn(tool, brush, 'textile')
   const textile = productOf(catalog.system.textile)?.variants[0]

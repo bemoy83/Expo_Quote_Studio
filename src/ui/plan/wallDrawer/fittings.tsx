@@ -11,7 +11,7 @@ import { gapMm, shelfBlocked, shelvesIn, shelvesOn } from '../../../domain/shelv
 import type { Shelf as Board, Variant, Wall } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
 import { Button, Dim, FlatChoice, IconButton, Section } from '../../controls'
-import { rules } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { mm } from '../../format'
 import { type PlanSelection } from '../selection'
 import { shelfActions } from '../shelfActions'
@@ -31,6 +31,7 @@ const BRUSH_LABEL = 'Hyllepensel: klikk i veggen der hyllen skal stå, dra for e
 
 /** A felt's «Hyller og heng»: one section per kind of fitting. */
 export function FeltFittings({ v, w, s, m, mods, onBrush, select, onEdit, onToast }: { v: Variant; w: Wall; s: FaceSide; m: number; mods: (BuiltModule | undefined)[]; /** Take the shelf brush (the felt is let go). */ onBrush: () => void; select: (x: Partial<PlanSelection>) => void; onEdit: Edit; onToast: (t: string) => void }) {
+  const { rules } = useGrunnlag()
   const n = shelvesIn(v, w.id, m, s).length
   const why = shelfBlocked(v, w.id, m, s)
   return (
@@ -55,6 +56,7 @@ export function FeltFittings({ v, w, s, m, mods, onBrush, select, onEdit, onToas
  * (addShelfToFace, addShelfRowToFace), so pressing on fills the wall.
  */
 export function WallFittings({ v, w, s, brush, onBrush, onEdit, onToast }: { v: Variant; w: Wall; s: FaceSide; /** The shelf brush is out. */ brush: boolean; onBrush: (on: boolean) => void; onEdit: Edit; onToast: (t: string) => void }) {
+  const { rules } = useGrunnlag()
   const on = shelvesOn(v, w.id, s)
   const felts = new Set(on.map((x) => x.module)).size
   const add = added(onEdit, onToast)
@@ -82,6 +84,7 @@ export function WallFittings({ v, w, s, brush, onBrush, onEdit, onToast }: { v: 
  * adds one more (a row gets a row), «Fordel jevnt» spreads a felt's shelves.
  */
 export function ShelfPanel({ v, H, w, s, sel, select, onEdit, onToast }: { v: Variant; H: Board; w: Wall; s: FaceSide; sel: PlanSelection; select: (x: Partial<PlanSelection>) => void; onEdit: Edit; onToast: (t: string) => void }) {
+  const { rules } = useGrunnlag()
   const a = shelfActions(v, sel, H, onEdit, onToast, (shelfId, shelfOnly) => select({ shelfId, shelfOnly }))
   const { n, row, what, dir, move } = a
   const stack = shelvesIn(v, H.wallId, H.module, s)

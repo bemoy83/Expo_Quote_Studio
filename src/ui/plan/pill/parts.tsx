@@ -8,7 +8,7 @@ import type { Motif, Variant } from '../../../domain/types'
 import { FinBtn, MotifRow, QBtn, Sep, Sw } from '../quick/parts'
 import { turnPart } from '../turn'
 import { frameCouplings, loosenFrame } from '../../../calc/textile/loosen'
-import { rules } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { ralSwatches } from '../swatches'
 import type { PlanSelection } from '../selection'
 
@@ -83,6 +83,7 @@ export function MoveTools({ p, part }: { p: PillActions; part: Part }) {
 /** Byggeregel M5, X24 «Løsne» on a free-standing textile wall (Bjørn 10.12.2026: one function with «Løs opp» on a
  *  corner): every coupling of it let go at once, it yielding at each; then it moves on its own. Only where it is coupled. */
 function LoosenFrame({ p, id }: { p: PillActions; id: string }) {
+  const { rules } = useGrunnlag()
   if (!frameCouplings(p.v, id).length) return null
   return (
     <>

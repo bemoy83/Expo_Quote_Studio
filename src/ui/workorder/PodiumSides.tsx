@@ -4,7 +4,7 @@
 // only are left out.
 import { counterRal } from '../../domain/objects'
 import type { Motif, Variant } from '../../domain/types'
-import { plateColor } from '../env'
+import { plateColor } from '../grunnlag'
 import { PodiumElevation } from '../plan/podiumDrawer/PodiumElevation'
 import { podiumSidesToDraw } from './podiumSideList'
 

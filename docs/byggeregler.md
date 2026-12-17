@@ -1340,7 +1340,7 @@ K22 standardvarene og K23 disker over en fotplate.
   til seksjonen det ligger mot. Nektes med «Disken kan ikke gå over seg selv», «En del ville stått løst» (mindre enn 250
   felles med siden) eller «Ikke plass til disken her». Pillen viser påbygget c/c og disken utvendig etterpå:
   «+ 500 × 500 · 2 020 × 1 020».
-  *Bjørn 13.11.2026 · kode `src/domain/podiums.ts`, `src/domain/counterShape.ts`, `src/domain/types.ts`, `src/domain/objects.ts`, `src/ui/env.ts` · test `src/domain/podiums.test.ts`*
+  *Bjørn 13.11.2026 · kode `src/domain/podiums.ts`, `src/domain/counterShape.ts`, `src/domain/types.ts`, `src/domain/objects.ts`, `src/ui/grunnlag.ts` · test `src/domain/podiums.test.ts`*
 - **K11 Tett bygg.** Alle utvendige sider er tette: bunnskinne 92 og toppskinne 93 på hver utvendig kant, og én
   veggplate i hele høyden i kanalene, mellom bunnskinne og toppskinne. Det er ingen midtskinne og ingen hylle i
   grunnbygget; hyller står på egne skinner (K19). Inne i disken står ingen plater og ingen bunnskinne; mellom to

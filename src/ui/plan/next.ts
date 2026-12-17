@@ -29,7 +29,7 @@ import { spanOf } from '../../domain/wallProducts'
 import { doorAllowed, doorBlocked, type BuiltModule } from '../../domain/walls'
 import { textileFrameOf } from '../../foga/recipes'
 import { applyDrop, type DecorDrag } from '../dnd'
-import { floorBoxes, place, pricing, productOf, rules } from '../env'
+import { current, floorBoxes, productOf } from '../grunnlag'
 import { placedBy, type Brush, type Tool } from '../tools'
 import { mm } from './dims'
 import type { FaceHit } from './layers/Previews'
@@ -60,7 +60,7 @@ export type Width = 'wall' | 'beam' | 'textile' | 'print'
 /** A symbol's width on screen, m. */
 export function widthOf(sc: PlanScale, w: Width): number {
   if (w === 'wall') return wallWidth(sc)
-  if (w === 'beam') return beamBody(sc, rules.beam.thickness)
+  if (w === 'beam') return beamBody(sc, current().rules.beam.thickness)
   if (w === 'textile') return textileWidth(sc)
   return printBand(sc)
 }
@@ -236,7 +236,7 @@ function targetOf(p: NextInput): NextTarget | null {
 
   // A counter of Disker og podier dragged against another (K15): they become one on release
   if (dragging?.kind === 'object' && dragging.moved && dragging.fuse) {
-    const r = fusePodiums(v, place, dragging.fuse, dragging.id)
+    const r = fusePodiums(v, current().place, dragging.fuse, dragging.id)
     return target(`fuse:${dragging.fuse}:${'error' in r ? r.error : ''}`, () => line({ hint: 'error' in r ? feilTekst(r.error) : 'Slipp for å slå diskene sammen' }))
   }
 
@@ -353,9 +353,9 @@ function textilePill(r: Exclude<TextileResult, { error: unknown }>): Pill {
   if (onCounterOf(r.v, t.id)) {
     return { a: t.from, b: t.to, width: 'textile', text: `${mm(runLength(t))} på disk` }
   }
-  const f = freeFrames(r.v, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '', runEnds(r.v, rules, placeFrames(r.v, rules))).find((x) => x.textileId === t.id)
+  const f = freeFrames(r.v, textileFrameOf(current().rules.textile.inFrame), current().rules.textile.inFrame, '', runEnds(r.v, current().rules, placeFrames(r.v, current().rules))).find((x) => x.textileId === t.id)
   // Byggeregel X9: whether the frame is a standard length or cut
-  const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))
+  const kind = f && lengthKind(f, textileFrameOf(current().rules.textile.inFrame))
   return { a: t.from, b: t.to, width: 'textile', text: `${mm(f ? f.length / 1000 : 0)}${kind ? ` · ${kind}` : ''}` }
 }
 
@@ -402,7 +402,7 @@ function decorTarget(p: NextInput, q: P): NextTarget | null {
     const h = hits.faceHit(q)!
     const r = feltDecor(v, h, brush, ratioOf(p.motifs)(brush.motif))
     if ('error' in r) {
-      const f = wallFelt(v, rules, h.w.id, h.module)
+      const f = wallFelt(v, current().rules, h.w.id, h.module)
       return line({ hint: r.error, invalid: { seg: faceSegment(h.w, h.s, f.a, f.b, 0), width: 'print' } })
     }
     return line({ edit: r.v === v ? undefined : () => r.v, hint: null })
@@ -417,13 +417,13 @@ function objectTarget(v: Variant, brush: Brush | null, q: P): NextTarget | null 
   const set = productOf(product)?.set
   if (set) {
     // A furniture set: all its pieces where a click puts them
-    const next = placeSet(v, place, set, q.x, q.y)
+    const next = placeSet(v, current().place, set, q.x, q.y)
     const key = next ? next.objects.slice(v.objects.length).map((o) => `${o.x},${o.y}`).join(';') : `none:${Math.round(q.x * 20)},${Math.round(q.y * 20)}`
     return target(`set:${product}:${key}`, () => line({ edit: next ? () => next : undefined, hint: next ? null : `Ikke plass til ${productOf(product)?.name.toLowerCase() ?? 'settet'} her` }))
   }
   const f = productOf(product)?.footprint
   if (!f) return null
-  const next = addObject(v, place, product, q.x, q.y)
+  const next = addObject(v, current().place, product, q.x, q.y)
   const o = next?.objects[next.objects.length - 1]
   if (!next || !o) {
     const key = `obj:none:${Math.round(q.x * 20)},${Math.round(q.y * 20)}`
@@ -459,7 +459,7 @@ function podiumHover(p: NextInput, q: P): NextTarget | null {
 /** What a click or drag of Disker og podier stores (K10), with its outer size in the pill while dragging (a påbygg: its
  *  own size c/c, then the counter's after, PR 3); hatched with the reason where it has no room. */
 function podiumTarget(r: PodiumDraw, pill = true): NextTarget {
-  const box = (o: PlacedObject) => footprintBox(o, objectFootprint(place, o)!)
+  const box = (o: PlacedObject) => footprintBox(o, objectFootprint(current().place, o)!)
   const b = box(r.o)
   const key = `pod:${'error' in r ? 'x' : ''}:${JSON.stringify(r.o)}:${JSON.stringify(r.cell)}`
   if ('error' in r) return target(key, () => line({ hint: feilTekst(r.error), invalid: { rect: box(r.cell) } }))
@@ -479,15 +479,15 @@ function podiumTarget(r: PodiumDraw, pill = true): NextTarget {
 function shelfTarget(v: Variant, wallId: string, s: FaceSide, m0: number, m1: number, pressed: boolean): NextTarget {
   return target(`shelf:${wallId}:${s}:${m0}:${m1}`, () => {
     const w = v.walls.find((x) => x.id === wallId)!
-    const y = penHeight(v, rules, wallId, s, m0, m1)
+    const y = penHeight(v, current().rules, wallId, s, m0, m1)
     const seg = (a: number, b: number) => faceSegment(w, s, Math.min(a, b), Math.max(a, b) + 1, 0)
     if (m0 === m1) {
-      const r = addShelf(v, rules, wallId, m0, s, y)
+      const r = addShelf(v, current().rules, wallId, m0, s, y)
       if ('error' in r) return line({ hint: feilTekst(r.error), invalid: { seg: seg(m0, m0), width: 'print' } })
       if (r.existing) return line({ hint: 'Feltet har hylle · klikk for å velge den' })
       return line({ edit: () => r.v, hint: null })
     }
-    const r = addShelfRow(v, rules, wallId, m0, m1, s, y)
+    const r = addShelfRow(v, current().rules, wallId, m0, m1, s, y)
     if (!r.ids.length) return line({ hint: 'Ingen av feltene kan ta hylle her', invalid: { seg: seg(m0, m1), width: 'print' } })
     const [a, b] = seg(m0, m1)
     const text = `${r.ids.length} ${r.ids.length === 1 ? 'hylle' : 'hyller'} · ${mm(y)}`
@@ -499,7 +499,7 @@ function shelfTarget(v: Variant, wallId: string, s: FaceSide, m0: number, m1: nu
 function fillTarget(p: NextInput, product: string, rect: Rect): NextTarget | null {
   const roll = p.floor.rollWidth
   if (!roll) return null
-  return target(`fill:${product}:${rect.i},${rect.j},${rect.w},${rect.h}`, () => area({ edit: (x) => fillCarpet(x, product, roll, pricing.carpet, rect), hint: null }))
+  return target(`fill:${product}:${rect.i},${rect.j},${rect.w},${rect.h}`, () => area({ edit: (x) => fillCarpet(x, product, roll, current().pricing.carpet, rect), hint: null }))
 }
 
 /** What a click with the carpet brush does here: recolour the lane under it, or fill the free floor. */
@@ -510,6 +510,6 @@ function carpetClickTarget(p: NextInput, product: string, q: P): NextTarget | nu
   const under = tileAt(p.v.floor.tiles, i, j)
   if (under && (!under.roll || under.product === product)) return null
   return target(`carpet:${product}:${under ? `${under.i},${under.j},${under.w},${under.h}` : 'free'}`, () =>
-    area({ edit: (x) => carpetClick(x, product, roll, pricing.carpet, [i, j]), hint: null }),
+    area({ edit: (x) => carpetClick(x, product, roll, current().pricing.carpet, [i, j]), hint: null }),
   )
 }

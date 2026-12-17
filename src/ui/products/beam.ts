@@ -1,11 +1,11 @@
 // Flex: Takdrager (innvendig, T8). Its grips: both ends and the move in its middle (motor 1).
-import { artnrName, catalog } from '../env'
+import { artnrName, current } from '../grunnlag'
 import { unitPrice } from './parts'
 import { hint, type PenProduct } from './types'
 
 export const beam: PenProduct<{ kind: 'beam' }> = {
   tool: 'wall',
-  name: () => ({ name: artnrName(catalog.system.beam), meta: unitPrice(catalog.system.beam) }),
+  name: () => ({ name: artnrName(current().catalog.system.beam), meta: unitPrice(current().catalog.system.beam) }),
   hint: () =>
     hint(
       'Dra langs rutenettet for takdrager',

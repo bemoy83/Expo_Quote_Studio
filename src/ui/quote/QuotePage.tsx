@@ -16,7 +16,7 @@ import { dateText, DELIVERY_FIELDS, today, validUntil } from '../../domain/deliv
 import { isFixedField, projectField, standWallTerms } from '../../domain/variant'
 import { Button } from '../controls'
 import { download } from '../download'
-import { artnrName, catalog, plateName, productOf, rules } from '../env'
+import { artnrName, plateName, productOf, useGrunnlag } from '../grunnlag'
 import { count, fmt, kr, mm } from '../format'
 import { discountName } from '../../pricing/discount'
 import { beamSummary, capitalise, frameCount, fromOrganiser, standSize, TYPE_NAME } from '../names'
@@ -39,6 +39,7 @@ interface Props {
 }
 
 export function QuotePage({ project, variants, current, onSelect, calcOf, motifs }: Props) {
+  const { catalog, rules } = useGrunnlag()
   const v = variants[current]
   const res = calcOf(v)
   const k = res.keyFigures

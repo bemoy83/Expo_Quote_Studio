@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { mainGroupOf } from '../../../catalog/groups'
 import { fillFloor } from '../../../domain/variant'
 import { IconButton, Segmented } from '../../controls'
-import { catalog, pricing, productOf } from '../../env'
+import { productOf, useGrunnlag } from '../../grunnlag'
 import { fmt, kr } from '../../format'
 import { ProductRow, Swatch, VariantChips } from '../ProductRow'
 import type { RailProps } from '../Rail'
 import { variantTotals } from './variantTotals'
 
 export function FloorSection({ v, res, brush, tool, pick, onEdit }: RailProps) {
+  const { catalog, pricing } = useGrunnlag()
   const [sel, setSel] = useState<Record<string, number>>({})
   const areas = res.keyFigures.floor
   const floors = catalog.products.filter((p) => mainGroupOf(p.group) === 'gulv' && p.kind === 'surface')

@@ -10,7 +10,7 @@ import { readSheet, toSheet } from '../../cost/sheet'
 import { download } from '../download'
 import { entryFor, nextVersion } from '../../cost/history'
 import { Button, Segmented } from '../controls'
-import { costBasis, costHistory, revertBasis, saveBasisVersion } from '../env'
+import { revertBasis, saveBasisVersion, useGrunnlag } from '../grunnlag'
 import { PageBand } from '../shell/PageBand'
 import type { ToastMsg } from '../useToast'
 import { CostBasisCard } from './CostBasisCard'
@@ -43,6 +43,7 @@ const INTRO: Record<Tab, string> = {
 /** `focus` is a path from «Slik er det regnet»: the page opens on its tab with its rows lit. App gives each new path a
  *  new key, so the page starts again on it. */
 export function CostBasisPage({ focus, onToast }: { focus: string | null; onToast: (t: ToastMsg | string) => void }) {
+  const { costBasis, costHistory } = useGrunnlag()
   const fields = basisFields(costBasis)
   const [start] = useState(() => (focus ? fieldsAt(fields, focus) : []))
   const [tab, setTab] = useState<Tab>(start[0]?.tab ?? 'innkjop')

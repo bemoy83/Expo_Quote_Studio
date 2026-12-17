@@ -3,7 +3,7 @@
 import { FIELD_TABS, type Field, type FieldTab } from '../../cost/fields'
 import { ownedPerUse } from '../../cost/model'
 import type { PartKind } from '../../foga/parts'
-import { costBasis, pricing, rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import { fmt } from '../format'
 import { InFrameRules } from './InFrame'
 import { FORMULAS, ruleRows } from './rows'
@@ -13,6 +13,7 @@ const KIND_SHORT: Record<PartKind, string> = { profile: 'Profiler', frame: 'Teks
 /** What 100 kr of purchase costs per use in each group: lifetime, uses, residual value, interest, upkeep, storage and
  *  loss together. */
 export function PerUse() {
+  const { costBasis } = useGrunnlag()
   const p = costBasis.params
   return (
     <section className="kg-peruse" aria-label="Kost per bruk">
@@ -30,6 +31,7 @@ export function PerUse() {
 }
 
 export function Rules({ onToast }: { onToast: (t: string) => void }) {
+  const { pricing, rules } = useGrunnlag()
   const rows = ruleRows(rules)
   return (
     <>

@@ -20,7 +20,7 @@ import { textileDoorAt } from '../../domain/textile/door'
 import type { Motif, Side, Variant } from '../../domain/types'
 import { standWallKeys } from '../../domain/walls'
 import { SURFACE } from '../colors'
-import { place, rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import { standardRuns as standardBeamRuns } from '../../calc/beams/beams'
 import { penLayers, type Brush, type Highlight, type Layer, type Tool } from '../tools'
 import { totalSides } from './dims'
@@ -124,16 +124,17 @@ const AISLE_BAND: Record<Side, (W: number, D: number) => [number, number, number
 const PEN_DIMMED = 0.45
 
 export function PlanView(p: Props) {
+  const { place, rules } = useGrunnlag()
   const { v, res, tool, brush, highlight, selection } = p
   const marks = p.mini ? [] : (p.marks ?? [])
   const { width: W, depth: D } = v.stand
 
   const mods = res.built.mods
-  const bad = useMemo(() => conflicts(v, place), [v])
+  const bad = useMemo(() => conflicts(v, place), [v, place])
   /** Edges carrying a stand wall: locked, and the only ones the side labels count (an inner wall leaves a side open). */
   const standKeys = useMemo(() => standWallKeys(v), [v])
   /** Standard beams: a drawn one may not lie along them. A støttedrager may be drawn over: the drawn beam replaces it. */
-  const standardRuns: Run[] = useMemo(() => standardBeamRuns(v, rules.beam.max), [v])
+  const standardRuns: Run[] = useMemo(() => standardBeamRuns(v, rules.beam.max), [v, rules])
 
   const pen = pens(tool, brush)
   const { wallTool, floorTool, beamTool } = pen

@@ -10,7 +10,7 @@ import { Button, CommitInput, IconButton } from '../controls'
 import type { ToastMsg } from '../useToast'
 import { download } from '../download'
 import { basisLabel } from '../../cost/basis'
-import { catalog, costBasis, edits, pricing, setCatalogEdits } from '../env'
+import { setCatalogEdits, useGrunnlag } from '../grunnlag'
 import { fmt } from '../format'
 import { PageBand } from '../shell/PageBand'
 
@@ -23,6 +23,7 @@ const groupText = (id: string) => {
 }
 
 export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () => void }) {
+  const { catalog, costBasis, edits, pricing } = useGrunnlag()
   const [q, setQ] = useState('')
   const [only, setOnly] = useState(false)
   const file = useRef<HTMLInputElement>(null)

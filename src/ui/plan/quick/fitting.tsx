@@ -1,11 +1,12 @@
 // Hyller by product (Bjørn 14.11.2026): Pensel is Hylle, named from the product list; heng (hanging fittings) joins it
 // here later as another pen, on the same pill.
 import { shortName } from '../../../catalog/lookup'
-import { catalog, productOf } from '../../env'
+import { productOf, useGrunnlag } from '../../grunnlag'
 import { QBtn, Sep, ShelfIcon } from './parts'
 import type { QuickCtx } from './types'
 
 export function FittingPicks({ p, head, more }: QuickCtx) {
+  const { catalog } = useGrunnlag()
   const { brush, onPick } = p
   const shelf = productOf(catalog.system.shelf)
   const name = shelf ? shortName(shelf) : 'Hylle'

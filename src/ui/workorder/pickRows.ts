@@ -2,7 +2,7 @@
 import type { CalcResult } from '../../calc/calc'
 import { FILL_NAME, textileRows } from '../../calc/textile/production'
 import { resolveGroup } from '../../catalog/groups'
-import { plateName } from '../env'
+import { plateName } from '../grunnlag'
 import { fmt } from '../format'
 
 export interface PickRow {

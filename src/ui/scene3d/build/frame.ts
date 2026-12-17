@@ -6,7 +6,7 @@ import { RECIPES } from '../../../foga/recipes'
 import { pointKey } from '../../../domain/grid'
 import type { Point } from '../../../domain/types'
 import { raisedPostsIn, wallPoints } from '../../../domain/walls'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, BEAM, FOOT_PLATE, PLATE, type BuildContext } from './context'
 
@@ -76,7 +76,7 @@ export function buildFrame(c: BuildContext) {
   // textile wall (T13, T19), cut between centres − 40, and the standing 92 a half metre is joined on with (T18). A drawn one
   // is picked as its beam (Byggeregel T8): the pill and grips as in the plan
   const lift = (res.lift?.length ?? RECIPES.beam.lift.length) / 1000
-  const beamH = rules.beam.height
+  const beamH = current().rules.beam.height
   for (const b of res.built.beams) {
     const mesh = new THREE.Mesh(unitProfile(RECIPES.beam.profile), mat('beams', BEAM, ALU_FINISH))
     mesh.scale.x = b.cut
@@ -98,7 +98,7 @@ export function buildFrame(c: BuildContext) {
   const hook = RECIPES.beam.hook
   const [top, leg] = [hook.top / 1000, hook.leg / 1000]
   // The leg stands out from the beam by the profile's height (01: 11,5)
-  const [beamHalf, legHalf] = [rules.beam.thickness / 2, profileSize(hook.profile).h / 2000]
+  const [beamHalf, legHalf] = [current().rules.beam.thickness / 2, profileSize(hook.profile).h / 2000]
   for (const h of res.hooks) {
     const base = H + (h.lifted ? lift : 0)
     // Across the beam it hangs on: plan y (three z) when that beam runs along x

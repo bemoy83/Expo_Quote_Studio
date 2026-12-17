@@ -16,7 +16,7 @@ import { heightName, HEIGHTS, outerHeight, podiumSize, setSectionHeight } from '
 import { SHELF_HEIGHTS, lowered, movePodiumShelf, setPodiumShelf } from '../../../domain/podiumShelves'
 import type { CounterLight, Motif, Podium, Variant } from '../../../domain/types'
 import { Button, FlatChoice, FlatToggles, Section } from '../../controls'
-import { counterName, footPlatesOf, place, plateColor } from '../../env'
+import { counterName, footPlatesOf, plateColor, useGrunnlag } from '../../grunnlag'
 import { overPlate, setCounterInserts } from '../../../domain/counters'
 import { count, mm } from '../../format'
 import { findMotif } from '../../motifs'
@@ -60,6 +60,7 @@ const shared = (ps: ElevationPart[], light?: number): Kind | null => {
 }
 
 export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect, onEdit, onCheckpoint, onToast, onClose }: Props) {
+  const { place } = useGrunnlag()
   const [page, setPage] = useState<Page>('sides')
   // Colouring as in the wall drawer: the tool out, what it lays on and the motif «Print» uses (paint.ts)
   const tools = usePaintTools()

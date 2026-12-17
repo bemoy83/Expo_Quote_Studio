@@ -9,7 +9,7 @@ import { fullHeight } from '../../../calc/textile/common'
 import { postRuns } from '../../../domain/textile/posts'
 import type { Point } from '../../../domain/types'
 import { INK, INK_MUTED, SURFACE } from '../../colors'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { Layer } from '../../tools'
 import { faceSegment, sideOf } from '../../../domain/faces'
 import type { PlanSelection } from '../selection'
@@ -48,7 +48,7 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
   // The ends of frames on walls: a 92LTX there is drawn with the frame, at the plan's offset from the wall
   const onWallEnds = new Set(v.textiles.filter((t) => mountedOn(v, t.id)).flatMap((t) => [`${t.from[0]},${t.from[1]}`, `${t.to[0]},${t.to[1]}`]))
   // Byggeregel X2, X19: frames on walls where the project's rules put them, as the calc built them
-  const frames = drawnFrames({ ...v, textiles: res.built.textiles }, res, textileOffset(sc), rules)
+  const frames = drawnFrames({ ...v, textiles: res.built.textiles }, res, textileOffset(sc), current().rules)
   // A free-standing run's end at a coupling with a frame on a wall is drawn where that frame's stroke ends (X7, X23)
   const drawnEnd = new Map(frames.flatMap((f) => f.joined))
   const toDrawn = (p: Point) => drawnEnd.get(pointKey(p)) ?? p
@@ -115,7 +115,7 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
   // 92LTX corner posts: white squares with an ink edge, like the system wall posts; those at frames on walls are
   // drawn with them, where their strokes meet. 194 posts where textile walls meet without a 92LTX (X23): drawn as a post
   const posts: Part[] = [
-    ...cornerPosts(v, fullHeight(rules.textile.inFrame))
+    ...cornerPosts(v, fullHeight(current().rules.textile.inFrame))
       .filter(({ p }) => !onWallEnds.has(`${p[0]},${p[1]}`))
       .map(({ p }) => ({ key: `92:${p}`, el: <CornerPost p={p} sc={sc} /> })),
     ...postRuns(v)
@@ -155,7 +155,7 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
   const foils: Part[] = v.foils.flatMap((f) => {
     const w = v.walls.find((x) => x.id === f.wallId)
     if (!w) return []
-    const [from, to] = foilSpan(v, rules, f)
+    const [from, to] = foilSpan(v, current().rules, f)
     const band = printBand(sc)
     const [a, b] = faceSegment(w, sideOf(v, f), from, to, printOffset(sc))
     const g = gone('graphic', f.id)

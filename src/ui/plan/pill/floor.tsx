@@ -5,10 +5,10 @@ import { CELL } from '../../../domain/grid'
 import { fmt, mm } from '../../format'
 import { QBtn } from '../quick/parts'
 import type { Chosen } from '../selection'
-import { idx } from '../../env'
+import { current } from '../../grunnlag'
 import type { Content, PillActions } from './parts'
 
-const variantName = (a: string) => idx.byArtnr.get(a)?.variant.name.toLowerCase() ?? a
+const variantName = (a: string) => current().idx.byArtnr.get(a)?.variant.name.toLowerCase() ?? a
 
 export function fillPill(c: Extract<Chosen, { kind: 'fill' }>, remove: () => void): Content {
   const m2 = c.tiles.reduce((a, t) => a + t.w * t.h * CELL * CELL, 0)

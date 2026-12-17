@@ -8,7 +8,7 @@ import type { CalcResult } from '../../calc/calc'
 import { positionsOf } from '../../calc/positions'
 import { pointAlong } from '../../domain/grid'
 import type { Motif, Point, Variant } from '../../domain/types'
-import { catalog } from '../env'
+import { current } from '../grunnlag'
 import { build, dispose } from './build'
 import { HOME } from './camera'
 import { addLights, aimSun } from './lights'
@@ -88,7 +88,7 @@ export function QuoteRender({ v, res, motifs }: { v: Variant; res: CalcResult; m
 
 /** Where the numbers of the textile walls stand in the plan: the middle of each frame. */
 function textileChips(v: Variant, res: CalcResult): { pos: number; p: Point }[] {
-  const p = positionsOf(v, res, catalog)
+  const p = positionsOf(v, res, current().catalog)
   return p.items.flatMap((i) => {
     if (i.kind === 'textile') {
       const t = wallTextiles(v).find((x) => x.id === i.id)!

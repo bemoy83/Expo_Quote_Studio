@@ -4,7 +4,7 @@
 import { cornerLayout } from '../../../domain/shelves/corners'
 import { ShelfFront } from '../elevation'
 import { shelfFront } from '../shelfFront'
-import { rules } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { HatchPattern, PillAt } from '../layers/Previews'
 import { PlanScaleContext, sizePx, type PlanScale } from '../planScale'
 import { INVALID, PHANTOM } from '../planStyle'
@@ -12,6 +12,7 @@ import type { Stroke } from './shelfBrush'
 
 /** The stroke in the drawing: the new shelves dimmed, felts that take none hatched at that height, the height in a pill. */
 export function BrushPreview({ stroke, sc, H, u, x }: { stroke: Stroke; sc: PlanScale; H: number; u: number; x: (a: number, b: number) => number }) {
+  const { rules } = useGrunnlag()
   const { thickness, width } = rules.shelf.board
   const inset = (rules.wall.span.max - width) / 2
   const z = H - stroke.y

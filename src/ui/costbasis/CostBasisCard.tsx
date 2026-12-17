@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { basisLabel, basisTemplate, parseBasis, serializeBasis, usesExample } from '../../cost/basis'
 import { Button } from '../controls'
 import { download } from '../download'
-import { costBasis, pricing, setCostBasis } from '../env'
+import { setCostBasis, useGrunnlag } from '../grunnlag'
 import type { ToastMsg } from '../useToast'
 
 const PARTS: Record<string, string> = { parametere: 'parametere', ordrekost: 'ordrekost', tider: 'tider', oppskrifter: 'oppskrifter', katalog: 'katalog' }
@@ -28,6 +28,7 @@ function missingText(paths: readonly string[]): string {
 }
 
 export function CostBasisCard({ onToast }: { onToast: (t: ToastMsg | string) => void }) {
+  const { costBasis, pricing } = useGrunnlag()
   const file = useRef<HTMLInputElement>(null)
   const b = costBasis
   const example = b.version === 'eksempel'

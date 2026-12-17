@@ -14,7 +14,7 @@ import { shelfBox } from '../../domain/shelves/model'
 import { removeTextileDoor } from '../../domain/textile/door'
 import { removeTextile } from '../../domain/textile/edit'
 import type { Variant } from '../../domain/types'
-import { place } from '../env'
+import { current } from '../grunnlag'
 import { doorPill, textileDoorPill } from './pill/door'
 import { fillPill, lanePill } from './pill/floor'
 import { beamPill, objectPill, roomPill } from './pill/objects'
@@ -69,11 +69,11 @@ export const SELECTED: SelectedKinds = {
   },
   object: {
     anchor: (v, c) => {
-      const f = objectFootprint(place, c.object)
+      const f = objectFootprint(current().place, c.object)
       if (!f) return null
-      if (!place.isCounter(c.object.product)) return over(v, footprintBox(c.object, f))
+      if (!current().place.isCounter(c.object.product)) return over(v, footprintBox(c.object, f))
       // A counter by what it covers, as its measures are (an L's pieces)
-      const bs = objectBoxes(place, c.object)
+      const bs = objectBoxes(current().place, c.object)
       return counterAnchor(v, { x0: Math.min(...bs.map((b) => b.x0)), y0: Math.min(...bs.map((b) => b.y0)), x1: Math.max(...bs.map((b) => b.x1)), y1: Math.max(...bs.map((b) => b.y1)) })
     },
     pill: (p, c, _s, del) => objectPill(p, c, del),
@@ -83,7 +83,7 @@ export const SELECTED: SelectedKinds = {
   opening: {
     anchor: (v, c) => {
       const m = moduleStart(c.wall, c.opening.module)
-      return wallAnchor(v, c.wall, m, m + place.rules.wall.span.max)
+      return wallAnchor(v, c.wall, m, m + current().place.rules.wall.span.max)
     },
     pill: (p, c, _s, del) => doorPill(p, c, del),
     // The wall drawer stays open on the wall the door stood in
@@ -114,7 +114,7 @@ export const SELECTED: SelectedKinds = {
   },
   shelf: {
     anchor: (v, c) => {
-      const b = shelfBox(v, place.rules, c.shelf)
+      const b = shelfBox(v, current().place.rules, c.shelf)
       return b ? over(v, b) : null
     },
     pill: (p, c, second, del) => shelfPill(p, c, second, del),

@@ -6,7 +6,7 @@ import { type FloorBrushSize } from '../domain/floor/brush'
 import { TILE_FULL, type TileSize } from '../domain/floor/tiles'
 import type { Motif, Variant } from '../domain/types'
 import { COUNTER_STOCK_RAL } from '../domain/objects'
-import { builtOf, catalog, idx, isCounter } from './env'
+import { builtOf, isCounter, useGrunnlag } from './grunnlag'
 import { penName } from './penName'
 import { rememberPick, type ToolPicks } from './pens'
 import { isProfilePen, withMotif } from './profilePen'
@@ -24,6 +24,7 @@ interface ToolsInput {
 }
 
 export function useTools({ v, res, motifs, onPick, onErase }: ToolsInput) {
+  const { catalog, idx } = useGrunnlag()
   const [tool, setTool] = useState<Tool>('select')
   const [brush, setBrush] = useState<Brush | null>(null)
   const [floorSize, setFloorSize] = useState<FloorBrushSize>(TILE_FULL)

@@ -8,7 +8,7 @@ import type { BomLine } from '../../calc/bom/engine'
 import { LAYER_COLOR } from '../colors'
 import { Button, FlatChoice } from '../controls'
 import { dgTarget } from '../../pricing/target'
-import { catalog, pricing, rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import type { Positioned, Positions } from '../../calc/positions'
 import { articleKey, marksOf, type Chosen } from './link'
 import { LineTrace } from './Trace'
@@ -78,6 +78,7 @@ export function CalcPanel({
   onMark?: (marks: readonly Positioned[]) => void
   audience?: Audience
 }) {
+  const { catalog, pricing, rules } = useGrunnlag()
   const view = VIEWS[audience]
   const [vsName, setVs] = useState<string | null>(null)
   const other = view.compare ? others.find((o) => o.name === vsName) : undefined
@@ -110,7 +111,7 @@ export function CalcPanel({
     onMark?.(m)
     if (active) onHover(m.length ? null : layerOf(active.group))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, pos])
+  }, [active, pos, catalog])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => onMark?.([]), [])
   const lineEvents = {

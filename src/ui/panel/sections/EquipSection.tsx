@@ -12,7 +12,7 @@ import type { Variant } from '../../../domain/types'
 import { Counter, IconButton } from '../../controls'
 import { builtFunc, builtProduct } from '../../../catalog/podium'
 import { withFunc } from '../../podiumPen'
-import { catalog, place } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { kr } from '../../format'
 import { penOn, type Brush } from '../../tools'
 import { ShelfIcon } from '../../plan/quick/parts'
@@ -21,6 +21,7 @@ import type { RailProps } from '../Rail'
 import { variantTotals } from './variantTotals'
 
 export function EquipSection(p: RailProps & { menu: string }) {
+  const { catalog } = useGrunnlag()
   const products = catalog.products.filter((x) => mainGroupOf(x.group) === p.menu && (x.kind === 'object' || x.kind === 'counted' || x.id === catalog.system.shelf))
   const subgroups = PRODUCT_GROUPS.find((g) => g.id === p.menu)?.subgroups ?? []
   const many = subgroups.length > 1
@@ -43,6 +44,7 @@ export function EquipSection(p: RailProps & { menu: string }) {
 }
 
 export function SearchResults(p: RailProps & { q: string }) {
+  const { catalog } = useGrunnlag()
   const q = p.q.toLowerCase()
   const hits = catalog.products.filter(
     (x) => (x.kind === 'object' || x.kind === 'counted' || x.id === catalog.system.shelf) && !x.opening && (x.name.toLowerCase().includes(q) || x.variants.some((v) => v.artnr.toLowerCase().includes(q) || v.name.toLowerCase().includes(q))),
@@ -87,6 +89,7 @@ function ShelfRow({ v, product, brush, tool, pick }: RailProps & { product: Prod
 /** A placed object (counter + brush) or a counted item (counter per variant). A standard counter (K22) is placed and
  *  drawn by Disker og podier, its preset chosen. */
 function CatalogRow({ v, product, brush, tool, pick, picks, onEdit, onToast, showGroup }: RailProps & { product: Product; showGroup?: boolean }) {
+  const { catalog, place } = useGrunnlag()
   const [vi, setVi] = useState<number | null>(null)
   const isObject = product.kind === 'object'
   const counts = product.variants.map((x) =>

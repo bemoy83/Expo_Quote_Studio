@@ -6,7 +6,7 @@ import { roomProfile } from '../../../domain/areas'
 import { counterRal, loosenObject, objectFootprint, setMembers, setObjectProduct } from '../../../domain/objects'
 import { paintCounter } from '../../../domain/paint'
 import { podiumHeights } from '../../../domain/podiums'
-import { counterName, idx, place } from '../../env'
+import { counterName, current } from '../../grunnlag'
 import { mm } from '../../format'
 import { objectFamily } from '../../objectFamily'
 import { FinBtn, QBtn, Sep, Sw, TextileSteps } from '../quick/parts'
@@ -66,8 +66,8 @@ export function beamPill(_p: PillActions, c: ChosenOf<'beam'>, remove: () => voi
 export function objectPill(p: PillActions, c: ChosenOf<'object'>, remove: () => void): Content {
   const { v, onEdit } = p
   const o = c.object
-  const f = idx.byArtnr.get(o.product)
-  const fp = objectFootprint(place, o)
+  const f = current().idx.byArtnr.get(o.product)
+  const fp = objectFootprint(current().place, o)
   const family = objectFamily(o.product)
   // Disker og podier: «Disk» or «Podie» by its shape, as on the quote (Byggeregel K13)
   const name = isPodium(o) ? counterName(o) : (family.find((x) => x.artnr === o.product)?.name ?? f?.product.name ?? 'Møbel')
@@ -95,7 +95,7 @@ export function objectPill(p: PillActions, c: ChosenOf<'object'>, remove: () => 
               on={x.artnr === o.product}
               onClick={() => {
                 if (x.artnr === o.product) return
-                const next = setObjectProduct(v, place, o.id, x.artnr)
+                const next = setObjectProduct(v, current().place, o.id, x.artnr)
                 if (!next) return p.onToast(`Ikke plass til ${x.name.toLowerCase()} her`)
                 onEdit(() => next)
               }}

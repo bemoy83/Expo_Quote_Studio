@@ -13,7 +13,7 @@ import { RULES } from '../rules/rules';
 import { moveWall, slideWall } from '../domain/edit';
 import { counterMountDrag } from '../domain/textile/mount';
 import { moveObject } from '../domain/objects';
-import { place } from './env';
+import { current } from './grunnlag';
 import { counterSizes } from './drag';
 
 const one: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
@@ -86,7 +86,7 @@ describe('the magnet onto a counter is the textile wall\'s drag, never the count
     expect(counterTextiles(after).map((t) => t.id)).toEqual(['t1']);
   });
   it('a counter moved up to it leaves it free', () => {
-    const after = guarded(v, (x) => moveObject(x, place, 'c1', 2, 2.2), ratio);
+    const after = guarded(v, (x) => moveObject(x, current().place, 'c1', 2, 2.2), ratio);
     expect(after.objects[0].y).toBeGreaterThan(2.1);
     expect(freeTextiles(after).map((t) => t.id)).toEqual(['t1']);
   });

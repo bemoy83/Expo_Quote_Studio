@@ -7,7 +7,7 @@ import { canFlipDoor, canFlipTextileDoor, doorFace, doorRal, flipHinge, flipSwin
 import { paintLeaf } from '../../../domain/paint'
 import { roomName } from '../../../domain/rooms'
 import { isStandWall } from '../../../domain/walls'
-import { floorBoxes, openingProducts, productOf, rules } from '../../env'
+import { current, floorBoxes, openingProducts, productOf } from '../../grunnlag'
 import { flipTextileDoor, flipTextileHinge } from '../../../domain/textile/door'
 import { updateDoorFace, wholeDoorFace } from '../../../domain/textile/doorDecor'
 import { turnTextileDoor } from '../turn'
@@ -29,7 +29,7 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
   const fabric = fabricOf(product, o.fabric)
   return {
     name: product?.name ?? (door ? 'Dør' : 'Forheng'),
-    meta: `${where} · ${door ? mm(rules.door.swing) : mm(rules.wall.span.max - rules.wall.post)}`,
+    meta: `${where} · ${door ? mm(current().rules.door.swing) : mm(current().rules.wall.span.max - current().rules.wall.post)}`,
     body: (
       <>
         {openingProducts().map((x) => {

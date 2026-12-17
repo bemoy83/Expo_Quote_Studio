@@ -7,7 +7,7 @@ import { nameRoom, removeRoom, ROOM_LABELS, roomName, roomSize } from '../../../
 import { rooms } from '../../../domain/areas'
 import { INK, LAYER_COLOR, SUNKEN } from '../../colors'
 import { IconButton } from '../../controls'
-import { catalog, productOf, rules, wallPlates } from '../../env'
+import { productOf, useGrunnlag, wallPlates } from '../../grunnlag'
 import { count, fmt, kr, mm } from '../../format'
 import { fillKeeping } from '../../fillKeeping'
 import { penOn } from '../../tools'
@@ -15,6 +15,7 @@ import { ProductRow, Swatch, VariantChips } from '../ProductRow'
 import type { RailProps } from '../Rail'
 
 export function WallSection({ v, res, brush, tool, pick, onEdit, onToast, onAddRoom, onSelect, selection }: RailProps) {
+  const { catalog, rules } = useGrunnlag()
   const plates = wallPlates()
   const di = Math.max(0, plates.findIndex((p) => p.ral === v.defaultPlate))
   const def = plates[di]

@@ -4,7 +4,7 @@
 import { mainGroupOf } from '../../../catalog/groups'
 import { shortName } from '../../../catalog/lookup'
 import { Segmented } from '../../controls'
-import { catalog, idx } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import { FLOOR_MAIN, FLOOR_OTHER, floorSizeLabel, type Brush } from '../../tools'
 import { MAX } from './limits'
 import { Palette, QBtn, Sep } from './parts'
@@ -40,6 +40,7 @@ function FloorSizes({ p }: { p: QuickPicksProps }) {
 }
 
 export function FloorPicks({ p, head, more, is }: QuickCtx) {
+  const { catalog, idx } = useGrunnlag()
   const { brush, onPick } = p
   const cur = brush?.kind === 'floor' ? idx.byArtnr.get(brush.product)?.product : undefined
   const rollBrush = !!cur?.roll

@@ -7,7 +7,7 @@ import { fabricsOf } from '../../../calc/textile/across'
 import { cornerEnds, runDirection, runLength } from '../../../domain/textile/free'
 import type { Point, TextileFill } from '../../../domain/types'
 import { wallDirection } from '../../../domain/grid'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { findMotif } from '../../motifs'
 import { printMaterial } from './motifs'
 import { noteMaterial } from './note'
@@ -28,7 +28,7 @@ import type { PerEnd } from '../../../domain/ends'
 
 export function buildTextile(c: BuildContext) {
   const { v, res, opts, at, mat, add, along, sel } = c
-  const depth = rules.textile.depth
+  const depth = current().rules.textile.depth
   // Textile walls (InFrame): a 43TX frame with textile over both faces, standing in front of its wall face. The motif is
   // printed on the front.
   for (const p of res.production.pieces) {

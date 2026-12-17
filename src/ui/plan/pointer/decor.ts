@@ -6,7 +6,7 @@ import { printPlate, printsOn } from '../../../domain/print'
 import { faceOfPoint, freeTextileAt, type FaceKey } from '../../../domain/textile/free'
 import { textileAt } from '../../../domain/textile/inFrame'
 import type { Motif, Variant } from '../../../domain/types'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { findMotif } from '../../motifs'
 import type { MotifPen } from '../../profilePen'
 import type { FaceHit } from '../layers/Previews'
@@ -41,11 +41,11 @@ export const TEXTILE_NOT = 'Bytt til Tekstil for å trykke en tekstilvegg'
  *  does nothing (as a palette colour, PR #162). */
 export function feltDecor(v: Variant, h: FaceHit, pen: MotifPen, ratio: number): { v: Variant } | { error: string } {
   if (textileAt(v, h.w.id, h.s, h.t)) return { error: TEXTILE_NOT }
-  if (pen.pen !== 'print') return withText(addFoil(v, rules, h.w.id, h.module, h.s, pen.motif, ratio))
-  const why = foilBlocked(v, rules, h.w.id, h.module, h.s, true)
+  if (pen.pen !== 'print') return withText(addFoil(v, current().rules, h.w.id, h.module, h.s, pen.motif, ratio))
+  const why = foilBlocked(v, current().rules, h.w.id, h.module, h.s, true)
   if (why) return { error: feilTekst(why) }
   if (printsOn(v, h.w.id, h.s).some((f) => f.module === h.module && !f.upper && f.motif === pen.motif && !f.run)) return { v }
-  return { v: printPlate(v, rules, h.w.id, h.module, h.s, pen.motif) }
+  return { v: printPlate(v, current().rules, h.w.id, h.module, h.s, pen.motif) }
 }
 
 /** Print or Dekal clicked. */

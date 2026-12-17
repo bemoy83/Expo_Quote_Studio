@@ -8,7 +8,7 @@ import { moveTextileBy } from '../../../domain/textile/inFrame'
 import { dragShelves, placeShelves } from '../../../domain/shelves/edit'
 import { shelfHeight } from '../../../domain/shelves/model'
 import type { Foil, Shelf, TextileWall, Variant } from '../../../domain/types'
-import { rules } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import type { Edge } from '../drawerParts'
 import { type PlanSelection } from '../selection'
 
@@ -26,6 +26,7 @@ export interface DragDeps {
 
 /** The pointer-down handler that starts a drag of a frame or decal (as `drag(e, kind, item)`). Holds no React state; named as a hook so it is called once per render of the drawing. */
 export function useDecorDrag({ svg, s, select, ratioOf, onEdit, onCheckpoint }: DragDeps) {
+  const { rules } = useGrunnlag()
   const dir = s === 1 ? 1 : -1
   const drag = (e: RPointerEvent, kind: DragKind, item: TextileWall | Foil) => {
     e.stopPropagation()
@@ -75,6 +76,7 @@ export function useDecorDrag({ svg, s, select, ratioOf, onEdit, onCheckpoint }: 
  * take one) is left out and the shelf stays where it last could stand.
  */
 export function useShelfDrag({ svg, s, select, onEdit, onCheckpoint }: Pick<DragDeps, 'svg' | 's' | 'select' | 'onEdit' | 'onCheckpoint'>) {
+  const { rules } = useGrunnlag()
   const dir = s === 1 ? 1 : -1
   /** Drag `f` and the shelves `ids` with it (its row, or only it). With Alt (Option) held, copies go and they stay (`v` is
    *  the sketch at the press). */
