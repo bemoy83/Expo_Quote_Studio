@@ -41,8 +41,8 @@ export const FORMULAS: readonly Formula[] = [
   {
     rule: 1,
     title: 'Eid og leid ut',
-    formula: 'kost per bruk = (innkjøp / levetid + innkjøp / 2 × rente) / bruk i året + innkjøp × tap per jobb',
-    text: 'Profiler i standardlengde, koblinger, føtter, stolper, plater. Innkjøp er listeprisen flyttet med materialindeksen til kostgrunnlagets år, med valuta og frakt.',
+    formula: 'kost per bruk = årskost / bruk i året + innkjøp × tap per jobb, årskost = (innkjøp − restverdi) / levetid + rente × (innkjøp + restverdi) / 2 + (vedlikehold + lager) × innkjøp',
+    text: 'Profiler i standardlengde, koblinger, føtter, stolper, plater. Innkjøp er listeprisen flyttet med materialindeksen til kostgrunnlagets år, med valuta og frakt. Restverdi, vedlikehold og lager er 0 til økonomi setter dem; da ligger de i indirekte kost.',
     tab: 'avskrivning',
   },
   {
@@ -56,8 +56,8 @@ export const FORMULAS: readonly Formula[] = [
   {
     rule: 4,
     title: 'Arbeid',
-    formula: 'kost = personminutter / 60 × timekost, timekost = timelønn × lønnsindeks / fakturerbar andel',
-    text: 'Plukk, vask, transport, forhåndsmontering, montering, demontering. Samme montør og timekost for gulv, Foga, tekstil og møbler. To montører i 3 minutter er 6 personminutter.',
+    formula: 'kost = personminutter / 60 × timekost, timekost = (timelønn × (1 + feriepenger) × (1 + arbeidsgiveravgift) + timelønn × (pensjon + andre)) × lønnsindeks / fakturerbar andel',
+    text: 'Plukk, vask, transport, forhåndsmontering, montering, demontering. Samme montør og timekost for gulv, Foga, tekstil og møbler. To montører i 3 minutter er 6 personminutter. Til timelønnen er satt, brukes timekosten med sosiale kostnader som den står.',
     tab: 'arbeid',
   },
   { rule: 5, title: 'Per ordre', formula: 'kost = fast beløp og minutter, én gang per tilbud', text: 'Startkost trykk (bare med trykt tekstil), administrasjon og plukk, levering. Aldri i linjeprisene.', tab: 'ordrekost' },
