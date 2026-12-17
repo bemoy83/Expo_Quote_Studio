@@ -1,7 +1,7 @@
 // Under the kalkyle's sum: the margin for the seller, and the internal numbers folded away (CalcPanel.tsx).
 import type { CalcResult } from '../../calc/calc'
 import { margins } from '../../cost/model'
-import { dgTarget } from '../../pricing/target'
+import { dgTarget, orderDrag } from '../../pricing/target'
 import { costBasis, pricing, rules } from '../env'
 import { hours, kr } from '../format'
 import { against, pct } from './figures'
@@ -16,11 +16,13 @@ export function Margin({ res }: { res: CalcResult }) {
     res.gross > 0 ? res.discount / res.gross : 0,
   )
   const below = !!t?.below
+  const drag = orderDrag(res.margin.dg, res.margin.order.reduce((a, o) => a + o.cost, 0), t)
   return (
     <>
       <span className={below ? 'dg low' : 'dg'} title={t ? `DG-mål ${pct(t.target)}, fra det linjene er bygget av (utleie, arbeid, salg)` : undefined}>
         DG {pct(res.margin.dg)}
         {below ? ` · under mål: ${against(t!).dg} av ${against(t!).target} %` : ''}
+        {drag ? ` · ordrekost ${kr(drag)} trekker DG ned` : ''}
       </span>
       {` · DB ${kr(res.margin.db)} · inkl. mva. ${kr(res.sum * (1 + rules.vat))}`}
     </>

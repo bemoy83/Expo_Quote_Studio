@@ -54,3 +54,13 @@ export function dgTarget(lines: readonly Targeted[], list: PriceList, off = 0): 
   if (!n || target <= 0 || sum <= 0) return null;
   return { target: 1 - cost / target, dg: 1 - cost / sum, below: sum < target - n };
 }
+
+/**
+ * The order cost (once per quote, cost only: administration, walking, print start, lift) when it alone puts the stand
+ * under its target (Bjørn 17.12.2026): the lines meet theirs, but the stand's DG with the order cost does not. Then the
+ * kalkyle says so under DG, so a low DG on a small quote reads right. Null otherwise.
+ */
+export function orderDrag(standDg: number, order: number, t: DgTarget | null): number | null {
+  if (!t || t.below || order <= 0) return null;
+  return standDg < t.target ? order : null;
+}
