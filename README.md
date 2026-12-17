@@ -25,14 +25,20 @@ A room (bakrom, lager, møterom) is a `Room` with an orthogonal outline; its wal
 
 ## Develop
 
+Node 22 (`.nvmrc`).
+
 ```
 npm install
 npm run dev      # app
 npm test         # calc and file format tests
+npm run lint     # oxlint; a warning stops the build too
 npm run build
 ```
 
+Real purchase prices never go in the repo: `src/test/priceGuard.test.ts` fails on a file that looks like the Foga price
+list or a real kostgrunnlag, and `.gitignore` keeps such files out.
+
 ## Deploy
 
-`.github/workflows/deploy.yml` tests every pull request and deploys `main` to GitHub Pages.
+`.github/workflows/deploy.yml` runs `npm audit` (critical), lint, tests and build on every pull request and deploys `main` to GitHub Pages.
 Enable it once under Settings → Pages → Source: GitHub Actions.

@@ -46,8 +46,9 @@ export function FreeTextileDrawer(p: Props) {
   // Measured on a box the svg fills, as in the wall drawer (WallElevation): the dimension margins are screen px
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)
-  const px = useRef((n: number) => n)
-  const { grips } = useElevationGrips({ v, px: (n) => px.current(n), onEdit: p.onEdit, onToast: p.onToast })
+  // The grips are sized in screen px by the drawing's scale, known further down this render: read when they are drawn
+  let pxNow = (n: number) => n
+  const { grips } = useElevationGrips({ v, px: (n) => pxNow(n), onEdit: p.onEdit, onToast: p.onToast })
   const t = v.textiles.find((x) => x.id === f.textileId)
   if (!t) return null
   // Byggeregel K24: a frame on a counter shows only its outward face, and the counter gives its length and height
@@ -74,7 +75,7 @@ export function FreeTextileDrawer(p: Props) {
   // The drawers' one zoom rule (frame): the frame fills the drawing's height, at least 2 540 shown, the floor still
   const view = frame(size, W, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
   const sc = planScale(1 / view.u, {})
-  px.current = (n) => sizePx(sc, n)
+  pxNow = (n) => sizePx(sc, n)
   // Its grips (elevationGrips.tsx): the height on top, and each end that is not coupled to another textile wall or a door's jamb (X12)
   const len = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) || 1
   const sign = face === 'a' ? 1 : -1

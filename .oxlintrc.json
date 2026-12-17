@@ -4,5 +4,13 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      // The plan's layers and the pill export the small builders their component draws with, on purpose (Bjørn
+      // 17.12.2026). The rule only serves hot reload while developing.
+      "files": ["src/ui/plan/layers/*.tsx", "src/ui/plan/pill/*.tsx"],
+      "rules": { "react/only-export-components": "off" }
+    }
+  ]
 }

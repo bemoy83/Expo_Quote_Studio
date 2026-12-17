@@ -106,7 +106,12 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const fixed = postsAlong(w, L);
   const lay = (from: number, to: number) => {
     let at = from;
-    for (const t of fixed) if (t > at + MODULE_EPS && t < to - MODULE_EPS) (run(at, t), (at = t));
+    for (const t of fixed) {
+      if (t > at + MODULE_EPS && t < to - MODULE_EPS) {
+        run(at, t);
+        at = t;
+      }
+    }
     run(at, to);
   };
   let at = 0;
