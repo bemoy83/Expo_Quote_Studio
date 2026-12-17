@@ -3,7 +3,7 @@ import { calc } from '../calc/calc';
 import { r2 } from '../calc/referenceStands';
 import { RULES } from '../rules/rules';
 import { DEFAULT_CATALOG } from './defaultCatalog';
-import { addProduct, applyEdits, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parseTable, removeProduct, toCSV } from './edits';
+import { addProduct, applyEdits, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parseTable, readEdits, removeProduct, toCSV } from './edits';
 
 const base = DEFAULT_CATALOG;
 const rowOf = (artnr: string, e = NO_EDITS) => catalogRows(applyEdits(base, e), e).find((r) => r.artnr === artnr)!;
@@ -96,5 +96,40 @@ describe('catalog edits', () => {
     const r = importTable(base, NO_EDITS, parseTable('varenr;pris;gruppe;undergruppe\nB1;10;Møbler;Bord\nB2;10;Lyd og bilde;\nB3;10;Ukjent;\n'));
     if ('error' in r) throw new Error(r.error);
     expect(['B1', 'B2', 'B3'].map((a) => rowOf(a, r.edits).group)).toEqual(['mob.bord', 'av.skjermer', 'tilb.tilbehor']);
+  });
+});
+
+describe('product changes read from this browser (readEdits)', () => {
+  const added = (artnr: string, over: Record<string, unknown> = {}) => ({
+    id: `own-${artnr}`,
+    name: 'Egen vare',
+    kind: 'counted',
+    unit: 'stk',
+    group: 'diverse',
+    variants: [{ artnr, name: 'Egen vare', price: 100 }],
+    ...over,
+  });
+  it('good changes come through unchanged', () => {
+    const { edits } = addProduct(base, NO_EDITS, { name: 'Egen vare', price: 100 });
+    const withPrice = { ...edits, variants: { '5276': { price: 900 } } };
+    expect(readEdits(JSON.parse(JSON.stringify(withPrice)), base)).toEqual({ edits: withPrice, dropped: 0 });
+  });
+  it('another version, or no changes at all, is not read (kept aside whole)', () => {
+    expect(readEdits({ version: 2, variants: {}, added: [] }, base)).toBeNull();
+    expect(readEdits('tekst', base)).toBeNull();
+    expect(readEdits({ version: 1, variants: {} }, base)).toBeNull();
+  });
+  it('a bad price, an unknown unit, a taken art.nr or a second variant are left out and counted', () => {
+    const r = readEdits(
+      {
+        version: 1,
+        variants: { '5276': { price: -5 }, '5186': { price: 300 }, '5903': { name: 7 } },
+        added: [added('9001'), added('9002', { unit: 'kasse' }), added('5276'), added('9001'), added('9003', { variants: [] }), added('9004', { variants: [{ artnr: '9004', name: 'x', price: null }] })],
+      },
+      base,
+    );
+    expect(r?.edits.variants).toEqual({ '5186': { price: 300 } });
+    expect(r?.edits.added.map((p) => p.variants[0].artnr)).toEqual(['9001']);
+    expect(r?.dropped).toBe(7);
   });
 });

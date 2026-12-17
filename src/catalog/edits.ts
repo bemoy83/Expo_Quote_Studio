@@ -24,6 +24,42 @@ export const NO_EDITS: CatalogEdits = { version: 1, variants: {}, added: [] };
 
 export const UNITS: Unit[] = ['stk', 'lm', 'm²', 't'];
 
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const isPrice = (x: unknown) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+const optional = (x: unknown, ok: (y: unknown) => boolean) => x === undefined || ok(x);
+const isText = (x: unknown) => typeof x === 'string';
+
+function isVariantEdit(x: unknown): x is VariantEdit {
+  return isObj(x) && optional(x.name, isText) && optional(x.short, isText) && optional(x.price, isPrice) && optional(x.placeholder, (y) => typeof y === 'boolean');
+}
+
+/** An added product the app can use: an id and name, a unit it knows, one variant with an art.nr and a price of 0 or more. */
+function isAdded(x: unknown): x is Product {
+  if (!isObj(x) || !isText(x.id) || !isText(x.name) || !UNITS.includes(x.unit as Unit) || !isText(x.group)) return false;
+  const vs = x.variants;
+  return Array.isArray(vs) && vs.length === 1 && isObj(vs[0]) && isText(vs[0].artnr) && !!vs[0].artnr && isText(vs[0].name) && isPrice(vs[0].price);
+}
+
+/**
+ * The product changes stored in this browser, checked: null when they are not changes of this version at all (kept
+ * aside whole, persistence/storage.ts readKept); else the ones that can be used, and how many were left out (a change
+ * with a bad price, an added product without a unit or with an art.nr the list already has).
+ */
+export function readEdits(x: unknown, base: Catalog): { edits: CatalogEdits; dropped: number } | null {
+  if (!isObj(x) || x.version !== 1 || !isObj(x.variants) || !Array.isArray(x.added)) return null;
+  const variants = Object.fromEntries(Object.entries(x.variants).filter(([, e]) => isVariantEdit(e))) as Record<string, VariantEdit>;
+  const taken = new Set(base.products.flatMap((p) => p.variants.map((v) => v.artnr)));
+  const added = (x.added as unknown[]).filter((p): p is Product => {
+    if (!isAdded(p)) return false;
+    const artnr = p.variants[0].artnr;
+    if (taken.has(artnr)) return false;
+    taken.add(artnr);
+    return true;
+  });
+  const dropped = Object.keys(x.variants).length - Object.keys(variants).length + x.added.length - added.length;
+  return { edits: { version: 1, variants, added }, dropped };
+}
+
 /** The catalog with the edits applied. A single-variant product's name is the variant's name. */
 export function applyEdits(base: Catalog, e: CatalogEdits): Catalog {
   const products = base.products.map((p): Product => {

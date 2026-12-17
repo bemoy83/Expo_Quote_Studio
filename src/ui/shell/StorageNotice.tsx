@@ -7,12 +7,12 @@ import { Button } from '../controls'
 import { download } from '../download'
 
 /** What each kept key holds, as the banner names it, and the file it downloads as. */
-const WHAT: Record<string, { name: string; file: string }> = {
-  [KEYS.sketch]: { name: 'Skissen', file: 'skisse-som-ikke-kunne-apnes.json' },
-  [KEYS.catalog]: { name: 'Produktendringene', file: 'produktendringer-som-ikke-kunne-apnes.json' },
-  [KEYS.inFrame]: { name: 'Rammemålene', file: 'rammemal-som-ikke-kunne-apnes.json' },
+const WHAT: Record<string, { name: string; it: string; file: string }> = {
+  [KEYS.sketch]: { name: 'Skissen', it: 'Den', file: 'skisse-som-ikke-kunne-apnes.json' },
+  [KEYS.catalog]: { name: 'Produktendringene', it: 'De', file: 'produktendringer-som-ikke-kunne-apnes.json' },
+  [KEYS.inFrame]: { name: 'Rammemålene', it: 'De', file: 'rammemal-som-ikke-kunne-apnes.json' },
 }
-const whatOf = (key: string) => WHAT[key] ?? { name: 'Data', file: 'data-som-ikke-kunne-apnes.txt' }
+const whatOf = (key: string) => WHAT[key] ?? { name: 'Data', it: 'De', file: 'data-som-ikke-kunne-apnes.txt' }
 
 interface Props {
   /** The sketch was not stored in this browser at the last save. */
@@ -51,7 +51,7 @@ function UnreadRow({ u, onGone }: { u: Unread; onGone: () => void }) {
   return (
     <div className="storage-notice-row">
       <span>
-        {what.name} som var lagret i nettleseren kunne ikke åpnes ({u.error.replace(/\.$/, '')}). {asking ? 'Forkaste for godt?' : 'Den er tatt vare på.'}
+        {what.name} som var lagret i nettleseren kunne ikke åpnes ({u.error.replace(/\.$/, '')}). {asking ? 'Forkaste for godt?' : `${what.it} er tatt vare på.`}
       </span>
       {asking ? (
         <>

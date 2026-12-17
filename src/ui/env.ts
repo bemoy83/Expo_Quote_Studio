@@ -3,7 +3,7 @@
 import { openingsOf } from '../domain/doorList';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog'
 import { builtProduct } from '../catalog/podium'
-import { applyEdits, NO_EDITS, type CatalogEdits } from '../catalog/edits'
+import { applyEdits, NO_EDITS, readEdits, type CatalogEdits } from '../catalog/edits'
 import { displayName, indexCatalog, placeContext } from '../catalog/lookup'
 import { doorFloors, type FloorBoxes } from '../domain/doors'
 import { objectBoxes, type PlaceContext } from '../domain/objects'
@@ -17,16 +17,28 @@ import { readHistory, withEntry, type HistoryEntry } from '../cost/history'
 import { soldAs } from '../domain/podiumStock'
 import type { PlacedObject, Point, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
-import { KEYS, loadCostBasis, loadJson, loadJsonKept, saveCostBasis, saveJson } from '../persistence/storage'
+import { keepAside, KEYS, loadCostBasis, loadJson, loadJsonKept, readKept, saveCostBasis, saveJson, storedText } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
 import { counterTextiles } from '../domain/textile/mounts'
 
-/** The product changes kept in this browser; ones that cannot be read are kept aside, not written over (readKept). */
-const loadEdits = (): CatalogEdits =>
-  loadJsonKept<CatalogEdits>(KEYS.catalog, NO_EDITS, (e): e is CatalogEdits => {
-    const x = e as Partial<CatalogEdits> | null
-    return x?.version === 1 && !!x.variants && Array.isArray(x.added)
+/** The product changes kept in this browser, checked (readEdits). Changes that cannot be read, whole or in part, are kept
+ *  aside as they were stored, not written over (persistence/storage.ts), and the rest is used. */
+const loadEdits = (): CatalogEdits => {
+  const text = storedText(KEYS.catalog)
+  const read = readKept(KEYS.catalog, (t) => {
+    let x: unknown
+    try {
+      x = JSON.parse(t)
+    } catch {
+      return { ok: false, error: 'Ikke gyldig JSON' }
+    }
+    const r = readEdits(x, DEFAULT_CATALOG)
+    return r ? { ok: true, value: r } : { ok: false, error: 'Ukjent format eller versjon' }
   })
+  if (!read) return NO_EDITS
+  if (read.dropped && text) keepAside(KEYS.catalog, text, `${read.dropped} ${read.dropped === 1 ? 'endring' : 'endringer'} kunne ikke brukes`)
+  return read.edits
+}
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const withInFrame = (p: Partial<InFrameParams>): Rules => ({ ...RULES, textile: { ...RULES.textile, inFrame: { ...RULES.textile.inFrame, ...p } } })
 

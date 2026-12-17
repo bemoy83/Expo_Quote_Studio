@@ -228,7 +228,8 @@ export default function App() {
     const now = basisRef(costBasis, pricing.code)
     // Same name with other numbers counts too: the code says the content differs
     const other = was && !sameBasis(was, now) ? ` · regnet med kostgrunnlag ${basisLabel(was, true)}, nå ${basisLabel(now, true)}` : ''
-    load(r.sketch, `Åpnet ${f.name}${other}`)
+    const left = r.dropped?.length ? ` · ${r.dropped.length === 1 ? 'motivet' : 'motivene'} ${r.dropped.join(', ')} kunne ikke brukes og er utelatt` : ''
+    load(r.sketch, `Åpnet ${f.name}${other}${left}`)
   }
 
   const brushLabel = tools.describeBrush()
