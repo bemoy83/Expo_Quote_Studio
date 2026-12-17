@@ -21,6 +21,7 @@ import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../
 import { frameHold, type Fixing } from '../../domain/textile/fixings';
 import { bestPosts } from '../wallSupports';
 import { doorBuilds, type TextileDoorBuild } from './door';
+import type { PerEnd } from '../../domain/ends';
 
 export interface ProductionPiece extends FramePiece {
   pos: string;
@@ -32,7 +33,7 @@ export interface ProductionPiece extends FramePiece {
    *  (byggeregel X10). Only when moved. */
   shift?: number;
   /** Ends at a 92LTX corner post, the run's from end being the span's low end (X7). */
-  corners: { from: boolean; to: boolean };
+  corners: PerEnd<boolean>;
   /** Where the rails start, mm from the run's from end (past the corner post's leg). */
   railStart: number;
   /** Where the run's from end is, mm along the wall from its start: braces, rails and textile are measured from it. */
@@ -41,7 +42,7 @@ export interface ProductionPiece extends FramePiece {
    *  corner, X10; in at a 194, X23) its run length on, to the 92LTX's centre in a corner (X7). What the plan measures. */
   along: [number, number];
   /** Byggeregel X23: how far each end stands in from the drawn run, at a 194, mm. Only when it does. */
-  trim?: { from: number; to: number };
+  trim?: PerEnd<number>;
   /** Byggeregel X23: its share of the 194 posts its ends stand at (one post shared by the frames ending there). */
   postShare?: number;
   fill: TextileFill;
@@ -314,7 +315,7 @@ export function textileRows(P: Production): TextileRow[] {
 }
 
 /** Run t with its ends moved in along it by `cut` (m), as the frame stands. */
-function trimRun(t: Textile, cut: { from: number; to: number }): Textile {
+function trimRun(t: Textile, cut: PerEnd<number>): Textile {
   const [dx, dy] = runDirection(t);
   return { ...t, from: [t.from[0] + dx * cut.from, t.from[1] + dy * cut.from], to: [t.to[0] - dx * cut.to, t.to[1] - dy * cut.to] };
 }
@@ -335,7 +336,7 @@ export interface BuiltFrame {
   /** Where the frame starts, mm from the drawn run's from end, when it stands in from there (X8, X11). */
   start?: number;
   /** Ends that stop against a system wall or a frame on it (X11). */
-  stopped?: { from: boolean; to: boolean };
+  stopped?: PerEnd<boolean>;
   faces: { pos: string; W: number }[];
   wires: number;
 }

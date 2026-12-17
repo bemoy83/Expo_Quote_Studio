@@ -19,6 +19,7 @@ import { freeTextiles, mountedOn, standsFree } from './mounts';
 import { doorShift, flexJambAt, wallAcross } from './doorShift';
 import { splitFramesAtTees, teeAt } from './tees';
 import { spanClear, type Seg } from '../lines';
+import type { End, PerEnd, Segment } from '../ends';
 
 const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
@@ -30,9 +31,9 @@ export { cornerJamb, doorModule, openingWidth } from './posts';
  *  opening. */
 export interface Jamb {
   run: FreeTextile;
-  end: 'from' | 'to';
+  end: End;
   corner: boolean;
-  at: 'from' | 'to';
+  at: End;
 }
 
 /** A textile door as it stands: the door, its opening from `a` (by its `from` point) to `b`, the way along it (`dir`,
@@ -57,7 +58,7 @@ export interface DoorAt {
 /** The opening as drawn: half a profile in from each of the door's points. What is drawn is checked against it; the
  *  opening as built (`a`, `b`) may stand 40 mm back from a system wall (X23, doorShift.ts), where a run drawn in line
  *  with the door still ends on the drawn point. */
-export const drawnOpening = (d: Pick<DoorAt, 'door' | 'dir'>): { from: Point; to: Point } => ({
+export const drawnOpening = (d: Pick<DoorAt, 'door' | 'dir'>): Segment => ({
   from: pointOut(d.door.from, d.dir, cornerJamb()),
   to: pointOut(d.door.to, d.dir, -cornerJamb()),
 });
@@ -120,7 +121,7 @@ function doorAt(v: DoorScene, runs: readonly FreeTextile[], d: TextileDoor): Doo
 
 /** The run ending at p that is a jamb of a door going away from p along −o (o: out of the door): in line, leaving away
  *  from the opening, else at a right angle, in a corner. */
-function runJamb(runs: readonly FreeTextile[], p: Point, o: Point, at: 'from' | 'to'): Jamb | undefined {
+function runJamb(runs: readonly FreeTextile[], p: Point, o: Point, at: End): Jamb | undefined {
   let corner: Jamb | undefined;
   for (const run of runs) {
     for (const end of ['from', 'to'] as const) {
@@ -137,7 +138,7 @@ function runJamb(runs: readonly FreeTextile[], p: Point, o: Point, at: 'from' | 
 /** The faces of a door going out from run t's end `end` along `o`, as the run's: on the side of the run's face that
  *  side shows, in line; in a corner, the face turned toward the opening on the side the run stands, the other one on
  *  the other side. */
-export function facesFrom(t: Pick<Textile, 'from' | 'to' | 'a' | 'b'>, end: 'from' | 'to', o: Point): Pick<TextileDoor, 'a' | 'b'> {
+export function facesFrom(t: Pick<Textile, 'from' | 'to' | 'a' | 'b'>, end: End, o: Point): Pick<TextileDoor, 'a' | 'b'> {
   const d = dirOf(t);
   const nA = leftOf(d);
   const face = (s: 1 | -1): 'a' | 'b' => {
@@ -160,11 +161,9 @@ export const textileDoorPose = (x: Pick<DoorAt, 'a' | 'b' | 'door'>, leaf = RECI
 
 /** A run's ends that are a door's jamb; `corner`: in a corner, held there by the door's header as by a 92LTX
  *  (Bjørn 6.12.2026: it counts as a corner for the foot plate rule; a jamb in line follows the rule as a free end). */
-export interface DoorEnds {
-  from: boolean;
-  to: boolean;
-  trim: { from: number; to: number };
-  corner: { from: boolean; to: boolean };
+export interface DoorEnds extends PerEnd<boolean> {
+  trim: PerEnd<number>;
+  corner: PerEnd<boolean>;
 }
 
 /** The run ends that are a jamb of a built door, by run. The wall there is the jamb itself, its end upright, hinge
@@ -286,7 +285,7 @@ function withNewDoor(v: Variant, from: Point, to: Point, look: Pick<TextileDoor,
 const runsClear = (v: DoorScene, from: Point, to: Point) => spanClear(from, to, freeTextiles(v).map((r): Seg => [r.from, r.to]));
 
 /** Run t with 194s only at the ends given: a run cut short keeps none at its new end. */
-function postsOnly(t: FreeTextile, keep: 'from' | 'to'): FreeTextile {
+function postsOnly(t: FreeTextile, keep: End): FreeTextile {
   const posts = (t.posts ?? []).filter((e) => e === keep);
   const { posts: _p, ...rest } = t;
   return posts.length ? { ...rest, posts } : rest;
@@ -315,7 +314,7 @@ function putTextileDoor(
   // A corner with a 92LTX or a 194 (Byggeregel X23), or an end drawn to a system wall's line, where the door hangs on a
   // Flex post or stands its own 194 against the wall (Bjørn 9.12.2026: in a lager in the stand's corner the door wins,
   // the walls coupled to it give way): less than half a door from it, the door goes into it
-  const toWall = (e: 'from' | 'to') => flexJambAt(v, t[e], endOut(t, e)) || wallAcross(v, t[e], endOut(t, e));
+  const toWall = (e: End) => flexJambAt(v, t[e], endOut(t, e)) || wallAcross(v, t[e], endOut(t, e));
   const corner = { from: !!k.from || posts.from > 0 || toWall('from'), to: !!k.to || posts.to > 0 || toWall('to') };
   const d = dirOf(t);
   const along = (q[0] - t.from[0]) * d[0] + (q[1] - t.from[1]) * d[1];
@@ -510,7 +509,7 @@ function asWithDoor<V extends Variant>(v: V, from: Point, to: Point): V {
 /** The door out from run t's free end `end`, turned `turn`, as it would stand: its opening. Nothing may stand in the
  *  door module but what ends at its first point; its other point may be on a system wall's line across it, where its
  *  own 194 stands against the wall and the door is built back from it (X23, doorShift.ts). */
-function endDoor(v: Variant, t: FreeTextile, end: 'from' | 'to', turn: 0 | 1 | -1): { a: Point; b: Point } | undefined {
+function endDoor(v: Variant, t: FreeTextile, end: End, turn: 0 | 1 | -1): { a: Point; b: Point } | undefined {
   const p = t[end];
   const o = doorOut(t, { end, turn });
   const c: Point = pointOut(p, o, doorModule());
@@ -570,7 +569,7 @@ function clearOfWalls(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textile
  *  turned `turn` off a corner), `g` m to the end of run `far` (in line or at a right angle). */
 interface Gap {
   t: FreeTextile;
-  end: 'from' | 'to';
+  end: End;
   turn: 0 | 1 | -1;
   p: Point;
   out: Point;
@@ -585,7 +584,7 @@ function doorGaps(v: DoorScene, rules: Pick<Rules, 'textile'>): Gap[] {
   const runs = freeTextiles(v);
   const M = doorModule();
   const min = rules.textile.minLength;
-  const hasDoor = (t: FreeTextile, end: 'from' | 'to') => doorAtPoint(v, t[end]);
+  const hasDoor = (t: FreeTextile, end: End) => doorAtPoint(v, t[end]);
   const out: Gap[] = [];
   for (const turn of [0, 1, -1] as const) {
     for (const t of runs) {
@@ -745,7 +744,7 @@ export function removeTextileDoor(v: Variant, door: string): Variant {
   if (second.corner) return reach(first, to);
   // Two runs in line are one again: the first keeps its id and faces, and the far end of the second, with its 194
   const o = second.run;
-  const far: 'from' | 'to' = second.end === 'from' ? 'to' : 'from';
+  const far: End = second.end === 'from' ? 'to' : 'from';
   const keep = [...(first.run.posts ?? []).filter((e) => e !== first.end), ...((o.posts ?? []).includes(far) ? [first.end] : [])];
   const { posts: _p, ...base } = first.run;
   const joined: FreeTextile = { ...base, [first.end]: o[far], ...(keep.length ? { posts: keep } : {}) };

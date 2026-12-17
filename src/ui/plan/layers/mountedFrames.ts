@@ -9,6 +9,7 @@ import { faceSegment, sideOf } from '../../../domain/faces'
 import type { Point, Variant } from '../../../domain/types'
 import { dirOf, dot } from '../../../domain/geom'
 import { RULES } from '../../../rules/rules'
+import type { End } from '../../../domain/ends'
 
 export const key = (p: Point) => `${Math.round(p[0] * 1e6) / 1e6},${Math.round(p[1] * 1e6) / 1e6}`
 
@@ -34,7 +35,7 @@ export function drawnFrames(v: Variant, res: CalcResult, o: number, rules = RULE
     const along = (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy
     const [lowE, highE] = along(run.from) <= along(run.to) ? (['from', 'to'] as const) : (['to', 'from'] as const)
     // At the span's ends: a coupling there (92LTX or 194), and the free-standing runs that meet it
-    const end = (edge: number, e: 'from' | 'to') => {
+    const end = (edge: number, e: End) => {
       const at = node[e]
       if (!joined.get(run.id)?.[e] && !postOn(v, at)) return null
       const others = v.textiles.filter((x) => x.id !== run.id && (['from', 'to'] as const).some((f) => key({ ...x, ...nodes.get(x.id) }[f]) === key(at)))

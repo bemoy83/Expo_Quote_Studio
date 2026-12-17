@@ -14,7 +14,7 @@ import type { FreeTextile, Point, Variant } from '../types';
 import { nextId } from '../ids';
 import { snapTo } from '../snapGrid';
 import { builtModules } from '../walls';
-import { movedEnd, type RunEnd } from '../grips';
+import { movedEnd } from '../grips';
 import { counterTextiles, freeTextiles, standsFree, withOnFeet } from './mounts';
 import { onSpan } from '../grid';
 import { contact, cornerEnds, isEnd, same, span, type CornerEnds } from './corners';
@@ -25,6 +25,7 @@ import { postOn, splitRun } from './tees';
 export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
 import { dirOf, lengthOf, r3, onStand } from '../geom';
+import type { End } from '../ends';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
@@ -322,7 +323,7 @@ export function rotateFreeTextile(v: Variant, rules: Rules, id: string): { v: Va
 /** Byggeregel X12: the ends of a free-standing textile wall that have a grip: those not in a 92LTX corner with another
  *  textile wall (Bjørn 14.11.2026: free ends first). An end up against a system wall only stands there (M1), so it has
  *  one too. */
-export function freeGripEnds(v: Variant, t: FreeTextile): RunEnd[] {
+export function freeGripEnds(v: Variant, t: FreeTextile): End[] {
   const free = (p: Point) => !freeTextiles(v).some((o) => o.id !== t.id && onSpan(o.from, o.to, p));
   // Byggeregel X21: a door's jamb stays where the door is, also where they share a 194 (Byggeregel M7)
   const jamb = doorEnds(v).get(t.id);
@@ -331,7 +332,7 @@ export function freeGripEnds(v: Variant, t: FreeTextile): RunEnd[] {
 
 /** The run `id` with its end `end` moved `d` m along it (out when d > 0), checked as when drawn; or why not. With Fin
  *  (`step` standard, Bjørn 29.11.2026) the run is on the 500 steps, as the pen draws it (Byggeregel X9). */
-export function stretchFreeTextile(v: Variant, rules: Rules, id: string, end: RunEnd, d: number, step: TextileStep = 'free'): { v: Variant } | { error: string } {
+export function stretchFreeTextile(v: Variant, rules: Rules, id: string, end: End, d: number, step: TextileStep = 'free'): { v: Variant } | { error: string } {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Tekstilveggen finnes ikke' };
   if (step === 'standard') d = r3(onSteps(runLength(t) + d) - runLength(t));

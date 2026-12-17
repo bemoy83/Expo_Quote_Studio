@@ -28,6 +28,7 @@ import { splitFramesAtTees, teeOrPost } from './textile/tees';
 import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
 import { roomById, roomProfile, rooms, type RoomAt } from './areas';
+import type { End, Segment } from './ends';
 
 const EPS = 1e-6;
 /** The grid system walls stand on (R7), m. */
@@ -131,7 +132,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   }
   // Moved whole: the doors on the room's other sides go along, and the walls ending at their jambs with them
   const pass = moves[0].shift;
-  const onMoved = (d: { from: Point; to: Point }) => sides.some((x) => onSeg(x.line, d.from) && onSeg(x.line, d.to));
+  const onMoved = (d: Segment) => sides.some((x) => onSeg(x.line, d.from) && onSeg(x.line, d.to));
   const carried = new Set(whole ? at.area.doors.map((d) => d.id) : []);
   const carriedDoors = [...tdoors, ...v.doors].filter((d) => carried.has(d.id) && !onMoved(d));
   // A wall in line with such a door, ending at its jamb
@@ -217,7 +218,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   }
   // A door goes whole with a side it stands along or the system wall it stands in moved whole, else it stays where it is
   // (R5): never wider or narrower
-  const along = <D extends { from: Point; to: Point }>(d: D): D => {
+  const along = <D extends Segment>(d: D): D => {
     const m = sides.find((x) => !x.wall && onSeg(x.line, d.from) && onSeg(x.line, d.to));
     const w = m ? undefined : v.walls.find((x) => shifted.has(x.id) && onSeg([x.from, x.to], d.from) && onSeg([x.from, x.to], d.to));
     const by = m ? m.shift : w ? shifted.get(w.id) : 'id' in d && carried.has(d.id as string) ? pass : undefined;
@@ -401,17 +402,16 @@ function joinInLine(list: FreeTextile[], p: Point): FreeTextile[] {
   const at = list.filter((t) => onSeg([t.from, t.to], p));
   if (at.length !== 2) return list;
   const [k, g] = at;
-  const ke: 'from' | 'to' | null = samePoint(k.from, p) ? 'from' : samePoint(k.to, p) ? 'to' : null;
+  const ke: End | null = samePoint(k.from, p) ? 'from' : samePoint(k.to, p) ? 'to' : null;
   const ge = samePoint(g.from, p) ? 'from' : samePoint(g.to, p) ? 'to' : null;
   if (!ke || !ge) return list;
   const far = ge === 'from' ? 'to' : 'from';
-  const dir = (t: FreeTextile, e: 'from' | 'to'): Point => {
+  const dir = (t: FreeTextile, e: End): Point => {
     const [a, b] = e === 'to' ? [t.from, t.to] : [t.to, t.from];
     return [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
   };
   const [dk, dg] = [dir(k, ke), dir(g, ge)];
   if (dk[0] !== -dg[0] || dk[1] !== -dg[1]) return list;
-  type End = 'from' | 'to';
   const flags = (mine: End[] | undefined, theirs: End[] | undefined): End[] => [...(mine ?? []).filter((e) => e !== ke), ...(theirs?.includes(far) ? [ke] : [])];
   const posts = flags(k.posts, g.posts);
   const loose = flags(k.loose, g.loose);

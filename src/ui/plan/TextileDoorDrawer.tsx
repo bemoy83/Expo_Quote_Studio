@@ -34,6 +34,7 @@ import { planScale, sizePx } from './planScale'
 import type { PlanSelection } from './selection'
 import { turnTextileDoor } from './turn'
 import { frame, MIN_VIEW } from './wallDrawer/elevationMeasure'
+import type { End } from '../../domain/ends'
 
 interface Props {
   v: Variant
@@ -84,7 +85,7 @@ export function TextileDoorDrawer(p: Props) {
   const n = leftOf(d.dir)
   const swing = room ? (s === room.side ? 'inn i rommet' : 'ut av rommet') : toward([n[0] * s, n[1] * s])
   // What each jamb is (X21, X23): a textile wall's end, a 194 or Flex post it shares, or a 194 of its own
-  const jambOf = (at: 'from' | 'to'): string => {
+  const jambOf = (at: End): string => {
     const j = d.jambs.find((x) => x.at === at)
     if (j) return j.corner ? 'tekstilvegg i hjørne' : 'tekstilvegg'
     const pt = at === 'from' ? d.door.from : d.door.to
@@ -102,7 +103,7 @@ export function TextileDoorDrawer(p: Props) {
   const leafX = (M - b.leaf.W / 1000) / 2
   const leafY = H - (b.leaf.bottom + b.leaf.H) / 1000
   const headerH = b.header.H / 1000
-  const hingeAt: 'from' | 'to' = (d.door.hinge ?? 1) === 1 ? 'from' : 'to'
+  const hingeAt: End = (d.door.hinge ?? 1) === 1 ? 'from' : 'to'
   const hx = x(hingeAt === 'from' ? leafX : M - leafX)
   const inset = RECIPES.textileDoor.hinge.inset / 1000
   const hinges = [leafY + inset, leafY + b.leaf.H / 1000 - inset]
@@ -116,7 +117,7 @@ export function TextileDoorDrawer(p: Props) {
   pxNow = px
   // Each jamb as tall as what it is: a textile wall's end its wall, a 194 or Flex post the door (the header spans free
   // over a lower jamb, Bjørn 16.12.2026)
-  const jambTop = (at: 'from' | 'to') => {
+  const jambTop = (at: End) => {
     const j = d.jambs.find((q) => q.at === at)
     return j ? (j.run.height ?? fullTextileHeight(rules)) : H
   }

@@ -13,6 +13,7 @@ import { faceToward, hasFace, mountOffset, onFace, wallFaces } from '../flexFace
 import type { FreeTextile, PlacedObject, Point, Textile, TextileFace, TextileWall, Variant, Wall } from '../types';
 import { counterMountOf, type OnCounter } from './onCounter';
 import { doorShifts } from './doorShift';
+import type { End, Segment } from '../ends';
 
 const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -167,7 +168,7 @@ function split(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Split {
   return r;
 }
 
-type Ends = Map<string, { from: Point; to: Point }>;
+type Ends = Map<string, Segment>;
 const nodeCache = new WeakMap<Split, { doors: Variant['textileDoors']; nodes: Ends; built: Ends }>();
 type Scene = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
 
@@ -194,7 +195,7 @@ function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
   const sp = split(v);
   const hit = nodeCache.get(sp);
   if (hit && hit.doors === v.textileDoors) return hit;
-  const out = new Map<string, { from: Point; to: Point }>();
+  const out = new Map<string, Segment>();
   const r = (p: Point): Point => [r6(p[0]), r6(p[1])];
   // The free ends of frames on walls: where the stroke ended on the wall's line, its node, and the side it is on
   const frameEnds: { at: Point; stored: Point; node: Point; n: Point }[] = [];
@@ -205,7 +206,7 @@ function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
     const w = m.wall;
     const [dx, dy] = wallDirection(w);
     const along = (p: Point) => (p[0] - w.from[0]) * dx + (p[1] - w.from[1]) * dy;
-    const node = (e: 'from' | 'to'): Point => {
+    const node = (e: End): Point => {
       const a = along(t[e]);
       const edge = Math.abs(a - view.from) <= Math.abs(a - (view.from + view.width)) ? view.from : view.from + view.width;
       // In a corner the run already ends where the centre lines cross (coupleCorners)
@@ -220,7 +221,7 @@ function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
   }
   for (const t of sp.feet) {
     const [dx, dy] = [t.to[0] - t.from[0], t.to[1] - t.from[1]];
-    const node = (e: 'from' | 'to'): Point => {
+    const node = (e: End): Point => {
       const away: Point = e === 'from' ? [dx, dy] : [-dx, -dy];
       if (t.loose?.includes(e)) return t[e];
       const on = (p: Point) => Math.abs(p[0] - t[e][0]) < EPS && Math.abs(p[1] - t[e][1]) < EPS;
@@ -289,7 +290,7 @@ export function withOnWall<V extends Pick<Variant, 'textiles' | 'walls' | 'stand
 /** One end of a frame written on a wall: where its span ends, m along the wall, and which way the frame goes from it. */
 interface SpanEnd {
   i: number;
-  key: 'from' | 'to';
+  key: End;
   w: Wall;
   side: 1 | -1;
   /** The span's end along w. */
@@ -310,7 +311,7 @@ function coupleCorners(
   v: Pick<Variant, 'walls' | 'stand'>,
   list: TextileWall[],
   /** Told of every corner that would be coupled but is chosen loose (X24), where it is and the run ends there. */
-  loose?: (p: Point, ends: { id: string; e: 'from' | 'to' }[]) => void,
+  loose?: (p: Point, ends: { id: string; e: End }[]) => void,
 ): Textile[] {
   const runs: Textile[] = [];
   const ends: SpanEnd[] = [];
@@ -359,10 +360,10 @@ function coupleCorners(
 
 /** Byggeregel X24: the corners between frames on system walls that are chosen loose: where they would be coupled, and
  *  the run ends there. */
-export function looseWallCorners(v: Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>): { p: Point; ends: { id: string; e: 'from' | 'to' }[] }[] {
+export function looseWallCorners(v: Pick<Variant, 'textiles' | 'walls' | 'stand' | 'objects'>): { p: Point; ends: { id: string; e: End }[] }[] {
   const list = wallTextiles(v);
   if (!list.some((t) => t.loose?.length)) return [];
-  const out: { p: Point; ends: { id: string; e: 'from' | 'to' }[] }[] = [];
+  const out: { p: Point; ends: { id: string; e: End }[] }[] = [];
   coupleCorners(v, list, (p, ends) => out.push({ p, ends }));
   return out;
 }

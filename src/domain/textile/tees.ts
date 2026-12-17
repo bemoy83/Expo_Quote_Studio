@@ -12,6 +12,7 @@ import type { Rules } from '../../rules/rules';
 import { freeTextiles, mountedOn, MOUNT_OFFSET, standsFree, wallTextiles, withOnWall } from './mounts';
 import { minSpan } from './limits';
 import { contact, isEnd, same } from './corners';
+import type { End } from '../ends';
 
 const EPS = 1e-4;
 
@@ -20,7 +21,7 @@ const EPS = 1e-4;
 interface Meet {
   p: Point;
   o: Point;
-  run?: { id: string; end: 'from' | 'to'; loose: boolean };
+  run?: { id: string; end: End; loose: boolean };
 }
 
 /** The ends of the free-standing runs and the textile doors' points, with the way each comes in. */
@@ -28,7 +29,7 @@ function meets(v: Pick<Variant, 'textiles' | 'walls' | 'objects' | 'textileDoors
   const out: Meet[] = [];
   const add = (from: Point, to: Point, t?: Textile) => {
     const u = dirOf({ from, to });
-    const run = (end: 'from' | 'to') => (t ? { run: { id: t.id, end, loose: !!t.loose?.includes(end) } } : {});
+    const run = (end: End) => (t ? { run: { id: t.id, end, loose: !!t.loose?.includes(end) } } : {});
     out.push({ p: to, o: u, ...run('to') }, { p: from, o: [-u[0], -u[1]], ...run('from') });
   };
   for (const t of freeTextiles(v)) add(t.from, t.to, t);
@@ -116,8 +117,8 @@ export function teeAt(v: Variant, p: Point): Variant {
 /** A run split at p into the part before (its id) and after (a new id), each holding its posts at its own ends, and a
  *  194 at p (Byggeregel X23). */
 export function splitRun(t: FreeTextile, p: Point, id: string): [FreeTextile, FreeTextile] {
-  const keep = (e: 'from' | 'to', x: FreeTextile): FreeTextile => {
-    const posts = [...(t.posts ?? []).filter((x) => x === e), e === 'from' ? 'to' : 'from'] as ('from' | 'to')[];
+  const keep = (e: End, x: FreeTextile): FreeTextile => {
+    const posts = [...(t.posts ?? []).filter((x) => x === e), e === 'from' ? 'to' : 'from'] as End[];
     const { posts: _p, ...base } = x;
     return { ...base, posts };
   };

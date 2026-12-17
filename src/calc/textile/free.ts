@@ -20,29 +20,22 @@ import { profileSize } from '../../foga/profiles';
 import { RECIPES, minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
 import { minSupports, spreadSupports, type Ends } from '../../foga/supports';
-import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
+import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts, type PrintSize } from './common';
 import { builtEnds, counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
 import type { RunEnds } from './ends';
 import { postRuns } from '../../domain/textile/posts';
 import { wholeAcrossTees } from './across';
+import type { PerEnd } from '../../domain/ends';
 
 export { bracePoints, splitRail };
 
-export interface FreeFace {
+/** W × H is the visible textile. */
+export interface FreeFace extends PrintSize {
   face: FaceKey;
   /** T1A, T1B … */
   pos: string;
-  /** Visible textile, mm. */
-  W: number;
-  H: number;
   /** Where the face starts, mm along the run from its `from` end: past a corner on the outside, short of it inside. */
   start: number;
-  /** Print size including bleed, mm. */
-  pw: number;
-  ph: number;
-  /** File size at scale, mm, one decimal. */
-  fw: number;
-  fh: number;
   /** Visible textile, m². */
   area: number;
   /** Print area including bleed, m². */
@@ -80,10 +73,10 @@ export interface FreeFrame {
    *  Byggeregel X23), m. */
   origin?: Point;
   /** Ends that stop against a system wall or a frame on it (X11, F1): they only stand there. */
-  stopped?: { from: boolean; to: boolean };
+  stopped?: PerEnd<boolean>;
   H: number;
   /** Ends at a 92LTX corner post. */
-  corners: { from: boolean; to: boolean };
+  corners: PerEnd<boolean>;
   /** How many ends are at a corner post (0–2). */
   nCorners: number;
   /** Top rail and bottom rail, each in these cut lengths (spliced when more than one). */
@@ -158,7 +151,7 @@ export interface RunFrame {
   /** Run length, centre of the frame end or corner to the other, mm. */
   length: number;
   H: number;
-  corners: { from: boolean; to: boolean };
+  corners: PerEnd<boolean>;
   nCorners: number;
   railCuts: number[];
   /** Where the rails start, mm from the `from` end (past the corner post's leg). */
@@ -201,10 +194,10 @@ export function runFrame(
   s: InFrameParams,
   customer: string,
   ends: CornerEnds = {},
-  trim?: { from: number; to: number },
-  held?: { from: boolean; to: boolean },
+  trim?: PerEnd<number>,
+  held?: PerEnd<boolean>,
   /** Ends held otherwise, counted as a corner by the support rule: a door's jamb in a corner (X21). */
-  braced?: { from: boolean; to: boolean },
+  braced?: PerEnd<boolean>,
 ): RunFrame {
   const depth = profileSize(r.profile).w;
   const leg = cornerLeg(r);

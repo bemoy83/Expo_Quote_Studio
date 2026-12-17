@@ -11,22 +11,14 @@
 // Byggeregler X2, X3, X6, X9 (docs/byggeregler.md): the frame widths are the 43TX standard lengths, cc − 30.
 import { RECIPES, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
-import { fullHeight, partsLm, type FrameParts } from './common';
+import { fullHeight, partsLm, type FrameParts, type PrintSize } from './common';
 import { runFrame, type RunFrame, type RunMount } from './free';
 import type { FaceKey } from '../../domain/textile/free';
 
-export interface FramePiece {
+/** W × H is the frame size. */
+export interface FramePiece extends PrintSize {
   /** Span along the wall, mm. */
   span: number;
-  /** Frame size, mm. */
-  W: number;
-  H: number;
-  /** Print size including bleed, mm. */
-  pw: number;
-  ph: number;
-  /** File size at scale, mm, one decimal. */
-  fw: number;
-  fh: number;
   /** Print area including bleed, m². */
   area: number;
   /** Top rail cut lengths, and the same again for the bottom rail: one piece unless spliced. */

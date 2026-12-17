@@ -6,6 +6,7 @@
 //   Tekstilvegg → TextileWall · Frittstående tekstilvegg → FreeTextile · Foliedekor → Foil · Tellevare → CountedItem · Variant → Variant
 //   Prosjekt → Project · Produkt → Product (see catalog)
 
+import type { End } from './ends';
 
 export type Point = readonly [x: number, y: number];
 
@@ -254,12 +255,12 @@ export interface Textile {
   /** Byggeregel X23: the ends of this run that stand at a 194 because a T split the run there (Bjørn 9.12.2026: a T
    *  always splits the wall running through). Stored on the run so it moves with it; a post is there when any run
    *  ending at the point has it. In a corner the engine chooses 92LTX or 194 itself (posts.ts), never stored. */
-  posts?: ('from' | 'to')[];
+  posts?: End[];
   /** Byggeregel X24 «Løs opp»: the ends of this run that are not coupled to what they meet (a corner, a T, a frame on a
    *  wall), chosen (Bjørn 9.12.2026: one switch for every coupling; coupled is the default). There one frame stands
    *  against the other's face: the shorter in a corner, the branch in a T, a free-standing one against a frame on a
    *  wall. Stored on the run so it moves with it. */
-  loose?: ('from' | 'to')[];
+  loose?: End[];
 }
 
 /**
@@ -309,7 +310,7 @@ export interface TextileWall {
   /** The face toward the wall, kept so it comes back when it is taken off the wall again (Byggeregel X13). */
   back?: TextileFace;
   /** Byggeregel X24: its run's ends not coupled in a corner (`Textile.loose`); from is the low end along the wall. */
-  loose?: ('from' | 'to')[];
+  loose?: End[];
 }
 
 /** trykt · hvit uten grafikk · kundens egen duk i samme størrelse (bare montering) · ingen duk på den siden (Bjørn

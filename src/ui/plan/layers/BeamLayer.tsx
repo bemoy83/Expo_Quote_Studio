@@ -16,6 +16,7 @@ import type { Layer } from '../../tools'
 import type { PlanSelection } from '../selection'
 import { Seg } from './Seg'
 import { GONE } from './erasing'
+import type { Segment } from '../../../domain/ends'
 
 /**
  * Takdragere dashed as on hall maps (in full detail a light body with two dashed edges, compact one dashed line), the
@@ -67,7 +68,7 @@ export function beamParts({ v, res }: PlanState, { gone, hatch, sc }: LayerCtx, 
 }
 
 /** A beam segment lying on the drawn takdrager. */
-function along(b: InnerBeam, s: { from: Point; to: Point }) {
+function along(b: InnerBeam, s: Segment) {
   const on = (p: Point) =>
     b.from[0] === b.to[0]
       ? p[0] === b.from[0] && p[1] >= Math.min(b.from[1], b.to[1]) && p[1] <= Math.max(b.from[1], b.to[1])

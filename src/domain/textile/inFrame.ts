@@ -16,6 +16,7 @@ import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
 import { r3 } from '../geom';
 import { isFence } from '../wallProducts';
 import { cornerJamb, ownPosts } from './door';
+import type { End } from '../ends';
 
 const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -97,7 +98,7 @@ function spansOn(v: Variant, rules: Rules, wallId: string, s: FaceSide, others: 
   // A fence takes no textile frame (V26)
   if (!w || isFence(w)) return [];
   const L = wallLength(w);
-  const past = (end: 'from' | 'to') => {
+  const past = (end: End) => {
     const r = room ? endReach(v, rules, w, s, end) : 0;
     return r > EPS ? r + MOUNT_INSET : 0;
   };
@@ -283,7 +284,7 @@ export function moveTextileBy(v: Variant, rules: Rules, start: TextileWall, dt: 
 }
 
 /** Which end of its span along the wall the run end `end` of frame `id` is: the low one (at `from`) or the high one. */
-export function spanEnd(v: Variant, id: string, end: 'from' | 'to'): 'lo' | 'hi' | null {
+export function spanEnd(v: Variant, id: string, end: End): 'lo' | 'hi' | null {
   const m = mountedOn(v, id);
   const t = v.textiles.find((x) => x.id === id);
   if (!m || !t) return null;
@@ -302,7 +303,7 @@ const NO_FRAME_STRETCH = 'Tekstilveggen kan ikke gå dit: en åpning, en vegg so
  * dragged out it is a free end again (X2): both read from where the ends stand. `step` as the textile pen draws
  * (limits.ts): whole metres stand gross past a free end, Fin on standard lengths, Fri as dragged.
  */
-export function stretchFrame(v: Variant, rules: Rules, id: string, end: 'from' | 'to', d: number, step: TextileStep = 'metre'): { v: Variant } | { error: string } {
+export function stretchFrame(v: Variant, rules: Rules, id: string, end: End, d: number, step: TextileStep = 'metre'): { v: Variant } | { error: string } {
   const t = wallTextiles(v).find((x) => x.id === id);
   const e = spanEnd(v, id, end);
   const w = v.walls.find((x) => x.id === t?.wallId);

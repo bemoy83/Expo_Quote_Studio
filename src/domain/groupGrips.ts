@@ -7,10 +7,11 @@ import { placeGroup, slideTextile, type Group, type Part } from './joints';
 import type { Point, Variant } from './types';
 import { freeTextiles } from './textile/mounts';
 import { samePoint } from './geom';
+import type { Segment } from './ends';
 
 const EPS = 1e-6;
 
-type Seg = { from: Point; to: Point };
+type Seg = Segment;
 
 /** Where a part stands, if it is there. */
 export function segOf(v: Variant, p: Part): Seg | undefined {

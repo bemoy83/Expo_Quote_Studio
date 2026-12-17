@@ -4,6 +4,7 @@
 // (podiumGrips.ts, roomGrips.ts); the steps and the search for the furthest step that works are here. Pure.
 
 import { r3 } from './geom';
+import type { End } from './ends';
 
 /** Where a grip stands on its thing: a straight side, a corner of the box round it, an end of a run, its middle (moves
  *  the whole thing, also with a pen in hand), or out from a corner (turns it). */
@@ -54,11 +55,8 @@ export function furthest<T>(na: number, nb: number, at: (a: number, b: number) =
   return r && { a: r.x, b: r.y, value: r.value };
 }
 
-/** An end of a straight run (a wall, a textile wall): its `from` or its `to`. */
-export type RunEnd = 'from' | 'to';
-
 /** The run with its end `end` moved `d` m along it, out from the other end when d > 0 (an end grip). */
-export function movedEnd<R extends { from: readonly [number, number]; to: readonly [number, number] }>(r: R, end: RunEnd, d: number): { from: [number, number]; to: [number, number] } {
+export function movedEnd<R extends { from: readonly [number, number]; to: readonly [number, number] }>(r: R, end: End, d: number): { from: [number, number]; to: [number, number] } {
   const len = Math.hypot(r.to[0] - r.from[0], r.to[1] - r.from[1]);
   const [dx, dy] = [(r.to[0] - r.from[0]) / len, (r.to[1] - r.from[1]) / len];
   if (end === 'to') return { from: [r.from[0], r.from[1]], to: [r3(r.to[0] + dx * d), r3(r.to[1] + dy * d)] };

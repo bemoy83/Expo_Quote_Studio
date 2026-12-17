@@ -8,6 +8,7 @@
 import { dirOf, distToSegment, dot, samePoint } from '../geom';
 import { wallModules } from '../grid';
 import type { FreeTextile, Point, TextileDoor, Variant } from '../types';
+import type { End } from '../ends';
 
 const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
@@ -20,7 +21,7 @@ export const WALL_FACE = 0.04;
 export interface DoorShift {
   s: Point;
   post: Point;
-  run?: { id: string; ends: ('from' | 'to')[] };
+  run?: { id: string; ends: End[] };
 }
 
 /** Is there a Flex post at p a door coming along `out` can end on: an end of a wall module there (every module ends
@@ -61,7 +62,7 @@ export function wallAcross(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'te
 }
 
 const ENDS = ['from', 'to'] as const;
-const endOut = (t: FreeTextile, e: 'from' | 'to'): Point => {
+const endOut = (t: FreeTextile, e: End): Point => {
   const d = dirOf(t);
   return e === 'to' ? d : [-d[0], -d[1]];
 };

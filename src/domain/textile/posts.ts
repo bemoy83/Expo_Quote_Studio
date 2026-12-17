@@ -10,6 +10,7 @@ import type { Point, Textile, Variant, Wall } from '../types';
 import { hasFabric } from './fill';
 import { builtEnds, freeTextiles, mountOf, nodeEnds, outFace } from './mounts';
 import { doorShift, wallAcross } from './doorShift';
+import type { End, PerEnd } from '../ends';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 
@@ -24,14 +25,14 @@ export const cornerJamb = () => nodeReach({ profile: RECIPES.textileFrame.profil
 export const doorModule = () => r3(openingWidth() + 2 * cornerJamb());
 
 /** The way out of run t at its end `end`. */
-export const endOut = (t: Pick<Textile, 'from' | 'to'>, end: 'from' | 'to'): Point => {
+export const endOut = (t: Pick<Textile, 'from' | 'to'>, end: End): Point => {
   const d = dirOf(t);
   return end === 'to' ? d : [-d[0], -d[1]];
 };
 
 /** The line a door on run t's end runs along, away from the run: on out of the end, or turned a quarter left (`turn`
  *  1) or right (−1) there, in a corner. */
-export const doorOut = (t: Pick<Textile, 'from' | 'to'>, d: { end: 'from' | 'to'; turn?: 0 | 1 | -1 }): Point => {
+export const doorOut = (t: Pick<Textile, 'from' | 'to'>, d: { end: End; turn?: 0 | 1 | -1 }): Point => {
   const u = endOut(t, d.end);
   const l = leftOf(u);
   return d.turn === 1 ? l : d.turn === -1 ? [-l[0], -l[1]] : u;
@@ -111,7 +112,7 @@ export function textilePosts(v: V): Map<string, TextilePost> {
 }
 
 /** A post with the runs ending at it, and which end of each. */
-type Post = TextilePost & { ids: string[]; meets: { id: string; e: 'from' | 'to' }[] };
+type Post = TextilePost & { ids: string[]; meets: { id: string; e: End }[] };
 
 function posts(v: V): Map<string, Post> {
   const hit = cache.get(v.textiles);
@@ -120,8 +121,8 @@ function posts(v: V): Map<string, Post> {
   // Where the free runs are built (a door drawn to a wall moves one back, doorShift.ts)
   const built = builtEnds(v);
   const runs = v.textiles.filter((t) => !t.counter);
-  const end = (t: Textile, e: 'from' | 'to') => drawn.get(t.id)?.[e] ?? t[e];
-  const at = new Map<string, { t: Textile; e: 'from' | 'to' }[]>();
+  const end = (t: Textile, e: End) => drawn.get(t.id)?.[e] ?? t[e];
+  const at = new Map<string, { t: Textile; e: End }[]>();
   // Byggeregel X24: a loose end couples to nothing, and no post stands for it
   for (const t of runs) for (const e of ['from', 'to'] as const) if (!t.loose?.includes(e)) at.set(keyOf(end(t, e)), [...(at.get(keyOf(end(t, e))) ?? []), { t, e }]);
   const want = new Map<string, PostReason | null>();
@@ -137,7 +138,7 @@ function posts(v: V): Map<string, Post> {
     // A corner of two: the engine alone chooses (X7). A 194 mark from a T (`Textile.posts`) counts only in line, so one
     // carried along by a frame that has left the T (a room moved out of a corner, Bjørn 13.12.2026) does not stay
     want.delete(k);
-    const far = (x: { t: Textile; e: 'from' | 'to' }) => end(x.t, x.e === 'from' ? 'to' : 'from');
+    const far = (x: { t: Textile; e: End }) => end(x.t, x.e === 'from' ? 'to' : 'from');
     const why = cornerReason(v.walls, end(a, here[0].e), a, far(here[0]), b, far(here[1]));
     if (why) want.set(k, why);
   }
@@ -208,14 +209,14 @@ export const postAt = (v: V, p: Point) => posts(v).has(keyOf(p));
 export const postOn = (v: V, p: Point): { p: Point; ids: string[] } | undefined => posts(v).get(keyOf(p));
 
 /** A run's ends at a 194 post, with how many runs end there (they share it). */
-export function postEnds(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>): { from: number; to: number } {
+export function postEnds(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>): PerEnd<number> {
   const all = posts(v);
   const d = nodeEnds(v).get(t.id) ?? t;
   return { from: all.get(keyOf(d.from))?.ends ?? 0, to: all.get(keyOf(d.to))?.ends ?? 0 };
 }
 
 /** Where the 194 at run t's end `e` stands, if there is one there (X23). */
-export function postNode(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>, e: 'from' | 'to'): Point | null {
+export function postNode(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>, e: End): Point | null {
   const d = nodeEnds(v).get(t.id) ?? t;
   return posts(v).get(keyOf(d[e]))?.p ?? null;
 }
@@ -225,4 +226,4 @@ export const postRuns = (v: V): { p: Point; ids: string[] }[] => [...posts(v).va
 
 
 /** Every 194 with its drawn point's key and the run ends at it, which end of each (X23). */
-export const postMeets = (v: V): { key: string; meets: { id: string; e: 'from' | 'to' }[] }[] => [...posts(v)].map(([key, x]) => ({ key, meets: x.meets }));
+export const postMeets = (v: V): { key: string; meets: { id: string; e: End }[] }[] => [...posts(v)].map(([key, x]) => ({ key, meets: x.meets }));

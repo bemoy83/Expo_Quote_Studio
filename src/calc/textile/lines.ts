@@ -15,6 +15,7 @@ import type { CalcLine } from '../types';
 import { postHeight, type FrameMount } from './common';
 import { cutPieces } from './standard';
 import { fabricsOf } from './across';
+import type { PerEnd } from '../../domain/ends';
 
 /** One quote line per frame size: frame and textile of that size, with its own price (Bjørn 7.11.2026). A frame whose
  *  two visible faces differ (in a 92LTX corner on foot plates) names both sides under the one line (X16). */
@@ -112,7 +113,7 @@ export function frameUses(p: FrameParts, r: TextileFrameRecipe = RECIPES.textile
  */
 /** A frame's half of each 92LTX it shares with the run on the other side of a corner, m. */
 const postShare = (corners: number, H: number) => ({ id: ITEM.cornerPostM, qty: (corners * postHeight(H)) / 2 / 1000 });
-const nCorners = (c: { from: boolean; to: boolean }) => (c.from ? 1 : 0) + (c.to ? 1 : 0);
+const nCorners = (c: PerEnd<boolean>) => (c.from ? 1 : 0) + (c.to ? 1 : 0);
 
 export function frameLines(c: CalcContext): CalcLine[] {
   const { prod, sys, idx } = c;
