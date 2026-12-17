@@ -22,6 +22,7 @@ import { colourPlates, colourUpper, uncolourAll, uncolourPlates, uncolourUpper, 
 import { clearPrint, hiddenPlates, printsOn, uncolourHidden, withoutDoorPart } from './print';
 import { isPodium, type CounterSection, type DoorSurface, type PlacedObject, type Variant } from './types';
 import { builtModules, type BuiltModule } from './walls';
+import type { ObjectId } from './ids';
 
 /** A stroke and how many printed surfaces it left as they were (for the toast). */
 export interface Painted {
@@ -182,7 +183,7 @@ const ralEach = (ss: readonly CounterSection[], plates: readonly [PodiumPart, nu
 
 /** A colour on what is chosen on a counter (a part, or light opening `light` of it): the last stroke wins, so the
  *  print comes off the plates coloured. Decals stay. The counter's own colour is stored as none. */
-export function paintCounterPlates(v: Variant, id: string, keys: readonly string[], ral: string, light?: number): Variant {
+export function paintCounterPlates(v: Variant, id: ObjectId, keys: readonly string[], ral: string, light?: number): Variant {
   const o = v.objects.find((x) => x.id === id);
   if (!o || !isPodium(o)) return v;
   const x = withSections(v, id, (ss) => setPlateRal(ss, partsOf(ss, keys), own(o, ral), light));
@@ -193,7 +194,7 @@ export function paintCounterPlates(v: Variant, id: string, keys: readonly string
  * The paint bucket on the side shown, or its colour with nothing chosen: every plate of the parts `keys` in `ral`; a
  * plate with print is left as it is, print and colour (V16).
  */
-export function paintCounterSide(v: Variant, id: string, keys: readonly string[], ral: string): Painted {
+export function paintCounterSide(v: Variant, id: ObjectId, keys: readonly string[], ral: string): Painted {
   const o = v.objects.find((x) => x.id === id);
   if (!o || !isPodium(o)) return { v, skipped: 0 };
   const { printed, plain } = byPrint(o.sections, partsOf(o.sections, keys));
@@ -214,7 +215,7 @@ function recoloured(o: PlacedObject, ral: string): { o: PlacedObject; skipped: n
 
 /** The counter's colour (the pill's colours): every plate of it in `ral`, colours of their own off; a printed plate
  *  stays as it is. */
-export function paintCounter(v: Variant, id: string, ral: string): Painted {
+export function paintCounter(v: Variant, id: ObjectId, ral: string): Painted {
   const o = v.objects.find((x) => x.id === id);
   if (!o) return { v, skipped: 0 };
   const r = recoloured(o, ral);

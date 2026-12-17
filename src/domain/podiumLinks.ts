@@ -11,6 +11,7 @@ import type { PlaceContext } from './objects';
 import { centred, hasRoom, NO_ROOM, ONTO, podiumSides, type PodiumDraw, type PodiumSide } from './podiums';
 import { covered, edgeRuns, EPS, GRID, groups, meet, overlaps, shared, shifted, type EdgeRun, type Range } from './podiumSections';
 import { isPodium, type CounterSection, type Podium, type Point, type Variant } from './types';
+import type { ObjectId } from './ids';
 
 /** Node lines of two counters standing against each other: face against face. */
 const APART = 2 * COUNTER_FACE;
@@ -114,7 +115,7 @@ function parts(sections: readonly CounterSection[], cut: PodiumJoint): CounterSe
 
 /** `o` parted at the joint (K15): the biggest part stays where it is, with o's id; each other part becomes a counter of
  *  its own, moved off the joint so the two stand face against face. Refused when the joint does not part it alone. */
-export function breakJoint(v: Variant, ctx: PlaceContext, id: string, joint: PodiumJoint): { v: Variant; ids: string[] } | { error: string } {
+export function breakJoint(v: Variant, ctx: PlaceContext, id: ObjectId, joint: PodiumJoint): { v: Variant; ids: string[] } | { error: string } {
   const o = v.objects.find((x) => x.id === id);
   if (!o || !isPodium(o)) return { error: 'Ukjent disk' };
   const groups = parts(o.sections, joint);

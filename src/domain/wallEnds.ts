@@ -12,6 +12,7 @@ import type { Point, Variant, Wall } from './types';
 import { builtModules, standWallKeys } from './walls';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import type { End } from './ends';
+import type { WallId } from './ids';
 
 const EPS = 1e-6;
 
@@ -28,7 +29,7 @@ export function wallGripEnds(v: Variant, w: Wall): End[] {
  * one 250 module, outside the stand, onto another wall or a stand wall, or a door, foil, shelf or textile on it would be
  * cut off or end up elsewhere on the wall.
  */
-export function stretchWall(v: Variant, id: string, end: End, d: number): Variant | null {
+export function stretchWall(v: Variant, id: WallId, end: End, d: number): Variant | null {
   const w = v.walls.find((x) => x.id === id);
   if (!w || !canMoveWall(w)) return null;
   if (!d) return v;

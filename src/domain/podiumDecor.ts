@@ -15,6 +15,7 @@ import { EPS, withSections, type Axis } from './podiumSections';
 import { framedParts } from './textile/onCounter';
 import type { CounterSection, PodiumDecal, PodiumPrint, SectionSide, Variant } from './types';
 import { isPodium } from './types';
+import type { ObjectId } from './ids';
 
 const R = RECIPES.counter;
 
@@ -186,7 +187,7 @@ function printEach(ss: readonly CounterSection[], p: PodiumPart, side: SectionSi
  * `id` has no colour of its own, and when every plate and sliding door of it is printed the counter takes its stock
  * colour again.
  */
-export function uncolourPrinted(v: Variant, id: string): Variant {
+export function uncolourPrinted(v: Variant, id: ObjectId): Variant {
   const x = withSections(v, id, (ss) =>
     podiumParts(ss).reduce((acc, p) => {
       const lights = printedLights(acc, p).filter((i) => acc[p.section]?.sides?.[sideKey(p.axis, p.out)]?.ral?.[i]);
@@ -252,7 +253,7 @@ export function unprintCounter(v: Variant, id: string, keys: readonly string[] |
 
 /** The sketch with a decal of `motif` in the middle of part `key` of counter `id`: as wide as the motif allows within
  *  80 % of the part, at most 600 × 600, in the middle of its height; it takes off the print on that side. */
-export function addPodiumDecal(v: Variant, id: string, key: string, motif: string, ratio: number): { v: Variant; decal?: string } {
+export function addPodiumDecal(v: Variant, id: ObjectId, key: string, motif: string, ratio: number): { v: Variant; decal?: string } {
   const o = v.objects.find((x) => x.id === id);
   const p = o?.sections && podiumParts(o.sections).find((q) => partKey(q) === key);
   if (!o || !isPodium(o) || !p || !takesDecor(o.sections, p) || framedParts(v, id).has(key)) return { v };

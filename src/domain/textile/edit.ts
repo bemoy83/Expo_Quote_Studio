@@ -9,12 +9,13 @@ import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
 import { doorAtPoint } from './door';
 import { r3 } from '../geom';
 import type { End } from '../ends';
+import type { TextileId } from '../ids';
 
 const EPS = 1e-6;
 
 /** Take textile wall `id` away. At a 194 it ended on (Byggeregel X23), two runs left in line are one run again, and a run
  *  left alone there has no post. */
-export function removeTextile(v: Variant, id: string): Variant {
+export function removeTextile(v: Variant, id: TextileId): Variant {
   // Its doors stay where they stand, sections of their own (Bjørn 6.12.2026: draw in any order)
   const gone = v.textiles.find((t) => t.id === id);
   let textiles = v.textiles.filter((t) => t.id !== id);
@@ -68,7 +69,7 @@ const inLine = (a: FreeTextile, b: FreeTextile) => {
 
 /** Byggeregel X18 (43TX always has two faces; where it stands decides which are seen): the faces of textile wall `id` that are
  *  seen, A and B on foot plates, only the one out from the wall when it is mounted. */
-export function seenFaces(v: Variant, id: string): FaceKey[] {
+export function seenFaces(v: Variant, id: TextileId): FaceKey[] {
   const t = v.textiles.find((x) => x.id === id);
   const on = mountedOn(v, id);
   if (!t) return [];
@@ -115,7 +116,7 @@ export function patchFace(f0: TextileFace | undefined, patch: FacePatch): Textil
 }
 
 /** Byggeregel X18: the frame's length, m, the same for every textile wall: from frame end to frame end (or corner). */
-export function frameLength(v: Variant, id: string): number {
+export function frameLength(v: Variant, id: TextileId): number {
   const t = v.textiles.find((x) => x.id === id);
   return t ? runLength(t) : 0;
 }
