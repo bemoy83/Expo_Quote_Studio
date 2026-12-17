@@ -10,7 +10,8 @@ import { FORMULAS, ruleRows } from './rows'
 
 const KIND_SHORT: Record<PartKind, string> = { profile: 'Profiler', frame: 'Tekstilrammer', plate: 'Plater', coupling: 'Koblinger', foot: 'Føtter og fotplater', accessory: 'Tilbehør' }
 
-/** What 100 kr of purchase costs per use in each group: lifetime, uses, interest and loss together. */
+/** What 100 kr of purchase costs per use in each group: lifetime, uses, residual value, interest, upkeep, storage and
+ *  loss together. */
 export function PerUse() {
   const p = costBasis.params
   return (

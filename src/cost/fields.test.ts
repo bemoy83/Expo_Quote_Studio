@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_BASIS as B, parseBasis, serializeBasis } from './basis';
-import { basisFields, fieldsAt, withValues } from './fields';
+import { basisFields, fieldsAt, placeholders, withValues } from './fields';
 import { DEFAULT_COST_PARAMS } from './params';
 import { DEFAULT_PRICING, pricingFrom } from '../pricing/data';
 
@@ -25,8 +25,12 @@ describe('kostgrunnlag fields', () => {
 
   it('the example is example numbers, with the status from params.ts', () => {
     expect(fields.every((f) => !f.own)).toBe(true);
-    expect(fields.find((f) => f.path === 'parametere.labour.baseRate')).toMatchObject({ status: 'Bjørn', value: 391.4 });
-    expect(fields.find((f) => f.path === 'parametere.owned.groups.profile.usesPerYear')).toMatchObject({ status: 'kalibrert' });
+    expect(fields.find((f) => f.path === 'parametere.labour.baseRate')).toMatchObject({ status: 'plassholder', value: 391.4, owner: 'Økonomi' });
+    expect(fields.find((f) => f.path === 'parametere.owned.groups.profile.usesPerYear')).toMatchObject({ status: 'plassholder', owner: 'Drift' });
+    expect(fields.find((f) => f.path === 'parametere.owned.groups.profile.lifetimeYears')).toMatchObject({ status: 'plassholder', owner: 'Økonomi' });
+    expect(fields.find((f) => f.path === 'parametere.labour.employerTax')).toMatchObject({ status: 'anbefalt', value: 0.141 });
+    expect(fields.find((f) => f.path === 'parametere.labour.employerTax')?.recommendation?.url).toMatch(/^https:\/\/www\.skatteetaten\.no/);
+    expect(fields.find((f) => f.path === 'parametere.dg.utleie')).toMatchObject({ owner: 'Ledelse' });
     expect(fields.find((f) => f.path === 'parametere.cut.waste')).toMatchObject({ rule: 2 });
     expect(fields.find((f) => f.path === 'parametere.cut.waste')?.unused).toBeFalsy();
     expect(fields.find((f) => f.path === 'tider.stolpe-94-2490.plukk')).toMatchObject({ status: 'kalibrert', value: 0.34 });
@@ -51,7 +55,7 @@ describe('kostgrunnlag fields', () => {
     const r = withValues(
       B,
       [
-        { field: at('parametere.indirect'), value: 0.12, note: { status: 'Bjørn', kilde: 'Regnskap 2026', dato: '2026-11-08' } },
+        { field: at('parametere.indirect'), value: 0.12, note: { status: 'fastsatt', kilde: 'Regnskap 2026', dato: '2026-11-08' } },
         { field: at('tider.stolpe-94-2490.plukk'), value: 0.5 },
         { field: at('prisliste Egne innkjøp (eksempelpriser) TRYKK-BLACKBACK'), value: 224 },
         { field: at('oppskrifter.stolpe-94-2490.parts.0'), value: 2.5 },
@@ -70,7 +74,7 @@ describe('kostgrunnlag fields', () => {
     expect(b.orderCosts.find((o) => o.id === 'administrasjon')!.personMinutes).toBe(30);
     const after = basisFields(b);
     const f = (path: string) => after.find((x) => x.path === path)!;
-    expect(f('parametere.indirect')).toMatchObject({ own: true, status: 'Bjørn', source: 'Regnskap 2026' });
+    expect(f('parametere.indirect')).toMatchObject({ own: true, status: 'fastsatt', source: 'Regnskap 2026' });
     expect(f('parametere.owned.interest').own).toBe(false);
     expect(f('tider.stolpe-94-2490.vask').own).toBe(true);
     expect(f('tider.veggplate-976x2440.vask').own).toBe(false);
@@ -78,5 +82,20 @@ describe('kostgrunnlag fields', () => {
     // Stored and read again, the same
     const again = parseBasis(serializeBasis(b));
     expect(again.ok && again.basis).toEqual(b);
+  });
+
+  it('placeholders are counted per owner, an index series once', () => {
+    const p = placeholders(fields);
+    expect(p.total).toBe(p.byOwner.Økonomi + p.byOwner.Drift + p.byOwner.Ledelse);
+    expect(p.byOwner.Ledelse).toBe(3);
+    expect(fields.filter((f) => f.path.startsWith('parametere.materialIndex.')).length).toBeGreaterThan(1);
+    const once = placeholders(fields.filter((f) => !f.path.startsWith('parametere.materialIndex.') || f.path.endsWith('.2023')));
+    expect(once.total).toBe(p.total);
+  });
+
+  it('a recommendation never changes the number: the example keeps billable share 100 %', () => {
+    const f = fields.find((x) => x.path === 'parametere.labour.billableShare')!;
+    expect(f).toMatchObject({ value: 1, status: 'plassholder' });
+    expect(f.recommendation?.value).toBe(0.8);
   });
 });
