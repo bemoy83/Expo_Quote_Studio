@@ -1,5 +1,22 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`01-hjorne-arrangor.json > variant A > built: sections 1`] = `
+"modules 13
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [2]
+  "1 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]},\\"header\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":2030,\\"y1\\":2060},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":2060,\\"y1\\":2450,\\"plate\\":406,\\"upper\\":false}]}}"
+  "12 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
+
 exports[`01-hjorne-arrangor.json > variant A > built: tops 1`] = `
 {
   "modules": 13,
@@ -628,6 +645,23 @@ exports[`01-hjorne-arrangor.json > variant A > quote lines 1`] = `
 ]
 `;
 
+exports[`02-hjorne-utstiller.json > variant A > built: sections 1`] = `
+"modules 14
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [2]
+  "1 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]},\\"header\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":2030,\\"y1\\":2060},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":2060,\\"y1\\":2450,\\"plate\\":406,\\"upper\\":false}]}}"
+  "13 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
+
 exports[`02-hjorne-utstiller.json > variant A > built: tops 1`] = `
 {
   "modules": 14,
@@ -1213,6 +1247,22 @@ exports[`02-hjorne-utstiller.json > variant A > quote lines 1`] = `
 ]
 `;
 
+exports[`02-hjorne-utstiller.json > variant B > built: sections 1`] = `
+"modules 10
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "10 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
+
 exports[`02-hjorne-utstiller.json > variant B > built: tops 1`] = `
 {
   "modules": 10,
@@ -1558,6 +1608,24 @@ exports[`02-hjorne-utstiller.json > variant B > quote lines 1`] = `
     "sum": 8010,
   },
 ]
+`;
+
+exports[`03-rom.json > variant A > built: sections 1`] = `
+"modules 28
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [3]
+  "1 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]},\\"header\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":2030,\\"y1\\":2060},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":2060,\\"y1\\":2450,\\"plate\\":406,\\"upper\\":false}]}}"
+  "1 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]},\\"header\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"92\\",\\"role\\":\\"bottom\\",\\"y0\\":2020,\\"y1\\":2060},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":2060,\\"y1\\":2450,\\"plate\\":406,\\"upper\\":false}]},\\"curtain\\":true}"
+  "26 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
 `;
 
 exports[`03-rom.json > variant A > built: tops 1`] = `
@@ -2084,6 +2152,21 @@ exports[`03-rom.json > variant A > quote lines 1`] = `
 ]
 `;
 
+exports[`04-oy-takdrager.json > variant A > built: sections 1`] = `
+"modules 0
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [0]
+textiles [0]"
+`;
+
 exports[`04-oy-takdrager.json > variant A > built: tops 1`] = `
 {
   "modules": 0,
@@ -2495,6 +2578,22 @@ exports[`04-oy-takdrager.json > variant A > quote lines 1`] = `
     "sum": 4560,
   },
 ]
+`;
+
+exports[`05-takdrager-av.json > variant A > built: sections 1`] = `
+"modules 15
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "15 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
 `;
 
 exports[`05-takdrager-av.json > variant A > built: tops 1`] = `
@@ -2968,6 +3067,22 @@ exports[`05-takdrager-av.json > variant A > quote lines 1`] = `
 ]
 `;
 
+exports[`06-stottedrager.json > variant A > built: sections 1`] = `
+"modules 22
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "22 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
+
 exports[`06-stottedrager.json > variant A > built: tops 1`] = `
 {
   "modules": 22,
@@ -3181,6 +3296,22 @@ exports[`06-stottedrager.json > variant A > production: textile and print rows 1
 `;
 
 exports[`06-stottedrager.json > variant A > quote lines 1`] = `[]`;
+
+exports[`07-engangsteppe.json > variant A > built: sections 1`] = `
+"modules 5
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "5 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
 
 exports[`07-engangsteppe.json > variant A > built: tops 1`] = `
 {
@@ -3445,6 +3576,22 @@ exports[`07-engangsteppe.json > variant A > quote lines 1`] = `
     "sum": 1425,
   },
 ]
+`;
+
+exports[`07-engangsteppe.json > variant B > built: sections 1`] = `
+"modules 16
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "16 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
 `;
 
 exports[`07-engangsteppe.json > variant B > built: tops 1`] = `
@@ -3805,6 +3952,26 @@ exports[`07-engangsteppe.json > variant B > quote lines 1`] = `
     "sum": 2850,
   },
 ]
+`;
+
+exports[`08-tekstil.json > variant A > built: sections 1`] = `
+"modules 11
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "11 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [4]
+  {"id":"t1","from":[1.02,0.04],"to":[4.98,0.04],"a":{"motif":"hoved"}}
+  {"id":"t2","from":[0.04,1.02],"to":[0.04,2.98],"b":{"fill":"white"}}
+  {"id":"ft1","from":[3,3],"to":[5.5,3],"a":{"motif":"logo"},"b":{"fill":"white"}}
+  {"id":"ft2","from":[3,3],"to":[3,4.5],"a":{"fill":"reuse"}}"
 `;
 
 exports[`08-tekstil.json > variant A > built: tops 1`] = `
@@ -4922,6 +5089,22 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
 ]
 `;
 
+exports[`09-dekor.json > variant A > built: sections 1`] = `
+"modules 8
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "8 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
+
 exports[`09-dekor.json > variant A > built: tops 1`] = `
 {
   "modules": 8,
@@ -5435,6 +5618,22 @@ exports[`09-dekor.json > variant A > quote lines 1`] = `
 ]
 `;
 
+exports[`10-mobler-utstyr.json > variant A > built: sections 1`] = `
+"modules 10
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "10 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
+
 exports[`10-mobler-utstyr.json > variant A > built: tops 1`] = `
 {
   "modules": 10,
@@ -5820,6 +6019,22 @@ exports[`10-mobler-utstyr.json > variant A > quote lines 1`] = `
     "sum": 4750,
   },
 ]
+`;
+
+exports[`11-hyller.json > variant A > built: sections 1`] = `
+"modules 16
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "16 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
 `;
 
 exports[`11-hyller.json > variant A > built: tops 1`] = `
@@ -6311,6 +6526,22 @@ exports[`11-hyller.json > variant A > quote lines 1`] = `
     "sum": 1976,
   },
 ]
+`;
+
+exports[`12-hjornehyller.json > variant A > built: sections 1`] = `
+"modules 14
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "14 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
 `;
 
 exports[`12-hjornehyller.json > variant A > built: tops 1`] = `
@@ -6912,6 +7143,21 @@ exports[`12-hjornehyller.json > variant A > quote lines 1`] = `
     "sum": 2223,
   },
 ]
+`;
+
+exports[`13-disker-og-podier.json > variant A > built: sections 1`] = `
+"modules 0
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [0]
+textiles [0]"
 `;
 
 exports[`13-disker-og-podier.json > variant A > built: tops 1`] = `
@@ -7675,6 +7921,22 @@ exports[`13-disker-og-podier.json > variant A > quote lines 1`] = `
 ]
 `;
 
+exports[`14-halv-meter.json > variant A > built: sections 1`] = `
+"modules 11
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "11 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [0]"
+`;
+
 exports[`14-halv-meter.json > variant A > built: tops 1`] = `
 {
   "modules": 11,
@@ -8266,6 +8528,30 @@ exports[`14-halv-meter.json > variant A > quote lines 1`] = `
     "sum": 2844,
   },
 ]
+`;
+
+exports[`15-tekstilhjorner.json > variant A > built: sections 1`] = `
+"modules 12
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "12 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [8]
+  {"id":"t1","from":[0.04,0.04],"to":[0.04,1.98],"b":{"motif":"hoved"}}
+  {"id":"t2","from":[0.04,0.04],"to":[2.96,0.04]}
+  {"id":"t3","from":[3.04,0.04],"to":[4.985,0.04]}
+  {"id":"t4","from":[3.04,0.04],"to":[3.04,1.98]}
+  {"id":"t5","from":[2.96,0.04],"to":[2.96,1.98]}
+  {"id":"f1","from":[4.985,0.04],"to":[4.985,2]}
+  {"id":"t6","from":[0.04,3.015],"to":[0.04,3.98]}
+  {"id":"f2","from":[0.04,3.015],"to":[2,3.015]}"
 `;
 
 exports[`15-tekstilhjorner.json > variant A > built: tops 1`] = `
@@ -9942,6 +10228,25 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
     "sum": 49070,
   },
 ]
+`;
+
+exports[`16-brutto-og-fot.json > variant A > built: sections 1`] = `
+"modules 4
+standard:
+  height 2490
+  posts [1]
+    2490
+  rails [2]
+    {"profile":"91","role":"bottom","y0":0,"y1":30}
+    {"profile":"92","role":"top","y0":2450,"y1":2490}
+  felts [1]
+    {"y0":30,"y1":2450,"plate":2440,"upper":false}
+sections [1]
+  "4 × {\\"wall\\":{\\"height\\":2490,\\"posts\\":[2490],\\"rails\\":[{\\"profile\\":\\"91\\",\\"role\\":\\"bottom\\",\\"y0\\":0,\\"y1\\":30},{\\"profile\\":\\"92\\",\\"role\\":\\"top\\",\\"y0\\":2450,\\"y1\\":2490}],\\"felts\\":[{\\"y0\\":30,\\"y1\\":2450,\\"plate\\":2440,\\"upper\\":false}]}}"
+textiles [3]
+  {"id":"t1","from":[2.02,2.04],"to":[4.5,2.04]}
+  {"id":"t2","from":[1.98,4.04],"to":[3.02,4.04]}
+  {"id":"t3","from":[5.02,2.04],"to":[6.98,2.04],"fit":true}"
 `;
 
 exports[`16-brutto-og-fot.json > variant A > built: tops 1`] = `
