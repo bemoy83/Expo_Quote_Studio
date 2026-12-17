@@ -1,6 +1,6 @@
 // Editing on the Kostgrunnlag page: one number in a sheet beside the list, a pasted price list, and the changes
 // waiting to be saved as a new version. Nothing changes the calc until the version is saved. docs/kostmodell.md.
-import { Check, RotateCcw, X } from 'lucide-react'
+import { Check, ExternalLink, RotateCcw, X } from 'lucide-react'
 import { useState } from 'react'
 import { FIELD_STATUSES, type FieldStatus } from '../../cost/basis'
 import type { Field } from '../../cost/fields'
@@ -15,13 +15,15 @@ const typed = (f: Pick<Field, 'unit'>, v: number) => fmt(f.unit === '%' ? v * 10
 /** One number: its new value, status and source. */
 export function FieldSheet({ f, pending, onApply, onUndo, onClose }: { f: Field; pending?: Pending; onApply: (p: Pending) => void; onUndo: () => void; onClose: () => void }) {
   const [text, setText] = useState(typed(f, pending?.value ?? f.value))
-  const [status, setStatus] = useState<FieldStatus>(pending?.note?.status ?? (f.own ? f.status : 'Bjørn'))
+  const [status, setStatus] = useState<FieldStatus>(pending?.note?.status ?? (f.own ? f.status : 'fastsatt'))
   const [source, setSource] = useState(pending?.note?.kilde ?? (f.own ? f.source : ''))
+  const [by, setBy] = useState(pending?.note?.av ?? f.by ?? '')
+  const rec = f.recommendation
   const n = parseNumber(text)
   const value = n === null ? null : f.unit === '%' ? n / 100 : n
   const apply = () => {
     if (value === null) return
-    onApply({ value, note: { status, ...(source.trim() ? { kilde: source.trim() } : {}), dato: today() } })
+    onApply({ value, note: { status, ...(source.trim() ? { kilde: source.trim() } : {}), ...(by.trim() ? { av: by.trim() } : {}), dato: today() } })
   }
   return (
     <aside className="popover kg-sheet" aria-label={`Endre ${f.label}`}>
@@ -46,16 +48,46 @@ export function FieldSheet({ f, pending, onApply, onUndo, onClose }: { f: Field;
         </span>
       </label>
       <p className="kg-was">
-        Nå {typed(f, f.value)} {f.unit} · {f.status} · {f.source} · {f.date}
+        Nå {typed(f, f.value)} {f.unit} · {f.status} · {f.source}{f.by ? ` · ${f.by}` : ''} · {f.date} · eier {f.owner}
         {f.unused ? ' · ikke i bruk i kalkylen ennå' : ''}
       </p>
+      {rec && (
+        <div className="kg-rec">
+          <span>
+            Anbefalt{rec.value !== undefined ? `: ${typed(f, rec.value)} ${f.unit}` : ''}. {rec.text}
+            {rec.url && (
+              <>
+                {' '}
+                <a href={rec.url} target="_blank" rel="noreferrer" className="kg-link">
+                  Kilde <ExternalLink size={12} aria-hidden />
+                </a>
+              </>
+            )}
+          </span>
+          {rec.value !== undefined && (
+            <Button
+              onClick={() => {
+                setText(typed(f, rec.value!))
+                setStatus('anbefalt')
+                setSource(rec.url ?? rec.text)
+              }}
+            >
+              Bruk anbefalt
+            </Button>
+          )}
+        </div>
+      )}
       <div className="kg-field">
         <span>Status</span>
-        <Segmented inWell label="Status" options={FIELD_STATUSES.filter((s) => s !== 'eksempel').map((s) => ({ value: s, label: s }))} value={status} onChange={setStatus} />
+        <Segmented inWell label="Status" options={FIELD_STATUSES.map((s) => ({ value: s, label: s }))} value={status} onChange={setStatus} />
       </div>
       <label className="kg-field">
         <span>Kilde</span>
-        <input className="cin kg-text" value={source} placeholder="Hvor tallet kommer fra" onChange={(e) => setSource(e.target.value)} />
+        <input className="cin kg-text" value={source} placeholder="Hvor tallet kommer fra, gjerne en lenke" onChange={(e) => setSource(e.target.value)} />
+      </label>
+      <label className="kg-field">
+        <span>Satt av</span>
+        <input className="cin kg-text" value={by} placeholder="Navn, avdeling" onChange={(e) => setBy(e.target.value)} />
       </label>
       <div className="kg-sheet-foot">
         {pending && (
