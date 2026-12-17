@@ -406,5 +406,4 @@ export const DEFAULT_CATALOG: Catalog = {
   },
 };
 
-export const DOOR = '6130';
-export const CURTAIN = '6131';
+export { CURTAIN, DOOR } from '../domain/doorList';

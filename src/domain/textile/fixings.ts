@@ -2,9 +2,8 @@
 // never because it fits a slot between two posts (Bjørn 29.11.2026). This file holds the two parts of that rule read
 // from the wall's own geometry: how far along a face a frame may reach (room), and where it can be fastened. Inside a
 // span and gross over a free wall end are two outcomes of the same rule, never two types. Pure.
-import { minLength, RECIPES, textileFrameOf, type FootPlate } from '../../foga/recipes';
-import { minSupports, spreadSupports } from '../../calc/supports';
-import { frameInset } from '../../calc/textile/common';
+import { frameInset, minLength, RECIPES, textileFrameOf, type FootPlate } from '../../foga/recipes';
+import { minSupports, spreadSupports } from '../../foga/supports';
 import type { Rules } from '../../rules/rules';
 import { faceNormal, type FaceSide } from '../faces';
 import { wallDirection, wallLength } from '../grid';

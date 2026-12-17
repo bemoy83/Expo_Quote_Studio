@@ -2,6 +2,7 @@
 // stands built with the domain API as a seller would draw them, from a 3 × 3 row to an 8 × 6 island with textile rooms.
 // examples.test.ts runs them through the calc on the example prices and holds each conclusion of that test as a named
 // assertion, so a later change cannot move them without saying so. Example prices only (DEFAULT_CATALOG, DEFAULT_PRICING).
+import { DEFAULT_PRICING } from '../pricing/data';
 import { DOOR, CURTAIN } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { setWallTop } from '../domain/raise';
@@ -129,7 +130,7 @@ add('E6', 'Øy 10×8 tekstilrom m/dør, høy tekstil 4040, engangsteppe', EXH, (
   v = free(v, [6, 5], [10 - 1, 5]);
   const t = v.textiles.at(-1)!;
   v = { ...v, textiles: v.textiles.map((x) => (x.id === t.id ? { ...x, height: 4.04 } : x)) };
-  v = fillFloor(v, '5920', 2);
+  v = fillFloor(v, '5920', { width: 2, rates: DEFAULT_PRICING.carpet });
   return v;
 });
 

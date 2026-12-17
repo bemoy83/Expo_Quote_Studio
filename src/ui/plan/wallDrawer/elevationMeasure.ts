@@ -3,7 +3,7 @@
 // The drawing is in metres with y down: the wall top is y = 0, the floor y = H.
 import { chainPoints, DIM_NEAR as NEAR, DIM_TOTAL as TOTAL, mm } from '../dims'
 import type { ProductionPiece } from '../../../calc/textile/production'
-import { frameInset } from '../../../calc/textile/inFrame'
+import { frameInset } from '../../../foga/recipes'
 import { foilCenter } from '../../../domain/decor'
 import { textileHeight } from '../../../domain/textile/inFrame'
 import type { Foil, Shelf, TextileWall, Wall } from '../../../domain/types'

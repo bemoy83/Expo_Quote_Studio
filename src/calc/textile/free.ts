@@ -19,7 +19,7 @@ import type { FreeTextile, Point, TextileFill, Variant } from '../../domain/type
 import { profileSize } from '../../foga/profiles';
 import { RECIPES, minLength, type FootPlate, type SupportRule, type TextileFrameRecipe } from '../../foga/recipes';
 import type { InFrameParams } from '../../rules/rules';
-import { minSupports, spreadSupports, type Ends } from '../supports';
+import { minSupports, spreadSupports, type Ends } from '../../foga/supports';
 import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName, shortestSplice, splitRail, type FrameParts } from './common';
 import { builtEnds, counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
 import type { RunEnds } from './ends';

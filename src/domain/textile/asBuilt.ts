@@ -4,7 +4,7 @@
 // (`MOUNT_INSET`, the span it fills is the stored frame and that much), so a changed side or air on Kostgrunnlag ›
 // Regler moves every end at a post and nothing else (Bjørn 29.11.2026: the rules never say two things). The calc
 // reads the stand through this, so the plan, 3D, the picking list and the quote see the same frame. Pure.
-import { frameInset } from '../../calc/textile/inFrame';
+import { frameInset } from '../../foga/recipes';
 import type { Rules } from '../../rules/rules';
 import { wallDirection } from '../grid';
 import type { Point, Textile, Variant, Wall } from '../types';

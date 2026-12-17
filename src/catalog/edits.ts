@@ -1,8 +1,7 @@
 // Edits to the product list (Produktliste), stored apart from the built-in catalog so code updates to the
 // example catalog still come through. Pure: apply, list as rows, CSV export and import.
-import { FALLBACK_SUBGROUP, resolveGroup, subgroupByName } from './groups';
+import { FALLBACK_SUBGROUP, subgroupByName } from './groups';
 import type { Catalog, Product, ProductVariant, Unit } from './types';
-import { toCsvText } from '../persistence/csv';
 
 export interface VariantEdit {
   name?: string;
@@ -195,18 +194,6 @@ export function artnrFree(c: Catalog, artnr: string, self: string): boolean {
 }
 
 // ---- CSV ----
-
-const num = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
-
-/** The product list as CSV (see toCsvText). */
-export function toCSV(rows: CatalogRow[]): string {
-  const out = [['Varenr', 'Navn', 'Kortnavn', 'Enhet', 'Gruppe', 'Undergruppe', 'Pris', 'Status']];
-  for (const r of rows) {
-    const g = resolveGroup(r.group);
-    out.push([r.artnr, r.variant ? `${r.product} ${r.variant}` : r.product, r.short, r.unit, g.group.name, g.subgroup.name, r.article || r.engine ? '' : num(r.price), r.article ? 'Artikkel' : r.engine ? 'Kostmotor' : r.placeholder ? 'Plassholder' : 'Bekreftet']);
-  }
-  return toCsvText(out);
-}
 
 /** Parse CSV or TSV (separator ; , or tab, quotes allowed) into rows of cells. */
 export function parseTable(text: string): string[][] {

@@ -1,4 +1,4 @@
-// Støtteplater: foot plates under a system wall that stands free, by the shared support rule (calc/supports.ts) on
+// Støtteplater: foot plates under a system wall that stands free, by the shared support rule (foga/supports.ts) on
 // the wall's posts. The rules are byggeregler S1–S3, S5–S7, T15 (docs/byggeregler.md); a long stand wall is held by a
 // støttedrager instead (calc/beams/supportBeams.ts).
 import { onSpan, pointKey } from '../domain/grid';
@@ -7,7 +7,7 @@ import type { BuiltModule } from '../domain/walls';
 import { modulePost, takes } from '../domain/wallNeeds';
 import { RECIPES, type SupportRule } from '../foga/recipes';
 import { onSegment, type BeamLayout } from './beams/beamSegments';
-import { minSupports, spreadSupports, type Ends } from './supports';
+import { minSupports, spreadSupports, type Ends } from '../foga/supports';
 
 export interface WallSupport {
   /** The post it stands under. */

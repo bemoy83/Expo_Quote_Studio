@@ -4,8 +4,8 @@
 // is the same HDF 3 mm, cut to size (Byggeregler V1, V5, K4, K11, K16, K17).
 import { openingSection, plateWidth, upperFeltOf, wallSection } from './section';
 import type { Recipes } from './recipes';
-import type { BomSizes } from './engine';
-import type { ModuleSpec, RaiseSpec } from './structure';
+import type { BuiltModule } from '../domain/walls';
+import type { BomSizes, ModuleSpec, RaiseSpec } from './structure';
 
 /** Where the picking list puts a plate: with the walls, with the doors (a header), or with the counters built on site. */
 export type PlateGroup = 'wall' | 'header' | 'counter';
@@ -19,6 +19,17 @@ export interface PlateSpec {
   note?: string;
 }
 
+
+/** A built module as the Foga engine counts it: its plate colour, an opening, its length when not the whole 1000 (a
+ *  shorter one, V1, or a fence's longer, V26), a lav vegg's or fence's post. */
+export const moduleSpecOf = (m: BuiltModule, curtain: boolean): ModuleSpec => ({
+  plate: m.plate,
+  opening: !!m.opening,
+  ...(curtain && { curtain: true }),
+  ...(Math.abs(m.cc - 1) > 1e-6 && { cc: Math.round(m.cc * 1000) }),
+  ...(m.low !== undefined && { low: m.low }),
+  ...(m.product === 'fence' && { fence: true as const }),
+});
 
 /**
  * The plate of a wall module: a full plate (V5), cut narrower for a shorter module (V1), or the header plate over a door

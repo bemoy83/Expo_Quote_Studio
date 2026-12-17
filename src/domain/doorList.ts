@@ -4,6 +4,10 @@
 import { moduleEnd, moduleEnds, moduleFrom, wallDirection, wallLength } from './grid';
 import type { Door, Opening, Point, Variant, Wall } from './types';
 
+/** The Flex door and the curtain in a wall opening (catalog art.nr). */
+export const DOOR = '6130';
+export const CURTAIN = '6131';
+
 const EPS = 1e-6;
 
 /** How far along w the point p lies, or null when it is off the wall's line. */

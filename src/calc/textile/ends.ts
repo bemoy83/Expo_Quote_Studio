@@ -5,7 +5,7 @@
 // library (foga/nodes.ts): a 43TX upright at a free end and at a door's jamb, a 92LTX in a corner (X7), a 194 where it
 // is chosen or a door needs it (X23). Byggeregler X2, X7, X8, X11, X21, X23.
 import { nodeReach } from '../../foga/nodes';
-import { RECIPES, minLength } from '../../foga/recipes';
+import { frameInset, RECIPES, minLength } from '../../foga/recipes';
 import { supportPoints } from './free';
 import { SYSTEM } from '../../foga/system';
 import type { ProfileName } from '../../foga/profiles';
@@ -19,7 +19,6 @@ import { onSpan, wallDirection } from '../../domain/grid';
 import { builtModules } from '../../domain/walls';
 import type { Point, Textile, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
-import { frameInset } from './common';
 import type { PlacedFrame } from './placement';
 
 const EPS = 1e-6;

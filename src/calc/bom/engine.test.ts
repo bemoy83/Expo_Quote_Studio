@@ -5,13 +5,13 @@
 // 2490 − 20 − 2000 − 10 = 460, plate 976 × 406 (V24). Lines go under the subgroups of the shared product grouping (catalog/groups.ts).
 // Checks Byggeregler V2, V3, V4, V5, P1 og P4 (docs/byggeregler.md).
 import { describe, expect, it } from 'vitest';
-import { createVariant } from '../domain/variant';
-import { RULES } from '../rules/rules';
-import { frameParts } from '../calc/textile/common';
+import { createVariant } from '../../domain/variant';
+import { RULES } from '../../rules/rules';
+import { frameParts } from '../textile/common';
 import { BOM_GROUP, bom, type Bom } from './engine';
 import { bomSizes, fromVariant } from './fromVariant';
-import { RECIPES } from './recipes';
-import type { FogaStructure } from './structure';
+import { RECIPES } from '../../foga/recipes';
+import type { FogaStructure } from '../../foga/structure';
 
 const Z = bomSizes(RULES);
 const empty: FogaStructure = { posts: 0, modules: [], beams: [], frames: [] };

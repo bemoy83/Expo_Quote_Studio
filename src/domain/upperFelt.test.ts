@@ -2,8 +2,8 @@
 // (`wallId@a-b/upper`). Without its own colour it has the wall's, also when the felt below has its own; the bucket and Fyll
 // colour it with the wall; lowering the wall to 2540 drops it, raising again does not bring it back (undo does).
 import { describe, expect, it } from 'vitest';
-import { bom } from '../foga/engine';
-import { bomSizes } from '../foga/fromVariant';
+import { bom } from '../calc/bom/engine';
+import { bomSizes } from '../calc/bom/fromVariant';
 import { RECIPES } from '../foga/recipes';
 import { calc } from '../calc/calc';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
