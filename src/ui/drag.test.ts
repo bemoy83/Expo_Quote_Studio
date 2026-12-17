@@ -14,7 +14,13 @@ describe('dragging an inner wall', () => {
   const run = (...qs: [number, number][]) => {
     const d: WallDrag = { id, p0: { x: 2, y: 2 }, v0, delta: '0,0', horizontal: true };
     let v: Variant = v0;
-    for (const [x, y] of qs) dragWall(d, { x, y }, (fn) => (v = fn(v)), () => {});
+    for (const [x, y] of qs)
+      dragWall(
+        d,
+        { x, y },
+        (fn) => (v = fn(v)),
+        () => {},
+      );
     return v.walls.find((w) => w.id === id)!;
   };
   it('stops at the stand edge however far the pointer goes, and stays there', () => {
@@ -25,7 +31,12 @@ describe('dragging an inner wall', () => {
   it('with Shift or Fin it moves in 250 (Byggeregel V7, V9), both ways while it stands free', () => {
     const d: WallDrag = { id, p0: { x: 2, y: 2 }, v0, delta: '0,0', horizontal: true, fine: true };
     let v: Variant = v0;
-    dragWall(d, { x: 2.3, y: 2.6 }, (fn) => (v = fn(v)), () => {});
+    dragWall(
+      d,
+      { x: 2.3, y: 2.6 },
+      (fn) => (v = fn(v)),
+      () => {},
+    );
     expect(v.walls.find((w) => w.id === id)).toMatchObject({ from: [1.25, 2.5], to: [3.25, 2.5] });
   });
 });
@@ -49,7 +60,17 @@ describe('dragging a room', () => {
     const off = moveRoom(corner, RULES, 'r1', 1, 0.25)!;
     expect(rooms(off)[0].area.outline[0]).toEqual([1, 0.25]);
     let v = off;
-    dragRoom(roomDrag('r1', { x: 1.5, y: 0.75 }, off), { x: 1.5, y: 0.45 }, (fn) => (v = fn(v)), () => {});
-    expect(rooms(v)[0].area.outline).toEqual([[1, 0], [2, 0], [2, 1], [1, 1]]);
+    dragRoom(
+      roomDrag('r1', { x: 1.5, y: 0.75 }, off),
+      { x: 1.5, y: 0.45 },
+      (fn) => (v = fn(v)),
+      () => {},
+    );
+    expect(rooms(v)[0].area.outline).toEqual([
+      [1, 0],
+      [2, 0],
+      [2, 1],
+      [1, 1],
+    ]);
   });
 });

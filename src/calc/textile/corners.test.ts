@@ -21,7 +21,13 @@ import { removeTextile } from '../../domain/textile/edit';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const CORNER: Stand = { width: 6, depth: 4, type: 'corner', cornerSide: 'right' };
-const frame = (id: string, wallId: string, from: number, width: number, extra: Partial<TextileWall> = {}): TextileWall => ({ id, wallId, from, width, ...extra });
+const frame = (id: string, wallId: string, from: number, width: number, extra: Partial<TextileWall> = {}): TextileWall => ({
+  id,
+  wallId,
+  from,
+  width,
+  ...extra,
+});
 const on = (stand: Stand, list: TextileWall[], v: Variant = createVariant('A', stand)) => withOnWall(v, list);
 const posts = (v: Variant) => production(v, RULES, '').cornerPosts;
 const posts194 = (v: Variant) => production(v, RULES, '').textilePosts;
@@ -42,7 +48,10 @@ describe('194 between frames on system walls (X7, X23)', () => {
     expect(cornerEnds(v).get('t1')?.from).toBeUndefined();
     expect([...textilePosts(v).values()]).toEqual([{ p: [MOUNT_OFFSET, MOUNT_OFFSET], ends: 2, forced: 'inside' }]);
     // Read back, each still spans from the other wall's line, as drawn
-    expect(wallTextiles(v).map((t) => [t.from, t.width])).toEqual([[0, 2], [0, 1]]);
+    expect(wallTextiles(v).map((t) => [t.from, t.width])).toEqual([
+      [0, 2],
+      [0, 1],
+    ]);
     expect(posts(v)).toEqual([]);
     expect(posts194(v)).toEqual([{ p: [MOUNT_OFFSET, MOUNT_OFFSET], H: 2540, floor: true }]);
   });
@@ -86,7 +95,10 @@ describe('194 between frames on system walls (X7, X23)', () => {
       return -dy * n[0] + dx * n[1] > 0 ? 1 : -1;
     };
     // Both walls run from the corner at (2, 2)
-    expect([h.from, w.from]).toEqual([[2, 2], [2, 2]]);
+    expect([h.from, w.from]).toEqual([
+      [2, 2],
+      [2, 2],
+    ]);
     v = withOnWall(v, [frame('a', h.id, 0, 2, { side: out(h, [0, -1]) }), frame('b', w.id, 0, 2, { side: out(w, [-1, 0]) })]);
     const c = 2 - MOUNT_OFFSET;
     expect(v.textiles.map((t) => (t.from[0] === c && t.from[1] === c) || (t.to[0] === c && t.to[1] === c))).toEqual([true, true]);
@@ -95,7 +107,10 @@ describe('194 between frames on system walls (X7, X23)', () => {
     expect(posts(v)).toEqual([{ qty: 1, H: 2526 }]);
     // Each frame reaches past the wall's end to the corner point, its rails stopping where the 92LTX's leg ends (X7)
     const [pa, pb] = production(v, RULES, '').pieces;
-    expect([pa.corners, pb.corners]).toEqual([{ from: true, to: false }, { from: true, to: false }]);
+    expect([pa.corners, pb.corners]).toEqual([
+      { from: true, to: false },
+      { from: true, to: false },
+    ]);
     expect([pa.railStart, pb.railStart]).toEqual([37, 37]);
     // The 92LTX holds the corner end: one 520 left on each (X2)
     expect(pa.parts.loose.filter(([x]) => x === '520' || x === 'kobling-tbd').reduce((a, [, q]) => a + q, 0)).toBe(1);
@@ -358,10 +373,18 @@ describe('A room moved takes its frames along, and leaves nothing behind (X13, R
   it('each textile wall is there once, and the room’s frame goes with it', () => {
     const v = start();
     expect(joinedEnds(v).get('r')).toBeDefined();
-    for (const [dx, dy] of [[1, 1], [2, 0], [0, 1]]) {
+    for (const [dx, dy] of [
+      [1, 1],
+      [2, 0],
+      [0, 1],
+    ]) {
       const x = moveRoom(v, RULES, v.rooms[0].id, dx, dy)!;
       expect(x.textiles.map((t) => t.id).sort()).toEqual(['l', 'r']);
-      expect(wallTextiles(x).map((t) => t.id).sort()).toEqual(['l', 'r']);
+      expect(
+        wallTextiles(x)
+          .map((t) => t.id)
+          .sort(),
+      ).toEqual(['l', 'r']);
       // The frame on the stand wall stays as it stands, its end free where the room was
       expect(x.textiles.find((t) => t.id === 'l')).toEqual(v.textiles.find((t) => t.id === 'l'));
       expect(joinedEnds(x).get('l')?.to ?? joinedEnds(x).get('l')?.from).toBeUndefined();

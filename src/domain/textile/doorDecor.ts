@@ -14,7 +14,8 @@ export function doorFaceOf(d: Pick<TextileDoor, 'a' | 'b' | 'header'>, face: Fac
 }
 
 /** Do leaf and header look alike on side `face`? */
-const same = (x: TextileFace | undefined, y: TextileFace | undefined) => (x?.fill ?? 'print') === (y?.fill ?? 'print') && (x?.motif ?? null) === (y?.motif ?? null);
+const same = (x: TextileFace | undefined, y: TextileFace | undefined) =>
+  (x?.fill ?? 'print') === (y?.fill ?? 'print') && (x?.motif ?? null) === (y?.motif ?? null);
 
 /** What the whole door shows on side `face`: the face of leaf and header when alike, else 'mixed'. */
 export function wholeDoorFace(d: Pick<TextileDoor, 'a' | 'b' | 'header'>, face: FaceKey): TextileFace | undefined | 'mixed' {

@@ -37,7 +37,15 @@ export function addShelf(
 
 /** A row of shelves at one height over the modules `from` to `to` (either order): felts that are blocked or already have
  *  shelves are skipped (H2). The ids of the new shelves; none when nothing could be placed. */
-export function addShelfRow(v: Variant, rules: Rules, wallId: string, from: number, to: number, s: FaceSide, y = rules.shelf.start): { v: Variant; ids: string[] } {
+export function addShelfRow(
+  v: Variant,
+  rules: Rules,
+  wallId: string,
+  from: number,
+  to: number,
+  s: FaceSide,
+  y = rules.shelf.start,
+): { v: Variant; ids: string[] } {
   const ids: string[] = [];
   let x = v;
   for (let m = Math.min(from, to); m <= Math.max(from, to); m++) {
@@ -59,7 +67,11 @@ export function addShelvesAbove(v: Variant, rules: Rules, ids: string[]): { v: V
   if (!group.length) return { error: feil('hylle-finnes-ikke') };
   const f = group[0];
   const there = shelvesIn(v, f.wallId, f.module, sideOf(v, f));
-  const y = fillHeights(rules, f.y, there.map((x) => x.y)).find((t) => group.every((x) => fitsIn(v, rules, x.wallId, x.module, sideOf(v, x), t)));
+  const y = fillHeights(
+    rules,
+    f.y,
+    there.map((x) => x.y),
+  ).find((t) => group.every((x) => fitsIn(v, rules, x.wallId, x.module, sideOf(v, x), t)));
   if (y === undefined) return { error: feil('hylle-felt-fullt') };
   let x = v;
   const added: string[] = [];
@@ -170,11 +182,15 @@ export function copyShelvesNear(v: Variant, rules: Rules, ids: string[], dir: 1 
 
 /** Every shelf in the felts of `ids`: a row's felts with all that is stacked in them, for «Kopier feltet». */
 export function feltShelves(v: Variant, ids: string[]): string[] {
-  const keys = new Set(ids.flatMap((id) => {
-    const f = shelvesOf(v).find((x) => x.id === id);
-    return f ? [`${f.wallId}|${sideOf(v, f)}|${f.module}`] : [];
-  }));
-  return shelvesOf(v).filter((f) => keys.has(`${f.wallId}|${sideOf(v, f)}|${f.module}`)).map((f) => f.id);
+  const keys = new Set(
+    ids.flatMap((id) => {
+      const f = shelvesOf(v).find((x) => x.id === id);
+      return f ? [`${f.wallId}|${sideOf(v, f)}|${f.module}`] : [];
+    }),
+  );
+  return shelvesOf(v)
+    .filter((f) => keys.has(`${f.wallId}|${sideOf(v, f)}|${f.module}`))
+    .map((f) => f.id);
 }
 
 /**

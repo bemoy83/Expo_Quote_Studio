@@ -22,7 +22,11 @@ const ratio = () => 0;
 
 describe('a frame let go of its counter (K24)', () => {
   it('stands free where it was, against the counter', () => {
-    const r = addCounterTextile(base, 'c1', counterSides(one).find((s) => s.axis === 'z' && s.out === 1)!);
+    const r = addCounterTextile(
+      base,
+      'c1',
+      counterSides(one).find((s) => s.axis === 'z' && s.out === 1)!,
+    );
     if ('error' in r) throw new Error(r.error.kode);
     const loose = (x: Variant) => loosenCounterTextile(x, r.id);
     expect(refused(r.v, loose, ratio)).toBeNull();
@@ -46,7 +50,16 @@ describe('frames on a counter stay when something else is edited (K24)', () => {
 
   it('drawing a free-standing textile wall, against the counter or away from it', () => {
     const v = withFrames();
-    for (const [a, b] of [[[0.5, 3.5], [1.5, 3.5]], [[1.5, 2.31], [2.5, 2.31]]] as [number, number][][]) {
+    for (const [a, b] of [
+      [
+        [0.5, 3.5],
+        [1.5, 3.5],
+      ],
+      [
+        [1.5, 2.31],
+        [2.5, 2.31],
+      ],
+    ] as [number, number][][]) {
       const r = addFreeTextile(v, RULES, a, b);
       if ('error' in r) continue;
       expect(counterTextiles(r.v)).toHaveLength(4);
@@ -76,7 +89,7 @@ describe('frames on a counter stay when something else is edited (K24)', () => {
   });
 });
 
-describe('the magnet onto a counter is the textile wall\'s drag, never the counter\'s (K24, X13)', () => {
+describe("the magnet onto a counter is the textile wall's drag, never the counter's (K24, X13)", () => {
   // A free-standing textile wall 2 m long, 300 mm out from the counter's front
   const v: Variant = { ...base, textiles: [{ id: 't1', from: [1, 2.55], to: [3, 2.55] }] };
   it('a free-standing textile wall dragged up to the counter is mounted on it, as the app stores it', () => {
@@ -96,8 +109,12 @@ describe('what the message says when a textile wall goes onto a counter (K24)', 
   // The app's own number format (format.ts): a narrow space before the thousands
   const plain = (x: string) => x.replace(/\s/g, ' ');
   it('the new sizes and the old, or nothing when they are the same', () => {
-    expect(plain(counterSizes({ was: { length: 1.5, height: 2.54 }, now: { length: 1.02, height: 1.04 }, more: 0 }))).toBe(': 1 020 × 1 040, var 1 500 × 2 540');
+    expect(plain(counterSizes({ was: { length: 1.5, height: 2.54 }, now: { length: 1.02, height: 1.04 }, more: 0 }))).toBe(
+      ': 1 020 × 1 040, var 1 500 × 2 540',
+    );
     expect(counterSizes({ was: { length: 1.02, height: 1.04 }, now: { length: 1.02, height: 1.04 }, more: 0 })).toBe('');
-    expect(plain(counterSizes({ was: { length: 2, height: 2.54 }, now: { length: 1.02, height: 1.04 }, more: 1 }))).toBe(': 1 020 × 1 040 og 1 til, var 2 000 × 2 540');
+    expect(plain(counterSizes({ was: { length: 2, height: 2.54 }, now: { length: 1.02, height: 1.04 }, more: 1 }))).toBe(
+      ': 1 020 × 1 040 og 1 til, var 2 000 × 2 540',
+    );
   });
 });

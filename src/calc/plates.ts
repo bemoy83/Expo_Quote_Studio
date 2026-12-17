@@ -10,5 +10,8 @@ import { ITEM } from '../pricing/data';
 /** The price items of `n` plates of `w` × `h` mm. */
 export function plateUses(w: number, h: number, n = 1): Use[] {
   if (inRange(w, h)) return [{ id: ITEM.plate(w, h), qty: n }];
-  return [{ id: ITEM.plateSpecialM2, qty: r3(((w * h) / 1e6) * n) }, { id: ITEM.plateSpecial, qty: n }];
+  return [
+    { id: ITEM.plateSpecialM2, qty: r3(((w * h) / 1e6) * n) },
+    { id: ITEM.plateSpecial, qty: n },
+  ];
 }

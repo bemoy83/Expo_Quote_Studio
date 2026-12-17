@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from 'react';
 
 /** Band at the top of Tilbud, Arbeidsordre, Produktliste and Kostgrunnlag: title, short status and actions. */
 export function PageBand({ title, meta, children }: { title: string; meta?: string; children?: ReactNode }) {
@@ -11,5 +11,5 @@ export function PageBand({ title, meta, children }: { title: string; meta?: stri
         {children}
       </div>
     </div>
-  )
+  );
 }

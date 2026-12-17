@@ -37,9 +37,24 @@ export interface PricingData {
 /** The price items with the costed ones from this kostgrunnlag. */
 export function pricingFrom(b: CostBasis): PricingData {
   const { items, missing } = costItems(ITEM_DEFS, b);
-  const orderCosts = b.orderCosts.map((o) => ({ id: o.id, name: o.name, cost: orderCost([o], basisYear(b), b.params), ...(o.when ? { when: o.when } : {}), ...(o.workOrder && o.personMinutes ? { minutes: o.personMinutes } : {}) }));
+  const orderCosts = b.orderCosts.map((o) => ({
+    id: o.id,
+    name: o.name,
+    cost: orderCost([o], basisYear(b), b.params),
+    ...(o.when ? { when: o.when } : {}),
+    ...(o.workOrder && o.personMinutes ? { minutes: o.personMinutes } : {}),
+  }));
   // The lists the engine looks up, so an example list filling in for a missing one counts too
-  const used = { date: b.date, params: b.params, orderCosts: b.orderCosts, lists: [supplierList(b, 'Foga'), supplierList(b, OWN_SUPPLIER)], items, missing, catalog: b.catalog, terms: DEFAULT_TERMS };
+  const used = {
+    date: b.date,
+    params: b.params,
+    orderCosts: b.orderCosts,
+    lists: [supplierList(b, 'Foga'), supplierList(b, OWN_SUPPLIER)],
+    items,
+    missing,
+    catalog: b.catalog,
+    terms: DEFAULT_TERMS,
+  };
   const carpet = { ...b.params.carpet, hour: hourlyCost(basisYear(b), b.params) };
   return { ...DEFAULT_TERMS, items, orderCosts, missing, catalog: b.catalog, carpet, height: b.params.height, code: fingerprint(used) };
 }

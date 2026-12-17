@@ -1,15 +1,19 @@
 // Flex: Vegg (innervegg, lav vegg V23) and Gjerde (V26, the same build with longer spans). Its grips: a room's, the move, corner and turn of a wall group (M6), its ends (V13).
-import { artnrName, current } from '../grunnlag'
-import { RULES, wallTop } from '../../rules/rules'
-import { unitPrice } from './parts'
-import { hint, type PenProduct } from './types'
+import { artnrName, current } from '../grunnlag';
+import { RULES, wallTop } from '../../rules/rules';
+import { unitPrice } from './parts';
+import { hint, type PenProduct } from './types';
 
 export const wall: PenProduct<{ kind: 'wall'; ral: string; top?: number; product?: 'fence' }> = {
   tool: 'wall',
   name: (b) => {
-    if (b.product === 'fence') return { name: 'Gjerde', meta: [`RAL ${b.ral}`, `spenn opptil ${Math.round(RULES.fence.span.max * 1000)}`, `${wallTop(b)}`].join(' · ') }
-    const r = current().idx.wallByRal.get(b.ral)
-    return { name: r ? artnrName(r.variant.artnr) : `RAL ${b.ral}`, meta: [`RAL ${b.ral}`, r && unitPrice(r.variant.artnr), b.top && `lav vegg ${b.top}`].filter(Boolean).join(' · ') }
+    if (b.product === 'fence')
+      return { name: 'Gjerde', meta: [`RAL ${b.ral}`, `spenn opptil ${Math.round(RULES.fence.span.max * 1000)}`, `${wallTop(b)}`].join(' · ') };
+    const r = current().idx.wallByRal.get(b.ral);
+    return {
+      name: r ? artnrName(r.variant.artnr) : `RAL ${b.ral}`,
+      meta: [`RAL ${b.ral}`, r && unitPrice(r.variant.artnr), b.top && `lav vegg ${b.top}`].filter(Boolean).join(' · '),
+    };
   },
   hint: () =>
     hint(
@@ -22,4 +26,4 @@ export const wall: PenProduct<{ kind: 'wall'; ral: string; top?: number; product
     (on.type === 'end' && on.what === 'wall') ||
     (on.type === 'corner' && (on.h.kind === 'wall' || on.v.kind === 'wall')) ||
     (on.type === 'turn' && on.part.kind === 'wall'),
-}
+};

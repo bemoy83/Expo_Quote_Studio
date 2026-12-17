@@ -40,7 +40,10 @@ export function drawInnerBeam(v: Variant, a: Point, b: Point, standard: readonly
   const beams = v.innerBeams ?? [];
   const why = refusal(v, a, b, standard, beams);
   if (why) return { error: why };
-  const id = nextId(beams.map((x) => x.id), 'td');
+  const id = nextId(
+    beams.map((x) => x.id),
+    'td',
+  );
   return { v: { ...v, innerBeams: [...beams, { id, from: a, to: b }] }, id };
 }
 
@@ -58,7 +61,13 @@ export function eraseInnerBeams(v: Variant, a: Point, b: Point): Variant {
     changed = true;
     const kept = uncoveredRuns(gone, x.from, x.to).filter(([p, q]) => Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) > HALF - EPS);
     kept.forEach(([from, to], q) => {
-      const id = q === 0 ? x.id : nextId([...beams, ...out].map((y) => y.id), 'td');
+      const id =
+        q === 0
+          ? x.id
+          : nextId(
+              [...beams, ...out].map((y) => y.id),
+              'td',
+            );
       out.push({ id, from, to });
     });
   }
@@ -70,7 +79,16 @@ export const removeInnerBeam = (v: Variant, id: string): Variant => ({ ...v, inn
 /** The drawn beam `id` laid from `from` to `to` instead, or null when it can not go there (T8). */
 function relaid(v: Variant, id: string, from: Point, to: Point, standard: readonly Run[]): Variant | null {
   const beams = v.innerBeams ?? [];
-  if (refusal(v, from, to, standard, beams.filter((y) => y.id !== id))) return null;
+  if (
+    refusal(
+      v,
+      from,
+      to,
+      standard,
+      beams.filter((y) => y.id !== id),
+    )
+  )
+    return null;
   return { ...v, innerBeams: beams.map((y) => (y.id === id ? { ...y, from, to } : y)) };
 }
 
@@ -90,7 +108,6 @@ export function moveInnerBeam(v: Variant, id: string, delta: number, along: numb
 
 /** Steps a drawn beam moves in off the grid (Byggeregel T15), m. */
 export const FINE_STEP = 0.05;
-
 
 /** The beam lies off the 1 m grid across its direction (Byggeregel T15); the stand's edge is on it (Byggeregel V14). */
 export const offGrid = (stand: Stand, b: InnerBeam) => !onMetreLine(stand, b.from, b.from[1] === b.to[1] ? 1 : 0);

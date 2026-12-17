@@ -23,15 +23,31 @@ const SETTLE_3D = 1500;
 
 /** Plan clicks (model metres) whose pill Mer opens a drawer in Velg, per fixture: [name, x, y]. */
 const DRAWERS = {
-  '01-hjorne-arrangor': [['vegg', 1.5, 0], ['innervegg', 3, 1.5], ['dor', 3, 2.5]],
+  '01-hjorne-arrangor': [
+    ['vegg', 1.5, 0],
+    ['innervegg', 3, 1.5],
+    ['dor', 3, 2.5],
+  ],
   '02-hjorne-utstiller': [['romvegg', 4, 1.5]],
-  '03-rom': [['l-rom', 2, 2], ['frihandsrom', 6, 1.5]],
+  '03-rom': [
+    ['l-rom', 2, 2],
+    ['frihandsrom', 6, 1.5],
+  ],
   '04-oy-takdrager': [['bane', 1, 1]],
   '07-engangsteppe': [['bane', 1, 1]],
-  '08-tekstil': [['inframe', 3, 0.08], ['frittstaende', 4.5, 3]],
-  '09-dekor': [['print', 2.5, 0], ['dekal', 0, 2.5]],
+  '08-tekstil': [
+    ['inframe', 3, 0.08],
+    ['frittstaende', 4.5, 3],
+  ],
+  '09-dekor': [
+    ['print', 2.5, 0],
+    ['dekal', 0, 2.5],
+  ],
   '11-hyller': [['hylle', 4.5, 0.2]],
-  '12-hjornehyller': [['vegg', 1.5, 0], ['innervegg', 3, 1.5]],
+  '12-hjornehyller': [
+    ['vegg', 1.5, 0],
+    ['innervegg', 3, 1.5],
+  ],
   '15-tekstilhjorner': [['inframe', 1.5, 0.08]],
 };
 const PAGES = ['Tilbud', 'Arbeidsordre'];
@@ -44,7 +60,9 @@ async function shoot(dist, out) {
   const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   let n = 0;
   try {
-    for (const file of readdirSync(FIXTURES).filter((f) => f.endsWith('.json')).sort()) {
+    for (const file of readdirSync(FIXTURES)
+      .filter((f) => f.endsWith('.json'))
+      .sort()) {
       const name = file.replace(/\.json$/, '');
       const text = readFileSync(join(FIXTURES, file), 'utf8');
       const variants = JSON.parse(text).varianter.map((v) => v.name);
@@ -75,13 +93,19 @@ async function shoot(dist, out) {
         await snap(`${vName}-plan`);
         for (const [drawer, x, y] of DRAWERS[name] ?? []) {
           if (i > 0) break;
-          const at = await page.locator('svg.plan-svg').first().evaluate((svg, [x, y]) => {
-            const p = svg.createSVGPoint();
-            p.x = x;
-            p.y = y;
-            const s = p.matrixTransform(svg.getScreenCTM());
-            return { x: s.x, y: s.y };
-          }, [x, y]);
+          const at = await page
+            .locator('svg.plan-svg')
+            .first()
+            .evaluate(
+              (svg, [x, y]) => {
+                const p = svg.createSVGPoint();
+                p.x = x;
+                p.y = y;
+                const s = p.matrixTransform(svg.getScreenCTM());
+                return { x: s.x, y: s.y };
+              },
+              [x, y],
+            );
           await page.mouse.click(at.x, at.y);
           await page.waitForTimeout(150);
           await page.locator('.sel-pill [aria-label="Detaljer"]').click();

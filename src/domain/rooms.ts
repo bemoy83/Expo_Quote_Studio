@@ -136,12 +136,30 @@ export function addRoom(v: Variant, rect: Rect, door?: { side: number; product: 
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const to: Point = [a[0] + ((b[0] - a[0]) / L) * Math.min(1, L), a[1] + ((b[1] - a[1]) / L) * Math.min(1, L)];
   if (!doorAllowed(walled, a, to) || walled.doors.some((d) => moduleKey(d.from, d.to) === moduleKey(a, to))) return null;
-  const d: Door = { id: nextId(walled.doors.map((x) => x.id), 'o'), from: a, to, product: door.product };
+  const d: Door = {
+    id: nextId(
+      walled.doors.map((x) => x.id),
+      'o',
+    ),
+    from: a,
+    to,
+    product: door.product,
+  };
   const withDoor = fitBreaks({ ...walled, doors: [...walled.doors, d] });
   const found = roomAreas(withDoor).find((x) => x.doors.some((o) => o.id === d.id) && insideOf(x.outline, rect.x + rect.w / 2, rect.y + rect.d / 2));
   if (!found) return null;
   const side = found.doors.find((o) => o.id === d.id)!.side;
-  const room: Room = { id: id ?? nextId(v.rooms.map((r) => r.id), 'rom'), door: d.id, side, ...(label ? { label } : {}) };
+  const room: Room = {
+    id:
+      id ??
+      nextId(
+        v.rooms.map((r) => r.id),
+        'rom',
+      ),
+    door: d.id,
+    side,
+    ...(label ? { label } : {}),
+  };
   // The leaf swings out of the room
   const swung = withDoor.doors.map((x) => (x.id === d.id ? { ...x, swing: (side === 1 ? -1 : 1) as 1 | -1 } : x));
   return { ...withDoor, doors: swung, rooms: [...withDoor.rooms, room] };

@@ -62,7 +62,12 @@ describe('V20 the upper felt as a plate of its own', () => {
 
   it('keeps its colour through a height change, and goes with the wall lowered to 2540', () => {
     const v = paintUpper(raised, wall.id, 1, 1, keys[1]!, '5015');
-    expect(upper(edit(v, (x) => setWallTop(x, wall.id, 3580, RULES)), 1)).toBe('5015');
+    expect(
+      upper(
+        edit(v, (x) => setWallTop(x, wall.id, 3580, RULES)),
+        1,
+      ),
+    ).toBe('5015');
     const low = edit(v, (x) => setWallTop(x, wall.id, undefined, RULES));
     expect(low.decor).toBeUndefined();
     expect(upper(setWallTop(low, wall.id, 3080, RULES), 1)).toBe(raised.defaultPlate);
@@ -70,15 +75,24 @@ describe('V20 the upper felt as a plate of its own', () => {
 
   it('moves along with its wall', () => {
     const v = paintUpper(raised, wall.id, 1, 1, keys[1]!, '5015');
-    const moved = edit(v, (x) => ({ ...x, walls: x.walls.map((w) => (w.id === wall.id ? { ...w, from: [w.from[0], w.from[1] + 1], to: [w.to[0], w.to[1] + 1] } : w)) }));
+    const moved = edit(v, (x) => ({
+      ...x,
+      walls: x.walls.map((w) => (w.id === wall.id ? { ...w, from: [w.from[0], w.from[1] + 1], to: [w.to[0], w.to[1] + 1] } : w)),
+    }));
     const m = builtModules(moved).filter((x) => x.wallId === wall.id);
     expect(m.map((x) => x.raise?.ral)).toEqual([raised.defaultPlate, '5015', raised.defaultPlate]);
   });
 
   it('is picked in its own colour, at the same cost as any RAL', () => {
     const v = paintUpper(raised, wall.id, 1, 1, keys[1]!, '5015');
-    const plates = (x: Variant) => bom(calc(x, STANDARD, { payer: 'utstiller', ral: '9010' }).foga, RECIPES, bomSizes(RULES)).lines.filter((l) => (l.detail ?? '').includes('øvre felt'));
-    expect(plates(v).map((l) => [l.ral, l.qty])).toEqual(expect.arrayContaining([['5015', 1], [raised.defaultPlate, 2]]));
+    const plates = (x: Variant) =>
+      bom(calc(x, STANDARD, { payer: 'utstiller', ral: '9010' }).foga, RECIPES, bomSizes(RULES)).lines.filter((l) => (l.detail ?? '').includes('øvre felt'));
+    expect(plates(v).map((l) => [l.ral, l.qty])).toEqual(
+      expect.arrayContaining([
+        ['5015', 1],
+        [raised.defaultPlate, 2],
+      ]),
+    );
     const cost = (x: Variant) => calc(x, STANDARD, { payer: 'utstiller', ral: '9010' }).sum;
     expect(cost(v)).toBe(cost(raised));
   });
@@ -90,7 +104,10 @@ describe('V20 print and decals on the upper felt', () => {
 
   it('the brush prints the upper felt on its own, the plate under it as it was', () => {
     const v = printPlate(printPlate(high, RULES, wall.id, 1, 1, 'a'), RULES, wall.id, 1, 1, 'b', true);
-    expect(v.foils.map((f) => [f.module, !!f.upper, f.motif])).toEqual([[1, false, 'a'], [1, true, 'b']]);
+    expect(v.foils.map((f) => [f.module, !!f.upper, f.motif])).toEqual([
+      [1, false, 'a'],
+      [1, true, 'b'],
+    ]);
     const up = ups(v)[0]!;
     const fe = foilFelt(v, RULES, up);
     expect(fe.y0).toBeCloseTo(2.54);

@@ -47,7 +47,16 @@ describe('shorter modules (V1)', () => {
     expect(v.walls.find((x) => x.from[0] === 2)?.to).toEqual([3.5, 2]);
     // A split keeps its pieces' ends on the module ends
     const parts = splitWall(w, (i) => i !== 1, []);
-    expect(parts.map((p) => [p.from, p.to])).toEqual([[[1, 2], [2, 2]], [[3, 2], [3.5, 2]]]);
+    expect(parts.map((p) => [p.from, p.to])).toEqual([
+      [
+        [1, 2],
+        [2, 2],
+      ],
+      [
+        [3, 2],
+        [3.5, 2],
+      ],
+    ]);
   });
 
   it('a shorter module has a narrower panel: c/c − 40 (V5)', () => {
@@ -78,15 +87,42 @@ describe('shorter modules (V1)', () => {
 
   it('a stroke over walls only adds what they do not cover, each part whole metres first', () => {
     const v = paintWalls(island(), [1, 2], [2.75, 2]);
-    expect(uncoveredRuns(builtModules(v), [0, 2], [5, 2])).toEqual([[[0, 2], [1, 2]], [[2.75, 2], [5, 2]]]);
-    expect(uncoveredRuns(builtModules(v), [5, 2], [0, 2])).toEqual([[[5, 2], [2.75, 2]], [[1, 2], [0, 2]]]);
+    expect(uncoveredRuns(builtModules(v), [0, 2], [5, 2])).toEqual([
+      [
+        [0, 2],
+        [1, 2],
+      ],
+      [
+        [2.75, 2],
+        [5, 2],
+      ],
+    ]);
+    expect(uncoveredRuns(builtModules(v), [5, 2], [0, 2])).toEqual([
+      [
+        [5, 2],
+        [2.75, 2],
+      ],
+      [
+        [1, 2],
+        [0, 2],
+      ],
+    ]);
     const w = paintWalls(v, [0, 2], [5, 2]).walls.find((x) => x.from[0] === 2.75)!;
     expect(wallModules(w).map((m) => m.cc)).toEqual([1, 1, 0.25]);
     // Over the same wall: nothing new
     expect(paintWalls(v, [1, 2], [2.75, 2])).toBe(v);
     // From a 250 node on a wall that exists: no overlap
     const v2 = paintWalls(island(), [0, 2], [4, 2]);
-    expect(paintWalls(v2, [1.25, 2], [5.25, 2]).walls.map((x) => [x.from, x.to])).toEqual([[[0, 2], [4, 2]], [[4, 2], [5.25, 2]]]);
+    expect(paintWalls(v2, [1.25, 2], [5.25, 2]).walls.map((x) => [x.from, x.to])).toEqual([
+      [
+        [0, 2],
+        [4, 2],
+      ],
+      [
+        [4, 2],
+        [5.25, 2],
+      ],
+    ]);
   });
 
   it('Tøm along a stroke takes a shorter module too', () => {
@@ -94,6 +130,11 @@ describe('shorter modules (V1)', () => {
     expect(modulesAlong(builtModules(v), [2, 2], [3, 2]).map((m) => m.cc)).toEqual([0.75]);
     expect(modulesAlong(builtModules(v), [2.75, 2], [3, 2])).toEqual([]);
     const keys = modulesAlong(builtModules(v), [2, 2], [3, 2]).map((m) => m.key);
-    expect(eraseWalls(v, keys).walls.map((x) => [x.from, x.to])).toEqual([[[1, 2], [2, 2]]]);
+    expect(eraseWalls(v, keys).walls.map((x) => [x.from, x.to])).toEqual([
+      [
+        [1, 2],
+        [2, 2],
+      ],
+    ]);
   });
 });

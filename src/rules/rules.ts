@@ -27,7 +27,6 @@ export interface InFrameParams {
   stag: number;
 }
 
-
 export interface Rules {
   approved: string;
   wall: {
@@ -131,7 +130,16 @@ export const RULES: Rules = {
   door: { swing: 0.95, height: 2.0 },
   floor: { cell: MEASURES.floor.cell, rollEnd: MEASURES.floor.rollEnd },
   // Bjørn 8.11.2026: 100 to 2000 mm from the floor (the neighbour must not see goods over the wall), 100 mm clear between
-  shelf: { min: 0.1, max: 2.4, high: 2.1, step: 0.05, heights: [0.5, 0.9, 1.3, 1.7, 2.1], gap: 0.1, start: 1.3, board: { thickness: 0.018, depth: 0.3, width: 0.976 } },
+  shelf: {
+    min: 0.1,
+    max: 2.4,
+    high: 2.1,
+    step: 0.05,
+    heights: [0.5, 0.9, 1.3, 1.7, 2.1],
+    gap: 0.1,
+    start: 1.3,
+    board: { thickness: 0.018, depth: 0.3, width: 0.976 },
+  },
   quote: { validDays: 30, beforeMount: 14 },
   vat: 0.25,
 };

@@ -42,7 +42,10 @@ describe('on and off a system wall (X13)', () => {
     if ('error' in off) throw new Error(off.error.kode);
     expect(off.id).toBe(id);
     const back = freeTextiles(off.v).find((x) => x.id === off.id)!;
-    expect([back.from, back.to]).toEqual([[2, 4.5], [4, 4.5]]);
+    expect([back.from, back.to]).toEqual([
+      [2, 4.5],
+      [4, 4.5],
+    ]);
     expect(back).toMatchObject({ a: { motif: 'm-out' }, b: { motif: 'm-back' } });
     expect(wallTextiles(off.v)).toHaveLength(0);
   });
@@ -89,7 +92,10 @@ describe('on and off a system wall (X13)', () => {
     if ('error' in off) throw new Error(off.error.kode);
     const t = freeTextiles(off.v).find((x) => x.id === id)!;
     // 740 is 400 across, the foot 40: 220 mm out from the wall line
-    expect([t.from, t.to]).toEqual([[2, 3.22], [4, 3.22]]);
+    expect([t.from, t.to]).toEqual([
+      [2, 3.22],
+      [4, 3.22],
+    ]);
     expect(t.a).toEqual({ motif: 'm-out' });
     expect(wallTextiles(off.v)).toHaveLength(0);
   });

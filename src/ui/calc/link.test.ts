@@ -61,7 +61,11 @@ describe('shelves: one number for all, one line', () => {
   const shelf = res.groups.flatMap((g) => g.lines).find((l) => l.artnr === current().catalog.system.shelf)!;
   it('the shelf line has one number and marks every shelf', () => {
     expect(pos.ofLine(shelf)).toHaveLength(1);
-    expect(marksOf(shelf, pos, current().catalog).map((x) => x.id).sort()).toEqual(v.shelves!.map((s) => s.id).sort());
+    expect(
+      marksOf(shelf, pos, current().catalog)
+        .map((x) => x.id)
+        .sort(),
+    ).toEqual(v.shelves!.map((s) => s.id).sort());
   });
   it('a shelf chosen in the plan marks the shelf line', () => {
     const c = chosenLines({ wallId: v.shelves![0].wallId, shelfId: v.shelves![0].id }, pos, builtModules(v), res.groups, current().catalog)!;

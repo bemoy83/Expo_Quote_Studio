@@ -1,11 +1,11 @@
 // The textile frame's assumptions (InFrame), editable on Kostgrunnlag › Regler: they set the frame and print sizes and
 // feed the calc, so they sit with the other build rules. Only what is changed from the app's default is saved
 // (rules/rules.ts). Byggeregler X2, X3, X8 (docs/byggeregler.md).
-import { fullHeight } from '../../calc/textile/common'
-import type { InFrameParams } from '../../rules/rules'
-import { CommitInput } from '../controls'
-import { DEFAULT_IN_FRAME, setInFrame, useGrunnlag } from '../grunnlag'
-import { fmt } from '../format'
+import { fullHeight } from '../../calc/textile/common';
+import type { InFrameParams } from '../../rules/rules';
+import { CommitInput } from '../controls';
+import { DEFAULT_IN_FRAME, setInFrame, useGrunnlag } from '../grunnlag';
+import { fmt } from '../format';
 
 const FIELDS: { k: keyof InFrameParams; name: string; id: string; use: string; unit?: string }[] = [
   { k: 'side', name: 'Fradrag for vegg eller drager, begge sider', id: 'X2', use: 'Rammens bredde i spennet, standardlengdene (X9) og 1 m-rammen (X8)' },
@@ -16,12 +16,12 @@ const FIELDS: { k: keyof InFrameParams; name: string; id: string; use: string; u
   { k: 'scale', name: 'Filskala kunden leverer i', id: 'X3', use: 'Filmålet på tilbudet', unit: '%' },
   { k: 'prof', name: 'Rammeprofil, bredde', id: 'X8', use: 'Staglengde og bruttomålene (X9)' },
   { k: 'stag', name: 'Største avstand mellom stag', id: 'X8', use: 'Antall stag i rammen' },
-]
+];
 
 export function InFrameRules({ onToast }: { onToast: (t: string) => void }) {
-  const { rules } = useGrunnlag()
-  const s = rules.textile.inFrame
-  const changed = FIELDS.some((f) => s[f.k] !== DEFAULT_IN_FRAME[f.k])
+  const { rules } = useGrunnlag();
+  const s = rules.textile.inFrame;
+  const changed = FIELDS.some((f) => s[f.k] !== DEFAULT_IN_FRAME[f.k]);
   return (
     <section className="tbl-sec">
       <div className="tbl-sec-head kg-head-action">
@@ -31,8 +31,8 @@ export function InFrameRules({ onToast }: { onToast: (t: string) => void }) {
             type="button"
             className="link"
             onClick={() => {
-              setInFrame({ ...DEFAULT_IN_FRAME })
-              onToast('Tekstilrammen tilbakestilt')
+              setInFrame({ ...DEFAULT_IN_FRAME });
+              onToast('Tekstilrammen tilbakestilt');
             }}
           >
             Tilbakestill
@@ -50,9 +50,9 @@ export function InFrameRules({ onToast }: { onToast: (t: string) => void }) {
               aria-label={f.name}
               selectOnFocus
               onCommit={(text) => {
-                const x = parseFloat(text.replace(',', '.'))
-                if (!Number.isFinite(x) || x < 0 || x === s[f.k] || ((f.k === 'stag' || f.k === 'scale') && x === 0)) return false
-                setInFrame({ ...s, [f.k]: x })
+                const x = parseFloat(text.replace(',', '.'));
+                if (!Number.isFinite(x) || x < 0 || x === s[f.k] || ((f.k === 'stag' || f.k === 'scale') && x === 0)) return false;
+                setInFrame({ ...s, [f.k]: x });
               }}
             />
             <span>{f.unit ?? 'mm'}</span>
@@ -66,5 +66,5 @@ export function InFrameRules({ onToast }: { onToast: (t: string) => void }) {
         <div>trykkfil = ramme + 2 × bleed · fil = trykkfil × {s.scale} % · stag = høyde − 2 × profil</div>
       </div>
     </section>
-  )
+  );
 }

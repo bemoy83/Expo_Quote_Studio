@@ -3,7 +3,13 @@
 import type { CounterLight, CounterSection } from '../domain/types';
 
 const OPEN = { lights: ['open', 'open'] as CounterLight[] };
-const part = (x: [number, number], z: [number, number], side: 'x+' | 'x-' | 'z+' | 'z-'): CounterSection => ({ x, z, h: 1000, shelves: [750], sides: { [side]: OPEN } });
+const part = (x: [number, number], z: [number, number], side: 'x+' | 'x-' | 'z+' | 'z-'): CounterSection => ({
+  x,
+  z,
+  h: 1000,
+  shelves: [750],
+  sides: { [side]: OPEN },
+});
 
 /** A straight counter `mm` c/c long, centred: whole metres from its left end, a half last, open at the back (z−). */
 export function straightCounter(mm: number): CounterSection[] {

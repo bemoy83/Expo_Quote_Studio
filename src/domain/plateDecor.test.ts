@@ -20,7 +20,10 @@ const plateAt = (v: Variant, key: string) => builtModules(v).find((m) => m.key =
 const colour = (v: Variant, keys: string[], ral = BLACK) =>
   colourPlates(v, keys, ral, (k) => {
     const m = builtModules(v).find((x) => x.key === k)!;
-    return wallRal(v, v.walls.find((w) => w.id === m.wallId)!);
+    return wallRal(
+      v,
+      v.walls.find((w) => w.id === m.wallId)!,
+    );
   });
 
 describe('colour per plate', () => {

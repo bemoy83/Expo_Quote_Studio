@@ -33,12 +33,29 @@ describe('floor tiles', () => {
     const v = fillFloor(createVariant('A', { width: 3, depth: 2, type: 'row' }), A);
     expect(v.floor.tiles).toHaveLength(6);
     const odd = { ...v0, stand: { ...v0.stand, width: 2.5 } };
-    expect(rects(fillFloor(odd, A))).toEqual([[0, 0, 2, 2], [2, 0, 2, 2], [4, 0, 1, 2], [0, 2, 2, 2], [2, 2, 2, 2], [4, 2, 1, 2]]);
+    expect(rects(fillFloor(odd, A))).toEqual([
+      [0, 0, 2, 2],
+      [2, 0, 2, 2],
+      [4, 0, 1, 2],
+      [0, 2, 2, 2],
+      [2, 2, 2, 2],
+      [4, 2, 1, 2],
+    ]);
   });
 
   it('a 1 × 1 fits right after a 0,5 stripe, without filling the rest of the half first', () => {
-    let v = stroke(v0, [[0.5, 1], [0.5, 3]], { size: HALF }); // stripe along the left edge
-    expect(rects(v)).toEqual([[0, 0, 1, 2], [0, 2, 1, 2]]);
+    let v = stroke(
+      v0,
+      [
+        [0.5, 1],
+        [0.5, 3],
+      ],
+      { size: HALF },
+    ); // stripe along the left edge
+    expect(rects(v)).toEqual([
+      [0, 0, 1, 2],
+      [0, 2, 1, 2],
+    ]);
     // Pointer just right of the stripe, where a centred 1 × 1 would cover it: the free spot next to it is taken
     v = stroke(v, [[1.2, 1]]);
     expect(rects(v)).toContainEqual([1, 0, 2, 2]);
@@ -46,15 +63,29 @@ describe('floor tiles', () => {
   });
 
   it('a stroke keeps its tiles in line instead of shifting half a tile with the pointer', () => {
-    const v = stroke(v0, [[1, 1], [1.6, 1], [2.2, 1], [3.1, 1], [4.4, 1]]);
-    expect(rects(v)).toEqual([[0, 0, 2, 2], [2, 0, 2, 2], [4, 0, 2, 2]]);
+    const v = stroke(v0, [
+      [1, 1],
+      [1.6, 1],
+      [2.2, 1],
+      [3.1, 1],
+      [4.4, 1],
+    ]);
+    expect(rects(v)).toEqual([
+      [0, 0, 2, 2],
+      [2, 0, 2, 2],
+      [4, 0, 2, 2],
+    ]);
   });
 
   it('a fixed size covers what lies there and cuts tiles only partly covered', () => {
     let v = fillFloor(v0, A);
     v = applyFloor(v, floorAction(v, { x: 2, y: 1, size: FULL, erase: false, product: B }), B);
     // Centred on the joint: the two tiles under it lose their halves, which stay as 0,5 × 1
-    expect(rects(v).slice(0, 3)).toEqual([[0, 0, 1, 2], [1, 0, 2, 2], [3, 0, 1, 2]]);
+    expect(rects(v).slice(0, 3)).toEqual([
+      [0, 0, 1, 2],
+      [1, 0, 2, 2],
+      [3, 0, 1, 2],
+    ]);
     expect(tileAreas(v.floor.tiles)).toEqual({ [A]: 5, [B]: 1 });
   });
 
@@ -68,9 +99,29 @@ describe('floor tiles', () => {
   describe('Auto', () => {
     const auto = { size: 'auto' as const };
     it('lays 1 × 1 where it fits and the largest tile that fits the free floor elsewhere', () => {
-      let v = stroke(v0, [[0.5, 1], [0.5, 3]], { size: HALF });
-      v = stroke(v, [[1.5, 1], [3.5, 1], [5.5, 1]], auto);
-      expect(rects(v).filter((r) => r[1] === 0)).toEqual([[0, 0, 1, 2], [1, 0, 2, 2], [3, 0, 2, 2], [5, 0, 1, 2]]);
+      let v = stroke(
+        v0,
+        [
+          [0.5, 1],
+          [0.5, 3],
+        ],
+        { size: HALF },
+      );
+      v = stroke(
+        v,
+        [
+          [1.5, 1],
+          [3.5, 1],
+          [5.5, 1],
+        ],
+        auto,
+      );
+      expect(rects(v).filter((r) => r[1] === 0)).toEqual([
+        [0, 0, 1, 2],
+        [1, 0, 2, 2],
+        [3, 0, 2, 2],
+        [5, 0, 1, 2],
+      ]);
       // A single free cell takes a 0,5 × 0,5
       const one = applyFloor(v0, { kind: 'place', rect: { i: 0, j: 0, w: 1, h: 1 } }, A);
       const gap = cutTiles(fillFloor(v0, A).floor.tiles, { i: 1, j: 1, w: 1, h: 1 });
@@ -91,21 +142,42 @@ describe('floor tiles', () => {
 
 describe('rolled floor in lanes', () => {
   const v0 = createVariant('A', { width: 5, depth: 3, type: 'row' }); // 10 × 6 cells
-  const lanes = (v: Variant) => v.floor.tiles.map(({ i, j, w, h, roll, product }) => [i, j, w, h, roll, product]).sort((a, b) => +a[1]! - +b[1]! || +a[0]! - +b[0]!);
+  const lanes = (v: Variant) =>
+    v.floor.tiles.map(({ i, j, w, h, roll, product }) => [i, j, w, h, roll, product]).sort((a, b) => +a[1]! - +b[1]! || +a[0]! - +b[0]!);
 
   /** Two lanes along the width: a whole one at the back, one cut to 1 m in front. */
-  const laid = (v: Variant): Variant => ({ ...v, floor: { ...v.floor, tiles: [{ i: 0, j: 0, w: 10, h: 4, roll: 'x', product: A }, { i: 0, j: 4, w: 10, h: 2, roll: 'x', product: A }] } });
+  const laid = (v: Variant): Variant => ({
+    ...v,
+    floor: {
+      ...v.floor,
+      tiles: [
+        { i: 0, j: 0, w: 10, h: 4, roll: 'x', product: A },
+        { i: 0, j: 4, w: 10, h: 2, roll: 'x', product: A },
+      ],
+    },
+  });
 
   it('fill lays the cheapest way: along the longest side, the narrow rest in two halves from one piece', () => {
-    expect(lanes(fillFloor(v0, A, { width: 2, rates: DEFAULT_PRICING.carpet }))).toEqual([[0, 0, 10, 4, 'x', A], [0, 4, 5, 2, 'x', A], [5, 4, 5, 2, 'x', A]]);
+    expect(lanes(fillFloor(v0, A, { width: 2, rates: DEFAULT_PRICING.carpet }))).toEqual([
+      [0, 0, 10, 4, 'x', A],
+      [0, 4, 5, 2, 'x', A],
+      [5, 4, 5, 2, 'x', A],
+    ]);
     const deep = createVariant('A', { width: 3, depth: 5, type: 'row' });
-    expect(lanes(fillFloor(deep, A, { width: 2, rates: DEFAULT_PRICING.carpet }))).toEqual([[0, 0, 4, 10, 'y', A], [4, 0, 2, 5, 'y', A], [4, 5, 2, 5, 'y', A]]);
+    expect(lanes(fillFloor(deep, A, { width: 2, rates: DEFAULT_PRICING.carpet }))).toEqual([
+      [0, 0, 4, 10, 'y', A],
+      [4, 0, 2, 5, 'y', A],
+      [4, 5, 2, 5, 'y', A],
+    ]);
   });
 
   it('counts running metres with 10 cm at each end, and the strip cut off as waste', () => {
     const v = laid(v0);
     const u = rollUsage(v.floor.tiles, A, 2);
-    expect(u.lanes.map((l) => [l.n, l.length, l.width, l.cut])).toEqual([[1, 5, 2, false], [2, 5, 1, true]]);
+    expect(u.lanes.map((l) => [l.n, l.length, l.width, l.cut])).toEqual([
+      [1, 5, 2, false],
+      [2, 5, 1, true],
+    ]);
     expect(u.lm).toBeCloseTo(10.4);
     expect(u.waste).toBeCloseTo(10.4 * 2 - 15);
   });

@@ -34,13 +34,22 @@ describe('Byggeregel X21: tekstildør', () => {
     expect(turned([2.8, 1.4])).toEqual({ swing: -1, hinge: -1 });
     // Where it goes is the press, not the pointer
     const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2], 'metre', [4, 1]);
-    expect('error' in r ? null : [r.a, r.b]).toEqual([[2.02, 2], [2.98, 2]]);
+    expect('error' in r ? null : [r.a, r.b]).toEqual([
+      [2.02, 2],
+      [2.98, 2],
+    ]);
   });
   it('splits the wall at the door: two runs with the door, a section of its own, between', () => {
     const v = placed(wall);
     expect(v.textiles.map((t) => [t.from, t.to])).toEqual([
-      [[1, 2], [2, 2]],
-      [[3, 2], [5, 2]],
+      [
+        [1, 2],
+        [2, 2],
+      ],
+      [
+        [3, 2],
+        [5, 2],
+      ],
     ]);
     const [d] = textileDoors(v);
     expect(d).toMatchObject({ a: [2.02, 2], b: [2.98, 2] });
@@ -60,7 +69,13 @@ describe('Byggeregel X21: tekstildør', () => {
     expect(d.leaf).toMatchObject({ W: 950, H: 2090, bottom: 20 });
     expect(d.header).toMatchObject({ W: 960, H: 420, bottom: 2120 });
     expect(d.leaf.parts.loose).toContainEqual(['400', 2]);
-    expect(d.header.parts.loose).toEqual(expect.arrayContaining([['617', 4], ['bolt-m8-tbd', 4], ['505', 4]]));
+    expect(d.header.parts.loose).toEqual(
+      expect.arrayContaining([
+        ['617', 4],
+        ['bolt-m8-tbd', 4],
+        ['505', 4],
+      ]),
+    );
     const tx = res.bom.lines.filter((l) => l.group === 'prof.tekstil');
     expect(tx.find((x) => x.artnr === '876 400 22')).toMatchObject({ qty: 2 });
     expect(tx.find((x) => x.artnr === '876 505 22')).toMatchObject({ qty: 4 });
@@ -100,7 +115,12 @@ describe('Byggeregel X21: tekstildør', () => {
   it('goes with its walls: moved with the group, or one wall stretched away from it (carryDoors)', () => {
     const v = placed(wall);
     const moved = moveTextileGroup(v, RULES, 'f1', 0, 1)!;
-    expect(moved.textileDoors!.map((d) => [d.from, d.to])).toEqual([[[2, 3], [3, 3]]]);
+    expect(moved.textileDoors!.map((d) => [d.from, d.to])).toEqual([
+      [
+        [2, 3],
+        [3, 3],
+      ],
+    ]);
     // The first wall drawn shorter from its far end: the door stays, the wall still ends at it
     const kept = carryDoors(v, { ...v, textiles: v.textiles.map((t) => (t.id === 'f1' ? { ...t, from: [1.5, 2] as [number, number] } : t)) });
     expect(kept.textileDoors![0].from).toEqual([2, 2]);

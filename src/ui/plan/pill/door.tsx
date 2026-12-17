@@ -1,45 +1,63 @@
 // The pill on a door or curtain: door or curtain, swing and hinge, the leaf's colour or the curtain's; remove makes it
 // wall again
 // (docs/pille-og-skuff.md).
-import { ArrowLeftRight, Blinds, DoorClosed, FlipHorizontal2, RotateCw } from 'lucide-react'
-import { fabricOf, shortName } from '../../../catalog/lookup'
-import { canFlipDoor, canFlipTextileDoor, doorFace, doorRal, flipHinge, flipSwing, openingRoom, setCurtainFabric, setOpeningProduct, textileDoorRoom } from '../../../domain/doors'
-import { paintLeaf } from '../../../domain/paint'
-import { roomName } from '../../../domain/rooms'
-import { isStandWall } from '../../../domain/walls'
-import { current, floorBoxes, openingProducts, productOf } from '../../grunnlag'
-import { flipTextileDoor, flipTextileHinge } from '../../../domain/textile/door'
-import { updateDoorFace, wholeDoorFace } from '../../../domain/textile/doorDecor'
-import { turnTextileDoor } from '../turn'
-import { textileDoorRemove, textileDoorWhere } from '../drawerText'
-import { mm } from '../../format'
-import { QBtn, Sep, Sw } from '../quick/parts'
-import { fabricSwatches } from '../swatches'
-import type { Chosen } from '../selection'
-import { Colours, Motifs, type Content, type PillActions } from './parts'
+import { ArrowLeftRight, Blinds, DoorClosed, FlipHorizontal2, RotateCw } from 'lucide-react';
+import { fabricOf, shortName } from '../../../catalog/lookup';
+import {
+  canFlipDoor,
+  canFlipTextileDoor,
+  doorFace,
+  doorRal,
+  flipHinge,
+  flipSwing,
+  openingRoom,
+  setCurtainFabric,
+  setOpeningProduct,
+  textileDoorRoom,
+} from '../../../domain/doors';
+import { paintLeaf } from '../../../domain/paint';
+import { roomName } from '../../../domain/rooms';
+import { isStandWall } from '../../../domain/walls';
+import { current, floorBoxes, openingProducts, productOf } from '../../grunnlag';
+import { flipTextileDoor, flipTextileHinge } from '../../../domain/textile/door';
+import { updateDoorFace, wholeDoorFace } from '../../../domain/textile/doorDecor';
+import { turnTextileDoor } from '../turn';
+import { textileDoorRemove, textileDoorWhere } from '../drawerText';
+import { mm } from '../../format';
+import { QBtn, Sep, Sw } from '../quick/parts';
+import { fabricSwatches } from '../swatches';
+import type { Chosen } from '../selection';
+import { Colours, Motifs, type Content, type PillActions } from './parts';
 
 export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>, remove: () => void): Content {
-  const { v, onEdit } = p
-  const { opening: o, wall: w } = c
-  const product = productOf(o.product)
-  const door = product?.opening === 'door'
-  const room = openingRoom(v, o)
-  const where = room ? roomName(room.room).toLowerCase() : isStandWall(w) ? 'standvegg' : 'innervegg'
-  const ral = doorRal(v, o)
-  const fabric = fabricOf(product, o.fabric)
+  const { v, onEdit } = p;
+  const { opening: o, wall: w } = c;
+  const product = productOf(o.product);
+  const door = product?.opening === 'door';
+  const room = openingRoom(v, o);
+  const where = room ? roomName(room.room).toLowerCase() : isStandWall(w) ? 'standvegg' : 'innervegg';
+  const ral = doorRal(v, o);
+  const fabric = fabricOf(product, o.fabric);
   return {
     name: product?.name ?? (door ? 'Dør' : 'Forheng'),
     meta: `${where} · ${door ? mm(current().rules.door.swing) : mm(current().rules.wall.span.max - current().rules.wall.post)}`,
     body: (
       <>
         {openingProducts().map((x) => {
-          const a = x.variants[0].artnr
+          const a = x.variants[0].artnr;
           return (
-            <QBtn key={x.id} setting on={o.product === a} title={x.name} label={shortName(x)} onClick={() => o.product !== a && onEdit((y) => setOpeningProduct(y, o.id, a))}>
+            <QBtn
+              key={x.id}
+              setting
+              on={o.product === a}
+              title={x.name}
+              label={shortName(x)}
+              onClick={() => o.product !== a && onEdit((y) => setOpeningProduct(y, o.id, a))}
+            >
               {x.opening === 'door' ? <DoorClosed size={15} /> : <Blinds size={15} />}
               {shortName(x)}
             </QBtn>
-          )
+          );
         })}
         {door && (
           <>
@@ -60,7 +78,12 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
         {!door && product?.fabrics && fabric && (
           <>
             <Sep />
-            {fabricSwatches(product.fabrics, fabric.key, (n) => `Forheng ${n}`, (f) => f !== fabric.key && onEdit((y) => setCurtainFabric(y, o.id, f))).map(({ key, ...x }) => (
+            {fabricSwatches(
+              product.fabrics,
+              fabric.key,
+              (n) => `Forheng ${n}`,
+              (f) => f !== fabric.key && onEdit((y) => setCurtainFabric(y, o.id, f)),
+            ).map(({ key, ...x }) => (
               <Sw key={key} {...x} />
             ))}
           </>
@@ -70,7 +93,7 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
     more: true,
     remove,
     removeLabel: 'Gjør om til vegg (Delete)',
-  }
+  };
 }
 
 /**
@@ -80,18 +103,16 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
  * opening with textile again.
  */
 export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'textileDoor' }>, remove: () => void): Content {
-  const { v, onEdit } = p
-  const { door: d, face } = c
-  const id = d.id
-  const built = p.res.production.doors.find((x) => x.id === id)
-  const room = textileDoorRoom(v, id)
-  const whole = wholeDoorFace(d.door, face)
+  const { v, onEdit } = p;
+  const { door: d, face } = c;
+  const id = d.id;
+  const built = p.res.production.doors.find((x) => x.id === id);
+  const room = textileDoorRoom(v, id);
+  const whole = wholeDoorFace(d.door, face);
   // The motif shown as chosen only when leaf and header carry the same print
-  const motif = whole === 'mixed' || whole?.fill ? undefined : (whole?.motif ?? null)
+  const motif = whole === 'mixed' || whole?.fill ? undefined : (whole?.motif ?? null);
   // As short as the textile wall's: where it stands (its room, else in a wall or alone) and the side; sizes in the drawer
-  const meta = [built?.pos, textileDoorWhere(room, d).toLowerCase(), `side ${face.toUpperCase()}`]
-    .filter(Boolean)
-    .join(' · ')
+  const meta = [built?.pos, textileDoorWhere(room, d).toLowerCase(), `side ${face.toUpperCase()}`].filter(Boolean).join(' · ');
   return {
     name: 'Tekstildør',
     meta,
@@ -116,5 +137,5 @@ export function textileDoorPill(p: PillActions, c: Extract<Chosen, { kind: 'text
     more: true,
     remove,
     removeLabel: textileDoorRemove(d),
-  }
+  };
 }

@@ -73,8 +73,22 @@ const counterOf = (v: Variant) => v.objects.find((o) => o.sections && ctx.isCoun
 const changed = (v: Variant, next: Variant | null) => (next && next !== v ? next : null);
 
 const EDITS: Edit[] = [
-  { name: 'Flytt innervegg 1 m', expect: 'alle beholdes', run: (v) => { const w = innerWall(v); return w ? changed(v, moveWall(v, w.id, 1, 0, RULES)) : null; } },
-  { name: 'Endegrep innervegg +1 m', expect: 'alle beholdes, én ny', run: (v) => { const w = innerWall(v); return w ? changed(v, stretchWall(v, w.id, 'to', 1) ?? stretchWall(v, w.id, 'from', 1)) : null; } },
+  {
+    name: 'Flytt innervegg 1 m',
+    expect: 'alle beholdes',
+    run: (v) => {
+      const w = innerWall(v);
+      return w ? changed(v, moveWall(v, w.id, 1, 0, RULES)) : null;
+    },
+  },
+  {
+    name: 'Endegrep innervegg +1 m',
+    expect: 'alle beholdes, én ny',
+    run: (v) => {
+      const w = innerWall(v);
+      return w ? changed(v, stretchWall(v, w.id, 'to', 1) ?? stretchWall(v, w.id, 'from', 1)) : null;
+    },
+  },
   {
     name: 'Ny vegg deler en modul (V10)',
     expect: 'én blir to, resten beholdes',
@@ -87,7 +101,15 @@ const EDITS: Edit[] = [
       return changed(v, paintWalls(v, mid, far));
     },
   },
-  { name: 'Tøm en modul midt i en vegg', expect: 'én borte, resten beholdes', run: (v) => { const w = innerWall(v) ?? v.walls[0]; const ms = w ? wallModules(w) : []; return ms.length > 2 ? changed(v, eraseWalls(v, [ms[1].key])) : null; } },
+  {
+    name: 'Tøm en modul midt i en vegg',
+    expect: 'én borte, resten beholdes',
+    run: (v) => {
+      const w = innerWall(v) ?? v.walls[0];
+      const ms = w ? wallModules(w) : [];
+      return ms.length > 2 ? changed(v, eraseWalls(v, [ms[1].key])) : null;
+    },
+  },
   {
     name: 'Dør inn i en modul',
     expect: 'felt blir overstykke og blad, resten beholdes',
@@ -97,19 +119,81 @@ const EDITS: Edit[] = [
       return m ? changed(v, placeOpening(v, m.a, m.b, '6130', true, null)) : null;
     },
   },
-  { name: 'Dør ut', expect: 'overstykke og blad blir felt, resten beholdes', run: (v) => (openingsOf(v)[0] ? changed(v, removeOpening(v, openingsOf(v)[0].id)) : null) },
+  {
+    name: 'Dør ut',
+    expect: 'overstykke og blad blir felt, resten beholdes',
+    run: (v) => (openingsOf(v)[0] ? changed(v, removeOpening(v, openingsOf(v)[0].id)) : null),
+  },
   { name: 'Flytt bakrom 1 m', expect: 'alle beholdes', run: (v) => (v.rooms[0] ? changed(v, moveRoom(v, RULES, v.rooms[0].id, 1, 0)) : null) },
-  { name: 'Gjør bakrom 1 m større', expect: 'alle beholdes, nye kommer til', run: (v) => (v.rooms[0] ? changed(v, moveRoomSides(v, RULES, v.rooms[0].id, [{ side: 1, k: 1 }])) : null) },
-  { name: 'Hylle 500 i disk', expect: 'hver plate blir to', run: (v) => { const o = counterOf(v); return o ? changed(v, setPodiumShelf(v, o.id, o.sections!.map((_, i) => i), 500, true)) : null; } },
-  { name: 'Senk disk ett steg', expect: 'alle beholdes, lavere', run: (v) => { const o = counterOf(v); return o ? changed(v, setSectionHeight(v, o.id, o.sections!.map((_, i) => i), Math.min(...o.sections!.map((s) => s.h)) - 250)) : null; } },
-  { name: 'Flytt disk 1 m', expect: 'alle beholdes', run: (v) => { const o = counterOf(v); return o ? changed(v, moveObject(v, ctx, o.id, o.x + 1, o.y)) : null; } },
-  { name: 'Roter disk 90°', expect: 'alle beholdes', run: (v) => { const o = counterOf(v); return o ? changed(v, rotateObject(v, ctx, o.id)) : null; } },
+  {
+    name: 'Gjør bakrom 1 m større',
+    expect: 'alle beholdes, nye kommer til',
+    run: (v) => (v.rooms[0] ? changed(v, moveRoomSides(v, RULES, v.rooms[0].id, [{ side: 1, k: 1 }])) : null),
+  },
+  {
+    name: 'Hylle 500 i disk',
+    expect: 'hver plate blir to',
+    run: (v) => {
+      const o = counterOf(v);
+      return o
+        ? changed(
+            v,
+            setPodiumShelf(
+              v,
+              o.id,
+              o.sections!.map((_, i) => i),
+              500,
+              true,
+            ),
+          )
+        : null;
+    },
+  },
+  {
+    name: 'Senk disk ett steg',
+    expect: 'alle beholdes, lavere',
+    run: (v) => {
+      const o = counterOf(v);
+      return o
+        ? changed(
+            v,
+            setSectionHeight(
+              v,
+              o.id,
+              o.sections!.map((_, i) => i),
+              Math.min(...o.sections!.map((s) => s.h)) - 250,
+            ),
+          )
+        : null;
+    },
+  },
+  {
+    name: 'Flytt disk 1 m',
+    expect: 'alle beholdes',
+    run: (v) => {
+      const o = counterOf(v);
+      return o ? changed(v, moveObject(v, ctx, o.id, o.x + 1, o.y)) : null;
+    },
+  },
+  {
+    name: 'Roter disk 90°',
+    expect: 'alle beholdes',
+    run: (v) => {
+      const o = counterOf(v);
+      return o ? changed(v, rotateObject(v, ctx, o.id)) : null;
+    },
+  },
 ];
 
 /** Every wall plate and door leaf of v with a colour of its own, so what the decor register carries can be counted. */
 function colourAll(v: Variant): Variant {
   const mods = builtModules(v);
-  let x = colourPlates(v, mods.map((m) => m.key), RED, () => v.defaultPlate);
+  let x = colourPlates(
+    v,
+    mods.map((m) => m.key),
+    RED,
+    () => v.defaultPlate,
+  );
   for (const o of openingsOf(v)) x = setLeafRal(x, o.id, RED);
   return x;
 }

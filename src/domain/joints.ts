@@ -52,7 +52,8 @@ export function groupOf(v: Variant, start: Part): Group {
   if (!first) return { walls: [], textiles: [], anchored: false };
   // Byggeregel X21: the two runs a door stands between are joined through it
   const links = doorLinks(v);
-  const linked = (a: Part, b: Part) => a.kind === 'textile' && b.kind === 'textile' && links.some(([x, y]) => (x === a.id && y === b.id) || (x === b.id && y === a.id));
+  const linked = (a: Part, b: Part) =>
+    a.kind === 'textile' && b.kind === 'textile' && links.some(([x, y]) => (x === a.id && y === b.id) || (x === b.id && y === a.id));
   const seen = new Set([key(start)]);
   const queue = [first];
   const members: typeof all = [];
@@ -75,10 +76,17 @@ export function groupOf(v: Variant, start: Part): Group {
 
 export const groupSize = (g: Group) => g.walls.length + g.textiles.length;
 
-
 /** True when every free-standing textile wall can stand where it is (none crossed by a wall that moved). */
 function textilesStand(v: Variant, rules: Rules): boolean {
-  return freeTextiles(v).every((t) => !blocked(v, rules, t, freeTextiles(v).filter((o) => o.id !== t.id)));
+  return freeTextiles(v).every(
+    (t) =>
+      !blocked(
+        v,
+        rules,
+        t,
+        freeTextiles(v).filter((o) => o.id !== t.id),
+      ),
+  );
 }
 
 /**
@@ -125,7 +133,9 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
   const breaks = new Map(v.walls.filter((w) => ws.has(w.id) && w.breaks).map((w) => [w.id, w.breaks]));
   // Byggeregel R4: what stands in a room goes with it when all its walls go
   const inRoom = rooms(v)
-    .filter((x) => x.area.runs.every((r) => ts.has(r.id)) && x.area.walls.every((w) => !w.wallId || ws.has(w.wallId)) && (x.area.runs.length || x.area.walls.length))
+    .filter(
+      (x) => x.area.runs.every((r) => ts.has(r.id)) && x.area.walls.every((w) => !w.wallId || ws.has(w.wallId)) && (x.area.runs.length || x.area.walls.length),
+    )
     .map((x) => x.area.outline);
   const [o0, o1] = [to([0, 0]), to([1, 0])];
   const turn = Math.round((Math.atan2(o1[1] - o0[1], o1[0] - o0[0]) * 180) / Math.PI);
@@ -137,7 +147,11 @@ export function placeGroup(v: Variant, rules: Rules, g: Group, to: (p: Point) =>
       })
     : v.objects;
   // Byggeregel X21: a textile door goes with the textile walls that are its jambs
-  const carried = new Set(textileDoors(v).filter((d) => d.jambs.some((j) => ts.has(j.run.id))).map((d) => d.id));
+  const carried = new Set(
+    textileDoors(v)
+      .filter((d) => d.jambs.some((j) => ts.has(j.run.id)))
+      .map((d) => d.id),
+  );
   const doors = v.textileDoors?.map((d) => (carried.has(d.id) ? { ...d, from: shift(d.from), to: shift(d.to) } : d));
   const laid: Variant = {
     ...rest,
@@ -167,8 +181,16 @@ export function magnet(v: Variant, g: Group, dx: number, dy: number): Point {
   const ws = new Set(g.walls);
   const ts = new Set(g.textiles);
   type Kinded = { seg: Seg; wall: boolean };
-  const mine: Kinded[] = [...v.walls.filter((w) => ws.has(w.id)).map((seg) => ({ seg, wall: true })), ...freeTextiles(v).filter((t) => ts.has(t.id)).map((seg) => ({ seg, wall: false }))];
-  const others: Kinded[] = [...v.walls.filter((w) => !ws.has(w.id)).map((seg) => ({ seg, wall: true })), ...v.textiles.filter((t) => !ts.has(t.id) && !t.counter).map((seg) => ({ seg, wall: false }))];
+  const mine: Kinded[] = [
+    ...v.walls.filter((w) => ws.has(w.id)).map((seg) => ({ seg, wall: true })),
+    ...freeTextiles(v)
+      .filter((t) => ts.has(t.id))
+      .map((seg) => ({ seg, wall: false })),
+  ];
+  const others: Kinded[] = [
+    ...v.walls.filter((w) => !ws.has(w.id)).map((seg) => ({ seg, wall: true })),
+    ...v.textiles.filter((t) => !ts.has(t.id) && !t.counter).map((seg) => ({ seg, wall: false })),
+  ];
   const clamp = (x: number, a: number, b: number) => Math.min(Math.max(x, Math.min(a, b)), Math.max(a, b));
   let best: Point | null = null;
   let bd = Infinity;
@@ -179,7 +201,16 @@ export function magnet(v: Variant, g: Group, dx: number, dy: number): Point {
         if (ow !== wall) continue;
         const line: Point = [clamp(p[0], o.from[0], o.to[0]), clamp(p[1], o.from[1], o.to[1])];
         // Its ends pull a little harder than its line, so a corner closes rather than a T. A textile wall has no T
-        const targets: [Point, number][] = wall ? [[o.from, 0.05], [o.to, 0.05], [line, 0]] : [[o.from, 0.05], [o.to, 0.05]];
+        const targets: [Point, number][] = wall
+          ? [
+              [o.from, 0.05],
+              [o.to, 0.05],
+              [line, 0],
+            ]
+          : [
+              [o.from, 0.05],
+              [o.to, 0.05],
+            ];
         for (const [q, bias] of targets) {
           const ex = q[0] - p[0];
           const ey = q[1] - p[1];

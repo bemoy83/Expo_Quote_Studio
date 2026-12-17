@@ -4,15 +4,15 @@
 // «Fri» (Bjørn 29.11.2026), as Alt (Option) held: any length in 10 mm, for what is cut to the length wanted (textile
 // walls). Fin and Fri never are on together; Fin is then the standard lengths (Byggeregel X9). Shown only where it
 // applies (FriBtn).
-import { createContext, useContext } from 'react'
+import { createContext, useContext } from 'react';
 
 export interface Fine {
-  fine: boolean
-  setFine: (on: boolean) => void
-  free: boolean
-  setFree: (on: boolean) => void
+  fine: boolean;
+  setFine: (on: boolean) => void;
+  free: boolean;
+  setFree: (on: boolean) => void;
 }
 
-export const FineContext = createContext<Fine>({ fine: false, setFine: () => {}, free: false, setFree: () => {} })
+export const FineContext = createContext<Fine>({ fine: false, setFine: () => {}, free: false, setFree: () => {} });
 
-export const useFine = () => useContext(FineContext)
+export const useFine = () => useContext(FineContext);

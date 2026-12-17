@@ -19,7 +19,10 @@ export function span(t: Pick<FreeTextile, 'from' | 'to'>): { h: boolean; c: numb
 }
 
 /** How two axis-aligned segments touch: not at all, at a single point, or along a stretch (in line). */
-export function contact(a: Pick<FreeTextile, 'from' | 'to'>, b: Pick<FreeTextile, 'from' | 'to'>): { kind: 'none' } | { kind: 'point'; p: Point } | { kind: 'line'; touchOnly: boolean } {
+export function contact(
+  a: Pick<FreeTextile, 'from' | 'to'>,
+  b: Pick<FreeTextile, 'from' | 'to'>,
+): { kind: 'none' } | { kind: 'point'; p: Point } | { kind: 'line'; touchOnly: boolean } {
   const s = span(a);
   const o = span(b);
   if (s.h === o.h) {

@@ -1,20 +1,27 @@
 // The tabs that explain rather than hold numbers: cost per use in Avskrivning, the build rules the quantities come
 // from (Regler) and the formulas (Formler). Read only. docs/kostmodell.md, docs/byggeregler.md.
-import { FIELD_TABS, type Field, type FieldTab } from '../../cost/fields'
-import { ownedPerUse } from '../../cost/model'
-import type { PartKind } from '../../foga/parts'
-import { useGrunnlag } from '../grunnlag'
-import { fmt } from '../format'
-import { InFrameRules } from './InFrame'
-import { FORMULAS, ruleRows } from './rows'
+import { FIELD_TABS, type Field, type FieldTab } from '../../cost/fields';
+import { ownedPerUse } from '../../cost/model';
+import type { PartKind } from '../../foga/parts';
+import { useGrunnlag } from '../grunnlag';
+import { fmt } from '../format';
+import { InFrameRules } from './InFrame';
+import { FORMULAS, ruleRows } from './rows';
 
-const KIND_SHORT: Record<PartKind, string> = { profile: 'Profiler', frame: 'Tekstilrammer', plate: 'Plater', coupling: 'Koblinger', foot: 'Føtter og fotplater', accessory: 'Tilbehør' }
+const KIND_SHORT: Record<PartKind, string> = {
+  profile: 'Profiler',
+  frame: 'Tekstilrammer',
+  plate: 'Plater',
+  coupling: 'Koblinger',
+  foot: 'Føtter og fotplater',
+  accessory: 'Tilbehør',
+};
 
 /** What 100 kr of purchase costs per use in each group: lifetime, uses, residual value, interest, upkeep, storage and
  *  loss together. */
 export function PerUse() {
-  const { costBasis } = useGrunnlag()
-  const p = costBasis.params
+  const { costBasis } = useGrunnlag();
+  const p = costBasis.params;
   return (
     <section className="kg-peruse" aria-label="Kost per bruk">
       <div className="tbl-sec-head">Kost per bruk av 100 kr innkjøp</div>
@@ -27,12 +34,12 @@ export function PerUse() {
         ))}
       </div>
     </section>
-  )
+  );
 }
 
 export function Rules({ onToast }: { onToast: (t: string) => void }) {
-  const { pricing, rules } = useGrunnlag()
-  const rows = ruleRows(rules)
+  const { pricing, rules } = useGrunnlag();
+  const rows = ruleRows(rules);
   return (
     <>
       <div className="kg-grid tbl-head">
@@ -57,16 +64,18 @@ export function Rules({ onToast }: { onToast: (t: string) => void }) {
         </section>
       ))}
       <InFrameRules onToast={onToast} />
-      <p className="page-intro kg-foot">Regler godkjent {rules.approved}. Kostgrunnlagets kode {pricing.code} er regnet over tallene, ikke over reglene.</p>
+      <p className="page-intro kg-foot">
+        Regler godkjent {rules.approved}. Kostgrunnlagets kode {pricing.code} er regnet over tallene, ikke over reglene.
+      </p>
     </>
-  )
+  );
 }
 
 export function Formulas({ fields, onRule }: { fields: readonly Field[]; onRule: (t: FieldTab) => void }) {
   return (
     <div>
       {FORMULAS.map((x) => {
-        const n = x.rule === undefined ? 0 : fields.filter((f) => f.rule === x.rule).length
+        const n = x.rule === undefined ? 0 : fields.filter((f) => f.rule === x.rule).length;
         return (
           <section key={x.title} className="kg-formula">
             <div className="tbl-sec-head">
@@ -87,8 +96,8 @@ export function Formulas({ fields, onRule }: { fields: readonly Field[]; onRule:
               )}
             </p>
           </section>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

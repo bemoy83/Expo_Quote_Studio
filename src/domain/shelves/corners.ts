@@ -71,7 +71,11 @@ function postEnds(v: Variant, wallId: string, module: number, s: FaceSide): ('fr
     })!;
     if (!faces(v, ow).includes(os)) return 'taken';
     const end: 0 | 1 = pointKey(pointAlong(ow, moduleStart(ow, m.index))) === pointKey(p) ? 0 : 1;
-    return { post: p, felt: { wallId, module, s, end: i as 0 | 1, at: moduleStart(w, module) }, other: { wallId: ow.id, module: m.index, s: os, end, at: moduleStart(ow, m.index) } };
+    return {
+      post: p,
+      felt: { wallId, module, s, end: i as 0 | 1, at: moduleStart(w, module) },
+      other: { wallId: ow.id, module: m.index, s: os, end, at: moduleStart(ow, m.index) },
+    };
   });
 }
 
@@ -147,8 +151,7 @@ export function railAlong(rules: Rules, kind: RailKind): number {
 
 /** The underside of the bracket a corner shelf at `y` rests on in its rail: a short 91 under the board (H10, H13), the
  *  twin's body around the flange when it meets another (H11), m above the floor. */
-const bracketBottom = (rules: Rules, y: number, kind: RailKind) =>
-  y - rules.shelf.board.thickness - mm(kind === 'meet' ? C.flange : C.body);
+const bracketBottom = (rules: Rules, y: number, kind: RailKind) => y - rules.shelf.board.thickness - mm(kind === 'meet' ? C.flange : C.body);
 
 /**
  * The standard lengths of 01 rail (H12): one per quick height of H4 and the lowest, each reaching from the wall's top to
@@ -210,7 +213,14 @@ export function cornerLayout(v: Variant, rules: Rules): CornerLayout {
         rail(c, c.felt, 'meet', f);
       } else {
         // Its back rail stands behind it, so the corner board is the narrow one (H13)
-        shelves.set(f.id, { corner: c, meets: m?.id ?? null, board: 'corner', from: cornerFrom, to: cornerFrom + mm(C.boards.corner.w), depth: mm(C.boards.corner.d) });
+        shelves.set(f.id, {
+          corner: c,
+          meets: m?.id ?? null,
+          board: 'corner',
+          from: cornerFrom,
+          to: cornerFrom + mm(C.boards.corner.w),
+          depth: mm(C.boards.corner.d),
+        });
         // Front on the other wall when alone (H10), back on its own (H13): the same rail where both walls have them
         if (!m) rail(c, c.other, 'short', f);
         rail(c, c.felt, 'short', f);
@@ -252,7 +262,9 @@ export function railBox(v: Variant, rules: Rules, r: ShelfRail): { x0: number; y
   const n = faceNormal(w, r.felt.s);
   const t = railT(r);
   const near = rules.wall.post / 2 - mm(C.behind);
-  const ps = [pointAlong(w, t - RAIL_W / 2), pointAlong(w, t + RAIL_W / 2)].flatMap((p) => [near, near + RAIL_T].map((o) => [p[0] + n[0] * o, p[1] + n[1] * o]));
+  const ps = [pointAlong(w, t - RAIL_W / 2), pointAlong(w, t + RAIL_W / 2)].flatMap((p) =>
+    [near, near + RAIL_T].map((o) => [p[0] + n[0] * o, p[1] + n[1] * o]),
+  );
   const xs = ps.map((p) => p[0]);
   const ys = ps.map((p) => p[1]);
   return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };

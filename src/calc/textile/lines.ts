@@ -42,7 +42,13 @@ type Face = { W: number; H: number; pw: number; ph: number; fill: TextileFill };
  * Textile of one frame size per m² of visible face, by fill. Printed and white: the textile incl. bleed; all: pressed in along the whole
  * perimeter. The customer's own textile is only mounted.
  */
-function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine['quote'] = quoteOf(size, false), top = Math.max(0, ...faces.map((f) => f.H))): CalcLine[] {
+function textileLines(
+  c: CalcContext,
+  faces: Face[],
+  size: Size,
+  quote: CalcLine['quote'] = quoteOf(size, false),
+  top = Math.max(0, ...faces.map((f) => f.H)),
+): CalcLine[] {
   // Cost rule 6, Byggeregel X14: the textile on a tall frame is put up from the lift like the frame, the most of its work
   const high = needsLift(top, c.pricing.height);
   return (['print', 'white', 'reuse'] as const).map((fill) => {
@@ -52,7 +58,12 @@ function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine
       { id: ITEM.textileEdge, qty: fs.reduce((a, f) => a + (2 * (f.W + f.H)) / 1000, 0) },
     ];
     const meta = `${count(fs.length, 'duk', 'duker')} · ${size.name}`;
-    const line = c.line(c.sys.textileFill[fill], fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0), { ...c.built, meta, quote }, atHeight(c, uses, top));
+    const line = c.line(
+      c.sys.textileFill[fill],
+      fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0),
+      { ...c.built, meta, quote },
+      atHeight(c, uses, top),
+    );
     return high ? { ...line, top } : line;
   });
 }
@@ -119,7 +130,17 @@ export function frameLines(c: CalcContext): CalcLine[] {
   const { prod, sys, idx } = c;
   const r = textileFrameOf(c.rules.textile.inFrame);
   const builds: FrameBuild[] = [
-    ...prod.pieces.map((p) => ({ size: sizeOf([p]), H: p.H, mount: p.mount, textileId: p.textileId, uses: [...frameUses(p.parts, r), postShare(nCorners(p.corners), p.H), ...(p.postShare ? [{ id: ITEM.textilePostM, qty: (p.postShare * p.H) / 1000 }] : [])] })),
+    ...prod.pieces.map((p) => ({
+      size: sizeOf([p]),
+      H: p.H,
+      mount: p.mount,
+      textileId: p.textileId,
+      uses: [
+        ...frameUses(p.parts, r),
+        postShare(nCorners(p.corners), p.H),
+        ...(p.postShare ? [{ id: ITEM.textilePostM, qty: (p.postShare * p.H) / 1000 }] : []),
+      ],
+    })),
     ...prod.free.map((f) => ({
       size: sizeOf(f.faces),
       H: f.H,
@@ -141,7 +162,16 @@ export function frameLines(c: CalcContext): CalcLine[] {
     const name = `${textile ? displayName(textile) : sys.textile}, ${size.name}, ${MOUNT_NAME[mount]}`;
     // A tall frame is put up from a lift over the height limit (cost rule 6, Byggeregel X14): its top from the floor
     const top = H;
-    const line = c.line(sys.textile, fs.length, { ...c.built, quote: quoteOf(size, true) }, atHeight(c, [...uses].map(([id, qty]) => ({ id, qty })), top));
+    const line = c.line(
+      sys.textile,
+      fs.length,
+      { ...c.built, quote: quoteOf(size, true) },
+      atHeight(
+        c,
+        [...uses].map(([id, qty]) => ({ id, qty })),
+        top,
+      ),
+    );
     return { ...line, name, drawn: [...new Set(fs.map((f) => f.textileId))], ...(needsLift(top, c.pricing.height) ? { top } : {}) };
   });
 }
@@ -193,10 +223,30 @@ export function textileDoorLines(c: CalcContext): CalcLine[] {
     const artnr = ds[0].standard ? c.sys.textileDoor.standard : c.sys.textileDoor.tall;
     const uses = new Map<string, number>();
     // Byggeregel X23: the door's own 194 with its foot plate goes with the door
-    const own = ds.flatMap((d) => d.own.flatMap((o) => [{ id: ITEM.textilePostM, qty: o.H / 1000 }, { id: ITEM.foot('750'), qty: 1 }]));
-    for (const u of [...ds.flatMap((d) => [...frameUses(d.leaf.parts, r), ...frameUses(d.header.parts, r)]), ...own]) if (u.qty) uses.set(u.id, (uses.get(u.id) ?? 0) + u.qty);
-    const line = c.line(artnr, ds.length, { ...c.built, quote: doorQuote(c, top, true) }, atHeight(c, [...uses].map(([id, qty]) => ({ id, qty })), top));
-    return { ...line, ...(ds[0].standard ? {} : { meta: `til ${top} mm` }), drawn: [...new Set(ds.flatMap((d) => [d.textileId]))], ...(needsLift(top, c.pricing.height) ? { top } : {}) };
+    const own = ds.flatMap((d) =>
+      d.own.flatMap((o) => [
+        { id: ITEM.textilePostM, qty: o.H / 1000 },
+        { id: ITEM.foot('750'), qty: 1 },
+      ]),
+    );
+    for (const u of [...ds.flatMap((d) => [...frameUses(d.leaf.parts, r), ...frameUses(d.header.parts, r)]), ...own])
+      if (u.qty) uses.set(u.id, (uses.get(u.id) ?? 0) + u.qty);
+    const line = c.line(
+      artnr,
+      ds.length,
+      { ...c.built, quote: doorQuote(c, top, true) },
+      atHeight(
+        c,
+        [...uses].map(([id, qty]) => ({ id, qty })),
+        top,
+      ),
+    );
+    return {
+      ...line,
+      ...(ds[0].standard ? {} : { meta: `til ${top} mm` }),
+      drawn: [...new Set(ds.flatMap((d) => [d.textileId]))],
+      ...(needsLift(top, c.pricing.height) ? { top } : {}),
+    };
   });
 }
 

@@ -3,7 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { counterBuildOf } from './counterShape';
 import { runNodes } from './podiumSections';
 import { axisSpan } from './drawAxis';
-import { dragLike, drawPodium, GRID, innerCorners, podiumAt, funcByShape, podiumSides, podiumSize, rebaseDrag, rectSections, startDrag, type PodiumDraw, type PodiumDrag } from './podiums';
+import {
+  dragLike,
+  drawPodium,
+  GRID,
+  innerCorners,
+  podiumAt,
+  funcByShape,
+  podiumSides,
+  podiumSize,
+  rebaseDrag,
+  rectSections,
+  startDrag,
+  type PodiumDraw,
+  type PodiumDrag,
+} from './podiums';
 import { moveObject, objectBoxes, type PlaceContext } from './objects';
 import { createVariant } from './variant';
 import { RULES } from '../rules/rules';
@@ -29,7 +43,14 @@ describe('sections on the 250 grid (K10)', () => {
   it('cuts a rectangle into sections, at most 1000 each way', () => {
     const s = rectSections([0, 1500], [0, 1500], { x: 'lo', z: 'hi' });
     expect(s).toHaveLength(4);
-    expect(s.map((x) => [x.x[1] - x.x[0], x.z[1] - x.z[0]])).toEqual(expect.arrayContaining([[1000, 1000], [500, 1000], [1000, 500], [500, 500]]));
+    expect(s.map((x) => [x.x[1] - x.x[0], x.z[1] - x.z[0]])).toEqual(
+      expect.arrayContaining([
+        [1000, 1000],
+        [500, 1000],
+        [1000, 500],
+        [500, 500],
+      ]),
+    );
     // The rest (500) is farthest from the side the drag started: z from hi, so the low z row is the narrow one
     expect(s.filter((x) => x.z[0] === 0).every((x) => x.z[1] === 500)).toBe(true);
   });
@@ -61,11 +82,14 @@ describe('tight build (K11)', () => {
     expect(b.boards.map((x) => `${x.w}×${x.d}`).sort()).toEqual(['476×476', '976×476']);
   });
 
-  it('two heights (K12): the low part\'s 94 under its top, the high part\'s 93 facing it, the step closed by a plate', () => {
+  it("two heights (K12): the low part's 94 under its top, the high part's 93 facing it, the step closed by a plate", () => {
     const b = build([sec(0, 1000, 0, 500, 1000), sec(1000, 1500, 0, 500, 500)]);
     const at = (p: { box: { x: readonly [number, number] } }) => p.box.x[0] < 1000 && p.box.x[1] > 1000;
     const inner = b.profiles.filter((p) => p.role === 'rail' && at(p));
-    expect(inner.map((p) => [p.code, p.box.y[0]]).sort()).toEqual([['93', 1000], ['94', 500]]);
+    expect(inner.map((p) => [p.code, p.box.y[0]]).sort()).toEqual([
+      ['93', 1000],
+      ['94', 500],
+    ]);
     // The step: CC 1000 − 500, less 24, as a plate (K10)
     expect(b.plates.filter((p) => p.level === 'step').map((p) => `${p.w}×${p.h}`)).toEqual(['476×476']);
     // The posts where the two meet reach the high top; the low end's only the low
@@ -227,7 +251,16 @@ describe('Shift: the pen shows and draws in 250 (Bjørn 14.11.2026)', () => {
 
 describe('påbygg (PR 3)', () => {
   // A counter 1500 × 1000 c/c (1 520 × 1 020 outer), front toward +y, its middle at (3, 2.5)
-  const counter: Podium = { kind: 'podium' as const, id: 'i1', product: 'P', x: 3, y: 2.5, rot: 0, ral: '3002', sections: [sec(-750, 250, -500, 500), sec(250, 750, -500, 500)] };
+  const counter: Podium = {
+    kind: 'podium' as const,
+    id: 'i1',
+    product: 'P',
+    x: 3,
+    y: 2.5,
+    rot: 0,
+    ral: '3002',
+    sections: [sec(-750, 250, -500, 500), sec(250, 750, -500, 500)],
+  };
   const v: Variant = { ...base, objects: [counter] };
   const ok = (r: PodiumDraw) => {
     if ('error' in r) throw new Error(r.error.kode);
@@ -259,7 +292,12 @@ describe('påbygg (PR 3)', () => {
     expect(r.id).toBe('i1');
     expect(r.v.objects).toHaveLength(1);
     expect(outer(r.o)).toEqual([2020, 1020]);
-    expect(added(r.o)).toEqual([[[3750, 4250], [2000, 2500]]]);
+    expect(added(r.o)).toEqual([
+      [
+        [3750, 4250],
+        [2000, 2500],
+      ],
+    ]);
     expect(r.o.ral).toBe('3002');
   });
 
@@ -302,7 +340,10 @@ describe('påbygg (PR 3)', () => {
     const drag = (fine: boolean, q: [number, number], p: [number, number] = [3.95, 2.2]) => ok(drawPodium(v, ctx, startDrag(r.cell, p, fine, r.onto), q));
     // 1,2 m out from the middle of the section: 1500 = 1000 + 500, the whole metre against the counter
     expect(outer(drag(false, [5.15, 2.2]).o)).toEqual([3020, 1020]);
-    expect(added(drag(false, [5.15, 2.2]).o).map((s) => s[0])).toEqual([[3750, 4750], [4750, 5250]]);
+    expect(added(drag(false, [5.15, 2.2]).o).map((s) => s[0])).toEqual([
+      [3750, 4750],
+      [4750, 5250],
+    ]);
     // Toward the counter, nothing changes
     expect(outer(drag(false, [3.4, 2.2]).o)).toEqual([2020, 1020]);
     // Out and down: 1000 × 1500 c/c from the side, past the counter's front

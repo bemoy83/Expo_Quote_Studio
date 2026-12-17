@@ -35,7 +35,10 @@ describe('V23 lav vegg', () => {
     const b = bom(calc(low, STANDARD, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
     const named = (s: string) => b.lines.filter((l) => l.name.startsWith(s));
     // The two end posts stand on foot plates, picked without their foot (S2)
-    expect(named('Stolpe 94, 1040 mm').map((l) => [l.name, l.qty])).toEqual([['Stolpe 94, 1040 mm, med justeringsfot', 2], ['Stolpe 94, 1040 mm, uten fot', 2]]);
+    expect(named('Stolpe 94, 1040 mm').map((l) => [l.name, l.qty])).toEqual([
+      ['Stolpe 94, 1040 mm, med justeringsfot', 2],
+      ['Stolpe 94, 1040 mm, uten fot', 2],
+    ]);
     expect(named('Stolpe 94 med').length + named('Stolpe 94 uten').length).toBe(0);
     expect(named('Bunnskinne 92').map((l) => l.qty)).toEqual([3]);
     expect(named('Bunnskinne 91').length).toBe(0);
@@ -101,12 +104,21 @@ describe('V23 lav vegg', () => {
   it('a step in one wall: one felt lowered parts the wall in line, sharing posts; felts beside at that height join it', () => {
     const one = setFeltTop(island, id, 2, 1090, RULES);
     const walls = one.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2);
-    expect(walls.map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!)).toEqual([[1, 3, undefined], [3, 4, 1090]]);
+    expect(walls.map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!)).toEqual([
+      [1, 3, undefined],
+      [3, 4, 1090],
+    ]);
     // The post at 3 is the standard wall's (V21): three whole posts, one low post at the end
     expect(calc(one, STANDARD, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1, bare: 1 }]);
     const two = setFeltTop(one, walls.find((w) => w.to[0] === 3)!.id, 1, 1090, RULES);
-    const after = two.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2).map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!);
-    expect(after).toEqual([[1, 2, undefined], [2, 4, 1090]]);
+    const after = two.walls
+      .filter((w) => w.from[1] === 2 && w.to[1] === 2)
+      .map((w) => [w.from[0], w.to[0], w.top])
+      .sort((a, b) => a[0]! - b[0]!);
+    expect(after).toEqual([
+      [1, 2, undefined],
+      [2, 4, 1090],
+    ]);
   });
 
   it('the wall pen draws a lav vegg with its height, never on a stand side', () => {
@@ -122,7 +134,10 @@ describe('V23 lav vegg', () => {
     const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
     // Free at both ends, on the open front: as on an island
     const free = paintWalls(row, [1, 4], [5, 4], undefined, 1090);
-    expect(plates(free)).toEqual([[1, 4], [4, 4]]);
+    expect(plates(free)).toEqual([
+      [1, 4],
+      [4, 4],
+    ]);
     // From corner to corner: held at both ends, but no four locked sides, so S3's 3 m between supports
     const across = paintWalls(row, [0, 4], [6, 4], undefined, 1090);
     expect(plates(across)).toEqual([[3, 4]]);

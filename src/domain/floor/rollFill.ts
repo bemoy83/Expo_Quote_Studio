@@ -54,7 +54,12 @@ export function carpetMetrics(tiles: readonly FloorTile[], roll: number, around:
   let outline = 0;
   for (const [k, n] of own) {
     const [i, j] = k.split(',').map(Number);
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [di, dj] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
       const k2 = cellKey(i + di, j + dj);
       const o = own.get(k2);
       if (o === undefined && next.has(k2)) seams += CELL / 2;

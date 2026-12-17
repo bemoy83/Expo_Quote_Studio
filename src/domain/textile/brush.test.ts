@@ -65,9 +65,24 @@ describe('Byggeregel X9: drawn in whole metres a free-standing frame is the stan
   it('X7 an L drawn on from where the last stroke ended meets in a 92LTX, whichever way and with Fin too', () => {
     for (const step of ['metre', 'standard', 'free'] as const)
       for (const [a, b, c, d] of [
-        [[1, 3], [3, 3], [3, 3], [3, 5]],
-        [[3, 3], [1, 3], [3, 3], [3, 5]],
-        [[3, 3], [5, 3], [3, 5], [3, 3]],
+        [
+          [1, 3],
+          [3, 3],
+          [3, 3],
+          [3, 5],
+        ],
+        [
+          [3, 3],
+          [1, 3],
+          [3, 3],
+          [3, 5],
+        ],
+        [
+          [3, 3],
+          [5, 3],
+          [3, 5],
+          [3, 3],
+        ],
       ] as [Point, Point, Point, Point][]) {
         const r1 = drawTextile(base(), RULES, a, b, { x: a[0], y: a[1] }, step);
         if ('error' in r1) throw new Error(r1.error.kode);

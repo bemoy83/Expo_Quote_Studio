@@ -58,12 +58,17 @@ function otherRoom(v: Variant, w: Wall, s: FaceSide, t: number): boolean {
 export const printPlates = (v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] => freeFelts(v, rules, w.id, s, true);
 
 /** Plates the paint bucket fills: those that can take print, except where a bakrom stands against the face (Bjørn 2.11.2026). */
-export const fillPlates = (v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] => printPlates(v, rules, w, s).filter((i) => !otherRoom(v, w, s, moduleStart(w, i) + moduleCc(w, i) / 2));
+export const fillPlates = (v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] =>
+  printPlates(v, rules, w, s).filter((i) => !otherRoom(v, w, s, moduleStart(w, i) + moduleCc(w, i) / 2));
 
 /** Upper felts (module indices, V20) of a raised wall's face that the paint bucket prints with its plates: every raised
  *  module, over a door too, except where a bakrom stands against the face. */
 export const fillUppers = (v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] =>
-  raiseLen(w) ? Array.from({ length: moduleCount(w) }, (_, i) => i).filter((i) => !foilBlocked(v, rules, w.id, i, s, true, true) && !otherRoom(v, w, s, moduleStart(w, i) + moduleCc(w, i) / 2)) : [];
+  raiseLen(w)
+    ? Array.from({ length: moduleCount(w) }, (_, i) => i).filter(
+        (i) => !foilBlocked(v, rules, w.id, i, s, true, true) && !otherRoom(v, w, s, moduleStart(w, i) + moduleCc(w, i) / 2),
+      )
+    : [];
 
 /** A face's print: the foils covering whole plates on it. */
 export const printsOn = (v: Variant, wallId: string, s: FaceSide): Foil[] => v.foils.filter((f) => f.full && f.wallId === wallId && sideOf(v, f) === s);
@@ -99,20 +104,43 @@ export function stretchCrops(rules: Rules, w: Wall, s: FaceSide, modules: number
  */
 export function stretchCropsHigh(rules: Rules, w: Wall, s: FaceSide, plates: number[], uppers: number[], ratio: number): Map<string, Crop> {
   const L = wallLength(w);
-  const win = (k: string, f: { a: number; b: number; y0: number; y1: number }) => ({ k, x0: s === 1 ? f.a : L - f.b, x1: s === 1 ? f.b : L - f.a, y0: f.y0, y1: f.y1 });
+  const win = (k: string, f: { a: number; b: number; y0: number; y1: number }) => ({
+    k,
+    x0: s === 1 ? f.a : L - f.b,
+    x1: s === 1 ? f.b : L - f.a,
+    y0: f.y0,
+    y1: f.y1,
+  });
   const all = [
     ...plates.map((i) => win(String(i), felt(rules, moduleStart(w, i), moduleCc(w, i), w))),
     ...uppers.map((i) => win(`${i}/upper`, upperFelt(rules, moduleStart(w, i), moduleCc(w, i), raiseLen(w)))),
   ];
   const out = new Map<string, Crop>();
   if (!all.length) return out;
-  const box = { x0: Math.min(...all.map((p) => p.x0)), x1: Math.max(...all.map((p) => p.x1)), y0: Math.min(...all.map((p) => p.y0)), y1: Math.max(...all.map((p) => p.y1)) };
+  const box = {
+    x0: Math.min(...all.map((p) => p.x0)),
+    x1: Math.max(...all.map((p) => p.x1)),
+    y0: Math.min(...all.map((p) => p.y0)),
+    y1: Math.max(...all.map((p) => p.y1)),
+  };
   const crop = coverCrop((box.x1 - box.x0) / (box.y1 - box.y0), ratio);
   for (const p of all) out.set(p.k, cropWindow(crop, box, p).map(r4) as Crop);
   return out;
 }
 
-const plateFoil = (id: string, w: Wall, module: number, s: FaceSide, motif: string, upper = false): Foil => ({ id, wallId: w.id, module, side: s, full: true, width: 0, height: 0, x: 0, y: 0, motif, ...(upper && { upper: true as const }) });
+const plateFoil = (id: string, w: Wall, module: number, s: FaceSide, motif: string, upper = false): Foil => ({
+  id,
+  wallId: w.id,
+  module,
+  side: s,
+  full: true,
+  width: 0,
+  height: 0,
+  x: 0,
+  y: 0,
+  motif,
+  ...(upper && { upper: true as const }),
+});
 
 /** Take all foil off these plates of a face, prints and decals: a print replaces them. `uppers`: the upper felts (V20). */
 function strip(v: Variant, w: Wall, s: FaceSide, modules: ReadonlySet<number>, uppers: ReadonlySet<number> = new Set()): Foil[] {
@@ -163,7 +191,10 @@ export function printPlate(v: Variant, rules: Rules, wallId: string, module: num
   if (cur?.motif === motif && !cur.run) return v;
   const one = new Set([module]);
   const kept = upper ? strip(v, w, s, new Set(), one) : strip(v, w, s, one);
-  const id = nextId(kept.map((f) => f.id), 'f');
+  const id = nextId(
+    kept.map((f) => f.id),
+    'f',
+  );
   return uncolourHidden({ ...v, foils: [...kept, fitFoil(v, plateFoil(id, w, module, s, motif, upper), rules, 0)] }, w.id);
 }
 
@@ -183,8 +214,23 @@ export function printDoorPart(v: Variant, rules: Rules, wallId: string, module: 
   if (here.some((f) => f.door === part && f.motif === motif)) return v;
   const kept = withoutDoorPart(v, w.id, s, module, part).foils;
   const win = doorWindows(rules)[part];
-  const id = nextId(v.foils.map((f) => f.id), 'f');
-  const foil: Foil = { id, wallId: w.id, module, side: s, full: true, width: r4(win.w), height: r4(win.y1 - win.y0), x: 0, y: r4((win.y0 + win.y1) / 2), motif, door: part };
+  const id = nextId(
+    v.foils.map((f) => f.id),
+    'f',
+  );
+  const foil: Foil = {
+    id,
+    wallId: w.id,
+    module,
+    side: s,
+    full: true,
+    width: r4(win.w),
+    height: r4(win.y1 - win.y0),
+    x: 0,
+    y: r4((win.y0 + win.y1) / 2),
+    motif,
+    door: part,
+  };
   // Decals on the door go, as on a plate
   return { ...v, foils: [...kept.filter((f) => !(f.wallId === w.id && f.module === module && sideOf(v, f) === s && !f.full && !f.upper)), foil] };
 }
@@ -229,7 +275,10 @@ export function uncolourHidden(v: Variant, wallId: string): Variant {
   if (!w) return v;
   const hidden = hiddenPlates(v);
   const own = builtModules(v).filter((m) => m.wallId === w.id && !m.opening);
-  const next = uncolourPlates(v, own.filter((m) => hidden.has(m.key)).map((m) => m.key));
+  const next = uncolourPlates(
+    v,
+    own.filter((m) => hidden.has(m.key)).map((m) => m.key),
+  );
   const coloured = w.plate !== undefined;
   return coloured && own.length && own.every((m) => hidden.has(m.key)) ? setWallPlate(next, w.id, next.defaultPlate) : next;
 }
@@ -240,7 +289,9 @@ export function clearPrint(v: Variant, wallId: string, s: FaceSide, modules?: It
   const w = v.walls.find((x) => x.id === wallId);
   if (!w) return v;
   const set = modules ? new Set(modules) : null;
-  const foils = v.foils.filter((f) => !(f.full && f.wallId === w.id && sideOf(v, f) === s && (!set || set.has(f.module)) && (upper === undefined || inBand(f, upper))));
+  const foils = v.foils.filter(
+    (f) => !(f.full && f.wallId === w.id && sideOf(v, f) === s && (!set || set.has(f.module)) && (upper === undefined || inBand(f, upper))),
+  );
   return foils.length === v.foils.length ? v : { ...v, foils };
 }
 

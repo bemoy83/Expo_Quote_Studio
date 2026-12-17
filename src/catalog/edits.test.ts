@@ -125,7 +125,14 @@ describe('product changes read from this browser (readEdits)', () => {
       {
         version: 1,
         variants: { '5276': { price: -5 }, '5186': { price: 300 }, '5903': { name: 7 } },
-        added: [added('9001'), added('9002', { unit: 'kasse' }), added('5276'), added('9001'), added('9003', { variants: [] }), added('9004', { variants: [{ artnr: '9004', name: 'x', price: null }] })],
+        added: [
+          added('9001'),
+          added('9002', { unit: 'kasse' }),
+          added('5276'),
+          added('9001'),
+          added('9003', { variants: [] }),
+          added('9004', { variants: [{ artnr: '9004', name: 'x', price: null }] }),
+        ],
       },
       base,
     );

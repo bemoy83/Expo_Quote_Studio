@@ -12,30 +12,95 @@ const list = new Map<string, PriceItem>([
 
 describe('DG target from the price items', () => {
   it('a line: its items’ target prices; none without uses, cost or a costed item', () => {
-    expect(targetPrice({ sum: 100, cost: 40, uses: [{ id: 'a', qty: 1 }, { id: 'b', qty: 1 }] }, list)).toBe(79);
+    expect(
+      targetPrice(
+        {
+          sum: 100,
+          cost: 40,
+          uses: [
+            { id: 'a', qty: 1 },
+            { id: 'b', qty: 1 },
+          ],
+        },
+        list,
+      ),
+    ).toBe(79);
     expect(targetPrice({ sum: 100, cost: 40 }, list)).toBeNull();
     expect(targetPrice({ sum: 100, cost: null, uses: [{ id: 'a', qty: 1 }] }, list)).toBeNull();
-    expect(targetPrice({ sum: 100, cost: 15, uses: [{ id: 'a', qty: 1 }, { id: 'c', qty: 1 }] }, list)).toBeNull();
+    expect(
+      targetPrice(
+        {
+          sum: 100,
+          cost: 15,
+          uses: [
+            { id: 'a', qty: 1 },
+            { id: 'c', qty: 1 },
+          ],
+        },
+        list,
+      ),
+    ).toBeNull();
   });
   it('a set: target is the cost-weighted mix; below when the sum is under the target price', () => {
     // rental and sale together: cost 40, target price 79 → target 49 %
-    const r = dgTarget([{ sum: 60, cost: 40, uses: [{ id: 'a', qty: 1 }, { id: 'b', qty: 1 }] }], list)!;
+    const r = dgTarget(
+      [
+        {
+          sum: 60,
+          cost: 40,
+          uses: [
+            { id: 'a', qty: 1 },
+            { id: 'b', qty: 1 },
+          ],
+        },
+      ],
+      list,
+    )!;
     expect(r.target).toBeCloseTo(1 - 40 / 79);
     expect(r.dg).toBeCloseTo(1 - 40 / 60);
     expect(r.below).toBe(true);
-    expect(dgTarget([{ sum: 80, cost: 40, uses: [{ id: 'a', qty: 1 }, { id: 'b', qty: 1 }] }], list)!.below).toBe(false);
+    expect(
+      dgTarget(
+        [
+          {
+            sum: 80,
+            cost: 40,
+            uses: [
+              { id: 'a', qty: 1 },
+              { id: 'b', qty: 1 },
+            ],
+          },
+        ],
+        list,
+      )!.below,
+    ).toBe(false);
   });
   it('rounding to whole kroner on an engine-priced line is not below', () => {
     expect(dgTarget([{ sum: 39.6, cost: 10, uses: [{ id: 'a', qty: 1 }] }], list)!.below).toBe(false);
   });
   it('a discount on the lines can take them below the target', () => {
-    const l = [{ sum: 80, cost: 40, uses: [{ id: 'a', qty: 1 }, { id: 'b', qty: 1 }] }];
+    const l = [
+      {
+        sum: 80,
+        cost: 40,
+        uses: [
+          { id: 'a', qty: 1 },
+          { id: 'b', qty: 1 },
+        ],
+      },
+    ];
     expect(dgTarget(l, list, 0)!.below).toBe(false);
     expect(dgTarget(l, list, 0.1)!.below).toBe(true);
     expect(dgTarget(l, list, 0.1)!.dg).toBeCloseTo(1 - 40 / 72);
   });
   it('lines without a target are left out; none at all gives null', () => {
-    const r = dgTarget([{ sum: 40, cost: 10, uses: [{ id: 'a', qty: 1 }] }, { sum: 1, cost: 100 }], list)!;
+    const r = dgTarget(
+      [
+        { sum: 40, cost: 10, uses: [{ id: 'a', qty: 1 }] },
+        { sum: 1, cost: 100 },
+      ],
+      list,
+    )!;
     expect(r.dg).toBeCloseTo(0.75);
     expect(dgTarget([{ sum: 1, cost: 100 }], list)).toBeNull();
   });

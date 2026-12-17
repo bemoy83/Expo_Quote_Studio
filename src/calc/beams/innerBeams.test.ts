@@ -19,7 +19,11 @@ import { calc } from '../calc';
 import { STANDARD } from '../grunnlag';
 
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
-const variant = (stand: Stand, innerBeams: InnerBeam[], noBeams = false): Variant => ({ ...createVariant('A', stand), innerBeams, ...(noBeams ? { noBeams } : {}) });
+const variant = (stand: Stand, innerBeams: InnerBeam[], noBeams = false): Variant => ({
+  ...createVariant('A', stand),
+  innerBeams,
+  ...(noBeams ? { noBeams } : {}),
+});
 const layout = (v: Variant) => {
   const mods = builtModules(v);
   return variantBeams(v, mods, wallPoints(mods), RULES.beam);
@@ -51,7 +55,10 @@ describe('innvendig takdrager', () => {
     const v = variant(ISLAND, [beam('b1', [1, 1], [5, 1])], true);
     const l = layout(v);
     expect(hooks(v)).toBe(0);
-    expect([...l.inner.posts.values()]).toEqual([[1, 1], [5, 1]]);
+    expect([...l.inner.posts.values()]).toEqual([
+      [1, 1],
+      [5, 1],
+    ]);
     expect(l.inner.feet).toEqual([
       { at: [1, 1], orientation: 'h' },
       { at: [5, 1], orientation: 'h' },
@@ -62,7 +69,11 @@ describe('innvendig takdrager', () => {
     const v = variant(ISLAND, [beam('b1', [1, 1], [9, 1])], true);
     expect(lengths(v)).toEqual([4, 4]);
     const l = layout(v);
-    expect(l.inner.feet.map((f) => f.at)).toEqual([[5, 1], [1, 1], [9, 1]]);
+    expect(l.inner.feet.map((f) => f.at)).toEqual([
+      [5, 1],
+      [1, 1],
+      [9, 1],
+    ]);
     expect(l.inner.segments.every((s) => !s.cross)).toBe(true);
   });
 
@@ -91,7 +102,10 @@ describe('innvendig takdrager', () => {
 
   it('a wall under it splits it on the wall post', () => {
     // Row 6 × 4, inner wall x = 0..3 at y = 2; beam x = 2 from back wall to front beam crosses it at (2, 2)
-    const v = { ...variant(ROW, [beam('b1', [2, 0], [2, 4])]), walls: [...createVariant('A', ROW).walls, { id: 'w1', from: [0, 2] as Point, to: [3, 2] as Point }] };
+    const v = {
+      ...variant(ROW, [beam('b1', [2, 0], [2, 4])]),
+      walls: [...createVariant('A', ROW).walls, { id: 'w1', from: [0, 2] as Point, to: [3, 2] as Point }],
+    };
     expect(lengths(v)).toEqual([2, 2]);
     expect(layout(v).inner.feet).toEqual([]);
   });
@@ -120,17 +134,29 @@ describe('innvendig takdrager', () => {
     it('a room side along the beam: that piece is not built, the beam stops on the room posts', () => {
       const l = layout(withRoom());
       expect(l.inner.segments.map((s) => [s.from, s.to])).toEqual([
-        [[0, 3], [2, 3]],
-        [[5, 3], [10, 3]],
+        [
+          [0, 3],
+          [2, 3],
+        ],
+        [
+          [5, 3],
+          [10, 3],
+        ],
       ]);
       expect(l.inner.lm).toBe(7);
       // The free ends at the stand edge get plates; the ends on the room corners share the wall posts
-      expect(l.inner.feet.map((f) => f.at)).toEqual([[0, 3], [10, 3]]);
+      expect(l.inner.feet.map((f) => f.at)).toEqual([
+        [0, 3],
+        [10, 3],
+      ]);
     });
 
     it('the wall under it is no longer held by it, so it gets its own foot plates', () => {
       const res = calc(withRoom(), STANDARD, { payer: 'utstiller', ral: '9010' });
-      const without = calc(addRoom(variant(ISLAND, [], true), { x: 2, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!, STANDARD, { payer: 'utstiller', ral: '9010' });
+      const without = calc(addRoom(variant(ISLAND, [], true), { x: 2, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!, STANDARD, {
+        payer: 'utstiller',
+        ral: '9010',
+      });
       expect(res.keyFigures.beamLm).toBe(7);
       expect(res.keyFigures.wallSupports).toBe(without.keyFigures.wallSupports + 2);
     });
@@ -147,8 +173,14 @@ describe('innvendig takdrager', () => {
       const v = drawOpening({ ...variant(ISLAND, [beam('b1', [0, 3], [10, 3])], true), walls }, [2, 3], [3, 3], 'door');
       expect(openingsOf(v)).toHaveLength(1);
       expect(layout(v).inner.segments.map((s) => [s.from, s.to])).toEqual([
-        [[0, 3], [1, 3]],
-        [[4, 3], [10, 3]],
+        [
+          [0, 3],
+          [1, 3],
+        ],
+        [
+          [4, 3],
+          [10, 3],
+        ],
       ]);
     });
   });

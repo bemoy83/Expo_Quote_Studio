@@ -24,7 +24,8 @@ type Line = Omit<PodiumSide, 'a' | 'b'> & { a: number; b: number };
 
 const len = (r: Range) => r[1] - r[0];
 /** A section without the choices of its sides: a new one is plates (K16). */
-const bare = (s: CounterSection): CounterSection => withSide(withSide(withSide(withSide(s, 'x-', undefined), 'x+', undefined), 'z-', undefined), 'z+', undefined);
+const bare = (s: CounterSection): CounterSection =>
+  withSide(withSide(withSide(withSide(s, 'x-', undefined), 'x+', undefined), 'z-', undefined), 'z+', undefined);
 
 /** Each grip of a counter and where it is drawn on the plan (m): on the outer face, a side's in its middle. */
 export function podiumGrips(o: Podium): { grip: PodiumGrip; at: Point }[] {
@@ -115,7 +116,7 @@ function moveIn(sections: readonly CounterSection[], l: Line, d: number): { sect
  *  no longer than SECTION_MAX, joined into one (K10: whole metres first); again until none are left. */
 export function joined(sections: readonly CounterSection[]): CounterSection[] {
   const out = [...sections];
-  for (let again = true; again; ) {
+  for (let again = true; again;) {
     again = false;
     for (let i = 0; i < out.length && !again; i++)
       for (let j = 0; j < out.length && !again; j++) {
@@ -161,7 +162,11 @@ function shifts(o: Podium, lines: Line[], p0: Point, q: Point, fine: boolean): n
 export type PodiumGripDraw = { v: Variant; o: Podium; gone: Podium | null } | { error: Feil; o: Podium; gone: Podium | null };
 
 /** The sections of o with each line moved by its amount: the result, what was taken away, or why it cannot be. */
-function moved(sections: readonly CounterSection[], lines: Line[], ds: number[]): { sections: CounterSection[]; gone: CounterSection[] } | { error: Feil; gone: CounterSection[] } {
+function moved(
+  sections: readonly CounterSection[],
+  lines: Line[],
+  ds: number[],
+): { sections: CounterSection[]; gone: CounterSection[] } | { error: Feil; gone: CounterSection[] } {
   let now = [...sections];
   const gone: CounterSection[] = [];
   for (let i = 0; i < lines.length; i++) {

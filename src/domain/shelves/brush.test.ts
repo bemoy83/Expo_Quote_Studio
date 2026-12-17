@@ -14,7 +14,11 @@ import { feilTekst } from '../../ui/feilTekster';
  *  in each side wall's corner module closes the corners: the back wall's felts 0 and 5 cannot take a shelf (the side
  *  wall cannot carry the 01 rail, Byggeregel H9). Corner shelves themselves: corners.test.ts. */
 const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
-const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
+const row = (): Variant =>
+  withOpenings(
+    open(),
+    (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })),
+  );
 const at = (v: Variant, m: number, y: number) => {
   const r = addShelf(v, RULES, 'side-back', m, 1, y);
   if ('error' in r) throw new Error(r.error.kode);
@@ -66,7 +70,12 @@ describe('a brush stroke', () => {
     expect(r.ids).toHaveLength(3);
     expect(r.out.map((x) => x.module)).toEqual([0, 3]);
     expect(feilTekst(r.out[1].why)).toBe('Hylle her fra før');
-    expect(shelvesOf(r.v).filter((x) => x.y === 0.9).map((x) => x.module).sort()).toEqual([1, 2, 3, 4]);
+    expect(
+      shelvesOf(r.v)
+        .filter((x) => x.y === 0.9)
+        .map((x) => x.module)
+        .sort(),
+    ).toEqual([1, 2, 3, 4]);
   });
 
   it('keeps the clear height to a shelf in the felt (H5)', () => {

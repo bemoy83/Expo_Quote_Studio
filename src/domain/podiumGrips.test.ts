@@ -18,7 +18,8 @@ function drag(o: Podium, pick: (g: PodiumGrip) => boolean, dx: number, dy: numbe
   if (!g) throw new Error('no grip');
   return gripPodium(vOf(o), ctx, o, g.grip, g.at, [g.at[0] + dx / 1000, g.at[1] + dy / 1000], fine);
 }
-const side = (axis: 'x' | 'z', out: -1 | 1, at?: number) => (g: PodiumGrip) => g.kind === 'side' && g.side.axis === axis && g.side.out === out && (at === undefined || g.side.at === at);
+const side = (axis: 'x' | 'z', out: -1 | 1, at?: number) => (g: PodiumGrip) =>
+  g.kind === 'side' && g.side.axis === axis && g.side.out === out && (at === undefined || g.side.at === at);
 const corner = (x: -1 | 1, z: -1 | 1) => (g: PodiumGrip) => g.kind === 'corner' && g.x === x && g.z === z;
 /** Each section's size c/c, sorted. */
 const cells = (r: ReturnType<typeof drag>) => {
@@ -46,8 +47,15 @@ describe('grips on a chosen counter (K14)', () => {
 
   it('out: the section by the side is stretched to 1000 before a new one is laid', () => {
     expect(cells(drag(one, side('x', 1), 500, 0))).toEqual([[1000, 500]]);
-    expect(cells(drag(one, side('x', 1), 1000, 0))).toEqual([[1000, 500], [500, 500]]);
-    expect(cells(drag(one, side('x', 1), 1800, 0))).toEqual([[1000, 500], [1000, 500], [500, 500]]);
+    expect(cells(drag(one, side('x', 1), 1000, 0))).toEqual([
+      [1000, 500],
+      [500, 500],
+    ]);
+    expect(cells(drag(one, side('x', 1), 1800, 0))).toEqual([
+      [1000, 500],
+      [1000, 500],
+      [500, 500],
+    ]);
     // 500 steps: 200 is nothing yet, 300 is a step
     expect(cells(drag(one, side('x', 1), 200, 0))).toEqual([[500, 500]]);
     expect(cells(drag(one, side('x', 1), 300, 0))).toEqual([[1000, 500]]);
@@ -66,7 +74,12 @@ describe('grips on a chosen counter (K14)', () => {
     const bar = at([sec(-750, 250, -250, 250), sec(250, 750, -250, 250)]);
     const r = drag(bar, side('x', 1), -750, 0, true);
     expect(cells(r)).toEqual([[750, 500]]);
-    expect(r.gone!.sections!.map((s) => s.x)).toEqual(expect.arrayContaining([[250, 750], [0, 250]]));
+    expect(r.gone!.sections!.map((s) => s.x)).toEqual(
+      expect.arrayContaining([
+        [250, 750],
+        [0, 250],
+      ]),
+    );
     expect(cells(drag(one, side('x', 1), -2000, 0, true))).toEqual([[250, 500]]);
     expect(cells(drag(one, side('x', 1), -2000, 0))).toEqual([[500, 500]]);
   });
@@ -74,7 +87,12 @@ describe('grips on a chosen counter (K14)', () => {
   it('a corner moves the two box sides that meet there', () => {
     expect(cells(drag(one, corner(1, 1), 500, 500))).toEqual([[1000, 1000]]);
     const sq = at([sec(-500, 500, -500, 500)]);
-    expect(cells(drag(sq, corner(1, 1), 500, 500))).toEqual([[1000, 1000], [1000, 500], [500, 1000], [500, 500]]);
+    expect(cells(drag(sq, corner(1, 1), 500, 500))).toEqual([
+      [1000, 1000],
+      [1000, 500],
+      [500, 1000],
+      [500, 500],
+    ]);
     expect(outer(drag(sq, corner(-1, 1), -500, -500, true))).toEqual([1520, 520]);
   });
 
@@ -84,7 +102,11 @@ describe('grips on a chosen counter (K14)', () => {
     const r = drag(ell, side('z', 1, 0), 0, 500);
     expect(cells(r)).toEqual([[1000, 1000]]);
     const tall = at([sec(-500, 500, -500, 0), sec(-500, 0, 0, 1000)]);
-    expect(cells(drag(tall, side('z', 1, 0), 0, 500))).toEqual([[1000, 500], [500, 1000], [500, 500]]);
+    expect(cells(drag(tall, side('z', 1, 0), 0, 500))).toEqual([
+      [1000, 500],
+      [500, 1000],
+      [500, 500],
+    ]);
     expect(outer(r)).toEqual([1020, 1020]);
   });
 

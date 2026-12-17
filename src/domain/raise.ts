@@ -46,13 +46,13 @@ function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rul
 /** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain it no longer
  *  takes (domain/wallNeeds.ts), or a shelf over its highest. */
 const carries = (v: Variant, rules: Rules, w: Wall) =>
-  (openingsOf(v).some((o) => o.wallId === w.id) && !takes({ low: lowPost(w) }, 'door')) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + EPS);
+  (openingsOf(v).some((o) => o.wallId === w.id) && !takes({ low: lowPost(w) }, 'door')) ||
+  (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + EPS);
 
 const withTop = (w: Wall, top: number | undefined): Wall => {
   const { top: _, ...rest } = w;
   return top ? { ...rest, top } : rest;
 };
-
 
 /**
  * Byggeregel X15: the top of the lowest raise (V19) that takes a textile frame reaching over its wall's top in, mm, or
@@ -108,7 +108,10 @@ export function setFeltTop(v: Variant, wallId: string, module: number, top: numb
   const before = module > 0 ? [piece(0, module, w.id)] : [];
   const mid = piece(module, module + 1, before.length ? fresh() : w.id);
   const after = module + 1 < n ? [piece(module + 1, n, fresh())] : [];
-  const parted = replaceWalls(v, v.walls.flatMap((x) => (x.id === wallId ? [...before, mid, ...after] : [x])));
+  const parted = replaceWalls(
+    v,
+    v.walls.flatMap((x) => (x.id === wallId ? [...before, mid, ...after] : [x])),
+  );
   const raised = setWallTop(parted, mid.id, top, rules);
   return raised === parted ? v : joinInLine(raised, mid.id);
 }
@@ -134,5 +137,11 @@ function joinInLine(v: Variant, wallId: string): Variant {
   if (!x) return v;
   const joined: Wall = { ...x, from: same(x.to, w.from) ? x.from : w.from, to: same(x.to, w.from) ? w.to : x.to };
   const { breaks: _b, ...plainJoined } = joined;
-  return joinInLine(replaceWalls(v, v.walls.filter((o) => o.id !== w.id).map((o) => (o.id === x.id ? plainJoined : o))), x.id);
+  return joinInLine(
+    replaceWalls(
+      v,
+      v.walls.filter((o) => o.id !== w.id).map((o) => (o.id === x.id ? plainJoined : o)),
+    ),
+    x.id,
+  );
 }

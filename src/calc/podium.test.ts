@@ -10,7 +10,15 @@ import { podiumUses } from './lines/objects';
 import { STANDARD } from './grunnlag';
 
 const sec = (x0: number, x1: number, z0: number, z1: number): CounterSection => ({ x: [x0, x1], z: [z0, z1], h: 1000 });
-const counter: PlacedObject = { kind: 'podium' as const, id: 'i1', product: '6571', x: 1, y: 1, rot: 0, sections: [sec(-750, 250, -250, 250), sec(250, 750, -250, 250)] };
+const counter: PlacedObject = {
+  kind: 'podium' as const,
+  id: 'i1',
+  product: '6571',
+  x: 1,
+  y: 1,
+  rot: 0,
+  sections: [sec(-750, 250, -250, 250), sec(250, 750, -250, 250)],
+};
 const podium: PlacedObject = { kind: 'podium' as const, id: 'i2', product: '6572', x: 3, y: 1.5, rot: 0, ral: '3002', sections: [sec(-500, 500, -500, 500)] };
 const v = { ...createVariant('A', { width: 5, depth: 3, type: 'row' }), objects: [counter, podium] };
 const res = calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
@@ -64,7 +72,11 @@ describe('Disker og podier (Byggeregel K13)', () => {
     const parts = res.bom.lines.filter((l) => l.group === 'disk.disker');
     expect(parts.find((l) => l.name.includes('92L'))!.qty).toBe(8);
     expect(parts.filter((l) => l.name.startsWith('Topp')).map((l) => [l.detail, l.qty])).toEqual(
-      expect.arrayContaining([['976 × 976 mm', 1], ['976 × 476 mm', 1], ['476 × 476 mm', 1]]),
+      expect.arrayContaining([
+        ['976 × 976 mm', 1],
+        ['976 × 476 mm', 1],
+        ['476 × 476 mm', 1],
+      ]),
     );
   });
 });

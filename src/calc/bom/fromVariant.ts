@@ -57,7 +57,12 @@ export function raisesOf(mods: readonly BuiltModule[], back: ReadonlyMap<BuiltMo
   const byLen = new Map<number, number>();
   for (const { raise: len } of raisedPostsIn(wallPosts(raised))) byLen.set(len, (byLen.get(len) ?? 0) + 1);
   return {
-    modules: raised.map((m) => ({ plate: m.raise!.ral, len: m.raise!.len, ...(Math.abs(m.cc - 1) > EPS && { cc: Math.round(m.cc * 1000) }), ...(back.has(m) && { back: back.get(m) }) })),
+    modules: raised.map((m) => ({
+      plate: m.raise!.ral,
+      len: m.raise!.len,
+      ...(Math.abs(m.cc - 1) > EPS && { cc: Math.round(m.cc * 1000) }),
+      ...(back.has(m) && { back: back.get(m) }),
+    })),
     posts: [...byLen].sort(([a], [b]) => b - a).map(([len, qty]) => ({ len, qty })),
   };
 }
@@ -93,11 +98,23 @@ export function structureOf(d: Derived): FogaStructure {
     ...(lowPosts.length ? { lowPosts } : {}),
     modules: d.mods.map((m) => moduleSpecOf(m, !!m.opening && !!d.curtain?.(m.opening.product))),
     beams: beamSpecs(d.beams),
-    frames: [...d.production.pieces, ...d.production.free, ...d.production.doors.flatMap((x) => [x.leaf, x.header])].map((f) => ({ pos: f.pos, parts: f.parts })),
+    frames: [...d.production.pieces, ...d.production.free, ...d.production.doors.flatMap((x) => [x.leaf, x.header])].map((f) => ({
+      pos: f.pos,
+      parts: f.parts,
+    })),
     ...(d.production.cornerPosts.length ? { cornerPosts: d.production.cornerPosts } : {}),
     ...(d.production.textilePosts.length ? { textilePosts: byLength(d.production.textilePosts) } : {}),
     ...(d.hooks && d.hooks.oneWay + d.hooks.twoWay ? { beamHooks: d.hooks } : {}),
-    ...(d.lift && d.lift.posts + d.lift.hooks + (d.lift.walls ?? 0) ? { beamLift: { posts: d.lift.posts, hooks: d.lift.hooks, ...(d.lift.walls ? { walls: d.lift.walls } : {}), ...(d.lift.length ? { length: d.lift.length } : {}) } } : {}),
+    ...(d.lift && d.lift.posts + d.lift.hooks + (d.lift.walls ?? 0)
+      ? {
+          beamLift: {
+            posts: d.lift.posts,
+            hooks: d.lift.hooks,
+            ...(d.lift.walls ? { walls: d.lift.walls } : {}),
+            ...(d.lift.length ? { length: d.lift.length } : {}),
+          },
+        }
+      : {}),
     ...(d.swaps?.length ? { swaps: d.swaps } : {}),
     ...(d.wallFeet ? { wallFeet: d.wallFeet } : {}),
     ...(bare ? { barePosts: bare } : {}),
@@ -120,7 +137,16 @@ export function fromVariant(v: Variant, rules: Rules): FogaStructure {
   const beams = withJoins(laid, lift);
   const posts = new Set([...points.keys(), ...beams.posts.keys()]).size;
   const hooks = hookCount(beamHooks(beams, tall.points, lift));
-  return structureOf({ mods, posts, beams, hooks, lift: liftCount(lift), production: production(v, rules, ''), shelves: shelfBrackets(v, rules), counters: builtCounterParts(v) });
+  return structureOf({
+    mods,
+    posts,
+    beams,
+    hooks,
+    lift: liftCount(lift),
+    production: production(v, rules, ''),
+    shelves: shelfBrackets(v, rules),
+    counters: builtCounterParts(v),
+  });
 }
 
 /** Sizes from the rules, mm: post = system wall height without feet (2490), cc 1000. */

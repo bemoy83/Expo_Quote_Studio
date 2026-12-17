@@ -25,8 +25,18 @@ const quoted = (v: Variant) =>
 describe('X16 names and sizes', () => {
   it('a size is the visible face; two faces of one width are one size, two widths are named per side', () => {
     expect(sizeOf([{ W: 1970, H: 2540 }])).toEqual({ name: '1970 × 2540 mm' });
-    expect(sizeOf([{ W: 1960, H: 2540, face: 'a' }, { W: 1960, H: 2540, face: 'b' }])).toEqual({ name: '1960 × 2540 mm' });
-    expect(sizeOf([{ W: 1940, H: 2540, face: 'a' }, { W: 1980, H: 2540, face: 'b' }])).toEqual({
+    expect(
+      sizeOf([
+        { W: 1960, H: 2540, face: 'a' },
+        { W: 1960, H: 2540, face: 'b' },
+      ]),
+    ).toEqual({ name: '1960 × 2540 mm' });
+    expect(
+      sizeOf([
+        { W: 1940, H: 2540, face: 'a' },
+        { W: 1980, H: 2540, face: 'b' },
+      ]),
+    ).toEqual({
       name: '1940/1980 × 2540 mm',
       sides: ['side A 1940 × 2540 mm', 'side B 1980 × 2540 mm'],
     });

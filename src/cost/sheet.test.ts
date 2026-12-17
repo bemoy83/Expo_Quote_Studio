@@ -8,7 +8,10 @@ describe('skjema for økonomi', () => {
 
   it('writes one row per number, shares as percent with a decimal comma', () => {
     const text = toSheet(fields);
-    const lines = text.replace(/^\uFEFF/, '').trim().split('\r\n');
+    const lines = text
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split('\r\n');
     expect(lines[0]).toBe('Sti;Eier;Gruppe;Tall;Enhet;Verdi;Status;Kilde;Satt av;Dato;Anbefalt;Lenke');
     expect(lines.length).toBe(fields.length + 1);
     const aga = lines.find((l) => l.startsWith('parametere.labour.employerTax;'))!;
@@ -50,19 +53,36 @@ describe('skjema for økonomi', () => {
 });
 
 describe('statuses from before 17.12.2026', () => {
-  it('are read as today\'s: Bjørn = fastsatt, forslag and eksempel = plassholder', () => {
+  it("are read as today's: Bjørn = fastsatt, forslag and eksempel = plassholder", () => {
     expect(readStatus('Bjørn')).toBe('fastsatt');
     expect(readStatus('forslag')).toBe('plassholder');
     expect(readStatus('eksempel')).toBe('plassholder');
     expect(readStatus('anbefalt')).toBe('anbefalt');
     expect(readStatus('tull')).toBeUndefined();
-    const r = parseBasis(JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-11 A', dato: '2026-11-07', parametere: { indirect: 0.12 }, merknader: { 'parametere.indirect': { status: 'Bjørn', kilde: 'Regnskap' } } }));
+    const r = parseBasis(
+      JSON.stringify({
+        format: 'kostgrunnlag',
+        versjon: 2,
+        kostversjon: '2026-11 A',
+        dato: '2026-11-07',
+        parametere: { indirect: 0.12 },
+        merknader: { 'parametere.indirect': { status: 'Bjørn', kilde: 'Regnskap' } },
+      }),
+    );
     if (!r.ok) throw new Error(r.error);
     expect(basisFields(r.basis).find((f) => f.path === 'parametere.indirect')).toMatchObject({ status: 'fastsatt', value: 0.12 });
   });
 
   it('a version 2 file from before the new numbers reads with them as placeholders, costing the same', () => {
-    const r = parseBasis(JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-11 A', dato: '2026-11-07', parametere: { owned: { groups: { profile: { lifetimeYears: 3, usesPerYear: 7 } } }, labour: { baseRate: 400 } } }));
+    const r = parseBasis(
+      JSON.stringify({
+        format: 'kostgrunnlag',
+        versjon: 2,
+        kostversjon: '2026-11 A',
+        dato: '2026-11-07',
+        parametere: { owned: { groups: { profile: { lifetimeYears: 3, usesPerYear: 7 } } }, labour: { baseRate: 400 } },
+      }),
+    );
     if (!r.ok) throw new Error(r.error);
     expect(r.basis.params.owned.groups.profile).toMatchObject({ lifetimeYears: 3, residual: 0, upkeep: 0, storage: 0 });
     expect(r.basis.params.labour).toMatchObject({ baseRate: 400, wage: 0 });

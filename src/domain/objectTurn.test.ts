@@ -13,7 +13,10 @@ const real = placeContext(RULES, DEFAULT_CATALOG);
 const BENCH: Footprint = { w: 2, d: 0.5, h: 0.45 };
 const WIDE: Footprint = { w: 2.6, d: 0.5, h: 0.45 };
 const ctx: PlaceContext = { ...real, footprint: (p) => (p === 'bench' ? BENCH : p === 'wide' ? WIDE : real.footprint(p)) };
-const withBench = (v: Variant, x: number, y: number): Variant => ({ ...v, objects: [{ kind: 'furniture' as const, id: 'i1', product: 'bench', x, y, rot: 0 }] });
+const withBench = (v: Variant, x: number, y: number): Variant => ({
+  ...v,
+  objects: [{ kind: 'furniture' as const, id: 'i1', product: 'bench', x, y, rot: 0 }],
+});
 
 describe('turning furniture', () => {
   it('turns a quarter turn at a time and back to 0, its footprint with it', () => {
@@ -64,7 +67,10 @@ describe('turning furniture', () => {
 
 describe('swapping a variant of furniture', () => {
   it('keeps place and turn', () => {
-    const v = { ...createVariant('A', { width: 6, depth: 4, type: 'row' }), objects: [{ kind: 'furniture' as const, id: 'i1', product: '5276', x: 3, y: 2, rot: 90 }] };
+    const v = {
+      ...createVariant('A', { width: 6, depth: 4, type: 'row' }),
+      objects: [{ kind: 'furniture' as const, id: 'i1', product: '5276', x: 3, y: 2, rot: 90 }],
+    };
     const s = setObjectProduct(v, ctx, 'i1', '5275')!;
     expect(s.objects[0]).toEqual({ kind: 'furniture' as const, id: 'i1', product: '5275', x: 3, y: 2, rot: 90 });
   });

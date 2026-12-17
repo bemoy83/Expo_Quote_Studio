@@ -6,7 +6,22 @@ import { CURTAIN, DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
 import { calc } from '../calc/calc';
 import { RULES, wallHeight } from '../rules/rules';
 import { r2 } from '../calc/referenceStands';
-import { doorHinge, doorLevels, doorWindows, doorSpots, doorSwing, flipHinge, moveOpening, openingRoom, paintAllCurtains, placeOpening, removeOpening, setDoorRal, setOpening, setOpeningProduct } from './doors';
+import {
+  doorHinge,
+  doorLevels,
+  doorWindows,
+  doorSpots,
+  doorSwing,
+  flipHinge,
+  moveOpening,
+  openingRoom,
+  paintAllCurtains,
+  placeOpening,
+  removeOpening,
+  setDoorRal,
+  setOpening,
+  setOpeningProduct,
+} from './doors';
 import { inSwingArea } from './doorPose';
 import { paintWalls } from './edit';
 import { replaceWalls } from './replaceWalls';
@@ -75,7 +90,10 @@ describe('door settings', () => {
     v = flipHinge(v, id);
     const w = v.walls.find((x) => x.id === openingsOf(v)[0].wallId)!;
     expect(doorHinge(w, openingsOf(v)[0]).a).toEqual([3, 2]);
-    const rev = replaceWalls(v, v.walls.map((x) => (x.id === w.id ? { ...x, from: x.to, to: x.from } : x)));
+    const rev = replaceWalls(
+      v,
+      v.walls.map((x) => (x.id === w.id ? { ...x, from: x.to, to: x.from } : x)),
+    );
     const w2 = rev.walls.find((x) => x.id === openingsOf(rev)[0].wallId)!;
     expect(doorHinge(w2, openingsOf(rev)[0]).a).toEqual([3, 2]);
     expect(openingsOf(flipHinge(v, id))[0].hinge).toBeUndefined();
@@ -91,7 +109,9 @@ describe('door settings', () => {
     let v = r2();
     v = setOpening(v, moduleKey([2, 0], [2, 1]), DOOR);
     v = setDoorRal(v, openingsOf(v)[1].id, '9005');
-    const doors = calc(v, STANDARD).groups.flatMap((g) => g.lines).filter((l) => l.artnr === DOOR);
+    const doors = calc(v, STANDARD)
+      .groups.flatMap((g) => g.lines)
+      .filter((l) => l.artnr === DOOR);
     expect(doors.map((l) => [l.qty, l.meta]).sort()).toEqual([
       [1, 'RAL 9005'],
       [1, `RAL ${v.defaultPlate}`],
@@ -149,7 +169,7 @@ describe('placing a door with the pointer (press shows, release stores)', () => 
     expect(doorHinge(right.w, right.o).a).toEqual([3, 2]);
   });
 
-  it('the door pen\'s colour goes on the leaf, also over a door already there; a curtain its fabric', () => {
+  it("the door pen's colour goes on the leaf, also over a door already there; a curtain its fabric", () => {
     const v = inner();
     const red = placeOpening(v, a, b, DOOR, true, null, { ral: '3020' });
     expect(leafRal(red, openingsOf(red)[0].id)).toBe('3020');
@@ -162,12 +182,18 @@ describe('placing a door with the pointer (press shows, release stores)', () => 
   it('the bucket with a curtain in hand gives every curtain its fabric, not doors', () => {
     const v = placeOpening(placeOpening(inner(), a, b, DOOR, true, null), [3, 2], [3, 3], CURTAIN, false, null);
     const y = paintAllCurtains(v, 'gra', (p) => p === CURTAIN);
-    expect(openingsOf(y).map((o) => [o.product, o.fabric])).toEqual([[DOOR, undefined], [CURTAIN, 'gra']]);
+    expect(openingsOf(y).map((o) => [o.product, o.fabric])).toEqual([
+      [DOOR, undefined],
+      [CURTAIN, 'gra'],
+    ]);
   });
 
   it('on the stand edge always swings into the stand, the pointer only picks the hinge', () => {
     const v = row();
-    const e: [[number, number], [number, number]] = [[2, 4], [3, 4]];
+    const e: [[number, number], [number, number]] = [
+      [2, 4],
+      [3, 4],
+    ];
     const outside = door(placeOpening(v, e[0], e[1], DOOR, true, { x: 2.8, y: 4.5 }));
     const inside = door(placeOpening(v, e[0], e[1], DOOR, true, { x: 2.8, y: 3.5 }));
     const into = doorSwing(v.stand, inside.w, inside.o);
@@ -217,19 +243,43 @@ describe('a door taken away (Bjørn 6.12.2026: as the textile door)', () => {
 
   it('in the middle of a wall: the wall closes', () => {
     const v = put(paintWalls(row(), [1, 2], [4, 2]), [2, 2], [3, 2]);
-    expect(walls(removeOpening(v, idOf(v)))).toEqual([[[1, 2], [4, 2]]]);
+    expect(walls(removeOpening(v, idOf(v)))).toEqual([
+      [
+        [1, 2],
+        [4, 2],
+      ],
+    ]);
   });
   it('at a free end of its wall: it leaves nothing, the wall ends where the door began', () => {
     const v = put(paintWalls(row(), [1, 2], [4, 2]), [3, 2], [4, 2]);
-    expect(walls(removeOpening(v, idOf(v)))).toEqual([[[1, 2], [3, 2]]]);
+    expect(walls(removeOpening(v, idOf(v)))).toEqual([
+      [
+        [1, 2],
+        [3, 2],
+      ],
+    ]);
   });
   it('at an end where another wall meets it (a corner): the wall closes', () => {
     const v = put(paintWalls(paintWalls(row(), [1, 2], [4, 2]), [4, 2], [4, 3]), [3, 2], [4, 2]);
-    expect(walls(removeOpening(v, idOf(v)))).toEqual([[[1, 2], [4, 2]], [[4, 2], [4, 3]]]);
+    expect(walls(removeOpening(v, idOf(v)))).toEqual([
+      [
+        [1, 2],
+        [4, 2],
+      ],
+      [
+        [4, 2],
+        [4, 3],
+      ],
+    ]);
   });
   it('standing on its own: nothing is left', () => {
     const v = put(row(), [2, 2], [3, 2]);
-    expect(walls(v)).toEqual([[[2, 2], [3, 2]]]);
+    expect(walls(v)).toEqual([
+      [
+        [2, 2],
+        [3, 2],
+      ],
+    ]);
     expect(walls(removeOpening(v, idOf(v)))).toEqual([]);
   });
 });

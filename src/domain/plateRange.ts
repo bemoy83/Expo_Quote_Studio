@@ -38,8 +38,7 @@ function fenceSizes(): PlateSize[] {
 }
 
 /** Every set of shelves a counter of height `h` can have (K19). */
-const shelfSets = (h: number): number[][] =>
-  SHELF_HEIGHTS.filter((y) => y < h).reduce<number[][]>((sets, y) => [...sets, ...sets.map((s) => [...s, y])], [[]]);
+const shelfSets = (h: number): number[][] => SHELF_HEIGHTS.filter((y) => y < h).reduce<number[][]>((sets, y) => [...sets, ...sets.map((s) => [...s, y])], [[]]);
 
 function counterSizes(): PlateSize[] {
   const R = RECIPES.counter;

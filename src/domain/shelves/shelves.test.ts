@@ -6,7 +6,21 @@ import { RULES } from '../../rules/rules';
 import { paintWalls } from '../edit';
 import { moduleKey } from '../grid';
 import { shelfBrackets } from './brackets';
-import { addShelf, addShelfRow, addShelfToFelt, addShelvesAbove, copyShelvesNear, dragShelves, feltShelves, fitShelves, moveShelves, penHeight, placeShelves, removeShelves, spreadShelves } from './edit';
+import {
+  addShelf,
+  addShelfRow,
+  addShelfToFelt,
+  addShelvesAbove,
+  copyShelvesNear,
+  dragShelves,
+  feltShelves,
+  fitShelves,
+  moveShelves,
+  penHeight,
+  placeShelves,
+  removeShelves,
+  spreadShelves,
+} from './edit';
 import { addShelfRowToFace, addShelfToFace } from './fill';
 import { clearBetween, highWarning, offRow, shelfBlocked, shelfFaces, shelfHeight, shelfRow, shelvesOf, tooHigh } from './model';
 
@@ -22,8 +36,12 @@ import { feilTekst } from '../../ui/feilTekster';
  *  in each side wall's corner module closes the corners: the back wall's felts 0 and 5 cannot take a shelf (the side
  *  wall cannot carry the 01 rail, Byggeregel H9). Corner shelves themselves: corners.test.ts. */
 const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
-const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
-const ok = <T,>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
+const row = (): Variant =>
+  withOpenings(
+    open(),
+    (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })),
+  );
+const ok = <T>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
   if (typeof r === 'object' && r && 'error' in r) throw new Error(JSON.stringify(r.error));
   return r as Exclude<T, { error: unknown }>;
 };
@@ -107,7 +125,10 @@ describe('placing shelves', () => {
 
   it('one more goes to the next quick pick above, then below (Bjørn 9.11.2026)', () => {
     let v = ok(addShelf(row(), RULES, 'side-back', 2, 1)).v;
-    const ys = () => shelvesOf(v).map((s) => s.y).sort((a, b) => a - b);
+    const ys = () =>
+      shelvesOf(v)
+        .map((s) => s.y)
+        .sort((a, b) => a - b);
     for (let i = 0; i < 4; i++) v = ok(addShelfAbove(v, 'h1')).v;
     expect(ys()).toEqual([0.5, 0.9, 1.3, 1.7, 2.1]);
   });
@@ -119,7 +140,9 @@ describe('placing shelves', () => {
       if ('error' in r) break;
       v = r.v;
     }
-    const ys = shelvesOf(v).map((s) => s.y).sort((a, b) => a - b);
+    const ys = shelvesOf(v)
+      .map((s) => s.y)
+      .sort((a, b) => a - b);
     expect(ys.length).toBeGreaterThan(5);
     expect(ys.slice(1).every((y, i) => clearBetween(RULES, ys[i], y) >= RULES.shelf.gap - 1e-9)).toBe(true);
     expect(Math.max(...ys)).toBeLessThanOrEqual(RULES.shelf.high);
@@ -184,7 +207,7 @@ describe('brackets (Byggeregel H2)', () => {
   });
 });
 
-describe('the work order\'s wall drawings (Byggeregel H8)', () => {
+describe("the work order's wall drawings (Byggeregel H8)", () => {
   it('one per wall face with shelves, each with its own shelves', () => {
     const v0 = paintWalls(row(), [1, 2], [5, 2]);
     const inner = v0.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
@@ -219,23 +242,42 @@ describe('rows (Byggeregel H2, Bjørn 9.11.2026)', () => {
   it('moves as one, all or none', () => {
     const v = rowOf();
     const ids = shelfRow(v, 'h1').map((s) => s.id);
-    expect(at(moveShelves(v, RULES, ids, { dy: 0.4 }))).toEqual([[1, 1.7], [2, 1.7], [3, 1.7], [4, 0.9]]);
+    expect(at(moveShelves(v, RULES, ids, { dy: 0.4 }))).toEqual([
+      [1, 1.7],
+      [2, 1.7],
+      [3, 1.7],
+      [4, 0.9],
+    ]);
     // Two felts on would put the last one in felt 5, by the corner post (H6): refused for the whole row
     expect(moveShelves(v, RULES, ids, { dm: 2 })).toBe(v);
-    expect(at(moveShelves(v, RULES, ids, { dm: 1 }))).toEqual([[2, 1.3], [3, 1.3], [4, 1.3], [4, 0.9]]);
+    expect(at(moveShelves(v, RULES, ids, { dm: 1 }))).toEqual([
+      [2, 1.3],
+      [3, 1.3],
+      [4, 1.3],
+      [4, 0.9],
+    ]);
   });
 
   it('a drag takes the row along, the others keeping their place beside the grabbed one', () => {
     const v = rowOf();
     const ids = shelfRow(v, 'h1').map((s) => s.id);
-    expect(at(dragShelves(v, RULES, 'h2', ids, 2, 1.0))).toEqual([[1, 1], [2, 1], [3, 1], [4, 0.9]]);
+    expect(at(dragShelves(v, RULES, 'h2', ids, 2, 1.0))).toEqual([
+      [1, 1],
+      [2, 1],
+      [3, 1],
+      [4, 0.9],
+    ]);
   });
 
   it('one more for a row is a row, at one height', () => {
     const v = rowOf();
     const r = ok(addShelvesAbove(v, RULES, ['h1', 'h2', 'h3']));
     expect(r.ids).toHaveLength(3);
-    expect(shelfRow(r.v, r.ids[0]).map((s) => [s.module, s.y])).toEqual([[1, 1.7], [2, 1.7], [3, 1.7]]);
+    expect(shelfRow(r.v, r.ids[0]).map((s) => [s.module, s.y])).toEqual([
+      [1, 1.7],
+      [2, 1.7],
+      [3, 1.7],
+    ]);
   });
 
   it('removes the row', () => {
@@ -253,9 +295,16 @@ describe('rows (Byggeregel H2, Bjørn 9.11.2026)', () => {
 describe('spreading a felt evenly (Bjørn 9.11.2026)', () => {
   it('keeps the lowest and highest and gives the ones between the same clear height', () => {
     let v = ok(addShelf(row(), RULES, 'side-back', 2, 1, 0.5)).v;
-    v = { ...v, shelves: [...shelvesOf(v), { id: 'h2', wallId: 'side-back', module: 2, side: 1, y: 0.7 }, { id: 'h3', wallId: 'side-back', module: 2, side: 1, y: 1.7 }] };
+    v = {
+      ...v,
+      shelves: [...shelvesOf(v), { id: 'h2', wallId: 'side-back', module: 2, side: 1, y: 0.7 }, { id: 'h3', wallId: 'side-back', module: 2, side: 1, y: 1.7 }],
+    };
     const s = spreadShelves(v, RULES, ['h2'])!;
-    expect(shelvesOf(s).map((x) => x.y).sort((a, b) => a - b)).toEqual([0.5, 1.1, 1.7]);
+    expect(
+      shelvesOf(s)
+        .map((x) => x.y)
+        .sort((a, b) => a - b),
+    ).toEqual([0.5, 1.1, 1.7]);
   });
 
   it('nothing to spread with fewer than three', () => {
@@ -275,7 +324,10 @@ describe('moving and copying (Bjørn 9.11.2026)', () => {
     const v = twoWalls();
     const inner = v.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
     const r = placeShelves(v, RULES, ['h1', 'h2'], 'h1', { wallId: inner.id, s: -1, module: 1 })!;
-    expect(shelvesOf(r.v).map((x) => [x.wallId, x.module, x.side, x.y])).toEqual([[inner.id, 1, -1, 1.3], [inner.id, 2, -1, 1.3]]);
+    expect(shelvesOf(r.v).map((x) => [x.wallId, x.module, x.side, x.y])).toEqual([
+      [inner.id, 1, -1, 1.3],
+      [inner.id, 2, -1, 1.3],
+    ]);
   });
 
   it('a copy leaves the shelves where they are; none where one of them cannot stand', () => {
@@ -294,7 +346,11 @@ describe('moving and copying (Bjørn 9.11.2026)', () => {
     const all = feltShelves(v, ['h1']);
     expect(all).toEqual(['h1', 'h2']);
     const r = copyShelvesNear(v, RULES, all)!;
-    expect(shelvesOf(r.v).filter((x) => x.module === 3).map((x) => x.y)).toEqual([0.5, 0.9]);
+    expect(
+      shelvesOf(r.v)
+        .filter((x) => x.module === 3)
+        .map((x) => x.y),
+    ).toEqual([0.5, 0.9]);
     // Felts 1–4 can take shelves; after three copies the face is full
     let x = r.v;
     x = copyShelvesNear(x, RULES, all)!.v;
@@ -305,7 +361,11 @@ describe('moving and copying (Bjørn 9.11.2026)', () => {
 
 describe('one more shelf in a felt chosen in the wall drawer (Bjørn 9.11.2026)', () => {
   const add = (v: Variant, m: number) => ok(addShelfToFelt(v, RULES, 'side-back', m, 1));
-  const ys = (v: Variant, m: number) => shelvesOf(v).filter((x) => x.module === m).map((x) => x.y).sort((a, b) => a - b);
+  const ys = (v: Variant, m: number) =>
+    shelvesOf(v)
+      .filter((x) => x.module === m)
+      .map((x) => x.y)
+      .sort((a, b) => a - b);
 
   it('an empty felt: the start height, then the quick picks over, then under', () => {
     let v = row();
@@ -325,47 +385,50 @@ describe('one more shelf in a felt chosen in the wall drawer (Bjørn 9.11.2026)'
 });
 
 describe('filling a whole face from the wall drawer (Bjørn 9.11.2026)', () => {
-  const free = (v: Variant) => [0, 1, 2, 3, 4, 5].filter((m) => !shelfBlocked(v, 'side-back', m, 1))
+  const free = (v: Variant) => [0, 1, 2, 3, 4, 5].filter((m) => !shelfBlocked(v, 'side-back', m, 1));
 
   it('«+ Hylle» goes felt by felt, row by row, until there is no room', () => {
-    let v = row()
-    const n = free(v).length
-    expect(n).toBeGreaterThan(1)
-    for (let i = 0; i < n; i++) v = ok(addShelfToFace(v, RULES, 'side-back', 1)).v
+    let v = row();
+    const n = free(v).length;
+    expect(n).toBeGreaterThan(1);
+    for (let i = 0; i < n; i++) v = ok(addShelfToFace(v, RULES, 'side-back', 1)).v;
     // The first row: every free felt has one, all at the start height
-    expect(new Set(shelvesOf(v).map((x) => x.module)).size).toBe(n)
-    expect(shelvesOf(v).every((x) => x.y === RULES.shelf.start)).toBe(true)
+    expect(new Set(shelvesOf(v).map((x) => x.module)).size).toBe(n);
+    expect(shelvesOf(v).every((x) => x.y === RULES.shelf.start)).toBe(true);
     // The next press starts the next row, and the one after goes on in another felt
-    v = ok(addShelfToFace(v, RULES, 'side-back', 1)).v
-    v = ok(addShelfToFace(v, RULES, 'side-back', 1)).v
-    const second = shelvesOf(v).slice(n)
-    expect(second.every((x) => x.y === 1.7)).toBe(true)
-    expect(new Set(second.map((x) => x.module)).size).toBe(2)
-    let r: ReturnType<typeof addShelfToFace> = { v, id: '' }
-    for (let i = 0; i < 100 && !('error' in r); i++) r = addShelfToFace((v = r.v), RULES, 'side-back', 1)
+    v = ok(addShelfToFace(v, RULES, 'side-back', 1)).v;
+    v = ok(addShelfToFace(v, RULES, 'side-back', 1)).v;
+    const second = shelvesOf(v).slice(n);
+    expect(second.every((x) => x.y === 1.7)).toBe(true);
+    expect(new Set(second.map((x) => x.module)).size).toBe(2);
+    let r: ReturnType<typeof addShelfToFace> = { v, id: '' };
+    for (let i = 0; i < 100 && !('error' in r); i++) r = addShelfToFace((v = r.v), RULES, 'side-back', 1);
     // The one order of H4, as in a felt: the quick picks, then 100, then the 400 mm gaps split (Bjørn 9.11.2026)
-    expect(shelvesOf(v)).toHaveLength(n * 11)
-    const one = shelvesOf(v).filter((x) => x.module === shelvesOf(v)[0].module).map((x) => x.y).sort((a, b) => a - b)
-    expect(one).toEqual([0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1])
-  })
+    expect(shelvesOf(v)).toHaveLength(n * 11);
+    const one = shelvesOf(v)
+      .filter((x) => x.module === shelvesOf(v)[0].module)
+      .map((x) => x.y)
+      .sort((a, b) => a - b);
+    expect(one).toEqual([0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1]);
+  });
 
   it('«+ Hyllerad» puts a row in every free felt, the next press the next height in the order of H4, then no room', () => {
-    let v = row()
-    const n = free(v).length
-    const r1 = ok(addShelfRowToFace(v, RULES, 'side-back', 1))
-    expect(r1.ids).toHaveLength(n)
-    v = r1.v
-    const r2 = ok(addShelfRowToFace(v, RULES, 'side-back', 1))
-    expect(r2.ids).toHaveLength(n)
-    v = r2.v
-    expect(new Set(shelvesOf(v).map((x) => x.y))).toEqual(new Set([1.3, 1.7]))
-    for (let i = 0; i < 3; i++) v = ok(addShelfRowToFace(v, RULES, 'side-back', 1)).v
-    expect(new Set(shelvesOf(v).map((x) => x.y))).toEqual(new Set(RULES.shelf.heights))
+    let v = row();
+    const n = free(v).length;
+    const r1 = ok(addShelfRowToFace(v, RULES, 'side-back', 1));
+    expect(r1.ids).toHaveLength(n);
+    v = r1.v;
+    const r2 = ok(addShelfRowToFace(v, RULES, 'side-back', 1));
+    expect(r2.ids).toHaveLength(n);
+    v = r2.v;
+    expect(new Set(shelvesOf(v).map((x) => x.y))).toEqual(new Set([1.3, 1.7]));
+    for (let i = 0; i < 3; i++) v = ok(addShelfRowToFace(v, RULES, 'side-back', 1)).v;
+    expect(new Set(shelvesOf(v).map((x) => x.y))).toEqual(new Set(RULES.shelf.heights));
     // Then 100, as in a felt, before the gaps are split
-    v = ok(addShelfRowToFace(v, RULES, 'side-back', 1)).v
-    expect(Math.min(...shelvesOf(v).map((x) => x.y))).toBe(RULES.shelf.min)
-    for (let i = 0; i < 5; i++) v = ok(addShelfRowToFace(v, RULES, 'side-back', 1)).v
-    expect(shelvesOf(v)).toHaveLength(n * 11)
-    expect('error' in addShelfRowToFace(v, RULES, 'side-back', 1)).toBe(true)
-  })
-})
+    v = ok(addShelfRowToFace(v, RULES, 'side-back', 1)).v;
+    expect(Math.min(...shelvesOf(v).map((x) => x.y))).toBe(RULES.shelf.min);
+    for (let i = 0; i < 5; i++) v = ok(addShelfRowToFace(v, RULES, 'side-back', 1)).v;
+    expect(shelvesOf(v)).toHaveLength(n * 11);
+    expect('error' in addShelfRowToFace(v, RULES, 'side-back', 1)).toBe(true);
+  });
+});

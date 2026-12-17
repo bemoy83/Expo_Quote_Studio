@@ -51,8 +51,16 @@ describe('Byggeregel X23: hel duk over T', () => {
 
   it('not when the faces differ, nor at a cross', () => {
     const white: Variant = { ...tee, textiles: tee.textiles.map((t) => (t.id === 'r' ? { ...t, b: { fill: 'white' as const } } : t)) };
-    expect(run(white).production.free.flatMap((f) => f.faces).some((x) => x.whole || x.joined)).toBe(false);
+    expect(
+      run(white)
+        .production.free.flatMap((f) => f.faces)
+        .some((x) => x.whole || x.joined),
+    ).toBe(false);
     const cross: Variant = { ...tee, textiles: [...tee.textiles, { id: 'c', from: [3, 2], to: [3, 0.5], posts: ['from'] }] };
-    expect(run(cross).production.free.flatMap((f) => f.faces).some((x) => x.whole || x.joined)).toBe(false);
+    expect(
+      run(cross)
+        .production.free.flatMap((f) => f.faces)
+        .some((x) => x.whole || x.joined),
+    ).toBe(false);
   });
 });

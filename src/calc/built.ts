@@ -83,7 +83,15 @@ export interface BuiltJoint {
 }
 
 /** What is built, from `v` the stand as built (calc/context.ts: `asBuilt`), its modules, production and beams. */
-export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Production, lift: BeamLift, laid: Pick<BeamLayout, 'segments' | 'posts'>, curtain: (product: string) => boolean): Built {
+export function builtOf(
+  v: Variant,
+  rules: Rules,
+  mods: BuiltModule[],
+  prod: Production,
+  lift: BeamLift,
+  laid: Pick<BeamLayout, 'segments' | 'posts'>,
+  curtain: (product: string) => boolean,
+): Built {
   const { segments } = laid;
   const H = wallHeight();
   const wallTop = new Map<string, number>();
@@ -102,7 +110,20 @@ export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Pro
   const lifted = lift.segments.size ? H + lift.length / 1000 : H;
   const top = Math.max(H, lifted, ...wallTop.values(), ...textileTop.values());
   const pieces = beamPieces(v, rules, segments, lift);
-  return { mods, wallPosts: wallPosts(mods, laid.posts.values()), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules), sections: new Map(mods.map((m) => [m.key, moduleSection(m, curtain)])), standard: wallSection(standardPost(), standardPost()), textiles: v.textiles };
+  return {
+    mods,
+    wallPosts: wallPosts(mods, laid.posts.values()),
+    wallTop,
+    textileTop,
+    roomTop,
+    top,
+    ...pieces,
+    liftPieces: liftPieces(rules, mods, segments, lift),
+    ...placedBrackets(v, rules),
+    sections: new Map(mods.map((m) => [m.key, moduleSection(m, curtain)])),
+    standard: wallSection(standardPost(), standardPost()),
+    textiles: v.textiles,
+  };
 }
 
 /** Half a metre of takdrager, centres, m (Byggeregel T18). */
@@ -129,7 +150,8 @@ function beamPieces(v: Variant, rules: Rules, segments: readonly BeamSegment[], 
     const dir: Point = [(s.to[0] - s.from[0]) / L, (s.to[1] - s.from[1]) / L];
     // The joint is on a whole-metre line: the half metre at whichever end leaves it there, the to end when both do
     const at = (d: number): Point => [s.from[0] + dir[0] * d, s.from[1] + dir[1] * d];
-    const onMetre = (p: Point) => Math.abs(p[0] * Math.abs(dir[0]) + p[1] * Math.abs(dir[1]) - Math.round(p[0] * Math.abs(dir[0]) + p[1] * Math.abs(dir[1]))) < EPS;
+    const onMetre = (p: Point) =>
+      Math.abs(p[0] * Math.abs(dir[0]) + p[1] * Math.abs(dir[1]) - Math.round(p[0] * Math.abs(dir[0]) + p[1] * Math.abs(dir[1]))) < EPS;
     const j = onMetre(at(whole)) || !onMetre(at(HALF)) ? at(whole) : at(HALF);
     piece(s.from, j);
     piece(j, s.to);

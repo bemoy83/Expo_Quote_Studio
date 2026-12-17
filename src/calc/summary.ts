@@ -32,13 +32,19 @@ export function summary(c: CalcContext, lines: CalcLine[], organiserLines: CalcL
   const knownSum = known.reduce((a, l) => a + l.sum, 0);
   // Once per quote, not per line or frame (Bjørn 7.11.2026: three motifs get one start, one picking, one delivery)
   const printed = c.prod.pieces.some((p) => p.fill === 'print') || c.prod.free.some((f) => f.faces.some((x) => x.fill === 'print'));
-  const order = lines.length ? c.pricing.orderCosts.filter((o) => o.when !== 'trykk' || printed).map(({ id, name, cost, minutes }) => ({ id, name, cost, ...(minutes ? { minutes } : {}) })) : [];
+  const order = lines.length
+    ? c.pricing.orderCosts
+        .filter((o) => o.when !== 'trykk' || printed)
+        .map(({ id, name, cost, minutes }) => ({ id, name, cost, ...(minutes ? { minutes } : {}) }))
+    : [];
   const lift = liftCost(lines, c.pricing.height);
   if (lift) order.push(lift);
   const knownCost = known.reduce((a, l) => a + l.cost!, 0) + order.reduce((a, o) => a + o.cost, 0);
   const { floor, floorTotal } = floorAreas(v);
   // The takdrager as laid, the lifted ones marked (calc/beams/beamLift.ts)
-  const laid = c.lift.segments.size ? { ...beams.all, segments: beams.all.segments.map((s) => (c.lift.segments.has(s) ? { ...s, lifted: true as const } : s)) } : beams.all;
+  const laid = c.lift.segments.size
+    ? { ...beams.all, segments: beams.all.segments.map((s) => (c.lift.segments.has(s) ? { ...s, lifted: true as const } : s)) }
+    : beams.all;
   const foil = foilAreas(c);
 
   // Metres of wall: a shorter module (Byggeregel V1) counts its length

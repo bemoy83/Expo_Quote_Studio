@@ -48,7 +48,10 @@ export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: End): boolean {
   const out = end === 'to' ? 1 : -1;
   for (const m of builtModules(v)) {
     if (m.wallId === w.id) continue;
-    for (const [a, b] of [[m.a, m.b], [m.b, m.a]] as const) {
+    for (const [a, b] of [
+      [m.a, m.b],
+      [m.b, m.a],
+    ] as const) {
       if (Math.abs(a[0] - p[0]) > EPS || Math.abs(a[1] - p[1]) > EPS) continue;
       const ux = b[0] - a[0];
       const uy = b[1] - a[1];
@@ -93,7 +96,8 @@ export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: En
     const u0 = along(m.a);
     const u1 = along(m.b);
     // Crosses (or touches) the frame's centre line, past the end
-    if (Math.min(a0, a1) > rules.textile.depth / 2 + rules.wall.post / 2 - EPS || Math.max(a0, a1) < -(rules.textile.depth / 2 + rules.wall.post / 2) + EPS) continue;
+    if (Math.min(a0, a1) > rules.textile.depth / 2 + rules.wall.post / 2 - EPS || Math.max(a0, a1) < -(rules.textile.depth / 2 + rules.wall.post / 2) + EPS)
+      continue;
     const u = Math.abs(u1 - u0) < EPS ? u0 : null;
     if (u === null) continue;
     const past = end === 'to' ? u - L : -u;
@@ -231,7 +235,13 @@ export function supportsNeeded(rules: Rules, len: number): number {
  * rule (X2): at least `min` (supportsNeeded) with a 92LTX corner counting as one, none more than `maxGap` apart, and a
  * free end no more than `maxEnd` past the outermost one.
  */
-export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: PerEnd<boolean> = { from: false, to: false }, min = RECIPES.textileFrame.wall.fixing.support.min): Feil | null {
+export function fixingProblem(
+  fixings: readonly Fixing[],
+  f0: number,
+  f1: number,
+  held: PerEnd<boolean> = { from: false, to: false },
+  min = RECIPES.textileFrame.wall.fixing.support.min,
+): Feil | null {
   const rule = RECIPES.textileFrame.wall.fixing.support;
   const all = [...(held.from ? [f0] : []), ...fixings.map((x) => x.at), ...(held.to ? [f1] : [])].sort((a, b) => a - b);
   if (all.length < min) return feil('feste-for-få-stolper');
@@ -266,7 +276,6 @@ export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixe
   const best = fit.reduce((b, x) => (Math.abs(x - want) < Math.abs(b - want) ? x : b));
   return r3(fixed + out * (best + gap));
 }
-
 
 /** Byggeregel X9 with Fin: the point of the stand's 500 grid nearest `u` on wall w, the grid the pen shows (Bjørn
  *  29.11.2026: the pen draws what it shows), inside the wall: on a wall that starts on 250 a step in from its end. */

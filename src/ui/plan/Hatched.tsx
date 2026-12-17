@@ -1,10 +1,10 @@
 // Waste drawn hatched in the carpet drawer: the strip of roll cut off a lane narrower than the roll (the plan uses its
 // own screen-pixel hatch, Offcut in layers/FloorLayer.tsx). Each one has its own pattern id, so
 // several drawings on the page never share one.
-import { useId } from 'react'
+import { useId } from 'react';
 
 export function Hatched({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-  const id = `hatch${useId().replace(/:/g, '')}`
+  const id = `hatch${useId().replace(/:/g, '')}`;
   return (
     <g pointerEvents="none">
       <defs>
@@ -15,5 +15,5 @@ export function Hatched({ x, y, width, height }: { x: number; y: number; width: 
       </defs>
       <rect x={x} y={y} width={width} height={height} fill={`url(#${id})`} />
     </g>
-  )
+  );
 }

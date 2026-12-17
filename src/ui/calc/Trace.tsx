@@ -1,30 +1,33 @@
 // «Slik er det regnet»: a kalkyle line opened up. Every number comes from what the cost engine returned with the cost
 // (PriceItem.trace, src/cost/items.ts), never from a text that describes it, so the explanation cannot drift from the
 // sum. Where a number lives in the kostgrunnlag is named after it. docs/kostmodell.md.
-import { Fragment } from 'react'
-import type { CalcLine } from '../../calc/types'
-import type { TraceHow, TraceRow } from '../../cost/items'
-import { catalogOwn } from '../../pricing/data'
-import { fmt, kr } from '../format'
-import { showInBasis } from '../nav'
-import { useGrunnlag } from '../grunnlag'
+import { Fragment } from 'react';
+import type { CalcLine } from '../../calc/types';
+import type { TraceHow, TraceRow } from '../../cost/items';
+import { catalogOwn } from '../../pricing/data';
+import { fmt, kr } from '../format';
+import { showInBasis } from '../nav';
+import { useGrunnlag } from '../grunnlag';
 
-const pct = (x: number) => `${fmt(x * 100, 1)} %`
-const k2 = (x: number) => fmt(x, 2)
-const DG_NAME = { utleie: 'utleie', arbeid: 'arbeid', salg: 'salg' } as const
+const pct = (x: number) => `${fmt(x * 100, 1)} %`;
+const k2 = (x: number) => fmt(x, 2);
+const DG_NAME = { utleie: 'utleie', arbeid: 'arbeid', salg: 'salg' } as const;
 
 function howText(h: TraceHow): string {
   if (h.kind === 'owned') {
     // The rest of the year's cost, shown only where it is set: residual value, upkeep and storage
-    const wear = h.residual ? `(1 − restverdi ${pct(h.residual)}) / ${fmt(h.lifetimeYears)} år` : `1 / ${fmt(h.lifetimeYears)} år`
-    const interest = h.residual ? `rente ${pct(h.interest)} × (1 + ${pct(h.residual)}) / 2` : `rente ${pct(h.interest)} / 2`
-    const more = [h.upkeep ? `vedlikehold ${pct(h.upkeep)}` : '', h.storage ? `lager ${pct(h.storage)}` : ''].filter(Boolean).map((x) => ` + ${x}`).join('')
-    return `innkjøp i dag ${k2(h.buy)} kr × ((${wear} + ${interest}${more}) / ${fmt(h.usesPerYear)} bruk i året + tap ${pct(h.lossPerUse)})`
+    const wear = h.residual ? `(1 − restverdi ${pct(h.residual)}) / ${fmt(h.lifetimeYears)} år` : `1 / ${fmt(h.lifetimeYears)} år`;
+    const interest = h.residual ? `rente ${pct(h.interest)} × (1 + ${pct(h.residual)}) / 2` : `rente ${pct(h.interest)} / 2`;
+    const more = [h.upkeep ? `vedlikehold ${pct(h.upkeep)}` : '', h.storage ? `lager ${pct(h.storage)}` : '']
+      .filter(Boolean)
+      .map((x) => ` + ${x}`)
+      .join('');
+    return `innkjøp i dag ${k2(h.buy)} kr × ((${wear} + ${interest}${more}) / ${fmt(h.usesPerYear)} bruk i året + tap ${pct(h.lossPerUse)})`;
   }
-  if (h.kind === 'bought') return `innkjøp i dag ${k2(h.buy)} kr × (1 + svinn ${pct(h.waste)})`
-  if (h.kind === 'cut') return `innkjøp i dag ${k2(h.buy)} kr × (1 + svinn ${pct(h.waste)}) × (1 − gjenbruk ${pct(h.reuse)})`
-  const billable = h.billableShare !== 1 ? `, / fakturerbar andel ${pct(h.billableShare)}` : ''
-  return `timekost ${k2(h.hourly)} kr/t (${k2(h.baseRate)} i ${h.baseYear}${h.fromWage ? ' fra timelønn' : ''}, lønnsindeks til ${h.year}${billable}) / 60`
+  if (h.kind === 'bought') return `innkjøp i dag ${k2(h.buy)} kr × (1 + svinn ${pct(h.waste)})`;
+  if (h.kind === 'cut') return `innkjøp i dag ${k2(h.buy)} kr × (1 + svinn ${pct(h.waste)}) × (1 − gjenbruk ${pct(h.reuse)})`;
+  const billable = h.billableShare !== 1 ? `, / fakturerbar andel ${pct(h.billableShare)}` : '';
+  return `timekost ${k2(h.hourly)} kr/t (${k2(h.baseRate)} i ${h.baseYear}${h.fromWage ? ' fra timelønn' : ''}, lønnsindeks til ${h.year}${billable}) / 60`;
 }
 
 function Row({ r }: { r: TraceRow }) {
@@ -46,22 +49,22 @@ function Row({ r }: { r: TraceRow }) {
         ))}
       </span>
     </div>
-  )
+  );
 }
 
 /** The explanation under a kalkyle line. */
 export function LineTrace({ l }: { l: CalcLine }) {
-  const { idx, pricing } = useGrunnlag()
-  const uses = l.uses ?? []
-  const hit = idx.byArtnr.get(l.artnr)
-  const own = hit ? catalogOwn(pricing, hit.product, hit.variant) : {}
-  const share = hit && own.cost !== undefined && hit.variant.cost === undefined && hit.variant.price ? own.cost / hit.variant.price : null
+  const { idx, pricing } = useGrunnlag();
+  const uses = l.uses ?? [];
+  const hit = idx.byArtnr.get(l.artnr);
+  const own = hit ? catalogOwn(pricing, hit.product, hit.variant) : {};
+  const share = hit && own.cost !== undefined && hit.variant.cost === undefined && hit.variant.price ? own.cost / hit.variant.price : null;
   return (
     <div className="trace">
       <div className="tr-head">Slik er det regnet</div>
       {uses.map((u) => {
-        const it = pricing.items.get(u.id)
-        const m = pricing.missing.find((x) => x.id === u.id)
+        const it = pricing.items.get(u.id);
+        const m = pricing.missing.find((x) => x.id === u.id);
         if (!it)
           return (
             <div key={u.id} className="tr-item">
@@ -70,8 +73,8 @@ export function LineTrace({ l }: { l: CalcLine }) {
                 {fmt(u.qty, 2)} · uten kost: {m?.parts.length ? `mangler pris på ${m.parts.join(', ')}` : 'ingen oppskrift i kostgrunnlaget'}
               </span>
             </div>
-          )
-        const t = it.trace
+          );
+        const t = it.trace;
         return (
           <div key={u.id} className="tr-item">
             <span className="n">{it.name}</span>
@@ -100,7 +103,7 @@ export function LineTrace({ l }: { l: CalcLine }) {
               </>
             )}
           </div>
-        )
+        );
       })}
       {!uses.length && l.cost !== null && (
         <div className="tr-item">
@@ -120,5 +123,5 @@ export function LineTrace({ l }: { l: CalcLine }) {
         </span>
       </div>
     </div>
-  )
+  );
 }

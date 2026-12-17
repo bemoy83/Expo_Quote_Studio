@@ -2,20 +2,20 @@
 // at the bottom, undo and redo on their own pill to the left. Over the active tool: its quick picks. A short stripe under
 // Flex, Gulv and Disker shows the colour they draw with. Over the quick picks: the price change of an edit made outside the
 // plan (PriceChangePill).
-import type { LucideIcon } from 'lucide-react'
-import { Armchair, BrickWall, Eraser, Frame, Grid2x2, Image, Library, MousePointer2, Redo2, Store, Undo2 } from 'lucide-react'
-import type { ReactNode } from 'react'
-import type { DockTool } from '../tools'
-import { PriceChangePill } from './PriceChangePill'
-import type { PriceChange } from './usePriceChange'
+import type { LucideIcon } from 'lucide-react';
+import { Armchair, BrickWall, Eraser, Frame, Grid2x2, Image, Library, MousePointer2, Redo2, Store, Undo2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import type { DockTool } from '../tools';
+import { PriceChangePill } from './PriceChangePill';
+import type { PriceChange } from './usePriceChange';
 
 interface ToolDef {
-  id: DockTool
-  name: string
+  id: DockTool;
+  name: string;
   /** What it does, under the name in the name pill. */
-  more: string
-  key: string
-  icon: LucideIcon
+  more: string;
+  key: string;
+  icon: LucideIcon;
 }
 
 const DOCK_TOOLS: ToolDef[] = [
@@ -28,7 +28,7 @@ const DOCK_TOOLS: ToolDef[] = [
   { id: 'podium', name: 'Disker og podier', more: 'standarddisker og disker bygget på stedet', key: 'D', icon: Store },
   { id: 'object', name: 'Møbel', more: 'plasser møbler på standen', key: 'M', icon: Armchair },
   { id: 'erase', name: 'Tøm', more: 'fjern det du peker på', key: 'E', icon: Eraser },
-]
+];
 
 export function ToolDock({
   tools,
@@ -43,19 +43,19 @@ export function ToolDock({
   children,
 }: {
   /** False in 3D: the tools draw in the plan only, so 3D gets undo and redo alone. */
-  tools: boolean
-  active: DockTool
-  onTool: (t: DockTool) => void
+  tools: boolean;
+  active: DockTool;
+  onTool: (t: DockTool) => void;
   /** Colour each tool draws with (wall RAL, floor colour, counter RAL). */
-  stripes: Partial<Record<DockTool, string | undefined>>
-  canUndo: boolean
-  canRedo: boolean
-  onUndo: () => void
-  onRedo: () => void
+  stripes: Partial<Record<DockTool, string | undefined>>;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
   /** Change in the exhibitor's sum (usePriceChange) when it did not come from drawing in the plan; null hides it. */
-  change: PriceChange | null
+  change: PriceChange | null;
   /** The active tool's quick picks (QuickPicks). */
-  children?: ReactNode
+  children?: ReactNode;
 }) {
   return (
     <div className="dock">
@@ -73,8 +73,8 @@ export function ToolDock({
         {tools && (
           <div className="dock-pill dock-tools" role="toolbar" aria-label="Verktøy">
             {DOCK_TOOLS.map((t) => {
-              const on = active === t.id
-              const stripe = stripes[t.id]
+              const on = active === t.id;
+              const stripe = stripes[t.id];
               return (
                 <button
                   key={t.id}
@@ -88,12 +88,11 @@ export function ToolDock({
                   <t.icon size={19} />
                   {stripe && <i className="dock-stripe" style={{ background: stripe }} />}
                 </button>
-              )
+              );
             })}
           </div>
         )}
       </div>
     </div>
-  )
+  );
 }
-

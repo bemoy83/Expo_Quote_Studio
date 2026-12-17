@@ -20,7 +20,6 @@ import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
 import { dirOf, dot, EPS, leftOf, samePoint } from './geom';
 import { feil, type Feil } from './result';
 
-
 export const openingById = (v: Variant, id: string | undefined): Opening | undefined => (id ? openingsOf(v).find((o) => o.id === id) : undefined);
 
 /** The end of the module the leaf hangs on (`a`), the other end (`b`) and the direction from hinge to free edge. */
@@ -67,11 +66,24 @@ export function moveOpening(v: Variant, id: string, key: string): Variant {
       hinge = undefined;
     }
   }
-  const next: Opening = { ...rest, wallId: m.wallId, module: m.index, ...(swing === undefined || swing === 1 ? {} : { swing }), ...(hinge === -1 ? { hinge } : {}) };
-  return withOpenings(v, openingsOf(v).map((x) => (x.id === id ? next : x)));
+  const next: Opening = {
+    ...rest,
+    wallId: m.wallId,
+    module: m.index,
+    ...(swing === undefined || swing === 1 ? {} : { swing }),
+    ...(hinge === -1 ? { hinge } : {}),
+  };
+  return withOpenings(
+    v,
+    openingsOf(v).map((x) => (x.id === id ? next : x)),
+  );
 }
 
-const update = (v: Variant, id: string, fn: (o: Opening) => Opening): Variant => withOpenings(v, openingsOf(v).map((o) => (o.id === id ? fn(o) : o)));
+const update = (v: Variant, id: string, fn: (o: Opening) => Opening): Variant =>
+  withOpenings(
+    v,
+    openingsOf(v).map((o) => (o.id === id ? fn(o) : o)),
+  );
 
 /** Door ↔ curtain on the same module. The colour stays, so a door turned back keeps it. */
 export const setOpeningProduct = (v: Variant, id: string, product: string): Variant =>
@@ -96,7 +108,9 @@ export const setCurtainFabric = (v: Variant, id: string, fabric: string): Varian
 
 /** The wall tool's bucket with a curtain in hand: every curtain in this colour. */
 export function paintAllCurtains(v: Variant, fabric: string, isCurtain: (product: string) => boolean): Variant {
-  return openingsOf(v).filter((o) => isCurtain(o.product)).reduce((x, o) => setCurtainFabric(x, o.id, fabric), v);
+  return openingsOf(v)
+    .filter((o) => isCurtain(o.product))
+    .reduce((x, o) => setCurtainFabric(x, o.id, fabric), v);
 }
 
 /** The face of its wall a door is first seen from: a room's outside, otherwise the side the leaf swings to. */
@@ -121,8 +135,15 @@ export function removeOpening(v: Variant, id: string): Variant {
   if (!w || isStandWall(w) || openingRoom(v, o)) return rest;
   const [a, b] = moduleEnds(w, o.module);
   if (held(v, w, a) && held(v, w, b)) return rest;
-  const parts = splitWall(w, (i) => i !== o.module, v.walls.map((x) => x.id));
-  return replaceWalls(rest, v.walls.flatMap((x) => (x.id === w.id ? parts : [x])));
+  const parts = splitWall(
+    w,
+    (i) => i !== o.module,
+    v.walls.map((x) => x.id),
+  );
+  return replaceWalls(
+    rest,
+    v.walls.flatMap((x) => (x.id === w.id ? parts : [x])),
+  );
 }
 
 /** Something stands on point p of a door in wall w: w goes on past it, or another wall or a textile wall reaches it. */
@@ -212,8 +233,18 @@ export function setOpening(v: Variant, key: string, product: string | null): Var
   if (!product) return mod.opening ? withOpenings(v, others) : v;
   if (!doorAllowed(v, mod.a, mod.b)) return v;
   if (mod.opening?.product === product) return v;
-  const id = mod.opening?.id ?? nextId(openingsOf(v).map((o) => o.id), 'o');
-  const swing = mod.opening?.swing ?? defaultSwing(v.stand, v.walls.find((w) => w.id === mod.wallId)!);
+  const id =
+    mod.opening?.id ??
+    nextId(
+      openingsOf(v).map((o) => o.id),
+      'o',
+    );
+  const swing =
+    mod.opening?.swing ??
+    defaultSwing(
+      v.stand,
+      v.walls.find((w) => w.id === mod.wallId)!,
+    );
   return withOpenings(v, [...others, { id, wallId: mod.wallId, module: mod.index, product, ...(swing === 1 ? {} : { swing }) }]);
 }
 
@@ -266,7 +297,10 @@ function wallUnder(v: Variant, a: Point, b: Point): { w: Wall; t: number } | nul
 function insertOpening(v: Variant, a: Point, b: Point, product: string): Variant {
   const on = wallUnder(v, a, b);
   if (!on || alongBlocked(v, on.w, on.t)) return v;
-  const id = nextId(openingsOf(v).map((o) => o.id), 'o');
+  const id = nextId(
+    openingsOf(v).map((o) => o.id),
+    'o',
+  );
   const swing = defaultSwing(v.stand, on.w);
   const opening: Opening = { id, wallId: on.w.id, module: 0, product, ...(swing === 1 ? {} : { swing }) };
   return replaceWalls(v, v.walls, [{ opening, wallId: on.w.id, at: on.t }]);
@@ -406,7 +440,6 @@ export function swingBlocked(v: Variant, a: Point, b: Point, floor?: FloorBoxes)
   return swingFree(v, a, b, 1, floor) || swingFree(v, a, b, -1, floor) ? null : feil('dør-slagrom');
 }
 
-
 /** Doors whose side lost its free floor swing the other way where that is free (D7). `swings`: the product is a door. */
 export function settleSwings(v: Variant, swings: (product: string) => boolean, floor?: FloorBoxes): Variant {
   let out = v;
@@ -520,7 +553,10 @@ function aimOpening(v: Variant, a: Point, b: Point, product: string, door: boole
   const { swing: _s, hinge: _h, ...rest } = o;
   const keepSwing = isPerimeterWall(next.stand, w) ? o.swing : aim.swing === -1 || aim.swing !== defaultSwing(next.stand, w) ? aim.swing : undefined;
   const turned: Opening = { ...rest, ...(keepSwing === undefined ? {} : { swing: keepSwing }), ...(aim.hinge === -1 ? { hinge: -1 as const } : {}) };
-  return withOpenings(next, openingsOf(next).map((x) => (x.id === o.id ? turned : x)));
+  return withOpenings(
+    next,
+    openingsOf(next).map((x) => (x.id === o.id ? turned : x)),
+  );
 }
 
 /**

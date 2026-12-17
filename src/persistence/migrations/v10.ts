@@ -40,10 +40,13 @@ export function roomsOf(x: V10): Variant {
   // A room side's faces without a side of their own looked out of the room (−1 on every side), its doors swung out of
   // it, or into the stand on its edge
   const out = (w: V10Wall): 1 | -1 => (isPerimeterWall(x.stand, w) ? 1 : -1);
-  const doorsFixed = withOpenings(old, openingsOf(old).map((o) => {
-    const w = x.walls.find((y) => y.id === o.wallId);
-    return o.swing || !w ? o : { ...o, swing: w.room ? out(w) : defaultSwing(x.stand, w) };
-  }));
+  const doorsFixed = withOpenings(
+    old,
+    openingsOf(old).map((o) => {
+      const w = x.walls.find((y) => y.id === o.wallId);
+      return o.swing || !w ? o : { ...o, swing: w.room ? out(w) : defaultSwing(x.stand, w) };
+    }),
+  );
   const sided = <T extends { wallId: string; side?: 1 | -1 }>(list: T[]): T[] =>
     list.map((f) => {
       const w = x.walls.find((y) => y.id === f.wallId);
@@ -54,7 +57,12 @@ export function roomsOf(x: V10): Variant {
     const w = x.walls.find((y) => y.id === (t as { wallId: string }).wallId);
     return 'side' in t && t.side ? t : w?.room ? { ...t, side: -1 as const } : t;
   });
-  const before: Variant = { ...doorsFixed, foils: sided(x.foils), ...(x.shelves ? { shelves: sided(x.shelves) } : {}), textiles: textiles as Variant['textiles'] };
+  const before: Variant = {
+    ...doorsFixed,
+    foils: sided(x.foils),
+    ...(x.shelves ? { shelves: sided(x.shelves) } : {}),
+    textiles: textiles as Variant['textiles'],
+  };
   // The modules each room side builds: not one an earlier wall has, not one erased
   const taken = new Set(x.walls.filter((w) => !own(w)).flatMap((w) => wallModules(w).map((m) => m.key)));
   const ids = x.walls.filter((w) => !own(w)).map((w) => w.id);
@@ -68,7 +76,13 @@ export function roomsOf(x: V10): Variant {
     mods.forEach((m, i) => built[i] && taken.add(m.key));
     for (const [i, e] of runs(mods.length, (t) => built[t])) {
       const id = nextId([...ids, ...parts.map((p) => p.id)], 'w');
-      parts.push({ id, from: pointAlong(w, moduleStart(w, i)), to: pointAlong(w, moduleEnd(w, e - 1)), ...(r?.plate ? { plate: r.plate } : {}), ...(top ? { top } : {}) });
+      parts.push({
+        id,
+        from: pointAlong(w, moduleStart(w, i)),
+        to: pointAlong(w, moduleEnd(w, e - 1)),
+        ...(r?.plate ? { plate: r.plate } : {}),
+        ...(top ? { top } : {}),
+      });
     }
   }
   const plain = x.walls.filter((w) => !own(w)).map(({ room: _r, ...w }) => w as Wall);

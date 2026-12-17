@@ -71,7 +71,13 @@ function doorFrame(r: TextileFrameRecipe, pos: string, W: number, H: number, bot
 }
 
 /** Byggeregel X21: every built textile door: both jambs there (a door with one jamb only is not built). */
-export function doorBuilds(v: Variant, r: TextileFrameRecipe, s: InFrameParams, customer: string, d: TextileDoorRecipe = RECIPES.textileDoor): TextileDoorBuild[] {
+export function doorBuilds(
+  v: Variant,
+  r: TextileFrameRecipe,
+  s: InFrameParams,
+  customer: string,
+  d: TextileDoorRecipe = RECIPES.textileDoor,
+): TextileDoorBuild[] {
   return textileDoors(v).flatMap((x) => {
     if (!doorBuilt(x)) return [];
     // A section of its own (Bjørn 8.12.2026), numbered TD1, TD2 …, with its own height (Bjørn 16.12.2026)

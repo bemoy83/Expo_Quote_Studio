@@ -48,7 +48,8 @@ export function counterInserts(v: Variant, ctx: Pick<PlaceContext, 'footprint' |
 }
 
 /** Whether a counter stands over a foot plate (K23): then it is always on inserts. */
-export const overPlate = (ctx: Pick<PlaceContext, 'footprint'>, o: PlacedObject, plates: readonly PlanRect[]) => objectBoxes(ctx, o).some((b) => plates.some((p) => overlaps(b, p)));
+export const overPlate = (ctx: Pick<PlaceContext, 'footprint'>, o: PlacedObject, plates: readonly PlanRect[]) =>
+  objectBoxes(ctx, o).some((b) => plates.some((p) => overlaps(b, p)));
 
 /** A counter on inserts 700 where no plate is under it too, or not (K23). */
 export function setCounterInserts(v: Variant, id: ObjectId, on: boolean): Variant {
@@ -66,7 +67,8 @@ export function setCounterInserts(v: Variant, id: ObjectId, on: boolean): Varian
 export function frontRot(v: Variant, a: Point, horizontal: boolean): number {
   const open = openSides(v.stand);
   const [lo, hi, d, size] = horizontal ? (['back', 'front', a[1], v.stand.depth] as const) : (['left', 'right', a[0], v.stand.width] as const);
-  const toHi = open.includes(hi) && !open.includes(lo) ? true : open.includes(lo) && !open.includes(hi) ? false : open.includes(hi) ? d >= size / 2 : d < size / 2;
+  const toHi =
+    open.includes(hi) && !open.includes(lo) ? true : open.includes(lo) && !open.includes(hi) ? false : open.includes(hi) ? d >= size / 2 : d < size / 2;
   if (horizontal) return toHi ? 0 : 180;
   return toHi ? 270 : 90;
 }

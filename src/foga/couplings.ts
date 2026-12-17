@@ -6,15 +6,15 @@
 // a 292 two, one in each outer chamber.
 
 /** Where a coupling sits or what it locks into. */
-export type Seat = 'channel' | 'end' | 'tube' | 'through' | 'floor'
+export type Seat = 'channel' | 'end' | 'tube' | 'through' | 'floor';
 
 export interface Coupling {
   /** Where it sits in the part that carries it. */
-  sits: Seat
+  sits: Seat;
   /** What it locks into on the part it joins. */
-  locks: Seat
+  locks: Seat;
   /** What it is for, in a few words. */
-  joins: string
+  joins: string;
 }
 
 /** The couplings the app builds with (Foga's own, foga/parts.ts, and the few that are not Foga's). */
@@ -38,15 +38,15 @@ export const COUPLINGS = {
   // Foot: insert in the centre tube with a set screw to the floor; pin from a foot plate up into the centre tube
   '700': { sits: 'tube', locks: 'floor', joins: 'fotinnsats i midtrøret' },
   '795': { sits: 'floor', locks: 'tube', joins: 'stolpefeste fra fotplate i midtrøret' },
-} as const satisfies Record<string, Coupling>
+} as const satisfies Record<string, Coupling>;
 
 /** The chambers at a profile's end that each take a coupling (600): one in the centre tube, two in a 292's outer
  *  chambers (measured 6.11.2026). A profile not here takes none: asking for its couplings is a mistake. */
-const END_SEATS: Partial<Record<string, number>> = { '90': 1, '91': 1, '91F': 1, '91FF': 1, '92': 1, '93': 1, '94': 1, '292': 2 }
+const END_SEATS: Partial<Record<string, number>> = { '90': 1, '91': 1, '91F': 1, '91FF': 1, '92': 1, '93': 1, '94': 1, '292': 2 };
 
 /** How many end couplings one end of `profile` takes. */
 export function endSeats(profile: string): number {
-  const n = END_SEATS[profile]
-  if (n === undefined) throw new Error(`Profil ${profile} tar ingen kobling i enden`)
-  return n
+  const n = END_SEATS[profile];
+  if (n === undefined) throw new Error(`Profil ${profile} tar ingen kobling i enden`);
+  return n;
 }

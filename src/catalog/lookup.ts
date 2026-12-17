@@ -39,7 +39,8 @@ export const productWith = (products: readonly Product[], artnr: string | undefi
 export const shortName = (p: Pick<Product, 'name' | 'short'>): string => p.short?.trim() || p.name;
 
 /** The fabric colour `key` of a product, else its first (the default). */
-export const fabricOf = (p: Pick<Product, 'fabrics'> | undefined, key?: string): Fabric | undefined => p?.fabrics?.find((f) => f.key === key) ?? p?.fabrics?.[0];
+export const fabricOf = (p: Pick<Product, 'fabrics'> | undefined, key?: string): Fabric | undefined =>
+  p?.fabrics?.find((f) => f.key === key) ?? p?.fabrics?.[0];
 
 /** Context for placing objects: footprints, which openings swing, which products are counters. */
 export function placeContext(rules: Rules, c: Catalog): PlaceContext {

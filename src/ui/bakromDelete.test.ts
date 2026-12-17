@@ -27,7 +27,12 @@ it.each([
 ])('deleting %s inside the bakrom leaves %s where it is, no longer filling the wall', (inside, outside) => {
   const after = editResult(v, (x) => removeTextile(x, inside), undefined);
   const was = v.textiles.find((t) => t.id === outside)!;
-  expect(after.textiles.map((t) => t.id).sort()).toEqual(v.textiles.map((t) => t.id).filter((id) => id !== inside).sort());
+  expect(after.textiles.map((t) => t.id).sort()).toEqual(
+    v.textiles
+      .map((t) => t.id)
+      .filter((id) => id !== inside)
+      .sort(),
+  );
   expect(after.textiles.find((t) => t.id === outside)).toEqual({ id: outside, from: was.from, to: was.to });
   expect(after.rooms).toHaveLength(1);
 });

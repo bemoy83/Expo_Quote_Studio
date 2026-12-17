@@ -157,7 +157,11 @@ export const neighbourDistance = (rules: Rules) => `${String(rules.neighbour.dis
  * customer's side changed (Bjørn 28.11.2026). Each → the colour of that second plate.
  */
 export function backToBack(v: Variant, rules: Rules, mods: readonly BuiltModule[], neutralRal: string): Map<BuiltModule, string> {
-  const walls = new Set(neighbourNotes(v, rules).filter((n) => n.kind === 'wall').map((n) => n.id));
+  const walls = new Set(
+    neighbourNotes(v, rules)
+      .filter((n) => n.kind === 'wall')
+      .map((n) => n.id),
+  );
   return new Map(mods.filter((m) => m.raise && walls.has(m.wallId) && m.raise.ral !== neutralRal).map((m) => [m, neutralRal]));
 }
 

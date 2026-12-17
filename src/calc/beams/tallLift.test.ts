@@ -104,7 +104,9 @@ describe('Byggeregel T19: a stand-wall beam taken away', () => {
 describe('Byggeregel T19: the hint', () => {
   it('says the beam goes, with the 3 m rule, and when it is lifted higher', () => {
     const at = (h: number) => variant(ROW, { innerBeams: drawn, textiles: [free('f1', [2, 2], [4, 2], h)] });
-    expect(beamNote(at(3.04), RULES, 'f1')).toBe('Takdrageren over tas bort: ingen hevet drager over 3,00 m. Veggene får fotplater i stedet, på kundens regning');
+    expect(beamNote(at(3.04), RULES, 'f1')).toBe(
+      'Takdrageren over tas bort: ingen hevet drager over 3,00 m. Veggene får fotplater i stedet, på kundens regning',
+    );
     expect(beamGone(at(3.04), RULES, 'f1')).toBe(true);
     expect(beamNote(at(3.0), RULES, 'f1')).toBe('Takdrageren heves til 3,08 m. Høyere enn 3,00 m tas den bort');
     expect(beamNote(at(2.54), RULES, 'f1')).toBeNull();

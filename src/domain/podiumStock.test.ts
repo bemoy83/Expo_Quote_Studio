@@ -115,13 +115,22 @@ describe('Podie 50 × 50, a standard podie per height (K22, Bjørn 14.11.2026)',
     const v = addStockAnywhere(base, ctx, '6571', '5450-2')!;
     expect(v.objects[0].sections).toEqual([{ x: [-250, 250], z: [-250, 250], h: 750 }]);
     expect(lineOf(v)).toMatchObject({ artnr: '5450-2', name: 'Podie 50 × 50 75 cm', qty: 1, price: 460, strategy: 'fast' });
-    expect(pickRows(run(v)).filter((r) => r.code === '5450-2').map((r) => r.qty)).toEqual(['1 stk']);
+    expect(
+      pickRows(run(v))
+        .filter((r) => r.code === '5450-2')
+        .map((r) => r.qty),
+    ).toEqual(['1 stk']);
     expect(pickRows(run(v)).some((r) => r.group === 'disk.disker' && r.code === '')).toBe(false);
     expect(DEFAULT_PRICING.missing.filter((m) => /disk/.test(m.id))).toEqual([]);
   });
 
   it('every height is its own variant, in any turn; colour and print keep it', () => {
-    for (const [artnr, h] of [['5450-4', 250], ['5450-1', 500], ['5450-2', 750], ['5450-3', 1000]] as const)
+    for (const [artnr, h] of [
+      ['5450-4', 250],
+      ['5450-1', 500],
+      ['5450-2', 750],
+      ['5450-3', 1000],
+    ] as const)
       expect(stockOf([{ x: [0, 500], z: [-500, 0], h }])?.artnr).toBe(artnr);
     const one = addStockAnywhere(base, ctx, '6571', '5450-1', '3002')!;
     const v = { ...one, objects: [{ ...one.objects[0], rot: 90 }] };
@@ -133,7 +142,10 @@ describe('Podie 50 × 50, a standard podie per height (K22, Bjørn 14.11.2026)',
     expect(stockOf([{ ...s, x: [-250, 500] }])).toBeUndefined();
     expect(stockOf([{ ...s, h: 600 }])).toBeUndefined();
     expect(stockOf([{ ...s, shelves: [250] }])).toBeUndefined();
-    const v = { ...base, objects: [{ kind: 'podium' as const, id: 'i1', product: '6571', x: 2, y: 1.5, rot: 0, sections: [{ ...s, x: [-250, 500] as [number, number] }] }] };
+    const v = {
+      ...base,
+      objects: [{ kind: 'podium' as const, id: 'i1', product: '6571', x: 2, y: 1.5, rot: 0, sections: [{ ...s, x: [-250, 500] as [number, number] }] }],
+    };
     expect(lineOf(v)).toMatchObject({ artnr: '6571', strategy: 'sum' });
   });
 

@@ -59,11 +59,13 @@ export function positions(v: Variant, lines: CalcLine[], catalog: Catalog): Posi
   for (const l of lines) for (const id of l.drawn ?? []) if (!textileKey.has(id)) textileKey.set(id, keyOf(l));
   for (const t of wallTextiles(v)) if (walls.has(t.wallId) && textileKey.has(t.id)) drawn.push({ kind: 'textile', id: t.id, key: textileKey.get(t.id)! });
   // A frame on a counter (Byggeregel K24) is numbered with the free-standing ones
-  for (const t of [...freeTextiles(v), ...counterTextiles(v)]) if (textileKey.has(t.id)) drawn.push({ kind: 'freeTextile', id: t.id, key: textileKey.get(t.id)! });
+  for (const t of [...freeTextiles(v), ...counterTextiles(v)])
+    if (textileKey.has(t.id)) drawn.push({ kind: 'freeTextile', id: t.id, key: textileKey.get(t.id)! });
   const hidden = hiddenPlates(v);
   const stand = new Set(v.walls.filter(isStandWall).map((w) => w.id));
   const mods = builtModules(v);
-  for (const m of mods) if (stand.has(m.wallId) && !m.opening && !hidden.has(m.key)) drawn.push({ kind: 'swap', id: m.key, key: `${sys.plateSwap}-${m.plate}` });
+  for (const m of mods)
+    if (stand.has(m.wallId) && !m.opening && !hidden.has(m.key)) drawn.push({ kind: 'swap', id: m.key, key: `${sys.plateSwap}-${m.plate}` });
   for (const f of v.foils) if (walls.has(f.wallId)) drawn.push({ kind: 'foil', id: f.id, key: f.full ? sys.foilFull : sys.foil });
   for (const m of mods) if (m.opening) drawn.push({ kind: 'door', id: m.opening.id, key: openingKey(idx, v, m.opening) });
   for (const f of [...(v.shelves ?? [])].sort((a, b) => a.module - b.module)) if (walls.has(f.wallId)) drawn.push({ kind: 'shelf', id: f.id, key: sys.shelf });

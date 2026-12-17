@@ -33,7 +33,12 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
   it('takes a 1 m arm whole: a 194 against the wall shared with the frame on it, which ends at its face', () => {
     const r = placeTextileDoor(lShape(1), RULES, 'ft1', [0.5, 1]);
     if ('error' in r) throw new Error(r.error.kode);
-    expect(r.v.textileDoors!.map((d) => [d.from, d.to])).toEqual([[[0, 1], [1, 1]]]);
+    expect(r.v.textileDoors!.map((d) => [d.from, d.to])).toEqual([
+      [
+        [0, 1],
+        [1, 1],
+      ],
+    ]);
     expect(r.v.textiles.map((t) => t.id)).toEqual(['t1']);
     const s = settle(r.v, () => 0);
     const [d] = textileDoors(s);
@@ -59,7 +64,12 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     expect(res.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ origin: [1.04, 1], start: -20, length: 1960 });
   });
   it('where the frame on the wall runs on past the corner, the T splits it on a 194 the door hangs on (Bjørn 9.12.2026)', () => {
-    const r = placeTextileDoor(settle(lShape(1, 0), () => 0), RULES, 'ft1', [0.5, 1]);
+    const r = placeTextileDoor(
+      settle(lShape(1, 0), () => 0),
+      RULES,
+      'ft1',
+      [0.5, 1],
+    );
     if ('error' in r) throw new Error(r.error.kode);
     expect(textileDoors(settle(r.v, () => 0))[0].posts).toEqual([[0.04, 1]]);
   });
@@ -69,9 +79,17 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     const r = placeTextileDoor(v.v, RULES, 'ft1', [0.5, 1]);
     if ('error' in r) throw new Error(r.error.kode);
     const [d] = textileDoors(r.v);
-    expect([d.door.from, d.door.to]).toEqual([[0, 1], [1, 1]]);
+    expect([d.door.from, d.door.to]).toEqual([
+      [0, 1],
+      [1, 1],
+    ]);
     expect(d.posts).toEqual([[0, 1]]);
-    expect(settle(r.v, () => 0).textiles.map((t) => [t.from, t.to])).toEqual([[[1, 1], [3, 1]]]);
+    expect(settle(r.v, () => 0).textiles.map((t) => [t.from, t.to])).toEqual([
+      [
+        [1, 1],
+        [3, 1],
+      ],
+    ]);
   });
   it('still stands in the middle of a longer arm', () => {
     expect(placeTextileDoor(lShape(3), RULES, 'ft1', [1.8, 1])).not.toHaveProperty('error');
@@ -86,14 +104,14 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
   });
 });
 
-describe('a lager in the corner: door from the arm\'s end to its own 194 against the back wall (Bjørn 8.12.2026)', () => {
+describe("a lager in the corner: door from the arm's end to its own 194 against the back wall (Bjørn 8.12.2026)", () => {
   /** The L above with a frame on the back stand wall from 1 m to the right, as in Bjørn's sketch. */
   function lager(): Variant {
     const r = drawTextile(lShape(1), RULES, [1, 0], [4, 0], { x: 1, y: 0.05 }, 'metre');
     if ('error' in r) throw new Error(r.error.kode);
     return r.v;
   }
-  it('the pen finds the door out from the arm\'s end toward the back wall', () => {
+  it("the pen finds the door out from the arm's end toward the back wall", () => {
     expect(textileDoorEnd(lager(), RULES, { x: 1, y: 0.5 })?.id).toBe('end:ft1:to:-1');
   });
   it('the drawing stays at 1 m; the arm is built 40 mm out so the 194 stands with its face against the wall (X23)', () => {
@@ -101,17 +119,31 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     if ('error' in r) throw new Error(r.error.kode);
     const byId = Object.fromEntries(r.v.textiles.map((t) => [t.id, [t.from, t.to]]));
     // Stored as drawn, on the grid; the door drawn to the back wall's line
-    expect(byId.ft1).toEqual([[0, 1], [1, 1]]);
-    expect(r.v.textileDoors!.map((d) => [d.from, d.to])).toEqual([[[1, 1], [1, 0]]]);
+    expect(byId.ft1).toEqual([
+      [0, 1],
+      [1, 1],
+    ]);
+    expect(r.v.textileDoors!.map((d) => [d.from, d.to])).toEqual([
+      [
+        [1, 1],
+        [1, 0],
+      ],
+    ]);
     // Built: the arm 40 mm back from the wall, the frame on the left stand wall joined to it there on a 194
     expect(builtEnds(r.v).get('ft1')).toEqual({ from: [0, 1.04], to: [1, 1.04] });
     expect(nodeEnds(r.v).get('t1')).toEqual({ from: [0.04, 1.04], to: [0.04, 3] });
     expect(nodeEnds(r.v).get('ft1')!.from).toEqual([0.04, 1.04]);
     const d = textileDoors(r.v)[0];
     // Against the wall the 194 there; at the arm's end, in a corner, the 194 the door shares with it (Bjørn 15.12.2026)
-    expect(d.posts).toEqual([[1, 1.04], [1, 0.04]]);
+    expect(d.posts).toEqual([
+      [1, 1.04],
+      [1, 0.04],
+    ]);
     expect(d.own).toEqual([]);
-    expect([d.a, d.b]).toEqual([[1, 1.02], [1, 0.06]]);
+    expect([d.a, d.b]).toEqual([
+      [1, 1.02],
+      [1, 0.06],
+    ]);
     expect([r.a, r.b]).toEqual([d.a, d.b]);
     // The calc builds the arm on the moved line: from the 194's face at the left wall to the face of the 194 it shares
     // with the door (Bjørn 15.12.2026)
@@ -120,7 +152,7 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     expect(arm).toMatchObject({ origin: [0, 1.04], start: 60, length: 1000 - 60 - 20 });
     expect(alongRun(r.v.textiles.find((t) => t.id === 'ft1') as FreeTextile, 0, arm)).toEqual([0.06, 1.04]);
   });
-  it('the frame on the back wall ends at the 194\'s side, bolted to it: never into the post', () => {
+  it("the frame on the back wall ends at the 194's side, bolted to it: never into the post", () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
     if ('error' in r) throw new Error(r.error.kode);
     const s = settle(r.v, () => 0);
@@ -154,7 +186,14 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
   it('is read as a room with the stand walls as sides', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
     if ('error' in r) throw new Error(r.error.kode);
-    expect(roomAreas(r.v).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
+    expect(roomAreas(r.v).map((a) => a.outline)).toEqual([
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ],
+    ]);
   });
   it('an arm much nearer the wall than a door does not give way', () => {
     const r = drawTextile(lager(), RULES, [2, 0.5], [3, 0.5], { x: 2, y: 0.5 }, 'free');
@@ -163,7 +202,7 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
   });
 });
 
-describe('a 1 × 1 lager in the stand\'s corner with textile on both stand walls (Bjørn 9.12.2026: the door wins)', () => {
+describe("a 1 × 1 lager in the stand's corner with textile on both stand walls (Bjørn 9.12.2026: the door wins)", () => {
   function lager(): Variant {
     let v = createVariant('A', { width: 4, depth: 3, type: 'corner' });
     for (const [a, b, at] of [
@@ -186,13 +225,22 @@ describe('a 1 × 1 lager in the stand\'s corner with textile on both stand walls
     const s = settle(r.v, () => 0);
     const [d] = textileDoors(s);
     expect(d.open).toBeUndefined();
-    expect(d.posts).toEqual([[0.04, 1], [1.04, 1]]);
+    expect(d.posts).toEqual([
+      [0.04, 1],
+      [1.04, 1],
+    ]);
     expect(d.own).toEqual([]);
     expect(d.jambs.map((j) => j.corner)).toEqual([true]);
     const side = s.textiles.find((t) => t.from[0] === 0.04 && t.to[0] === 0.04)!;
     // From the 194 in the stand's corner to the face of the door's 194 (980)
     expect(piece(s, side.id)).toMatchObject({ W: 920 });
-    expect(roomAreas(s).map((a) => a.outline)).toEqual([[[0, 0], [1, 0], [1, 1], [0, 1]]]);
+    expect(roomAreas(s).map((a) => a.outline)).toEqual([
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ],
+    ]);
   });
 });
-

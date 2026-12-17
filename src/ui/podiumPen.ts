@@ -10,7 +10,7 @@ import { stockByArtnr, stockOf, stockSize, STOCK_COUNTERS, type StockCounter } f
 import { funcByShape, HEIGHT, HEIGHTS } from '../domain/podiums';
 import type { Variant } from '../domain/types';
 import type { Brush, PenPicks } from './tools';
-import { isPodium } from '../domain/types'
+import { isPodium } from '../domain/types';
 
 type PodiumBrush = Extract<Brush, { kind: 'podium' }>;
 
@@ -31,7 +31,6 @@ export const penFuncs = (products: readonly Product[]): PenFunc[] =>
     const p = builtProduct(products, func);
     return p && STOCK_COUNTERS.some((x) => x.func === func) ? [{ func, built: p.variants[0].artnr, one: p.name, does: s.does ?? '' }] : [];
   });
-
 
 /** The function in hand, or undefined for «Fri». */
 export const funcOf = (b: PodiumBrush): string | undefined => (b.stock ? stockByArtnr(b.stock)?.func : undefined);

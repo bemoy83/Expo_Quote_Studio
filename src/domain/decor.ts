@@ -46,7 +46,8 @@ export function foilBlocked(v: Variant, rules: Rules, wallId: string, module: nu
   if (!at) return feil('ingen-vegg');
   // The upper felt (V20) stands over a door too, and over every textile frame (they end at 2540)
   // Byggeregel N1: none on the upper felts toward a neighbour closer than 1 m
-  if (upper) return !raiseLen(at.w) ? feil('vegg-ikke-hevet') : facesNeighbour(v, rules, wallId, s) ? feil('nabo-print', { avstand: rules.neighbour.distance }) : null;
+  if (upper)
+    return !raiseLen(at.w) ? feil('vegg-ikke-hevet') : facesNeighbour(v, rules, wallId, s) ? feil('nabo-print', { avstand: rules.neighbour.distance }) : null;
   const { blocked } = at;
   // A print over the whole plate may cover a door (leaf and header); a decal never sits on an opening
   if (blocked.openings.has(module) && !(full && blocked.doors.has(module))) return feil('folie-på-åpning');
@@ -106,10 +107,30 @@ export function addFoil(
     const { motif: _m, run: _r, crop: _c, ...rest } = full;
     return { v: { ...v, foils: v.foils.map((f) => (f.id === full.id ? { ...rest, ...(motif ? { motif } : {}) } : f)) }, id: full.id };
   }
-  const id = nextId(v.foils.map((f) => f.id), 'f');
+  const id = nextId(
+    v.foils.map((f) => f.id),
+    'f',
+  );
   const fe = foilFelt(v, rules, { wallId, module, ...(upper && { upper }) });
   // On the upper felt (V20) in its middle, else at eye height
-  const f = fitFoil(v, { id, wallId, module, side: s, full: false, width: fe.w * 0.8, height: 0, x: 0, y: upper ? (fe.y0 + fe.y1) / 2 : DECAL_Y, ...(motif ? { motif } : {}), ...(upper && { upper: true as const }) }, rules, ratio);
+  const f = fitFoil(
+    v,
+    {
+      id,
+      wallId,
+      module,
+      side: s,
+      full: false,
+      width: fe.w * 0.8,
+      height: 0,
+      x: 0,
+      y: upper ? (fe.y0 + fe.y1) / 2 : DECAL_Y,
+      ...(motif ? { motif } : {}),
+      ...(upper && { upper: true as const }),
+    },
+    rules,
+    ratio,
+  );
   return { v: { ...v, foils: [...v.foils, f] }, id };
 }
 
@@ -135,7 +156,7 @@ export function updateFoil(v: Variant, rules: Rules, id: string, patch: FoilPatc
   const full = patch.full ?? f.full;
   if ((module !== f.module || side !== sideOf(v, f) || full !== f.full) && foilBlocked(v, rules, f.wallId, module, side, full, !!f.upper)) return v;
   const { motif: _m, run: _r, crop: _c, ...rest } = f;
-  const motif = patch.motif === undefined ? f.motif : patch.motif ?? undefined;
+  const motif = patch.motif === undefined ? f.motif : (patch.motif ?? undefined);
   const wasFull = f.full;
   // A plate of a stretched print keeps its part of the picture only while it stays where it is
   const keepRun = f.run && full && module === f.module && side === sideOf(v, f) && motif === f.motif;
@@ -153,7 +174,13 @@ export function updateFoil(v: Variant, rules: Rules, id: string, patch: FoilPatc
   };
   const next = fitFoil(v, base, rules, ratio);
   // A full-felt foil replaces the other foils on that felt.
-  const drop = full ? new Set(foilsOn(v, f.wallId, side).filter((o) => o.module === module && inBand(o, !!f.upper) && o.id !== id).map((o) => o.id)) : new Set<string>();
+  const drop = full
+    ? new Set(
+        foilsOn(v, f.wallId, side)
+          .filter((o) => o.module === module && inBand(o, !!f.upper) && o.id !== id)
+          .map((o) => o.id),
+      )
+    : new Set<string>();
   return { ...v, foils: v.foils.filter((o) => !drop.has(o.id)).map((o) => (o.id === id ? next : o)) };
 }
 

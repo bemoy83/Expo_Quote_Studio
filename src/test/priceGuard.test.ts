@@ -9,7 +9,10 @@ import { describe, expect, it } from 'vitest';
 const MAX_ARTNR = 60;
 /** Two column names of the real price list as Foga's CSV has them. Joined here so this file does not carry them itself
  *  (git tracks it too). */
-const COLUMNS = [['pris', 'sek'], ['bruten', 'forpakning']].map((w) => w.join('_'));
+const COLUMNS = [
+  ['pris', 'sek'],
+  ['bruten', 'forpakning'],
+].map((w) => w.join('_'));
 const LIST_HEADER = new RegExp(COLUMNS.join('|'), 'i');
 
 /** Why `text` (the file `name`) looks like a real price list or kostgrunnlag, or null. */
@@ -34,7 +37,9 @@ const SKIP = /(^|\/)package-lock\.json$|\.(png|jpe?g|gif|ico|woff2?)$/;
 
 describe('no real prices in the repo', () => {
   it('no tracked file looks like the real price list or a real kostgrunnlag', () => {
-    const files = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter((f) => f && !SKIP.test(f));
+    const files = execSync('git ls-files', { encoding: 'utf8' })
+      .split('\n')
+      .filter((f) => f && !SKIP.test(f));
     expect(files.length).toBeGreaterThan(100);
     const leaks = files.flatMap((f) => {
       let text: string;

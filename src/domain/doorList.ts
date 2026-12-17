@@ -75,4 +75,3 @@ export function doorOf(walls: readonly Wall[], o: Opening): Door | null {
 export function withOpenings<V extends Pick<Variant, 'walls' | 'doors'>>(v: V, openings: readonly Opening[]): V {
   return { ...v, doors: openings.flatMap((o) => doorOf(v.walls, o) ?? []) };
 }
-

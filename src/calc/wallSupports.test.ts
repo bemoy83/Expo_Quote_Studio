@@ -66,7 +66,11 @@ describe('stand walls', () => {
     const res = calc({ ...row(3, 3), noBeams: true }, STANDARD, ORGANISER);
     const l = res.groups.flatMap((g) => g.lines).find((x) => x.artnr === DEFAULT_CATALOG.system.wallSupport);
     expect(l).toMatchObject({ qty: 2, payer: 'utstiller', unit: 'stk' });
-    expect(res.bom.lines.find((b) => b.name === 'Fotplate 750 med 795')).toMatchObject({ qty: 2, preassembled: true, detail: '1 × 750 (876 750 93) · 1 × 795 (876 745 92)' });
+    expect(res.bom.lines.find((b) => b.name === 'Fotplate 750 med 795')).toMatchObject({
+      qty: 2,
+      preassembled: true,
+      detail: '1 × 750 (876 750 93) · 1 × 795 (876 745 92)',
+    });
     expect(res.keyFigures.wallSupports).toBe(2);
   });
   it('a post on a plate is picked without the adjustable foot', () => {

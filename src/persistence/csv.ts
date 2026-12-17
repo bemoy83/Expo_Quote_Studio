@@ -19,7 +19,16 @@ export function toCSV(rows: CatalogRow[]): string {
   const out = [['Varenr', 'Navn', 'Kortnavn', 'Enhet', 'Gruppe', 'Undergruppe', 'Pris', 'Status']];
   for (const r of rows) {
     const g = resolveGroup(r.group);
-    out.push([r.artnr, r.variant ? `${r.product} ${r.variant}` : r.product, r.short, r.unit, g.group.name, g.subgroup.name, r.article || r.engine ? '' : num(r.price), r.article ? 'Artikkel' : r.engine ? 'Kostmotor' : r.placeholder ? 'Plassholder' : 'Bekreftet']);
+    out.push([
+      r.artnr,
+      r.variant ? `${r.product} ${r.variant}` : r.product,
+      r.short,
+      r.unit,
+      g.group.name,
+      g.subgroup.name,
+      r.article || r.engine ? '' : num(r.price),
+      r.article ? 'Artikkel' : r.engine ? 'Kostmotor' : r.placeholder ? 'Plassholder' : 'Bekreftet',
+    ]);
   }
   return toCsvText(out);
 }

@@ -20,7 +20,13 @@ const ROW: Stand = { width: 6, depth: 4, type: 'row' };
 const ISLAND: Stand = { width: 10, depth: 6, type: 'island' };
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
 const free = (id: string, from: Point, to: Point): FreeTextile => ({ id, from, to });
-const inFrame = (id: string, wallId: string, from: number, width: number, extra: Partial<TextileWall> = {}): TextileWall => ({ ...extra, id, wallId, from, width });
+const inFrame = (id: string, wallId: string, from: number, width: number, extra: Partial<TextileWall> = {}): TextileWall => ({
+  ...extra,
+  id,
+  wallId,
+  from,
+  width,
+});
 
 type Draft = Omit<Partial<Variant>, 'textiles'> & { textiles?: (TextileWall | FreeTextile)[] };
 const variant = (stand: Stand, { textiles = [], ...x }: Draft): Variant => withTextiles({ ...createVariant('A', stand), ...x }, textiles);
@@ -49,7 +55,12 @@ describe('takdrager over tekstilvegg', () => {
   it('a free-standing textile wall across the beam lifts it: the wall post is extended, the hook gets a piece with 600', () => {
     const v = variant(ROW, { innerBeams: drawn, textiles: [free('f1', [2, 2], [4, 2])] });
     const { lift: l } = lift(v);
-    expect(lifted(v)).toEqual([[[3, 0], [3, 4]]]);
+    expect(lifted(v)).toEqual([
+      [
+        [3, 0],
+        [3, 4],
+      ],
+    ]);
     expect(l.posts).toEqual([[3, 0]]);
     expect(l.hooks).toEqual([[3, 4]]);
     // The front beam it hangs on stays where it is
@@ -64,7 +75,12 @@ describe('takdrager over tekstilvegg', () => {
 
   it('InFrame on the wall the beam rests on lifts it, unless the frame ends at that post', () => {
     // Back wall (0,0)–(6,0), its inner face; the beam's post at x = 3
-    expect(lifted(variant(ROW, { innerBeams: drawn, textiles: [inFrame('t1', 'side-back', 2, 2)] }))).toEqual([[[3, 0], [3, 4]]]);
+    expect(lifted(variant(ROW, { innerBeams: drawn, textiles: [inFrame('t1', 'side-back', 2, 2)] }))).toEqual([
+      [
+        [3, 0],
+        [3, 4],
+      ],
+    ]);
     expect(lifted(variant(ROW, { innerBeams: drawn, textiles: [inFrame('t1', 'side-back', 3, 2)] }))).toEqual([]);
     // On the other face of the wall (toward the neighbour) the beam is clear
     expect(lifted(variant(ROW, { innerBeams: drawn, textiles: [inFrame('t1', 'side-back', 2, 2, { side: -1 })] }))).toEqual([]);
@@ -118,7 +134,10 @@ describe('takdrager over tekstilvegg', () => {
     // Row 6 × 4: b1 x = 3 from the back wall to the front beam (4 m, drawn first, runs through), b2 y = 2 from x = 1 to
     // x = 5 (4 m) split at x = 3 and hooked on b1 (T10)
     const cross = [beam('b1', [3, 0], [3, 4]), beam('b2', [1, 2], [5, 2])];
-    const inner = (v: Variant) => lift(v).all.segments.filter((s) => s.inner).map((s) => [s.from, s.to, s.length]);
+    const inner = (v: Variant) =>
+      lift(v)
+        .all.segments.filter((s) => s.inner)
+        .map((s) => [s.from, s.to, s.length]);
 
     it('both at the same level: the shorter stays split and hooked', () => {
       expect(inner(variant(ROW, { innerBeams: cross }))).toEqual([
@@ -135,9 +154,17 @@ describe('takdrager over tekstilvegg', () => {
         [[3, 0], [3, 4], 4],
         [[1, 2], [5, 2], 4],
       ]);
-      expect(lifted(v)).toEqual([[[1, 2], [5, 2]]]);
+      expect(lifted(v)).toEqual([
+        [
+          [1, 2],
+          [5, 2],
+        ],
+      ]);
       // Its own posts at both free ends, nothing at the crossing
-      expect(l.posts).toEqual([[1, 2], [5, 2]]);
+      expect(l.posts).toEqual([
+        [1, 2],
+        [5, 2],
+      ]);
       expect(l.hooks).toEqual([]);
       const res = calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
       expect(res.hooks.filter((h) => h.at[1] === 2)).toEqual([]);
@@ -150,7 +177,12 @@ describe('takdrager over tekstilvegg', () => {
         [[3, 0], [3, 4], 4],
         [[1, 2], [5, 2], 4],
       ]);
-      expect(lifted(v)).toEqual([[[3, 0], [3, 4]]]);
+      expect(lifted(v)).toEqual([
+        [
+          [3, 0],
+          [3, 4],
+        ],
+      ]);
       // Still a piece with 600 where b1 hangs on the front beam, none at the crossing
       expect(lift(v).lift.hooks).toEqual([[3, 4]]);
     });

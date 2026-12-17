@@ -2,28 +2,28 @@
 // along its open sides. Sections as in the drawers (controls.tsx Section, Bjørn 8.11.2026): a title in muted capitals
 // over each choice, with what it is set to when the choice does not show it, flat choices without tracks. Shown in the
 // stand chip's popover on the drawing surface.
-import type { CalcResult } from '../../calc/calc'
-import { setStand } from '../../domain/edit'
-import type { Payer, StandType, StandWallTerms, Variant } from '../../domain/types'
-import { standardBeamsOn, withStandardBeams } from '../../domain/walls'
-import { ArrowLeftRight } from 'lucide-react'
-import { Dim, FlatChoice, IconButton, Section } from '../controls'
-import { wallPlates } from '../grunnlag'
-import { fmt } from '../format'
-import { beamSummary } from '../names'
-import { PlatePalette } from '../plan/drawerParts'
+import type { CalcResult } from '../../calc/calc';
+import { setStand } from '../../domain/edit';
+import type { Payer, StandType, StandWallTerms, Variant } from '../../domain/types';
+import { standardBeamsOn, withStandardBeams } from '../../domain/walls';
+import { ArrowLeftRight } from 'lucide-react';
+import { Dim, FlatChoice, IconButton, Section } from '../controls';
+import { wallPlates } from '../grunnlag';
+import { fmt } from '../format';
+import { beamSummary } from '../names';
+import { PlatePalette } from '../plan/drawerParts';
 
 /** Stand side, whole and half metres (Byggeregel V14). */
-const SIDE_MIN = 1
-const SIDE_MAX = 40
-const SIDE_STEP = 0.5
+const SIDE_MIN = 1;
+const SIDE_MAX = 40;
+const SIDE_STEP = 0.5;
 
 const TYPE_TEXT: Record<StandType, string> = {
   row: 'Bare fronten er åpen.',
   corner: 'Front og én side åpen.',
   end: 'Tre sider åpne.',
   island: 'Alle sider åpne.',
-}
+};
 
 /** Sides of the stand outline seen from above, front at the bottom: true = stand wall. Corner as open to the right. */
 const TYPE_WALLS: Record<StandType, { back: boolean; left: boolean; right: boolean }> = {
@@ -31,14 +31,14 @@ const TYPE_WALLS: Record<StandType, { back: boolean; left: boolean; right: boole
   corner: { back: true, left: true, right: false },
   end: { back: true, left: false, right: false },
   island: { back: false, left: false, right: false },
-}
+};
 
 /** The stand type as a small plan: stand walls drawn solid, open sides dashed. */
 function TypeIcon({ type }: { type: StandType }) {
-  const w = TYPE_WALLS[type]
+  const w = TYPE_WALLS[type];
   const side = (on: boolean, x1: number, y1: number, x2: number, y2: number) => (
     <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={on ? 2.5 : 1} strokeDasharray={on ? undefined : '2 2'} />
-  )
+  );
   return (
     <svg className="type-icon" viewBox="0 0 28 20" width={28} height={20} aria-hidden stroke="currentColor" fill="none">
       {side(false, 2, 18, 26, 18)}
@@ -46,7 +46,7 @@ function TypeIcon({ type }: { type: StandType }) {
       {side(w.right, 26, 2, 26, 18)}
       {side(w.back, 2, 2, 26, 2)}
     </svg>
-  )
+  );
 }
 
 const TYPES: { value: StandType; label: string }[] = [
@@ -54,20 +54,20 @@ const TYPES: { value: StandType; label: string }[] = [
   { value: 'corner', label: 'Hjørne' },
   { value: 'end', label: 'Ende' },
   { value: 'island', label: 'Øy' },
-]
+];
 
 export interface StandSettingsProps {
-  v: Variant
-  res: CalcResult
-  onEdit: (fn: (v: Variant) => Variant) => void
+  v: Variant;
+  res: CalcResult;
+  onEdit: (fn: (v: Variant) => Variant) => void;
   /** Who pays the stand walls, and the organiser's colour (from the project). */
-  terms: StandWallTerms
-  onTerms: (patch: Partial<StandWallTerms>) => void
+  terms: StandWallTerms;
+  onTerms: (patch: Partial<StandWallTerms>) => void;
 }
 
 export function StandSettings({ v, res, onEdit, terms, onTerms }: StandSettingsProps) {
-  const s = v.stand
-  const k = res.keyFigures
+  const s = v.stand;
+  const k = res.keyFigures;
   const side = (key: 'width' | 'depth', label: string) => (
     <Dim
       big
@@ -79,10 +79,10 @@ export function StandSettings({ v, res, onEdit, terms, onTerms }: StandSettingsP
       max={SIDE_MAX}
       onChange={(n) => onEdit((x) => setStand(x, { ...x.stand, [key]: n }))}
     />
-  )
-  const beams = standardBeamsOn(v)
-  const open = s.cornerSide ?? 'right'
-  const plate = wallPlates().find((x) => x.ral === terms.ral)
+  );
+  const beams = standardBeamsOn(v);
+  const open = s.cornerSide ?? 'right';
+  const plate = wallPlates().find((x) => x.ral === terms.ral);
   return (
     <div className="stand-set">
       {/* A corner stand's open side is a mirror, like a door's swing: named in the title, flipped with one icon */}
@@ -162,9 +162,13 @@ export function StandSettings({ v, res, onEdit, terms, onTerms }: StandSettingsP
         />
         {/* Lengths stay out of the title: capitals would turn m into M */}
         <p className="set-note">
-          {!beams ? (s.type === 'island' ? 'Øy uten standvegger: tilvalg for utstiller.' : 'Ingen takdrager: mer åpen stand.') : `${fmt(k.beamLm)} m · ${beamSummary(k)}`}
+          {!beams
+            ? s.type === 'island'
+              ? 'Øy uten standvegger: tilvalg for utstiller.'
+              : 'Ingen takdrager: mer åpen stand.'
+            : `${fmt(k.beamLm)} m · ${beamSummary(k)}`}
         </p>
       </Section>
     </div>
-  )
+  );
 }

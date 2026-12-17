@@ -43,7 +43,10 @@ export function stretchWall(v: Variant, id: WallId, end: End, d: number): Varian
     const locked = standWallKeys(v);
     if (wallModules(moved).some((m) => locked.has(m.key))) return null;
   }
-  const next = replaceWalls(v, v.walls.map((x) => (x.id === id ? moved : x)));
+  const next = replaceWalls(
+    v,
+    v.walls.map((x) => (x.id === id ? moved : x)),
+  );
   return keepsFelts(v, next, w, moved) ? next : null;
 }
 

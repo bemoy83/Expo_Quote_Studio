@@ -34,7 +34,8 @@ const GRID = 0.25;
 
 /** Same direction (not turned round by the move) and along an axis. */
 const kept = (a: Seg, b: Seg) =>
-  (Math.abs(b[0][0] - b[1][0]) < EPS || Math.abs(b[0][1] - b[1][1]) < EPS) && (a[1][0] - a[0][0]) * (b[1][0] - b[0][0]) + (a[1][1] - a[0][1]) * (b[1][1] - b[0][1]) > 0;
+  (Math.abs(b[0][0] - b[1][0]) < EPS || Math.abs(b[0][1] - b[1][1]) < EPS) &&
+  (a[1][0] - a[0][0]) * (b[1][0] - b[0][0]) + (a[1][1] - a[0][1]) * (b[1][1] - b[0][1]) > 0;
 
 const lengthOf = ([from, to]: Seg) => runLen({ from, to });
 const onGrid = (p: Point) => p.every((x) => Math.abs(x / GRID - Math.round(x / GRID)) < EPS);
@@ -90,9 +91,26 @@ export function moveRoom(v: Variant, rules: Rules, id: string, dx: number, dy: n
   if (!at || (!dx && !dy)) return null;
   const sides = (r: RoomAt, x: boolean) => r.area.outline.map((_, i) => outlineSide(r.area.outline, i) as Seg).filter((s) => sideAlongX(s) !== x);
   let next: Variant | null = v;
-  if (dx) next = shiftSides(next, rules, at, sides(at, true).map((s) => ({ s, shift: [dx, 0] as Point })), true);
+  if (dx)
+    next = shiftSides(
+      next,
+      rules,
+      at,
+      sides(at, true).map((s) => ({ s, shift: [dx, 0] as Point })),
+      true,
+    );
   const mid = next && roomById(next, id);
-  if (dy) next = next && mid ? shiftSides(next, rules, mid, sides(mid, false).map((s) => ({ s, shift: [0, dy] as Point })), true) : null;
+  if (dy)
+    next =
+      next && mid
+        ? shiftSides(
+            next,
+            rules,
+            mid,
+            sides(mid, false).map((s) => ({ s, shift: [0, dy] as Point })),
+            true,
+          )
+        : null;
   if (!next) return null;
   const objects = v.objects.map((o) => (insideOf(at.area.outline, o.x, o.y) ? { ...o, x: r3(o.x + dx), y: r3(o.y + dy) } : o));
   return { ...next, objects };
@@ -134,8 +152,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   const carried = new Set(whole ? at.area.doors.map((d) => d.id) : []);
   const carriedDoors = [...tdoors, ...v.doors].filter((d) => carried.has(d.id) && !onMoved(d));
   // A wall in line with such a door, ending at its jamb
-  const atJamb = (p: Point, seg: Seg) =>
-    carriedDoors.some((d) => (samePoint(d.from, p) || samePoint(d.to, p)) && inLine([d.from, d.to], seg));
+  const atJamb = (p: Point, seg: Seg) => carriedDoors.some((d) => (samePoint(d.from, p) || samePoint(d.to, p)) && inLine([d.from, d.to], seg));
   // An end against a side that stays (on its line, or a frame's or a 194's face up to 40 mm off it, X22) goes out to
   // the new side's line; only what is the room's own (along its rim), never the wall that stays nor what ends on it
   // from outside (another room's wall at a shared side)
@@ -159,7 +176,10 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
       runLen({ from: o, to: q }) > runLen({ from: o, to: e }) + EPS &&
       dot(dirOf({ from: o, to: e }), dirOf({ from: o, to: q })) > 0 &&
       // into open floor only, not over what stands on in line
-      covered([e, q], movable.filter((m) => !(samePoint(m[0], seg[0]) && samePoint(m[1], seg[1])))) < ON;
+      covered(
+        [e, q],
+        movable.filter((m) => !(samePoint(m[0], seg[0]) && samePoint(m[1], seg[1]))),
+      ) < ON;
     return grows ? q : p;
   };
   const mapped = (p: Point, seg: Seg): Point => {
@@ -208,7 +228,14 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
       changed.add(w.id);
       continue;
     }
-    if (!kept([w.from, w.to], [n.from, n.to]) || lengthOf([n.from, n.to]) < rules.wall.span.min - EPS || !onGrid(n.from) || !onGrid(n.to) || !onStand(v.stand, n.from, n.to)) return null;
+    if (
+      !kept([w.from, w.to], [n.from, n.to]) ||
+      lengthOf([n.from, n.to]) < rules.wall.span.min - EPS ||
+      !onGrid(n.from) ||
+      !onGrid(n.to) ||
+      !onStand(v.stand, n.from, n.to)
+    )
+      return null;
     const d: Point = [n.from[0] - w.from[0], n.from[1] - w.from[1]];
     changed.add(w.id);
     if (Math.abs(n.to[0] - w.to[0] - d[0]) < EPS && Math.abs(n.to[1] - w.to[1] - d[1]) < EPS) shifted.set(w.id, d);
@@ -225,7 +252,11 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   const nextTd = tdoors.map((d): TextileDoor => along(d));
   const nextDoors = v.doors.map((d): Door => along(d));
   // A side that stays drawn anew where it went, as the room's door's profile
-  const drawn = drawnSides(v, at, sides.filter((x) => x.wall));
+  const drawn = drawnSides(
+    v,
+    at,
+    sides.filter((x) => x.wall),
+  );
   if (!drawn) return null;
   moved.push(...drawn.textiles);
   walls.push(...drawn.walls);
@@ -268,8 +299,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   );
   // Where the room's corner or door left a wall it was split on in a T, the wall is one again (Bjørn 11.12.2026,
   // 12.12.2026: also when only a side is moved, and where a door stood)
-  const taken = (p: Point) =>
-    [...nextTd, ...nextDoors].some((d) => samePoint(d.from, p) || samePoint(d.to, p)) || walls.some((w) => onSeg([w.from, w.to], p));
+  const taken = (p: Point) => [...nextTd, ...nextDoors].some((d) => samePoint(d.from, p) || samePoint(d.to, p)) || walls.some((w) => onSeg([w.from, w.to], p));
   for (const p of [...at.area.outline, ...tdoors.flatMap((d) => [d.from, d.to])]) if (!taken(p)) stays = joinInLine(stays, p);
   if (onWall.length) {
     const ids = walls.map((w) => w.id);
@@ -318,11 +348,25 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
     ...freshRuns.flatMap(ends),
     ...(next.textileDoors ?? []).flatMap((d) => [d.from, d.to]),
     // and the ends of what stood that a moved wall now runs past
-    ...freeTextiles(next).flatMap(ends).filter((p) => freshRuns.some((t) => onSeg([t.from, t.to], p))),
+    ...freeTextiles(next)
+      .flatMap(ends)
+      .filter((p) => freshRuns.some((t) => onSeg([t.from, t.to], p))),
   ];
   for (const p of meets) next = teeOrPost(next, p);
   const all = freeTextiles(next);
-  if (all.some((t) => fresh.has(t.id) && blocked(next, rules, t, all.filter((o) => o.id !== t.id)))) return null;
+  if (
+    all.some(
+      (t) =>
+        fresh.has(t.id) &&
+        blocked(
+          next,
+          rules,
+          t,
+          all.filter((o) => o.id !== t.id),
+        ),
+    )
+  )
+    return null;
   const after = new Set(rooms(next).map((x) => x.room.id));
   return after.has(id) && others.every((o) => after.has(o.room.id)) ? next : null;
 }
@@ -410,7 +454,10 @@ function joinInLine(list: FreeTextile[], p: Point): FreeTextile[] {
   };
   const [dk, dg] = [dir(k, ke), dir(g, ge)];
   if (dk[0] !== -dg[0] || dk[1] !== -dg[1]) return list;
-  const flags = (mine: End[] | undefined, theirs: End[] | undefined): End[] => [...(mine ?? []).filter((e) => e !== ke), ...(theirs?.includes(far) ? [ke] : [])];
+  const flags = (mine: End[] | undefined, theirs: End[] | undefined): End[] => [
+    ...(mine ?? []).filter((e) => e !== ke),
+    ...(theirs?.includes(far) ? [ke] : []),
+  ];
   const posts = flags(k.posts, g.posts);
   const loose = flags(k.loose, g.loose);
   const { posts: _p, loose: _l, ...base } = k;

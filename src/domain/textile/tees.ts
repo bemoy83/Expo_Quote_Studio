@@ -100,15 +100,20 @@ export function splitFramesAtTees<V extends Pick<Variant, 'textiles' | 'walls' |
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
-
-
 /** Byggeregel X23, X24: the free-standing run passing through p split there again, and every end at p on a 194 (a T
  *  coupled again after it was loose). v itself when none passes through. */
 export function teeAt(v: Variant, p: Point): Variant {
   const runs = freeTextiles(v);
   const through = runs.find((t) => !isEnd(t, p) && contact(t, { from: p, to: p }).kind !== 'none');
   if (!through) return v;
-  const [x, y] = splitRun(through, p, nextId(v.textiles.map((t) => t.id), 'ft'));
+  const [x, y] = splitRun(
+    through,
+    p,
+    nextId(
+      v.textiles.map((t) => t.id),
+      'ft',
+    ),
+  );
   return { ...v, textiles: v.textiles.flatMap((t) => (t.id === through.id ? [x, y] : isEnd(t, p) && standsFree(v, t.id) ? [postOn(t, p)] : [t])) };
 }
 
@@ -128,7 +133,6 @@ export function postOn(t: FreeTextile, p: Point): FreeTextile {
   const here = (['from', 'to'] as const).filter((e) => same(t[e], p));
   return { ...t, posts: [...new Set([...(t.posts ?? []), ...here])] };
 }
-
 
 /** Byggeregel X23 at p, read from what is drawn: a free-standing run passing through p split there (teeAt), and two runs
  *  ending at p in line, where only a 194 lets them meet so (something else meets them there, a T), on that 194. */

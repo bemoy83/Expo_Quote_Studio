@@ -93,7 +93,8 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
     if (!t.loose?.includes(e)) return null;
     const p = t[e];
     // A door's own 194 there (the door stands free on foot plates): the frame stops against its face
-    if (own.some((q) => Math.abs(q[0] - p[0]) < 1e-4 && Math.abs(q[1] - p[1]) < 1e-4)) return { kind: 'stop', profile: null, trim: postFace(), held: true, braced: false };
+    if (own.some((q) => Math.abs(q[0] - p[0]) < 1e-4 && Math.abs(q[1] - p[1]) < 1e-4))
+      return { kind: 'stop', profile: null, trim: postFace(), held: true, braced: false };
     for (const o of runs) {
       if (o.id === t.id) continue;
       const u = runDirection(o);

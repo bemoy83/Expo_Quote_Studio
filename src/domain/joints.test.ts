@@ -46,8 +46,14 @@ describe('moving a group (M2)', () => {
     const id = freeTextiles(v)[0].id;
     const moved = moveTextileGroup(v, RULES, id, 1, 0.5)!;
     expect(runs(moved)).toEqual([
-      [[3, 2.5], [5, 2.5]],
-      [[5, 2.5], [5, 4.5]],
+      [
+        [3, 2.5],
+        [5, 2.5],
+      ],
+      [
+        [5, 2.5],
+        [5, 4.5],
+      ],
     ]);
     expect(Object.keys(cornerEnds(moved).get(id)!)).toEqual(['to']);
   });
@@ -58,12 +64,22 @@ describe('moving a group (M2)', () => {
     const w = inner(v)[0].id;
     const away = moveWall(v, w, -1, 0, RULES);
     expect(inner(away)[0]).toMatchObject({ from: [1, 2], to: [1, 4] });
-    expect(runs(away)).toEqual([[[2, 3], [4, 3]]]);
+    expect(runs(away)).toEqual([
+      [
+        [2, 3],
+        [4, 3],
+      ],
+    ]);
     // Into it: the wall would stand through the textile wall
     expect(moveWall(v, w, 1, 0, RULES)).toBe(v);
     // The textile wall moves alone, on its grid, and its end is not pulled back onto the wall (M4)
     const t = moveTextileGroup(v, RULES, freeTextiles(v)[0].id, 0.25, 0)!;
-    expect(runs(t)).toEqual([[[2.25, 3], [4.25, 3]]]);
+    expect(runs(t)).toEqual([
+      [
+        [2.25, 3],
+        [4.25, 3],
+      ],
+    ]);
     expect(inner(t)[0].from).toEqual([2, 2]);
   });
 
@@ -89,16 +105,30 @@ describe('joined to a wall that stands still (M3)', () => {
     const next = moveWall(v, bar, 1, 0, RULES);
     expect(inner(next).map((w) => [w.from, w.to])).toEqual(
       expect.arrayContaining([
-        [[2, 0], [2, 3]],
-        [[2, 3], [6, 3]],
-        [[4, 3], [4, 4]],
+        [
+          [2, 0],
+          [2, 3],
+        ],
+        [
+          [2, 3],
+          [6, 3],
+        ],
+        [
+          [4, 3],
+          [4, 4],
+        ],
       ]),
     );
     // Along itself it would pull the joints apart
     expect(moveWall(v, bar, 0, 1, RULES)).toBe(v);
     // A textile wall in a T on it is not joined: it stays when the wall moves away, and stops it moving into it (F1)
     const t = free(v, [5, 2], [5, 4]);
-    expect(runs(moveWall(t, bar, -1, 0, RULES))).toEqual([[[5, 2], [5, 4]]]);
+    expect(runs(moveWall(t, bar, -1, 0, RULES))).toEqual([
+      [
+        [5, 2],
+        [5, 4],
+      ],
+    ]);
     expect(moveWall(t, bar, 1, 0, RULES)).toBe(t);
   });
 
@@ -108,8 +138,14 @@ describe('joined to a wall that stands still (M3)', () => {
     v = free(v, [4, 2], [4, 4]);
     const id = freeTextiles(v)[0].id;
     expect(runs(moveTextileGroup(v, RULES, id, 3, 1)!)).toEqual([
-      [[5, 3], [7, 3]],
-      [[7, 3], [7, 5]],
+      [
+        [5, 3],
+        [7, 3],
+      ],
+      [
+        [7, 3],
+        [7, 5],
+      ],
     ]);
   });
 });
@@ -121,10 +157,16 @@ describe('magnet and «Løsne» (M4, M5)', () => {
     const id = freeTextiles(v)[0].id;
     // Dragged 0,75 right and 0,75 down: its end lands 250 short of the other's end and snaps onto it
     const moved = moveTextileGroup(v, RULES, id, 0.75, 0.75)!;
-    expect(runs(moved)[0]).toEqual([[3, 3], [5, 3]]);
+    expect(runs(moved)[0]).toEqual([
+      [3, 3],
+      [5, 3],
+    ]);
     expect(groupOf(moved, { kind: 'textile', id }).textiles).toHaveLength(2);
     // Far from anything it moves as dragged
-    expect(runs(moveTextileGroup(v, RULES, id, -1, 2)!)[0]).toEqual([[1, 4], [3, 4]]);
+    expect(runs(moveTextileGroup(v, RULES, id, -1, 2)!)[0]).toEqual([
+      [1, 4],
+      [3, 4],
+    ]);
   });
 
   it('the plan says «Slipp for å koble» only when the drag joins it to a new part', () => {
@@ -155,15 +197,27 @@ describe('magnet and «Løsne» (M4, M5)', () => {
     const id = freeTextiles(v)[0].id;
     const moved = moveTextileGroup(v, RULES, id, -1, 0, true)!;
     expect(runs(moved)).toEqual([
-      [[1, 2], [3, 2]],
-      [[4, 2], [4, 4]],
+      [
+        [1, 2],
+        [3, 2],
+      ],
+      [
+        [4, 2],
+        [4, 4],
+      ],
     ]);
     let w = paintWalls(row(), [2, 2], [4, 2]);
     w = paintWalls(w, [4, 2], [4, 4]);
     const bar = inner(w)[0].id;
     expect(inner(moveWall(w, bar, 1, 0, RULES, true)).map((x) => [x.from, x.to])).toEqual([
-      [[4, 2], [4, 4]],
-      [[2, 3], [4, 3]],
+      [
+        [4, 2],
+        [4, 4],
+      ],
+      [
+        [2, 3],
+        [4, 3],
+      ],
     ]);
   });
 });

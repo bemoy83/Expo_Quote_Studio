@@ -151,10 +151,15 @@ export function podiumDecals(sections: readonly CounterSection[]): PlacedDecal[]
   }
   return out;
 }
-const partsOnSide = (sections: readonly CounterSection[], p: PodiumPart) => podiumParts(sections).filter((q) => q.section === p.section && q.axis === p.axis && q.out === p.out);
+const partsOnSide = (sections: readonly CounterSection[], p: PodiumPart) =>
+  podiumParts(sections).filter((q) => q.section === p.section && q.axis === p.axis && q.out === p.out);
 
 /** The side of a part with `fn` done to it. */
-function onSides(sections: readonly CounterSection[], parts: readonly PodiumPart[], fn: (side: SectionSide | undefined, p: PodiumPart) => SectionSide | undefined): CounterSection[] {
+function onSides(
+  sections: readonly CounterSection[],
+  parts: readonly PodiumPart[],
+  fn: (side: SectionSide | undefined, p: PodiumPart) => SectionSide | undefined,
+): CounterSection[] {
   const out = [...sections];
   const seen = new Set<string>();
   for (const p of parts) {
@@ -174,10 +179,17 @@ const partsBy = (sections: readonly CounterSection[], keys: readonly string[] | 
 };
 
 /** The print ids used on a counter. */
-const runsOf = (ss: readonly CounterSection[]) => ss.flatMap((s) => Object.values(s.sides ?? {}).flatMap((x) => (x.print ?? []).flatMap((q) => (q?.run ? [q.run] : []))));
+const runsOf = (ss: readonly CounterSection[]) =>
+  ss.flatMap((s) => Object.values(s.sides ?? {}).flatMap((x) => (x.print ?? []).flatMap((q) => (q?.run ? [q.run] : []))));
 
 /** Each light opening of `p` that takes print, with `fn` giving its print. */
-function printEach(ss: readonly CounterSection[], p: PodiumPart, side: SectionSide | undefined, fn: (light: number) => PodiumPrint | null, lights?: readonly number[]): SectionSide | undefined {
+function printEach(
+  ss: readonly CounterSection[],
+  p: PodiumPart,
+  side: SectionSide | undefined,
+  fn: (light: number) => PodiumPrint | null,
+  lights?: readonly number[],
+): SectionSide | undefined {
   let out = side;
   for (const w of partWindows(ss, p)) if (!lights || lights.includes(w.light)) out = withAt(out, 'print', w.light, fn(w.light));
   return out;
@@ -235,7 +247,11 @@ export function printCounterPlate(v: Variant, id: string, key: string, light: nu
     if (!p || !w) return ss;
     const cur = printAt(ss, p, light);
     if (cur?.motif === motif && !cur.run) return ss;
-    const off = new Set(podiumDecals(ss).filter((d) => d.part === p && (d.y0 + d.y1) / 2 >= w.y0 - EPS && (d.y0 + d.y1) / 2 <= w.y1 + EPS).map((d) => d.decal.id));
+    const off = new Set(
+      podiumDecals(ss)
+        .filter((d) => d.part === p && (d.y0 + d.y1) / 2 >= w.y0 - EPS && (d.y0 + d.y1) / 2 <= w.y1 + EPS)
+        .map((d) => d.decal.id),
+    );
     return onSides(ss, [p], (side) => {
       const decals = (side?.decals ?? []).filter((d) => !off.has(d.id));
       return printEach(ss, p, withSideField(side, 'decals', decals), () => ({ motif }), [light]);
@@ -268,7 +284,12 @@ export function addPodiumDecal(v: Variant, id: ObjectId, key: string, motif: str
   }
   const taken = o.sections.flatMap((s) => Object.values(s.sides ?? {}).flatMap((x) => (x.decals ?? []).map((d) => d.id)));
   const decal: PodiumDecal = { id: nextId(taken, 'd'), motif, w: Math.round(w), h: Math.round(h), x: Math.round(mid), y: Math.round((lo + hi) / 2) };
-  return { v: withSections(v, id, (ss) => onSides(ss, [p], (side) => withSideField(withSideField(side, 'print', undefined), 'decals', [...(side?.decals ?? []), decal]))), decal: decal.id };
+  return {
+    v: withSections(v, id, (ss) =>
+      onSides(ss, [p], (side) => withSideField(withSideField(side, 'print', undefined), 'decals', [...(side?.decals ?? []), decal])),
+    ),
+    decal: decal.id,
+  };
 }
 
 /**
@@ -283,10 +304,20 @@ export function clearFramedDecor(v: Variant): Variant {
     if (!framed.size) continue;
     x = withSections(x, o.id, (ss) => {
       const parts = podiumParts(ss).filter((p) => framed.has(partKey(p)));
-      const off = new Set(podiumDecals(ss).filter((d) => framed.has(partKey(d.part))).map((d) => d.decal.id));
+      const off = new Set(
+        podiumDecals(ss)
+          .filter((d) => framed.has(partKey(d.part)))
+          .map((d) => d.decal.id),
+      );
       return onSides(ss, parts, (side, p) => {
         const kept = printEach(ss, p, side, () => null);
-        return off.size ? withSideField(kept, 'decals', (kept?.decals ?? []).filter((d) => !off.has(d.id))) : kept;
+        return off.size
+          ? withSideField(
+              kept,
+              'decals',
+              (kept?.decals ?? []).filter((d) => !off.has(d.id)),
+            )
+          : kept;
       });
     });
   }
@@ -324,7 +355,13 @@ function kept(sections: readonly CounterSection[], p: PodiumPart, d: PodiumDecal
 
 /** What a counter's print and decals cost (K20, as on a wall): m² of print over its plates and doors, the decals' m²,
  *  the parts printed, and the prints stretched over more than one part (a print setup each). */
-export function podiumDecorAreas(sections: readonly CounterSection[]): { full: number; decal: number; parts: number; runs: number; sizes: Map<string, number> } {
+export function podiumDecorAreas(sections: readonly CounterSection[]): {
+  full: number;
+  decal: number;
+  parts: number;
+  runs: number;
+  sizes: Map<string, number>;
+} {
   const prints = podiumPrints(sections, () => 1);
   const full = prints.reduce((a, w) => a + ((w.t1 - w.t0) * (w.y1 - w.y0)) / 1e6, 0);
   const decal = podiumDecals(sections).reduce((a, d) => a + (d.decal.w * d.decal.h) / 1e6, 0);

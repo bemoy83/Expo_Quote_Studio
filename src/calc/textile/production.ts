@@ -115,7 +115,14 @@ export function textileHeightMm(t: TextileWall, s: InFrameParams): number | unde
  * post; a 92LTX corner counting as one), the post holding a part past the wall's end always among them, and the foot
  * plates under that part. `fixings` lists both, as the supports of the frame.
  */
-function wallFixings(v: Variant, rules: Rules, r: TextileFrameRecipe, run: Textile, m: MountedOn, ends: { from: unknown; to: unknown } | undefined): { fixings: Fixing[]; feetAt: number[]; foot: FootPlate } {
+function wallFixings(
+  v: Variant,
+  rules: Rules,
+  r: TextileFrameRecipe,
+  run: Textile,
+  m: MountedOn,
+  ends: { from: unknown; to: unknown } | undefined,
+): { fixings: Fixing[]; feetAt: number[]; foot: FootPlate } {
   const [dx, dy] = wallDirection(m.wall);
   const fwd = (run.to[0] - run.from[0]) * dx + (run.to[1] - run.from[1]) * dy >= 0;
   const held = fwd ? { from: !!ends?.from, to: !!ends?.to } : { from: !!ends?.to, to: !!ends?.from };
@@ -124,13 +131,18 @@ function wallFixings(v: Variant, rules: Rules, r: TextileFrameRecipe, run: Texti
   const a = hold.forced.from ?? m.t0;
   const b = hold.forced.to ?? m.t1;
   const stops = { from: held.from || hold.forced.from !== undefined, to: held.to || hold.forced.to !== undefined };
-  const between = hold.fixings.map((f) => f.at).filter((x) => (hold.forced.from === undefined || x >= a - EPS_EXACT) && (hold.forced.to === undefined || x <= b + EPS_EXACT));
+  const between = hold.fixings
+    .map((f) => f.at)
+    .filter((x) => (hold.forced.from === undefined || x >= a - EPS_EXACT) && (hold.forced.to === undefined || x <= b + EPS_EXACT));
   const chosen = new Set([...bestPosts(a, b, between, stops, r.wall.fixing.support), ...Object.values(hold.forced)]);
   const start = alongWall(m.wall, run.from);
   const fromRun = (u: number) => mm(Math.abs(u - start));
   const feetAt = hold.feet.map(fromRun).sort((x, y) => x - y);
   return {
-    fixings: [...hold.fixings.filter((f) => chosen.has(f.at)).map((f) => ({ at: fromRun(f.at), code: f.code })), ...feetAt.map((at) => ({ at, code: hold.foot.code }))],
+    fixings: [
+      ...hold.fixings.filter((f) => chosen.has(f.at)).map((f) => ({ at: fromRun(f.at), code: f.code })),
+      ...feetAt.map((at) => ({ at, code: hold.foot.code })),
+    ],
     feetAt,
     foot: hold.foot,
   };
@@ -166,13 +178,15 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     // Byggeregel X23: an end at a 194 is bolted to it, two bolts each in a 505, and shares the post's cost
     const nPost = (atPost.from ? 1 : 0) + (atPost.to ? 1 : 0);
     const joint = RECIPES.textileDoor.joint;
-    const parts = nPost ? { ...x.parts, loose: [...x.parts.loose, [joint.bolt, nPost * joint.perEnd], [joint.nut, nPost * joint.perEnd]] as [string, number][] } : x.parts;
+    const parts = nPost
+      ? { ...x.parts, loose: [...x.parts.loose, [joint.bolt, nPost * joint.perEnd], [joint.nut, nPost * joint.perEnd]] as [string, number][] }
+      : x.parts;
     const postShare = (atPost.from ? 1 / pe.from : 0) + (atPost.to ? 1 / pe.to : 0);
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot
     // plate rule along the frame (as S3, S9). Every coupling counts as a support, as a corner does (Bjørn 16.12.2026:
     // two frames coupled into a corner hold each other along their legs): a 92LTX, a 194
     const top = H;
-    const over = top > (wallTop(m.wall));
+    const over = top > wallTop(m.wall);
     const coupled = { from: x.corners.from || atPost.from, to: x.corners.to || atPost.to };
     const wireAt = over ? supportPoints(x.length, r.feet.support, coupled) : [];
     const wires = wireAt.length;
@@ -204,16 +218,18 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     });
   }
   // Free-standing runs stop at a frame on the wall they end at (byggeregel X11)
-  const free = freeFrames(v, r, s, customer, runEnds(v, rules, placed)).map((f) => {
-    // Byggeregel X14, X18, S9: on foot plates over the standard wall top a wire takes each foot plate's place (Bjørn
-    // 16.12.2026: the foot plate rule, as a Flex wall): every coupling (92LTX, 194, a door's jamb in a corner) counts as
-    // a support, so a frame held at both ends has none
-    if (f.top <= mm(wallHeight())) return f;
-    const run = runs.get(f.textileId)!;
-    const wireAt = f.supports;
-    for (const a of wireAt) wiresAt.push({ at: alongRun(run, a, f), top: f.top, dir: runDirection(run), textileId: f.textileId });
-    return { ...f, wires: wireAt.length, wireAt };
-  }).concat(counterFrames(v, r, s, customer));
+  const free = freeFrames(v, r, s, customer, runEnds(v, rules, placed))
+    .map((f) => {
+      // Byggeregel X14, X18, S9: on foot plates over the standard wall top a wire takes each foot plate's place (Bjørn
+      // 16.12.2026: the foot plate rule, as a Flex wall): every coupling (92LTX, 194, a door's jamb in a corner) counts as
+      // a support, so a frame held at both ends has none
+      if (f.top <= mm(wallHeight())) return f;
+      const run = runs.get(f.textileId)!;
+      const wireAt = f.supports;
+      for (const a of wireAt) wiresAt.push({ at: alongRun(run, a, f), top: f.top, dir: runDirection(run), textileId: f.textileId });
+      return { ...f, wires: wireAt.length, wireAt };
+    })
+    .concat(counterFrames(v, r, s, customer));
   // The 92LTX stands on an end cap and has one on top, so it is cut shorter than the frames it joins
   const heights = new Map<number, number>();
   const cornerAt = cornerPosts(v, fullHeight(s));
@@ -245,8 +261,14 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     textilePosts: [...posts194, ...doors.flatMap((d) => d.own)],
     area:
       pieces.filter((p) => madeFabric(p.fill)).reduce((a, p) => a + p.area, 0) +
-      free.flatMap(fabricsOf).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + x.printArea, 0) +
-      doors.flatMap((d) => d.faces).filter((x) => madeFabric(x.fill)).reduce((a, x) => a + (x.pw * x.ph) / 1e6, 0),
+      free
+        .flatMap(fabricsOf)
+        .filter((x) => madeFabric(x.fill))
+        .reduce((a, x) => a + x.printArea, 0) +
+      doors
+        .flatMap((d) => d.faces)
+        .filter((x) => madeFabric(x.fill))
+        .reduce((a, x) => a + (x.pw * x.ph) / 1e6, 0),
     lm:
       pieces.reduce((a, p) => a + p.lm, 0) +
       free.reduce((a, f) => a + partsLm(f.parts), 0) +
@@ -297,7 +319,16 @@ export function foilRows(v: Variant, plate: { width: number; height: number }, c
     const low = lowPost(w);
     const lf = low !== undefined ? wallSection(low, standardPost()).felts[0] : undefined;
     const size = { W: plate.width, H: up || (lf ? lf.y1 - lf.y0 : plate.height) };
-    return { pos, where: `${wallLabel(w)}, ${up ? 'øvre felt' : 'plate'} ${f.module + 1}${up ? '' : door}${part}`, ...size, pw: size.W, ph: size.H, fill: 'print' as const, fileName: printFileName(customer, pos, size), foil: true };
+    return {
+      pos,
+      where: `${wallLabel(w)}, ${up ? 'øvre felt' : 'plate'} ${f.module + 1}${up ? '' : door}${part}`,
+      ...size,
+      pw: size.W,
+      ph: size.H,
+      fill: 'print' as const,
+      fileName: printFileName(customer, pos, size),
+      foil: true,
+    };
   });
 }
 
@@ -312,8 +343,37 @@ export function textileRows(P: Production): TextileRow[] {
   const n = (pos: string) => parseInt(pos.slice(1), 10);
   const rows: (Omit<TextileRow, 'fill'> & { fill: TextileFill })[] = [
     ...P.pieces.map((p) => ({ pos: p.pos, where: p.wall, W: p.W, H: p.H, pw: p.pw, ph: p.ph, fw: p.fw, fh: p.fh, fill: p.fill, fileName: p.fileName })),
-    ...P.free.flatMap((f) => fabricsOf(f).map((x) => ({ pos: x.pos, where: f.mount === 'disk' ? `${f.pos} på disk` : `${f.pos} frittstående, side ${x.face.toUpperCase()}${x.whole ? `, hel over stolpe 194 med ${x.whole.with.join(', ')}` : ''}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
-    ...P.doors.flatMap((d) => d.faces.map((x) => ({ pos: x.pos, where: `${d.pos} ${x.part === 'leaf' ? 'dørblad' : 'overstykke'}, side ${x.face.toUpperCase()}`, W: x.W, H: x.H, pw: x.pw, ph: x.ph, fw: x.fw, fh: x.fh, fill: x.fill, fileName: x.fileName }))),
+    ...P.free.flatMap((f) =>
+      fabricsOf(f).map((x) => ({
+        pos: x.pos,
+        where:
+          f.mount === 'disk'
+            ? `${f.pos} på disk`
+            : `${f.pos} frittstående, side ${x.face.toUpperCase()}${x.whole ? `, hel over stolpe 194 med ${x.whole.with.join(', ')}` : ''}`,
+        W: x.W,
+        H: x.H,
+        pw: x.pw,
+        ph: x.ph,
+        fw: x.fw,
+        fh: x.fh,
+        fill: x.fill,
+        fileName: x.fileName,
+      })),
+    ),
+    ...P.doors.flatMap((d) =>
+      d.faces.map((x) => ({
+        pos: x.pos,
+        where: `${d.pos} ${x.part === 'leaf' ? 'dørblad' : 'overstykke'}, side ${x.face.toUpperCase()}`,
+        W: x.W,
+        H: x.H,
+        pw: x.pw,
+        ph: x.ph,
+        fw: x.fw,
+        fh: x.fh,
+        fill: x.fill,
+        fileName: x.fileName,
+      })),
+    ),
   ];
   return rows.flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill }] : [])).sort((a, b) => n(a.pos) - n(b.pos));
 }
@@ -357,7 +417,18 @@ export function builtFrame(P: Production, id: string): BuiltFrame | undefined {
   const p = P.pieces.find((x) => x.textileId === id);
   if (p) {
     const n = (p.corners.from ? 1 : 0) + (p.corners.to ? 1 : 0);
-    return { pos: p.pos, textileId: id, mount: 'vegg', H: p.H, top: p.top, nCorners: n, railCuts: p.railCuts, length: p.railCuts.reduce((a, x) => a + x, 0), faces: [{ pos: p.pos, W: p.W }], wires: p.wires ?? 0 };
+    return {
+      pos: p.pos,
+      textileId: id,
+      mount: 'vegg',
+      H: p.H,
+      top: p.top,
+      nCorners: n,
+      railCuts: p.railCuts,
+      length: p.railCuts.reduce((a, x) => a + x, 0),
+      faces: [{ pos: p.pos, W: p.W }],
+      wires: p.wires ?? 0,
+    };
   }
   const f = P.free.find((x) => x.textileId === id);
   if (!f) return undefined;

@@ -31,11 +31,17 @@ describe('parts and their choice (K16)', () => {
     // Front and back: two each; the ends: one each; the joint inside is no part
     expect(parts).toHaveLength(6);
     const back = backOf(two).map((p) => [p.a, p.b]);
-    expect(back.sort((p, q) => p[0] - q[0])).toEqual([[-750, 250], [250, 750]]);
+    expect(back.sort((p, q) => p[0] - q[0])).toEqual([
+      [-750, 250],
+      [250, 750],
+    ]);
     // An L: the side of the long section is split where the short one stands on it
     const ell = [sec(0, 1000, 0, 500), sec(0, 500, 500, 1000)];
     const top = podiumParts(ell).filter((p) => p.axis === 'z' && p.out === 1);
-    expect(top.map((p) => [p.a, p.b, p.at]).sort()).toEqual([[0, 500, 1000], [500, 1000, 500]]);
+    expect(top.map((p) => [p.a, p.b, p.at]).sort()).toEqual([
+      [0, 500, 1000],
+      [500, 1000, 500],
+    ]);
   });
 
   it('a plate unless chosen; open stores on the section, plate takes it off again', () => {
@@ -50,7 +56,11 @@ describe('parts and their choice (K16)', () => {
     const closed = counterBuildOf({ sections: two });
     const open = counterBuildOf({ sections: openBack(two) });
     expect(closed.plates.length - open.plates.length).toBe(2);
-    const bottoms = (b: typeof open) => b.profiles.filter((p) => p.role === 'bottomRail').map((p) => p.len).sort();
+    const bottoms = (b: typeof open) =>
+      b.profiles
+        .filter((p) => p.role === 'bottomRail')
+        .map((p) => p.len)
+        .sort();
     expect(bottoms(closed)).toEqual([460, 460, 460, 460, 960, 960]);
     expect(bottoms(open)).toEqual(bottoms(closed));
     expect(open.profiles.filter((p) => p.role === 'post')).toHaveLength(closed.profiles.filter((p) => p.role === 'post').length);
@@ -84,7 +94,11 @@ describe('the choice follows the part', () => {
     const g = podiumGrips(o).find((x) => x.grip.kind === 'side' && x.grip.side.axis === 'x' && x.grip.side.out === 1)!;
     const r = ok(gripPodium(vOf(o), ctx, o, g.grip, g.at, [g.at[0] + 0.5, g.at[1]], false));
     const s = r.o.sections!;
-    expect(backOf(s).sort((p, q) => p.a - q.a).map((p) => lightOf(s, p))).toEqual(['open', null]);
+    expect(
+      backOf(s)
+        .sort((p, q) => p.a - q.a)
+        .map((p) => lightOf(s, p)),
+    ).toEqual(['open', null]);
   });
 
   it('fused with a podium against its short side: that side loses its choice, the rest keep theirs (fasit)', () => {
@@ -104,14 +118,21 @@ describe('the choice follows the part', () => {
     const chosen = setLight(s, right, 'open');
     expect(prunedSides([...chosen, sec(500, 1000, 0, 500)])[0].sides).toBeUndefined();
     // Seen from a counter turned a quarter, x+ of the other is its z+
-    const turned = inFrame({ kind: 'podium' as const, id: 'c', product: 'P', x: 0, y: 0, rot: 90, sections: [] }, { kind: 'podium' as const, id: 'o', product: 'P', x: 0, y: 0, rot: 0, sections: chosen });
+    const turned = inFrame(
+      { kind: 'podium' as const, id: 'c', product: 'P', x: 0, y: 0, rot: 90, sections: [] },
+      { kind: 'podium' as const, id: 'o', product: 'P', x: 0, y: 0, rot: 0, sections: chosen },
+    );
     expect(Object.keys(turned[0].sides!)).toEqual(['z-']);
   });
 
   it('joins two sections into one only with the same sides along them', () => {
     const halves = [sec(0, 500, 0, 500), sec(500, 1000, 0, 500)];
     expect(joined(halves)).toHaveLength(1);
-    const back = setLight(halves, backOf(halves).filter((p) => p.a === 0), 'open');
+    const back = setLight(
+      halves,
+      backOf(halves).filter((p) => p.a === 0),
+      'open',
+    );
     expect(joined(back)).toHaveLength(2);
     expect(joined(openBack(halves))).toEqual([{ ...sec(0, 1000, 0, 500), sides: { 'z-': { lights: ['open'] } } }]);
   });
@@ -122,7 +143,12 @@ describe('the quote (K16)', () => {
     expect(podiumHas(openBack(two))).toEqual(['1 åpen side']);
     const ends = podiumParts(two).filter((p) => p.axis === 'x');
     expect(podiumHas(setLight(openBack(two), ends, 'open'))).toEqual(['3 åpne sider']);
-    expect(partsOn(two, podiumSides(two).find((s) => s.axis === 'z' && s.out === -1)!)).toHaveLength(2);
+    expect(
+      partsOn(
+        two,
+        podiumSides(two).find((s) => s.axis === 'z' && s.out === -1)!,
+      ),
+    ).toHaveLength(2);
   });
 });
 
@@ -144,9 +170,15 @@ describe('sliding door (K17)', () => {
 
   it('each leaf half the light opening + 10 overlap + 10 into the channel: 375 on a part of 750, 250 on 500', () => {
     const one = [sec(-375, 375, -250, 250, 750)];
-    expect(plates(counterBuildOf({ sections: setLight(one, front(one), 'door') })).filter((p) => p.startsWith('door'))).toEqual(['door:375×726', 'door:375×726']);
+    expect(plates(counterBuildOf({ sections: setLight(one, front(one), 'door') })).filter((p) => p.startsWith('door'))).toEqual([
+      'door:375×726',
+      'door:375×726',
+    ]);
     const half = [sec(-250, 250, -250, 250, 500)];
-    expect(plates(counterBuildOf({ sections: setLight(half, front(half), 'door') })).filter((p) => p.startsWith('door'))).toEqual(['door:250×476', 'door:250×476']);
+    expect(plates(counterBuildOf({ sections: setLight(half, front(half), 'door') })).filter((p) => p.startsWith('door'))).toEqual([
+      'door:250×476',
+      'door:250×476',
+    ]);
   });
 
   it('the two leaves overlap in the middle and lie one inside the other', () => {

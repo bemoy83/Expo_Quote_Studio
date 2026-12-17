@@ -136,7 +136,8 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
   // A takdrager's own post standing free (94 with its foot, T12): outside the wall boxes it is in the way too
   for (const [x, y] of ctx.posts?.(v) ?? []) {
     const p = { x0: x - half, y0: y - half, x1: x + half, y1: y + half };
-    if (!out.some((r) => r.kind === 'wall' && p.x0 >= r.x0 - EPS_EXACT && p.x1 <= r.x1 + EPS_EXACT && p.y0 >= r.y0 - EPS_EXACT && p.y1 <= r.y1 + EPS_EXACT)) out.push({ ...p, kind: 'post' });
+    if (!out.some((r) => r.kind === 'wall' && p.x0 >= r.x0 - EPS_EXACT && p.x1 <= r.x1 + EPS_EXACT && p.y0 >= r.y0 - EPS_EXACT && p.y1 <= r.y1 + EPS_EXACT))
+      out.push({ ...p, kind: 'post' });
   }
   const self = skipId !== undefined ? v.objects.find((o) => o.id === skipId) : undefined;
   // Furniture stands on the floor, not on a foot plate (F2); a counter stands over one on inserts (K23)
@@ -163,7 +164,11 @@ export function hitsAny(boxes: Omit<Box, 'kind'>[], others: Box[], gap = GAP): B
 }
 
 /** Byggeregel F2: furniture (not counters, K23) standing on a foot plate in `plates`, by id. */
-export function furnitureOnPlates(v: Variant, ctx: Pick<PlaceContext, 'footprint' | 'isCounter'>, plates: readonly { x0: number; y0: number; x1: number; y1: number }[]): string[] {
+export function furnitureOnPlates(
+  v: Variant,
+  ctx: Pick<PlaceContext, 'footprint' | 'isCounter'>,
+  plates: readonly { x0: number; y0: number; x1: number; y1: number }[],
+): string[] {
   if (!plates.length) return [];
   const boxes = plates.map((p) => ({ ...p, kind: 'plate' as const }));
   return v.objects.filter((o) => !isPodium(o) && !ctx.isCounter(o.product) && hitsAny(objectBoxes(ctx, o), boxes)).map((o) => o.id);
@@ -201,16 +206,25 @@ export function counterSpot<T extends PlacedObject>(v: Variant, o: T, f: Footpri
   const face = COUNTER_FACE / 1000;
   const bl = ctx ? blockers(v, ctx, o.id) : [];
   const boxes = ctx ? objectBoxes(ctx, { ...o, x: 0, y: 0 }) : [];
-  const free = (x: number, y: number) => !hitsAny(boxes.map((b) => shifted(b, x, y)), bl, gapOf(o));
+  const free = (x: number, y: number) =>
+    !hitsAny(
+      boxes.map((b) => shifted(b, x, y)),
+      bl,
+      gapOf(o),
+    );
   const inside = (n: number, half: number, size: number) => Math.max(half, Math.min(size - half, n));
   const grid = (n: number, half: number) => r6n(Math.round((n - half + face) / NODE_GRID) * NODE_GRID + half - face);
   const axis = (n: number, half: number, size: number, edges: number[], room: (n: number) => boolean) => {
-    const near = edges.flatMap((e) => [e + half, e - half]).filter((c) => Math.abs(c - n) <= COUNTER_SNAP + EPS_EXACT && c >= half - EPS_EXACT && c <= size - half + EPS_EXACT);
+    const near = edges
+      .flatMap((e) => [e + half, e - half])
+      .filter((c) => Math.abs(c - n) <= COUNTER_SNAP + EPS_EXACT && c >= half - EPS_EXACT && c <= size - half + EPS_EXACT);
     near.sort((a, b) => Math.abs(a - n) - Math.abs(b - n));
     return r6n(near.find(room) ?? inside(grid(n, half), half, size));
   };
   const across = (r: Box, a: 'x' | 'y', at: number, half: number) => (a === 'x' ? r.y0 < at + half && r.y1 > at - half : r.x0 < at + half && r.x1 > at - half);
-  const x = axis(o.x, h.x1, v.stand.width, [0, v.stand.width, ...bl.filter((r) => across(r, 'x', o.y, h.y1)).flatMap((r) => [r.x0, r.x1])], (c) => free(c, o.y));
+  const x = axis(o.x, h.x1, v.stand.width, [0, v.stand.width, ...bl.filter((r) => across(r, 'x', o.y, h.y1)).flatMap((r) => [r.x0, r.x1])], (c) =>
+    free(c, o.y),
+  );
   const y = axis(o.y, h.y1, v.stand.depth, [0, v.stand.depth, ...bl.filter((r) => across(r, 'y', x, h.x1)).flatMap((r) => [r.y0, r.y1])], (c) => free(x, c));
   return { ...o, x, y };
 }
@@ -237,7 +251,12 @@ export function findSpot(v: Variant, ctx: PlaceContext, o: PlacedObject, radius:
   if (!f) return null;
   const bl = blockers(v, ctx, o.id);
   const boxes = objectBoxes(ctx, o);
-  const free = (q: PlacedObject) => !hitsAny(boxes.map((b) => shifted(b, q.x - o.x, q.y - o.y)), bl, gapOf(o));
+  const free = (q: PlacedObject) =>
+    !hitsAny(
+      boxes.map((b) => shifted(b, q.x - o.x, q.y - o.y)),
+      bl,
+      gapOf(o),
+    );
   const start = clampInto(v, o, f, ctx);
   if (free(start)) return start;
   for (let r = 0.05; r <= radius + EPS_EXACT; r += 0.05) {
@@ -261,7 +280,17 @@ export function findSpot(v: Variant, ctx: PlaceContext, o: PlacedObject, radius:
 /** Add one object near (x, y). Null when it does not fit anywhere. */
 /** Place a product at x, y or the nearest free spot; a counter (`ral`) with its plates in that colour (Byggeregel K6). */
 export function addObject(v: Variant, ctx: PlaceContext, product: string, x: number, y: number): Variant | null {
-  return addAt(v, ctx, { kind: 'furniture', id: nextId(v.objects.map((o) => o.id), 'i'), product, x, y, rot: 0 });
+  return addAt(v, ctx, {
+    kind: 'furniture',
+    id: nextId(
+      v.objects.map((o) => o.id),
+      'i',
+    ),
+    product,
+    x,
+    y,
+    rot: 0,
+  });
 }
 
 /** `o` stored in the free spot nearest where it is, or null where the stand has none. */
@@ -324,14 +353,14 @@ const shiftSet = (v: Variant, set: string, dx: number, dy: number): Variant =>
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
 /** The pieces of a set overlap something. */
-const setBlocked = (v: Variant, ctx: PlaceContext, set: string) =>
-  v.objects.some((o) => o.set === set && hitsAny(objectBoxes(ctx, o), blockers(v, ctx, o.id)));
+const setBlocked = (v: Variant, ctx: PlaceContext, set: string) => v.objects.some((o) => o.set === set && hitsAny(objectBoxes(ctx, o), blockers(v, ctx, o.id)));
 
 /** The nearest shift of a set, within `radius` m, that leaves all its pieces free and inside the stand; null when none. */
 function setSpot(v: Variant, ctx: PlaceContext, set: string, radius: number): [number, number] | null {
   const members = v.objects.filter((o) => o.set === set);
   const u = union(members.flatMap((m) => objectBoxes(ctx, m)));
-  const inside = (dx: number, dy: number) => u.x0 + dx >= -EPS_EXACT && u.y0 + dy >= -EPS_EXACT && u.x1 + dx <= v.stand.width + EPS_EXACT && u.y1 + dy <= v.stand.depth + EPS_EXACT;
+  const inside = (dx: number, dy: number) =>
+    u.x0 + dx >= -EPS_EXACT && u.y0 + dy >= -EPS_EXACT && u.x1 + dx <= v.stand.width + EPS_EXACT && u.y1 + dy <= v.stand.depth + EPS_EXACT;
   const free = (dx: number, dy: number) => inside(dx, dy) && !setBlocked(shiftSet(v, set, dx, dy), ctx, set);
   if (free(0, 0)) return [0, 0];
   for (let r = 0.05; r <= radius + EPS_EXACT; r += 0.05) {
@@ -350,7 +379,10 @@ function setSpot(v: Variant, ctx: PlaceContext, set: string, radius: number): [n
 export function addSet(v: Variant, ctx: PlaceContext, pieces: Omit<Furniture, 'id' | 'set' | 'kind'>[]): Variant | null {
   if (!pieces.length) return null;
   const ids = v.objects.map((o) => o.id);
-  const set = nextId(v.objects.flatMap((o) => (o.set ? [o.set] : [])), 's');
+  const set = nextId(
+    v.objects.flatMap((o) => (o.set ? [o.set] : [])),
+    's',
+  );
   const added: PlacedObject[] = pieces.map((p) => {
     const id = nextId(ids, 'i');
     ids.push(id);
@@ -363,7 +395,11 @@ export function addSet(v: Variant, ctx: PlaceContext, pieces: Omit<Furniture, 'i
 
 /** A furniture set's pieces placed round (x, y), together where they fit nearest (addSet). */
 export const placeSet = (v: Variant, ctx: PlaceContext, pieces: readonly SetPiece[], x: number, y: number): Variant | null =>
-  addSet(v, ctx, pieces.map((p) => ({ product: p.artnr, x: r6(x + p.x), y: r6(y + p.y), rot: p.rot })));
+  addSet(
+    v,
+    ctx,
+    pieces.map((p) => ({ product: p.artnr, x: r6(x + p.x), y: r6(y + p.y), rot: p.rot })),
+  );
 
 /** A piece loosened from its set: it stays where it is and is a piece on its own; a set left with one piece is none. */
 export function loosenObject(v: Variant, id: ObjectId): Variant {
@@ -397,7 +433,12 @@ export function joinSet(v: Variant, id: ObjectId, into: string): Variant {
   const t = v.objects.find((x) => x.id === into);
   const o = v.objects.find((x) => x.id === id);
   if (!t || !o || o.set || t.sections || o.sections || t.id === o.id) return v;
-  const set = t.set ?? nextId(v.objects.flatMap((x) => (x.set ? [x.set] : [])), 's');
+  const set =
+    t.set ??
+    nextId(
+      v.objects.flatMap((x) => (x.set ? [x.set] : [])),
+      's',
+    );
   return { ...v, objects: v.objects.map((x) => (x.id === id || x.id === into ? { ...x, set } : x)) };
 }
 
@@ -418,7 +459,10 @@ export function removeObject(v: Variant, id: ObjectId): Variant {
 
 /** Remove the last `n` objects of a product (used by the − counter); `soldAs`: the product an object is sold as. */
 export function removeObjects(v: Variant, product: string, n: number, soldAs = (o: PlacedObject) => o.product): Variant {
-  const idx = v.objects.map((o, i) => (soldAs(o) === product ? i : -1)).filter((i) => i >= 0).slice(-n);
+  const idx = v.objects
+    .map((o, i) => (soldAs(o) === product ? i : -1))
+    .filter((i) => i >= 0)
+    .slice(-n);
   const drop = new Set(idx);
   return { ...v, objects: v.objects.filter((_, i) => !drop.has(i)) };
 }

@@ -40,11 +40,16 @@ export function objectLines(c: CalcContext): CalcLine[] {
     // K23: over a foot plate on inserts 700, at the same price
     const inserts = placed.reduce((s, o) => s + (c.inserts.get(o.id)?.length ?? 0), 0);
     const colours = [...countBy(rals)].sort(([x], [y]) => x.localeCompare(y));
-    return c.line(a, n, swapped ? { meta: colours.map(([ral, k]) => `RAL ${ral}${colours.length > 1 ? ` × ${k} ${k === 1 ? 'plate' : 'plater'}` : ''}`).join(' · ') } : {}, [
-      { id: ITEM.counter(counter.length, counter.depth, h), qty: n },
-      ...(swapped ? [{ id: ITEM.counterPlates(counter.length, counter.depth, h), qty: swapped }] : []),
-      ...(inserts ? [{ id: ITEM.counterInsert, qty: inserts }] : []),
-    ]);
+    return c.line(
+      a,
+      n,
+      swapped ? { meta: colours.map(([ral, k]) => `RAL ${ral}${colours.length > 1 ? ` × ${k} ${k === 1 ? 'plate' : 'plater'}` : ''}`).join(' · ') } : {},
+      [
+        { id: ITEM.counter(counter.length, counter.depth, h), qty: n },
+        ...(swapped ? [{ id: ITEM.counterPlates(counter.length, counter.depth, h), qty: swapped }] : []),
+        ...(inserts ? [{ id: ITEM.counterInsert, qty: inserts }] : []),
+      ],
+    );
   });
   return [...lines, ...v.objects.filter((o) => !stock(o)).map((o) => podiumLine(c, o))];
 }
@@ -64,7 +69,10 @@ export function podiumUses(o: PlacedObject, b: CounterBuild = counterBuildOf(o))
   const doors = b.plates.filter((p) => p.level === 'door').length / 2;
   // K19: a shelf is fitted on its rails (H7's times, placeholder); the shelf at CC 750 in a section 500 deep is in the
   // work per section, as in 6560 (K9, Bjørn 13.11.2026)
-  const shelves = sections.reduce((n, x) => n + (x.shelves ?? []).filter((y) => !(y === RECIPES.counter.middle && Math.min(x.x[1] - x.x[0], x.z[1] - x.z[0]) === HALF_PART)).length, 0);
+  const shelves = sections.reduce(
+    (n, x) => n + (x.shelves ?? []).filter((y) => !(y === RECIPES.counter.middle && Math.min(x.x[1] - x.x[0], x.z[1] - x.z[0]) === HALF_PART)).length,
+    0,
+  );
   return [
     ...builtUses(b, longest.filter((n) => n > HALF_PART).length, longest.filter((n) => n <= HALF_PART).length, innerCorners(sections)),
     ...(doors ? [{ id: ITEM.counterDoor, qty: doors }] : []),
@@ -101,11 +109,21 @@ function podiumLine(c: CalcContext, o: PlacedObject): CalcLine {
   // K6: the colours of its plates, all but the stock colour named
   const b = counterBuildIn(c.v, o);
   const rals = [...new Set(plateRals(c.v, o))].filter((r) => r !== COUNTER_STOCK_RAL).sort();
-  const meta = [`bygget på stedet ${s.length} × ${s.depth} × ${podiumHeights(o).join('/')} mm`, ...podiumHas(o.sections ?? []), ...(rals.length ? [`RAL ${rals.join('/')}`] : [])].join(' · ');
+  const meta = [
+    `bygget på stedet ${s.length} × ${s.depth} × ${podiumHeights(o).join('/')} mm`,
+    ...podiumHas(o.sections ?? []),
+    ...(rals.length ? [`RAL ${rals.join('/')}`] : []),
+  ].join(' · ');
   // Its name from the product list: the product it is built as, «Disk» or «Podie» (Bjørn 14.11.2026)
   const name = hit?.product.name ?? o.product;
   // Each its own article, so each gets its own position number (calc/positions.ts)
-  return c.line(o.product, 1, { name, meta, strategy: 'sum', foga: true, quote: { key: podiumKey(o.id), name, lead: true } }, [...podiumUses(o, b), ...(c.inserts.get(o.id) ? [{ id: ITEM.counterInsert, qty: c.inserts.get(o.id)!.length }] : [])], (hit?.variant.price ?? 0) * top);
+  return c.line(
+    o.product,
+    1,
+    { name, meta, strategy: 'sum', foga: true, quote: { key: podiumKey(o.id), name, lead: true } },
+    [...podiumUses(o, b), ...(c.inserts.get(o.id) ? [{ id: ITEM.counterInsert, qty: c.inserts.get(o.id)!.length }] : [])],
+    (hit?.variant.price ?? 0) * top,
+  );
 }
 
 export function looseLines(c: CalcContext): CalcLine[] {

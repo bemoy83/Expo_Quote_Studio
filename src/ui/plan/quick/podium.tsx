@@ -1,34 +1,39 @@
 // Disker og podier by function (Bjørn 14.11.2026): «Fri», then one button per function with the outline of the item
 // behind it; the plates in the wall colours and the bucket, as on Vegg (K6); Høyde (K12) and Fin.
-import { RotateCw } from 'lucide-react'
-import { heightName, outerHeight } from '../../../domain/podiums'
-import { stockByArtnr } from '../../../domain/podiumStock'
-import { artnrName, useGrunnlag } from '../../grunnlag'
-import { fineApplies, funcOf, penFuncs, penHeights, stockFor, turnApplies, turned, withFunc, withHeight } from '../../podiumPen'
-import type { Brush } from '../../tools'
-import { ralSwatches } from '../swatches'
-import { StockOutline } from './StockOutline'
-import { FinBtn, Palette, QBtn, Sep } from './parts'
-import type { QuickCtx } from './types'
+import { RotateCw } from 'lucide-react';
+import { heightName, outerHeight } from '../../../domain/podiums';
+import { stockByArtnr } from '../../../domain/podiumStock';
+import { artnrName, useGrunnlag } from '../../grunnlag';
+import { fineApplies, funcOf, penFuncs, penHeights, stockFor, turnApplies, turned, withFunc, withHeight } from '../../podiumPen';
+import type { Brush } from '../../tools';
+import { ralSwatches } from '../swatches';
+import { StockOutline } from './StockOutline';
+import { FinBtn, Palette, QBtn, Sep } from './parts';
+import type { QuickCtx } from './types';
 
 export function PodiumPicks({ p, head, more, brush }: Omit<QuickCtx, 'is'> & { brush: Extract<Brush, { kind: 'podium' }> }) {
-  const { catalog, idx } = useGrunnlag()
-  const { onPick } = p
-  const { ral } = brush
-  const func = funcOf(brush)
-  const picks = p.picks.podium ?? {}
-  const fineOn = fineApplies(brush)
-  const turnOn = turnApplies(brush)
+  const { catalog, idx } = useGrunnlag();
+  const { onPick } = p;
+  const { ral } = brush;
+  const func = funcOf(brush);
+  const picks = p.picks.podium ?? {};
+  const fineOn = fineApplies(brush);
+  const turnOn = turnApplies(brush);
   return (
     <>
       {head}
-      <QBtn on={!func} title="Fri · tegn fasongen selv · et klikk setter en seksjon 500 × 500, dra tegner fritt" label="Fri" onClick={() => onPick(withFunc(brush, undefined, picks, catalog.products))}>
+      <QBtn
+        on={!func}
+        title="Fri · tegn fasongen selv · et klikk setter en seksjon 500 × 500, dra tegner fritt"
+        label="Fri"
+        onClick={() => onPick(withFunc(brush, undefined, picks, catalog.products))}
+      >
         Fri
       </QBtn>
       {penFuncs(catalog.products).map((f) => {
         // The item behind the function: the one in hand, else the one it would put in hand
-        const s = (func === f.func && brush.stock ? stockByArtnr(brush.stock) : undefined) ?? stockFor(f.func, picks, brush.h)
-        const name = s ? idx.byArtnr.get(s.artnr)?.product.name : undefined
+        const s = (func === f.func && brush.stock ? stockByArtnr(brush.stock) : undefined) ?? stockFor(f.func, picks, brush.h);
+        const name = s ? idx.byArtnr.get(s.artnr)?.product.name : undefined;
         return (
           <QBtn
             key={f.func}
@@ -40,11 +45,15 @@ export function PodiumPicks({ p, head, more, brush }: Omit<QuickCtx, 'is'> & { b
             {s && <StockOutline sections={s.sections} />}
             {f.one}
           </QBtn>
-        )
+        );
       })}
       <Sep />
       <Palette
-        swatches={ralSwatches(ral, (n) => `${artnrName(brush.product)} ${n}`, (r) => onPick({ ...brush, ral: r }))}
+        swatches={ralSwatches(
+          ral,
+          (n) => `${artnrName(brush.product)} ${n}`,
+          (r) => onPick({ ...brush, ral: r }),
+        )}
         fill="Fyll alle disker og podier med denne fargen"
         onFill={p.onFillPodiums}
       />
@@ -77,10 +86,13 @@ export function PodiumPicks({ p, head, more, brush }: Omit<QuickCtx, 'is'> & { b
       {/* «Fin»: as Shift held, for touch; Fri only, a function places its item whole */}
       <FinBtn
         off={!fineOn}
-        title={{ on: 'Fin · 250-steg, dra fra en kant flytter den · trykk for 500-steg igjen', off: 'Fin · 250-steg, og dra fra en kant for å flytte den · på desktop også Shift' }}
+        title={{
+          on: 'Fin · 250-steg, dra fra en kant flytter den · trykk for 500-steg igjen',
+          off: 'Fin · 250-steg, og dra fra en kant for å flytte den · på desktop også Shift',
+        }}
       />
       <Sep />
       {more}
     </>
-  )
+  );
 }

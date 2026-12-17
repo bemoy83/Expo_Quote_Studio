@@ -5,9 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const MAP = 'docs/kodekart.md';
 /** Every file in the repo outside node_modules, dist and .git, as relative paths. */
-const FILES = (readdirSync('.', { recursive: true }) as string[])
-  .map((f) => f.replaceAll('\\', '/'))
-  .filter((f) => !/^(node_modules|dist|\.git)\//.test(f));
+const FILES = (readdirSync('.', { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => !/^(node_modules|dist|\.git)\//.test(f));
 
 /** Where a path in the map can be written from: the repo root, `src/`, `src/ui/` or `docs/`, or the end of a longer path
  *  (the map often names `layers/WallLayer.tsx` inside a row that says it is under `ui/plan/`). */

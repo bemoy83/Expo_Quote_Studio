@@ -46,29 +46,29 @@ export type Brush =
  * Profilering (Bjørn 6.12.2026: Fabric its own tool, without print and decal). Shelves have their own tool, Hyller (Bjørn 9.11.2026:
  * not under Møbel), where later wall fittings (heng) join them. Counters and podiums have theirs, Disker og podier,
  * after Hyller (Bjørn 13.11.2026; it took over Disker, the standard counters are its presets, K22). */
-export type PenTool = 'wall' | 'floor' | 'fabric' | 'profile' | 'fitting' | 'podium' | 'object'
-export type DockTool = 'select' | PenTool | 'erase'
+export type PenTool = 'wall' | 'floor' | 'fabric' | 'profile' | 'fitting' | 'podium' | 'object';
+export type DockTool = 'select' | PenTool | 'erase';
 
 /** What a drawing tool keeps behind its Pensel buttons, by key: the art.nr or motif last in hand (ui/pens.ts). */
-export type PenPicks = Partial<Record<string, string>>
+export type PenPicks = Partial<Record<string, string>>;
 
 /** The dock tool that draws `b` (its product, motor 3: ui/products/). */
-export const penToolOf = (b: Brush): PenTool => productTool(b)
+export const penToolOf = (b: Brush): PenTool => productTool(b);
 
 /** What a pen that places a piece of furniture on the floor puts there. */
 export function placedBy(b: Brush | null): { product: string } | null {
-  return b?.kind === 'object' ? { product: b.product } : null
+  return b?.kind === 'object' ? { product: b.product } : null;
 }
 
 /** The pen is out (not Velg) and draws this kind; with `id`, this product or motif too. */
 export function penOn(tool: Tool, brush: Brush | null, kind: Brush['kind'], id?: string): boolean {
-  if (tool === 'select' || brush?.kind !== kind) return false
-  if (id === undefined) return true
-  return ('product' in brush ? brush.product : 'motif' in brush ? brush.motif : undefined) === id
+  if (tool === 'select' || brush?.kind !== kind) return false;
+  if (id === undefined) return true;
+  return ('product' in brush ? brush.product : 'motif' in brush ? brush.motif : undefined) === id;
 }
 
 /** The tool shown as active in the dock. */
-export const dockToolOf = (tool: Tool, brush: Brush | null): DockTool => (tool === 'brush' && brush ? penToolOf(brush) : tool === 'brush' ? 'select' : tool)
+export const dockToolOf = (tool: Tool, brush: Brush | null): DockTool => (tool === 'brush' && brush ? penToolOf(brush) : tool === 'brush' ? 'select' : tool);
 
 /** Floor brush sizes on the floor tool's quick picks. 1 × 1 and Auto first; the smaller tiles under «Andre». */
 export const FLOOR_MAIN: { label: string; size: FloorBrushSize; title: string }[] = [
@@ -88,7 +88,7 @@ export const floorSizeLabel = (s: FloorBrushSize) =>
 export type Highlight = 'walls' | 'beams' | 'openings' | 'textile' | 'foil' | 'floor' | 'objects' | null;
 
 /** A plan layer: the calc groups the plan can dim. */
-export type Layer = Exclude<Highlight, null>
+export type Layer = Exclude<Highlight, null>;
 
 /** Layers that stay at full strength while a pen draws or erases; the rest are toned down so what the pen works on
  * stands out. Flex keeps everything on the walls, Fabric the walls its frames meet, Profilering and Hyller keep the walls they hang on (and what is on
@@ -101,8 +101,8 @@ const PEN_LAYERS: Record<PenTool, readonly Layer[]> = {
   fitting: ['walls', 'openings', 'textile', 'foil'],
   podium: ['walls', 'openings', 'objects'],
   object: ['walls', 'openings', 'objects'],
-}
+};
 
 /** Layers kept at full strength for the tool in hand, or null when nothing is toned down (Velg and Tøm). */
 export const penLayers = (tool: Tool, brush: Brush | null): ReadonlySet<Layer> | null =>
-  tool !== 'brush' || !brush ? null : new Set(PEN_LAYERS[penToolOf(brush)])
+  tool !== 'brush' || !brush ? null : new Set(PEN_LAYERS[penToolOf(brush)]);

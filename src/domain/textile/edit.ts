@@ -149,4 +149,3 @@ export function setTextileSize(v: Variant, rules: Rules, id: string, patch: { he
     }),
   };
 }
-

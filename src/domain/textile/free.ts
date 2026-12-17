@@ -49,7 +49,12 @@ export const textileStep = (rules: Rules, d: number) => Math.round(snapTo(d, rul
 /** Byggeregel F1: the frame of a run in plan, m: its length, and its depth across its line. */
 export function frameRect(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules): { x0: number; y0: number; x1: number; y1: number } {
   const d = rules.textile.depth / 2;
-  return { x0: Math.min(t.from[0], t.to[0]) - d, y0: Math.min(t.from[1], t.to[1]) - d, x1: Math.max(t.from[0], t.to[0]) + d, y1: Math.max(t.from[1], t.to[1]) + d };
+  return {
+    x0: Math.min(t.from[0], t.to[0]) - d,
+    y0: Math.min(t.from[1], t.to[1]) - d,
+    x1: Math.max(t.from[0], t.to[0]) + d,
+    y1: Math.max(t.from[1], t.to[1]) + d,
+  };
 }
 
 /**
@@ -68,7 +73,10 @@ function wallGoesOn(v: Variant, t: Pick<FreeTextile, 'from' | 'to'>, p: Point): 
   const [nx, ny] = runNormal(t, 'a');
   const sides = new Set<number>();
   for (const m of builtModules(v)) {
-    for (const [q, o] of [[m.a, m.b], [m.b, m.a]] as const) {
+    for (const [q, o] of [
+      [m.a, m.b],
+      [m.b, m.a],
+    ] as const) {
       if (!same(q, p)) continue;
       const d = (o[0] - p[0]) * nx + (o[1] - p[1]) * ny;
       if (Math.abs(d) > EPS) sides.add(Math.sign(d));
@@ -139,7 +147,14 @@ export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 
 export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { v: Variant; id: string } | { error: Feil } {
   if (same(a, b)) return { error: feil('tekstil-dra-strek') };
   if (Math.abs(a[0] - b[0]) > EPS && Math.abs(a[1] - b[1]) > EPS) return { error: feil('tekstil-rett') };
-  let run: FreeTextile = { id: nextId(v.textiles.map((t) => t.id), 'ft'), from: a, to: b };
+  let run: FreeTextile = {
+    id: nextId(
+      v.textiles.map((t) => t.id),
+      'ft',
+    ),
+    from: a,
+    to: b,
+  };
   let rest = freeTextiles(v);
   for (;;) {
     // In line, overlapping or end to end; not across a 194, where they meet in a T or a cross (Byggeregel X23)
@@ -168,7 +183,9 @@ export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { 
     if (why) return { error: why };
   }
   const kept = new Map(tee.rest.map((x) => [x.id, x]));
-  const textiles = v.textiles.flatMap((x) => (standsFree(v, x.id) && !kept.has(x.id) && !tee.split.has(x.id) ? [] : tee.split.get(x.id) ?? [kept.get(x.id) ?? x]));
+  const textiles = v.textiles.flatMap((x) =>
+    standsFree(v, x.id) && !kept.has(x.id) && !tee.split.has(x.id) ? [] : (tee.split.get(x.id) ?? [kept.get(x.id) ?? x]),
+  );
   return { v: { ...v, textiles: [...textiles, ...tee.runs] }, id: tee.runs[0].id };
 }
 
@@ -208,7 +225,11 @@ function teeSplit(runs: FreeTextile[], rest: FreeTextile[], ids: Set<string>): {
         others = others.flatMap((x) => (x === o ? os : [x]));
         // The standing run's pieces, kept by the id it had
         const root = [...split].find(([, xs]) => xs.includes(o))?.[0] ?? o.id;
-        if (os.length > 1 || split.has(root)) split.set(root, (split.get(root) ?? [o]).flatMap((x) => (x === o ? os : [x])));
+        if (os.length > 1 || split.has(root))
+          split.set(
+            root,
+            (split.get(root) ?? [o]).flatMap((x) => (x === o ? os : [x])),
+          );
         changed = true;
         break;
       }
@@ -222,7 +243,11 @@ function teeSplit(runs: FreeTextile[], rest: FreeTextile[], ids: Set<string>): {
   mine = mine.map(couple);
   others = others.map(couple);
   const inSplit = new Set([...split.values()].flat().map((x) => x.id));
-  for (const [k, xs] of split) split.set(k, xs.map((x) => others.find((y) => y.id === x.id) ?? x));
+  for (const [k, xs] of split)
+    split.set(
+      k,
+      xs.map((x) => others.find((y) => y.id === x.id) ?? x),
+    );
   return { runs: mine, rest: others.filter((x) => !inSplit.has(x.id)), split };
 }
 
@@ -285,7 +310,15 @@ export function resizeFreeTextile(v: Variant, rules: Rules, id: TextileId, lengt
   const to: Point = [t.from[0] + dx * L, t.from[1] + dy * L];
   if (!onStand(v.stand, to)) return null;
   const run = { ...t, to };
-  if (blocked(v, rules, run, freeTextiles(v).filter((x) => x.id !== id))) return null;
+  if (
+    blocked(
+      v,
+      rules,
+      run,
+      freeTextiles(v).filter((x) => x.id !== id),
+    )
+  )
+    return null;
   return { ...v, textiles: v.textiles.map((x) => (x.id === id ? run : x)) };
 }
 
@@ -315,7 +348,12 @@ export function rotateFreeTextile(v: Variant, rules: Rules, id: TextileId): { v:
   const dx = lo(0) < 0 ? -lo(0) : hi(0) > v.stand.width ? v.stand.width - hi(0) : 0;
   const dy = lo(1) < 0 ? -lo(1) : hi(1) > v.stand.depth ? v.stand.depth - hi(1) : 0;
   const run: FreeTextile = { ...t, from: [from[0] + dx, from[1] + dy], to: [to[0] + dx, to[1] + dy] };
-  const why = blocked(v, rules, run, freeTextiles(v).filter((x) => x.id !== id));
+  const why = blocked(
+    v,
+    rules,
+    run,
+    freeTextiles(v).filter((x) => x.id !== id),
+  );
   if (why) return { error: why };
   return { v: { ...v, textiles: v.textiles.map((x) => (x.id === id ? run : x)) } };
 }
@@ -340,8 +378,12 @@ export function stretchFreeTextile(v: Variant, rules: Rules, id: TextileId, end:
   const run = { ...t, ...movedEnd(t, end, d) };
   if (!onStand(v.stand, run.from, run.to)) return { error: feil('tekstil-utenfor-standen') };
   if (d < 0 && runLength(t) + d < rules.textile.minLength - EPS) return { error: feil('tekstil-for-kort', { min: rules.textile.minLength }) };
-  const why = blocked(v, rules, run, freeTextiles(v).filter((x) => x.id !== id));
+  const why = blocked(
+    v,
+    rules,
+    run,
+    freeTextiles(v).filter((x) => x.id !== id),
+  );
   if (why) return { error: why };
   return { v: { ...v, textiles: v.textiles.map((x) => (x.id === id ? run : x)) } };
 }
-

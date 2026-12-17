@@ -40,7 +40,16 @@ export interface BeamLift {
   by: { lifted: ReadonlySet<string>; removed: ReadonlySet<string> };
 }
 
-export const NO_LIFT: BeamLift = { segments: new Set(), posts: [], hooks: [], walls: [], joined: new Map(), length: RECIPES.beam.lift.length, removed: new Set(), by: { lifted: new Set(), removed: new Set() } };
+export const NO_LIFT: BeamLift = {
+  segments: new Set(),
+  posts: [],
+  hooks: [],
+  walls: [],
+  joined: new Map(),
+  length: RECIPES.beam.lift.length,
+  removed: new Set(),
+  by: { lifted: new Set(), removed: new Set() },
+};
 
 /** What the lift takes, counted for the structure: the 94 pieces, and their length when not the recipe's (T19). */
 export function liftCount(lift: BeamLift): { posts: number; hooks: number; walls: number; length?: number } {
@@ -52,14 +61,22 @@ export function liftCount(lift: BeamLift): { posts: number; hooks: number; walls
  * A layout with the lengths the lift took away (Byggeregel T19) left out, with the posts and foot plates only they
  * needed, and the lengths it joined (T16) replaced by the whole lengths.
  */
-export function withJoins<L extends BeamLayout & { feet?: readonly { at: Point }[] }>(layout: L, lift: Pick<BeamLift, 'joined'> & Partial<Pick<BeamLift, 'removed'>>): L {
+export function withJoins<L extends BeamLayout & { feet?: readonly { at: Point }[] }>(
+  layout: L,
+  lift: Pick<BeamLift, 'joined'> & Partial<Pick<BeamLift, 'removed'>>,
+): L {
   const removed = lift.removed ?? new Set();
   if (!lift.joined.size && !removed.size) return layout;
   const kept = layout.segments.filter((s) => !removed.has(s));
   const segments = [...new Set(kept.map((s) => lift.joined.get(s) ?? s))];
   if (!removed.size) return { ...layout, segments };
   const ends = new Set(kept.flatMap((s) => [pointKey(s.from), pointKey(s.to)]));
-  const gone = new Set([...layout.segments].filter((s) => removed.has(s)).flatMap((s) => [pointKey(s.from), pointKey(s.to)]).filter((k) => !ends.has(k)));
+  const gone = new Set(
+    [...layout.segments]
+      .filter((s) => removed.has(s))
+      .flatMap((s) => [pointKey(s.from), pointKey(s.to)])
+      .filter((k) => !ends.has(k)),
+  );
   const posts = new Map([...layout.posts].filter(([k]) => !gone.has(k)));
   return {
     ...layout,
@@ -169,7 +186,7 @@ export function liftBeams(v: Variant, rules: Rules, all: BeamLayout, wallPosts: 
   const clear = liftClear(rules);
   const removed = new Set(all.segments.filter((s) => top(s) > clear + EPS));
   const onPost = (k: string) => all.posts.has(k) || wallPosts.has(k);
-  for (let grew = removed.size > 0; grew; ) {
+  for (let grew = removed.size > 0; grew;) {
     grew = false;
     for (const s of all.segments) {
       if (removed.has(s)) continue;
@@ -193,7 +210,16 @@ export function liftBeams(v: Variant, rules: Rules, all: BeamLayout, wallPosts: 
   for (const run of runs) if (run.some(clashes)) run.forEach((s) => raised.add(s));
   const by = {
     lifted: new Set([...raised].flatMap((s) => frameTop.get(s)!.map((f) => f.id))),
-    removed: new Set(all.segments.filter((s) => top(s) > clear + EPS).flatMap((s) => frameTop.get(s)!.filter((f) => f.top > clear + EPS).map((f) => f.id))),
+    removed: new Set(
+      all.segments
+        .filter((s) => top(s) > clear + EPS)
+        .flatMap((s) =>
+          frameTop
+            .get(s)!
+            .filter((f) => f.top > clear + EPS)
+            .map((f) => f.id),
+        ),
+    ),
   };
   // One height for every lifted beam (T16): the shortest 94 that clears the tallest frame under one (T19)
   const need = Math.round(Math.max(0, ...[...raised].map((s) => top(s) - underside)) * 1000);
@@ -210,7 +236,13 @@ export function liftBeams(v: Variant, rules: Rules, all: BeamLayout, wallPosts: 
  * crossing beam lifted the other way or (lifted) a wall between its posts, as long as the whole length stays within
  * `max`. Longer, the joint stays there (left to right, the fewest lengths). Returns each joined length → its whole length.
  */
-function joinWhole(all: readonly BeamSegment[], runs: BeamSegment[][], lifted: ReadonlySet<BeamSegment>, onPost: (k: string) => boolean, max: number): Map<BeamSegment, BeamSegment> {
+function joinWhole(
+  all: readonly BeamSegment[],
+  runs: BeamSegment[][],
+  lifted: ReadonlySet<BeamSegment>,
+  onPost: (k: string) => boolean,
+  max: number,
+): Map<BeamSegment, BeamSegment> {
   const out = new Map<BeamSegment, BeamSegment>();
   const passes = (p: Point, run: ReadonlySet<BeamSegment>, up: boolean) => {
     if (onPost(pointKey(p))) return false;
@@ -301,7 +333,9 @@ export function beamNote(v: Variant, rules: Rules, textileId: string): string | 
   const lift = sketchLift(v, rules);
   if (!lift) return null;
   const clear = metres(liftClear(rules));
-  if (lift.by.removed.has(textileId)) return `Takdrageren over tas bort: ingen hevet drager over ${clear} m. Veggene får fotplater i stedet, på kundens regning`;
-  if (lift.by.lifted.has(textileId) && lift.length > RECIPES.beam.lift.length) return `Takdrageren heves til ${metres(wallHeight() + lift.length / 1000)} m. Høyere enn ${clear} m tas den bort`;
+  if (lift.by.removed.has(textileId))
+    return `Takdrageren over tas bort: ingen hevet drager over ${clear} m. Veggene får fotplater i stedet, på kundens regning`;
+  if (lift.by.lifted.has(textileId) && lift.length > RECIPES.beam.lift.length)
+    return `Takdrageren heves til ${metres(wallHeight() + lift.length / 1000)} m. Høyere enn ${clear} m tas den bort`;
   return null;
 }

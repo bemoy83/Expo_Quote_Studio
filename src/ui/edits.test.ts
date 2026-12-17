@@ -29,7 +29,10 @@ describe('edits that would stand in something (F1, F2)', () => {
     expect(refused(one, fn, ratio)).toBeNull();
   });
   it('into a counter: refused', () => {
-    const fn = (v: Variant): Variant => ({ ...v, objects: [{ kind: 'podium' as const, id: 'p', product: '6571', x: 3.5, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] }] });
+    const fn = (v: Variant): Variant => ({
+      ...v,
+      objects: [{ kind: 'podium' as const, id: 'p', product: '6571', x: 3.5, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] }],
+    });
     const withCounter = fn(createVariant('A', { width: 8, depth: 6, type: 'row' }));
     expect(refused(withCounter, draw([3, 1], [3, 3]), ratio)).toMatch(/disk/);
   });
@@ -41,7 +44,12 @@ describe('edits that would stand in something (F1, F2)', () => {
     expect(freeTextiles(guarded(one, (v) => paintWalls(v, [2, 1], [2, 3]), ratio))).toHaveLength(1);
   });
   it('furniture on its foot plates is refused (F2); a counter over them stands on inserts (K23)', () => {
-    const put = (product: string, y: number, sections?: CounterSection[]) => (v: Variant): Variant => ({ ...v, objects: [{ id: 'o', product, x: 2.2, y, rot: 0, ...(sections ? { kind: 'podium' as const, sections } : { kind: 'furniture' as const }) }] });
+    const put =
+      (product: string, y: number, sections?: CounterSection[]) =>
+      (v: Variant): Variant => ({
+        ...v,
+        objects: [{ id: 'o', product, x: 2.2, y, rot: 0, ...(sections ? { kind: 'podium' as const, sections } : { kind: 'furniture' as const }) }],
+      });
     expect(refused(one, put('5276', 3.3), ratio)).toMatch(/møbel/);
     expect(refused(one, put('5276', 4.5), ratio)).toBeNull();
     expect(refused(one, put('6571', 3.45, [{ x: [-500, 500], z: [-250, 250], h: 1000 }]), ratio)).toBeNull();

@@ -60,7 +60,14 @@ describe.each(FILES.map((f) => [f.replace('./fixtures/', ''), f]))('%s', (_name,
     });
     it('built: tops', () => {
       const { built } = res;
-      expect({ modules: built.mods.length, raisedPosts: raisedPostsIn(built.wallPosts).length, wallTop: Object.fromEntries(built.wallTop), textileTop: Object.fromEntries(built.textileTop), roomTop: Object.fromEntries(built.roomTop), top: built.top }).toMatchSnapshot();
+      expect({
+        modules: built.mods.length,
+        raisedPosts: raisedPostsIn(built.wallPosts).length,
+        wallTop: Object.fromEntries(built.wallTop),
+        textileTop: Object.fromEntries(built.textileTop),
+        roomTop: Object.fromEntries(built.roomTop),
+        top: built.top,
+      }).toMatchSnapshot();
     });
     it('quote lines', () => {
       expect(quoteGroups(res.groups)).toMatchSnapshot();

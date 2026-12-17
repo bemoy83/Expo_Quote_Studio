@@ -21,7 +21,13 @@ export function foilAreas(c: CalcContext): { decal: number; full: number; fullCo
   // A print on one surface of a door (its header or leaf, the brush) is that window of the plate, one on an upper felt
   // (V20) its light opening, by its area; the rest a whole felt
   const full = foils.filter((f) => f.full).reduce((a, f) => a + (f.door || f.upper || low.has(f.wallId) ? f.width * f.height : fullFelt), 0);
-  return { decal: foils.filter((f) => !f.full).reduce((a, f) => a + f.width * f.height, 0), full, fullCount, upperCount: foils.filter((f) => f.full && f.upper).length, lowCount: foils.filter((f) => f.full && !f.upper && low.has(f.wallId)).length };
+  return {
+    decal: foils.filter((f) => !f.full).reduce((a, f) => a + f.width * f.height, 0),
+    full,
+    fullCount,
+    upperCount: foils.filter((f) => f.full && f.upper).length,
+    lowCount: foils.filter((f) => f.full && !f.upper && low.has(f.wallId)).length,
+  };
 }
 
 /** Print and decals on the counters of Disker og podier (K20). */
@@ -55,10 +61,24 @@ export function decorLines(c: CalcContext): CalcLine[] {
   const runs = [...stretchedRuns(c.v).values()];
   const and = (s: string, extra: string | false) => [s, extra].filter(Boolean).join(' · ');
   return [
-    c.line(sys.foil, r3(foil.decal + disk.decal), { meta: and(foil.decal > 0 || !disk.decal ? 'innenfor ett veggfelt' : '', disk.decal > 0 && 'dekal på disk') }),
+    c.line(sys.foil, r3(foil.decal + disk.decal), {
+      meta: and(foil.decal > 0 || !disk.decal ? 'innenfor ett veggfelt' : '', disk.decal > 0 && 'dekal på disk'),
+    }),
     // Upper felts of raised walls (V20) are their own size: counted apart
-    c.line(sys.foilFull, r3(foil.full), { meta: foil.fullCount ? [foil.fullCount > foil.upperCount + foil.lowCount ? `${foil.fullCount - foil.upperCount - foil.lowCount} felt · ${plateSize}` : '', foil.upperCount > 0 && `${foil.upperCount} øvre felt`, foil.lowCount > 0 && `${foil.lowCount} felt på lav vegg`].filter(Boolean).join(' · ') : '' }),
+    c.line(sys.foilFull, r3(foil.full), {
+      meta: foil.fullCount
+        ? [
+            foil.fullCount > foil.upperCount + foil.lowCount ? `${foil.fullCount - foil.upperCount - foil.lowCount} felt · ${plateSize}` : '',
+            foil.upperCount > 0 && `${foil.upperCount} øvre felt`,
+            foil.lowCount > 0 && `${foil.lowCount} felt på lav vegg`,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : '',
+    }),
     c.line(sys.foilCounter, r3(disk.full), { meta: diskSizes(disk.sizes) }),
-    c.line(sys.printSetup, runs.length + disk.runs, { meta: [...runs.map((r) => `${r.length} plater`), ...(disk.runs ? [`${disk.runs} på disk`] : [])].join(' · ') }),
+    c.line(sys.printSetup, runs.length + disk.runs, {
+      meta: [...runs.map((r) => `${r.length} plater`), ...(disk.runs ? [`${disk.runs} på disk`] : [])].join(' · '),
+    }),
   ];
 }

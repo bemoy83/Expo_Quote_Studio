@@ -19,8 +19,8 @@ describe('Byggeregel X9: standard lengths and cuts', () => {
   // posts, 194s or free ends alike), c/c + 40 gross, c/c − 80 into an inner corner of walls
   it('the standard lengths follow Flex c/c: inside a span, gross and into an inner corner, every 500', () => {
     expect(R.standard).toEqual([
-      420, 460, 540, 920, 960, 1040, 1420, 1460, 1540, 1920, 1960, 2040, 2420, 2460, 2540, 2920, 2960, 3040, 3420, 3460,
-      3540, 3920, 3960, 4040, 4420, 4460, 4540, 4920, 4960,
+      420, 460, 540, 920, 960, 1040, 1420, 1460, 1540, 1920, 1960, 2040, 2420, 2460, 2540, 2920, 2960, 3040, 3420, 3460, 3540, 3920, 3960, 4040, 4420, 4460,
+      4540, 4920, 4960,
     ]);
     for (const l of [970, 1000, 1030, 2500, 3000, 5040]) expect(isStandardLength(l)).toBe(false);
   });
@@ -29,7 +29,7 @@ describe('Byggeregel X9: standard lengths and cuts', () => {
     expect(standardLengths({ step: 1000, max: 2000 }, 30, 50, 5000)).toEqual([970, 1050, 1970, 2050]);
     expect(standardLengths({ step: 1000, max: 2000 }, 40, 40, 5000, 80)).toEqual([920, 960, 1040, 1920, 1960, 2040]);
   });
-  it('the inner corner is derived: half the gap, the other frame\'s centre line and the 194\'s reach', () => {
+  it("the inner corner is derived: half the gap, the other frame's centre line and the 194's reach", () => {
     expect(innerCornerGap(RULES.textile.inFrame)).toBe(20 + 40 + 20);
     expect(innerCornerGap({ ...RULES.textile.inFrame, air: 10 })).toBe(15 + 40 + 20);
   });

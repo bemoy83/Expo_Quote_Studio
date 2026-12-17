@@ -66,10 +66,16 @@ describe('Velg on the side of a chosen room (R8)', () => {
   // the room are picked by a click and deleted, while a drag on the side still takes the room's side grip
   const bakrom = () => {
     const corner = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
-    let v: Variant = settle({ ...corner, textiles: [
-      { id: 't1', from: [0.04, 0.04], to: [3.985, 0.04] },
-      { id: 't2', from: [0.04, 0.04], to: [0.04, 2.985] },
-    ] }, () => 1);
+    let v: Variant = settle(
+      {
+        ...corner,
+        textiles: [
+          { id: 't1', from: [0.04, 0.04], to: [3.985, 0.04] },
+          { id: 't2', from: [0.04, 0.04], to: [0.04, 2.985] },
+        ],
+      },
+      () => 1,
+    );
     v = settle({ ...v, textiles: [...v.textiles, { id: 's', from: [0, 1], to: [1, 1] }, { id: 'd', from: [1, 1], to: [1, 0] }] }, () => 1);
     const r = placeTextileDoor(v, RULES, 'd', [1, 0.5], 'metre', [1.5, 0.5]);
     if ('error' in r) throw new Error(r.error.kode);

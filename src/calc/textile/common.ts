@@ -16,7 +16,14 @@ export type { FrameParts };
 export type FrameMount = 'vegg' | 'fotplater' | 'disk';
 
 /** The frame's parts from its rails (each cut length once per rail), its sides or uprights, braces and loose parts. */
-export function frameParts(r: TextileFrameRecipe, railCuts: readonly number[], sides: { qty: number; cuts: readonly number[] }, braces: FrameParts['braces'], loose: readonly (readonly [string, number])[], butt: NonNullable<FrameParts['butt']> = []): FrameParts {
+export function frameParts(
+  r: TextileFrameRecipe,
+  railCuts: readonly number[],
+  sides: { qty: number; cuts: readonly number[] },
+  braces: FrameParts['braces'],
+  loose: readonly (readonly [string, number])[],
+  butt: NonNullable<FrameParts['butt']> = [],
+): FrameParts {
   const cuts = new Map<number, number>();
   const add = (len: number, qty: number) => qty && cuts.set(len, (cuts.get(len) ?? 0) + qty);
   for (const c of railCuts) add(c, 2);
@@ -61,7 +68,11 @@ export const postHeight = (frameH: number, r: TextileFrameRecipe = RECIPES.texti
  *  standard lengths less the end caps (Bjørn 28.11.2026). */
 export function postPieces(frameH: number, r: TextileFrameRecipe = RECIPES.textileFrame): number[] {
   const caps = 2 * r.feet.cornerPostCap;
-  return splitRail(postHeight(frameH, r), r.maxRail - caps, r.standard.map((x) => x - caps));
+  return splitRail(
+    postHeight(frameH, r),
+    r.maxRail - caps,
+    r.standard.map((x) => x - caps),
+  );
 }
 
 /** A textile's print as it is made, mm: the frame or visible size, the print with bleed, and the file at scale (one
@@ -90,7 +101,12 @@ export function printFileName(customer: string, pos: string, p: Pick<PrintSize, 
  * standard is the longest one that leaves the splice piece at least `minSplice`, cut for the job. Longer than one such
  * pair: equal pairs, standard and splice piece in turn.
  */
-export function splitRail(len: number, max: number, standard: readonly number[] = RECIPES.textileFrame.standard, minSplice: number = shortestSplice()): number[] {
+export function splitRail(
+  len: number,
+  max: number,
+  standard: readonly number[] = RECIPES.textileFrame.standard,
+  minSplice: number = shortestSplice(),
+): number[] {
   if (len <= max + EPS_EXACT) return [len];
   const longest = Math.max(...standard.filter((x) => x <= max));
   const pairs = Math.max(1, Math.ceil(len / (longest + max) - EPS_EXACT));
@@ -130,4 +146,3 @@ export function bracePoints(len: number, splices: readonly number[], maxBrace: n
   }
   return out;
 }
-

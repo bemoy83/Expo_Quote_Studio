@@ -51,7 +51,15 @@ function subtract(spans: Span[], [c0, c1]: Span): Span[] {
 }
 
 function cut(spans: Span[], t: number): Span[] {
-  return spans.flatMap(([a, b]) => (t > a + EPS && t < b - EPS ? [[a, t], [t, b]] : [[a, b]]) as Span[]);
+  return spans.flatMap(
+    ([a, b]) =>
+      (t > a + EPS && t < b - EPS
+        ? [
+            [a, t],
+            [t, b],
+          ]
+        : [[a, b]]) as Span[],
+  );
 }
 
 /** Offsets along w where another wall meets this face (a T-junction or a crossing). The frame must stop there. */
@@ -64,7 +72,10 @@ function junctions(v: Variant, w: Wall, s: FaceSide): number[] {
     const mh = m.a[1] === m.b[1];
     const wh = dy === 0;
     if (mh === wh) continue;
-    for (const [p, q] of [[m.a, m.b], [m.b, m.a]] as const) {
+    for (const [p, q] of [
+      [m.a, m.b],
+      [m.b, m.a],
+    ] as const) {
       const px = p[0] - w.from[0];
       const py = p[1] - w.from[1];
       if (Math.abs(px * dy - py * dx) > EPS) continue;
@@ -158,7 +169,10 @@ export function addTextile(v: Variant, rules: Rules, wallId: string, s: FaceSide
   const spans = freeSpans(v, rules, wallId, s);
   const sp = near ? spanFor(spans, at) : (spans.find((x) => at >= x[0] - EPS && at <= x[1] + EPS) ?? null);
   if (!sp) return null;
-  const id = nextId(v.textiles.map((t) => t.id), 't');
+  const id = nextId(
+    v.textiles.map((t) => t.id),
+    't',
+  );
   const t: TextileWall = { id, wallId, side: s, from: r1(sp[0]), width: r1(sp[1] - sp[0]), fit: true, ...lowFrame(w) };
   return { v: putOnWall(v, t), id };
 }
@@ -188,7 +202,10 @@ export function addTextileSpan(v: Variant, rules: Rules, wallId: string, s: Face
   if (width < minSpan(rules) - EPS) return { error: feil('tekstil-for-kort', { min: rules.textile.minLength }) };
   const span = most(freeSpans(v, rules, wallId, s));
   const fit = !!span && Math.abs(from - span[0]) < EPS && Math.abs(from + width - span[1]) < EPS;
-  const id = nextId(v.textiles.map((t) => t.id), 't');
+  const id = nextId(
+    v.textiles.map((t) => t.id),
+    't',
+  );
   const t: TextileWall = { id, wallId, side: s, from, width, ...(fit ? { fit: true } : {}), ...lowFrame(v.walls.find((x) => x.id === wallId)) };
   const why = faceProblem(v, rules, t, textilesOn(v, wallId, s));
   if (why) return { error: why };
@@ -226,7 +243,7 @@ export function updateTextile(v: Variant, rules: Rules, id: string, patch: Texti
   const minH = Math.min(rules.textile.minHeight, max);
   const height = r3(clamp(patch.height ?? textileHeight(t), minH, max));
   const { motif: _m, height: _h, fill: _fl, ...rest } = t;
-  const motif = patch.motif === undefined ? t.motif : patch.motif ?? undefined;
+  const motif = patch.motif === undefined ? t.motif : (patch.motif ?? undefined);
   // A motif is a print: setting one makes the textile printed again
   const fill = patch.motif ? 'print' : (patch.fill ?? t.fill ?? 'print');
   // Resizing or moving by hand ends "Fyll veggen"
@@ -332,7 +349,8 @@ export function fitsFace(v: Variant, rules: Rules, t: TextileWall, others: Texti
 /** Byggeregel X19: why frame `t` cannot stand on its face (room, then fastening), or null. */
 export function faceProblem(v: Variant, rules: Rules, t: TextileWall, others: TextileWall[] = textilesOn(v, t.wallId, sideOf(v, t), t.id)): Feil | null {
   if (t.width < minSpan(rules) - EPS) return feil('tekstil-for-kort', { min: rules.textile.minLength });
-  if (!faceRoom(v, rules, t.wallId, sideOf(v, t), others).some(([a, b]) => t.from >= a - EPS && t.from + t.width <= b + EPS)) return feil('tekstil-ikke-plass-flate');
+  if (!faceRoom(v, rules, t.wallId, sideOf(v, t), others).some(([a, b]) => t.from >= a - EPS && t.from + t.width <= b + EPS))
+    return feil('tekstil-ikke-plass-flate');
   const w = v.walls.find((x) => x.id === t.wallId)!;
   const [f0, f1] = [t.from + MOUNT_INSET, t.from + t.width - MOUNT_INSET];
   return frameHold(v, rules, w, f0, f1).problem;

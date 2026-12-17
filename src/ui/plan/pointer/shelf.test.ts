@@ -22,7 +22,11 @@ import type { PointerCtx } from './types';
  *  in each side wall's corner module closes the corners: the back wall's felts 0 and 5 cannot take a shelf (the side
  *  wall cannot carry the 01 rail, Byggeregel H9). Corner shelves themselves: corners.test.ts. */
 const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
-const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
+const row = (): Variant =>
+  withOpenings(
+    open(),
+    (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })),
+  );
 const withShelf = () => {
   const r = addShelf(row(), RULES, 'side-back', 2, 1);
   if ('error' in r) throw new Error(r.error.kode);
@@ -57,7 +61,11 @@ describe('the shelf pen', () => {
     const d = startShelf(c, { x: 3.5, y: 0.2 })!;
     shelf.move!(c, d as never, { x: 4.5, y: 0.25 });
     shelf.up!(c, d as never, { x: 4.5, y: 0.25 });
-    expect(shelvesOf(edited(c)).map((x) => [x.module, x.y])).toEqual([[2, 0.9], [3, 0.9], [4, 0.9]]);
+    expect(shelvesOf(edited(c)).map((x) => [x.module, x.y])).toEqual([
+      [2, 0.9],
+      [3, 0.9],
+      [4, 0.9],
+    ]);
   });
 
   it('a drag along the wall lays a row, skipping the felts by the corner posts (H6)', () => {

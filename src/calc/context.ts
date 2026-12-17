@@ -187,7 +187,13 @@ export function calcContext(sketch: Variant, g: Grunnlag, standWalls: StandWallT
   const standOf = (m: BuiltModule) => organiserPays && kindOf(m) === 'stand';
   // A stand wall module split by a wall meeting it between its posts (Byggeregel V10, V11): the organiser keeps and bills the
   // whole module it was, the exhibitor pays the split, its parts and the post between them (Bjørn 14.11.2026)
-  const theirs = [...mods.filter((m) => standOf(m) && !m.whole), ...splitWholes(mods.filter((m) => standOf(m) && m.whole), standWalls.ral)];
+  const theirs = [
+    ...mods.filter((m) => standOf(m) && !m.whole),
+    ...splitWholes(
+      mods.filter((m) => standOf(m) && m.whole),
+      standWalls.ral,
+    ),
+  ];
   const theirSet = new Set(theirs);
   const ours = mods.filter((m) => !theirSet.has(m));
   const theirPoints = wallPoints(theirs);
@@ -231,7 +237,25 @@ export function calcContext(sketch: Variant, g: Grunnlag, standWalls: StandWallT
   const plates = [...floor.supports, ...floor.textile];
   const inserts = counterInserts(v, placeContext(rules, catalog), plates);
   // Foga structure of what the exhibitor orders: posts, walled modules, headers and beam lengths are counted from it
-  const foga = structureOf({ mods: ours, posts: ourPoints.size + (organiserBeams ? innerPosts : beamPosts), beams: ourBeams, hooks: hookCount(organiserBeams ? hooks.filter((h) => h.inner) : hooks), lift: liftCount(lift), production: prod, swaps, wallFeet: wallFeet.length + prod.doors.reduce((a, d) => a + d.own.length, 0), bareAt: wallFeet.filter((f) => ourPoints.has(pointKey(f.at))).map((f) => f.at), barePosts: inner.feet.length, curtain: (a) => idx.byArtnr.get(a)?.product.opening === 'curtain', shelves: shelfBrackets(v, rules), counters: builtCounterParts(v), counterInserts: [...inserts.values()].reduce((a, n) => a + n.length, 0), all: mods, wires: wires.length, back });
+  const foga = structureOf({
+    mods: ours,
+    posts: ourPoints.size + (organiserBeams ? innerPosts : beamPosts),
+    beams: ourBeams,
+    hooks: hookCount(organiserBeams ? hooks.filter((h) => h.inner) : hooks),
+    lift: liftCount(lift),
+    production: prod,
+    swaps,
+    wallFeet: wallFeet.length + prod.doors.reduce((a, d) => a + d.own.length, 0),
+    bareAt: wallFeet.filter((f) => ourPoints.has(pointKey(f.at))).map((f) => f.at),
+    barePosts: inner.feet.length,
+    curtain: (a) => idx.byArtnr.get(a)?.product.opening === 'curtain',
+    shelves: shelfBrackets(v, rules),
+    counters: builtCounterParts(v),
+    counterInserts: [...inserts.values()].reduce((a, n) => a + n.length, 0),
+    all: mods,
+    wires: wires.length,
+    back,
+  });
   // Wall posts are shared between modules: each module (door and curtain included) carries an equal share of the
   // posts of its builder
   const share = (nPosts: number, nMods: number) => (nMods ? nPosts / nMods : 0);

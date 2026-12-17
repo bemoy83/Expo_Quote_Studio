@@ -55,21 +55,33 @@ const localsByKey = (v: Variant) => new Map(builtModules(v).map((m) => [m.key, m
  */
 export function colourPlates(v: Variant, keys: Iterable<string>, ral: string, base: (key: string) => string): Variant {
   const local = localsByKey(v);
-  return setRal(v, [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, base(k)] as [string, string]] : [])), ral);
+  return setRal(
+    v,
+    [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, base(k)] as [string, string]] : [])),
+    ral,
+  );
 }
 
 /** Colour the upper felts of these raised plates (module keys, V20); `base` as in `colourPlates`. A plate not raised
  *  is left as it is. */
 export function colourUpper(v: Variant, keys: Iterable<string>, ral: string, base: (key: string) => string): Variant {
   const local = upperByKey(v);
-  return setRal(v, [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, base(k)] as [string, string]] : [])), ral);
+  return setRal(
+    v,
+    [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, base(k)] as [string, string]] : [])),
+    ral,
+  );
 }
 
 /** Drop the colours of their own on the upper felts of these plates (module keys, V20). */
 export function uncolourUpper(v: Variant, keys: Iterable<string>): Variant {
   if (!v.decor) return v;
   const local = upperByKey(v);
-  return setRal(v, [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, ''] as [string, string]] : [])), null);
+  return setRal(
+    v,
+    [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, ''] as [string, string]] : [])),
+    null,
+  );
 }
 
 /** The owner address of each raised plate's upper felt, by its module key. */
@@ -79,7 +91,11 @@ const upperByKey = (v: Variant) => new Map(builtModules(v).flatMap((m) => (m.rai
 export function uncolourPlates(v: Variant, keys: Iterable<string>): Variant {
   if (!v.decor) return v;
   const local = localsByKey(v);
-  return setRal(v, [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, ''] as [string, string]] : [])), null);
+  return setRal(
+    v,
+    [...keys].flatMap((k) => (local.has(k) ? [[local.get(k)!, ''] as [string, string]] : [])),
+    null,
+  );
 }
 
 /** A door leaf's colour; `ral` null or the stand's colour drops its own, so the door follows the stand. */
@@ -88,10 +104,12 @@ export const setLeafRal = (v: Variant, openingId: string, ral: string | null): V
 /** Every plate's and door leaf's colour of its own off. */
 export function uncolourAll(v: Variant): Variant {
   if (!v.decor) return v;
-  const decor = Object.fromEntries(Object.entries(v.decor).flatMap(([k, d]) => {
-    const { ral: _r, ...rest } = d;
-    return Object.keys(rest).length ? [[k, rest]] : [];
-  }));
+  const decor = Object.fromEntries(
+    Object.entries(v.decor).flatMap(([k, d]) => {
+      const { ral: _r, ...rest } = d;
+      return Object.keys(rest).length ? [[k, rest]] : [];
+    }),
+  );
   return withDecor(v, decor);
 }
 
@@ -151,7 +169,10 @@ export function carryDecor(before: Variant, after: Variant): Variant {
     // Set by the edit itself, on a wall it made
     if (!bw) return valid.has(k) ? k : null;
     if (aw && sameDir(bw, aw)) {
-      const [a, b] = k.slice(at + 1).split('-').map(Number);
+      const [a, b] = k
+        .slice(at + 1)
+        .split('-')
+        .map(Number);
       // Moved as a whole it takes its plates along; else each plate stays where it stands along the line
       const [dx, dy] = [Math.sign(aw.to[0] - aw.from[0]), Math.sign(aw.to[1] - aw.from[1])];
       const s = rigid(bw, aw) ? 0 : mm((bw.from[0] - aw.from[0]) * dx + (bw.from[1] - aw.from[1]) * dy);

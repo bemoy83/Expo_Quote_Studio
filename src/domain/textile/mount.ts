@@ -36,7 +36,12 @@ const other = (k: FaceKey): FaceKey => (k === 'a' ? 'b' : 'a');
  */
 function wallNear(v: Variant, run: Seg, reach: number): { wall: Wall; t0: number; t1: number; off: number } | null {
   // The face on each wall's left normal (side 1), measured from the wall's own line
-  const near = nearestFace(v.walls.map((w) => wallFaces(w)[0]), run, reach, true);
+  const near = nearestFace(
+    v.walls.map((w) => wallFaces(w)[0]),
+    run,
+    reach,
+    true,
+  );
   return near && near.face.host.kind === 'wall' ? { wall: near.face.host.wall, t0: near.t0, t1: near.t1, off: near.off } : null;
 }
 
@@ -58,7 +63,8 @@ export function mountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: 
   const w = near.wall;
   // The face it stands by; on the line, the one it came from
   const [ux, uy] = wallDirection(w);
-  const mid = Math.abs(near.off) > EPS ? { x: w.from[0] - uy * near.off, y: w.from[1] + ux * near.off } : { x: (t.from[0] + t.to[0]) / 2, y: (t.from[1] + t.to[1]) / 2 };
+  const mid =
+    Math.abs(near.off) > EPS ? { x: w.from[0] - uy * near.off, y: w.from[1] + ux * near.off } : { x: (t.from[0] + t.to[0]) / 2, y: (t.from[1] + t.to[1]) / 2 };
   return mountFree(v, rules, id, w, faceAt(v, w, mid), near.t0, near.t1);
 }
 
@@ -76,7 +82,14 @@ export interface RunSize {
  * before and after, `more` how many frames more than itself it became (one per height). `loose` (M5): only right onto
  * the line. Null when no counter catches it, or it is in a group.
  */
-export function counterMountDrag(v: Variant, rules: Rules, id: TextileId, dx: number, dy: number, loose = false): { v: Variant; id: string; was: RunSize; now: RunSize; more: number } | null {
+export function counterMountDrag(
+  v: Variant,
+  rules: Rules,
+  id: TextileId,
+  dx: number,
+  dy: number,
+  loose = false,
+): { v: Variant; id: string; was: RunSize; now: RunSize; more: number } | null {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t || !v.objects.some(isPodium)) return null;
   if (!loose && groupSize(groupOf(v, { kind: 'textile', id })) > 1) return null;
@@ -106,7 +119,13 @@ export function mountFree(v: Variant, rules: Rules, id: string, w: Wall, s: Face
   if (hasFace(back)) m.back = back;
   // One product (X18): its height goes on the wall with it
   if (t.height !== undefined) m.height = t.height;
-  return { v: withOnWall(r.v, wallTextiles(r.v).map((x) => (x.id === r.id ? m : x))), id };
+  return {
+    v: withOnWall(
+      r.v,
+      wallTextiles(r.v).map((x) => (x.id === r.id ? m : x)),
+    ),
+    id,
+  };
 }
 
 /**
@@ -183,10 +202,16 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
   const next: Variant = { ...v, textiles: [...v.textiles.filter((t) => !ids.includes(t.id)), ...moved] };
   // Each one that stands free must have room (F1, F2), and each frame still on a wall room on it (X4)
   for (const t of freeTextiles(next).filter((x) => ids.includes(x.id))) {
-    const why = blocked(next, rules, t, freeTextiles(next).filter((x) => x.id !== t.id && !ids.includes(x.id)));
+    const why = blocked(
+      next,
+      rules,
+      t,
+      freeTextiles(next).filter((x) => x.id !== t.id && !ids.includes(x.id)),
+    );
     if (why) return { error: why };
   }
-  for (const view of wallTextiles(next).filter((x) => ids.includes(x.id))) if (!fitsFace(next, rules, view)) return { error: feil('tekstil-ikke-plass-langs-veggen') };
+  for (const view of wallTextiles(next).filter((x) => ids.includes(x.id)))
+    if (!fitsFace(next, rules, view)) return { error: feil('tekstil-ikke-plass-langs-veggen') };
   return { v: next, id };
 }
 
@@ -275,7 +300,7 @@ export function groupMountDrag(v: Variant, rules: Rules, id: string, dx: number,
   for (const h of [true, false]) {
     let best: { by: Point; off: number } | null = null;
     for (const t of moved) {
-      if ((Math.abs(t.from[1] - t.to[1]) < EPS) !== h) continue;
+      if (Math.abs(t.from[1] - t.to[1]) < EPS !== h) continue;
       const c = across(t);
       if (c && (!best || Math.abs(c.off) < Math.abs(best.off))) best = c;
     }
@@ -322,7 +347,15 @@ export function groupMountDrag(v: Variant, rules: Rules, id: string, dx: number,
   });
   // Room on the walls for them (X4)
   for (const view of views.filter((x) => on.some((t) => t.id === x.id))) {
-    if (!fitsFace(placed, rules, view, views.filter((x) => x.id !== view.id && x.wallId === view.wallId && sideOf(placed, x) === sideOf(placed, view)))) return { error: feil('tekstiler-ikke-plass-på-veggen') };
+    if (
+      !fitsFace(
+        placed,
+        rules,
+        view,
+        views.filter((x) => x.id !== view.id && x.wallId === view.wallId && sideOf(placed, x) === sideOf(placed, view)),
+      )
+    )
+      return { error: feil('tekstiler-ikke-plass-på-veggen') };
   }
   return { v: withOnWall(placed, views), id };
 }

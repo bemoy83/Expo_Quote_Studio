@@ -39,7 +39,9 @@ export const STOCK_COUNTERS: readonly StockCounter[] = [
     artnr: '6560',
     product: '6560',
     func: 'disker',
-    sections: [{ x: [-R.module.whole / 2, R.module.whole / 2], z: [-HALF, HALF], h: R.top, shelves: [R.middle], sides: { 'z-': { lights: ['open', 'open'] } } }],
+    sections: [
+      { x: [-R.module.whole / 2, R.module.whole / 2], z: [-HALF, HALF], h: R.top, shelves: [R.middle], sides: { 'z-': { lights: ['open', 'open'] } } },
+    ],
   },
   ...PODIE_HEIGHTS.map(([artnr, h]): StockCounter => ({ artnr, product: '5450', func: 'podier', sections: [{ x: [-HALF, HALF], z: [-HALF, HALF], h }] })),
 ];
@@ -78,7 +80,11 @@ function shapeKey(sections: readonly CounterSection[], rot: number): string {
         z: [s.z[0] - b.z[0], s.z[1] - b.z[0]],
         h: s.h,
         shelves: s.shelves ?? [],
-        sides: Object.fromEntries(Object.entries(s.sides ?? {}).flatMap(([k, side]) => (bare(side) ? [[k, bare(side)]] : [])).sort()),
+        sides: Object.fromEntries(
+          Object.entries(s.sides ?? {})
+            .flatMap(([k, side]) => (bare(side) ? [[k, bare(side)]] : []))
+            .sort(),
+        ),
       }))
       .sort((p, q) => p.x[0] - q.x[0] || p.z[0] - q.z[0]),
   );

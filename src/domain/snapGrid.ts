@@ -46,9 +46,15 @@ export function strokeFrom(stand: Stand, p0: { x: number; y: number }, p: { x: n
   if (alongX(p0, p)) {
     const y = e0h ? e0.a[1] : cl(on(p0.y), 0, D);
     const [a, b] = grow(e0h ? [Math.min(e0.a[0], e0.b[0]), Math.max(e0.a[0], e0.b[0])] : cellAt(p0.x, W, grid), p.x, W);
-    return [[a, y], [b, y]];
+    return [
+      [a, y],
+      [b, y],
+    ];
   }
   const x = !e0h ? e0.a[0] : cl(on(p0.x), 0, W);
   const [a, b] = grow(!e0h ? [Math.min(e0.a[1], e0.b[1]), Math.max(e0.a[1], e0.b[1])] : cellAt(p0.y, D, grid), p.y, D);
-  return [[x, a], [x, b]];
+  return [
+    [x, a],
+    [x, b],
+  ];
 }

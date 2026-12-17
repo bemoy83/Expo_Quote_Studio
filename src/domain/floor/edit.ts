@@ -10,14 +10,26 @@ const relay = (t: FloorTile, cells: [number, number][]) =>
 
 /** Remove a rectangle from the floor. A tile only partly inside is cut, and what is left is laid as smaller tiles. */
 export function cutTiles(tiles: readonly FloorTile[], r: Rect): FloorTile[] {
-  return tiles.flatMap((t) => (!overlaps(t, r) ? [t] : relay(t, cellsIn(t).filter(([a, b]) => !covers(r, a, b)))));
+  return tiles.flatMap((t) =>
+    !overlaps(t, r)
+      ? [t]
+      : relay(
+          t,
+          cellsIn(t).filter(([a, b]) => !covers(r, a, b)),
+        ),
+  );
 }
 
 /** Keep the floor inside the stand: tiles over the edge are cut. */
 export function clipTiles(tiles: readonly FloorTile[], s: Stand): FloorTile[] {
   const { nx, ny } = standCells(s);
   return tiles.flatMap((t) =>
-    t.i + t.w <= nx && t.j + t.h <= ny ? [t] : relay(t, cellsIn(t).filter(([a, b]) => a < nx && b < ny)),
+    t.i + t.w <= nx && t.j + t.h <= ny
+      ? [t]
+      : relay(
+          t,
+          cellsIn(t).filter(([a, b]) => a < nx && b < ny),
+        ),
   );
 }
 
@@ -32,7 +44,10 @@ export const laneAt = (v: Variant, i: number, j: number) => v.floor.tiles.find((
 function replaceLane(v: Variant, old: FloorTile, next: FloorTile): { v: Variant; lane: FloorTile } {
   const { nx, ny } = standCells(v.stand);
   const lane: FloorTile = { ...next, w: Math.min(next.w, nx - next.i), h: Math.min(next.h, ny - next.j) };
-  const rest = cutTiles(v.floor.tiles.filter((t) => !same(t, old)), lane);
+  const rest = cutTiles(
+    v.floor.tiles.filter((t) => !same(t, old)),
+    lane,
+  );
   return { v: { ...v, floor: { ...v.floor, tiles: [...rest, lane] } }, lane };
 }
 

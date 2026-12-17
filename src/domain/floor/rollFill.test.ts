@@ -34,7 +34,10 @@ describe('fill: the engine lays an area the cheapest way', () => {
   it('a 6 × 4 m stand gives 24 m² laid in two whole lanes along the front, no waste but the ends', () => {
     const v = fillCarpet(stand(6, 4), A, 2, R);
     expect(tileAreas(v.floor.tiles)[A]).toBe(24);
-    expect(sorted(v.floor.tiles)).toEqual([[0, 0, 12, 4, 'x'], [0, 4, 12, 4, 'x']]);
+    expect(sorted(v.floor.tiles)).toEqual([
+      [0, 0, 12, 4, 'x'],
+      [0, 4, 12, 4, 'x'],
+    ]);
     const u = rollUsage(v.floor.tiles, A, 2);
     expect(u.waste).toBeCloseTo(2 * 0.2 * 2);
     expect(new Set(v.floor.tiles.map((t) => t.fill))).toEqual(new Set(['f1']));
@@ -81,7 +84,11 @@ describe('fill: the engine lays an area the cheapest way', () => {
   it('is laid another way on request, over the cells it covers, and taken off whole', () => {
     const v = fillCarpet(stand(5, 3), A, 2, R);
     const w = relayFill(v, 'f1', 'ys', 2, R);
-    expect(sorted(w.floor.tiles)).toEqual([[0, 0, 4, 6, 'y'], [4, 0, 4, 6, 'y'], [8, 0, 2, 6, 'y']]);
+    expect(sorted(w.floor.tiles)).toEqual([
+      [0, 0, 4, 6, 'y'],
+      [4, 0, 4, 6, 'y'],
+      [8, 0, 2, 6, 'y'],
+    ]);
     expect(tileAreas(w.floor.tiles)[A]).toBe(15);
     expect(removeFill(w, 'f1').floor.tiles).toEqual([]);
   });
@@ -97,7 +104,10 @@ describe('fill: the engine lays an area the cheapest way', () => {
 
 describe('metrics', () => {
   it('outline is taped, seams between lanes too; cuts per piece', () => {
-    const tiles: FloorTile[] = [{ i: 0, j: 0, w: 6, h: 4, roll: 'x', product: A }, { i: 0, j: 4, w: 6, h: 2, roll: 'x', product: A }];
+    const tiles: FloorTile[] = [
+      { i: 0, j: 0, w: 6, h: 4, roll: 'x', product: A },
+      { i: 0, j: 4, w: 6, h: 2, roll: 'x', product: A },
+    ];
     const m = carpetMetrics(tiles, 2);
     expect(m.outline).toBe(12);
     expect(m.seams).toBe(3);

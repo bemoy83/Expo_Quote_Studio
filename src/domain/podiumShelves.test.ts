@@ -9,11 +9,19 @@ import { lowered, movedShelf, shelfStop, withoutShelf, withShelf } from './podiu
 import type { CounterSection, PlacedObject, Variant } from './types';
 import { createVariant } from './variant';
 
-const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000, shelves?: number[]): CounterSection => ({ x: [x0, x1], z: [z0, z1], h, ...(shelves && { shelves }) });
+const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000, shelves?: number[]): CounterSection => ({
+  x: [x0, x1],
+  z: [z0, z1],
+  h,
+  ...(shelves && { shelves }),
+});
 const one = (shelves?: number[]) => [sec(-500, 500, -250, 250, 1000, shelves)];
 const front = (sections: CounterSection[]) => podiumParts(sections).filter((p) => p.axis === 'z' && p.out === 1);
 const build = (sections: CounterSection[]) => counterBuildOf({ sections });
-const plates = (sections: CounterSection[]) => build(sections).plates.map((p) => `${p.level}:${p.w}×${p.h}`).sort();
+const plates = (sections: CounterSection[]) =>
+  build(sections)
+    .plates.map((p) => `${p.level}:${p.w}×${p.h}`)
+    .sort();
 const rails = (sections: CounterSection[]) =>
   build(sections)
     .profiles.filter((p) => p.role === 'rail')
@@ -35,7 +43,16 @@ describe('the table of the order (K16, K17, K19)', () => {
     const added = minus(rails(one([500])), rails(one()));
     expect(added.map((r) => r.split('|')[1]).sort()).toEqual(['460', '460', '960', '960']);
     expect(minus(boards(one([500])), boards(one()))).toEqual(['shelf:976×476']);
-    expect(plates(one([500]))).toEqual(['full:476×476', 'full:476×476', 'full:476×476', 'full:476×476', 'full:976×476', 'full:976×476', 'full:976×476', 'full:976×476']);
+    expect(plates(one([500]))).toEqual([
+      'full:476×476',
+      'full:476×476',
+      'full:476×476',
+      'full:476×476',
+      'full:976×476',
+      'full:976×476',
+      'full:976×476',
+      'full:976×476',
+    ]);
   });
 
   it('shelf at 750 and a sliding door under it: the plate 976 × 226 over the rail, two leaves 500 × 726 under', () => {
@@ -72,7 +89,10 @@ describe('the table of the order (K16, K17, K19)', () => {
 
   it('a shelf above the low top on a step: a 93 facing the low part, and the step plate split at it', () => {
     const step = [sec(-500, 500, -250, 250, 1000, [750]), sec(500, 1000, -250, 250, 500)];
-    const sp = build(step).plates.filter((p) => p.level === 'step').map((p) => p.h).sort();
+    const sp = build(step)
+      .plates.filter((p) => p.level === 'step')
+      .map((p) => p.h)
+      .sort();
     expect(sp).toEqual([226, 226]);
   });
 });

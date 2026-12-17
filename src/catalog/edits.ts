@@ -29,7 +29,9 @@ const optional = (x: unknown, ok: (y: unknown) => boolean) => x === undefined ||
 const isText = (x: unknown) => typeof x === 'string';
 
 function isVariantEdit(x: unknown): x is VariantEdit {
-  return isObj(x) && optional(x.name, isText) && optional(x.short, isText) && optional(x.price, isPrice) && optional(x.placeholder, (y) => typeof y === 'boolean');
+  return (
+    isObj(x) && optional(x.name, isText) && optional(x.short, isText) && optional(x.price, isPrice) && optional(x.placeholder, (y) => typeof y === 'boolean')
+  );
 }
 
 /** An added product the app can use: an id and name, a unit it knows, one variant with an art.nr and a price of 0 or more. */
@@ -163,7 +165,11 @@ export function editRow(
 }
 
 /** A new counted product with a free art.nr (`ny1`, `ny2` …). */
-export function addProduct(c: Catalog, e: CatalogEdits, fields: Partial<Product> & { price?: number; artnr?: string } = {}): { edits: CatalogEdits; artnr: string } {
+export function addProduct(
+  c: Catalog,
+  e: CatalogEdits,
+  fields: Partial<Product> & { price?: number; artnr?: string } = {},
+): { edits: CatalogEdits; artnr: string } {
   const taken = new Set(c.products.flatMap((p) => p.variants.map((v) => v.artnr)));
   let artnr = fields.artnr;
   if (!artnr || taken.has(artnr)) {
@@ -241,7 +247,10 @@ const HEADERS: Record<string, string[]> = {
 };
 
 export function parsePrice(s: string): number | null {
-  const t = s.replace(/[\s\u00a0\u202f]/g, '').replace(/kr$/i, '').replace(',', '.');
+  const t = s
+    .replace(/[\s\u00a0\u202f]/g, '')
+    .replace(/kr$/i, '')
+    .replace(',', '.');
   if (!t) return null;
   const v = Number(t);
   return Number.isFinite(v) && v >= 0 ? v : null;
@@ -252,7 +261,11 @@ export function parsePrice(s: string): number | null {
  * optional. A group name that does not match the product grouping puts a new product under Tilbehør.
  * Known art.nr get the new price (and name) and are marked as confirmed; unknown ones are added.
  */
-export function importTable(base: Catalog, e: CatalogEdits, table: string[][]): { edits: CatalogEdits; updated: number; added: number; skipped: number } | { error: string } {
+export function importTable(
+  base: Catalog,
+  e: CatalogEdits,
+  table: string[][],
+): { edits: CatalogEdits; updated: number; added: number; skipped: number } | { error: string } {
   if (table.length < 2) return { error: 'Filen har ingen rader' };
   const head = table[0].map((h) => h.trim().toLowerCase());
   const col = (k: string) => head.findIndex((h) => HEADERS[k].includes(h));

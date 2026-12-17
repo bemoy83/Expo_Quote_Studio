@@ -19,7 +19,9 @@ describe('N1 neighbour approval', () => {
     if ('error' in r) throw new Error(r.error.kode);
     const tall = setTextileSize(r.v, RULES, r.id, { height: 3.04 });
     // Run (1,0.5) → (4,0.5): face A is the left normal (0, 1), into the stand; face B looks toward the back neighbour
-    expect(neighbourNotes(tall, RULES).filter((n) => n.side === 'back')).toEqual([{ kind: 'textile', id: r.id, side: 'back', distance: 0.48, top: 3040, neutral: false, face: 'b' }]);
+    expect(neighbourNotes(tall, RULES).filter((n) => n.side === 'back')).toEqual([
+      { kind: 'textile', id: r.id, side: 'back', distance: 0.48, top: 3040, neutral: false, face: 'b' },
+    ]);
     expect(neighbourNotes(updateFace(tall, r.id, 'b', { fill: 'white' }), RULES).find((n) => n.side === 'back')?.neutral).toBe(true);
     // At full height: nothing to approve
     expect(neighbourNotes(r.v, RULES)).toEqual([]);

@@ -54,6 +54,10 @@ function rollLine(tiles: Variant['floor']['tiles'], product: string, roll: numbe
     waste: u.waste,
     lanes: [...sizes.values()].sort((a, b) => b.width - a.width || b.length - a.length),
     pieces: [...pieces.values()].sort((a, b) => a.parts.length - b.parts.length || b.length - a.length),
-    tape: carpetMetrics(tiles.filter((t) => t.roll && t.product === product), roll, tiles).tape,
+    tape: carpetMetrics(
+      tiles.filter((t) => t.roll && t.product === product),
+      roll,
+      tiles,
+    ).tape,
   };
 }

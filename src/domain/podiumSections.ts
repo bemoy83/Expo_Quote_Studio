@@ -27,7 +27,15 @@ export function withSections(v: Variant, id: ObjectId, fn: (sections: CounterSec
 /** The ends of a line across `axis` at `at`, from `a` to `b` along, as (x, z) in the counter's frame: a part, a side, a
  *  leaf or a band of print. */
 export const lineOf = (axis: Axis, at: number, a: number, b: number): [[number, number], [number, number]] =>
-  axis === 'x' ? [[at, a], [at, b]] : [[a, at], [b, at]];
+  axis === 'x'
+    ? [
+        [at, a],
+        [at, b],
+      ]
+    : [
+        [a, at],
+        [b, at],
+      ];
 
 /** The length two ranges share (negative when apart). */
 export const shared = (p: Range, q: Range) => Math.min(p[1], q[1]) - Math.max(p[0], q[0]);
@@ -36,7 +44,7 @@ export const shared = (p: Range, q: Range) => Math.min(p[1], q[1]) - Math.max(p[
 /** Where the nodes of a run from `a` to `b` fall (K7, K10): whole metres from the side it starts from, the rest last. */
 export function runNodes(a: number, b: number, from: 'lo' | 'hi' = 'lo'): number[] {
   const steps = [0];
-  for (let at = 0; b - a - at > EPS; ) {
+  for (let at = 0; b - a - at > EPS;) {
     at += Math.min(SECTION_MAX, b - a - at);
     steps.push(at);
   }
@@ -51,7 +59,8 @@ export function bounds(sections: readonly CounterSection[]): { x: [number, numbe
 }
 
 /** Whether a point lies inside one of the sections. */
-export const covered = (sections: readonly CounterSection[], x: number, z: number) => sections.some((s) => x > s.x[0] && x < s.x[1] && z > s.z[0] && z < s.z[1]);
+export const covered = (sections: readonly CounterSection[], x: number, z: number) =>
+  sections.some((s) => x > s.x[0] && x < s.x[1] && z > s.z[0] && z < s.z[1]);
 
 const overlap = (s: CounterSection, t: CounterSection) => shared(s.x, t.x) > EPS && shared(s.z, t.z) > EPS;
 
@@ -108,7 +117,11 @@ export interface EdgeRun {
  * Every edge of the sections, in GRID pieces, that `keep` takes (by its line and the point just past it the way `out`
  * faces), joined where they run on along the same line facing the same way.
  */
-export function edgeRuns(sections: readonly CounterSection[], outs: readonly (-1 | 1)[], keep: (past: [number, number]) => boolean): (EdgeRun & { out: -1 | 1 })[] {
+export function edgeRuns(
+  sections: readonly CounterSection[],
+  outs: readonly (-1 | 1)[],
+  keep: (past: [number, number]) => boolean,
+): (EdgeRun & { out: -1 | 1 })[] {
   const bits = new Map<string, { axis: Axis; out: -1 | 1; at: number; t: number[] }>();
   for (const s of sections)
     for (const axis of ['x', 'z'] as const)

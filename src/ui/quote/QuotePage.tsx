@@ -1,72 +1,72 @@
 // Tilbud: an A4 document built from the calc. Printing from the browser gives the PDF.
-import { useCalc, useSketch, useSketchDispatch } from '../sketch'
-import { motifLibrary } from '../motifs'
+import { useCalc, useSketch, useSketchDispatch } from '../sketch';
+import { motifLibrary } from '../motifs';
 import { openingsOf } from '../../domain/doorList';
-import { neighbourNotes } from '../../domain/neighbour'
-import { lazy, Suspense, useMemo, useState } from 'react'
-import { Download, Printer } from 'lucide-react'
-import { positionsOf } from '../../calc/positions'
-import { printFiles } from '../../calc/textile/production'
-import { frameSizes, mountName } from '../../calc/textile/lines'
-import { quoteGroups } from '../../calc/quoteLines'
-import { roomName, roomSize } from '../../domain/rooms'
-import { rooms, type RoomAt } from '../../domain/areas'
-import { standardBeamsOn } from '../../domain/walls'
-import { dateText, DELIVERY_FIELDS, today, validUntil } from '../../domain/delivery'
-import { isFixedField, projectField, standWallTerms } from '../../domain/variant'
-import { Button } from '../controls'
-import { download } from '../download'
-import { artnrName, plateName, productOf, useGrunnlag } from '../grunnlag'
-import { count, fmt, kr, mm } from '../format'
-import { discountName } from '../../pricing/discount'
-import { beamSummary, capitalise, frameCount, fromOrganiser, standSize, TYPE_NAME } from '../names'
-import { PLAN_MARGIN } from '../plan/planStyle'
-import { PlanPreview } from '../plan/PlanPreview'
-import { PageBand } from '../shell/PageBand'
-import { VariantTabs } from '../shell/VariantTabs'
-import { printCsv } from './printCsv'
+import { neighbourNotes } from '../../domain/neighbour';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import { Download, Printer } from 'lucide-react';
+import { positionsOf } from '../../calc/positions';
+import { printFiles } from '../../calc/textile/production';
+import { frameSizes, mountName } from '../../calc/textile/lines';
+import { quoteGroups } from '../../calc/quoteLines';
+import { roomName, roomSize } from '../../domain/rooms';
+import { rooms, type RoomAt } from '../../domain/areas';
+import { standardBeamsOn } from '../../domain/walls';
+import { dateText, DELIVERY_FIELDS, today, validUntil } from '../../domain/delivery';
+import { isFixedField, projectField, standWallTerms } from '../../domain/variant';
+import { Button } from '../controls';
+import { download } from '../download';
+import { artnrName, plateName, productOf, useGrunnlag } from '../grunnlag';
+import { count, fmt, kr, mm } from '../format';
+import { discountName } from '../../pricing/discount';
+import { beamSummary, capitalise, frameCount, fromOrganiser, standSize, TYPE_NAME } from '../names';
+import { PLAN_MARGIN } from '../plan/planStyle';
+import { PlanPreview } from '../plan/PlanPreview';
+import { PageBand } from '../shell/PageBand';
+import { VariantTabs } from '../shell/VariantTabs';
+import { printCsv } from './printCsv';
 
 // three.js stays in its own chunk, loaded when the quote opens
-const QuoteRender = lazy(() => import('../scene3d/QuoteRender').then((m) => ({ default: m.QuoteRender })))
+const QuoteRender = lazy(() => import('../scene3d/QuoteRender').then((m) => ({ default: m.QuoteRender })));
 
 /** The page for the sketch being edited, read from the store (ui/sketch.ts). */
 export function QuotePage() {
-  const { sketch, current } = useSketch()
-  const { project, variants } = sketch
-  const dispatch = useSketchDispatch()
-  const onSelect = (index: number) => dispatch({ type: 'select', index })
-  const calcOf = useCalc()
-  const motifs = useMemo(() => motifLibrary(sketch.motifs), [sketch.motifs])
-  const { catalog, rules } = useGrunnlag()
-  const v = variants[current]
-  const res = calcOf(v)
-  const k = res.keyFigures
-  const field = (id: string) => projectField(project, id)
-  const customer = field('kunde')
-  const sub = [field('prosjekt'), field('standnr') && `stand ${field('standnr')}`].filter(Boolean).join(' · ')
-  const extra = project.fields.filter((f) => !isFixedField(f.id) && f.value.trim())
+  const { sketch, current } = useSketch();
+  const { project, variants } = sketch;
+  const dispatch = useSketchDispatch();
+  const onSelect = (index: number) => dispatch({ type: 'select', index });
+  const calcOf = useCalc();
+  const motifs = useMemo(() => motifLibrary(sketch.motifs), [sketch.motifs]);
+  const { catalog, rules } = useGrunnlag();
+  const v = variants[current];
+  const res = calcOf(v);
+  const k = res.keyFigures;
+  const field = (id: string) => projectField(project, id);
+  const customer = field('kunde');
+  const sub = [field('prosjekt'), field('standnr') && `stand ${field('standnr')}`].filter(Boolean).join(' · ');
+  const extra = project.fields.filter((f) => !isFixedField(f.id) && f.value.trim());
   // Sent today: the quote holds 30 days, but ends 14 days before montering when that comes first (rules.quote)
-  const [sent] = useState(() => today())
-  const valid = validUntil(sent, project.delivery, rules.quote)
-  const delivery = DELIVERY_FIELDS.filter((d) => project.delivery?.[d.key]).map((d) => `${d.name} ${dateText(project.delivery?.[d.key])}`)
-  const groups = quoteGroups(res.groups)
-  const lines = groups.flatMap((g) => g.lines)
+  const [sent] = useState(() => today());
+  const valid = validUntil(sent, project.delivery, rules.quote);
+  const delivery = DELIVERY_FIELDS.filter((d) => project.delivery?.[d.key]).map((d) => `${d.name} ${dateText(project.delivery?.[d.key])}`);
+  const groups = quoteGroups(res.groups);
+  const lines = groups.flatMap((g) => g.lines);
   // Position numbers: the article each drawn thing is priced on (calc/positions.ts)
-  const pos = positionsOf(v, res, catalog)
-  const placeholders = lines.filter((l) => l.placeholder).length
-  const labourLines = lines.some((l) => l.group === 'tjen.montering')
-  const inFrame = rules.textile.inFrame
+  const pos = positionsOf(v, res, catalog);
+  const placeholders = lines.filter((l) => l.placeholder).length;
+  const labourLines = lines.some((l) => l.group === 'tjen.montering');
+  const inFrame = rules.textile.inFrame;
 
   // Summary next to the sketch
-  const plates = [...new Set(res.built.mods.filter((m) => !m.opening).map((m) => m.plate))]
+  const plates = [...new Set(res.built.mods.filter((m) => !m.opening).map((m) => m.plate))];
   const openingNames = Object.entries(
     openingsOf(v).reduce<Record<string, number>>((a, o) => {
-      const n = productOf(o.product)?.name.toLowerCase() ?? o.product
-      a[n] = (a[n] ?? 0) + 1
-      return a
+      const n = productOf(o.product)?.name.toLowerCase() ?? o.product;
+      a[n] = (a[n] ?? 0) + 1;
+      return a;
     }, {}),
-  ).map(([n, q]) => `${q} ${n}`)
-  const floorNames = Object.keys(k.floor).map(artnrName)
+  ).map(([n, q]) => `${q} ${n}`);
+  const floorNames = Object.keys(k.floor).map(artnrName);
   const facts: [string, string][] = [
     [standSize(v.stand), `${fmt(k.area)} m² · ${TYPE_NAME[v.stand.type]} · ${k.openSides} åpne sider`],
     [
@@ -86,37 +86,45 @@ export function QuotePage() {
           ].join(' · '),
         ]
       : ['Uten takdrager', !standardBeamsOn(v) ? 'åpen stand etter ønske' : 'ingen åpne sider å avstive'],
-    k.floorTotal ? [floorNames.join(', '), `${fmt(k.floorTotal)} m² ferdig lagt${v.floor.protection ? ' med monteringsbeskyttelse' : ''}`] : ['Hallgulv uten belegg', ''],
-  ]
+    k.floorTotal
+      ? [floorNames.join(', '), `${fmt(k.floorTotal)} m² ferdig lagt${v.floor.protection ? ' med monteringsbeskyttelse' : ''}`]
+      : ['Hallgulv uten belegg', ''],
+  ];
   // Rooms (R1), whatever walls they have, in one line: each with its doors and curtains
-  const all = rooms(v)
+  const all = rooms(v);
   if (all.length) {
-    const flex = new Map(v.doors.map((d) => [d.id, d]))
+    const flex = new Map(v.doors.map((d) => [d.id, d]));
     const kind = (at: RoomAt) => {
       const ps = at.area.doors.map((d) => {
-        const f = flex.get(d.id)
-        return f ? (productOf(f.product)?.name.toLowerCase() ?? f.product) : 'tekstildør'
-      })
-      return `med ${ps.join(' og ')}`
-    }
+        const f = flex.get(d.id);
+        return f ? (productOf(f.product)?.name.toLowerCase() ?? f.product) : 'tekstildør';
+      });
+      return `med ${ps.join(' og ')}`;
+    };
     facts.splice(2, 0, [
       all.map((x) => `${roomName(x.room)} ${roomSize(x.area)}`).join(', '),
       all.map(kind).join(' · ') + (k.roomWallLm ? ` · ${fmt(k.roomWallLm)} lm vegg rundt` : ''),
-    ])
+    ]);
   }
-  const P = res.production
-  const files = printFiles(P)
+  const P = res.production;
+  const files = printFiles(P);
   if (P.pieces.length || P.free.length) {
     facts.push([
       `${fmt(k.textileM2)} m² tekstil`,
-      [P.pieces.length ? `${frameCount(P.pieces.length)} på systemvegg` : '', P.free.some((f) => f.mount !== 'disk') ? `${frameCount(P.free.filter((f) => f.mount !== 'disk').length)} på fotplater` : '', P.free.some((f) => f.mount === 'disk') ? `${frameCount(P.free.filter((f) => f.mount === 'disk').length)} på disk` : ''].filter(Boolean).join(' · '),
-    ])
+      [
+        P.pieces.length ? `${frameCount(P.pieces.length)} på systemvegg` : '',
+        P.free.some((f) => f.mount !== 'disk') ? `${frameCount(P.free.filter((f) => f.mount !== 'disk').length)} på fotplater` : '',
+        P.free.some((f) => f.mount === 'disk') ? `${frameCount(P.free.filter((f) => f.mount === 'disk').length)} på disk` : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    ]);
   }
 
-  const unpriced = v.loose.filter((l) => !l.price)
-  const neighbour = neighbourNotes(v, rules)
+  const unpriced = v.loose.filter((l) => !l.price);
+  const neighbour = neighbourNotes(v, rules);
   // Stand walls and takdrager the organiser pays: not the exhibitor's lines, only named
-  const organiser = fromOrganiser(k, plateName(standWallTerms(project).ral))
+  const organiser = fromOrganiser(k, plateName(standWallTerms(project).ral));
 
   return (
     <>
@@ -250,11 +258,7 @@ export function QuotePage() {
               </div>
             </div>
             {organiser && <p className="foot">{capitalise(organiser)} leveres av arrangøren og inngår ikke i tilbudet.</p>}
-            {placeholders > 0 && (
-              <p className="foot">
-                * {count(placeholders, 'linje', 'linjer')} har plassholderpris og må bekreftes før tilbudet sendes.
-              </p>
-            )}
+            {placeholders > 0 && <p className="foot">* {count(placeholders, 'linje', 'linjer')} har plassholderpris og må bekreftes før tilbudet sendes.</p>}
           </section>
 
           {files.length > 0 && (
@@ -262,7 +266,8 @@ export function QuotePage() {
               <div className="eyebrow">Trykkfiler</div>
               <div>
                 <p className="lead">
-                  Lever én PDF per tekstil i {inFrame.scale} % av full størrelse, med {inFrame.bleed} mm bleed på hver side i full størrelse, og med filnavnet under.
+                  Lever én PDF per tekstil i {inFrame.scale} % av full størrelse, med {inFrame.bleed} mm bleed på hver side i full størrelse, og med filnavnet
+                  under.
                 </p>
                 <div className="qfile eyebrow">
                   <span>Pos</span>
@@ -292,12 +297,13 @@ export function QuotePage() {
             <div className="eyebrow">Forutsetninger</div>
             <ul>
               <li>
-                Standvegger i systemprofil {mm(rules.wall.post)} × {mm(rules.wall.post)} mm, cc {mm(rules.wall.span.max)}, høyde {mm(rules.wall.height)} mm på justerbare føtter (
-                {mm(rules.wall.feet)} mm). Plater {rules.wall.plate.width} × {rules.wall.plate.height} mm.
+                Standvegger i systemprofil {mm(rules.wall.post)} × {mm(rules.wall.post)} mm, cc {mm(rules.wall.span.max)}, høyde {mm(rules.wall.height)} mm på
+                justerbare føtter ({mm(rules.wall.feet)} mm). Plater {rules.wall.plate.width} × {rules.wall.plate.height} mm.
               </li>
               {k.beamLm > 0 && (
                 <li>
-                  Takdrager {mm(rules.beam.height)} × {mm(rules.beam.thickness)} mm langs åpne sider, lengder inntil {fmt(rules.beam.max)} m, skjøtt med stolpe og tverrdrager.
+                  Takdrager {mm(rules.beam.height)} × {mm(rules.beam.thickness)} mm langs åpne sider, lengder inntil {fmt(rules.beam.max)} m, skjøtt med stolpe
+                  og tverrdrager.
                   {k.innerBeamLm > 0 && ' Innvendige takdragere henger på krok i andre takdragere, ellers på stolpe med fotplate.'}
                 </li>
               )}
@@ -314,14 +320,19 @@ export function QuotePage() {
               {/* Byggeregel N1: approval from the neighbour for what is tall near them */}
               {neighbour.length > 0 && (
                 <li>
-                  Over {mm(rules.wall.height + rules.wall.feet)} mm nærmere enn {mm(rules.neighbour.distance)} mm fra nabostand ({[...new Set(neighbour.map((n) => (n.kind === 'wall' ? 'hevet vegg' : n.kind === 'textileDoor' ? 'høy tekstildør' : 'høy tekstilvegg')))].join(' og ')}): krever godkjenning fra nabo, og siden mot naboen skal være nøytral (hvit tekstil, systemvegg eller
-                  slett plate i arrangørens farge, uten print eller dekal) om ikke annet er avtalt med naboen.
+                  Over {mm(rules.wall.height + rules.wall.feet)} mm nærmere enn {mm(rules.neighbour.distance)} mm fra nabostand (
+                  {[
+                    ...new Set(neighbour.map((n) => (n.kind === 'wall' ? 'hevet vegg' : n.kind === 'textileDoor' ? 'høy tekstildør' : 'høy tekstilvegg'))),
+                  ].join(' og ')}
+                  ): krever godkjenning fra nabo, og siden mot naboen skal være nøytral (hvit tekstil, systemvegg eller slett plate i arrangørens farge, uten
+                  print eller dekal) om ikke annet er avtalt med naboen.
                 </li>
               )}
               {k.floorTotal > 0 && <li>Gulv ferdig lagt{v.floor.protection ? ' med monteringsbeskyttelse' : ''}.</li>}
               {unpriced.length > 0 && <li>Løse linjer uten pris avtales separat: {unpriced.map((l) => l.name).join(', ')}.</li>}
               <li>
-                Montering og demontering inngår i prisene.{labourLines ? ' Arbeidstimer gjelder hjelp med eget utstyr.' : ''} Strøm og lys bestilles via hallens leverandør der det kreves.
+                Montering og demontering inngår i prisene.{labourLines ? ' Arbeidstimer gjelder hjelp med eget utstyr.' : ''} Strøm og lys bestilles via hallens
+                leverandør der det kreves.
               </li>
               <li>
                 Alle priser er eks. mva. Tilbudet gjelder til {dateText(valid.until)}
@@ -332,10 +343,10 @@ export function QuotePage() {
         </article>
       </div>
     </>
-  )
+  );
 }
 
 /** A position number: a small ink-edged square, as on the drawing. */
 function PosChip({ n }: { n: number }) {
-  return <span className="pos-chip num">{n}</span>
+  return <span className="pos-chip num">{n}</span>;
 }

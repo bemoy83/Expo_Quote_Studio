@@ -126,8 +126,18 @@ export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout, weigh:
           const fixed = touched[r.orientation === 'h' ? 'v' : 'h'].has(pointKey(far)) || beam(far);
           out.push({ side, len, moment, fixed });
         };
-        if (i > 0) leg(-1, Array.from({ length: i }, (_, k) => k), r.points[0]);
-        if (i < r.points.length - 1) leg(1, Array.from({ length: r.points.length - 1 - i }, (_, k) => i + k), r.points[r.points.length - 1]);
+        if (i > 0)
+          leg(
+            -1,
+            Array.from({ length: i }, (_, k) => k),
+            r.points[0],
+          );
+        if (i < r.points.length - 1)
+          leg(
+            1,
+            Array.from({ length: r.points.length - 1 - i }, (_, k) => i + k),
+            r.points[r.points.length - 1],
+          );
         return out;
       });
     const held = Math.max(...run.mods.filter((m) => pointKey(m.a) === key || pointKey(m.b) === key).map(heightOf)) / 1000;
@@ -247,7 +257,13 @@ export function wallSupports(
         ? []
         : metre
           ? stretchPosts(ib - ia, ends, rule).map((k) => ia + k)
-          : bestPosts(a, b, ks.map((k) => run.at[k]), ends, rule).map((x) => postAt(x));
+          : bestPosts(
+              a,
+              b,
+              ks.map((k) => run.at[k]),
+              ends,
+              rule,
+            ).map((x) => postAt(x));
       for (const k of posts) out.set(pointKey(run.points[k]), { at: run.points[k], orientation: run.orientation });
     }
   }
@@ -270,7 +286,16 @@ export function stretchPosts(len: number, ends: Ends, rule: SupportRule): number
   };
   for (let n = minSupports(mm, rule, ends); n <= len + 1; n++) {
     const at = [...new Set(spreadSupports(mm, n, rule, ends, pull).map((x) => Math.round(x / 1000)))].filter(free).sort((a, b) => a - b);
-    if (keepsRule(len, at, ends, rule, Array.from({ length: len + 1 }, (_, i) => i))) return at;
+    if (
+      keepsRule(
+        len,
+        at,
+        ends,
+        rule,
+        Array.from({ length: len + 1 }, (_, i) => i),
+      )
+    )
+      return at;
   }
   return Array.from({ length: len + 1 }, (_, i) => i).filter(free);
 }
@@ -282,7 +307,14 @@ export function bestPosts(a: number, b: number, at: readonly number[], ends: End
   const posts = at.filter((k) => !(Math.abs(k - a) < EPS && ends.from) && !(Math.abs(k - b) < EPS && ends.to));
   const min = minSupports(len * 1000, rule, ends);
   if (min === 0) return [];
-  const keeps = (chosen: number[]) => keepsRule(len, chosen.map((k) => k - a), ends, rule, at.map((k) => k - a));
+  const keeps = (chosen: number[]) =>
+    keepsRule(
+      len,
+      chosen.map((k) => k - a),
+      ends,
+      rule,
+      at.map((k) => k - a),
+    );
   const gaps = (at: number[]) => {
     const all = [...(ends.from ? [a] : []), ...at, ...(ends.to ? [b] : [])];
     return all.slice(1).map((x, i) => x - all[i]);
@@ -314,6 +346,9 @@ function keepsRule(len: number, at: number[], ends: Ends, rule: SupportRule, pos
   if (!ends.to && (len - all[all.length - 1]) * 1000 > rule.maxEnd) return false;
   // Two whole spans of `pair` with one post between (S3: a fence's 2 × 2000) may go without a plate on that post
   const pair = (x: number, y: number) =>
-    !!rule.pair && Math.abs((y - x) * 1000 - 2 * rule.pair) < 1 && posts.filter((p) => p > x + EPS && p < y - EPS).length === 1 && posts.some((p) => Math.abs((p - x) * 1000 - rule.pair!) < 1);
+    !!rule.pair &&
+    Math.abs((y - x) * 1000 - 2 * rule.pair) < 1 &&
+    posts.filter((p) => p > x + EPS && p < y - EPS).length === 1 &&
+    posts.some((p) => Math.abs((p - x) * 1000 - rule.pair!) < 1);
   return all.every((x, i) => i === 0 || (x - all[i - 1]) * 1000 <= rule.maxGap || pair(all[i - 1], x));
 }

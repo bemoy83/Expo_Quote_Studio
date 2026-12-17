@@ -37,7 +37,8 @@ export function podiumParts(sections: readonly CounterSection[]): PodiumPart[] {
         // Nodes on the line inside the run: the corners of every section that touch it
         const cuts = new Set([run[0], run[1]]);
         for (const t of sections)
-          if (Math.abs(t[axis][0] - at) < EPS || Math.abs(t[axis][1] - at) < EPS) for (const c of t[other]) if (c > run[0] + EPS && c < run[1] - EPS) cuts.add(c);
+          if (Math.abs(t[axis][0] - at) < EPS || Math.abs(t[axis][1] - at) < EPS)
+            for (const c of t[other]) if (c > run[0] + EPS && c < run[1] - EPS) cuts.add(c);
         const ts = [...cuts].sort((p, q) => p - q);
         for (let i = 1; i < ts.length; i++) {
           const mid = (ts[i - 1] + ts[i]) / 2;
@@ -52,13 +53,18 @@ export function podiumParts(sections: readonly CounterSection[]): PodiumPart[] {
 
 type Line = Pick<PodiumPart, 'axis' | 'out' | 'at' | 'a' | 'b'>;
 /** Whether a part lies on a straight side of the outline (podiumSides). */
-export const onSide = (side: Line) => (p: PodiumPart) => p.axis === side.axis && p.out === side.out && Math.abs(p.at - side.at) < EPS && p.a > side.a - EPS && p.b < side.b + EPS;
+export const onSide = (side: Line) => (p: PodiumPart) =>
+  p.axis === side.axis && p.out === side.out && Math.abs(p.at - side.at) < EPS && p.a > side.a - EPS && p.b < side.b + EPS;
 
 /** The parts on a straight side of the outline, in order along it. */
-export const partsOn = (sections: readonly CounterSection[], side: Line): PodiumPart[] => podiumParts(sections).filter(onSide(side)).sort((p, q) => p.a - q.a);
+export const partsOn = (sections: readonly CounterSection[], side: Line): PodiumPart[] =>
+  podiumParts(sections)
+    .filter(onSide(side))
+    .sort((p, q) => p.a - q.a);
 
 /** What a part's light opening `i` (from the floor) is as stored: a plate (null), open or a sliding door. */
-export const lightOf = (sections: readonly CounterSection[], p: PodiumPart, i = 0): CounterLight | null => sections[p.section]?.sides?.[sideKey(p.axis, p.out)]?.lights?.[i] ?? null;
+export const lightOf = (sections: readonly CounterSection[], p: PodiumPart, i = 0): CounterLight | null =>
+  sections[p.section]?.sides?.[sideKey(p.axis, p.out)]?.lights?.[i] ?? null;
 
 /** How many light openings a part has: one over each shelf of its section and one under the lowest (K16, K19). */
 const lightCount = (sections: readonly CounterSection[], p: PodiumPart) => (sections[p.section]?.shelves?.length ?? 0) + 1;
@@ -71,7 +77,12 @@ export const lightsOf = (sections: readonly CounterSection[], p: PodiumPart): (C
   });
 
 /** A side with item `i` of a list set (null: as by default again); empty when it holds nothing. */
-export function withAt<K extends 'lights' | 'ral' | 'print'>(side: SectionSide | undefined, k: K, i: number, value: NonNullable<SectionSide[K]>[number]): SectionSide | undefined {
+export function withAt<K extends 'lights' | 'ral' | 'print'>(
+  side: SectionSide | undefined,
+  k: K,
+  i: number,
+  value: NonNullable<SectionSide[K]>[number],
+): SectionSide | undefined {
   const list: (typeof value)[] = [...((side?.[k] ?? []) as (typeof value)[])];
   while (list.length <= i) list.push(null);
   list[i] = value;
@@ -136,7 +147,10 @@ type Stretch = [[number, number], [number, number]];
 /** What the build reads of the sides (K6, K16, K17): the parts open in every light opening (`open`, drawn as a hairline
  *  in the plan), and the other parts with an open light opening, a sliding door or a colour of their own, with what
  *  each light opening is and its colour. */
-export function podiumLights(sections: readonly CounterSection[]): { open: Stretch[]; lights: { a: [number, number]; b: [number, number]; kinds: (CounterLight | null)[]; rals?: (string | null)[] }[] } {
+export function podiumLights(sections: readonly CounterSection[]): {
+  open: Stretch[];
+  lights: { a: [number, number]; b: [number, number]; kinds: (CounterLight | null)[]; rals?: (string | null)[] }[];
+} {
   const open: Stretch[] = [];
   const lights: { a: [number, number]; b: [number, number]; kinds: (CounterLight | null)[]; rals?: (string | null)[] }[] = [];
   if (!sections.some((s) => s.sides)) return { open, lights };
@@ -155,7 +169,6 @@ export function podiumLights(sections: readonly CounterSection[]): { open: Stret
 export const takesDoor = (p: Pick<PodiumPart, 'a' | 'b'>) => p.b - p.a > GRID + EPS;
 /** Why a part takes no sliding door, or null. */
 export const NO_DOOR = 'Skyvedør går ikke på en del på 250';
-
 
 /** The sections without the choices of sides that are no longer outside anywhere (K16: a part that becomes inner loses
  *  its choice). */
@@ -218,7 +231,7 @@ export function podiumHas(sections: readonly CounterSection[]): string[] {
 function runOf(sections: readonly CounterSection[], p: PodiumPart): number {
   const line = podiumParts(sections).filter((q) => q.axis === p.axis && q.out === p.out && Math.abs(q.at - p.at) < EPS);
   let a = p.a;
-  for (let again = true; again; ) {
+  for (let again = true; again;) {
     again = false;
     for (const q of line)
       if (Math.abs(q.b - a) < EPS) {
@@ -233,5 +246,12 @@ function runOf(sections: readonly CounterSection[], p: PodiumPart): number {
  *  the floor), or in all of them (K16); a door only where the part takes one (K17). */
 export function setPodiumLight(v: Variant, id: string, keys: readonly string[], kind: CounterLight | null, light?: number): Variant {
   const want = new Set(keys);
-  return withSections(v, id, (ss) => setLight(ss, podiumParts(ss).filter((p) => want.has(partKey(p)) && (kind !== 'door' || takesDoor(p))), kind, light));
+  return withSections(v, id, (ss) =>
+    setLight(
+      ss,
+      podiumParts(ss).filter((p) => want.has(partKey(p)) && (kind !== 'door' || takesDoor(p))),
+      kind,
+      light,
+    ),
+  );
 }

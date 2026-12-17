@@ -7,7 +7,11 @@ import { calc } from '../calc';
 import { STANDARD } from '../grunnlag';
 
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
-const variant = (stand: Stand, innerBeams: InnerBeam[], noBeams = false): Variant => ({ ...createVariant('A', stand), innerBeams, ...(noBeams ? { noBeams } : {}) });
+const variant = (stand: Stand, innerBeams: InnerBeam[], noBeams = false): Variant => ({
+  ...createVariant('A', stand),
+  innerBeams,
+  ...(noBeams ? { noBeams } : {}),
+});
 const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const ISLAND: Stand = { width: 10, depth: 6, type: 'island' };
 const ROW: Stand = { width: 6, depth: 4, type: 'row' };

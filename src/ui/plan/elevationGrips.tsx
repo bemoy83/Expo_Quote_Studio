@@ -5,95 +5,95 @@
 // the pointer from where it was pressed, the height always in 500 and in 10 mm with Fri (Alt held), an end in the
 // steps of Fin and Fri (Shift and Alt held), live, and say why on release
 // when a step could not be taken. A system wall's height grip (V19) is the same grip, alone (`heightGrip`).
-import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
-import type { Point, Variant } from '../../domain/types'
-import { useFine } from '../fine'
-import { fineKeys } from '../fineKeys'
-import { ElevationGrip } from './drawerParts'
-import { dragGrip } from './grips'
-import { dragHeight, heightLabel, heightOf, type HeightOn } from './heightGrips'
-import type { End } from '../../domain/ends'
+import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import type { Point, Variant } from '../../domain/types';
+import { useFine } from '../fine';
+import { fineKeys } from '../fineKeys';
+import { ElevationGrip } from './drawerParts';
+import { dragGrip } from './grips';
+import { dragHeight, heightLabel, heightOf, type HeightOn } from './heightGrips';
+import type { End } from '../../domain/ends';
 
 /** Where the chosen textile wall stands in the drawing, m (y down), and how the drawing lies in the plan. */
 export interface TextileInDrawing {
-  id: string
+  id: string;
   /** On a wall (`frame`) or on foot plates (`textile`): which of the plan's end grips it has. */
-  what: 'frame' | 'textile'
+  what: 'frame' | 'textile';
   /** Its ends in the drawing, left and right, and which run end each is; an end without a grip is left out. */
-  ends: { x: number; end: End }[]
+  ends: { x: number; end: End }[];
   /** Its middle and its top in the drawing, and the height of its middle for the end grips. */
-  cx: number
-  top: number
-  mid: number
+  cx: number;
+  top: number;
+  mid: number;
   /** The plan direction the drawing's x runs in (a unit vector). */
-  ax: Point
+  ax: Point;
   /** The run's ends in the plan. */
-  from: Point
-  to: Point
+  from: Point;
+  to: Point;
 }
 
-type Drag = { kind: 'height'; on: HeightOn; h0: number } | { kind: 'end'; end: End; p0: Point; error?: string; toast?: string }
+type Drag = { kind: 'height'; on: HeightOn; h0: number } | { kind: 'end'; end: End; p0: Point; error?: string; toast?: string };
 
 interface Deps {
-  v: Variant
+  v: Variant;
   /** Screen px in drawing units. */
-  px: (n: number) => number
-  onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void
-  onToast: (text: string) => void
+  px: (n: number) => number;
+  onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void;
+  onToast: (text: string) => void;
 }
 
 /** The grips of the chosen textile wall `t`. While a height is dragged the drawing follows it by the drawers' one zoom
  *  rule (elevationMeasure.ts `frame`): the floor still, the height filling the drawing. */
 export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
-  grips: (t: TextileInDrawing) => ReactNode
+  grips: (t: TextileInDrawing) => ReactNode;
   /** The height grip of `on` alone, at `cx` on its top `top` in the drawing (a system wall, V19). */
-  heightGrip: (on: HeightOn, cx: number, top: number) => ReactNode
+  heightGrip: (on: HeightOn, cx: number, top: number) => ReactNode;
 } {
-  const { fine, free } = useFine()
-  const [live, setLive] = useState<'height' | End | null>(null)
-  const d = useRef<{ drag: Drag; x0: number; y0: number; scale: number; v0: Variant; moved: boolean } | null>(null)
+  const { fine, free } = useFine();
+  const [live, setLive] = useState<'height' | End | null>(null);
+  const d = useRef<{ drag: Drag; x0: number; y0: number; scale: number; v0: Variant; moved: boolean } | null>(null);
 
   const start = (e: RPointerEvent, drag: Drag) => {
-    const svg = (e.currentTarget as SVGGraphicsElement).ownerSVGElement
+    const svg = (e.currentTarget as SVGGraphicsElement).ownerSVGElement;
     // The scale when the press began: the drawing zooms with the height while it is dragged (frame), the pointer's way
     // is measured in the scale it started in
-    d.current = { drag, x0: e.clientX, y0: e.clientY, scale: svg?.getScreenCTM()?.a ?? 1, v0: v, moved: false }
-    setLive(drag.kind === 'height' ? 'height' : drag.end)
-  }
+    d.current = { drag, x0: e.clientX, y0: e.clientY, scale: svg?.getScreenCTM()?.a ?? 1, v0: v, moved: false };
+    setLive(drag.kind === 'height' ? 'height' : drag.end);
+  };
   // The first step that changes the sketch goes on the undo list, the rest replace it
   const edit = (next: Variant) => {
-    const g = d.current!
-    onEdit(() => next, !g.moved)
-    g.moved = true
-  }
+    const g = d.current!;
+    onEdit(() => next, !g.moved);
+    g.moved = true;
+  };
   const move = (e: RPointerEvent, t?: TextileInDrawing) => {
-    const g = d.current
-    if (!g) return
-    const { fine: fin, free: fri } = fineKeys(e, fine, free)
+    const g = d.current;
+    if (!g) return;
+    const { fine: fin, free: fri } = fineKeys(e, fine, free);
     if (g.drag.kind === 'height') {
-      const next = dragHeight(g.v0, g.drag.on, g.drag.h0 + (g.y0 - e.clientY) / g.scale, fri)
-      if (g.moved || next !== g.v0) edit(next)
-      return
+      const next = dragHeight(g.v0, g.drag.on, g.drag.h0 + (g.y0 - e.clientY) / g.scale, fri);
+      if (g.moved || next !== g.v0) edit(next);
+      return;
     }
-    if (!t) return
-    const along = (e.clientX - g.x0) / g.scale
-    const q: Point = [g.drag.p0[0] + along * t.ax[0], g.drag.p0[1] + along * t.ax[1]]
-    const r = dragGrip(g.v0, { type: 'end', what: t.what, id: t.id, end: g.drag.end }, g.drag.p0, q, fin, fri)
-    if (!r) return
-    g.drag.error = 'error' in r ? r.error || undefined : undefined
-    g.drag.toast = 'error' in r ? undefined : r.toast
-    const next = 'error' in r ? g.v0 : r.v
-    if (g.moved || next !== g.v0) edit(next)
-  }
+    if (!t) return;
+    const along = (e.clientX - g.x0) / g.scale;
+    const q: Point = [g.drag.p0[0] + along * t.ax[0], g.drag.p0[1] + along * t.ax[1]];
+    const r = dragGrip(g.v0, { type: 'end', what: t.what, id: t.id, end: g.drag.end }, g.drag.p0, q, fin, fri);
+    if (!r) return;
+    g.drag.error = 'error' in r ? r.error || undefined : undefined;
+    g.drag.toast = 'error' in r ? undefined : r.toast;
+    const next = 'error' in r ? g.v0 : r.v;
+    if (g.moved || next !== g.v0) edit(next);
+  };
   const end = () => {
-    const g = d.current
-    d.current = null
-    setLive(null)
+    const g = d.current;
+    d.current = null;
+    setLive(null);
     if (g?.drag.kind === 'end') {
-      const say = g.drag.error ?? g.drag.toast
-      if (say) onToast(say)
+      const say = g.drag.error ?? g.drag.toast;
+      if (say) onToast(say);
     }
-  }
+  };
 
   const heightGrip = (on: HeightOn, cx: number, top: number, t?: TextileInDrawing) => (
     <ElevationGrip
@@ -106,7 +106,7 @@ export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
       onDrag={(ev) => move(ev, t)}
       onEnd={end}
     />
-  )
+  );
 
   const grips = (t: TextileInDrawing) => {
     return (
@@ -126,10 +126,10 @@ export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
         ))}
         {heightGrip({ what: 'textile', id: t.id }, t.cx, t.top, t)}
       </g>
-    )
-  }
+    );
+  };
   return {
     grips,
     heightGrip: (on, cx, top) => heightGrip(on, cx, top),
-  }
+  };
 }

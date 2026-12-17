@@ -32,7 +32,12 @@ describe('Tøm under the pointer', () => {
     const v = sketch('03-rom');
     const { room: r, area } = rooms(v)[0];
     const [x0, y0] = area.outline[0];
-    const inside = [[x0 + 0.5, y0 + 0.5], [x0 + 0.5, y0 - 0.5], [x0 - 0.5, y0 + 0.5], [x0 - 0.5, y0 - 0.5]].find(([x, y]) => insideOf(area.outline, x, y))!;
+    const inside = [
+      [x0 + 0.5, y0 + 0.5],
+      [x0 + 0.5, y0 - 0.5],
+      [x0 - 0.5, y0 + 0.5],
+      [x0 - 0.5, y0 - 0.5],
+    ].find(([x, y]) => insideOf(area.outline, x, y))!;
     const t = at(v, inside[0], inside[1])!;
     expect(t).toMatchObject({ group: 'room', id: r.id });
     expect(t.erase(v).rooms.map((x) => x.id)).not.toContain(r.id);
