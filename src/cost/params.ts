@@ -17,13 +17,14 @@ export interface CostParams {
   materialIndex: IndexSeries;
   /** The montør's hourly cost moves with this from `labour.baseYear`. */
   labourIndex: IndexSeries;
-  /** Owned equipment that is rented out. Storage and upkeep are indirect cost (`indirect`), not counted here. */
+  /** Owned equipment that is rented out: a cost a year (wear, interest, upkeep, storage) shared over the times it goes
+   *  out that year, as rental pricing does it (docs/kostmodell.md). Storage and upkeep left at 0 stay in `indirect`. */
   owned: {
-    /** Lifetime and use per article group (Foga part kind). Eksempeltall (Bjørn 7.11.2026); OMS gives real ones
-     *  later. Uses per year = metres (or pieces) out per year / metres in stock. */
+    /** Lifetime, use, residual value, upkeep and storage per article group (Foga part kind). Plassholdere until økonomi
+     *  and drift set them (Bjørn 17.12.2026). Uses per year = metres (or pieces) out per year / metres in stock. */
     groups: Readonly<Record<PartKind, OwnedGroup>>;
-    /** Interest a year on the money tied up. Charged on the average, half the purchase price, since the value falls
-     *  to nothing over the lifetime. Forslag. */
+    /** Interest a year on the money tied up: on the average of purchase and residual value, since the value falls to
+     *  the residual over the lifetime (selvkostforskriften: the average book value). Plassholder. */
     interest: number;
     /** Share of the purchase price lost or broken beyond repair on one job. Wear is the lifetime. Forslag. */
     lossPerUse: number;
@@ -39,9 +40,21 @@ export interface CostParams {
   };
   /** Bought for the job (printed textile, foil, tape): waste, a share of the material. Forslag. */
   boughtWaste: number;
+  /** The montør's hourly cost: built from the wage when `wage` is set (wage × (1 + holiday pay) × (1 + employer tax) +
+   *  wage × (pension + other)), else `baseRate` as it is. Divided by the billable share (docs/kostmodell.md). */
   labour: {
-    /** Kr per hour incl. social costs. Bjørn 7.11.2026: 391,40, 2022 level. */
+    /** Kr per hour incl. social costs, used while `wage` is 0. Bjørn 7.11.2026: 391,40, 2022 level. Plassholder. */
     baseRate: number;
+    /** The montør's wage per hour, without holiday pay or social costs, at `baseYear`. 0 = not set: `baseRate` is used. */
+    wage: number;
+    /** Holiday pay on the wage. Ferieloven: 10,2 % (4 weeks and a day), 12 % (5 weeks). */
+    holidayPay: number;
+    /** Arbeidsgiveravgift on wage and holiday pay. Skatteetaten 2026: 14,1 % in sone 1. */
+    employerTax: number;
+    /** Occupational pension on the wage. OTP: at least 2 %. */
+    pension: number;
+    /** Other personnel costs on the wage (insurance, sick pay, work clothes). */
+    otherCosts: number;
     baseYear: number;
     /** Share of paid hours that can be billed. 1 = the rate already covers it. Forslag. */
     billableShare: number;
@@ -95,6 +108,12 @@ export interface OwnedGroup {
   lifetimeYears: number;
   /** Times it goes out a year. */
   usesPerYear: number;
+  /** Value left when it is scrapped or sold, a share of the purchase price. */
+  residual: number;
+  /** Upkeep and insurance a year, a share of the purchase price. */
+  upkeep: number;
+  /** Storage a year (rent for the space it takes), a share of the purchase price. */
+  storage: number;
 }
 
 /** What a price item is, for its DG target. */
@@ -112,16 +131,19 @@ const LABOUR_INDEX: IndexSeries = { 2023: 0.1, 2024: 0.067, 2025: 0.06, 2026: 0.
  *  accessories 25. His calculator had 4 and 10, which made a wall about three times today's price. Textile frame
  *  profiles 4, calibrated against the catalog's textile walls. Replaced every second year (Bjørn 7.11.2026).
  *  docs/kostmodell.md. */
+/** Residual value, upkeep and storage not set: 0, so they stay in indirect cost and the cost is as before. */
+const NOT_SET = { residual: 0, upkeep: 0, storage: 0 };
+
 const OWNED_GROUPS: Record<PartKind, OwnedGroup> = {
-  profile: { lifetimeYears: 2, usesPerYear: 7 },
+  profile: { lifetimeYears: 2, usesPerYear: 7, ...NOT_SET },
   // Textile frame profiles (43TX, 92LTX, 90): 4 uses, as in Bjørn's calculator (slitasjefaktor 4 for 43TX and 90). Cut
   // to size for the job, so fewer reuses than the wall's standard lengths. Example number, to be checked against the
   // stock (Bjørn 7.11.2026)
-  frame: { lifetimeYears: 2, usesPerYear: 2 },
-  plate: { lifetimeYears: 2, usesPerYear: 7 },
-  coupling: { lifetimeYears: 2, usesPerYear: 12.5 },
-  foot: { lifetimeYears: 2, usesPerYear: 12.5 },
-  accessory: { lifetimeYears: 2, usesPerYear: 12.5 },
+  frame: { lifetimeYears: 2, usesPerYear: 2, ...NOT_SET },
+  plate: { lifetimeYears: 2, usesPerYear: 7, ...NOT_SET },
+  coupling: { lifetimeYears: 2, usesPerYear: 12.5, ...NOT_SET },
+  foot: { lifetimeYears: 2, usesPerYear: 12.5, ...NOT_SET },
+  accessory: { lifetimeYears: 2, usesPerYear: 12.5, ...NOT_SET },
 };
 
 export const DEFAULT_COST_PARAMS: CostParams = {
@@ -132,7 +154,7 @@ export const DEFAULT_COST_PARAMS: CostParams = {
   owned: { groups: OWNED_GROUPS, interest: 0.05, lossPerUse: 0.01 },
   cut: { reuse: 0.25, waste: 0.1, minutes: 5 },
   boughtWaste: 0.05,
-  labour: { baseRate: 391.4, baseYear: 2022, billableShare: 1, overtimeSurcharge: 1, wageShare: 0.8 },
+  labour: { baseRate: 391.4, wage: 0, holidayPay: 0.12, employerTax: 0.141, pension: 0.02, otherCosts: 0, baseYear: 2022, billableShare: 1, overtimeSurcharge: 1, wageShare: 0.8 },
   indirect: 0.1,
   dg: { utleie: 3 / 4, arbeid: 1.25 / 2.25, salg: 0.3 / 1.3 },
   carpet: { material: 38, tapeMaterial: 3, minLay: 1.5, minCut: 0.5, minSeam: 1.5, minTape: 0.6 },

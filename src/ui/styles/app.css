@@ -3470,8 +3470,30 @@ select.cin {
   font: 500 11.5px var(--font-ui);
   color: rgb(var(--ink-muted));
 }
-.kg-status.s-Bjørn {
+.kg-status.s-fastsatt,
+.kg-status.s-anbefalt,
+.kg-status.s-kalibrert {
   color: rgb(var(--ink));
+}
+.kg-owner {
+  font-weight: 500;
+}
+.kg-rec {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--well);
+  font: 400 12.5px var(--font-ui);
+  color: rgb(var(--ink-muted));
+}
+.kg-rec > span {
+  flex: 1;
+}
+.kg-rec .kg-link svg {
+  vertical-align: -1px;
 }
 .kg-unused {
   margin-left: 8px;

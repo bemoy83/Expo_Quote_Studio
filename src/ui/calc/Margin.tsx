@@ -1,4 +1,5 @@
 // Under the kalkyle's sum: the margin for the seller, and the internal numbers folded away (CalcPanel.tsx).
+import { basisFields, placeholders } from '../../cost/fields'
 import type { CalcResult } from '../../calc/calc'
 import { margins } from '../../cost/model'
 import { dgTarget, orderDrag } from '../../pricing/target'
@@ -36,6 +37,7 @@ export function Internal({ res }: { res: CalcResult }) {
   const order = res.margin.order.reduce((a, o) => a + o.cost, 0)
   const t = res.keyFigures.time
   const example = costBasis.version === 'eksempel'
+  const left = placeholders(basisFields(costBasis)).total
   return (
     <details className="calc-internal">
       <summary>Internt</summary>
@@ -48,6 +50,12 @@ export function Internal({ res }: { res: CalcResult }) {
         <br />
         Indirekte {pct(costBasis.params.indirect)} {kr(m.indirect)} · igjen {kr(m.afterIndirect)}
         {example && <span className="ph"> · eksempeltall</span>}
+        {left > 0 && (
+          <span className="ph" title="Tall i kostgrunnlaget som eieren (økonomi, drift, ledelse) ikke har satt ennå">
+            {' '}
+            · kost bygger på {left} plassholdere
+          </span>
+        )}
         <br />
         {kr(res.keyFigures.area ? res.sum / res.keyFigures.area : 0)} per m²
         {!!(t.montering || t.demontering) && ` · montering ${hours(t.montering ?? 0)} t, demontering ${hours(t.demontering ?? 0)} t`}
