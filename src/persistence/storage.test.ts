@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newSketch, serialize } from './file';
 import { EXAMPLE_BASIS, parseBasis } from '../cost/basis';
+import { feilTekst } from '../ui/feilTekster';
 
 /** A localStorage that keeps strings in a map, and can be told to refuse writes (full or blocked). */
 function fakeStorage() {
@@ -57,7 +58,7 @@ describe('stored sketch that cannot be read', () => {
     store.map.set(SKETCH, JSON.stringify({ ...JSON.parse(serialize(newSketch())), versjon: 8 }));
     const s = await load();
     expect(s.loadSketch()).toBeNull();
-    expect(s.unreadStored()[0].error).toMatch(/eldre versjon \(8\)/);
+    expect(feilTekst(s.unreadStored()[0].error)).toMatch(/eldre versjon \(8\)/);
   });
   it('the reserve is shown on the next page load too, until it is thrown away', async () => {
     store.map.set(SKETCH, '{ ikke json');
@@ -106,13 +107,13 @@ describe('other kept keys', () => {
     const s = await load();
     expect(s.loadJsonKept(CATALOG, null, isEdits)).toBeNull();
     expect(store.map.get(CATALOG + '.reserve')).toContain('"version":2');
-    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: 'Ukjent format eller versjon' });
+    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: { kode: 'lager-ukjent-format' } });
   });
   it('text that is not JSON is kept as reserve', async () => {
     store.map.set(CATALOG, 'ødelagt');
     const s = await load();
     expect(s.loadJsonKept(CATALOG, null, isEdits)).toBeNull();
-    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: 'Ikke gyldig JSON', text: 'ødelagt' });
+    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: { kode: 'lager-ikke-json' }, text: 'ødelagt' });
   });
   it('accepted JSON reads as before, and nothing stored is no problem', async () => {
     store.map.set(CATALOG, JSON.stringify({ version: 1 }));
@@ -133,7 +134,7 @@ describe('the stored kostgrunnlag and its history (with #452)', () => {
     const s = await load();
     expect(s.loadCostBasis()).toBeNull();
     expect(s.unreadStored()).toMatchObject([{ key: BASIS, text: old }]);
-    expect(s.unreadStored()[0].error).toMatch(/filversjon/);
+    expect(feilTekst(s.unreadStored()[0].error)).toMatch(/filversjon/);
     const b = parseBasis(JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-12 A', dato: '2026-12-17' }));
     if (!b.ok) throw new Error(b.error);
     expect(s.saveCostBasis(b.basis)).toBe(true);
@@ -169,7 +170,8 @@ describe('the stored kostgrunnlag and its history (with #452)', () => {
     const s = await load();
     expect(s.loadHistory(valid)).toEqual([{ ok: true }]);
     expect(store.map.get(HISTORY + '.reserve')).toBe(text);
-    expect(s.unreadStored()[0]).toMatchObject({ key: HISTORY, error: '1 av versjonene kunne ikke leses' });
+    expect(s.unreadStored()[0]).toMatchObject({ key: HISTORY, error: { kode: 'historikk-versjoner-ulest', antall: 1 } });
+    expect(feilTekst(s.unreadStored()[0].error)).toBe('1 av versjonene kunne ikke leses');
     store.map.clear();
     store.map.set(HISTORY, JSON.stringify([{ ok: true }]));
     const s2 = await load();

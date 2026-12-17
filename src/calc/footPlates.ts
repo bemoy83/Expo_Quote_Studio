@@ -9,6 +9,7 @@ import type { Point } from '../domain/types';
 import { RECIPES } from '../foga/recipes';
 import type { BeamLayout } from './beams/beamSegments';
 import { footPlateRect, wallSupports, type WallSupport } from './wallSupports';
+import { feil, type Feil } from '../domain/result';
 
 export interface Rect {
   x0: number;
@@ -75,12 +76,12 @@ export function footClashes(f: Floor): FootClash[] {
 }
 
 /** Why `after` has foot plates meeting something they did not meet in `before`, or null (F2): such an edit is refused. */
-export function newFootClash(before: Floor, after: Floor): string | null {
+export function newFootClash(before: Floor, after: Floor): Feil | null {
   if (before === after || !after.textile.length) return null;
   const was = new Set(footClashes(before).map((c) => `${c.textileId}:${c.what}`));
   const c = footClashes(after).find((x) => !was.has(`${x.textileId}:${x.what}`));
   if (!c) return null;
-  if (c.what === 'support') return 'Fotplatene under tekstilveggen treffer en støtteplate under systemveggen';
-  if (c.what === 'foot') return 'Fotplatene under tekstilveggen treffer justeringsføttene under en stolpe';
-  return 'Fotplatene under tekstilveggen treffer fotplatene under en annen tekstilvegg';
+  if (c.what === 'support') return feil('fotplate-mot-støtteplate');
+  if (c.what === 'foot') return feil('fotplate-mot-justeringsfot');
+  return feil('fotplate-mot-fotplate');
 }

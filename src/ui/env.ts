@@ -17,6 +17,7 @@ import type { PlacedObject, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
 import { keepAside, KEYS, loadCostBasis, loadHistory, loadJsonKept, readKept, saveCostBasis, saveJson, storedText } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
+import { feil } from '../domain/result'
 
 /** The product changes kept in this browser, checked (readEdits). Changes that cannot be read, whole or in part, are kept
  *  aside as they were stored, not written over (persistence/storage.ts), and the rest is used. */
@@ -27,13 +28,13 @@ const loadEdits = (): CatalogEdits => {
     try {
       x = JSON.parse(t)
     } catch {
-      return { ok: false, error: 'Ikke gyldig JSON' }
+      return { ok: false, error: feil('lager-ikke-json') }
     }
     const r = readEdits(x, DEFAULT_CATALOG)
-    return r ? { ok: true, value: r } : { ok: false, error: 'Ukjent format eller versjon' }
+    return r ? { ok: true, value: r } : { ok: false, error: feil('lager-ukjent-format') }
   })
   if (!read) return NO_EDITS
-  if (read.dropped && text) keepAside(KEYS.catalog, text, `${read.dropped} ${read.dropped === 1 ? 'endring' : 'endringer'} kunne ikke brukes`)
+  if (read.dropped && text) keepAside(KEYS.catalog, text, feil('katalog-endringer-ubrukelige', { antall: read.dropped }))
   return read.edits
 }
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)

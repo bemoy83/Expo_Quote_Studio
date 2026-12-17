@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { feil, type Feil, type FeilData, type FeilKode } from '../domain/result'
 import { FEIL_TEKSTER, feilTekst, withText } from './feilTekster'
 
-/** What each code with numbers is tried with. */
-const DATA: { [K in FeilKode]?: FeilData[K] } = {
+/** What each code with numbers is tried with: every one of them, or this does not compile. */
+const DATA: { [K in FeilKode as object extends FeilData[K] ? never : K]: FeilData[K] } = {
   'nabo-print': { avstand: 1 },
   'tilbehør-feil-side': { hva: 'Hylle' },
   'tilbehør-i-åpning': { hva: 'Hylle' },
@@ -16,12 +16,30 @@ const DATA: { [K in FeilKode]?: FeilData[K] } = {
   'tekstil-for-kort': { min: 0.5 },
   'tekstildør-vegg-for-kort': { min: 0.5 },
   'tekstildør-vegg-for-lav': { høyde: 2.54 },
+  'fil-nyere': { versjon: 13, støttet: 12 },
+  'fil-for-gammel': { versjon: 8 },
+  'fil-migrering': { versjon: 9, melding: 'feil' },
+  'variant-ugyldig': { nr: 1 },
+  'variant-mangler-navn': { variant: 'A' },
+  'variant-standstørrelse': { variant: 'A' },
+  'variant-gulv': { variant: 'A' },
+  'variant-mangler-liste': { variant: 'A', liste: 'walls' },
+  'variant-ting-ugyldig': { variant: 'A', ting: 'vegg 1' },
+  'variant-ting-mangler-id': { variant: 'A', ting: 'vegg 1' },
+  'variant-ting-punkt': { variant: 'A', ting: 'vegg 1' },
+  'variant-ting-plassering': { variant: 'A', ting: 'objekt 1' },
+  'variant-ting-ukjent-type': { variant: 'A', ting: 'objekt 1' },
+  'variant-ting-seksjoner': { variant: 'A', ting: 'objekt 1' },
+  'variant-telt-vare': { variant: 'A', nr: 1 },
+  'katalog-endringer-ubrukelige': { antall: 2 },
+  'kostgrunnlag-ulest': { grunn: 'Ukjent filversjon' },
+  'historikk-versjoner-ulest': { antall: 1 },
 }
 
 describe('feilTekster', () => {
   it('every code has a text, and the text says all it needs', () => {
     for (const kode of Object.keys(FEIL_TEKSTER) as FeilKode[]) {
-      const t = feilTekst({ kode, ...DATA[kode] } as Feil)
+      const t = feilTekst({ kode, ...(DATA as Record<string, object>)[kode] } as Feil)
       expect(t, kode).toMatch(/^\S/)
       expect(t, kode).not.toMatch(/undefined|NaN|\[object/)
     }

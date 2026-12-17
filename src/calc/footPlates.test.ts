@@ -12,6 +12,7 @@ import { RULES } from '../rules/rules';
 import { DEFAULT_PRICING } from '../pricing/data';
 import { calcContext } from './context';
 import { footClashes, newFootClash } from './footPlates';
+import { feilTekst } from '../ui/feilTekster';
 
 const row = () => createVariant('A', { width: 8, depth: 6, type: 'row' });
 const free = (v: Variant, a: Point, b: Point) => {
@@ -45,10 +46,10 @@ describe('foot plates on the floor (F2)', () => {
   it('an edit is refused only for a clash it makes, and says what is in the way', () => {
     const a = free(row(), [2, 3], [5, 3]);
     const b = free(a, [2, 3.25], [5, 3.25]);
-    expect(refusal(a, b)).toMatch(/en annen tekstilvegg/);
+    expect(feilTekst(refusal(a, b))).toMatch(/en annen tekstilvegg/);
     expect(refusal(b, b)).toBeNull();
     const w = { ...paintWalls(row(), [2, 2], [2, 4]), noBeams: true };
-    expect(refusal(w, free(w, [2.25, 2], [2.25, 4]))).toMatch(/støtteplate/);
+    expect(feilTekst(refusal(w, free(w, [2.25, 2], [2.25, 4])))).toMatch(/støtteplate/);
   });
 });
 

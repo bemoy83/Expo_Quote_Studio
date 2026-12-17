@@ -2,6 +2,7 @@
 // domain/types.ts (no schema library: one source for the shape, no extra dependency). A sketch that fails is not
 // opened, and the error says which variant and which element; a motif that fails is left out and the rest opens.
 import type { Motif } from '../domain/types';
+import { feil, type Feil } from '../domain/result';
 
 export const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -24,34 +25,33 @@ const LISTS: { key: string; name: string; points?: true; at?: true; required: bo
 /** Why variant `x` (as the current version stores it) cannot be used, or null. Named for the person opening the file:
  *  «Variant A: vegg 3 har ugyldig punkt». `current`: checked as the current version stores it, after the migration
  *  (each object's kind, file version 12). */
-export function variantError(x: unknown, i: number, current = false): string | null {
-  if (!isObject(x)) return `Variant ${i + 1} er ugyldig.`;
-  const name = typeof x.name === 'string' ? x.name : String(i + 1);
-  const bad = (what: string) => `Variant ${name}: ${what}.`;
-  if (typeof x.name !== 'string') return bad('mangler navn');
-  if (!isObject(x.stand) || !isNum(x.stand.width) || !isNum(x.stand.depth) || x.stand.width <= 0 || x.stand.depth <= 0) return bad('standen har ugyldig størrelse');
-  if (!isObject(x.floor) || !Array.isArray(x.floor.tiles)) return bad('gulvet er ugyldig');
+export function variantError(x: unknown, i: number, current = false): Feil | null {
+  if (!isObject(x)) return feil('variant-ugyldig', { nr: i + 1 });
+  const variant = typeof x.name === 'string' ? x.name : String(i + 1);
+  if (typeof x.name !== 'string') return feil('variant-mangler-navn', { variant });
+  if (!isObject(x.stand) || !isNum(x.stand.width) || !isNum(x.stand.depth) || x.stand.width <= 0 || x.stand.depth <= 0) return feil('variant-standstørrelse', { variant });
+  if (!isObject(x.floor) || !Array.isArray(x.floor.tiles)) return feil('variant-gulv', { variant });
   for (const l of LISTS) {
     const list = x[l.key];
     if (list === undefined && !l.required) continue;
-    if (!Array.isArray(list)) return bad(`listen ${l.key} mangler`);
+    if (!Array.isArray(list)) return feil('variant-mangler-liste', { variant, liste: l.key });
     for (let n = 0; n < list.length; n++) {
       const e: unknown = list[n];
-      const it = `${l.name} ${n + 1}`;
-      if (!isObject(e)) return bad(`${it} er ugyldig`);
-      if (typeof e.id !== 'string' || !e.id) return bad(`${it} mangler id`);
-      if (l.points && !(isPoint(e.from) && isPoint(e.to))) return bad(`${it} har ugyldig punkt`);
-      if (l.at && !(isNum(e.x) && isNum(e.y))) return bad(`${it} har ugyldig plassering`);
+      const ting = `${l.name} ${n + 1}`;
+      if (!isObject(e)) return feil('variant-ting-ugyldig', { variant, ting });
+      if (typeof e.id !== 'string' || !e.id) return feil('variant-ting-mangler-id', { variant, ting });
+      if (l.points && !(isPoint(e.from) && isPoint(e.to))) return feil('variant-ting-punkt', { variant, ting });
+      if (l.at && !(isNum(e.x) && isNum(e.y))) return feil('variant-ting-plassering', { variant, ting });
       if (current && l.key === 'objects') {
-        if (e.kind !== 'furniture' && e.kind !== 'podium') return bad(`${it} har ukjent type`);
-        if (e.kind === 'podium' ? !(Array.isArray(e.sections) && e.sections.length) : e.sections !== undefined) return bad(`${it} har ugyldige seksjoner`);
+        if (e.kind !== 'furniture' && e.kind !== 'podium') return feil('variant-ting-ukjent-type', { variant, ting });
+        if (e.kind === 'podium' ? !(Array.isArray(e.sections) && e.sections.length) : e.sections !== undefined) return feil('variant-ting-seksjoner', { variant, ting });
       }
     }
   }
-  if (!Array.isArray(x.counted)) return bad('listen counted mangler');
+  if (!Array.isArray(x.counted)) return feil('variant-mangler-liste', { variant, liste: 'counted' });
   for (let n = 0; n < x.counted.length; n++) {
     const c: unknown = x.counted[n];
-    if (!isObject(c) || typeof c.product !== 'string' || !isNum(c.qty)) return bad(`telt vare ${n + 1} er ugyldig`);
+    if (!isObject(c) || typeof c.product !== 'string' || !isNum(c.qty)) return feil('variant-telt-vare', { variant, nr: n + 1 });
   }
   return null;
 }

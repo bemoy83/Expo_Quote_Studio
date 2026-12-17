@@ -8,7 +8,7 @@ import { articleKey, chosenLines, marksOf } from './link';
 
 const TEXTS = import.meta.glob<string>('../../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const r = parse(TEXTS['../../test/fixtures/01-hjorne-arrangor.json']);
-if (!r.ok) throw new Error(r.error);
+if (!r.ok) throw new Error(r.error.kode);
 const v = r.sketch.variants[0];
 const res = calc(v, rules, catalog);
 const pos = positionsOf(v, res, catalog);
@@ -54,7 +54,7 @@ describe('kalkyle to plan', () => {
 
 describe('shelves: one number for all, one line', () => {
   const r = parse(TEXTS['../../test/fixtures/11-hyller.json']);
-  if (!r.ok) throw new Error(r.error);
+  if (!r.ok) throw new Error(r.error.kode);
   const v = r.sketch.variants[0];
   const res = calc(v, rules, catalog);
   const pos = positionsOf(v, res, catalog);

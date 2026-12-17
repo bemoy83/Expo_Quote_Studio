@@ -84,6 +84,39 @@ export interface FeilData {
   'tekstildør-ikke-plass': object;
   'tekstildør-ved-enden': object;
   'tekstildør-i-åpning': object;
+  // Foot plates (F2)
+  'fotplate-mot-støtteplate': object;
+  'fotplate-mot-justeringsfot': object;
+  'fotplate-mot-fotplate': object;
+  // A sketch file that cannot be opened (persistence/file.ts, guards.ts)
+  'fil-ikke-json': object;
+  'fil-ikke-standskisse': object;
+  'fil-mangler-versjon': object;
+  'fil-nyere': { versjon: number; støttet: number };
+  'fil-for-gammel': { versjon: number };
+  'fil-mangler-prosjekt': object;
+  'fil-ingen-varianter': object;
+  'fil-motiver-ugyldige': object;
+  'fil-migrering': { versjon: number; melding: string };
+  'variant-ugyldig': { nr: number };
+  'variant-mangler-navn': { variant: string };
+  'variant-standstørrelse': { variant: string };
+  'variant-gulv': { variant: string };
+  'variant-mangler-liste': { variant: string; liste: string };
+  'variant-ting-ugyldig': { variant: string; ting: string };
+  'variant-ting-mangler-id': { variant: string; ting: string };
+  'variant-ting-punkt': { variant: string; ting: string };
+  'variant-ting-plassering': { variant: string; ting: string };
+  'variant-ting-ukjent-type': { variant: string; ting: string };
+  'variant-ting-seksjoner': { variant: string; ting: string };
+  'variant-telt-vare': { variant: string; nr: number };
+  // Text stored in the browser that cannot be used (persistence/storage.ts)
+  'lager-ulest': object;
+  'lager-ikke-json': object;
+  'lager-ukjent-format': object;
+  'katalog-endringer-ubrukelige': { antall: number };
+  'kostgrunnlag-ulest': { grunn: string };
+  'historikk-versjoner-ulest': { antall: number };
 }
 
 export type FeilKode = keyof FeilData;

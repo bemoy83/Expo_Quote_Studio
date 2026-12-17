@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { r2 } from '../../calc/referenceStands';
 import { newSketch, parse, serialize, VERSION } from '../file';
 import { migrate, MIN_VERSION, STEPS } from '.';
+import { feilTekst } from '../../ui/feilTekster';
 
 describe('migration chain', () => {
   it('has one step for every version from MIN_VERSION to the current one', () => {
@@ -17,7 +18,7 @@ describe('migration chain', () => {
     const f = JSON.parse(serialize({ ...newSketch(), variants: [{ ...r2(), rooms: [] }] }));
     const old = { ...f.varianter[0], textiles: [{ id: 'f1', from: [1, 2], to: [2, 2], doors: [{ end: 'to' }] }] };
     const res = parse(JSON.stringify({ ...f, versjon: MIN_VERSION, varianter: [old] }));
-    if (!res.ok) throw new Error(res.error);
+    if (!res.ok) throw new Error(res.error.kode);
     expect(res.sketch.variants[0].textileDoors).toHaveLength(1);
     expect(res.sketch.variants[0].rooms).toEqual([]);
   });
@@ -25,7 +26,7 @@ describe('migration chain', () => {
     const f = JSON.parse(serialize(newSketch()));
     const res = parse(JSON.stringify({ ...f, versjon: MIN_VERSION - 1 }));
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/eldre versjon \(8\)/);
+    if (!res.ok) expect(feilTekst(res.error)).toMatch(/eldre versjon \(8\)/);
   });
   it('a missing step is an error, not a silent pass', () => {
     expect(() => migrate({}, MIN_VERSION - 1, VERSION)).toThrow(/Mangler migrering fra versjon 8/);
@@ -44,7 +45,7 @@ describe('version 11 to 12: each object says what it is', () => {
     const f = JSON.parse(serialize({ ...newSketch(), variants: [{ ...r2(), rooms: [] }] }));
     const old = { ...f.varianter[0], objects };
     const res = parse(JSON.stringify({ ...f, versjon, varianter: [old] }));
-    if (!res.ok) throw new Error(res.error);
+    if (!res.ok) throw new Error(res.error.kode);
     return res.sketch;
   };
   it('furniture and a stock counter are furniture, a counter with sections a podium; empty sections were furniture to the app', () => {
@@ -60,14 +61,14 @@ describe('version 11 to 12: each object says what it is', () => {
   it('saved and opened again gives the same objects', () => {
     const s = opened(11);
     const again = parse(serialize(s));
-    if (!again.ok) throw new Error(again.error);
+    if (!again.ok) throw new Error(again.error.kode);
     expect(again.sketch.variants[0].objects).toEqual(s.variants[0].objects);
   });
   it('a version 12 file with an object of no kind, or a podium without sections, is refused', () => {
     const f = JSON.parse(serialize({ ...newSketch(), variants: [r2()] }));
     const bad = (o: object) => parse(JSON.stringify({ ...f, varianter: [{ ...f.varianter[0], objects: [o] }] }));
-    expect(bad({ id: 'm', product: '5276', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: expect.stringMatching(/objekt 1 har ukjent type/) });
-    expect(bad({ kind: 'podium', id: 'p', product: '6571', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: expect.stringMatching(/ugyldige seksjoner/) });
+    expect(bad({ id: 'm', product: '5276', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: { kode: 'variant-ting-ukjent-type', ting: 'objekt 1' } });
+    expect(bad({ kind: 'podium', id: 'p', product: '6571', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: { kode: 'variant-ting-seksjoner', ting: 'objekt 1' } });
     expect(bad({ kind: 'furniture', id: 'm', product: '5276', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: true });
   });
 });

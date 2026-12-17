@@ -4,6 +4,7 @@ import { r2 } from '../calc/referenceStands';
 import { newSketch, parse, serialize } from './file';
 import { motifBackground, safeMotifSrc } from './guards';
 import { SAMPLE_MOTIFS } from '../ui/motifs';
+import { feilTekst } from '../ui/feilTekster';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 /** A sketch file as text, with the first variant and the own motifs changed. */
@@ -18,23 +19,23 @@ describe('sketch file elements', () => {
     const text = fileWith((v) => ({ ...v, walls: [...(v.walls as unknown[]), { id: 'wx', from: [Number.NaN, 0], to: [1, 0] }] }));
     const res = parse(text);
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/^Variant A: vegg \d+ har ugyldig punkt\.$/);
+    if (!res.ok) expect(feilTekst(res.error)).toMatch(/^Variant A: vegg \d+ har ugyldig punkt\.$/);
   });
   it('an element without an id, or a list that is not a list, is refused', () => {
     const noId = parse(fileWith((v) => ({ ...v, doors: [{ from: [0, 0], to: [1, 0], product: '5000' }] })));
-    expect(noId.ok || noId.error).toMatch(/dør 1 mangler id/);
+    expect(noId.ok || feilTekst(noId.error)).toMatch(/dør 1 mangler id/);
     const notList = parse(fileWith((v) => ({ ...v, objects: 'stol' })));
-    expect(notList.ok || notList.error).toMatch(/listen objects mangler/);
+    expect(notList.ok || feilTekst(notList.error)).toMatch(/listen objects mangler/);
   });
   it('furniture must stand somewhere, counted items must have a number', () => {
     const at = parse(fileWith((v) => ({ ...v, objects: [{ id: 'o1', product: '5276', x: 'a', y: 1 }] })));
-    expect(at.ok || at.error).toMatch(/objekt 1 har ugyldig plassering/);
+    expect(at.ok || feilTekst(at.error)).toMatch(/objekt 1 har ugyldig plassering/);
     const qty = parse(fileWith((v) => ({ ...v, counted: [{ product: '7000', qty: null }] })));
-    expect(qty.ok || qty.error).toMatch(/telt vare 1 er ugyldig/);
+    expect(qty.ok || feilTekst(qty.error)).toMatch(/telt vare 1 er ugyldig/);
   });
   it('a broken stand size is refused', () => {
     const res = parse(fileWith((v) => ({ ...v, stand: { ...(v.stand as object), width: -3 } })));
-    expect(res.ok || res.error).toMatch(/standen har ugyldig størrelse/);
+    expect(res.ok || feilTekst(res.error)).toMatch(/standen har ugyldig størrelse/);
   });
 });
 
@@ -53,7 +54,7 @@ describe('own motifs', () => {
       'ikke et motiv',
     ];
     const res = parse(fileWith((v) => v, [...bad, { id: 'm1', name: 'Logo', ratio: 2, src: PNG }]));
-    if (!res.ok) throw new Error(res.error);
+    if (!res.ok) throw new Error(res.error.kode);
     expect(res.sketch.motifs.map((m) => m.id)).toEqual(['m1']);
     expect(res.dropped).toEqual(['Lenke', 'Svg', 'Sitat', 'Forhold', 'motiv 5']);
   });

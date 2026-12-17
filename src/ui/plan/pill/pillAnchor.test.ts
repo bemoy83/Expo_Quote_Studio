@@ -9,7 +9,7 @@ const TEXTS = import.meta.glob<string>('../../../test/fixtures/*.json', { query:
 const sketch = (name: string): Variant => {
   const key = Object.keys(TEXTS).find((k) => k.includes(name))!
   const r = parse(TEXTS[key])
-  if (!r.ok) throw new Error(r.error)
+  if (!r.ok) throw new Error(r.error.kode)
   return r.sketch.variants[0]
 }
 

@@ -50,6 +50,7 @@ import { useShortcuts } from './useShortcuts'
 import { useToast } from './useToast'
 import { useTools } from './useTools'
 import { WorkOrderPage } from './workorder/WorkOrderPage'
+import { feilTekst } from './feilTekster'
 
 // three.js is only loaded when the 3D view is opened
 const Scene3D = lazy(() => import('./scene3d/Scene3D').then((m) => ({ default: m.Scene3D })))
@@ -222,7 +223,7 @@ export default function App() {
   }
   const openFile = async (f: File) => {
     const r = parse(await f.text())
-    if (!r.ok) return showToast(r.error)
+    if (!r.ok) return showToast(feilTekst(r.error))
     const was = r.sketch.project.costBasis
     const now = basisRef(costBasis, pricing.code)
     // Same name with other numbers counts too: the code says the content differs
