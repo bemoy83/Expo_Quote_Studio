@@ -72,16 +72,9 @@ export function runs(n: number, keep: (i: number) => boolean): [number, number][
   return out;
 }
 
-/** Shorter than this (m) is float noise, not a module. */
-
-/**
- * The modules of a wall as [start, end], metres from `from` (Byggeregler V1, Byggeregel D8): whole metres from `from` and one
- * shorter module last when the length is not whole (250, 500 or 750 c/c). A door standing off the whole metres
- * (`breaks`: where its 1000 module starts) splits the wall there: the stretch before it is laid in whole metres with its
- * rest last, next to the door; the door's module; then on again from its end.
- */
-/** Where the posts `w.posts` stand along `w`, m from `from`, inside it, in order. */
-function postsAlong(w: Wall, L: number): number[] {
+/** How far along `w` its fixed posts (`w.posts`, a takdrager's post in a fence's line, V26) stand, m from `from`: only
+ *  those inside it, in order. A module span ends on each. */
+function fixedPostOffsets(w: Wall, L: number): number[] {
   if (!w.posts?.length) return [];
   const [dx, dy] = wallDirection(w);
   return w.posts
@@ -90,6 +83,12 @@ function postsAlong(w: Wall, L: number): number[] {
     .sort((a, b) => a - b);
 }
 
+/**
+ * The modules of a wall as [start, end], metres from `from` (Byggeregler V1, Byggeregel D8): whole metres from `from` and one
+ * shorter module last when the length is not whole (250, 500 or 750 c/c). A door standing off the whole metres
+ * (`breaks`: where its 1000 module starts) splits the wall there: the stretch before it is laid in whole metres with its
+ * rest last, next to the door; the door's module; then on again from its end.
+ */
 export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const have = SPANS.get(w);
   if (have) return have;
@@ -102,7 +101,7 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
     for (let t = from; to - t > EPS; t = Math.min(t + span, to)) out.push([r3(t), r3(Math.min(t + span, to))]);
   };
   // A takdrager's post in a fence's line (V26): a span ends on it, the stretch on each side laid as a wall of its own
-  const fixed = postsAlong(w, L);
+  const fixed = fixedPostOffsets(w, L);
   const lay = (from: number, to: number) => {
     let at = from;
     for (const t of fixed) {
