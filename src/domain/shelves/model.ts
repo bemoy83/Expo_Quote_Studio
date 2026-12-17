@@ -7,9 +7,9 @@ import { faceNormal, sideOf, type FaceSide } from '../faces';
 import { pointAlong } from '../grid';
 import { nextId } from '../ids';
 import type { Shelf, Variant } from '../types';
-import { EPS, shelvesIn, shelvesOf, shelvesOn } from './base';
+import { shelvesIn, shelvesOf, shelvesOn } from './base';
 import { acrossCorner, cornerLayout, railsOn, shelfBlocked, shelfSpan, type CornerLayout } from './corners';
-import { r3 } from '../geom';
+import { EPS, r3 } from '../geom';
 import { feil, type Feil } from '../result';
 
 export { shelfBlocked };

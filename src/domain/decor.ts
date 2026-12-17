@@ -12,10 +12,8 @@ import { faceRoom, freeSpans, spanFor, textileAt, textileHeight, textilesOn, upd
 import type { Foil, TextileWall, Variant, Wall } from './types';
 import { SPAN_REACH, wallTextiles, withOnWall } from './textile/mounts';
 import { facesNeighbour } from './neighbour';
-import { r3 } from './geom';
+import { EPS, r3 } from './geom';
 import { feil, type Feil } from './result';
-
-const EPS = 1e-6;
 // To the millimetre: a span may end at a 194's face (Bjørn 8.12.2026: lengths from the free span)
 const r1 = (n: number) => r3(n);
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));

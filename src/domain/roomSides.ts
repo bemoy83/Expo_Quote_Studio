@@ -14,7 +14,7 @@
 // the line of any wall that stays, system or textile, is that wall: a textile wall takes it in, keeping its textile.
 // Pure, plan m.
 import { outlineSide } from './outline';
-import { dirOf, dot, lengthOf as runLen, onStand, r3, samePoint } from './geom';
+import { dirOf, dot, EPS, lengthOf as runLen, onStand, r3, samePoint } from './geom';
 import { sideAlongX, insideOf, type SideMove } from './areaGrips';
 import { cover, covered, inLine, minus, ON, onSeg, wholeLine, type Seg } from './lines';
 import type { Rules } from '../rules/rules';
@@ -29,8 +29,6 @@ import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
 import { roomById, roomProfile, rooms, type RoomAt } from './areas';
 import type { End, Segment } from './ends';
-
-const EPS = 1e-6;
 /** The grid system walls stand on (R7), m. */
 const GRID = 0.25;
 

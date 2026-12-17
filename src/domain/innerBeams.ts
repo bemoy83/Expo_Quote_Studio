@@ -6,7 +6,7 @@ import { nextId } from './ids';
 import { modulesAlong, onMetreLine, uncoveredRuns } from './grid';
 import type { InnerBeam, Point, Stand, Variant } from './types';
 import { builtModules } from './walls';
-import { r3 } from './geom';
+import { EPS, r3 } from './geom';
 import type { End } from './ends';
 import { feil, type Feil } from './result';
 
@@ -20,7 +20,6 @@ export type BeamEdit = { v: Variant; id: string } | { error: Feil };
 
 /** The shortest takdrager, m: a half metre (Byggeregel T8). */
 const HALF = 0.5;
-const EPS = 1e-6;
 
 const inStand = (v: Variant, [x, y]: Point) => x >= 0 && y >= 0 && x <= v.stand.width && y <= v.stand.depth;
 

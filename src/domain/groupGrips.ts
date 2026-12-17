@@ -6,10 +6,8 @@ import { slideWall } from './edit';
 import { placeGroup, slideTextile, type Group, type Part } from './joints';
 import type { Point, Variant } from './types';
 import { freeTextiles } from './textile/mounts';
-import { samePoint } from './geom';
+import { EPS, samePoint } from './geom';
 import type { Segment } from './ends';
-
-const EPS = 1e-6;
 
 type Seg = Segment;
 

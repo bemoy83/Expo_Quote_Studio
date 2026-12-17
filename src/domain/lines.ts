@@ -7,10 +7,10 @@
 import { sideAlongX } from './areaGrips';
 import { contact } from './textile/corners';
 import type { Point } from './types';
+import { EPS } from './geom';
 
 /** How near a point must lie to a line to stand on it, m. */
 export const ON = 1e-4;
-const EPS = 1e-6;
 
 /** A straight stretch from its first point to its second. */
 export type Seg = [Point, Point];

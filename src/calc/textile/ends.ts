@@ -21,8 +21,7 @@ import type { Point, Textile, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import type { PlacedFrame } from './placement';
 import type { End, PerEnd } from '../../domain/ends';
-
-const EPS = 1e-6;
+import { EPS } from '../../domain/geom';
 
 /** What stands at an end of a free-standing frame. */
 export type EndKind =

@@ -3,7 +3,7 @@ import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
-import { dot } from './geom';
+import { dot, EPS } from './geom';
 import { takes, WALL_NEEDS } from './wallNeeds';
 import { isFence } from './wallProducts';
 import { feil, type Feil } from './result';
@@ -174,8 +174,6 @@ function meetPoints(walls: readonly Wall[]): Point[] {
   }
   return [...out.values()];
 }
-
-const EPS = 1e-6;
 
 /** A module split at the points that lie on it between its ends (V10), in order from a. */
 export function splitAt(m: Module, points: readonly Point[]): Module[] {

@@ -14,6 +14,7 @@ import { mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { endCuts, runEnds } from './ends';
 import type { PerEnd } from '../../domain/ends';
 import type { TextileId } from '../../domain/ids';
+import { EPS } from '../../domain/geom';
 
 export interface Box {
   x0: number;
@@ -24,7 +25,6 @@ export interface Box {
 
 /** Overlap by more than a hair: touching is no clash. */
 const HAIR = 1e-4;
-const EPS = 1e-6;
 export const overlaps = (a: Box, b: Box) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > HAIR && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > HAIR;
 
 /** The box around a straight piece from a to b, `t0`..`t1` across it (along its left normal). Pieces are axis-aligned. */

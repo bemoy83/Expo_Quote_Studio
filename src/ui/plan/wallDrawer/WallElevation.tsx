@@ -41,8 +41,7 @@ import { useElementSize } from '../../useElementSize'
 import { useSweep, type PaintTool } from '../paintTools'
 import { BrushPreview } from './BrushPreview'
 import { useShelfBrush } from './shelfBrush'
-
-const EPS = 1e-6
+import { EPS } from '../../../domain/geom'
 
 interface Props {
   v: Variant

@@ -14,8 +14,7 @@ import type { FreeTextile, PlacedObject, Point, Textile, TextileFace, TextileWal
 import { counterMountOf, type OnCounter } from './onCounter';
 import { doorShifts } from './doorShift';
 import type { End, Segment } from '../ends';
-
-const EPS = 1e-6;
+import { EPS } from '../geom';
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** From the wall line to the centre line of a frame mounted on it, m: half a post plus half a frame (Byggeregel X2). */

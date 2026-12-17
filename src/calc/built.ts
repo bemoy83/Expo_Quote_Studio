@@ -10,6 +10,7 @@ import { standardPost, wallHeight, type Rules } from '../rules/rules';
 import type { BeamLift } from './beams/beamLift';
 import type { BeamLayout, BeamSegment } from './beams/beamSegments';
 import type { Production } from './textile/production';
+import { EPS } from '../domain/geom';
 
 export interface Built {
   /** Every wall module on the sketch, the organiser's stand walls too. */
@@ -106,7 +107,6 @@ export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Pro
 
 /** Half a metre of takdrager, centres, m (Byggeregel T18). */
 const HALF = 0.5;
-const EPS = 1e-6;
 
 /** Each length as its 292 pieces: a length in whole and half metres is the whole length and a half metre joined onto
  *  it with a standing 92 (T18), at the whole-metre line, the half last on the run. */

@@ -1,6 +1,6 @@
 import { MEASURES } from '../rules/measures';
 import type { Point, Side, Stand, Wall } from './types';
-import { r3 } from './geom';
+import { EPS, r3 } from './geom';
 import { spanOf } from './wallProducts';
 
 export const pointKey = ([x, y]: Point): string => `${r3(x)},${r3(y)}`;
@@ -73,7 +73,6 @@ export function runs(n: number, keep: (i: number) => boolean): [number, number][
 }
 
 /** Shorter than this (m) is float noise, not a module. */
-const MODULE_EPS = 1e-6;
 
 /**
  * The modules of a wall as [start, end], metres from `from` (Byggeregler V1, Byggeregel D8): whole metres from `from` and one
@@ -87,7 +86,7 @@ function postsAlong(w: Wall, L: number): number[] {
   const [dx, dy] = wallDirection(w);
   return w.posts
     .map(([x, y]) => (x - w.from[0]) * dx + (y - w.from[1]) * dy)
-    .filter((t) => t > MODULE_EPS && t < L - MODULE_EPS)
+    .filter((t) => t > EPS && t < L - EPS)
     .sort((a, b) => a - b);
 }
 
@@ -100,14 +99,14 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const door = MEASURES.wall.span.max;
   const out: [number, number][] = [];
   const run = (from: number, to: number) => {
-    for (let t = from; to - t > MODULE_EPS; t = Math.min(t + span, to)) out.push([r3(t), r3(Math.min(t + span, to))]);
+    for (let t = from; to - t > EPS; t = Math.min(t + span, to)) out.push([r3(t), r3(Math.min(t + span, to))]);
   };
   // A takdrager's post in a fence's line (V26): a span ends on it, the stretch on each side laid as a wall of its own
   const fixed = postsAlong(w, L);
   const lay = (from: number, to: number) => {
     let at = from;
     for (const t of fixed) {
-      if (t > at + MODULE_EPS && t < to - MODULE_EPS) {
+      if (t > at + EPS && t < to - EPS) {
         run(at, t);
         at = t;
       }
@@ -116,7 +115,7 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   };
   let at = 0;
   for (const b of [...(w.breaks ?? [])].sort((x, y) => x - y)) {
-    if (b < at - MODULE_EPS || b + door > L + MODULE_EPS) continue;
+    if (b < at - EPS || b + door > L + EPS) continue;
     lay(at, b);
     out.push([r3(b), r3(b + door)]);
     at = b + door;
@@ -141,13 +140,13 @@ export const moduleEnd = (w: Wall, i: number): number => moduleSpans(w)[i]?.[1] 
 /** The module of a wall that `t` metres from `from` lies in (the last at the very end). */
 export function moduleAt(w: Wall, t: number): number {
   const spans = moduleSpans(w);
-  const i = spans.findIndex(([, e]) => t < e - MODULE_EPS);
+  const i = spans.findIndex(([, e]) => t < e - EPS);
   return i < 0 ? Math.max(0, spans.length - 1) : i;
 }
 
 /** The module of a wall that starts exactly `t` metres from `from`, if any. */
 export function moduleFrom(w: Wall, t: number): number | undefined {
-  const i = moduleSpans(w).findIndex(([a]) => Math.abs(a - t) < MODULE_EPS);
+  const i = moduleSpans(w).findIndex(([a]) => Math.abs(a - t) < EPS);
   return i < 0 ? undefined : i;
 }
 
@@ -184,7 +183,7 @@ export function wallModules(w: Wall): Module[] {
 
 /** An axis-aligned run as its line (h or v, the fixed coordinate) and its interval along it, low to high. */
 function lineOf(a: Point, b: Point): { h: boolean; c: number; lo: number; hi: number } {
-  const h = Math.abs(a[1] - b[1]) < MODULE_EPS;
+  const h = Math.abs(a[1] - b[1]) < EPS;
   const i = h ? 0 : 1;
   return { h, c: h ? a[1] : a[0], lo: Math.min(a[i], b[i]), hi: Math.max(a[i], b[i]) };
 }
@@ -194,7 +193,7 @@ export function modulesAlong<M extends Pick<Module, 'a' | 'b'>>(mods: readonly M
   const s = lineOf(a, b);
   return mods.filter((m) => {
     const o = lineOf(m.a, m.b);
-    return o.h === s.h && Math.abs(o.c - s.c) < MODULE_EPS && Math.min(o.hi, s.hi) - Math.max(o.lo, s.lo) > MODULE_EPS;
+    return o.h === s.h && Math.abs(o.c - s.c) < EPS && Math.min(o.hi, s.hi) - Math.max(o.lo, s.lo) > EPS;
   });
 }
 
@@ -204,17 +203,17 @@ export function modulesAlong<M extends Pick<Module, 'a' | 'b'>>(mods: readonly M
  */
 export function uncoveredRuns(mods: readonly Pick<Module, 'a' | 'b'>[], a: Point, b: Point): [Point, Point][] {
   const s = lineOf(a, b);
-  if (s.hi - s.lo < MODULE_EPS) return [];
+  if (s.hi - s.lo < EPS) return [];
   const taken = modulesAlong(mods, a, b)
     .map((m) => lineOf(m.a, m.b))
     .sort((x, y) => x.lo - y.lo);
   const free: [number, number][] = [];
   let at = s.lo;
   for (const t of taken) {
-    if (t.lo - at > MODULE_EPS) free.push([at, Math.min(t.lo, s.hi)]);
+    if (t.lo - at > EPS) free.push([at, Math.min(t.lo, s.hi)]);
     at = Math.max(at, t.hi);
   }
-  if (s.hi - at > MODULE_EPS) free.push([at, s.hi]);
+  if (s.hi - at > EPS) free.push([at, s.hi]);
   const pt = (t: number): Point => (s.h ? [r3(t), s.c] : [s.c, r3(t)]);
   const forward = (b[s.h ? 0 : 1] - a[s.h ? 0 : 1]) > 0;
   const parts = free.map(([lo, hi]): [Point, Point] => (forward ? [pt(lo), pt(hi)] : [pt(hi), pt(lo)]));

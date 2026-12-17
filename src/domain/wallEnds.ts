@@ -7,14 +7,12 @@ import { onSpan, uncoveredRuns, wallDirection, wallLength, wallModules, moduleEn
 import { canMoveWall } from './edit';
 import { replaceWalls } from './replaceWalls';
 import { movedEnd } from './grips';
-import { onStand, samePoint } from './geom';
+import { EPS, onStand, samePoint } from './geom';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, standWallKeys } from './walls';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import type { End } from './ends';
 import type { WallId } from './ids';
-
-const EPS = 1e-6;
 
 /** The ends of an inner wall that have a grip: those no other wall touches (a free end). None for a stand wall. */
 export function wallGripEnds(v: Variant, w: Wall): End[] {

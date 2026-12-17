@@ -3,7 +3,7 @@
 // as the faces of their lines, split where one ends on or crosses another. An area with a door or a curtain on its rim
 // may be a room (rooms.ts); without one it is only walls.
 import { builtModules, isStandWall } from './walls';
-import { pointOut, r3 } from './geom';
+import { EPS, pointOut, r3 } from './geom';
 import type { Point, Room, Variant } from './types';
 import { insideOf } from './areaGrips';
 import { onSpan } from './grid';
@@ -11,8 +11,6 @@ import { area, outlineSide } from './outline';
 import { freeTextiles } from './textile/mounts';
 import { cornerJamb } from './textile/posts';
 import { doorBuilt, doorPoints, textileDoors } from './textile/door';
-
-const EPS = 1e-6;
 const key = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 
 /** What a door is: a Flex door or curtain, standing in a system wall, or a textile door between two points (X21). */

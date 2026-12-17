@@ -9,6 +9,7 @@ import type { BeamLift } from './beamLift';
 import type { BeamLayout } from './beamSegments';
 import { onSegment } from './beamSegments';
 import type { Segment } from '../../domain/ends';
+import { EPS } from '../../domain/geom';
 
 export interface BeamHook {
   at: Point;
@@ -23,8 +24,6 @@ export interface BeamHook {
   /** Set over a beam, or over the top rail 92 of a wall between its posts (Byggeregel T15). */
   on: 'beam' | 'wall';
 }
-
-const EPS = 1e-6;
 
 /** Every hook: a beam end that is on no post. A point mixing a lifted and an unlifted beam, or a lifted beam on a wall,
  *  takes the 94 × 80 piece instead (`lift.hooks`, `lift.walls`, Byggeregler T14, T15): no hook there. */

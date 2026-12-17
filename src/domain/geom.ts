@@ -3,13 +3,23 @@
 import type { Point } from './types';
 import type { Segment } from './ends';
 
+/** Tolerances, m. Positions are stored to the millimetre, so anything far below 1 mm only absorbs floating-point noise.
+ *  `EPS` (1 µm): two lengths or points are the same, a value is inside a range, a length is zero. The tolerance in nearly
+ *  every comparison of the stand. */
+export const EPS = 1e-6;
+/** 1 nm: a sum or product that should come out exact (a count of whole modules, a point on a line by cross product),
+ *  where 1 µm would already let a real step of a fraction of a millimetre through. */
+export const EPS_EXACT = 1e-9;
+/** 0.1 mm: two values each rounded to the millimetre (`r3`) on their own path, which can land a step apart. */
+export const EPS_ROUNDED = 1e-4;
+
 /** Rounded to the millimetre, m. */
 export const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 export const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
 
 /** The same point, within `tol` m on each axis. */
-export const samePoint = (p: Point, q: Point, tol = 1e-6) => Math.abs(p[0] - q[0]) < tol && Math.abs(p[1] - q[1]) < tol;
+export const samePoint = (p: Point, q: Point, tol = EPS) => Math.abs(p[0] - q[0]) < tol && Math.abs(p[1] - q[1]) < tol;
 
 /** The unit direction a quarter turn to the left of u (anticlockwise in the plan). */
 export const leftOf = (u: Point): Point => [-u[1], u[0]];

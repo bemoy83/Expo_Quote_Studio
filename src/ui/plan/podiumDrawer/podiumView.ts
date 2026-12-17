@@ -4,11 +4,12 @@ import { COUNTER_FACE } from '../../../foga/counter'
 import { toPlan, turn } from '../../../domain/counterShape'
 import { podiumDecals, podiumPrints, printOf, rightOf, takesDecor } from '../../../domain/podiumDecor'
 import { lightsOf, onSide, partKey, partsOn, ralsOf, type PodiumPart } from '../../../domain/podiumFaces'
-import { EPS, lineOf } from '../../../domain/podiumSections'
+import { lineOf } from '../../../domain/podiumSections'
 import type { Crop } from '../../../domain/print'
 import { podiumSides, type PodiumSide } from '../../../domain/podiums'
 import { framesOnSide } from '../../../domain/textile/onCounter'
 import type { CounterLight, PlacedObject, Point, Side, TextileFill, Variant } from '../../../domain/types'
+import { EPS } from '../../../domain/geom'
 
 
 /** The stand side a direction on the plan faces (front toward +y). */

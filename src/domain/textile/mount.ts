@@ -17,12 +17,10 @@ import { joinedEnds, same } from './corners';
 import { removeTextile } from './edit';
 import { counterFaceNear, mountOnCounter } from './onCounter';
 import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
-import { r3 } from '../geom';
+import { EPS, r3 } from '../geom';
 import { isPodium } from '../types';
 import type { TextileId } from '../ids';
 import { feil, type Feil } from '../result';
-
-const EPS = 1e-6;
 
 type Seg = Pick<FreeTextile, 'from' | 'to'>;
 

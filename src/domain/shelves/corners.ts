@@ -11,8 +11,9 @@ import { faceNormal, faces, sideOf, type FaceSide } from '../faces';
 import { channelTakers, feltBlocked, modulePosts } from '../fittings';
 import { moduleStart, pointAlong, pointKey } from '../grid';
 import type { Point, Shelf, Variant } from '../types';
-import { EPS, shelvesIn, shelvesOf } from './base';
+import { shelvesIn, shelvesOf } from './base';
 import { feil, type Feil } from '../result';
+import { EPS } from '../geom';
 
 const C = RECIPES.shelf.corner;
 const mm = (n: number) => n / 1000;

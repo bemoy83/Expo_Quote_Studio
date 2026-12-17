@@ -11,11 +11,12 @@ import { railHeight } from '../foga/profiles';
 import { nextId } from './ids';
 import { lightsOf, partKey, podiumParts, sideKey, withAt, withSide, withSideField, type PodiumPart } from './podiumFaces';
 import { coverCrop, cropWindow, type Crop } from './print';
-import { EPS, withSections, type Axis } from './podiumSections';
+import { withSections, type Axis } from './podiumSections';
 import { framedParts } from './textile/onCounter';
 import type { CounterSection, PodiumDecal, PodiumPrint, SectionSide, Variant } from './types';
 import { isPodium } from './types';
 import type { ObjectId } from './ids';
+import { EPS } from './geom';
 
 const R = RECIPES.counter;
 

@@ -7,11 +7,9 @@ import { resizeFreeTextile, runLength, runNormal, type FaceKey } from './free';
 import { fullTextileHeight, updateTextile } from './inFrame';
 import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
 import { doorAtPoint } from './door';
-import { r3 } from '../geom';
+import { EPS, r3 } from '../geom';
 import type { End } from '../ends';
 import type { TextileId } from '../ids';
-
-const EPS = 1e-6;
 
 /** Take textile wall `id` away. At a 194 it ended on (Byggeregel X23), two runs left in line are one run again, and a run
  *  left alone there has no post. */

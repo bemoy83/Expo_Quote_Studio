@@ -2,8 +2,7 @@
 // T17): the line is an origin and an axis-aligned unit direction, t the distance along it.
 import { pointKey, type Module } from '../../domain/grid';
 import type { Point } from '../../domain/types';
-
-const EPS = 1e-6;
+import { EPS } from '../../domain/geom';
 
 export interface Ray {
   o: Point;

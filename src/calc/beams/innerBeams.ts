@@ -7,6 +7,7 @@ import type { InnerBeam, Point } from '../../domain/types';
 import { splitBeamLength, type BeamLayout, type BeamSegment } from './beamSegments';
 import type { WallSupport } from '../wallSupports';
 import { wallCrossings, wallSpans, type Ray } from './wallLines';
+import { EPS } from '../../domain/geom';
 
 /** Where drawn beams hang on hooks is read from the layout (calc/beams/beamHooks.ts): an end on no post. */
 export interface InnerBeamLayout extends BeamLayout {
@@ -21,8 +22,6 @@ interface Line {
   lo: number;
   hi: number;
 }
-
-const EPS = 1e-6;
 
 const lineOf = (a: Point, b: Point): Line => {
   const o = Math.abs(a[1] - b[1]) < EPS ? 'h' : 'v';

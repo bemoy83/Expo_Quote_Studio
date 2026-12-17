@@ -27,9 +27,9 @@ import type { PlacedObject, Podium, Point, Textile, TextileFace, Variant } from 
 import { isPodium } from '../types';
 import type { ObjectId, TextileId } from '../ids';
 import { feil, type Feil } from '../result';
+import { EPS } from '../geom';
 
 const R = RECIPES.counter;
-const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 type V = Pick<Variant, 'textiles' | 'walls' | 'objects'>;

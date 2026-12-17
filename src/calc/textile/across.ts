@@ -5,7 +5,7 @@
 // drawing order) gets its size (`FreeFace.whole`), the others in it are marked as sewn into it (`FreeFace.joined`).
 // The frames themselves are as before. Same fill, motif and height only; no longest fabric (fabrics are sewn to size).
 // Pure.
-import { dirOf, dot, r3 } from '../../domain/geom';
+import { dirOf, dot, EPS, r3 } from '../../domain/geom';
 import { runNormal, type FaceKey } from '../../domain/textile/free';
 import { hasFabric } from '../../domain/textile/fill';
 import { builtEnds, freeTextiles } from '../../domain/textile/mounts';
@@ -14,8 +14,6 @@ import type { FreeTextile, Point, Variant } from '../../domain/types';
 import type { InFrameParams } from '../../rules/rules';
 import { printFileName } from './common';
 import type { FreeFace, FreeFrame, WholeFabric } from './free';
-
-const EPS = 1e-6;
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 const id = (textileId: string, face: FaceKey) => `${textileId}|${face}`;
 

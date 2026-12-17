@@ -13,14 +13,12 @@ import type { Point, TextileFill, TextileWall, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
 import { endReach, frameHold, grossPast, standardEnd } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
-import { r3 } from '../geom';
+import { EPS, r3 } from '../geom';
 import { isFence } from '../wallProducts';
 import { cornerJamb, ownPosts } from './door';
 import type { End } from '../ends';
 import type { TextileId } from '../ids';
 import { feil, type Feil } from '../result';
-
-const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 

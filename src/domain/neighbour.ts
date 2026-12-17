@@ -14,6 +14,7 @@ import type { FaceKey } from './textile/free';
 import type { Point, Side, Variant, Wall } from './types';
 import type { BuiltModule } from './walls';
 import { raiseLen, standardTop, wallHeight, wallTop, type Rules } from '../rules/rules';
+import { EPS } from './geom';
 
 export interface NeighbourNote {
   kind: 'wall' | 'textile' | 'textileDoor';
@@ -30,8 +31,6 @@ export interface NeighbourNote {
   /** A textile's face the neighbour sees (none when it shows the frame's back over its wall). */
   face?: FaceKey;
 }
-
-const EPS = 1e-6;
 
 /** The stand's sides with a neighbour behind them: every side that is not on an aisle. */
 export const neighbourSides = (v: Pick<Variant, 'stand'>): Side[] => SIDES.filter((s) => !openSides(v.stand).includes(s));

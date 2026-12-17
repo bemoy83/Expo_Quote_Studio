@@ -11,11 +11,9 @@ import type { Point, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
 import { STANDARD_STEP, standardFrames } from './limits';
 import { MOUNT_INSET } from './mounts';
-import { r3 } from '../geom';
+import { EPS, r3 } from '../geom';
 import type { End, PerEnd } from '../ends';
 import { feil, type Feil } from '../result';
-
-const EPS = 1e-6;
 
 /** Along wall w, m from its start. */
 const alongOf = (w: Wall) => {

@@ -3,6 +3,7 @@
 // the wall's line once, and each end that is off the metre.
 import { onMetreLine, onSpan, type Module } from './grid';
 import type { Point, Stand, Wall } from './types';
+import { EPS } from './geom';
 
 export interface WallOffset {
   /** On the wall: its end, or where its line is measured. */
@@ -12,8 +13,6 @@ export interface WallOffset {
   /** Distance, m. */
   length: number;
 }
-
-const EPS = 1e-6;
 
 /**
  * From p along axis k (0: x, 1: y) to the nearest line a wall module lies on across that axis (one through p's other
