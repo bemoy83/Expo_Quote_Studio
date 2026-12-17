@@ -213,7 +213,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   }).concat(counterFrames(v, r, s, customer));
   // The 92LTX stands on an end cap and has one on top, so it is cut shorter than the frames it joins
   const heights = new Map<number, number>();
-  for (const p of cornerPosts(v)) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
+  for (const p of cornerPosts(v, fullHeight(s))) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
   // Byggeregel X21, X14, S9 (Bjørn 16.12.2026): a door taller than the standard top has its header spanning free over
   // its jambs, hung in wire by the foot plate rule as a Flex door in a raised wall: a jamb coupled into a corner holds

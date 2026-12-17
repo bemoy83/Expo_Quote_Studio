@@ -36,6 +36,17 @@ describe('Byggeregel X23: stolpe 194', () => {
     // Textile outside again: a seamless 92LTX
     expect(run(ell).production.cornerPosts).toHaveLength(1);
   });
+  it('X7: the 92LTX is as tall as the frames it joins with the project wall height for textile, not the default (bug 17.12.2026)', () => {
+    const low = { ...RULES, textile: { ...RULES.textile, inFrame: { ...RULES.textile.inFrame, wallH: 2300 } } };
+    const at = (r: typeof RULES) => calc(ell, r, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production;
+    const std = at(RULES);
+    const lower = at(low);
+    // Both frames as much lower as the wall, and the corner post with them (cut on its end caps, postPieces)
+    const d = RULES.textile.inFrame.wallH - 2300;
+    expect(lower.free.map((f) => f.H)).toEqual(std.free.map((f) => f.H - d));
+    expect(lower.cornerPosts).toHaveLength(1);
+    expect(lower.cornerPosts[0].H).toBe(std.cornerPosts[0].H - d);
+  });
   it('a door with its jamb in a corner of two walls gets a 194 there, which is the jamb', () => {
     // Two 1 × 1 lagers side by side sharing the wall at x = 2; the left one's front left open
     const v: Variant = {
