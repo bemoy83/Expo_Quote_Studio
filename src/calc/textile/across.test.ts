@@ -7,6 +7,7 @@ import type { Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
 import { textileRows } from './production';
+import { quoteGroups } from '../quoteLines';
 
 const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
@@ -26,7 +27,7 @@ describe('Byggeregel X23: hel duk over T', () => {
     const [l, r] = res.production.free;
     // Face B looks away from the branch (y < 2): T1B carries it, T2B is sewn into it
     const b = l.faces.find((x) => x.face === 'b')!;
-    expect(b.whole).toMatchObject({ W: 4000 - 30, start: 0, with: ['T2B'] });
+    expect(b.whole).toMatchObject({ W: 4000 - 40, start: 0, with: ['T2B'] });
     expect(r.faces.find((x) => x.face === 'b')!.joined).toBe('T1B');
     // The frames are as before, each its own length
     expect(b.W).toBe(l.length);
@@ -36,11 +37,19 @@ describe('Byggeregel X23: hel duk over T', () => {
     const rows = textileRows(res.production).filter((x) => /^T[12]/.test(x.pos));
     expect(rows.map((x) => [x.pos, x.W])).toEqual([
       ['T1A', l.length],
-      ['T1B', 3970],
+      ['T1B', 3960],
       ['T2A', r.length],
     ]);
     expect(rows[1].where).toContain('hel over stolpe 194 med T2B');
   });
+  it('on the quote under the frames it covers, as a side of its own, never a line alone (Bjørn 17.12.2026)', () => {
+    const q = quoteGroups(run(tee).groups).flatMap((g) => g.lines);
+    expect(q.every((l) => !l.artnr.startsWith('804'))).toBe(true);
+    const frames = q.find((l) => l.quote?.whole)!;
+    expect(frames.name).toMatch(/^Tekstilvegg /);
+    expect(frames.quote!.whole).toEqual(['3960 × 2540 mm hel over T1B og T2B']);
+  });
+
   it('not when the faces differ, nor at a cross', () => {
     const white: Variant = { ...tee, textiles: tee.textiles.map((t) => (t.id === 'r' ? { ...t, b: { fill: 'white' as const } } : t)) };
     expect(run(white).production.free.flatMap((f) => f.faces).some((x) => x.whole || x.joined)).toBe(false);

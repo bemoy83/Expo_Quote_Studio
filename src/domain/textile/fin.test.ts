@@ -19,12 +19,12 @@ const span = (v: Variant) => {
   const t = wallTextiles(v)[0];
   return [t.from, Math.round((t.from + t.width) * 1000) / 1000];
 };
-/** The frame on the wall, mm: the span less the side and air at each end (X2). */
-const frame = (v: Variant) => Math.round(wallTextiles(v)[0].width * 1000) - 30;
+/** The frame on the wall as built, mm: the span less the side and air at each end at a post (X2). */
+const frame = (v: Variant) => production(v, RULES, '').pieces[0].W;
 
 describe('Byggeregel X9: the standard lengths Fin steps through', () => {
-  it('c/c − 30 and c/c + 40 in 500 steps, from the shortest frame up; a free-standing stroke in 500 steps', () => {
-    expect(standardFrames(RULES).slice(0, 6)).toEqual([0.47, 0.54, 0.97, 1.04, 1.47, 1.54]);
+  it('c/c − 40 and c/c + 40 in 500 steps, from the shortest frame up; a free-standing stroke in 500 steps', () => {
+    expect(standardFrames(RULES).slice(0, 6)).toEqual([0.46, 0.54, 0.96, 1.04, 1.46, 1.54]);
     expect(onSteps(1.03)).toBe(1);
     expect(onSteps(1.3)).toBe(1.5);
     expect(onSteps(0.1)).toBe(0.5);
@@ -39,7 +39,7 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     const s = drawTextile(row(), RULES, [1, 2], [2.48, 2], { x: 1, y: 2 }, 'standard');
     if (!('free' in s)) throw new Error('expected free');
     expect(freeTextiles(s.v)[0]).toMatchObject({ to: [2.5, 2] });
-    expect(production(s.v, RULES, '').free.map((f) => f.length)).toEqual([1470]);
+    expect(production(s.v, RULES, '').free.map((f) => f.length)).toEqual([1460]);
   });
 
   it('on a wall that starts on 250: the ends on the stand\'s 500 grid the pen shows, a step in from the wall\'s end', () => {
@@ -67,7 +67,7 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     const r = drawTextile(row(), RULES, [1, 0], [2.6, 0], { x: 1.1, y: 0.1 }, 'standard');
     if (!('mounted' in r)) throw new Error('expected mounted');
     expect(span(r.v)).toEqual([1, 2.5]);
-    expect(frame(r.v)).toBe(1470);
+    expect(frame(r.v)).toBe(1460);
     const s = drawTextile(row(), RULES, [1.2, 0], [2.3, 0], { x: 1.2, y: 0.1 }, 'standard');
     if (!('mounted' in s)) throw new Error('expected mounted');
     expect(span(s.v)).toEqual([1, 2.5]);
@@ -75,7 +75,7 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     const h = drawTextile(row(), RULES, [1.1, 0], [1.3, 0], { x: 1.1, y: 0.1 }, 'standard');
     if (!('mounted' in h)) throw new Error('expected mounted');
     expect(span(h.v)).toEqual([1, 1.5]);
-    expect(frame(h.v)).toBe(470);
+    expect(frame(h.v)).toBe(460);
   });
 
   it('where the span drawn cannot stand, the end drawn to comes back until it can, so a drag always shows something', () => {
@@ -89,10 +89,10 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     expect(span(l.v)).toEqual([1, 1.5]);
   });
 
-  it('past a free wall end: the standard length nearest, c/c − 30 or gross c/c + 40 (X19)', () => {
+  it('past a free wall end: the standard length nearest, c/c − 40 or gross c/c + 40 (X19)', () => {
     const r = drawTextile(lone(), RULES, [2, 2], [4, 2], { x: 2.5, y: 2.2 }, 'standard');
     if (!('mounted' in r)) throw new Error('expected mounted');
-    expect(frame(r.v)).toBe(1970);
+    expect(frame(r.v)).toBe(1960);
     const g = drawTextile(lone(), RULES, [2, 2], [3.06, 2], { x: 2.5, y: 2.2 }, 'standard');
     if (!('mounted' in g)) throw new Error('expected mounted');
     expect(frame(g.v)).toBe(1040);

@@ -1,6 +1,6 @@
 // Byggeregel X9: whether a frame is on standard lengths, and the nearest standard lengths to suggest for one that is
 // cut. Only for a frame whose rails could be a standard length: one rail, no 92LTX corner (a rail toward a corner post
-// is always cut, X7, and a spliced rail always has a cut splice piece).
+// is always cut, X7; a spliced rail is judged by its pieces, cutPieces).
 import { RECIPES, type TextileFrameRecipe } from '../../foga/recipes';
 import type { FrameParts } from '../../foga/structure';
 import { isStandardLength } from './common';
@@ -29,9 +29,8 @@ export function standardChoices(f: FrameLike, min: number, r: TextileFrameRecipe
   return [below, above].filter((x): x is number => x !== undefined);
 }
 
-/** The 43TX pieces of a frame cut for the job, length and qty (Byggeregel X9): a length outside the standard ones, and
- *  every splice piece, also one at a standard length. */
+/** The 43TX pieces of a frame cut for the job, length and qty (Byggeregel X9): a length outside the standard ones. A
+ *  splice piece at a standard length is picked like any other (Bjørn 16.12.2026: the splice is mitred). */
 export function cutPieces(p: FrameParts, r: TextileFrameRecipe = RECIPES.textileFrame): [number, number][] {
-  const spliced = new Map(p.spliced ?? []);
-  return p.cuts.map(([l, q]): [number, number] => [l, isStandardLength(l, r) ? (spliced.get(l) ?? 0) : q]).filter(([, q]) => q > 0);
+  return p.cuts.filter(([l, q]) => q > 0 && !isStandardLength(l, r)).map(([l, q]): [number, number] => [l, q]);
 }

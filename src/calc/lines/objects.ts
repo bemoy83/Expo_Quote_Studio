@@ -113,7 +113,7 @@ export function looseLines(c: CalcContext): CalcLine[] {
     qty: l.qty,
     unit: 'stk',
     price: l.price,
-    sum: l.qty * l.price,
+    sum: Math.round(l.qty * l.price),
     artnr: '',
     placeholder: false,
     group: 'tjen.lose',

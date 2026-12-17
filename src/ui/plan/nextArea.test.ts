@@ -31,7 +31,9 @@ const sketch = (name: string): Variant => {
   if (!r.ok) throw new Error(r.error);
   return r.sketch.variants[0];
 };
-const state = (v: Variant): PlanState => ({ v, res: calc(v, rules, catalog), mods: builtModules(v), bad: conflicts(v, place) });
+const state = (v: Variant, r = rules): PlanState => ({ v, res: calc(v, r, catalog), mods: builtModules(v), bad: conflicts(v, place) });
+/** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
+const AIR10 = { ...rules, textile: { ...rules.textile, inFrame: { ...rules.textile.inFrame, air: 10 } } };
 const ctx: LayerCtx = { gone: () => false, hatch: 'none', sc: { u: 0.01, lw: 1, detail: 'full' }, uid: 't' };
 const opts = { selection: {}, dim: () => 1, tool: 'select' as const, off: () => false };
 const layers = (s: PlanState): PartGroup[] =>
@@ -106,9 +108,12 @@ describe('what the preview dims', () => {
     const s = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
     const v: Variant = { ...s, textiles: [{ id: 't1', from: [1, 2], to: [2, 2] }, { id: 't2', from: [2, 2], to: [2, 3] }] };
     const next = editResult(v, (x) => paintWalls(x, [1, 2], [1, 3]), undefined);
-    const c = changed(v, next);
+    // With today's rules the arm's free end and its stop at the wall both stand 20 mm in: nothing follows
+    expect(has(changed(v, next), 'free:t1')).toBe(false);
+    // With air 10 (15 mm at a free end) the arm is shortened 5 mm and follows
+    const c = [...changedParts(layers(state(v, AIR10)), layers(state(next, AIR10)))];
     expect(has(c, 'free:t1')).toBe(true);
-    expect(textileFollows(state(v), state(next)).map((f) => f.id)).toEqual(['t1']);
+    expect(textileFollows(state(v, AIR10), state(next, AIR10)).map((f) => f.id)).toEqual(['t1']);
     expect(has(c, 'free:t2')).toBe(false);
   });
 

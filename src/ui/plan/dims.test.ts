@@ -65,8 +65,8 @@ describe('plan dimensions', () => {
     const x = withTextiles(v, [t])
     const d = planDims(x, built(x), { wallId: back.id, textileId: 't1' }, false)
     expect(d.inner).toMatchObject({ axis: 'x', at: 0, dir: 1, clear: 'mounted' })
-    // Only the frame: 2 000 span − 30 = 1 970, centred
-    expect(d.inner!.ts).toEqual([1.015, 2.985])
+    // Only the frame: 2 000 span − 40 = 1 960, centred
+    expect(d.inner!.ts).toEqual([1.02, 2.98])
     // The wall's module chain is not shown
     expect(d.sides.find((s) => s.side === 'back')!.near).not.toEqual([0, 1, 2, 3, 4, 5, 6])
   })
@@ -136,7 +136,7 @@ describe('a textile frame measured as the calc built it (Bjørn 16.12.2026)', ()
     const res = built(v)
     const size = frameSize(res.production, t.id)! / 1000
     // As TextileSettings does: the drawn length less what the build takes off (a span on a wall in 100 mm steps)
-    const next = resizeTextile(v, RULES, t.id, 1.465 + frameLength(v, t.id) - size)!
-    expect(frameSize(built(next).production, t.id)).toBe(1465)
+    const next = resizeTextile(v, RULES, t.id, 1.46 + frameLength(v, t.id) - size)!
+    expect(frameSize(built(next).production, t.id)).toBe(1460)
   })
 })

@@ -151,7 +151,7 @@ export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, select
   const on = mounted && v.walls.find((w) => w.id === mounted.wallId)
   const piece = mounted && res.production.pieces.find((p) => p.textileId === mounted.id)
   if (mounted && on && piece) {
-    // The frame as the calc built it (970 in a 1 000 span, in at a 194, moved in an inner corner), not the span it fills,
+    // The frame as the calc built it (960 in a 1 000 span, in at a 194, moved in an inner corner), not the span it fills,
     // and only the frame: the size its decor follows, read as the frame's own (Bjørn 16.12.2026)
     inner = beside(on, toward(on, faceNormal(on, sideOf(v, mounted))), alongWall(on, piece.along.map((a) => a / 1000)), 'mounted')
   }

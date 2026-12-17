@@ -29,9 +29,9 @@ export const REFERENCE_CASES: readonly ReferenceCase[] = [
   { id: 'rekke-5x3', name: 'Rekke 5 × 3', target: '9 020 kr, 2,69 t', variant: () => createVariant('A', { width: 5, depth: 3, type: 'row' }) },
   { id: 'hjorne-7x4', name: 'Hjørne 7 × 4', target: '10 230 kr, 3,03 t', variant: () => createVariant('A', { width: 7, depth: 4, type: 'corner', cornerSide: 'right' }) },
   // Byggeregel X9 (Bjørn 27.11.2026): 3000 is no standard frame size; the catalog's 3 to 6 m on standard lengths, a
-  // 6 m frame spliced (always a cut splice piece), and 3000 to show what a cut frame costs
-  ...[2.97, 3.97, 4.97].map((w) => textile(w)),
-  textile(5.97, ' (skjøtt)'),
+  // 6 m frame spliced (on two standard lengths, X9 16.12.2026), and 3000 to show what a cut frame costs
+  ...[2.96, 3.96, 4.96].map((w) => textile(w)),
+  textile(5.96, ' (skjøtt)'),
   textile(3, ' (kapp)'),
 ];
 

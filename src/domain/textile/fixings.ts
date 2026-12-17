@@ -4,6 +4,7 @@
 // span and gross over a free wall end are two outcomes of the same rule, never two types. Pure.
 import { minLength, RECIPES, textileFrameOf, type FootPlate } from '../../foga/recipes';
 import { minSupports, spreadSupports } from '../../calc/supports';
+import { frameInset } from '../../calc/textile/common';
 import type { Rules } from '../../rules/rules';
 import { faceNormal, type FaceSide } from '../faces';
 import { wallDirection, wallLength } from '../grid';
@@ -131,8 +132,9 @@ export interface Fixing {
 /**
  * Byggeregel X19, fastening: the posts of a wall a frame from `f0` to `f1` (m along the wall) can be fastened to. 520 is
  * an angle bracket from the underside of a lying 43TX to a standing 94 in the span (Bjørn 29.11.2026), so it goes on a
- * post the frame reaches over and whose centre channel no standing 43TX of the frame covers. Where one does (gross,
- * the upright on the end post) the coupling is a placeholder until a solution is chosen. A 92LTX corner end (`held`)
+ * post the frame's rail runs over with its whole channel free of the frame's standing 43TX. Where it is not (gross, the
+ * upright on the end post, or a standard length standing against the post's face, 960 in 1000 c/c; Bjørn 16.12.2026:
+ * no solution designed yet), the coupling is a placeholder until one is chosen. A 92LTX corner end (`held`)
  * has no 43TX upright; it counts as a support itself (X2), so its posts are not counted.
  */
 export function fixingPosts(posts: readonly number[], f0: number, f1: number, rules: Rules, held: { from: boolean; to: boolean } = { from: false, to: false }): Fixing[] {
@@ -141,10 +143,16 @@ export function fixingPosts(posts: readonly number[], f0: number, f1: number, ru
   const w = RECIPES.textileFrame.wall;
   const out: Fixing[] = [];
   for (const p of posts) {
-    if (p <= f0 - half + EPS || p >= f1 + half - EPS) continue;
+    // A frame on standard lengths stands from face to face (960 in 1000 c/c): it reaches the post but does not cross it
+    if (p < f0 - half - EPS || p > f1 + half + EPS) continue;
     if ((held.from && p <= f0 + prof + EPS) || (held.to && p >= f1 - prof - EPS)) continue;
-    const covered = (!held.from && p >= f0 - EPS && p <= f0 + prof + EPS) || (!held.to && p >= f1 - prof - EPS && p <= f1 + EPS);
-    out.push({ at: p, code: covered ? w.placeholder : w.fixing.code });
+    // 520 only where the frame runs far enough past the post that its channel is free of the standing 43TX (Bjørn
+    // 16.12.2026: the upright at least `shift` past c/c with the post, his estimate until sketched); else the
+    // placeholder, as at an end post a standard length stands against (960 in 1000 c/c) or lies over (gross). A 92LTX
+    // end has no upright.
+    const clear = (w.fixing.shift - prof * 500) / 1000;
+    const free = (held.from || p - (f0 + prof) >= clear - EPS) && (held.to || f1 - prof - p >= clear - EPS) && p > f0 + EPS && p < f1 - EPS;
+    out.push({ at: p, code: free ? w.fixing.code : w.placeholder });
   }
   return out;
 }
@@ -215,7 +223,7 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
 const FOOT_ON_FOOT = 'Fotplaten treffer justeringsfoten på veggens endestolpe';
 
 /** Byggeregler X8, X19: the supports a frame `len` m long needs, on a wall as on foot plates (one support rule): one
- *  guard against toppling under a metre (970 counts as one, X9; Bjørn 29.11.2026), else `min`. */
+ *  guard against toppling under a metre (960 counts as one, X9; Bjørn 29.11.2026), else `min`. */
 export function supportsNeeded(rules: Rules, len: number): number {
   const f = textileFrameOf(rules.textile.inFrame).feet.support;
   return len * 1000 < minLength(f) - EPS ? 1 : RECIPES.textileFrame.wall.fixing.support.min;
@@ -239,8 +247,8 @@ export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number
 /**
  * Byggeregel X9 with Fin (Bjørn 29.11.2026: «fin» steps in standard lengths, so the stock is reused without a cut): where
  * the end of a frame span on face s of wall w lands, drawn to `moving` with the other end at `fixed`; `out` 1 when it is
- * the high end. On the wall on the stand's 500 grid (onGrid; inside a span a c/c − 30 standard), at least one step
- * from the other end. Past a free end of the wall (X19) where the frame is the standard length nearest (c/c − 30 or
+ * the high end. On the wall on the stand's 500 grid (onGrid; inside a span a c/c − 40 standard), at least one step
+ * from the other end. Past a free end of the wall (X19) where the frame is the standard length nearest (c/c − 40 or
  * gross, c/c + 40), as far as it may reach there. Span offsets along the wall, m (a span is the frame plus the inset at
  * each end, MOUNT_INSET).
  */
@@ -251,7 +259,8 @@ export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixe
     const g = onGrid(w, moving);
     return (g - fixed) * out >= step - EPS ? g : onGrid(w, fixed + out * step);
   }
-  const gap = 2 * MOUNT_INSET;
+  // The frame stands the rules' inset in from the fixed end (asBuilt) and the stored inset in from the end past the wall
+  const gap = frameInset(rules.textile.inFrame) / 1000 + MOUNT_INSET;
   const edge = out > 0 ? L : 0;
   const most = (edge - fixed) * out + endReach(v, rules, w, s, out > 0 ? 'to' : 'from') + MOUNT_INSET;
   const fit = standardFrames(rules).filter((x) => x + gap <= most + EPS);

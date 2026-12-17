@@ -257,7 +257,17 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 3.11.2026 · kode `src/calc/supports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S5 Hva som holder.** Et hjørne, en T eller et kryss med en annen systemvegg (et rom holder veggene det står
   inntil), og en stolpe under en takdrager. En takdrager over en lav vegg holder ikke dens stolper (V23).
-  *Bjørn 1.11.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
+  Et hjørne eller en T holder bare når den hindrer veggen i å tippe begge veier, like godt som fotplaten den står i
+  stedet for (Bjørn 17.12.2026: det handler om tyngdepunkt). Fotplaten stikker 250 mm ut på hver side av senter (halve
+  750 på tvers), og veggen den bærer tipper om den kanten. Hver vegg som går ut fra stolpen (et ben) er en fot mot sin
+  side når den er minst like lang som det. Mot den andre siden holder bare benenes vekt igjen: summen over modulene av
+  høyde × lengde × avstand fra stolpen må være minst den holdte veggens høyde × 1,5 m × 0,25 m. 1,5 m er den delen av
+  veggen én støtte ved enden bærer (halve 3 m i S3), og aldri mer enn veggen rekker ut fra stolpen. Vekten regnes som
+  høyde × lengde, lik for systemvegg, lav vegg og gjerde (et gjerde er en systemvegg i praksis). Et ben som er holdt i
+  den andre enden (hjørne, T, takdrager) holder begge veier. Mot en 2540-vegg holder et ben på 1 m i standardhøyde,
+  1 m lav vegg 2040 og 1,5 m lav vegg 1090; ben på 250 og 500 holder ikke, et kryss holder alltid. Vaierne (S9)
+  regner fortsatt hvert hjørne og hver T som støtte (Bjørn 16.12.2026).
+  *Bjørn 1.11.2026, 17.12.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S6 Fire låste sider.** Med takdrager på får en strekning som er holdt i begge ender, og der endene henger sammen
   rundt en annen vei med vegger og takdragere (en lukket firkant), ingen plater. Det gjelder også vegger og dragere
   utenfor hele meter (V9, T15): en drager henger sammen med hver stolpe og dragerende som ligger på den, og en drager
@@ -548,7 +558,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   innsats over en fri rammes fotplater (K23), så en fri ramme inntil disken står der en montert gjør: der lagres disken
   rammen er montert på (K24).
   *Bjørn 31.10.2026, 6.11.2026, 7.11.2026 («frittstående er InFrame på fotplater»), 21.11.2026 og 5.12.2026 · kode `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts` · test `src/domain/textile/brush.test.ts`, `src/domain/textile/mounts.test.ts`*
-- **X2 Ramme på systemvegg.** Hvor rammen står, avgjør X19. Fyller den et spenn, er bredden spenn − 20 − 10 (sentrert i spennet); brutto over en fri ende er den c/c + 40. Høyde 2540 eller tekstilens egen. 43TX gjæret,
+- **X2 Ramme på systemvegg.** Hvor rammen står, avgjør X19. Fyller den et spenn, er bredden spenn − 20 − 20 (c/c − 40, sentrert i spennet, X9); brutto over en fri ende er den c/c + 40. Høyde 2540 eller tekstilens egen. 43TX gjæret,
   2B + 2H, 617 i alle fire hjørner, festet med 520 (med 503) til stolpe 94, inntil stolpens flate uten luft (rammen
   står 20–60 mm ut fra veggens linje). Antall 520 følger fotplateregelen (S3, S4, X8): ingen mer enn 3 m fra hverandre,
   og en 92LTX teller som én (Bjørn 21.11.2026). Forskjellen fra fotplater: på vegg har rammen alltid minst to 520, også
@@ -605,7 +615,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
 - **X8 Føtter og stag.** Fotplate 740 under bunnskinnen etter S3 og S4; en 92LTX teller som støtte. Stagene er rammens
   egne (som X2) og står uavhengig av føttene: en fotplate har ikke stag.
   En fot i en fri ende står i flukt med rammeenden (200 mm inn for 740), resten jevnt fordelt. Under 1 m: én 730 midt på.
-  «1 m» er standard 1 m-rammen, 970 (1000 − side − luft, X9; følger Regler på Kostgrunnlag): den får to 740 (Bjørn 29.11.2026). Ut fra en 92LTX
+  «1 m» er standard 1 m-rammen, 960 (1000 − side − luft, X9; følger Regler på Kostgrunnlag): den får to 740 (Bjørn 29.11.2026). Ut fra en 92LTX
   gjelder S4 som før, målt til hjørnets senter.
   Ett stag 150 mm (100–200) fra hver side av en skinneskjøt, så det virker som rammeside når lange motiver monteres i
   seksjoner. Ellers jevnt fordelt, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
@@ -614,10 +624,15 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/calc/supports.ts` · test `src/calc/freeFrames.test.ts`*
 
 - **X9 Standardlengder.** Standard tekstilvegger på Flex følger Flex-systemets standarder (Bjørn 29.11.2026): 43TX er
-  40 mm som 94 og 92, så hvert c/c-trinn på 500 gir to lengder. **Inne i et spenn**: c/c − side − luft (sentrert i spennet, X2; 30 med dagens 20 + 10).
+  40 mm som 94 og 92, så hvert c/c-trinn på 500 gir tre lengder. **Inne i et spenn**: c/c − side − luft (sentrert i spennet, X2; 40 med dagens 20 + 20,
+  som Flex). Luften er 20 (Bjørn 16.12.2026: 5 mm mer luft mot Flex-stolpen på hver side er et enkelt kompromiss for
+  mindre kapp og svinn), så en ende ved en stolpe, en fri ende og en ende mot en 194 står alle 20 inn, og samme lengder
+  dekker alle tre (simulert på 220 stander: 69 % av rammene i hele meter c/c − 40, 94 % med seriene under).
+  **Innerhjørne**: c/c − 80, rammen mellom to 194 i et innvendig hjørne (X23), 40 kortere (`innerCornerGap`: halv
+  luft og side, halv stolpe og halv profil, og 194-ens rekkevidde).
   **Bruttomål**: c/c + én profil, som en Flex-vegg (1000 c/c er 1040 utvendig); det gjelder høyden (2540 for stendere,
-  3040–4540 for høye rammer, X14) og en enkeltramme utenpå én enkelt vegg. Med dagens mål blir det 470, 970 … 4970 og
-  540, 1040 … 4540, høyst `maxRail`. Lengdene avledes av c/c, profilen og fratrekket (`standardLengths`,
+  3040–4540 for høye rammer, X14) og en enkeltramme utenpå én enkelt vegg. Med dagens mål blir det 460, 960 … 4960,
+  540, 1040 … 4540 og 420, 920 … 4920, alle halvmetere (Bjørn 16.12.2026: så Fin aldri gir kapp), høyst `maxRail`. Lengdene avledes av c/c, profilen og fratrekket (`standardLengths`,
   `textileFrameOf` med side, luft og profil fra Regler på Kostgrunnlag: settes luften til 15, blir 1 m-rammen 965, også
   den frittstående pennen tegner og 1 m-grensen i X8; Bjørn 29.11.2026: reglene skal aldri si to ting), skrives aldri
   inn som liste, og brukes også som skinnestykker. Enkeltrammen utenpå én vegg tegnes etter X19: en strek forbi en fri ende står brutto uten Fin. Standardlengder ligger på lager, plukkes bare og er leid ut per løpemeter som i dag
@@ -626,29 +641,28 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   kapp, og et fast kapptillegg per kappet ramme for å bestille, kappe, gjære og merke den (Bjørn 27.11.2026: gir
   insentivet til standardlengder; 30 min i forhåndsmontering er plassholder). Prisen per tekstilstørrelse stiger, uten egen linje på tilbudet, og «Slik er det regnet» viser kappet. En skinne
   over 5 m skjøtes som nærmeste standardlengde og én skjøtebit, gjæret motsatt så den skjøtes på den ferdig gjærede
-  lengden (Bjørn 27.11.2026). Skjøtebiten er alltid kapp, også når den har en standardlengdes mål, fordi to
-  standardlengder ikke kan skjøtes på hverandre. Skjøten er gjæret, så standardlengder kan brukes i en skjøtt
-  skinne; bare enden mot en 92LTX er butt. Standardlengden er den lengste som lar skjøtebiten være minst 50 mm uten
-  gjæringene (`minSplice`, Bjørn 27.11.2026). En skjøtebit for kort for 609 skjøtes med 604, én på hver side i de
+  lengden (Bjørn 27.11.2026). En skjøtebit med en standardlengdes mål plukkes og kappes ikke (Bjørn 16.12.2026). Går
+  skinnen opp i to standardlengder, velges de (5960 = 4920 + 1040, `splitRail`); ellers er standardlengden den lengste
+  som lar skjøtebiten være minst 50 mm uten gjæringene (`minSplice`, Bjørn 27.11.2026). Skjøten er gjæret, så
+  standardlengder kan brukes i en skjøtt skinne; bare enden mot en 92LTX er butt. En skjøtebit for kort for 609 skjøtes med 604, én på hver side i de
   utvendige kanalene (`splice.threadMin`, 300 mm er plassholder). Lengre enn ett slikt par: like par, standard og
   skjøtebit annenhver. Skjøten og stagene ved den (X8) følger. Rammer på
   systemvegg bruker standardlengdene (X2). Tekstilpennen tegner i standardlengder (Bjørn 28.11.2026): uten Fin i hele
   meter c/c. En frittstående ramme lagres som streken, og kalkylen bygger rammen på den (Bjørn 29.11.2026: den mest
   robuste løsningen, så strøk tegnet videre fra hverandre kobles i hjørnet, X7). En fri ende står halve
-  sidetrekket og luften inn (15 mm), så 1 m blir 970 og 2 m 1970 uansett hvilken vei den ble tegnet, som en ramme som
-  fyller 1 m av en vegg. En ende i et 92LTX-hjørne går til hjørnepunktet, butt mot 92LTX, og rammen er da kapp til
-  92LTX får egne standardlengder. En ende mot en systemvegg eller en ramme på den stopper som i X11. Bredden bygges i
-  −30-serien og høyden i +40-serien (Bjørn 29.11.2026: 1970 i bredde og 2040 i høyde er det vanligste), så ingen
+  sidetrekket og luften inn (20 mm), så 1 m blir 960 og 2 m 1960 uansett hvilken vei den ble tegnet, som en ramme som
+  fyller 1 m av en vegg. En ende i et 92LTX-hjørne går til hjørnepunktet, butt mot 92LTX, og rammen er da kapp. En ende mot en systemvegg eller en ramme på den stopper som i X11. Bredden bygges i
+  −40-serien og høyden i +40-serien (Bjørn 29.11.2026: 1 m-rammen i bredde og 2040 i høyde er det vanligste), så ingen
   velger når de tegner. Planen viser målet som er tegnet (2000); det bygde står på arbeidsordren og i pillen. Fradraget
   leses av Regler på Kostgrunnlag, så en endret side eller luft flytter frie ender også. Pennen har tre trinn (Bjørn 29.11.2026), og grepene i endene
   følger de samme (`TextileStep` i `domain/textile/limits.ts`):
   - **Uten noe:** hele meter, som over.
-  - **Fin** (Shift): standardlengdene, både c/c − 30 og c/c + 40 (470, 540, 970, 1040 …), så lageret gjenbrukes uten
-    kapp, på samme måte som 250-modulene på systemveggen. Frittstående går streken i 500-steg og bygges i −30-serien (470, 970, 1470 …). På
+  - **Fin** (Shift): standardlengdene, c/c − 40, c/c + 40 og c/c − 80 (460, 540, 960, 1040 …), så lageret gjenbrukes uten
+    kapp, på samme måte som 250-modulene på systemveggen. Frittstående går streken i 500-steg og bygges i −40-serien (460, 960, 1460 …). På
     vegg står endene på standens 500-nett, prikkene pennen viser (Bjørn 29.11.2026), så en ende kan stå midt i et felt
-    (inne i et felt c/c − 30). Står veggen på 250, går Fin ett steg inn fra veggenden, 250 fra stolpen; et klikk på
+    (inne i et felt c/c − 40: også en ende på 500-nettet står 20 inn). Står veggen på 250, går Fin ett steg inn fra veggenden, 250 fra stolpen; et klikk på
     flaten fyller den fortsatt fra stolpe til stolpe. Forbi en
-    fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En 470
+    fri veggende blir rammen standardlengden nærmest, så langt den har plass (X19). Med Fin blir det aldri kapp. En 460
     midt i et felt holdes av én 520 (X19: under 1 m holder én veltesikring).
   Pennen tegner det den viser (Bjørn 29.11.2026): med Fin viser den en 500-modul og 500-prikkene og drar i 500-steg
   fra modulen, som Takdrager, så hver prikk den viser kan nås, og et drag mot et hjørne treffer det uansett hvor i
@@ -658,7 +672,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   `longestMounted`), som frittstående (`longestFree`). Kan ingen del stå, vises grunnen.
   - **Fri** (Alt/Option): fri lengde i 10 mm fra 250 (den korteste rammen, så en lukket ramme med fire sider går) på
     250-nettet, på vegg og på fotplater, og den blir kapp. Draget starter på prikken nærmest trykket (ikke i ruten
-    det ble trykket i), så det treffer hjørnet det siktes mot fra begge retninger. Frittstående bygges den med samme regel, 15 mm inn i hver
+    det ble trykket i), så det treffer hjørnet det siktes mot fra begge retninger. Frittstående bygges den med samme regel, 20 mm inn i hver
     fri ende. Andre lengder enn standard tas altså bevisst med Fri.
   Fin og Fri er aldri på samtidig. En tast som holdes, vinner over knappene. Fri vises bare på tekstilpennen og i
   pillen til en tekstilvegg, for bare tekstil kappes fritt. Det som ikke gjelder, skjules (Bjørn 29.11.2026), også Fin.
@@ -758,7 +772,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   3540, 4040 og 4540 (X9); en ramme på 3040 mot en vegg hevet til 3080 står 40 under toppen. En stående 43TX lengre
   enn lengste stykke (5000) skjøtes som en skinne (X9), med 609 inni og ikke noe mer (stagene ved en skinneskjøt
   gjelder skinnene). En 92LTX i et høyt hjørne har lengdene til 43TX minus endelokkene og skjøtes butt mot butt (X7).
-  Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`).
+  Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`), både rammen og duken
+  på den: duken er det meste av arbeidet der oppe (17.12.2026).
   *Høydegrepet* (Bjørn 29.11.2026, med Disker og podier som mønster): en valgt tekstilvegg, på vegg og på fotplater, har
   et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned alltid i 500 på
   standardhøydene (2540, 3040, 3540 … 5040, Bjørn 5.12.2026), og med Fri eller Alt i 10 mm,
@@ -833,8 +848,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
      som stopper den, er gangsonen og standgrensen, med samme toleranse som Flex-veggen selv (en halv stolpe, 20 mm
      utenfor standarealet).
   3. *Kan festes.* Rammen holdes av det som finnes langs den, etter én støtteregel (fotplateregelen, S3, S4, X8):
-     en stolpe den når over (520 eller plassholder), en 92LTX eller 194 i et koblet hjørne, og ellers en fotplate. Minst to støtter, ingen mer enn
-     3 m fra hverandre. Under 1 m (under 970, X9) holder én: rammen står på gulvet, og 520 sikrer mot velt som en
+     en stolpe den når over eller inntil flaten på (520 eller plassholder), en 92LTX eller 194 i et koblet hjørne, og ellers en fotplate. Minst to støtter, ingen mer enn
+     3 m fra hverandre. Under 1 m (under 960, X9) holder én: rammen står på gulvet, og 520 sikrer mot velt som en
      fotplate gjør (Bjørn 29.11.2026: «det holder med en veltesikring under 1 m», `supportsNeeded`). Når rammen går forbi en fri veggende, regnes den delen som en fri ende ut fra den ytterste
      stolpen: opp til 1 m står den selv (S4), lenger ut får den fotplate i flukt med rammeenden og ellers jevnt fordelt,
      740/730 etter X8 (Bjørn 29.11.2026: det skal gi fot, ikke stoppe streken). Fotplaten må stå klar av
@@ -842,12 +857,15 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
      én stolpe og er 1 m eller lengre, får den en fotplate i den frie enden der det er plass. Bak rammen forbi veggen er det ingen duk;
      baksiden er rammen. Vaier over 2540 følger samme regel (X14). 520 er et vinkelbeslag fra undersiden
      av en liggende 43TX til en stående 94 rammen når over, og brukes der ingen stående 43TX dekker stolpens midtkanal.
-     Der en stående 43TX ligger utenpå en 94 (brutto), blokkeres 520, og der står en uspesifisert plassholderkobling
-     uten pris til en løsning er valgt. Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.
-  Standardposisjonene for en rammeende utledes av stolpen: *inne i spennet* er rammen c/c − 30, *brutto* er den i flukt
+     520 kan bare monteres der rammen går så langt forbi stolpen at hele kanalen er fri: den stående 43TX
+     minst 25 mm forbi c/c med stolpen (Bjørn 16.12.2026: hans anslag til det er skissert, `wall.fixing.shift`). Der den ikke er det, står en uspesifisert
+     plassholderkobling uten pris til en løsning er valgt: brutto (den stående 43TX ligger utenpå 94) og en
+     standardlengde inntil stolpens flate (960 i et 1000-spenn), så endestolpene til en ramme i spennet har alltid
+     plassholder og 520 sitter på stolpene inne i rammen. Finnes ikke nok festepunkter, kan rammen ikke stå der, og grunnen vises.
+  Standardposisjonene for en rammeende utledes av stolpen: *inne i spennet* er rammen c/c − 40, *brutto* er den i flukt
   med stolpens ytterside i en fri ende, c/c + 40 (X9). Uten Fin står en strek eller et grep forbi en fri ende brutto;
   med Fin så langt rammen har plass. Alle mål regnes av profilene og reglene, aldri som faste tall. En rammeende som
-  stopper mot en stolpe står side/2 + luft/2 inn fra stolpesenteret etter prosjektets regler; en ende som ikke gjør det
+  stopper mot en stolpe eller på standens 500-nett (Fin) står side/2 + luft/2 inn fra stolpesenteret etter prosjektets regler; en ende som ikke gjør det
   (brutto, kapp, forbi veggenden) står der den er tegnet. Endres side eller luft under Regler på Kostgrunnlag, flytter
   alle endene ved en stolpe seg, i planen, 3D, plukklisten og tilbudet likt (`asBuilt`, Bjørn 29.11.2026).
   *Bjørn 29.11.2026 · `RECIPES.textileFrame.wall` (`placeholder`), `ITEM.wallFixingTbd`, `RECIPES.textileFrame.feet` · kode `src/domain/textile/fixings.ts` (`frameHold`), `src/domain/textile/inFrame.ts`, `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/scene3d/build/textile.ts`, `src/ui/plan/layers/TextileLayer.tsx`, `src/domain/textile/asBuilt.ts` · test `src/domain/textile/fixings.test.ts`, `src/domain/textile/asBuilt.test.ts`, `src/calc/textile/corners.test.ts`, `src/domain/textile/mounts.test.ts`*
@@ -868,7 +886,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   43TX-ramme 960 bred fra 2120 (10 mm over bladet) til veggens topp. Bladet henger i to hengsler 400 (876 400 22) på karmens stående 43TX, 150 mm inn fra topp og bunn. Overstykket
   boltes i hver ende med to gjennomgående bolter i forborrede hull, hver i en 505 (876 505 22) skjøvet inn i karmens
   motstående kanal (boltens art.nr er en plassholder). Karmrammen går en halv profil forbi det tegnede punktet (ikke
-  15 mm inn som en fri ende), så den flukter med blad og overstykke; har karmen ingen vegg som møter, får den fotplate etter X8, og
+  20 mm inn som en fri ende), så den flukter med blad og overstykke; har karmen ingen vegg som møter, får den fotplate etter X8, og
   bladet går over den. Hver side må være minst den korteste tekstilveggen (X17), og veggen minst 2540 høy, så
   overstykket har noe å boltes i. Døren er
   en egen seksjon med egen dekor på blad og overstykke (Bjørn 8.12.2026): når den settes i en vegg, tar den veggens
@@ -973,7 +991,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   **Hel duk over T** (Bjørn 9.12.2026): deler en T en tosidig vegg, går duken på siden bort fra T-en hel over begge
   rammene og stolpen, så veggen ikke ser delt ut. Den monteres som vanlig; bare gummilisten som er sydd på duken klippes
   40 mm oppe og nede der duken krysser stolpen og ikke treffer noe spor. Det er én duk med én trykkfil og én størrelse
-  på tilbudet og i arbeidsordren (på den første rammens flate, «hel over stolpe 194 med T2B»); rammene er som før.
+  i arbeidsordren (på den første rammens flate, «hel over stolpe 194 med T2B»); rammene er som før. På tilbudet står
+  duken under tilbudslinjen til rammen som bærer den, som en egen side: «Hel duk: 3960 × 2540 mm hel over T1B og T2B»
+  (Bjørn 17.12.2026: rammene er delt, duken er det ikke), aldri som en linje alene.
   Gjelder når dukene har samme fyll, motiv og høyde, og bare når grenen står på én side (ikke i et kryss). Ingen
   maksimal lengde: duker sys sammen til ønsket størrelse. Ligger flere T-er på samme side etter hverandre, går duken
   hel over alle.

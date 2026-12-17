@@ -211,6 +211,8 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
                       {l.terms && <span className="muted"> · {l.terms}</span>}
                       {/* Byggeregel X16: a frame whose two faces differ, named per side under its one line */}
                       {l.quote?.sides && <span className="muted qsides">Per ramme: {l.quote.sides.join(' · ')}</span>}
+                      {/* Byggeregel X23: a fabric carried whole across a T, a side of its own */}
+                      {l.quote?.whole && <span className="muted qsides">Hel duk: {l.quote.whole.join(' · ')}</span>}
                     </span>
                     <span className="num muted">
                       {fmt(l.qty, l.unit === 'lm' ? 2 : 1)} {l.unit}

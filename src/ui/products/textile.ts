@@ -10,7 +10,7 @@ export const textile: PenProduct<{ kind: 'textile'; motif?: string; height?: num
   hint: () =>
     hint(
       'Klikk for en modul, dra for lengre · ved en vegg fylles den',
-      'Klikk ved en systemvegg for å fylle den, eller på gulvet for 970 frittstående på fotplater · trykk og dra for lengre i standardlengder (hele meter − 30), modulen du ser står fast · dra langs en systemvegg for tekstilvegg på veggen · hold Shift (Fin på iPad) for fri lengde i 10 mm (kapp) · start der en frittstående slutter for hjørne · motivet i pillen trykkes på tekstilen, og et klikk på en tekstilvegg gir den motivet',
+      'Klikk ved en systemvegg for å fylle den, eller på gulvet for 960 frittstående på fotplater · trykk og dra for lengre i standardlengder (hele meter − 40), modulen du ser står fast · dra langs en systemvegg for tekstilvegg på veggen · hold Shift (Fin på iPad) for fri lengde i 10 mm (kapp) · start der en frittstående slutter for hjørne · motivet i pillen trykkes på tekstilen, og et klikk på en tekstilvegg gir den motivet',
     ),
   grips: (on) =>
     on.type === 'room' ||

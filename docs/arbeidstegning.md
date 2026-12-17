@@ -169,7 +169,7 @@ Målhierarkiet:
 | Valgt standvegg | Veggens modulkjede (1 000 per modul) **erstatter plasseringsraden** på den siden, utenfor veggen. Totalen står |
 | Valgt innervegg | Modulkjede tett på veggen, på siden mot standens midtpunkt (A5) |
 | Valgt frittstående element | Fri lengde over elementet, som `2 350` på bilde 1 |
-| Valgt tekstilvegg på vegg | Egen kjede foran siden den henger på: fra veggens ende, rammens fysiske bredde som i kalkyle og produksjon (970 i et felt på 1 000, rammen midt i feltet), til den andre enden. Veggens modulkjede vises ikke (Bjørn 6.11.2026) |
+| Valgt tekstilvegg på vegg | Egen kjede foran siden den henger på: fra veggens ende, rammens fysiske bredde som i kalkyle og produksjon (960 i et felt på 1 000, rammen midt i feltet), til den andre enden. Veggens modulkjede vises ikke (Bjørn 6.11.2026) |
 | Compact (A4) | Ingen modulkjede. Totalmål og plasseringsrad står |
 
 Andre sider dempes ikke når en vegg er valgt.
@@ -202,14 +202,14 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
     gulv til synlig kant står når det får plass. Dørmoduler har ikke eget felt. Tallene kommer fra
     `rules.wall` (stolpe 94: platen synlig fra leppenes utside, 20 fra stolpesenter).
   - **Tekstilramme, dekal eller print:** over veggen plasseringsraden fra hver veggende og bredden (tekstil med
-    rammens fysiske bredde, 3 970 i et felt på 4 000), til høyre høyderaden (bunn, høyde, rest til topp), og
+    rammens fysiske bredde, 3 960 i et felt på 4 000), til høyre høyderaden (bunn, høyde, rest til topp), og
     veggens total under. Ingen modulkjede og ingen vegghøyder. Print over flere plater måles som ett.
     På hevet vegg (V20, Bjørn 27.11.2026) står plasseringsraden over hele veggen og vaiermerkene, og høyderaden går
     fra gulvet til toppen av hevingen med mellomskinnen som eget punkt: bunn, høyde, rest til mellomskinnen og
     hevingen (dekal nede), eller rest til mellomskinnen, høyde og rest til topp (dekal oppe).
   - **Modulmål** (Bjørn 6.11.2026): en modul er 1 000 senter til senter stolpe, og veggene i et løp deler stolper.
     Modulkjeden står derfor merket «c/c». Totalen er fysisk, fra utsiden av endestolpene: 4 000 c/c er 4 040.
-    Plasseringsraden over veggen regnes fra de samme utsidene, så den går opp i totalen (1 035 + 3 970 + 1 035 =
+    Plasseringsraden over veggen regnes fra de samme utsidene, så den går opp i totalen (1 040 + 3 960 + 1 040 =
     6 040). Valgt tekstilvegg i planen får bare rammemålet, rammen slik kalkylen bygde den (inn ved 194 i hjørne og
     T, X23), aldri regnet ut på nytt i planen: rammemålet styrer dekoren, og selger og kunde leser det som rammens
     mål (Bjørn 16.12.2026). Senere kanskje: fra innvendig hjørne der en vegg møter, slik
@@ -224,14 +224,14 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
   av tingen når helt opp til skinnen (helplateprint), står teksten rett ved prikken.
 - Rommet bak veggen («Bakrom») står i en `--sunken` flate som i dag.
 - **Tekstilrammen slik den bygges** (Bjørn 8.11.2026, i planens oransje tekstilfarge, `TextileFace` i `plan/elevation.tsx`, mål i
-  `wallDrawer/elevationMeasure.ts`): samme tegning på vegg og på fotplater. Rammen tegnes i fysisk mål (970 i et
+  `wallDrawer/elevationMeasure.ts`): samme tegning på vegg og på fotplater. Rammen tegnes i fysisk mål (960 i et
   1 000-spenn) og der den står, også når den er flyttet bort fra et innvendig hjørne så rammene ikke overlapper (X10). 43TX er en 40 mm kant,
   stagene (X8) stiplede stående bak duken, og en skinneskjøt (X6) et merke tvers over topp- og bunnskinnen. Valgt
   ramme får stagkjeden under veggen, avstanden mellom de stående (rammeende, stag) merket «stag», og veggens total
   under den. Skuffens tekst har ramme, fil, antall stag og skjøt. Frittstående har stagkjeden over rammen, føttene og
   hele lengden under.
 - **Henvisninger** (Bjørn 8.11.2026, `labels` i `frame`): det skuffen er åpen for får ingen henvisning, tittelen sier
-  hva det er. Med veggen valgt får hver tekstilramme («Tekstil 5 970 × 2 540»), dekal og print på siden sin
+  hva det er. Med veggen valgt får hver tekstilramme («Tekstil 5 960 × 2 540»), dekal og print på siden sin
   henvisning; et print over flere plater er ett.
 - **Notat på duken før motivet er valgt** (Bjørn 8.11.2026, `ui/textileNote.ts`): «Husk valg av motiv» på trykk uten
   motiv, «Kundens egen duk» på kundens duk, ingenting på hvit. Et svakt kryss fra hjørne til hjørne og en pille

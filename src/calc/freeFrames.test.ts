@@ -76,30 +76,31 @@ describe('braces', () => {
 });
 
 describe('rails', () => {
-  it('Byggeregel X9: past 5 m the longest standard length, then a splice piece, always cut', () => {
+  it('Byggeregel X9: past 5 m two standard lengths where they add up, else the longest and a cut splice piece', () => {
     expect(splitRail(5000, 5000)).toEqual([5000]);
-    expect(splitRail(7000, 5000)).toEqual([4970, 2030]);
-    // The splice piece is cut even at a standard length: two standard lengths cannot be spliced onto each other
-    expect(splitRail(5940, 5000)).toEqual([4970, 970]);
-    // The splice piece is at least minSplice (50) over its two mitres (2 × 40): 4970 leaves 230, 5040 would leave 30
-    expect(splitRail(5200, 5000)).toEqual([4970, 230]);
-    expect(splitRail(5100, 5000)).toEqual([4970, 130]);
-    // The next standard down is 4540, a tall frame's upright (X14), and fits as a rail piece too
-    expect(splitRail(5090, 5000)).toEqual([4540, 550]);
-    // Past one pair: equal pairs, standard and splice piece in turn, never two standard lengths side by side
-    expect(splitRail(10250, 5000)).toEqual([4970, 155, 4970, 155]);
+    // Bjørn 16.12.2026: the splice is mitred, so two standard lengths make the rail where they add up: picked, not cut
+    expect(splitRail(7000, 5000)).toEqual([4960, 2040]);
+    // Else the longest standard and a splice piece cut for the job
+    expect(splitRail(5940, 5000)).toEqual([4960, 980]);
+    // The splice piece is at least minSplice (50) over its two mitres (2 × 40): 4960 leaves 130, 5040 would leave 50
+    expect(splitRail(5200, 5000)).toEqual([4960, 240]);
+    expect(splitRail(5090, 5000)).toEqual([4960, 130]);
+    // 4960 would leave too little; 4540 and 540 add up, both on the shelf
+    expect(splitRail(5080, 5000)).toEqual([4540, 540]);
+    // Past one pair: equal pairs, standard and splice piece in turn
+    expect(splitRail(10250, 5000)).toEqual([4960, 165, 4960, 165]);
   });
 });
 
 describe('free-standing frame', () => {
   it('a straight run: two free ends, textile both sides', () => {
     const [f] = frames(draw(island(), [1, 2], [7, 2]));
-    // A 6 m stroke is a 5970 frame, 15 in at each free end (X8), H = 2540. Rails 1 × 5970 is more than 5000: 4970 and a
-    // 1000 splice piece (X9)
-    expect(f).toMatchObject({ pos: 'T1', length: 5970, H: 2540, railCuts: [4970, 1000], uprights: 2, supports: [200, 2985, 5770], braceLength: 2460 });
-    // The splice at 4970 gets a brace 150 each side; between, braces by the foot plate rule, none more than 3 m apart
+    // A 6 m stroke is a 5960 frame, 20 in at each free end (X8), H = 2540. Rails 1 × 5960 is more than 5000: 4920 and
+    // 1040, both standard lengths (X9)
+    expect(f).toMatchObject({ pos: 'T1', length: 5960, H: 2540, railCuts: [4920, 1040], uprights: 2, supports: [200, 2980, 5760], braceLength: 2460 });
+    // The splice at 4920 gets a brace 150 each side; between, braces by the foot plate rule, none more than 3 m apart
     // (Bjørn 28.11.2026). The feet get none (Bjørn 7.11.2026)
-    expect(f.braces).toEqual([2410, 4820, 5120]);
+    expect(f.braces).toEqual([2385, 4770, 5070]);
     // Both ends free: the splice is threaded with 609
     expect(f.spliceCode).toBe('609');
     // Couplings: 2 × 2 corner 617 + 3 braces × 2 × 600 + 2 × 609
@@ -109,19 +110,19 @@ describe('free-standing frame', () => {
       ['609', 2],
       ['740', 3],
     ]);
-    // 43TX: rails 2 × (4970 + 1000) and the two uprights
+    // 43TX: rails 2 × (4920 + 1040) and the two uprights
     expect(f.parts.cuts).toEqual([
-      [4970, 2],
-      [1000, 2],
+      [4920, 2],
+      [1040, 2],
       [2540, 2],
     ]);
     expect(f.parts.braces).toEqual({ qty: 3, length: 2460 });
     expect(f.faces.map((x) => [x.pos, x.W, x.pw, x.ph, x.fill])).toEqual([
-      ['T1A', 5970, 6010, 2580, 'print'],
-      ['T1B', 5970, 6010, 2580, 'print'],
+      ['T1A', 5960, 6000, 2580, 'print'],
+      ['T1B', 5960, 6000, 2580, 'print'],
     ]);
-    expect(f.faces[0].fileName).toBe('Firma_T1A_5970x2540mm.pdf');
-    expect(f.faces[0].perimeter).toBeCloseTo(2 * (5.97 + 2.54));
+    expect(f.faces[0].fileName).toBe('Firma_T1A_5960x2540mm.pdf');
+    expect(f.faces[0].perimeter).toBeCloseTo(2 * (5.96 + 2.54));
   });
   it('a splice between held ends is a 604 in the channel, not a threaded 609', () => {
     const v = draw(island(), [1, 2], [7, 2]);
@@ -145,42 +146,42 @@ describe('free-standing frame', () => {
     v = draw(v, [4, 2], [4, 5]);
     const [f1, f2] = frames(v);
     expect(f1.corners).toEqual({ from: false, to: true });
-    // The 92LTX leg reaches 57 from the outer corner, 20 outside the centre line, and the free end stands 15 in (X8):
-    // rails 3000 − 37 − 15
-    expect(f1.railCuts).toEqual([2948]);
+    // The 92LTX leg reaches 57 from the outer corner, 20 outside the centre line, and the free end stands 20 in (X8):
+    // rails 3000 − 37 − 20
+    expect(f1.railCuts).toEqual([2943]);
     expect(f1.uprights).toBe(1);
     expect(f1.nCorners).toBe(1);
     expect(f1.parts.cuts).toEqual([
-      [2948, 2],
+      [2943, 2],
       [2540, 1],
     ]);
     // Both rails are cut straight at the corner post, mitred at the free end; a splice is butt too (Bjørn 8.11.2026)
-    expect(f1.parts.butt).toEqual([[2948, 1, 2]]);
+    expect(f1.parts.butt).toEqual([[2943, 1, 2]]);
     // The post is the support at the corner: one foot, flush with the free end
     expect(f1.supports).toEqual([200]);
     // Under 3 m from the free end to the corner post: no brace between (foot plate rule, Bjørn 28.11.2026)
     expect(f1.braces).toEqual([]);
     // Face A of (1,2) → (4,2) is the left normal (0, 1): the inner face, toward the other run
     expect(f1.faces.map((x) => [x.pos, x.W])).toEqual([
-      ['T1A', 2965],
-      ['T1B', 3005],
+      ['T1A', 2960],
+      ['T1B', 3000],
     ]);
     expect(f2.corners).toEqual({ from: true, to: false });
     expect(f2.railStart).toBe(37);
     // Run (4,2) → (4,5): face A is the left normal (−1, 0), toward where the first run comes from: inner
-    expect(f2.faces.map((x) => x.W)).toEqual([2965, 3005]);
-    expect(f2.supports).toEqual([2785]);
+    expect(f2.faces.map((x) => x.W)).toEqual([2960, 3000]);
+    expect(f2.supports).toEqual([2780]);
     expect(f2.braces).toEqual([]);
     // 617 into the post top and bottom, plus at the free end; no brace under 3 m
     expect(f2.parts.couplings).toBe(2 + 2);
   });
-  it('X8: a standard 1 m frame (970) is 1 m and stands on two 740, flush with its ends', () => {
+  it('X8: a standard 1 m frame (960) is 1 m and stands on two 740, flush with its ends', () => {
     const [f] = frames(draw(island(), [1, 2], [2, 2]));
-    expect(f).toMatchObject({ supports: [200, 770], foot: { code: '740' } });
+    expect(f).toMatchObject({ supports: [200, 760], foot: { code: '740' } });
   });
   it('a short wall stands on one small foot plate', () => {
     const [f] = frames(draw(island(), [1, 2], [1.5, 2]));
-    expect(f).toMatchObject({ supports: [235], foot: { code: '730' } });
+    expect(f).toMatchObject({ supports: [230], foot: { code: '730' } });
   });
   it('white and the customer’s own textile have no print file', () => {
     let v = draw(island(), [1, 2], [3, 2]);

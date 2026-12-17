@@ -8,6 +8,7 @@ import { dirOf, onStand } from '../../domain/geom';
 import { freeCorners, setLoose, type FreeCorner } from '../../domain/textile/cornerJoin';
 import { blocked } from '../../domain/textile/free';
 import { freeTextiles } from '../../domain/textile/mounts';
+import { textilePosts } from '../../domain/textile/posts';
 import type { Point, Textile, Variant } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import { frameInset } from './common';
@@ -39,7 +40,7 @@ export function loosenCorner(v: Variant, rules: Rules, c: Pick<FreeCorner, 'at' 
       const others = freeTextiles(out).filter((x) => x.id !== t.id);
       if (d < EPS || !onStand(v.stand, moved.from, moved.to) || blocked(out, rules, moved, others)) continue;
       // Moved: nothing meets there any more, so no end there is loose
-      out = {
+      const next = {
         ...out,
         textiles: out.textiles.map((x) => {
           if (x.id === t.id) return moved;
@@ -50,6 +51,12 @@ export function loosenCorner(v: Variant, rules: Rules, c: Pick<FreeCorner, 'at' 
           return left.length ? { ...rest, loose: left } : rest;
         }),
       };
+      // Unless it lands on the other's line (a free end stands in 20, as deep as half a frame, so against a face its
+      // end lies there): it would couple again, so it keeps its loose end where it now stands
+      const p = moved[e];
+      const meets = (q: Point) => Math.hypot(q[0] - p[0], q[1] - p[1]) < EPS;
+      const again = freeCorners(next).some((k) => k.ends.some((y) => y.id === t.id && y.e === e)) || [...textilePosts(next).values()].some((x) => meets(x.p));
+      out = again ? { ...out, textiles: out.textiles.map((x) => (x.id === t.id ? { ...moved, loose: t.loose } : x)) } : next;
     }
   }
   return out;

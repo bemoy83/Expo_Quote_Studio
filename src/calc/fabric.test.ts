@@ -8,11 +8,11 @@ import { buttEnds, printFileName } from './textile/common';
 const S = RULES.textile.inFrame;
 
 describe('InFrame frame piece', () => {
-  it('one module: 970 × 2540, no braces', () => {
+  it('one module: 960 × 2540, no braces', () => {
     const p = framePiece(1000, S);
-    expect(p).toMatchObject({ W: 970, H: 2540, pw: 1010, ph: 2580, braces: null });
-    expect(p.lm).toBeCloseTo((2 * 970 + 2 * 2540) / 1000);
-    expect(p.area).toBeCloseTo(1.01 * 2.58);
+    expect(p).toMatchObject({ W: 960, H: 2540, pw: 1000, ph: 2580, braces: null });
+    expect(p.lm).toBeCloseTo((2 * 960 + 2 * 2540) / 1000);
+    expect(p.area).toBeCloseTo(1.0 * 2.58);
   });
   it('braces when the width passes the max brace distance', () => {
     // Spread by the foot plate rule, at most 3 m between uprights, the frame sides count (Bjørn 28.11.2026: «hver 2 m» is
@@ -24,15 +24,15 @@ describe('InFrame frame piece', () => {
   });
   it('past 5 m the rails are spliced with 609 and braced by the splice, as on foot plates (one product)', () => {
     const p = framePiece(6000, S);
-    expect(p).toMatchObject({ W: 5970, railCuts: [4970, 1000], braces: { qty: 3, length: 2460 } });
+    expect(p).toMatchObject({ W: 5960, railCuts: [4920, 1040], braces: { qty: 3, length: 2460 } });
     expect(p.parts.loose).toEqual([
       ['617', 4],
       ['609', 2],
       // Byggeregel X2: 520 by the foot plate rule, no more than 3 m apart
       ['520', 3],
     ]);
-    expect(p.braceAt).toEqual([2410, 4820, 5120]);
-    expect(framePiece(4000, S)).toMatchObject({ railCuts: [3970], braceAt: [1985] });
+    expect(p.braceAt).toEqual([2385, 4770, 5070]);
+    expect(framePiece(4000, S)).toMatchObject({ railCuts: [3960], braceAt: [1980] });
     expect(framePiece(4000, S).parts.loose.map(([c]) => c)).toEqual(['617', '520']);
   });
   it('a lower textile wall uses its own height', () => {
@@ -41,13 +41,13 @@ describe('InFrame frame piece', () => {
   });
   it('file size at scale with bleed', () => {
     const p = framePiece(1000, S);
-    expect([p.fw, p.fh]).toEqual([101, 258]);
+    expect([p.fw, p.fh]).toEqual([100, 258]);
     const p14 = framePiece(1000, { ...S, bleed: 14 });
-    expect([p14.fw, p14.fh]).toEqual([99.8, 256.8]);
+    expect([p14.fw, p14.fh]).toEqual([98.8, 256.8]);
   });
   it('file name', () => {
-    expect(printFileName('Nordlys AS', 'T1', framePiece(1000, S))).toBe('NordlysAS_T1_970x2540mm.pdf');
-    expect(printFileName('', 'T2', framePiece(1000, S))).toBe('Firma_T2_970x2540mm.pdf');
+    expect(printFileName('Nordlys AS', 'T1', framePiece(1000, S))).toBe('NordlysAS_T1_960x2540mm.pdf');
+    expect(printFileName('', 'T2', framePiece(1000, S))).toBe('Firma_T2_960x2540mm.pdf');
   });
 });
 

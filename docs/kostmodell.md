@@ -90,7 +90,7 @@ DG regnes på direkte kost, og kalkylen viser hva som er igjen etter indirekte k
 | 3 | Kjøpt til jobben: trykt tekstil, folie, teip | innkjøp × (1 + svinn) |
 | 4 | Arbeid: plukk, vask, transport, forhåndsmontering, montering, demontering | personminutter / 60 × timekost × (1 + andel overtid × overtidstillegg × lønnsandel) |
 | 5 | Per ordre: startkost trykk, administrasjon, transport | fast, én gang per tilbud |
-| 6 | Høyde: over 3080 mm, der 5-trinns stige ikke rekker (en vegg til 3040 eller 3080 teller som 3 m, Bjørn 27.11.2026) | monterings- og demonteringsminutter over grensen × faktor (de ekstra minuttene som egne arbeidsposter på linjen, `atHeight` i `calc/height.ts`, så kost, pris og arbeidsordre følger), og sakselift 4304 per time like lenge som det arbeidet, rundet opp til hele timer per ordre, som ordrekost. Liften står bare i kalkylen. En linje merker arbeid over grensen med `top` (hevet vegg, hevet takdrager, vaier og høy tekstil) |
+| 6 | Høyde: over 3080 mm, der 5-trinns stige ikke rekker (en vegg til 3040 eller 3080 teller som 3 m, Bjørn 27.11.2026) | monterings- og demonteringsminutter over grensen × faktor (de ekstra minuttene som egne arbeidsposter på linjen, `atHeight` i `calc/height.ts`, så kost, pris og arbeidsordre følger), og sakselift 4304 per time like lenge som det arbeidet, rundet opp til hele timer per ordre, som ordrekost. Liften står bare i kalkylen. En linje merker arbeid over grensen med `top` (hevet vegg, hevet takdrager, vaier og høy tekstil, rammen og duken) |
 
 Regel 2 (spesialkapp) gjelder 43TX i en lengde som ikke er standard (byggeregel X9): materialet per meter i
 prisartikkelen «43TX kappet til mål» (`cut` i oppskriften, DG-gruppe salg, fordi biten stort sett brukes opp) ,

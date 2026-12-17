@@ -37,9 +37,18 @@ Sist gått gjennom mot `main` 8.12.2026.
 
 ## Tekstil
 
+- **X9** Egne standardlengder for 92LTX-hjørnet (butt ende mot 92LTX): i dag er en ramme med hjørneende kapp. I
+  studien av standardlengder (Bjørn 16.12.2026, 220 simulerte stander) var 24 % av skinnene slike; de faste lengdene
+  for c/c − 40, c/c + 40 og c/c − 80 er bygget.
+- **X14** Høy ramme på vegg festet med egne profiler inne i rammen, plassert så de kobler til stolpene med 520
+  (Bjørn 16.12.2026). I dag holdes en ramme over veggtoppen av hevet vegg eller vaier.
 - **X18** Tekstilramme hengt fra taket som et skilt (Bjørn 28.11.2026). En ramme som ikke står på gulvet, hører hjemme
   her (X14).
-- **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520. I dag står
+- **X19** Kobling mellom ramme og stolpe der en stående 43TX ligger utenpå 94 (brutto) og sperrer 520, og der rammen
+  ikke går langt nok forbi stolpen til at kanalen er fri, som ved stolpens flate (standardlengdene c/c − 40, Bjørn
+  16.12.2026). Hvor langt 520 krever, venter på Bjørns skisse (`wall.fixing.shift` = 25 forbi c/c er Bjørns anslag). Der en
+  stående 43TX står c/c likt med 94, 194 eller en annen 43TX, ligger kanalene på linje, og en kobling kanal mot kanal
+  (ikke 520) er mulig. I dag står
   plassholderen `kobling-tbd` uten pris (Bjørn 29.11.2026: til han har en ny løsning).
 - **Tekstildør** (X21, Bjørn 6.12.2026), det som gjenstår: å male eller
   printe døren med Fabric- og Profilering-pennene i planen (Bjørn 16.12.2026: venter; pillen og skuffen gjør det).
@@ -103,6 +112,8 @@ Bygget med en plassholder; regelen står, men tallet eller art.nr. er ikke kjent
 - Kalkylepanelet: korte navn laget av seg selv, husket sortering, «Vis som kunde» og markering per modul for vegg,
   takdrager og gulv (i dag går de på gruppen). Brukere finnes ikke ennå, så panelet viser alltid selgerens visning
   (`AUDIENCE` i `ui/calc/view.ts`).
+- Kost og tid for produkter som ikke tegnes (strøm, lys, AV, planter, skap og løse linjer): de har pris på tilbudet,
+  men ingen kost, ingen montørtid og ingen DG. Gjennomgang av produktene senere (Bjørn 17.12.2026).
 - `Pos.` som kolonne i kalkylepanelet. Panelet markerer i planen gjennom posisjonsnumrene, men viser dem ikke.
 - Kostgrunnlaget: riktig kurs SEK–NOK og frakt per bestilling; ekte levetid, bruk per år, påslag for indirekte kost og
   lønnsindeks; om fortolling fra Sverige gir kost utover frakt (regnskap).

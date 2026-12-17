@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PriceItem } from '../cost/items';
-import { dgTarget, targetPrice } from './target';
+import { dgTarget, targetPrice, orderDrag } from './target';
 
 // a: rental, cost 10, target price 40 (DG 75 %); b: sale, cost 30, target price 39 (DG 23 %); c: not costed by the engine
 const tr = (direct: number, price: number) => ({ rows: [], direct, indirect: 0, dg: 1 - direct / price, dgGroup: 'utleie' as const, price });
@@ -38,5 +38,18 @@ describe('DG target from the price items', () => {
     const r = dgTarget([{ sum: 40, cost: 10, uses: [{ id: 'a', qty: 1 }] }, { sum: 1, cost: 100 }], list)!;
     expect(r.dg).toBeCloseTo(0.75);
     expect(dgTarget([{ sum: 1, cost: 100 }], list)).toBeNull();
+  });
+});
+
+describe('order cost under DG (Bjørn 17.12.2026)', () => {
+  const met = { target: 0.6, dg: 0.7, below: false };
+  it('named when the lines meet their target but the stand with the order cost does not', () => {
+    expect(orderDrag(-0.82, 516, met)).toBe(516);
+    expect(orderDrag(0.65, 516, met)).toBeNull();
+  });
+  it('not when the lines are below by themselves, there is no target or no order cost', () => {
+    expect(orderDrag(0.2, 516, { ...met, below: true })).toBeNull();
+    expect(orderDrag(0.2, 516, null)).toBeNull();
+    expect(orderDrag(0.2, 0, met)).toBeNull();
   });
 });

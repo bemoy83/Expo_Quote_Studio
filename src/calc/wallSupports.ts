@@ -4,8 +4,8 @@
 import { onSpan, pointKey } from '../domain/grid';
 import type { Point } from '../domain/types';
 import type { BuiltModule } from '../domain/walls';
-import { takes } from '../domain/wallNeeds';
-import type { SupportRule } from '../foga/recipes';
+import { modulePost, takes } from '../domain/wallNeeds';
+import { RECIPES, type SupportRule } from '../foga/recipes';
 import { onSegment, type BeamLayout } from './beams/beamSegments';
 import { minSupports, spreadSupports, type Ends } from './supports';
 
@@ -68,18 +68,78 @@ export function wallRuns(mods: readonly BuiltModule[]): Run[] {
 const underBeam = (beams: BeamLayout) => (p: Point) => beams.posts.has(pointKey(p)) || beams.segments.some((s) => onSegment(s, p));
 
 /**
+ * How much a corner or T must weigh to hold a wall (Byggeregel S5, Bjørn 17.12.2026): as much as the foot plate it
+ * stands in for. The plate reaches `arm` (m, half its length across the wall) out on each side of the wall's centre,
+ * and the wall it carries tips about that edge: its weight × `arm`. `share`: the metres of wall one support carries, at
+ * an end of the stretch half the longest gap between plates (S3). Wall weight is taken as height × length, the same
+ * for a system wall, a lav vegg and a gjerde (Bjørn 17.12.2026: a gjerde is a system wall in practice).
+ */
+export interface Counterweight {
+  arm: number;
+  share: number;
+}
+
+const FOOT = RECIPES.wall.support;
+export const WALL_COUNTERWEIGHT: Counterweight = { arm: FOOT.foot.across / 2000, share: FOOT.rule.maxGap / 2000 };
+
+/** A module's height, mm: its post, and the raise on it (V18, V23). */
+const heightOf = (m: BuiltModule) => modulePost(m) + (m.raise?.len ?? 0);
+
+/**
  * What holds a wall run at each of its posts: another system wall meeting it there (corner, T or cross), or a takdrager
  * resting on it. Shared by the foot plates and the støttedrager (calc/beams/supportBeams.ts).
+ *
+ * A wall meeting it holds it only if it keeps it from tipping both ways (Byggeregel S5, Bjørn 17.12.2026). Each wall
+ * going out from the post (a leg) is a foot toward its own side, as long as the foot plate's `arm`. Toward the other
+ * side only the legs' weight holds it back: the sum over their modules of height × length × distance from the post
+ * must be at least the held wall's height × `share` × `arm` (`share` no longer than the held wall reaches out from the post). A leg whose far end is held by another wall or a takdrager
+ * holds both ways. `weigh` null: every corner and T holds (the ceiling wires, S9, Bjørn 16.12.2026).
  */
-export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout): (run: Run, p: Point) => boolean {
+export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout, weigh: Counterweight | null = WALL_COUNTERWEIGHT): (run: Run, p: Point) => boolean {
+  const runs = wallRuns(mods);
   const touched = { h: new Set<string>(), v: new Set<string>() };
-  for (const r of wallRuns(mods)) for (const p of r.points) touched[r.orientation].add(pointKey(p));
+  for (const r of runs) for (const p of r.points) touched[r.orientation].add(pointKey(p));
   // A takdrager rests only on a post of a module that carries it (domain/wallNeeds.ts, V23): one passing over a lav vegg
   // holds none of its own posts, only a post a standard or raised module (or the beam itself) stands on
   const whole = new Set(mods.filter((m) => takes(m, 'beam')).flatMap((m) => [pointKey(m.a), pointKey(m.b)]));
   const onBeam = underBeam(beams);
   const beam = (p: Point) => beams.posts.has(pointKey(p)) || (whole.has(pointKey(p)) && onBeam(p));
-  return (run, p) => touched[run.orientation === 'h' ? 'v' : 'h'].has(pointKey(p)) || beam(p);
+  const across = (o: Run['orientation']) => (o === 'h' ? 'v' : 'h');
+  return (run, p) => {
+    if (beam(p)) return true;
+    const key = pointKey(p);
+    const other = across(run.orientation);
+    if (!touched[other].has(key)) return false;
+    if (!weigh) return true;
+    // The legs out from the post, each with its side (−1 toward the low end of its run, +1 toward the high end)
+    const legs = runs
+      .filter((r) => r.orientation === other)
+      .flatMap((r) => {
+        const i = r.points.findIndex((q) => pointKey(q) === key);
+        if (i < 0) return [];
+        const out: { side: number; len: number; moment: number; fixed: boolean }[] = [];
+        const leg = (side: number, ks: number[], far: Point) => {
+          const at = (k: number) => Math.abs(r.at[k] - r.at[i]);
+          const moment = ks.reduce((s, k) => s + (heightOf(r.mods[k]) / 1000) * Math.abs(r.at[k + 1] - r.at[k]) * ((at(k) + at(k + 1)) / 2), 0);
+          const len = Math.abs(r.at[side < 0 ? 0 : r.at.length - 1] - r.at[i]);
+          const fixed = touched[r.orientation === 'h' ? 'v' : 'h'].has(pointKey(far)) || beam(far);
+          out.push({ side, len, moment, fixed });
+        };
+        if (i > 0) leg(-1, Array.from({ length: i }, (_, k) => k), r.points[0]);
+        if (i < r.points.length - 1) leg(1, Array.from({ length: r.points.length - 1 - i }, (_, k) => i + k), r.points[r.points.length - 1]);
+        return out;
+      });
+    const held = Math.max(...run.mods.filter((m) => pointKey(m.a) === key || pointKey(m.b) === key).map(heightOf)) / 1000;
+    // It carries no more wall than there is: out from the post, the longer way along the held run
+    const i = run.points.findIndex((q) => pointKey(q) === key);
+    const out = Math.max(run.at[i], run.at[run.at.length - 1] - run.at[i]);
+    const need = held * Math.min(weigh.share, out) * weigh.arm;
+    const weight = (side: number) => legs.filter((l) => l.side === side).reduce((s, l) => s + l.moment, 0);
+    // Tipping toward `side`: a leg on that side is a foot, or the legs on the other side weigh it down
+    const stands = (side: number) =>
+      legs.some((l) => l.fixed) || legs.some((l) => l.side === side && l.len * 1000 >= weigh.arm * 1000 - 1e-6) || weight(-side) >= need - 1e-9;
+    return stands(-1) && stands(1);
+  };
 }
 
 /**
@@ -144,7 +204,8 @@ function joinedWithout(mods: readonly BuiltModule[], beams: BeamLayout) {
 /**
  * Foot plates for every free-standing stretch of system wall. `beams`: the takdrager (none when turned off).
  * `inFrame`: a run the beam frame holds (with beams on, the stand walls), which needs no plates. `framed`: the
- * takdrager frame is up, so a stretch closing four locked sides needs none either.
+ * takdrager frame is up, so a stretch closing four locked sides needs none either. `weigh`: what a corner or T must
+ * weigh to hold (holdsRun).
  */
 export function wallSupports(
   mods: readonly BuiltModule[],
@@ -152,9 +213,10 @@ export function wallSupports(
   rule: SupportRule,
   inFrame: (m: BuiltModule) => boolean,
   framed = false,
+  weigh: Counterweight | null = WALL_COUNTERWEIGHT,
 ): WallSupport[] {
   const joined = joinedWithout(mods, beams);
-  const holds = holdsRun(mods, beams);
+  const holds = holdsRun(mods, beams, weigh);
   const out = new Map<string, WallSupport>();
   for (const run of wallRuns(mods)) {
     if (run.mods.some(inFrame)) continue;

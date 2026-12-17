@@ -48,7 +48,15 @@ export interface CalcLine {
   payer: Payer;
   /** Lines with the same key are one line on the quote, named `name`, with the quantity and unit of the `lead` line
    *  (textile walls: frame and textile of one frame size). */
-  quote?: { key: string; name: string; lead: boolean; sides?: string[] };
+  quote?: {
+    key: string;
+    name: string;
+    lead: boolean;
+    sides?: string[];
+    /** Byggeregel X23: a fabric carried whole across a T, its own «side» under the frames it covers (Bjørn 17.12.2026:
+     *  the frames are split, the fabric is not). */
+    whole?: string[];
+  };
   /** Ids of the drawn things this line prices, where a drawn thing's article is not its product alone (textile walls:
    *  one quote line per frame size). Position numbers follow them (calc/positions.ts). */
   drawn?: string[];
