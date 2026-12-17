@@ -124,8 +124,10 @@ Bygget med en plassholder; regelen står, men tallet eller art.nr. er ikke kjent
 - Kost og tid for produkter som ikke tegnes (strøm, lys, AV, planter, skap og løse linjer): de har pris på tilbudet,
   men ingen kost, ingen montørtid og ingen DG. Gjennomgang av produktene senere (Bjørn 17.12.2026).
 - `Pos.` som kolonne i kalkylepanelet. Panelet markerer i planen gjennom posisjonsnumrene, men viser dem ikke.
-- Kostgrunnlaget: riktig kurs SEK–NOK og frakt per bestilling; ekte levetid, bruk per år, påslag for indirekte kost og
-  lønnsindeks; om fortolling fra Sverige gir kost utover frakt (regnskap).
+- Kostgrunnlaget: plassholderne satt av eierne (økonomi: kurs SEK–NOK, frakt, levetid, restverdi, vedlikehold, lager,
+  rente, timelønn, fakturerbar andel, indirekte kost, indekser; drift: bruk per år, tap; ledelsen: DG-mål); om
+  fortolling fra Sverige gir kost utover frakt (regnskap).
+- Eier per tall er en merknad, ikke en tilgangskontroll: uten brukere kan alle med siden endre alle tall.
 
 ## Fra OMS senere
 

@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { basisLabel, basisTemplate, parseBasis, serializeBasis, usesExample } from '../../cost/basis'
 import { Button } from '../controls'
 import { download } from '../download'
-import { costBasis, pricing, setCostBasis } from '../env'
+import { costBasis, costBasisUnread, dropCostBasisUnread, pricing, setCostBasis } from '../env'
 import type { ToastMsg } from '../useToast'
 
 const PARTS: Record<string, string> = { parametere: 'parametere', ordrekost: 'ordrekost', tider: 'tider', oppskrifter: 'oppskrifter', katalog: 'katalog' }
@@ -45,6 +45,21 @@ export function CostBasisCard({ onToast }: { onToast: (t: ToastMsg | string) => 
   }
 
   return (
+    <>
+    {costBasisUnread && (
+      <section className="basis-card basis-warn" role="alert" aria-label="Kostgrunnlag som ikke kunne leses">
+        <div className="basis-text">
+          <span className="basis-title">Et lagret kostgrunnlag kunne ikke leses</span>
+          <span className="page-intro">
+            {costBasisUnread.error} Filen er tatt vare på i nettleseren og overskrives ikke. Last den ned før du forkaster den.
+          </span>
+        </div>
+        <Button icon={Download} onClick={() => download(costBasisUnread!.text, 'application/json', 'kostgrunnlag-ulest.json')}>
+          Last ned
+        </Button>
+        <Button onClick={() => dropCostBasisUnread()}>Forkast</Button>
+      </section>
+    )}
     <section className="basis-card" aria-label="Kostgrunnlag">
       <div className="basis-text">
         <span className="basis-title">
@@ -92,5 +107,6 @@ export function CostBasisCard({ onToast }: { onToast: (t: ToastMsg | string) => 
         }}
       />
     </section>
+    </>
   )
 }

@@ -17,7 +17,7 @@ import { readHistory, withEntry, type HistoryEntry } from '../cost/history'
 import { soldAs } from '../domain/podiumStock'
 import type { PlacedObject, Point, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
-import { KEYS, loadCostBasis, loadJson, saveCostBasis, saveJson } from '../persistence/storage'
+import { dropUnreadBasis, KEYS, loadCostBasis, loadHistory, loadJson, saveCostBasis, saveJson, type Unread } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
 import { counterTextiles } from '../domain/textile/mounts'
 
@@ -32,8 +32,18 @@ export let rules: Rules = withInFrame(ownInFrame(loadJson<Partial<InFrameParams>
 export let catalog = applyEdits(DEFAULT_CATALOG, edits)
 export let idx = indexCatalog(catalog)
 export let place = withPosts(placeContext(rules, catalog))
+const stored = loadCostBasis()
 /** The kostgrunnlag the cost engine runs on: a file loaded in this browser, else the example. */
-export let costBasis: CostBasis = loadCostBasis() ?? EXAMPLE_BASIS
+export let costBasis: CostBasis = stored.basis ?? EXAMPLE_BASIS
+/** A stored kostgrunnlag this version could not read, kept so it is not lost (storage.ts); null when there is none. */
+export let costBasisUnread: Unread | null = stored.unread
+
+/** Forget the kostgrunnlag that could not be read, once the owner has it (downloaded) or does not want it. */
+export function dropCostBasisUnread() {
+  dropUnreadBasis()
+  costBasisUnread = null
+  changed()
+}
 /** The price items, with wall and takdrager costed from the kostgrunnlag. */
 export let pricing = pricingFrom(costBasis)
 
@@ -75,7 +85,7 @@ export function setCostBasis(b: CostBasis | null): boolean {
 }
 
 /** Saved versions of the kostgrunnlag, newest first (cost/history.ts). */
-export let costHistory: HistoryEntry[] = readHistory(loadJson<unknown>(KEYS.costHistory, []))
+export let costHistory: HistoryEntry[] = loadHistory(readHistory)
 
 const keepEntry = (e: HistoryEntry) => {
   costHistory = withEntry(costHistory, e)
