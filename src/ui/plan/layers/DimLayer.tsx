@@ -4,7 +4,7 @@ import type { Variant } from '../../../domain/types'
 import type { CalcResult } from '../../../calc/calc'
 import type { PlanSelection } from '../selection'
 import { sizePx, usePlanScale, type PlanScale } from '../planScale'
-import { counterChains, counterDimSides, DIM_NEAR, DIM_TOTAL, planDims, sideLine, type InnerChain } from '../dims'
+import { chainPoints, counterChains, counterDimSides, DIM_NEAR, DIM_TOTAL, horizontal, planDims, sideLine, type InnerChain } from '../dims'
 import { objectBoxes } from '../../../domain/objects'
 import { wallOffsets } from '../../../domain/wallOffsets'
 import { builtModules } from '../../../domain/walls'
@@ -45,8 +45,8 @@ function WallOffsets({ sc, v }: { sc: PlanScale; v: Variant }) {
   // Just off the line, so a measure along a wall is not drawn on it
   const clear = sizePx(sc, DIM_NEAR)
   return wallOffsets(v.stand, v.walls, builtModules(v)).map((o) => {
-    // Along x when the two ends share their y
-    const k = Math.abs(o.from[1] - o.to[1]) < 1e-6 ? 1 : 0
+    // Across the line: y for a line along x
+    const k = horizontal(o) ? 1 : 0
     const at = o.from[k]
     const dir: 1 | -1 = centre[k] >= at ? 1 : -1
     const ts = [o.from[1 - k], o.to[1 - k]].sort((a, b) => a - b)
@@ -66,20 +66,22 @@ function CounterDims({ sc, v, selection, all, off }: { sc: PlanScale; v: Variant
     if (!c) return null
     const { dx, dy } = counterDimSides(v, c)
     return (
-      c && (
-        <g key={o.id}>
-          <Chain sc={sc} axis="x" at={dy > 0 ? c.y[1] + gap : c.y[0] - gap} ts={c.x.map(r3)} dir={dy} keep={all} />
-          <Chain sc={sc} axis="y" at={dx > 0 ? c.x[1] + gap : c.x[0] - gap} ts={c.y.map(r3)} dir={dx} keep={all} />
-        </g>
-      )
+      <g key={o.id}>
+        <Chain sc={sc} axis="x" at={dy > 0 ? c.y[1] + gap : c.y[0] - gap} ts={chainPoints(c.x)} dir={dy} keep={all} />
+        <Chain sc={sc} axis="y" at={dx > 0 ? c.x[1] + gap : c.x[0] - gap} ts={chainPoints(c.y)} dir={dx} keep={all} />
+      </g>
     )
   })
 }
 
-const r3 = (n: number) => Math.round(n * 1000) / 1000
-
 function Inner({ sc, c }: { sc: PlanScale; c: InnerChain }) {
-  // A shelf's chain stands beyond its board: half a post out from the line, then the board's depth
-  const half = c.clear === 'shelf' ? rules.wall.post / 2 + rules.shelf.board.depth : c.clear === 'wall' ? wallWidth(sc) / 2 : c.clear === 'mounted' ? textileOffset(sc) + textileWidth(sc) / 2 : textileWidth(sc) / 2
+  // How far the run's own drawing reaches out from its line: a shelf's chain stands beyond its board (half a post, then
+  // the board's depth), a frame on a wall in front of the wall
+  const half = {
+    shelf: rules.wall.post / 2 + rules.shelf.board.depth,
+    wall: wallWidth(sc) / 2,
+    mounted: textileOffset(sc) + textileWidth(sc) / 2,
+    textile: textileWidth(sc) / 2,
+  }[c.clear]
   return <Chain sc={sc} axis={c.axis} at={c.at + c.dir * (half + sizePx(sc, DIM_NEAR))} ts={c.ts} dir={c.dir} />
 }
