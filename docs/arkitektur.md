@@ -127,5 +127,11 @@ og reglene har de samme verdiene, hentet derfra. Et grunnlag med andre systemmå
 bygge en annen stand enn den som er tegnet. Skal et systemmål endres, endres det i `measures.ts`, og alle lagrede skisser
 med det.
 
-Ikke flyttet ennå: Foga-oppskriftene (`RECIPES`) leses fortsatt globalt (PR 9b), og ui-en har grunnlaget i `ui/env.ts`
-(PR 10a og 10b).
+**Foga-oppskriftene er systemet, som systemmålene.** `RECIPES` (`foga/recipes.ts`) sier hvilke deler hver ting bygges av:
+profiler, koblinger, føtter, standardlengder. Det er Foga-sortimentet, ikke et valg per kunde eller dato, og disk, dør og
+ramme tegnes av de samme oppskriftene i planen. Derfor er de ikke en del av det et grunnlag velger, men de er med i
+grunnlagets kode (`SYSTEM_CODE`, fingeravtrykket av oppskriftene og systemmålene): et resultat regnet av en app med andre oppskrifter
+har en annen kode. Disken bygges én gang per form og holdes svakt per seksjonsliste (`counterBuildOf` i
+`domain/counterShape.ts`), med bare de siste 64 formene etter innhold, så hurtigminnet aldri vokser forbi diskene som finnes.
+
+Ikke flyttet ennå: ui-en har grunnlaget i `ui/env.ts` (PR 10a og 10b).

@@ -9,6 +9,7 @@ import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import type { Catalog } from '../catalog/types';
 import { EXAMPLE_BASIS, type CostBasis } from '../cost/basis';
 import { fingerprint } from '../cost/fingerprint';
+import { RECIPES } from '../foga/recipes';
 import { DEFAULT_PRICING, pricingFrom, type PricingData } from '../pricing/data';
 import { MEASURES } from '../rules/measures';
 import { RULES, type Rules } from '../rules/rules';
@@ -29,8 +30,14 @@ export interface GrunnlagParts {
   costBasis: CostBasis;
 }
 
-/** The code of a grunnlag: the rules' and catalog's fingerprint, then the price items' (which covers the kostgrunnlag). */
-const codeOf = (p: GrunnlagParts, pricing: PricingData) => `${fingerprint({ rules: p.rules, catalog: p.catalog })}-${pricing.code}`;
+/** The system the app is built on: the Foga recipes and the system measures (rules/measures.ts). Not a choice a grunnlag
+ *  makes, the same for every grunnlag of one app version, but in its code, so a result calculated by an app with other
+ *  recipes can be told apart (docs/arkitektur.md §5). */
+export const SYSTEM_CODE = fingerprint({ recipes: RECIPES, measures: MEASURES });
+
+/** The code of a grunnlag: the rules' and catalog's fingerprint, the price items' (which covers the kostgrunnlag), then
+ *  the system's. */
+const codeOf = (p: GrunnlagParts, pricing: PricingData) => `${fingerprint({ rules: p.rules, catalog: p.catalog })}-${pricing.code}-${SYSTEM_CODE}`;
 
 /** The rule values that are system measures (rules/measures.ts), as the rules hold them. */
 const measuresIn = (r: Rules) =>

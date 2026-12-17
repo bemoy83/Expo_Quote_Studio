@@ -7,7 +7,7 @@ import { MEASURES } from '../rules/measures';
 import { RULES } from '../rules/rules';
 import { example } from '../test/examples';
 import { calc } from './calc';
-import { grunnlag, hasMeasures, STANDARD, withCatalog, withCostBasis, withRules } from './grunnlag';
+import { grunnlag, hasMeasures, STANDARD, SYSTEM_CODE, withCatalog, withCostBasis, withRules } from './grunnlag';
 
 const SRC = import.meta.glob<string>(['../calc/**/*.ts', '../domain/**/*.ts', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true });
 
@@ -51,7 +51,8 @@ describe('grunnlag', () => {
     expect(withRules(STANDARD, r)).toBe(STANDARD);
     expect(withCatalog(STANDARD, STANDARD.catalog)).toBe(STANDARD);
     expect(withCostBasis(STANDARD, STANDARD.costBasis)).toBe(STANDARD);
-    // The same parts give the same code
+    // The same parts give the same code, and it says which Foga recipes and system measures it was made with
+    expect(STANDARD.code.endsWith(`-${SYSTEM_CODE}`)).toBe(true);
     expect(grunnlag({ rules: RULES, catalog: DEFAULT_CATALOG, costBasis: EXAMPLE_BASIS }).code).toBe(STANDARD.code);
   });
 
