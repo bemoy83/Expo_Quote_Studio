@@ -17,9 +17,9 @@ import { addTextile } from './textile/inFrame';
 import { faces } from './faces';
 import { wallTextiles } from './textile/mounts';
 
-const ok = <T,>(r: T | { error: string } | null): T => {
+const ok = <T,>(r: T | { error: unknown } | null): Exclude<T, { error: unknown }> => {
   if (!r || (typeof r === 'object' && 'error' in r)) throw new Error('expected a result');
-  return r as T;
+  return r as Exclude<T, { error: unknown }>;
 };
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const back = (v: Variant) => v.walls.find((w) => w.id === 'side-back')!;

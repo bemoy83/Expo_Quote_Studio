@@ -50,6 +50,7 @@ import { BRUSH_HINT, wallHint, wallMeta, wallTitle, wallWhy } from './wallDrawer
 import { hintLine } from './drawerText'
 import { WallElevation } from './wallDrawer/WallElevation'
 import { removeTextile, seenFaces } from '../../domain/textile/edit'
+import { feilTekst } from '../feilTekster'
 
 interface Props {
   v: Variant
@@ -123,7 +124,7 @@ export function WallDrawer(p: Props) {
   const addDecal = () => {
     if (Fe === undefined) return
     const r = addFoil(v, rules, w.id, Fe, s, pm?.id, ratioOf(pm?.id), Up !== undefined)
-    if ('error' in r) return p.onToast(r.error)
+    if ('error' in r) return p.onToast(feilTekst(r.error))
     p.onEdit(() => r.v)
     select({ foilId: r.id })
   }

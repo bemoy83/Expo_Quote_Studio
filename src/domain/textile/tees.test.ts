@@ -14,7 +14,7 @@ import type { Point, Variant } from '../types';
 
 const draw = (v: Variant, a: Point, b: Point, at: { x: number; y: number }) => {
   const r = drawTextile(v, RULES, a, b, at, 'metre');
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return settle(r.v, () => 0);
 };
 const res = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
@@ -49,7 +49,7 @@ describe('a T against a frame on a stand wall splits the frame on a 194', () => 
   });
   it('a door in the T\'s corner hangs on the 194 the frame is split on (the door wins)', () => {
     const r = placeTextileDoor(tee(), RULES, 'ft1', [0.5, 1]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const s = settle(r.v, () => 0);
     const [d] = textileDoors(s);
     expect(d.posts).toEqual([[0.04, 1]]);

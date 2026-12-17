@@ -81,7 +81,7 @@ describe('the pen places a standard counter (K22)', () => {
 
   it('a click with 6560 chosen stores a 6560, its front toward the aisle, kept inside the stand', () => {
     const r = podiumAt(base, ctx, { product: '6571', stock: '6560' }, [0.1, 4.9]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const o = r.v.objects[0];
     expect(stockOf(o.sections)?.artnr).toBe('6560');
     // A row stand is open at the front: the open back (z−) faces the back of the stand
@@ -101,7 +101,7 @@ describe('the pen places a standard counter (K22)', () => {
 
   it('«Fri» stores one section 500 × 500, as before', () => {
     const r = podiumAt(base, ctx, { product: '6571' }, [3, 2]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(r.v.objects[0].sections).toEqual([{ x: [-250, 250], z: [-250, 250], h: 1000 }]);
   });
 });
@@ -139,7 +139,7 @@ describe('Podie 50 × 50, a standard podie per height (K22, Bjørn 14.11.2026)',
 
   it('«Fri» at height 500, one click: drawn exactly as the podie, it is Podie 50 × 50, 50 cm', () => {
     const r = podiumAt(base, ctx, { product: '6571', h: 500 }, [2, 1.5]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(lineOf(r.v)).toMatchObject({ artnr: '5450-1', price: 380 });
     const shelved = { ...r.v, objects: [{ ...(r.v.objects[0] as Podium), sections: [{ ...r.v.objects[0].sections![0], shelves: [250] }] }] };
     expect(lineOf(shelved)).toMatchObject({ artnr: '6571' });

@@ -70,9 +70,9 @@ describe('Byggeregel X9: drawn in whole metres a free-standing frame is the stan
         [[3, 3], [5, 3], [3, 5], [3, 3]],
       ] as [Point, Point, Point, Point][]) {
         const r1 = drawTextile(base(), RULES, a, b, { x: a[0], y: a[1] }, step);
-        if ('error' in r1) throw new Error(r1.error);
+        if ('error' in r1) throw new Error(r1.error.kode);
         const r2 = drawTextile(r1.v, RULES, c, d, { x: c[0], y: c[1] }, step);
-        if ('error' in r2) throw new Error(r2.error);
+        if ('error' in r2) throw new Error(r2.error.kode);
         expect(production(r2.v, RULES, '').free.map((f) => f.nCorners)).toEqual([1, 1]);
       }
   });

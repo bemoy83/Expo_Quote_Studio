@@ -32,7 +32,7 @@ const lager: Variant = {
 };
 const put = (v: Variant, id: string, q: [number, number], aim?: [number, number]) => {
   const r = placeTextileDoor(v, RULES, id, q, 'metre', aim);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r;
 };
 const runs = (v: Variant) => v.textiles.map((t) => [t.id, (t as FreeTextile).from, (t as FreeTextile).to]);
@@ -107,7 +107,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
   });
   it('a corner door that would leave a piece shorter than a textile wall is refused', () => {
     const v: Variant = { ...base, textiles: [{ id: 'f1', from: [1, 2], to: [2.1, 2] }, { id: 'f2', from: [2.1, 2], to: [2.1, 4] }] };
-    expect(placeTextileDoor(v, RULES, 'f1', [1.8, 2], 'metre')).toMatchObject({ error: expect.any(String) });
+    expect(placeTextileDoor(v, RULES, 'f1', [1.8, 2], 'metre')).toMatchObject({ error: expect.any(Object) });
   });
   it('a door goes into an open gap of one door module: three walls round a 1 × 1, or two walls in line', () => {
     // Three sides drawn, the front left open
@@ -115,7 +115,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     const g = textileDoorGap(three, RULES, { x: 1.5, y: 2.3 })!;
     expect(g).toMatchObject({ a: [1.02, 2], b: [1.98, 2] });
     const r = placeTextileDoor(three, RULES, g.id, [1.5, 2], 'metre', [1.5, 1.4]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const [d] = textileDoors(r.v);
     expect(d.jambs.map((x) => x?.corner)).toEqual([true, true]);
     const res = run(r.v);
@@ -135,7 +135,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     const g = textileDoorGap(v, RULES, { x: 2.5, y: 2.35 })!;
     expect(g).toMatchObject({ a: [2.02, 2], b: [2.98, 2] });
     const r = placeTextileDoor(v, RULES, g.id, [2.5, 2], 'metre');
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const [d] = textileDoors(r.v);
     expect(d.jambs.map((x) => x && [x.run.id, x.corner])).toEqual([['h', false], ['s', true]]);
     // In line the frame is the jamb, reaching half a profile past its drawn point; in the corner a 194 shared with the
@@ -148,13 +148,13 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     const v: Variant = { ...base, textiles: [{ id: 'h', from: [0, 2], to: [1, 2] }, { id: 's', from: [3, 0], to: [3, 2] }] };
     // Near the run in line: the door after it, a new run from the door to the corner
     const near = placeTextileDoor(v, RULES, textileDoorGap(v, RULES, { x: 1.4, y: 2 })!.id, [1.4, 2], 'metre');
-    if ('error' in near) throw new Error(near.error);
+    if ('error' in near) throw new Error(near.error.kode);
     expect(runs(near.v)).toEqual([['h', [0, 2], [1, 2]], ['s', [3, 0], [3, 2]], ['ft1', [2, 2], [3, 2]]]);
     expect(textileDoors(near.v)[0]).toMatchObject({ a: [1.02, 2], b: [1.98, 2] });
     expect(textileDoors(near.v)[0].jambs.map((j) => j.run.id)).toEqual(['h', 'ft1']);
     // Near the corner: the run in line reaches on to the door
     const far = placeTextileDoor(v, RULES, textileDoorGap(v, RULES, { x: 2.6, y: 2 })!.id, [2.6, 2], 'metre');
-    if ('error' in far) throw new Error(far.error);
+    if ('error' in far) throw new Error(far.error.kode);
     expect(runs(far.v)).toEqual([['h', [0, 2], [2, 2]], ['s', [3, 0], [3, 2]]]);
     expect(textileDoors(far.v)[0]).toMatchObject({ a: [2.02, 2], b: [2.98, 2] });
     expect(textileDoors(far.v)[0].jambs.map((j) => j.run.id)).toEqual(['h', 's']);
@@ -178,7 +178,7 @@ describe('Byggeregel X21: tekstildør mot en Flex-stolpe (Bjørn 6.12.2026)', ()
     const g = textileDoorGap(stand, RULES, { x: 0.5, y: 2.8 })!;
     expect(g).toMatchObject({ a: [0.98, 3], b: [0.02, 3] });
     const r = placeTextileDoor(stand, RULES, g.id, [0.5, 3], 'metre', [0.5, 3.6]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const [d] = textileDoors(r.v);
     // The Flex post at one end; at the textile wall's end, in a corner, a 194 they share (Bjørn 15.12.2026)
     expect(d).toMatchObject({ posts: [[1, 3], [0, 3]], own: [] });
@@ -192,7 +192,7 @@ describe('Byggeregel X21: tekstildør mot en Flex-stolpe (Bjørn 6.12.2026)', ()
   it('on the stand edge it swings into the stand, aimed out or not (D7: no floor outside the stand)', () => {
     const g = textileDoorGap(stand, RULES, { x: 0.5, y: 3 })!;
     const r = placeTextileDoor(stand, RULES, g.id, [0.5, 3], 'metre', [0.5, 3.6]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const v = clearTextileSwing(r.v, r.door)!;
     expect(run(v).production.doors[0].pose.normal[1]).toBeLessThan(0);
   });
@@ -200,7 +200,7 @@ describe('Byggeregel X21: tekstildør mot en Flex-stolpe (Bjørn 6.12.2026)', ()
     // An inner Flex wall across the front at x = 3, the textile wall ending 2 m from it: in a T on its end post
     const t: Variant = { ...stand, walls: [...stand.walls, { id: 'w3', from: [3, 0], to: [3, 3] }] };
     const r = placeTextileDoor(t, RULES, textileDoorGap(t, RULES, { x: 1.4, y: 3 })!.id, [1.4, 3], 'metre');
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const [d] = textileDoors(r.v);
     expect(d).toMatchObject({ a: [2.02, 3], b: [2.98, 3], posts: [[3, 3]] });
     expect(runs(r.v)).toEqual([['t', [1, 0.06], [1, 3]], ['ft1', [1, 3], [2, 3]]]);

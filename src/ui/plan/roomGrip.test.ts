@@ -21,7 +21,7 @@ function lager(): { v: Variant; id: string } {
     ],
   }
   const r = placeTextileDoor(b, rules, 'fr', [2.5, 3])
-  if ('error' in r) throw new Error(r.error)
+  if ('error' in r) throw new Error(r.error.kode)
   const v = closeRooms(b, r.v)!.v
   return { v, id: v.rooms[0].id }
 }

@@ -50,7 +50,7 @@ const dressed = (): Variant => {
 };
 const stroke = (v: Variant, a: [number, number], b: [number, number]) => {
   const r = drawTextile(v, rules, a, b, { x: a[0], y: a[1] });
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return editResult(v, () => r.v, undefined);
 };
 

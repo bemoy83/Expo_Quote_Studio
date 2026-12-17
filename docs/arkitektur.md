@@ -87,3 +87,17 @@ Id-ene har en type per slags ting (`domain/ids.ts`): `WallId`, `TextileId` og `O
 og i alle nøkler, så en vanlig streng godtas, men en vegg-id godtas ikke der det skal være en tekstil-id. Funksjonene som
 endrer én ting ut fra id-en (`stretchWall`, `removeTextile`, `moveObject` og de andre i domain), spør etter riktig slag.
 `src/domain/ids.test.ts` viser det med typetester. Valgnøklene i planen (`PlanSelection`) er uendret.
+
+## 4. Feil har en kode, teksten står ett sted
+
+En regel som sier nei, gir en feilkode (`Feil` i `domain/result.ts`), ikke en tekst: `{ error: { kode: 'disk-ikke-plass' } }`,
+eller med tallene teksten trenger, `{ kode: 'tekstil-for-kort', min: 0.5 }`. `Result<T>` er enten det som ble bedt om,
+eller `{ error: Feil }`. Funksjonene som bare sier hvorfor noe ikke går (`doorBlocked`, `shelfFits`, `foilBlocked` …), gir
+`Feil | null`.
+
+Teksten brukeren leser, lages i `ui/feilTekster.ts` (`feilTekst`, og `withText` for et helt resultat). Typen krever en tekst
+for hver kode, og `ui/feilTekster.test.ts` sjekker at alle kan sies. Test en regel på koden; test teksten bare der ordlyden
+er poenget. Sammenlign aldri to feil med `===`: sammenlign `kode`.
+
+Ikke flyttet ennå: tekstene på plater som ikke tar print (`noPrint`, `noDecal` i `domain/plates.ts`) og tekstene ui-en
+lager selv.

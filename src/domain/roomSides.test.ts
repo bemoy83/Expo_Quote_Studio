@@ -28,7 +28,7 @@ const box = (x: number, y: number, w: number, d: number): Variant => ({
 /** The box made a room by a door in its front at q. */
 const room = (v: Variant, q: Point): Variant => {
   const r = placeTextileDoor(v, RULES, 'fr', q);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return closeRooms(v, r.v)!.v;
 };
 const runs = (v: Variant) => Object.fromEntries(freeTextiles(v).map((t) => [t.id, [t.from, t.to]]));
@@ -97,7 +97,7 @@ describe('Byggeregel R8, X22: grep på rom av tekstilvegger', () => {
     const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
     const c: Variant = { ...corner, textiles: [{ id: 'r', from: [2, 0], to: [2, 2] }, { id: 'f', from: [2, 2], to: [0, 2] }] };
     const r = placeTextileDoor(c, RULES, 'f', [1, 2]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const made = closeRooms(c, r.v)!.v;
     const rid = made.rooms[0].id;
     // Out past the stand wall: off the stand
@@ -122,7 +122,7 @@ describe('Byggeregel R8, X22: grep på rom av tekstilvegger', () => {
     const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
     const c: Variant = { ...corner, textiles: [{ id: 'r', from: [2, 0.04], to: [2, 2] }, { id: 'f', from: [2, 2], to: [0, 2] }] };
     const r = placeTextileDoor(c, RULES, 'f', [1, 2]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const made = closeRooms(c, r.v)!.v;
     expect(rooms(made)).toHaveLength(1);
     const off = moveRoomSides(made, RULES, made.rooms[0].id, [{ side: BACK, k: 0.5 }])!;
@@ -198,7 +198,7 @@ describe('Byggeregel R1, R4, R8: rom av systemvegger', () => {
     const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
     const walled: Variant = { ...corner, walls: [...corner.walls, { id: 'w1', from: [2, 0], to: [2, 2] }], textiles: [{ id: 'f', from: [2, 2], to: [0, 2] }] };
     const r = placeTextileDoor(walled, RULES, 'f', [1, 2]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const made = closeRooms(walled, r.v)!.v;
     const off = moveRoomSides(made, RULES, made.rooms[0].id, [{ side: BACK, k: 1 }])!;
     const fresh = freeTextiles(off).filter((t) => !freeTextiles(made).some((o) => o.id === t.id));
@@ -255,7 +255,7 @@ describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel (Bjørn 11.12.
     let v: Variant = { ...island, textiles: [{ id: 'L', from: [0, 3], to: [8, 3] }, { id: 'l', from: [2, 3], to: [2, 1] }, { id: 'b', from: [2, 1], to: [4, 1] }, { id: 'rr', from: [4, 1], to: [4, 3] }] };
     v = teeAt(teeAt(v, [2, 3]), [4, 3]);
     const r = placeTextileDoor(v, RULES, 'b', [3, 1]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     v = closeRooms(v, r.v)!.v;
     const slid = moveRoom(v, RULES, v.rooms[0].id, 1, 0)!;
     expect(outline(slid)).toEqual([[3, 1], [5, 1], [5, 3], [3, 3]]);

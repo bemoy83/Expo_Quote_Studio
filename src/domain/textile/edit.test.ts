@@ -12,13 +12,13 @@ import { freeTextiles, wallTextiles } from './mounts';
 const row = () => createVariant('A', { width: 8, depth: 6, type: 'row' });
 const free = (v: Variant, a: Point, b: Point) => {
   const r = addFreeTextile(v, RULES, a, b);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r;
 };
 /** One frame on the back wall and one on foot plates. */
 function both() {
   const w = addTextileSpan(row(), RULES, 'side-back', 1, 1, 2);
-  if ('error' in w) throw new Error(w.error);
+  if ('error' in w) throw new Error(w.error.kode);
   const f = free(w.v, [2, 3], [4, 3]);
   return { v: f.v, wall: w.id, feet: f.id };
 }

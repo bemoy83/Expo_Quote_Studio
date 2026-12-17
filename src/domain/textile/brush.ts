@@ -14,6 +14,7 @@ import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { minSpan, onSteps, STANDARD_STEP, type TextileStep } from './limits';
 import { dirOf, lengthOf, pointOut, r3 } from '../geom';
 import type { End } from '../ends';
+import { feil, type Feil } from '../result';
 
 const EPS = 1e-6;
 
@@ -44,7 +45,7 @@ export function planTextile(v: Variant, a: Point, b: Point, at: { x: number; y: 
   return best;
 }
 
-export type TextileResult = { v: Variant; mounted: { id: string } } | { v: Variant; free: { id: string } } | { error: string };
+export type TextileResult = { v: Variant; mounted: { id: string } } | { v: Variant; free: { id: string } } | { error: Feil };
 
 /**
  * Byggeregel X19, X9: a stroke along a wall that goes on past a free end of it. Drawn in whole metres (`gross`) that end
@@ -157,5 +158,5 @@ function longestFree(v: Variant, rules: Rules, a: Point, b: Point, standard: boo
 /** A click on a wall face: a mounted textile filling its free part. */
 export function fillFace(v: Variant, rules: Rules, wallId: string, s: FaceSide, t: number): TextileResult {
   const r = addTextile(v, rules, wallId, s, t);
-  return r ? { v: r.v, mounted: { id: r.id } } : { error: 'Ingen ledig veggflate her' };
+  return r ? { v: r.v, mounted: { id: r.id } } : { error: feil('tekstil-ingen-veggflate') };
 }

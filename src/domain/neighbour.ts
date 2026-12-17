@@ -151,8 +151,6 @@ export function whiteToNeighbour(v: Variant, rules: Rules): { v: Variant; faces:
 /** The neighbour distance as said in a hint or toast: «1 m». */
 export const neighbourDistance = (rules: Rules) => `${String(rules.neighbour.distance).replace('.', ',')} m`;
 
-export const neighbourPrint = (rules: Rules) => `Mot naboen: ingen print eller dekal nærmere standgrensen enn ${neighbourDistance(rules)}`;
-
 /**
  * Byggeregler V20, N1: the raised modules whose upper plate, in another colour than the organiser's (`neutralRal`), would
  * face a neighbour. A plate is coloured on both sides, so a second plate in the organiser's colour stands back to back

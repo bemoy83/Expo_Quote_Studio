@@ -13,7 +13,7 @@ const v0 = r.sketch.variants[0];
 
 describe('a counter moved against the back wall', () => {
   const c = podiumAt(v0, place, { product: '6571', stock: '6560' }, [1.5, 2.6]);
-  if ('error' in c) throw new Error(c.error);
+  if ('error' in c) throw new Error(c.error.kode);
   for (const y of [0.3, 0.26, 0.2]) {
     it(`dropped at ${y} lies against the wall's face, not in it`, () => {
       const v = moveObject(c.v, place, c.id, 1.5, y);
@@ -35,7 +35,7 @@ describe('a counter in the corner of a takdrager’s free post (Bjørn 16.11.202
   });
   it('a counter pushed into the corner stands clear of it, not over it', () => {
     const c = podiumAt(v0, place, { product: '6571', stock: '6560' }, [0.6, 3.6]);
-    if ('error' in c) throw new Error(c.error);
+    if ('error' in c) throw new Error(c.error.kode);
     const v = moveObject(c.v, place, c.id, 0.5, 3.75);
     expect(conflicts(v, place).has(c.id)).toBe(false);
     const b = objectBoxes(place, v.objects.find((x) => x.id === c.id)!)[0];

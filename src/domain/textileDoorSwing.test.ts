@@ -10,7 +10,7 @@ const base = createVariant('A', { width: 6, depth: 5, type: 'island' })
 const run = (y: number): Variant => ({ ...base, textiles: [{ id: 'f1', from: [1, y], to: [5, y] }] })
 const put = (v: Variant, aim: Point) => {
   const r = placeTextileDoor(v, RULES, 'f1', [2.5, v.textiles[0].from[1]], 'metre', aim)
-  if ('error' in r) throw new Error(r.error)
+  if ('error' in r) throw new Error(r.error.kode)
   return r
 }
 

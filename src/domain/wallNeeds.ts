@@ -4,6 +4,7 @@
 // V23). Every reader asks here whether a module takes the product, instead of asking whether the wall is a lav vegg.
 import { standardPost, RULES, type Rules } from '../rules/rules';
 import type { BuiltModule } from './walls';
+import { feil, type Feil } from './result';
 
 /** A product that stands on or in a wall module, and what it needs of it. */
 export type WallUse = 'beam' | 'door';
@@ -12,14 +13,14 @@ interface WallNeed {
   /** The shortest post (mm from its foot) the module may stand on. */
   minPost: (r: Rules) => number;
   /** Why not, as the user is told. */
-  why: string;
+  why: Feil;
 }
 
 export const WALL_NEEDS: Record<WallUse, WallNeed> = {
   // Byggeregel V23: the takdrager lies on the post top of a whole wall; over a lower wall it holds nothing
-  beam: { minPost: standardPost, why: 'Takdrager ligger på stolper i full høyde' },
+  beam: { minPost: standardPost, why: feil('drager-lav-vegg') },
   // Bjørn 7.12.2026: no door or curtain under 2540
-  door: { minPost: standardPost, why: 'Dører og forheng står ikke i lav vegg' },
+  door: { minPost: standardPost, why: feil('dør-lav-vegg') },
 };
 
 /** The post a module stands on, mm from its foot: a lav vegg's shorter one, else the standard (a raise is joined on). */

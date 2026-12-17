@@ -34,7 +34,7 @@ describe('the height grip', () => {
     const w = addTextileSpan(v0, RULES, 'side-back', 1, 1, 2)
     if (!w || 'error' in w) throw new Error('no frame')
     const f = addFreeTextile(w.v, RULES, [1, 4], [3, 4])
-    if ('error' in f) throw new Error(f.error)
+    if ('error' in f) throw new Error(f.error.kode)
     for (const id of [w.id, f.id]) {
       const [g] = heightGripsOf(f.v, { textileId: id })
       expect(g).toMatchObject({ on: { what: 'textile', id }, top: 2.54 })
@@ -47,9 +47,9 @@ describe('the height grip', () => {
   })
   it('frames joined in a 92LTX corner change height together (X7: only the same height is joined)', () => {
     const a = addFreeTextile(v0, RULES, [1, 4], [3, 4])
-    if ('error' in a) throw new Error(a.error)
+    if ('error' in a) throw new Error(a.error.kode)
     const b = addFreeTextile(a.v, RULES, [3, 4], [3, 5.5])
-    if ('error' in b) throw new Error(b.error)
+    if ('error' in b) throw new Error(b.error.kode)
     const next = dragHeight(b.v, { what: 'textile', id: a.id }, 3.6, false)
     expect(heightOf(next, { what: 'textile', id: b.id })).toBe(3.54)
     // Always 500 on the standard heights (Bjørn 5.12.2026), up to the tallest
@@ -117,10 +117,10 @@ describe('X14, X18: quick heights and the pen in its height', () => {
   it('the pen draws in its height, free and on a wall', () => {
     const v0 = createVariant('A', { width: 8, depth: 6, type: 'row' })
     const free = textileRun(v0, [1, 3], [3, 3], { x: 2, y: 3 }, { height: 3.54 })
-    if ('error' in free) throw new Error(free.error)
+    if ('error' in free) throw new Error(free.error.kode)
     expect(textileHeight(free.v.textiles.at(-1)!, RULES)).toBe(3.54)
     const plain = textileRun(v0, [1, 3], [3, 3], { x: 2, y: 3 }, {})
-    if ('error' in plain) throw new Error(plain.error)
+    if ('error' in plain) throw new Error(plain.error.kode)
     expect(plain.v.textiles.at(-1)!.height).toBeUndefined()
   })
 })

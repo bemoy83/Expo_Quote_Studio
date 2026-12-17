@@ -72,7 +72,7 @@ describe('Velg on the side of a chosen room (R8)', () => {
     ] }, () => 1);
     v = settle({ ...v, textiles: [...v.textiles, { id: 's', from: [0, 1], to: [1, 1] }, { id: 'd', from: [1, 1], to: [1, 0] }] }, () => 1);
     const r = placeTextileDoor(v, RULES, 'd', [1, 0.5], 'metre', [1.5, 0.5]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const after = settle(r.v, () => 1);
     return settle(closeRooms(v, after)?.v ?? after, () => 1);
   };

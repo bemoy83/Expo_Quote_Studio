@@ -13,6 +13,7 @@ import { printKept } from '../../fillKeeping'
 import { findMotif } from '../../motifs'
 import { PRINT } from '../drawerParts'
 import { pickOn, strokeAt, type PaintTool, type StrokePlate } from '../paintTools'
+import { feilTekst } from '../../feilTekster'
 
 export interface PaintDeps {
   v: Variant
@@ -55,7 +56,7 @@ export function wallPaint({ v, w, s, built, mods, motifs, tool, paintSel, motifS
       fill: (r) => paintWallFace(v, w.id, s, r),
       printSide: (m) => (fillPlates(v, rules, w, s).length ? (x) => printWall(x, rules, w.id, s, m, pm!.ratio) : 'Ingen plate på denne siden kan ha print'),
       // Print is laid per module: a part of a split module (V10) takes none yet
-      noPrint: () => (built.get(key)?.whole ? 'Delte plater kan ikke ha print ennå' : foilBlocked(v, rules, w.id, i, s, true)),
+      noPrint: () => (built.get(key)?.whole ? 'Delte plater kan ikke ha print ennå' : feilTekst(foilBlocked(v, rules, w.id, i, s, true))),
       printOne: (m, first) => {
         // A door: the brush prints the surface pressed, header or leaf
         if (door) return printDoorPart(v, rules, w.id, i, s, m, leaf ? 'leaf' : 'header') === v ? null : (x) => printDoorPart(x, rules, w.id, i, s, m, leaf ? 'leaf' : 'header')
@@ -84,7 +85,7 @@ export function wallPaint({ v, w, s, built, mods, motifs, tool, paintSel, motifS
   /** The upper felt of raised plate `i` for the stroke rule (V20): a surface of its own, colour and print. */
   const upper = (i: number, key: string): StrokePlate => ({
     ...plate(i, key, false),
-    noPrint: () => foilBlocked(v, rules, w.id, i, s, true, true),
+    noPrint: () => feilTekst(foilBlocked(v, rules, w.id, i, s, true, true)),
     printOne: (m, first) => {
       const cur = printsOn(v, w.id, s).find((f) => f.module === i && f.upper)
       if (!first && cur?.motif === m) return null

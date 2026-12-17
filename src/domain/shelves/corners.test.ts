@@ -11,13 +11,14 @@ import { cornerLayout, feltCorner, railAlong, railLengths, shelfBlocked } from '
 import { addShelf, addShelfRow, fitShelves, moveShelves } from './edit';
 import { addShelfToFace } from './fill';
 import { fitsIn, putShelf, shelfFaces, shelfFits, shelvesOf } from './model';
+import { feilTekst } from '../../ui/feilTekster';
 
 /** Row stand 6 × 3, walls drawn back, left, right: the back wall's felt 0 stands in the corner with the left wall's felt 0. */
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 /** A shelf in a felt that may take it, at `y`, stacked over those there. */
 const put = (v: Variant, wallId: string, module: number, s: 1 | -1, y: number) => {
   const why = shelfBlocked(v, wallId, module, s);
-  if (why || !fitsIn(v, RULES, wallId, module, s, y)) throw new Error(why ?? `no room at ${y}`);
+  if (why || !fitsIn(v, RULES, wallId, module, s, y)) throw new Error(why?.kode ?? `no room at ${y}`);
   return putShelf(v, RULES, wallId, module, s, y).v;
 };
 /** A shelf in the back wall's corner felt and in the left wall's, at the heights given. */
@@ -48,12 +49,12 @@ describe('where a corner shelf may stand (Byggeregler H6, H9)', () => {
 
   it('not where the other felt cannot carry the rail', () => {
     const v: Variant = withOpenings(row(), [{ id: 'o1', wallId: 'side-left', module: 0, product: DOOR }]);
-    expect(shelfBlocked(v, 'side-back', 0, 1)).toMatch(/01-skinne/);
+    expect(feilTekst(shelfBlocked(v, 'side-back', 0, 1))).toMatch(/01-skinne/);
   });
 
   it('not in a felt with a corner at both ends (later)', () => {
     const v = paintWalls(paintWalls(row(), [2, 0], [2, 1]), [3, 0], [3, 1]);
-    expect(shelfBlocked(v, 'side-back', 2, 1)).toMatch(/to hjørner/);
+    expect(feilTekst(shelfBlocked(v, 'side-back', 2, 1))).toMatch(/to hjørner/);
   });
 
   it('the shelves in the two corner felts keep the clear height across the corner, or meet (H9)', () => {
@@ -66,8 +67,8 @@ describe('where a corner shelf may stand (Byggeregler H6, H9)', () => {
 
   it('the pen, the row and the clean-up after an edit keep it too: one check, shelfFits (H5, H9)', () => {
     const v = corner([], [1.25]);
-    expect(shelfFits(v, RULES, 'side-back', 0, 1, 1.3)).toMatch(/hjørnet/);
-    expect(addShelf(v, RULES, 'side-back', 0, 1, 1.3)).toEqual({ error: expect.stringMatching(/hjørnet/) });
+    expect(feilTekst(shelfFits(v, RULES, 'side-back', 0, 1, 1.3))).toMatch(/hjørnet/);
+    expect(addShelf(v, RULES, 'side-back', 0, 1, 1.3)).toEqual({ error: { kode: 'hylle-for-nær-hjørne', lysmål: 100 } });
     expect(addShelfRow(v, RULES, 'side-back', 0, 2, 1, 1.3).ids).toHaveLength(2);
     expect(addShelf(v, RULES, 'side-back', 0, 1, 1.25)).toMatchObject({ existing: false });
     // Placed past the check (a wall drawn later makes the corner): the later of the two goes

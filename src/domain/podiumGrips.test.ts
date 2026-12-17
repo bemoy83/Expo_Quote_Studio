@@ -22,11 +22,11 @@ const side = (axis: 'x' | 'z', out: -1 | 1, at?: number) => (g: PodiumGrip) => g
 const corner = (x: -1 | 1, z: -1 | 1) => (g: PodiumGrip) => g.kind === 'corner' && g.x === x && g.z === z;
 /** Each section's size c/c, sorted. */
 const cells = (r: ReturnType<typeof drag>) => {
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.o.sections!.map((s) => [s.x[1] - s.x[0], s.z[1] - s.z[0]]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
 };
 const outer = (r: ReturnType<typeof drag>) => {
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return [podiumSize(r.o).length, podiumSize(r.o).depth];
 };
 
@@ -57,7 +57,7 @@ describe('grips on a chosen counter (K14)', () => {
 
   it('keeps the other sides where they are', () => {
     const r = drag(one, side('z', -1), 0, -500);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(r.o.y).toBe(2.25);
     expect(r.o.y + r.o.sections![0].z[1] / 1000).toBe(2.75);
   });
@@ -91,11 +91,11 @@ describe('grips on a chosen counter (K14)', () => {
   it('refuses a part left loose, the counter over itself, and no room', () => {
     // An H: taking the bar away leaves the two legs apart
     const h = at([sec(-750, -250, -750, 750), sec(250, 750, -750, 750), sec(-250, 250, -250, 250)]);
-    expect(drag(h, side('z', -1, -250), 0, 500)).toMatchObject({ error: 'En del ville stått løst' });
+    expect(drag(h, side('z', -1, -250), 0, 500)).toMatchObject({ error: { kode: 'disk-del-løs' } });
     // A U: the inside of one arm moved out across the gap onto the other
     const u = at([sec(-750, -250, -500, 500), sec(250, 750, -500, 500), sec(-250, 250, 0, 500)]);
-    expect(drag(u, side('x', 1, -250), 1000, 0)).toMatchObject({ error: 'Disken kan ikke gå over seg selv' });
-    expect(drag(one, side('x', 1), 3000, 0)).toMatchObject({ error: 'Ikke plass til disken her' });
+    expect(drag(u, side('x', 1, -250), 1000, 0)).toMatchObject({ error: { kode: 'disk-over-seg-selv' } });
+    expect(drag(one, side('x', 1), 3000, 0)).toMatchObject({ error: { kode: 'disk-ikke-plass' } });
   });
 
   it('works the same on a turned counter', () => {

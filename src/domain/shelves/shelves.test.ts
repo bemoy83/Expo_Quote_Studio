@@ -16,15 +16,16 @@ import type { Point, Variant } from '../types';
 import { createVariant } from '../variant';
 import { builtModules } from '../walls';
 import { wallTextiles } from '../textile/mounts';
+import { feilTekst } from '../../ui/feilTekster';
 
 /** Row stand 6 × 3: back wall from (0,0) to (6,0), its face toward the stand is 1; side walls in both corners. A door
  *  in each side wall's corner module closes the corners: the back wall's felts 0 and 5 cannot take a shelf (the side
  *  wall cannot carry the 01 rail, Byggeregel H9). Corner shelves themselves: corners.test.ts. */
 const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
-const ok = <T,>(r: T | { error: string }): T => {
-  if (typeof r === 'object' && r && 'error' in r) throw new Error(r.error);
-  return r as T;
+const ok = <T,>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
+  if (typeof r === 'object' && r && 'error' in r) throw new Error(JSON.stringify(r.error));
+  return r as Exclude<T, { error: unknown }>;
 };
 const door = (v: Variant, a: Point, b: Point): Variant => {
   const m = builtModules(v).find((x) => x.key === moduleKey(a, b))!;
@@ -38,8 +39,8 @@ describe('where a shelf may stand (Byggeregel H6)', () => {
 
   it('in a corner only where the other wall can carry the 01 rail (Byggeregel H9)', () => {
     expect(shelfBlocked(open(), 'side-back', 0, 1)).toBeNull();
-    expect(shelfBlocked(row(), 'side-back', 0, 1)).toMatch(/01-skinne/);
-    expect(shelfBlocked(row(), 'side-back', 5, 1)).toMatch(/01-skinne/);
+    expect(feilTekst(shelfBlocked(row(), 'side-back', 0, 1))).toMatch(/01-skinne/);
+    expect(feilTekst(shelfBlocked(row(), 'side-back', 5, 1))).toMatch(/01-skinne/);
   });
 
   it('a T is two inner corners: open on both sides of the wall leaving it (Byggeregel H9)', () => {
@@ -48,7 +49,7 @@ describe('where a shelf may stand (Byggeregel H6)', () => {
   });
 
   it('not on the outside of a stand wall', () => {
-    expect(shelfBlocked(row(), 'side-back', 2, -1)).toMatch(/siden/);
+    expect(feilTekst(shelfBlocked(row(), 'side-back', 2, -1))).toMatch(/siden/);
   });
 
   it('not in a door module', () => {
@@ -56,14 +57,14 @@ describe('where a shelf may stand (Byggeregel H6)', () => {
     const inner = v.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
     const d = door(v, [2, 2], [3, 2]);
     const m = builtModules(d).find((x) => x.key === moduleKey([2, 2], [3, 2]))!;
-    expect(shelfBlocked(d, inner.id, m.index, 1)).toMatch(/åpning/);
+    expect(feilTekst(shelfBlocked(d, inner.id, m.index, 1))).toMatch(/åpning/);
   });
 
   it('not where a textile wall covers the felt or holds the post', () => {
     // The textile fills the whole back wall: every felt is covered
     const v = addTextile(row(), RULES, 'side-back', 1, 2)!.v;
     expect(wallTextiles(v)[0]).toMatchObject({ from: 0, width: 6 });
-    for (let m = 0; m < 6; m++) expect(shelfBlocked(v, 'side-back', m, 1)).toMatch(/Tekstil|01-skinne/);
+    for (let m = 0; m < 6; m++) expect(feilTekst(shelfBlocked(v, 'side-back', m, 1))).toMatch(/Tekstil|01-skinne/);
   });
 });
 

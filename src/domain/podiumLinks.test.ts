@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES } from '../rules/rules';
 import type { PlaceContext } from './objects';
 import { counterBuildOf } from './counterShape';
-import { breakJoint, fusedBeside, fusePodiums, NOT_ALONE, podiumJoints, podiumLinks, snapBeside } from './podiumLinks';
+import { breakJoint, fusedBeside, fusePodiums, podiumJoints, podiumLinks, snapBeside } from './podiumLinks';
 import { drawPodium, dragLike, podiumAt, podiumSize, startDrag, type PodiumDraw } from './podiums';
 import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { createVariant } from './variant';
@@ -12,9 +12,9 @@ const ctx: PlaceContext = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, 
 const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000): CounterSection => ({ x: [x0, x1], z: [z0, z1], h });
 const base = { ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [] };
 const vOf = (...objects: PlacedObject[]): Variant => ({ ...base, objects });
-const ok = <T extends object>(r: T | { error: string }): T => {
-  if ('error' in r) throw new Error(r.error);
-  return r;
+const ok = <T extends object>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
+  if ('error' in r) throw new Error(JSON.stringify(r.error));
+  return r as Exclude<T, { error: unknown }>;
 };
 const outer = (o: PlacedObject) => [podiumSize(o).length, podiumSize(o).depth];
 
@@ -84,13 +84,13 @@ describe('joints and links (K15)', () => {
     expect(ok(breakJoint(vOf(ell), ctx, 'a', j)).v.objects).toHaveLength(2);
     // The short leg's joint has the square on both sides of it: not alone
     const k = podiumJoints(ell.sections!).find((x) => x.axis === 'z')!;
-    expect(breakJoint(vOf(ell), ctx, 'a', k)).toEqual({ error: NOT_ALONE });
+    expect(breakJoint(vOf(ell), ctx, 'a', k)).toEqual({ error: { kode: 'skjøt-ikke-alene' } });
   });
 
   it('a joint that does not part the counter alone is refused', () => {
     const t = { ...a, sections: [sec(-500, 500, -500, 0), sec(-500, 0, 0, 500), sec(0, 500, 0, 500)] };
     const j = podiumJoints(t.sections!).find((x) => x.axis === 'x')!;
-    expect(breakJoint(vOf(t), ctx, 'a', j)).toEqual({ error: NOT_ALONE });
+    expect(breakJoint(vOf(t), ctx, 'a', j)).toEqual({ error: { kode: 'skjøt-ikke-alene' } });
   });
 
   it('the chosen counter shows a link in the middle of each joint', () => {
@@ -102,7 +102,7 @@ describe('a Disk drawn beside a counter becomes part of it (K15, K22, Bjørn 16.
   const stand = (x: number) => ({ kind: 'podium' as const, id: 'a', product: 'P', x, y: 2.5, rot: 0, sections: [{ ...sec(-500, 500, -250, 250), shelves: [750] }] }) as PlacedObject;
   const v = vOf(stand(1.5));
   const got = (r: PodiumDraw) => {
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r;
   };
   const click = (x: number) => fusedBeside(v, ctx, podiumAt(v, ctx, { product: 'P', stock: '6560' }, [x, 2.5]));

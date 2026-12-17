@@ -63,7 +63,7 @@ describe('Byggeregel X23: stolpe 194', () => {
     // The door closes the left lager's front: its jamb at (2, 2) is the corner of the middle wall and the right front
     const gap = textileDoorGap(v, RULES, { x: 1.5, y: 2.2 })!;
     const g = placeTextileDoor(v, RULES, gap.id, [1.5, 2], 'metre');
-    if ('error' in g) throw new Error(g.error);
+    if ('error' in g) throw new Error(g.error.kode);
     const [d] = textileDoors(g.v);
     expect([d.a, d.b].map((p) => p[0]).sort()).toEqual([1.02, 1.98]);
     // The jamb's 194, the T of the back walls at (2, 1), always on a 194 (three ends, Bjørn 9.12.2026), and the door's
@@ -78,7 +78,7 @@ describe('Byggeregel X23: T og kryss på 194', () => {
   const line: Variant = { ...base, textiles: [{ id: 'a', from: [1, 2], to: [5, 2] }] };
   it('a run drawn to the middle of another makes a T: the one passing through is split, a 194 at the point', () => {
     const r = addFreeTextile(line, RULES, [3, 4], [3, 2]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const ends = r.v.textiles.map((t) => [t.id, t.from, t.to, t.posts]);
     expect(ends).toEqual([
       ['a', [1, 2], [3, 2], ['to']],
@@ -94,15 +94,15 @@ describe('Byggeregel X23: T og kryss på 194', () => {
   });
   it('a run crossing another makes a cross: both split, four ends on one 194', () => {
     const r = addFreeTextile(line, RULES, [3, 0], [3, 4]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(r.v.textiles).toHaveLength(4);
     expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4, forced: 'tee' }]);
   });
   it('drawn on in line from the T, it stays apart from the run across the post', () => {
     const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
-    if ('error' in t) throw new Error(t.error);
+    if ('error' in t) throw new Error(t.error.kode);
     const r = addFreeTextile(t.v, RULES, [3, 2], [3, 0]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect([...textilePosts(r.v).values()]).toEqual([{ p: [3, 2], ends: 4, forced: 'tee' }]);
   });
 });
@@ -111,7 +111,7 @@ describe('Byggeregel X23: T tatt bort', () => {
   it('erasing the run of a T joins the two in line into one again, without a post', () => {
     const line: Variant = { ...base, textiles: [{ id: 'a', from: [1, 2], to: [5, 2] }] };
     const t = addFreeTextile(line, RULES, [3, 4], [3, 2]);
-    if ('error' in t) throw new Error(t.error);
+    if ('error' in t) throw new Error(t.error.kode);
     expect(freeCorners(t.v)[0]).toMatchObject({ post: true, forced: 'tee' });
     const back = removeTextile(t.v, t.id);
     expect(back.textiles).toEqual([{ id: 'a', from: [1, 2], to: [5, 2] }]);
@@ -122,7 +122,7 @@ describe('Byggeregel X23: T tatt bort', () => {
     const end = textileDoorEnd(v, { x: 3.5, y: 2.1 })!;
     expect(end.id).toBe('end:w:to:0');
     const g = placeTextileDoor(v, RULES, end.id, [3.5, 2.5], 'metre');
-    if ('error' in g) throw new Error(g.error);
+    if ('error' in g) throw new Error(g.error.kode);
     const [d] = textileDoors(g.v);
     expect(d.own).toEqual([[4, 2]]);
     const res = run(g.v);

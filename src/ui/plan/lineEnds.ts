@@ -14,6 +14,7 @@ import { stretchFrame } from '../../domain/textile/inFrame'
 import type { TextileStep } from '../../domain/textile/limits'
 import { rules } from '../env'
 import type { End, Segment } from '../../domain/ends'
+import { withText } from '../feilTekster'
 
 /** A kind of line with end grips. */
 export interface LineEnds {
@@ -67,7 +68,7 @@ export const LINE_ENDS = {
     },
     fine: TEXTILE_UNIT,
     free: true,
-    stretch: (v, id, end, d, how) => result(stretchFreeTextile(v, rules, id, end, d, how === 'standard' ? 'standard' : 'free')),
+    stretch: (v, id, end, d, how) => result(withText(stretchFreeTextile(v, rules, id, end, d, how === 'standard' ? 'standard' : 'free'))),
     no: '',
     hint: `Dra for å forlenge eller korte tekstilveggen · ${TEXTILE_STEPS}`,
   },
@@ -77,7 +78,7 @@ export const LINE_ENDS = {
     ends: both,
     fine: TEXTILE_UNIT,
     free: true,
-    stretch: (v, id, end, d, how) => result(stretchFrame(v, rules, id, end, d, how)),
+    stretch: (v, id, end, d, how) => result(withText(stretchFrame(v, rules, id, end, d, how))),
     no: '',
     hint: `Dra for å forlenge eller korte rammen · inn i hjørnet gir 92LTX · ${TEXTILE_STEPS}`,
   },

@@ -12,7 +12,7 @@ const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
 const wall: Variant = { ...base, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2], a: { motif: 'm1' } }] };
 const door = (): Variant => {
   const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2.1], 'metre');
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 const faces = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).production.doors[0].faces.map((f) => [f.pos, f.fill, f.motif]);

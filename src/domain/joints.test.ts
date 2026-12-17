@@ -12,7 +12,7 @@ const row = () => createVariant('A', { width: 8, depth: 6, type: 'row' });
 const inner = (v: Variant) => v.walls.filter((w) => !w.id.startsWith('side'));
 const free = (v: Variant, a: Point, b: Point) => {
   const r = addFreeTextile(v, RULES, a, b);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 const runs = (v: Variant) => freeTextiles(v).map((t) => [t.from, t.to]);

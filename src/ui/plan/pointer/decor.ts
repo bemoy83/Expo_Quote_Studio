@@ -14,6 +14,7 @@ import type { PlanHits } from './hits'
 import type { P, PointerCtx } from './types'
 import { seenFaces, updateFace } from '../../../domain/textile/edit'
 import { onCounterOf } from '../../../domain/textile/mounts'
+import { feilTekst, withText } from '../../feilTekster'
 
 export const ratioOf = (motifs: Motif[] | undefined) => (id: string) => findMotif(motifs, id)?.ratio ?? 1
 
@@ -40,9 +41,9 @@ export const TEXTILE_NOT = 'Bytt til Tekstil for å trykke en tekstilvegg'
  *  does nothing (as a palette colour, PR #162). */
 export function feltDecor(v: Variant, h: FaceHit, pen: MotifPen, ratio: number): { v: Variant } | { error: string } {
   if (textileAt(v, h.w.id, h.s, h.t)) return { error: TEXTILE_NOT }
-  if (pen.pen !== 'print') return addFoil(v, rules, h.w.id, h.module, h.s, pen.motif, ratio)
+  if (pen.pen !== 'print') return withText(addFoil(v, rules, h.w.id, h.module, h.s, pen.motif, ratio))
   const why = foilBlocked(v, rules, h.w.id, h.module, h.s, true)
-  if (why) return { error: why }
+  if (why) return { error: feilTekst(why) }
   if (printsOn(v, h.w.id, h.s).some((f) => f.module === h.module && !f.upper && f.motif === pen.motif && !f.run)) return { v }
   return { v: printPlate(v, rules, h.w.id, h.module, h.s, pen.motif) }
 }

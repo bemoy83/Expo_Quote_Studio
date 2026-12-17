@@ -20,13 +20,14 @@ import { builtModules } from '../domain/walls';
 import type { Point, StandWallTerms, Variant } from '../domain/types';
 import { createVariant, fillFloor } from '../domain/variant';
 import { RULES } from '../rules/rules';
+import type { Feil } from '../domain/result';
 import { straightCounter } from './counterSections';
 
 export const EXH: StandWallTerms = { payer: 'utstiller', ral: '9010' };
 export const ORG: StandWallTerms = { payer: 'arrangør', ral: '9010' };
-const ok = <T>(r: T | { error: string } | null, what: string): T => {
-  if (r == null || (typeof r === 'object' && 'error' in (r as object))) throw new Error(`${what}: ${r ? (r as { error: string }).error : 'null'}`);
-  return r as T;
+const ok = <T extends object>(r: T | { error: Feil } | null, what: string): T => {
+  if (r == null || 'error' in r) throw new Error(`${what}: ${r ? JSON.stringify(r.error) : 'null'}`);
+  return r;
 };
 const free = (v: Variant, a: Point, b: Point) => ok(addFreeTextile(v, RULES, a, b), `free ${a}-${b}`).v;
 const wallId = (v: Variant, a: Point, b: Point) =>

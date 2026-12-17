@@ -8,6 +8,7 @@ import { dropObject } from '../../drag'
 import { placedBy } from '../../tools'
 import type { DragHandlers, P, PointerCtx } from './types'
 import { isPodium } from '../../../domain/types'
+import { feilTekst } from '../../feilTekster'
 
 /** A click with the object pen: place the product here. */
 export function objectClick(c: PointerCtx, q: P) {
@@ -44,7 +45,7 @@ export const object: DragHandlers<'object'> = {
         c.onEdit(() => r.v, false)
         return c.onSelect({ objectId: r.id })
       }
-      c.onToast(r.error)
+      c.onToast(feilTekst(r.error))
     }
     const settled = settleObject(c.v, place, d.id, d.start)
     const near = settled.ok ? nearSet(settled.v, place, d.id) : undefined

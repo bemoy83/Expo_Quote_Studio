@@ -9,6 +9,7 @@ import { createVariant } from './variant';
 import { RULES } from '../rules/rules';
 import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { stockOf } from './podiumStock';
+import { feilTekst } from '../ui/feilTekster';
 
 const ctx: PlaceContext = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, h: 1.04 }), swings: () => false, isCounter: () => true };
 const base: Variant = { ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [] };
@@ -99,12 +100,12 @@ describe('tight build (K11)', () => {
 describe('the pen (PR 1)', () => {
   const at = (q: [number, number], v = base) => {
     const r = podiumAt(v, ctx, pen, q);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r.o;
   };
   const drawn = (start: Podium, q: [number, number], v = base) => {
     const r = drawPodium(v, ctx, startDrag(start, [start.x, start.y], false), q);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r.o;
   };
   const size = (o: PlacedObject) => {
@@ -152,9 +153,9 @@ describe('the pen (PR 1)', () => {
 
   it('is refused where it has no room, with the reason', () => {
     const one = podiumAt(base, ctx, pen, [3, 2]);
-    if ('error' in one) throw new Error(one.error);
+    if ('error' in one) throw new Error(one.error.kode);
     const r = drawPodium(one.v, ctx, startDrag(at([1, 2], one.v), [1, 2], false), [3, 2]);
-    expect('error' in r && r.error).toBe('Ikke plass til disken her');
+    expect('error' in r && feilTekst(r.error)).toBe('Ikke plass til disken her');
   });
 
   it('a drag without Shift follows the reference: past an edge whole steps of 500, inside nothing changes', () => {
@@ -169,23 +170,23 @@ describe('Shift: the pen shows and draws in 250 (Bjørn 14.11.2026)', () => {
   // With Shift the section shown is 250 × 250 round (2, 2): what a press there and a move (mm) gives, c/c
   const fineStart = (() => {
     const r = podiumAt(base, ctx, pen, [2, 2], true);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r.o;
   })();
   const start = (() => {
     const r = podiumAt(base, ctx, pen, [2, 2]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r.o;
   })();
   const cc = (d: PodiumDrag, q: [number, number]) => {
     const r = drawPodium(base, ctx, d, q);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const s = podiumSize(r.o);
     return [s.length - 20, s.depth - 20];
   };
   const left = (d: PodiumDrag, q: [number, number]) => {
     const r = drawPodium(base, ctx, d, q);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return Math.round(Math.min(...objectBoxes(ctx, r.o).map((b) => b.x0)) * 1000) + 10;
   };
   const press = (dx: number, dy: number) => startDrag(fineStart, [2 + dx / 1000, 2 + dy / 1000], true);
@@ -229,7 +230,7 @@ describe('påbygg (PR 3)', () => {
   const counter: Podium = { kind: 'podium' as const, id: 'i1', product: 'P', x: 3, y: 2.5, rot: 0, ral: '3002', sections: [sec(-750, 250, -500, 500), sec(250, 750, -500, 500)] };
   const v: Variant = { ...base, objects: [counter] };
   const ok = (r: PodiumDraw) => {
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r;
   };
   const outer = (o: PlacedObject) => [podiumSize(o).length, podiumSize(o).depth];
@@ -288,12 +289,12 @@ describe('påbygg (PR 3)', () => {
     // An L: the pointer just below the bottom of its long leg, by the short one, would stick 250 into it
     const ell: PlacedObject = { ...counter, x: 3, y: 2, sections: [sec(-500, 500, -500, 0), sec(-500, 0, 0, 500)] };
     const r = podiumAt({ ...base, objects: [ell] }, ctx, pen, [2.8, 2.02]);
-    expect(r).toMatchObject({ error: 'Disken kan ikke gå over seg selv' });
+    expect(r).toMatchObject({ error: { kode: 'disk-over-seg-selv' } });
   });
 
   it('is refused where it has no room', () => {
     const edge = { ...counter, x: 5.2 };
-    expect(podiumAt({ ...base, objects: [edge] }, ctx, pen, [6, 2.5])).toMatchObject({ error: 'Ikke plass til disken her' });
+    expect(podiumAt({ ...base, objects: [edge] }, ctx, pen, [6, 2.5])).toMatchObject({ error: { kode: 'disk-ikke-plass' } });
   });
 
   it('a drag grows it away from the counter; the edge against it stays wherever it is pressed', () => {
@@ -316,7 +317,7 @@ describe('påbygg (PR 3)', () => {
     const r = ok(podiumAt(v, ctx, pen, [3.9, 3.11]));
     expect(added(r.o)[0][0]).toEqual([3500, 4000]);
     const d = rebaseDrag(startDrag(r.cell, [3.52, 3.4], false, r.onto), [3.52, 3.4], true);
-    expect(drawPodium(v, ctx, d, [3.77, 3.4])).toMatchObject({ error: 'En del ville stått løst' });
+    expect(drawPodium(v, ctx, d, [3.77, 3.4])).toMatchObject({ error: { kode: 'disk-del-løs' } });
   });
 
   it('works the same on a turned counter', () => {
@@ -334,12 +335,12 @@ describe('Disk in hand draws a disk built as 6560 (K22, Bjørn 16.11.2026)', () 
   const disk = { product: 'P', stock: '6560' };
   const start = (turn = 0) => {
     const r = podiumAt(base, ctx, { ...disk, turn }, [3, 2]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r.o;
   };
   const drag = (o: Podium, q: [number, number]) => {
     const r = drawPodium(base, ctx, startDrag(o, [o.x, o.y], true, undefined, dragLike('6560')), q);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r.o;
   };
 
@@ -377,10 +378,10 @@ describe('node lines on whole 5 cm (K10, Bjørn 16.11.2026)', () => {
   };
   it('a click puts them on 5 cm; against the stand edge it stays flush', () => {
     const r = podiumAt(base, ctx, { product: 'P', stock: '6560' }, [2.013, 2.537]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(nodes(r.o).map((n) => n % 50)).toEqual([0, 0]);
     const e = podiumAt(base, ctx, { product: 'P', stock: '6560' }, [2.013, 0.3]);
-    if ('error' in e) throw new Error(e.error);
+    if ('error' in e) throw new Error(e.error.kode);
     expect(Math.min(...objectBoxes(ctx, e.o).map((x) => x.y0))).toBeCloseTo(0);
   });
 

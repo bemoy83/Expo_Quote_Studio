@@ -5,6 +5,7 @@ import { GRIP_MOVE } from '../../../domain/grips'
 import { place } from '../../env'
 import type { Drag, DragHandlers, P, PointerCtx } from './types'
 import { goneFrom } from './moved'
+import { feilTekst } from '../../feilTekster'
 
 /** A press on a link of the chosen counter, if there is one under q. */
 export function startPodiumLink(c: Pick<PointerCtx, 'hits'>, q: P): Drag | null {
@@ -20,7 +21,7 @@ export const podiumLink: DragHandlers<'podiumLink'> = {
     if (d.moved) return
     const l = d.link
     const r = l.kind === 'joint' ? breakJoint(c.v, place, d.id, l.joint) : fusePodiums(c.v, place, d.id, l.id)
-    if ('error' in r) return c.onToast(r.error)
+    if ('error' in r) return c.onToast(feilTekst(r.error))
     c.onEdit(() => r.v)
     c.onSelect({ objectId: d.id })
   },

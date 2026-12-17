@@ -103,7 +103,7 @@ describe('a textile frame measured as the calc built it (Bjørn 16.12.2026)', ()
     const strokes: [Point, Point][] = [[[0, 0], [0, 3]], [[0, 0], [2, 0]], [[MOUNT_OFFSET, 1], [1.2, 1]]]
     for (const [a, b] of strokes) {
       const r = drawTextile(v, RULES, a, b, { x: a[0] + 0.2, y: a[1] + 0.5 }, 'metre')
-      if ('error' in r) throw new Error(r.error)
+      if ('error' in r) throw new Error(r.error.kode)
       v = settle(r.v, () => 0)
     }
     return v

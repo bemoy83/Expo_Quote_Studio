@@ -5,7 +5,7 @@ import { moduleKey, offsetAlong, pointAlong, wallLength, type Module } from '../
 // The drawing grid, 250 (Byggeregel D8); domain/grid's CELL is the floor's 500
 import { CELL } from '../../../domain/outline'
 import { doorBlocked } from '../../../domain/walls'
-import { clearSwing, clearTextileSwing, DOOR_NO_SWING, flipHinge, flipSwing, openingById, openingPose, placeOpening, removeOpening, swingBlocked } from '../../../domain/doors'
+import { clearSwing, clearTextileSwing, flipHinge, flipSwing, openingById, openingPose, placeOpening, removeOpening, swingBlocked } from '../../../domain/doors'
 import { builtModules } from '../../../domain/walls'
 import { distToSegment } from '../geometry'
 import { floorBoxes, productOf, rules } from '../../env'
@@ -17,6 +17,8 @@ import type { TextileStep } from '../../../domain/textile/limits'
 import { nearestEdge } from '../geometry'
 import { dot } from '../../../domain/geom'
 import type { P, PointerCtx } from './types'
+import { feilTekst } from '../../feilTekster'
+import { feil } from '../../../domain/result'
 
 /** The wall module or empty stand edge the pen would act on. With `fine` (Shift or «Fin») on a wall: the 1000 module
  *  centred on the pointer in 250 steps along the wall, off its modules too (Byggeregel D8). */
@@ -86,7 +88,7 @@ export function moveFlexDoor(v: Variant, id: string, q: P, fine: boolean): { v: 
   if (flip.side) out = flipSwing(out, id)
   if (flip.hinge) out = flipHinge(out, id)
   const clear = clearSwing(out, e.key, floorBoxes)
-  return clear ? { v: clear, a: e.a, b: e.b } : { error: DOOR_NO_SWING }
+  return clear ? { v: clear, a: e.a, b: e.b } : { error: feilTekst(feil('dør-slagrom')) }
 }
 
 const NO_FLEX_DOOR = 'Døren kan ikke stå der'
@@ -121,7 +123,7 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
   const t = textileDoorRun({ v: rest, brush: { kind: 'textileDoor' } }, q, step)
   if (!t) return { error: NO_TEXTILE_DOOR }
   const r = placeTextileDoor(rest, rules, t.id, [q.x, q.y], step)
-  if ('error' in r) return r
+  if ('error' in r) return { error: feilTekst(r.error) }
   const n = textileDoors(r.v).find((x) => x.id === r.door)
   if (!n) return { error: NO_TEXTILE_DOOR }
   // The same side and hinge end in the plan as before
@@ -137,7 +139,7 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
   const kept = { ...rec, ...own, id }
   out = { ...out, textileDoors: out.textileDoors!.map((x) => (x.id === r.door ? kept : x)) }
   const clear = clearTextileSwing(out, id, floorBoxes)
-  return clear ? { v: clear, door: id, a: r.a, b: r.b } : { error: DOOR_NO_SWING }
+  return clear ? { v: clear, door: id, a: r.a, b: r.b } : { error: feilTekst(feil('dør-slagrom')) }
 }
 
 const NO_TEXTILE_DOOR = 'Døren kan ikke stå der'
@@ -163,13 +165,13 @@ export function textileDoorAt(c: PointerCtx, id: string, q: P, step: TextileStep
 
 /** Byggeregel X21 with D7: the textile door put in run `id` at q, turned toward `aim`, then to the side with 1 m² free
  *  floor if its own has none (the same rule as a Flex door, placeOpening); refused when neither side has. */
-export function placeTextileDoorClear(v: Variant, id: string, q: P, step: TextileStep, aim: P | null, height?: number) {
+export function placeTextileDoorClear(v: Variant, id: string, q: P, step: TextileStep, aim: P | null, height?: number): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
   const r = placeTextileDoor(v, rules, id, [q.x, q.y], step, aim && [aim.x, aim.y])
-  if ('error' in r) return r
+  if ('error' in r) return { error: feilTekst(r.error) }
   // Alone on the floor it takes the pen's height (Bjørn 16.12.2026); in or out from a wall it took the wall's
   const alone = height !== undefined && !textileDoors(r.v).find((x) => x.id === r.door)?.jambs.length
   const clear = clearTextileSwing(alone ? setTextileDoorHeight(r.v, rules, r.door, height) : r.v, r.door, floorBoxes)
-  return clear ? { ...r, v: clear } : { error: DOOR_NO_SWING }
+  return clear ? { ...r, v: clear } : { error: feilTekst(feil('dør-slagrom')) }
 }
 
 /** Put the pen's door or curtain in module e, a door turned toward the pointer at q (null: the defaults). */
@@ -179,6 +181,6 @@ export function openingAt(c: PointerCtx, e: Module, q: P | null) {
   const { product, ral, fabric } = brush
   // A door also needs 1 m² free floor on a side it can swing to (Byggeregel D7)
   const why = doorBlocked(c.v, e.a, e.b) ?? (isDoor(product) ? swingBlocked(c.v, e.a, e.b, floorBoxes) : null)
-  if (why) return c.onToast(why)
+  if (why) return c.onToast(feilTekst(why))
   c.onEdit((x) => placeOpening(x, e.a, e.b, product, isDoor(product), q, { ral, fabric, floor: floorBoxes }))
 }

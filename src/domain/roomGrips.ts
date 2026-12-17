@@ -17,8 +17,6 @@ const FREE = 0.01;
  *  too (its walls are free lengths, X22). */
 const roomGripStep = (at: RoomAt, fine: boolean, free: boolean) => (free && roomProfile(at) === 'textile' ? FREE : fine ? CELL : 1);
 
-export const ROOM_NO_ROOM = 'Rommet får ikke plass slik';
-
 /** The room `id` with `grip` dragged from p0 to q: the sketch after, `still` when not moved at all, or null when it
  *  cannot go even a step. */
 export function gripRoom(v: Variant, rules: Rules, id: string, grip: AreaGrip, p0: Point, q: Point, fine: boolean, free: boolean): Variant | 'still' | null {

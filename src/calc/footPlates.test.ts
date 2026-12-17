@@ -16,7 +16,7 @@ import { footClashes, newFootClash } from './footPlates';
 const row = () => createVariant('A', { width: 8, depth: 6, type: 'row' });
 const free = (v: Variant, a: Point, b: Point) => {
   const r = addFreeTextile(v, RULES, a, b);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 const floor = (v: Variant) => calcContext(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }, DEFAULT_PRICING).floor;

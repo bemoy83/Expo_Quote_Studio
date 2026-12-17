@@ -17,6 +17,7 @@ import type { FaceSide } from '../../../domain/faces'
 import { moduleAt, moduleCount } from '../../../domain/grid'
 import type { Shelf, Variant, Wall } from '../../../domain/types'
 import { rules } from '../../env'
+import { feilTekst } from '../../feilTekster'
 
 /** Screen pixels dragged up (with Shift) for each more shelf in the felt. */
 const STACK_PX = 40
@@ -39,7 +40,9 @@ interface Aim {
   hit?: string
 }
 
-export interface Stroke extends BrushResult {
+export interface Stroke extends Omit<BrushResult, 'out'> {
+  /** The felts in the stroke that got none, with why. */
+  out: { module: number; why: string }[]
   /** Where the pill goes: the new shelf's height, or the top of the stacked felt. */
   y: number
   m0: number
@@ -60,21 +63,21 @@ function strokeOf(v: Variant, w: Wall, s: FaceSide, a: Aim): Stroke {
   if (!a.stack) {
     const y = brushHeight(v, rules, w.id, s, a.m0, a.m1, a.raw)
     const r = paintShelves(v, rules, w.id, s, a.m0, a.m1, y)
-    return { ...base, ...r, y, label: r.ids.length > 1 ? `${r.ids.length} × ${mm(y)}` : mm(y) }
+    return { ...base, ...r, out: r.out.map((x) => ({ ...x, why: feilTekst(x.why) })), y, label: r.ids.length > 1 ? `${r.ids.length} × ${mm(y)}` : mm(y) }
   }
   const n = Math.max(1, 1 + Math.floor(a.up / STACK_PX))
   const st = stackFelt(v, rules, w.id, s, a.m0, n)
   const sp = spreadFelt(st.v, rules, w.id, s, a.m0, a.m0, a.m1)
   const stack = shelvesIn(st.v, w.id, a.m0, s)
   const felts = new Set(shelvesOn(sp.v, w.id, s).filter((x) => sp.ids.includes(x.id)).map((x) => x.module)).size + 1
-  const out = [...(st.ids.length ? [] : [{ module: a.m0, why: st.full ?? 'Ingen plass til flere hyller i feltet' }]), ...sp.out]
+  const out = [...(st.ids.length ? [] : [{ module: a.m0, why: feilTekst(st.full) ?? 'Ingen plass til flere hyller i feltet' }]), ...sp.out.map((x) => ({ ...x, why: feilTekst(x.why) }))]
   const k = stack.length
   return {
     ...base,
     v: sp.v,
     ids: [...st.ids, ...sp.ids],
     out,
-    full: st.full,
+    full: feilTekst(st.full) ?? undefined,
     y: stack.length ? stack[stack.length - 1].y : a.raw,
     label: felts > 1 ? `${felts} felt × ${k} hyller` : `${k} ${k === 1 ? 'hylle' : 'hyller'} i feltet`,
   }

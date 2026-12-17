@@ -8,7 +8,7 @@ import { fitDecor } from '../domain/decor'
 import { facesNeighbour, neighbourDistance, neighbourNotes, whiteToNeighbour } from '../domain/neighbour'
 import { sideOf } from '../domain/faces'
 import { fitBreaks } from '../domain/replaceWalls'
-import { DOOR_NO_SWING, settleSwings, shutsDoor } from '../domain/doors'
+import { settleSwings, shutsDoor } from '../domain/doors'
 import { newFootClash } from '../calc/footPlates'
 import { carryDecor } from '../domain/plateDecor'
 import { carryTextiles, freeTextiles, settleCorners } from '../domain/textile/mounts'
@@ -24,6 +24,8 @@ import { findMotif } from './motifs'
 import { fitFencePosts } from '../domain/fencePosts'
 import { beamPostsOf } from '../calc/beams/beams'
 import { isPodium } from '../domain/types'
+import { feilTekst } from './feilTekster'
+import { feil } from '../domain/result'
 
 /** A decal's width over height, by motif; 0 for an unknown motif. */
 export const ratioFor = (motifs: Motif[] | undefined) => (id: string | undefined) => findMotif(motifs, id)?.ratio ?? 0
@@ -62,7 +64,7 @@ function physical(before: Variant, raw: Variant, after: Variant): string | null 
   for (const t of freeTextiles(raw)) {
     if (!stood.has(t.id)) continue
     const why = blocked(raw, rules, t, freeTextiles(raw).filter((o) => o.id !== t.id))
-    if (why) return why
+    if (why) return feilTekst(why)
   }
   const was = new Set(framesInObjects(before, place))
   if (framesInObjects(after, place).some((id) => !was.has(id))) return 'Tekstilveggen står i en disk eller et møbel'
@@ -79,7 +81,7 @@ function physical(before: Variant, raw: Variant, after: Variant): string | null 
 export function refused(v: Variant, fn: (v: Variant) => Variant, ratio: (id: string | undefined) => number): string | null {
   const raw = edited(v, fn)
   const after = settle(raw, ratio)
-  if (shutsDoor(v, after, place.swings, floorBoxes)) return DOOR_NO_SWING
+  if (shutsDoor(v, after, place.swings, floorBoxes)) return feilTekst(feil('dør-slagrom'))
   return physical(v, raw, after)
 }
 
@@ -88,7 +90,7 @@ export function refused(v: Variant, fn: (v: Variant) => Variant, ratio: (id: str
 export function editNote(v: Variant, fn: (v: Variant) => Variant, ratio: (id: string | undefined) => number): string | null {
   const raw = edited(v, fn)
   const after = settle(raw, ratio)
-  if (shutsDoor(v, after, place.swings, floorBoxes)) return DOOR_NO_SWING
+  if (shutsDoor(v, after, place.swings, floorBoxes)) return feilTekst(feil('dør-slagrom'))
   return physical(v, raw, after) ?? (after === v ? null : neighbourNote(v, after))
 }
 

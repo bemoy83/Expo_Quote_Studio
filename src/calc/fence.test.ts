@@ -18,6 +18,7 @@ import { bomSizes } from './bom/fromVariant';
 import { RECIPES } from '../foga/recipes';
 import { RULES, wallTop } from '../rules/rules';
 import { calc } from './calc';
+import { feilTekst } from '../ui/feilTekster';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const empty = createVariant('A', { width: 10, depth: 6, type: 'island' });
@@ -80,7 +81,7 @@ describe('V26 gjerde', () => {
     const v = fence([1, 2], [5, 2]);
     const id = v.walls.at(-1)!.id;
     const r = addShelf(v, RULES, id, 0, 1);
-    expect('error' in r && r.error).toBe('Hylle står ikke på gjerde');
+    expect('error' in r && feilTekst(r.error)).toBe('Hylle står ikke på gjerde');
     expect(addTextile(v, RULES, id, 1, 1, true)).toBeNull();
   });
 

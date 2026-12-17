@@ -18,6 +18,7 @@ import { RECIPES } from '../../../foga/recipes'
 import { count, fmt, mm } from '../../format'
 import type { RoomRun } from './face'
 import type { PaintTool } from '../paintTools'
+import { feilTekst } from '../../feilTekster'
 
 /** The drawer's title: the frame or decal chosen, else the wall (one round a room, an inner wall or a stand wall). */
 export function wallTitle(v: Variant, w: Wall, T?: TextileWall, F?: Foil, S?: Shelf): string {
@@ -119,9 +120,9 @@ export function wallWhy(
 ): string | null {
   const { felt, T, F, S } = x
   if (felt) {
-    if (felt.page === 'extras') return shelfBlocked(v, w.id, felt.m, s)
+    if (felt.page === 'extras') return feilTekst(shelfBlocked(v, w.id, felt.m, s))
     const printed = printsOn(v, w.id, s).some((f) => f.module === felt.m && !!f.upper === !!felt.upper)
-    return foilBlocked(v, rules, w.id, felt.m, s, true, felt.upper) ?? (x.twoFaces && !printed ? 'Fargen gjelder platen på begge sider' : null)
+    return feilTekst(foilBlocked(v, rules, w.id, felt.m, s, true, felt.upper)) ?? (x.twoFaces && !printed ? 'Fargen gjelder platen på begge sider' : null)
   }
   if (F?.full) return F.upper ? `Dekker det øvre feltet, ${Math.round(F.width * 1000)} × ${Math.round(F.height * 1000)} mm lysmål` : `Dekker hele platen, ${rules.wall.plate.width} × ${Math.round(feltBox(rules, 0, rules.wall.span.max, w).h * 1000)} mm`
   if (T?.fill === 'reuse') return REUSE_NOTE

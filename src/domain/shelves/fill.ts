@@ -5,6 +5,7 @@ import type { FaceSide } from '../faces';
 import { fittingFelts } from '../fittings';
 import type { Variant } from '../types';
 import { fillHeights, fitsIn, putShelf, shelfBlocked } from './model';
+import { feil, type Feil } from '../result';
 
 /** The heights a face is filled at, row by row: the start height, then the one order of H4 from it (fillHeights), with
  *  the gaps between the ladder's heights split last, as in a felt. */
@@ -19,15 +20,15 @@ const rowHeights = (rules: Rules) => {
  * being filled (the start height first, then the order of H4, rowHeights), in the felt nearest the middle
  * that has room there (H5). So pressing on fills the wall as «+ Hyllerad» does, one shelf at a time. The id, or why not.
  */
-export function addShelfToFace(v: Variant, rules: Rules, wallId: string, s: FaceSide): { v: Variant; id: string } | { error: string } {
+export function addShelfToFace(v: Variant, rules: Rules, wallId: string, s: FaceSide): { v: Variant; id: string } | { error: Feil } {
   const felts = fittingFelts(v, wallId, s, shelfBlocked);
-  if (!felts.length) return { error: 'Ingen felt på denne siden kan ta hylle' };
+  if (!felts.length) return { error: feil('hylle-ingen-felt') };
   for (const y of rowHeights(rules)) {
     const m = felts.find((x) => fitsIn(v, rules, wallId, x, s, y));
     if (m === undefined) continue;
     return putShelf(v, rules, wallId, m, s, y);
   }
-  return { error: 'Ingen plass til flere hyller på denne siden' };
+  return { error: feil('hylle-side-full') };
 }
 
 /**
@@ -35,16 +36,16 @@ export function addShelfToFace(v: Variant, rules: Rules, wallId: string, s: Face
  * start height first, then the order of H4 (rowHeights); the first height every such felt has room at
  * (H5), else the one most felts have room at. So pressing on fills the wall row by row. The new shelves, or why not.
  */
-export function addShelfRowToFace(v: Variant, rules: Rules, wallId: string, s: FaceSide): { v: Variant; ids: string[] } | { error: string } {
+export function addShelfRowToFace(v: Variant, rules: Rules, wallId: string, s: FaceSide): { v: Variant; ids: string[] } | { error: Feil } {
   const felts = fittingFelts(v, wallId, s, shelfBlocked);
-  if (!felts.length) return { error: 'Ingen felt på denne siden kan ta hylle' };
+  if (!felts.length) return { error: feil('hylle-ingen-felt') };
   let best: { y: number; at: number[] } | null = null;
   for (const y of rowHeights(rules)) {
     const at = felts.filter((m) => fitsIn(v, rules, wallId, m, s, y));
     if (at.length > (best?.at.length ?? 0)) best = { y, at };
     if (at.length === felts.length) break;
   }
-  if (!best) return { error: 'Ingen plass til flere hyller på denne siden' };
+  if (!best) return { error: feil('hylle-side-full') };
   let x = v;
   const ids: string[] = [];
   for (const m of [...best.at].sort((a, b) => a - b)) {

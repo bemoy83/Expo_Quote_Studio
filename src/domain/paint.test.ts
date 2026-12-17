@@ -21,9 +21,9 @@ import type { PlacedObject, Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
 
-const ok = <T,>(r: T | { error: string }): T => {
-  if (typeof r === 'object' && r && 'error' in r) throw new Error(r.error);
-  return r as T;
+const ok = <T,>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
+  if (typeof r === 'object' && r && 'error' in r) throw new Error(JSON.stringify(r.error));
+  return r as Exclude<T, { error: unknown }>;
 };
 const row = (): Variant => createVariant('A', { width: 6, depth: 4, type: 'row' });
 /** A row stand with an inner wall from (3, 1) to (3, 3): two plates, both faces decor faces. */

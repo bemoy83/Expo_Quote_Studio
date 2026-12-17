@@ -9,6 +9,7 @@ import type { Variant } from '../../domain/types'
 import { canMoveWall } from '../../domain/edit'
 import type { PlanSelection } from './selection'
 import { place, rules } from '../env'
+import { feilTekst } from '../feilTekster'
 
 interface Turn {
   v: Variant
@@ -32,7 +33,7 @@ export function turnPart(p: Turn, part: Part, loose = false) {
   if (g.anchored) return p.onToast(`${what} er koblet til en vegg som står fast · Løsne den først`)
   if (part.kind === 'textile' && groupSize(g) < 2) {
     const r = rotateFreeTextile(p.v, rules, part.id)
-    if ('error' in r) return p.onToast(r.error)
+    if ('error' in r) return p.onToast(feilTekst(r.error))
     return p.onEdit(() => r.v)
   }
   const next = turnGroup(p.v, rules, g, 1)

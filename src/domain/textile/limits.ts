@@ -9,7 +9,6 @@ import { r3 } from '../geom';
 export const minSpan = (rules: Rules) => rules.textile.minLength + (rules.textile.inFrame.side + rules.textile.inFrame.air) / 1000;
 
 /** Byggeregel X17: the message when a textile wall is shorter than the shortest frame. */
-export const tooShort = (rules: Rules) => `Tekstilveggen må være minst ${String(rules.textile.minLength).replace('.', ',')} m`;
 
 /**
  * How the textile pen and a textile wall's end grips step (Bjørn 29.11.2026): `metre` without Fin, whole metres (a

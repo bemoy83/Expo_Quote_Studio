@@ -8,10 +8,11 @@ import { snap, toLocal, toPlan, turn } from './counterShape';
 import { nextId } from './ids';
 import { turnedSides } from './podiumFaces';
 import type { PlaceContext } from './objects';
-import { centred, hasRoom, NO_ROOM, ONTO, podiumSides, type PodiumDraw, type PodiumSide } from './podiums';
+import { centred, hasRoom, ONTO, podiumSides, type PodiumDraw, type PodiumSide } from './podiums';
 import { covered, edgeRuns, EPS, GRID, groups, meet, overlaps, shared, shifted, type EdgeRun, type Range } from './podiumSections';
 import { isPodium, type CounterSection, type Podium, type Point, type Variant } from './types';
 import type { ObjectId } from './ids';
+import { feil, type Feil } from './result';
 
 /** Node lines of two counters standing against each other: face against face. */
 const APART = 2 * COUNTER_FACE;
@@ -72,20 +73,20 @@ export function snapBeside(v: Variant, ctx: PlaceContext, o: Podium): { o: Podiu
 
 /** `b` made part of `a`, the two standing face against face (K15): b's sections laid in a's frame on a's node line, a
  *  keeping its colour and place, b gone; each section keeps its height, a step where two meet (K12). Refused with the reason, and nothing changed, where it cannot be. */
-export function fusePodiums(v: Variant, ctx: PlaceContext, aId: string, bId: string): { v: Variant; id: string } | { error: string } {
+export function fusePodiums(v: Variant, ctx: PlaceContext, aId: string, bId: string): { v: Variant; id: string } | { error: Feil } {
   const a = v.objects.find((x) => x.id === aId);
   const b = v.objects.find((x) => x.id === bId);
-  if (!a || !b || !isPodium(a) || !isPodium(b)) return { error: 'Ukjent disk' };
+  if (!a || !b || !isPodium(a) || !isPodium(b)) return { error: feil('disk-ukjent') };
   const bs = inFrame(a, b);
   const pair = facing(a.sections, bs).find((f) => Math.abs(f.d - APART) < 1 && f.along[1] - f.along[0] >= GRID - EPS);
-  if (!pair) return { error: 'Diskene står ikke inntil hverandre' };
+  if (!pair) return { error: feil('disker-ikke-inntil') };
   const { side } = pair;
   const shift = -APART * side.out;
   const laid = bs.map((s) => shifted(s, side.axis, shift));
-  if (overlaps(laid, a.sections)) return { error: 'Disken kan ikke gå over seg selv' };
+  if (overlaps(laid, a.sections)) return { error: feil('disk-over-seg-selv') };
   const o = centred(a, [...a.sections, ...laid]);
   const rest = { ...v, objects: v.objects.filter((x) => x.id !== b.id) };
-  if (!hasRoom(rest, ctx, o)) return { error: NO_ROOM };
+  if (!hasRoom(rest, ctx, o)) return { error: feil('disk-ikke-plass') };
   return { v: { ...rest, objects: rest.objects.map((x) => (x.id === a.id ? o : x)) }, id: a.id };
 }
 
@@ -95,9 +96,6 @@ export type PodiumJoint = EdgeRun;
 /** The joints of a counter: every edge between two sections, joined where they run on in a straight line. */
 export const podiumJoints = (sections: readonly CounterSection[]): PodiumJoint[] =>
   edgeRuns(sections, [1], ([x, z]) => covered(sections, x, z)).map(({ axis, at, a, b }) => ({ axis, at, a, b }));
-
-/** A joint that does not part the counter on its own (K15). */
-export const NOT_ALONE = 'Skjøten deler ikke disken alene: bryt også skjøten ved siden av';
 
 /** The groups of sections that hang together with the joint `cut` broken (edges of at least GRID, K10). */
 function parts(sections: readonly CounterSection[], cut: PodiumJoint): CounterSection[][] {
@@ -115,11 +113,11 @@ function parts(sections: readonly CounterSection[], cut: PodiumJoint): CounterSe
 
 /** `o` parted at the joint (K15): the biggest part stays where it is, with o's id; each other part becomes a counter of
  *  its own, moved off the joint so the two stand face against face. Refused when the joint does not part it alone. */
-export function breakJoint(v: Variant, ctx: PlaceContext, id: ObjectId, joint: PodiumJoint): { v: Variant; ids: string[] } | { error: string } {
+export function breakJoint(v: Variant, ctx: PlaceContext, id: ObjectId, joint: PodiumJoint): { v: Variant; ids: string[] } | { error: Feil } {
   const o = v.objects.find((x) => x.id === id);
-  if (!o || !isPodium(o)) return { error: 'Ukjent disk' };
+  if (!o || !isPodium(o)) return { error: feil('disk-ukjent') };
   const groups = parts(o.sections, joint);
-  if (groups.length < 2) return { error: NOT_ALONE };
+  if (groups.length < 2) return { error: feil('skjøt-ikke-alene') };
   const area = (g: CounterSection[]) => g.reduce((n, s) => n + (s.x[1] - s.x[0]) * (s.z[1] - s.z[0]), 0);
   groups.sort((p, q) => area(q) - area(p));
   const [keep, ...rest] = groups;
@@ -135,7 +133,7 @@ export function breakJoint(v: Variant, ctx: PlaceContext, id: ObjectId, joint: P
     ids.push(nid);
   }
   const after = { ...v, objects };
-  for (const x of ids) if (!hasRoom(after, ctx, objects.find((y) => y.id === x)!)) return { error: NO_ROOM };
+  for (const x of ids) if (!hasRoom(after, ctx, objects.find((y) => y.id === x)!)) return { error: feil('disk-ikke-plass') };
   return { v: after, ids };
 }
 

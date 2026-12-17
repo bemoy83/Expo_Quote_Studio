@@ -13,6 +13,7 @@ import type { Point, Stand } from '../../../domain/types'
 import { pressMove, startPress } from './draw'
 import { textileClick, textileRun, textileToast } from './textile'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
+import { feilTekst } from '../../feilTekster'
 
 export type RunPress = Extract<Drag, { kind: 'run' }>
 
@@ -72,13 +73,13 @@ export const run: DragHandlers<'run'> = {
       const step = runTextileStep(d)
       const r = d.moved ? textileRun(v, a, b, d.p0, brush, step) : textileClick(v, c.hits, d.at, brush, d.run.shown, step)
       if ('print' in r) return c.onEdit(r.print)
-      if ('error' in r) return c.onToast(r.error)
+      if ('error' in r) return c.onToast(feilTekst(r.error))
       c.onEdit(() => r.v)
       return c.onToast(textileToast(r))
     }
     if (c.pens.beamTool) {
       const r = drawInnerBeam(v, a, b, c.standardRuns)
-      if ('error' in r) return c.onToast(r.error)
+      if ('error' in r) return c.onToast(feilTekst(r.error))
       return c.onEdit(() => r.v)
     }
     if (brush?.kind !== 'wall') return

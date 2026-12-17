@@ -14,7 +14,7 @@ import { updateFace } from './edit';
 const row = () => createVariant('A', { width: 8, depth: 6, type: 'row' });
 const free = (v: Variant, a: Point, b: Point) => {
   const r = addFreeTextile(v, RULES, a, b);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 
@@ -29,7 +29,7 @@ describe('on and off a system wall (X13)', () => {
     // Not within the magnet of the wall: no mount
     expect(mountDrag(v, RULES, id, 0, -0.5)).toBeNull();
     const r = mountDrag(v, RULES, id, 0, -1)!;
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(freeTextiles(r.v)).toHaveLength(0);
     // One textile wall: only its mount changes, its id stays (one list, Variant.textiles)
     expect(r.id).toBe(id);
@@ -39,7 +39,7 @@ describe('on and off a system wall (X13)', () => {
     expect(sideOf(r.v, t)).toBe(1);
     // And off again: free where it is let go, both faces as before
     const off = unmountDrag(r.v, RULES, r.id, 0, 1.4)!;
-    if ('error' in off) throw new Error(off.error);
+    if ('error' in off) throw new Error(off.error.kode);
     expect(off.id).toBe(id);
     const back = freeTextiles(off.v).find((x) => x.id === off.id)!;
     expect([back.from, back.to]).toEqual([[2, 4.5], [4, 4.5]]);
@@ -52,12 +52,12 @@ describe('on and off a system wall (X13)', () => {
     v = free(v, [2, 4], [4, 4]);
     const id = freeTextiles(v)[0].id;
     const r = mountDrag(v, RULES, id, 0, -0.75)!;
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(sideOf(r.v, wallTextiles(r.v)[0])).toBe(1);
     // From the other side of the wall: mounted on that face
     const w = free(paintWalls(row(), [2, 3], [5, 3]), [2, 2], [4, 2]);
     const o = mountDrag(w, RULES, freeTextiles(w)[0].id, 0, 0.75)!;
-    if ('error' in o) throw new Error(o.error);
+    if ('error' in o) throw new Error(o.error.kode);
     expect(sideOf(o.v, wallTextiles(o.v)[0])).toBe(-1);
     // Loose it goes past the magnet, and stands free 250 out (clear of the feet, F2)
     expect(mountDrag(v, RULES, id, 0, -0.75, true)).toBeNull();
@@ -68,7 +68,7 @@ describe('on and off a system wall (X13)', () => {
     v = free(v, [2, 4], [4, 4]);
     const id = freeTextiles(v)[0].id;
     const r = mountDrag(v, RULES, id, 0, -1)!;
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(unmountDrag(r.v, RULES, r.id, 0, 0.1)).toBeNull();
     expect(unmountDrag(r.v, RULES, r.id, 0, 0.25)).toBeNull();
     expect(unmountDrag(r.v, RULES, r.id, 0, 0.5)).not.toBeNull();
@@ -84,9 +84,9 @@ describe('on and off a system wall (X13)', () => {
     const id = freeTextiles(v)[0].id;
     v = updateFace(v, id, 'a', { motif: 'm-out' });
     const r = mountDrag(v, RULES, id, 0, -1)!;
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const off = loosenMounted(r.v, RULES, r.id);
-    if ('error' in off) throw new Error(off.error);
+    if ('error' in off) throw new Error(off.error.kode);
     const t = freeTextiles(off.v).find((x) => x.id === id)!;
     // 740 is 400 across, the foot 40: 220 mm out from the wall line
     expect([t.from, t.to]).toEqual([[2, 3.22], [4, 3.22]]);

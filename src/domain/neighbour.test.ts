@@ -9,13 +9,14 @@ import { addTextile, updateTextile } from './textile/inFrame';
 import { createVariant } from './variant';
 import { setTextileSize, updateFace } from './textile/edit';
 import { addFreeTextile } from './textile/free';
+import { feilTekst } from '../ui/feilTekster';
 
 const row = () => createVariant('A', { width: 6, depth: 3, type: 'row' });
 
 describe('N1 neighbour approval', () => {
   it('Byggeregel X18: a tall textile wall on foot plates near a neighbour needs approval too, neutral when white toward them', () => {
     const r = addFreeTextile(row(), RULES, [1, 0.5], [4, 0.5]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const tall = setTextileSize(r.v, RULES, r.id, { height: 3.04 });
     // Run (1,0.5) → (4,0.5): face A is the left normal (0, 1), into the stand; face B looks toward the back neighbour
     expect(neighbourNotes(tall, RULES).filter((n) => n.side === 'back')).toEqual([{ kind: 'textile', id: r.id, side: 'back', distance: 0.48, top: 3040, neutral: false, face: 'b' }]);
@@ -71,7 +72,7 @@ describe('N1 neighbour approval', () => {
 
   it('Byggeregel N1: a textile face toward a near neighbour turns white by itself, its motif kept; farther in it stays', () => {
     const r = addFreeTextile(row(), RULES, [1, 0.5], [4, 0.5]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const tall = updateFace(setTextileSize(r.v, RULES, r.id, { height: 3.04 }), r.id, 'b', { motif: 'm1' });
     const w = whiteToNeighbour(tall, RULES);
     expect(w.faces).toEqual([{ id: r.id, face: 'b' }]);
@@ -82,13 +83,13 @@ describe('N1 neighbour approval', () => {
     expect(whiteToNeighbour(w.v, RULES).v).toBe(w.v);
     // A metre in from the boundary print may face the neighbour
     const f = addFreeTextile(row(), RULES, [1, 1.5], [4, 1.5]);
-    if ('error' in f) throw new Error(f.error);
+    if ('error' in f) throw new Error(f.error.kode);
     expect(whiteToNeighbour(setTextileSize(f.v, RULES, f.id, { height: 3.04 }), RULES).faces).toEqual([]);
   });
 
   it('Byggeregel N1: a face with no textile (X20) is left without, and stays not neutral (Bjørn 16.12.2026)', () => {
     const r = addFreeTextile(row(), RULES, [1, 0.5], [4, 0.5]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     // A lager's inside toward the back neighbour: white there would add textile, and a 194 at its door (M7)
     const tall = updateFace(setTextileSize(r.v, RULES, r.id, { height: 3.04 }), r.id, 'b', { fill: 'none' });
     expect(whiteToNeighbour(tall, RULES)).toEqual({ v: tall, faces: [] });
@@ -104,7 +105,7 @@ describe('N1 neighbour approval', () => {
     // The wall from (1,0.5) to (4,0.5): face 1 is the left normal (0, 1), into the stand; face −1 looks to the back
     expect(facesNeighbour(vn, RULES, id(vn), -1)).toBe(true);
     expect(facesNeighbour(vn, RULES, id(vn), 1)).toBe(false);
-    expect(foilBlocked(vn, RULES, id(vn), 0, -1, true, true)).toMatch(/naboen/);
+    expect(feilTekst(foilBlocked(vn, RULES, id(vn), 0, -1, true, true))).toMatch(/naboen/);
     expect(foilBlocked(vn, RULES, id(vn), 0, 1, true, true)).toBeNull();
     expect('error' in addFoil(vn, RULES, id(vn), 0, -1, undefined, 0, true)).toBe(true);
     expect(foilBlocked(vf, RULES, id(vf), 0, -1, true, true)).toBeNull();

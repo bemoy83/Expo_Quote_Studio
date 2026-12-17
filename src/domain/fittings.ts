@@ -8,6 +8,7 @@ import { textilesOn } from './textile/inFrame';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, type BuiltModule } from './walls';
 import { isFence } from './wallProducts';
+import { feil, type Feil } from './result';
 
 const EPS = 1e-6;
 
@@ -36,36 +37,33 @@ export function channelTakers(v: Variant, p: Point, n: Point): BuiltModule[] {
  * there and the face is the wall's, not an opening, and no textile frame covers the felt or holds a post with its
  * bracket. `what` names the fitting in the reasons («Hylle»).
  */
-export function feltBlocked(v: Variant, wallId: string, module: number, s: FaceSide, what = 'Tilbehør'): string | null {
+export function feltBlocked(v: Variant, wallId: string, module: number, s: FaceSide, what = 'Tilbehør'): Feil | null {
   const at = feltWall(v, wallId, module);
-  if (!at) return 'Ingen vegg her';
+  if (!at) return feil('ingen-vegg');
   const { w, blocked } = at;
-  if (!faces(v, w).includes(s)) return `${what} kan ikke stå på denne siden av veggen`;
-  if (blocked.openings.has(module)) return `${what} kan ikke stå i en åpning`;
+  if (!faces(v, w).includes(s)) return feil('tilbehør-feil-side', { hva: what });
+  if (blocked.openings.has(module)) return feil('tilbehør-i-åpning', { hva: what });
   // A fence takes no fittings (V26): its spans are longer than a shelf board
-  if (isFence(w)) return `${what} står ikke på gjerde`;
+  if (isFence(w)) return feil('tilbehør-på-gjerde', { hva: what });
   // A shelf board is 976 long: only in a whole module (Byggeregel V1)
-  if (moduleCc(w, module) < 1 - EPS) return `${what} står bare i hele moduler`;
+  if (moduleCc(w, module) < 1 - EPS) return feil('tilbehør-delmodul', { hva: what });
   // A textile on the face covers the felt, or holds the post's face channel with its bracket (520)
   const a = moduleStart(w, module);
   const b = a + 1;
-  if (textilesOn(v, wallId, s).some((t) => t.from <= b + EPS && t.from + t.width >= a - EPS)) return 'Tekstilveggen holder feltet eller stolpen';
+  if (textilesOn(v, wallId, s).some((t) => t.from <= b + EPS && t.from + t.width >= a - EPS)) return feil('tekstil-holder-feltet');
   return null;
 }
-
-/** The reason a post's face channel is taken (H6). */
-export const CHANNEL_TAKEN = 'Stolpen har ikke ledig kanal mot denne siden';
 
 /**
  * Why a felt cannot take a fitting, or null when it can (H1, H6): the felt can hold something (feltBlocked) and both
  * posts have their face channel free. Shelves may also stand in an inner corner (H9, domain/shelves/corners.ts).
  */
-export function fittingBlocked(v: Variant, wallId: string, module: number, s: FaceSide, what = 'Tilbehør'): string | null {
+export function fittingBlocked(v: Variant, wallId: string, module: number, s: FaceSide, what = 'Tilbehør'): Feil | null {
   const why = feltBlocked(v, wallId, module, s, what);
   if (why) return why;
   const w = v.walls.find((x) => x.id === wallId)!;
   const n = faceNormal(w, s);
-  if (modulePosts(w, module).some((p) => channelTakers(v, p, n).length)) return CHANNEL_TAKEN;
+  if (modulePosts(w, module).some((p) => channelTakers(v, p, n).length)) return feil('kanal-opptatt');
   return null;
 }
 
@@ -75,7 +73,7 @@ export function fittingFelts(
   v: Variant,
   wallId: string,
   s: FaceSide,
-  blocked: (v: Variant, wallId: string, module: number, s: FaceSide) => string | null = fittingBlocked,
+  blocked: (v: Variant, wallId: string, module: number, s: FaceSide) => Feil | null = fittingBlocked,
 ): number[] {
   const w = v.walls.find((x) => x.id === wallId);
   if (!w) return [];

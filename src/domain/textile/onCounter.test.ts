@@ -14,7 +14,7 @@ const side = (c: PlacedObject, axis: 'x' | 'z', out: -1 | 1) => counterSides(c).
 const len = (t: Textile) => Math.round(Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) * 1000);
 const add = (v: Variant, axis: 'x' | 'z', out: -1 | 1) => {
   const r = addCounterTextile(v, 'c1', side(v.objects[0], axis, out));
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 
@@ -62,7 +62,7 @@ describe('a frame on a counter (K24)', () => {
     const one = { ...v, textiles: v.textiles.slice(0, 1) };
     expect(settleCounterTextiles(one)).toBe(one);
     expect(counterTextiles(add(one, 'z', 1))).toHaveLength(2);
-    expect(addCounterTextile(v, 'c1', side(v.objects[0], 'z', 1))).toEqual({ error: 'Siden har tekstilvegg fra før' });
+    expect(addCounterTextile(v, 'c1', side(v.objects[0], 'z', 1))).toEqual({ error: { kode: 'disk-side-har-tekstil' } });
   });
 
   it('the pen takes the side it points at', () => {

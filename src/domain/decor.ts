@@ -11,8 +11,9 @@ import { roomAt } from './areas';
 import { faceRoom, freeSpans, spanFor, textileAt, textileHeight, textilesOn, updateTextile, type Span } from './textile/inFrame';
 import type { Foil, TextileWall, Variant, Wall } from './types';
 import { SPAN_REACH, wallTextiles, withOnWall } from './textile/mounts';
-import { facesNeighbour, neighbourPrint } from './neighbour';
+import { facesNeighbour } from './neighbour';
 import { r3 } from './geom';
+import { feil, type Feil } from './result';
 
 const EPS = 1e-6;
 // To the millimetre: a span may end at a 194's face (Bjørn 8.12.2026: lengths from the free span)
@@ -42,17 +43,17 @@ export function foilSpan(v: Pick<Variant, 'walls'>, rules: Rules, f: Foil): [num
 }
 
 /** Why a felt cannot take foil, or null when it can. */
-export function foilBlocked(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, full = false, upper = false): string | null {
+export function foilBlocked(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, full = false, upper = false): Feil | null {
   const at = feltWall(v, wallId, module);
-  if (!at) return 'Ingen vegg her';
+  if (!at) return feil('ingen-vegg');
   // The upper felt (V20) stands over a door too, and over every textile frame (they end at 2540)
   // Byggeregel N1: none on the upper felts toward a neighbour closer than 1 m
-  if (upper) return !raiseLen(at.w, rules) ? 'Veggen er ikke hevet' : facesNeighbour(v, rules, wallId, s) ? neighbourPrint(rules) : null;
+  if (upper) return !raiseLen(at.w, rules) ? feil('vegg-ikke-hevet') : facesNeighbour(v, rules, wallId, s) ? feil('nabo-print', { avstand: rules.neighbour.distance }) : null;
   const { blocked } = at;
   // A print over the whole plate may cover a door (leaf and header); a decal never sits on an opening
-  if (blocked.openings.has(module) && !(full && blocked.doors.has(module))) return 'Folie kan ikke ligge på en åpning';
+  if (blocked.openings.has(module) && !(full && blocked.doors.has(module))) return feil('folie-på-åpning');
   const f = wallFelt(v, rules, wallId, module);
-  if (textilesOn(v, wallId, s).some((t) => t.from < f.b - EPS && t.from + t.width > f.a + EPS)) return 'Feltet er dekket av en tekstilvegg';
+  if (textilesOn(v, wallId, s).some((t) => t.from < f.b - EPS && t.from + t.width > f.a + EPS)) return feil('felt-dekket-av-tekstil');
   return null;
 }
 
@@ -96,7 +97,7 @@ export function addFoil(
   motif: string | undefined,
   ratio: number,
   upper = false,
-): { v: Variant; id: string } | { error: string } {
+): { v: Variant; id: string } | { error: Feil } {
   const here = foilsOn(v, wallId, s).filter((f) => f.module === module && inBand(f, upper));
   const onFull = here.some((f) => f.full);
   const why = foilBlocked(v, rules, wallId, module, s, onFull, upper);
@@ -311,13 +312,13 @@ export function dropMotif(
   motif: string,
   ratio: number,
   y?: number,
-): { v: Variant; textileId?: string; foilId?: string } | { error: string } {
+): { v: Variant; textileId?: string; foilId?: string } | { error: Feil } {
   // Over the middle rail of a raised wall: the upper felt (V20), over every textile frame and door
   const upper = aboveRail(v, rules, wallId, y);
   const tx = upper ? undefined : textileAt(v, wallId, s, t);
   if (tx) return { v: updateTextile(v, rules, tx.id, { motif }), textileId: tx.id };
   const w = v.walls.find((x) => x.id === wallId);
-  if (!w) return { error: 'Ingen vegg her' };
+  if (!w) return { error: feil('ingen-vegg') };
   const module = moduleAt(w, clamp(t, 0, wallLength(w)));
   const r = addFoil(v, rules, wallId, module, s, motif, ratio, upper);
   if ('error' in r) return r;

@@ -18,6 +18,7 @@ import { openingSection, wallSpan } from '../foga/section';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
 import { dirOf, dot, leftOf, samePoint } from './geom';
+import { feil, type Feil } from './result';
 
 
 export const openingById = (v: Variant, id: string | undefined): Opening | undefined => (id ? openingsOf(v).find((o) => o.id === id) : undefined);
@@ -401,11 +402,9 @@ export function canFlipDoor(v: Variant, w: Wall, o: Opening, floor?: FloorBoxes)
 
 /** Why a door can not stand in module a–b, or null: neither side has 1 m² free floor (D7). On the stand's edge the
  *  outer side is off the stand, so only the side into the stand counts, as D3 says. */
-export function swingBlocked(v: Variant, a: Point, b: Point, floor?: FloorBoxes): string | null {
-  return swingFree(v, a, b, 1, floor) || swingFree(v, a, b, -1, floor) ? null : DOOR_NO_SWING;
+export function swingBlocked(v: Variant, a: Point, b: Point, floor?: FloorBoxes): Feil | null {
+  return swingFree(v, a, b, 1, floor) || swingFree(v, a, b, -1, floor) ? null : feil('dør-slagrom');
 }
-
-export const DOOR_NO_SWING = 'Døren trenger 1 m² fri gulvflate på siden den slår til';
 
 
 /** Doors whose side lost its free floor swing the other way where that is free (D7). `swings`: the product is a door. */

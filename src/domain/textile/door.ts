@@ -13,13 +13,14 @@ import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3, o
 import { wallModules } from '../grid';
 import type { FreeTextile, Point, Textile, TextileDoor, TextileFace, Variant } from '../types';
 import { RULES, wallHeight, type Rules } from '../../rules/rules';
-import { tooShort, type TextileStep } from './limits';
+import type { TextileStep } from './limits';
 import { contact, cornerEnds } from './corners';
 import { freeTextiles, mountedOn, standsFree } from './mounts';
 import { doorShift, flexJambAt, wallAcross } from './doorShift';
 import { splitFramesAtTees, teeAt } from './tees';
 import { spanClear, type Seg } from '../lines';
 import type { End, PerEnd, Segment } from '../ends';
+import { feil, type Feil } from '../result';
 
 const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
@@ -244,18 +245,16 @@ export function placeTextileDoor(
   q: Point,
   step: TextileStep = 'metre',
   aim?: Point | null,
-): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   const r = putTextileDoor(v, rules, id, q, step, aim);
   if ('error' in r) return r;
   // Never a door without a jamb at each side (Bjørn 8.12.2026: a door into the corner of a frame on a system wall
   // put its own 194 on that frame)
   const d = textileDoors(r.v).find((x) => x.id === r.door);
-  if (!d || !doorBuilt(d)) return { error: NO_JAMB };
+  if (!d || !doorBuilt(d)) return { error: feil('tekstildør-ingen-karm') };
   // The opening as built: moved back from a system wall it was drawn to (X23)
   return { ...r, a: d.a, b: d.b };
 }
-
-const NO_JAMB = 'Døren har ingen karm å henge i her';
 
 /** The textile walls that do not stand free: frames on system walls (X13) and on counters (K24). The door pens do not
  *  hang doors on them, and nothing of a door may stand in them but its own 194 at a frame's end (X23). */
@@ -298,12 +297,12 @@ function putTextileDoor(
   q: Point,
   step: TextileStep = 'metre',
   aim?: Point | null,
-): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   if (id.startsWith(GAP)) return fillDoorGap(v, rules, id, aim);
   if (id.startsWith(END)) return doorAtEnd(v, rules, id, aim);
   if (id.startsWith(FLOOR)) return doorOnFloor(v, id, aim);
   const t = freeTextiles(v).find((x) => x.id === id);
-  if (!t) return { error: 'Døren settes i en frittstående tekstilvegg' };
+  if (!t) return { error: feil('tekstildør-i-fri-vegg') };
   const low = tooLowForDoor(t, rules);
   if (low) return low;
   const L = lengthOf(t);
@@ -324,7 +323,7 @@ function putTextileDoor(
   // Less than half a door from a corner: into the corner
   const atFrom = !!corner.from && raw < M / 2;
   const atTo = !!corner.to && raw > L - M - M / 2;
-  const short = { error: `Tekstilveggen er for kort til en dør · ${tooShort(rules).toLowerCase()} på hver side` };
+  const short = { error: feil('tekstildør-vegg-for-kort', { min: rules.textile.minLength }) };
   let start: number;
   if (atFrom && atTo) {
     if (Math.abs(L - M) > EPS) return short;
@@ -374,10 +373,10 @@ export function setTextileDoorHeight(v: Variant, rules: Rules, id: string, h: nu
 export const textileDoorHeight = (d: Pick<TextileDoor, 'height'>, rules: Rules) => d.height ?? wallHeight(rules);
 
 /** Byggeregel X21: the wall must be as tall as a standard door's top, so the header has room over the leaf. */
-function tooLowForDoor(t: Pick<FreeTextile, 'height'>, rules: Rules): { error: string } | null {
+function tooLowForDoor(t: Pick<FreeTextile, 'height'>, rules: Rules): { error: Feil } | null {
   const top = RECIPES.textileDoor.standardTop / 1000;
   if ((t.height ?? wallHeight(rules)) >= top - EPS) return null;
-  return { error: `En tekstildør trenger en vegg på minst ${String(top).replace('.', ',')} m` };
+  return { error: feil('tekstildør-vegg-for-lav', { høyde: top }) };
 }
 
 const GAP = 'gap:';
@@ -433,11 +432,11 @@ function freeDoorFits(v0: DoorScene & Pick<Variant, 'stand'>, from: Point, to: P
 }
 
 /** Byggeregel X21: the door put on open floor at `id` (textileDoorFloor), turned toward `aim`. */
-function doorOnFloor(v: Variant, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+function doorOnFloor(v: Variant, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   const [x, y, axis] = id.slice(FLOOR.length).split(':');
   const from: Point = [Number(x), Number(y)];
   const to: Point = axis === 'h' ? [r3(from[0] + doorModule()), from[1]] : [from[0], r3(from[1] + doorModule())];
-  if (!freeDoorFits(v, from, to)) return { error: 'Døren får ikke plass her' };
+  if (!freeDoorFits(v, from, to)) return { error: feil('tekstildør-ikke-plass') };
   return withNewDoor(v, from, to, {}, aim);
 }
 
@@ -533,14 +532,14 @@ function endDoor(v: Variant, t: FreeTextile, end: End, turn: 0 | 1 | -1): { a: P
 }
 
 /** Byggeregel X23: the door put at the free end `id` (textileDoorEnd), turned toward `aim`. */
-function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   const [runId, end, turnText] = id.slice(END.length).split(':');
   const t0 = freeTextiles(v).find((x) => x.id === runId);
-  if (!t0 || (end !== 'from' && end !== 'to')) return { error: 'Døren settes ved enden av en frittstående tekstilvegg' };
+  if (!t0 || (end !== 'from' && end !== 'to')) return { error: feil('tekstildør-ved-enden') };
   const low = tooLowForDoor(t0, rules);
   if (low) return low;
   const turn = turnText === '1' ? 1 : turnText === '-1' ? -1 : 0;
-  if (!endDoor(v, t0, end, turn)) return { error: 'Døren får ikke plass her' };
+  if (!endDoor(v, t0, end, turn)) return { error: feil('tekstildør-ikke-plass') };
   const o = doorOut(t0, { end, turn });
   const p = t0[end];
   return withNewDoor(v, p, pointOut(p, o, doorModule()), { ...facesFrom(t0, end, o), ...runHeight(t0) }, aim);
@@ -691,10 +690,10 @@ export function textileDoorGap(
 /** Byggeregel X21: the door put in gap `id` (textileDoorGap), turned toward `aim` as a door put in a wall; the rest of
  *  the gap filled with textile wall: the run in line there reaches on to the door, or a new run stands between the door
  *  and the corner. The door takes the faces of the run it goes out from. */
-function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
+function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   const [runId, end, turnText, side] = id.slice(GAP.length).split(':');
   const x = doorGaps(v, rules).find((g) => g.t.id === runId && g.end === end && String(g.turn) === turnText);
-  if (!x) return { error: 'Døren settes i en åpning mellom to tekstilvegger' };
+  if (!x) return { error: feil('tekstildør-i-åpning') };
   const low = tooLowForDoor(x.t, rules);
   if (low) return low;
   const M = doorModule();

@@ -12,6 +12,7 @@ import type { TextileStep } from './limits';
 import { endBlocks, endReach, fixingPosts, fixingProblem, frameHold } from './fixings';
 import { faceProblem } from './inFrame';
 import { wallTextiles } from './mounts';
+import { feilTekst } from '../../ui/feilTekster';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 // An island 8 × 6 with one 1 m inner wall (2,2)–(3,2), free at both ends
@@ -19,7 +20,7 @@ const lone = (): Variant => paintWalls(createVariant('A', { width: 8, depth: 6, 
 const wallOf = (v: Variant) => v.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
 const draw = (v: Variant, a: [number, number], b: [number, number], step: TextileStep = 'metre') => {
   const r = drawTextile(v, RULES, a, b, { x: 2.5, y: 2.2 }, step);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   if (!('mounted' in r)) throw new Error('not mounted');
   return { v: r.v, piece: production(r.v, RULES, '').pieces.find((p) => p.textileId === r.mounted.id)! };
 };
@@ -78,7 +79,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     expect(r.feet.map(r3)).toEqual([1.7]);
     expect(r.foot.code).toBe('740');
     // Too close to the end post's adjustable foot there is no room for the plate
-    expect(frameHold(v, RULES, w, 0.2, 1.25).problem).toMatch(/fotplate/);
+    expect(feilTekst(frameHold(v, RULES, w, 0.2, 1.25).problem)).toMatch(/fotplate/);
   });
 });
 
@@ -127,10 +128,10 @@ describe('X19: fastened where the frame reaches over a post', () => {
   });
 
   it('a frame over only one post cannot be fastened, nor one reaching too far past its last post', () => {
-    expect(fixingProblem(fixingPosts(posts, 0.015, 0.75, RULES), 0.015, 0.75)).toMatch(/nok stolper/);
+    expect(feilTekst(fixingProblem(fixingPosts(posts, 0.015, 0.75, RULES), 0.015, 0.75))).toMatch(/nok stolper/);
     // Under a metre one is enough (supportsNeeded)
     expect(fixingProblem(fixingPosts(posts, 0.015, 0.75, RULES), 0.015, 0.75, undefined, 1)).toBeNull();
-    expect(fixingProblem(fixingPosts(posts, 0.015, 3.2, RULES), 0.015, 3.2)).toMatch(/for langt ut/);
+    expect(feilTekst(fixingProblem(fixingPosts(posts, 0.015, 3.2, RULES), 0.015, 3.2))).toMatch(/for langt ut/);
     expect(fixingProblem(fixingPosts(posts, 0.015, 1.985, RULES), 0.015, 1.985)).toBeNull();
   });
 
@@ -138,6 +139,6 @@ describe('X19: fastened where the frame reaches over a post', () => {
     const v = lone();
     const w = wallOf(v);
     expect(faceProblem(v, RULES, { id: 'x', wallId: w.id, side: 1, from: 0, width: 0.75 })).toBeNull();
-    expect(faceProblem(v, RULES, { id: 'x', wallId: w.id, side: 1, from: 0.1, width: 0.7 })).toMatch(/stolpe/);
+    expect(feilTekst(faceProblem(v, RULES, { id: 'x', wallId: w.id, side: 1, from: 0.1, width: 0.7 }))).toMatch(/stolpe/);
   });
 });

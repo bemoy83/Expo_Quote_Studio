@@ -18,9 +18,8 @@ import { toPlan } from '../../domain/counterShape'
 import { podiumLinks } from '../../domain/podiumLinks'
 import { bounds, CELL, labelRect } from '../../domain/outline'
 import { areaGone, areaGrips, type AreaGrip } from '../../domain/areaGrips'
-import { gripRoom, ROOM_NO_ROOM } from '../../domain/roomGrips'
+import { gripRoom } from '../../domain/roomGrips'
 import { roomById, roomProfile } from '../../domain/areas'
-import { NO_ROOM } from '../../domain/podiums'
 import { gripPodium, podiumGrips, type PodiumGrip } from '../../domain/podiumGrips'
 import { isPodium, type PlacedObject, type Podium, type Point, type Variant } from '../../domain/types'
 import { moduleEnd, moduleStart, pointAlong } from '../../domain/grid'
@@ -35,6 +34,8 @@ import { moveFlexDoor, moveTextileDoor } from './pointer/opening'
 import { midOf } from '../../domain/geom'
 import { LINE_ENDS, type LineEnds, type LineKind } from './lineEnds'
 import type { End, Segment } from '../../domain/ends'
+import { feilTekst } from '../feilTekster'
+import { feil } from '../../domain/result'
 
 /** What a grip belongs to, and which of its grips it is. */
 export type GripOn =
@@ -246,8 +247,8 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
   const o = v.objects.find((x) => x.id === on.id)
   if (!o || !isPodium(o)) return null
   const r = gripPodium(v, place, o, on.grip, p0, q, fine)
-  const key = `${'error' in r ? r.error : ''}:${JSON.stringify(r.o)}`
-  if ('error' in r) return { error: r.error, key, ...(r.error === NO_ROOM && { invalid: boxOf(r.o) }) }
+  const key = `${'error' in r ? r.error.kode : ''}:${JSON.stringify(r.o)}`
+  if ('error' in r) return { error: feilTekst(r.error), key, ...(r.error.kode === 'disk-ikke-plass' && { invalid: boxOf(r.o) }) }
   const b = boxOf(r.o)
   const erased = r.gone ? objectBoxes(place, r.gone) : undefined
   return { v: r.v, key, pill: { a: [b.x0, b.y1], b: [b.x1, b.y1], text: `${mm(b.x1 - b.x0)} × ${mm(b.y1 - b.y0)}` }, erased }
@@ -421,7 +422,7 @@ function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Poi
   const before = roomGripOutline(v, on)
   if (!before) return null
   const r = gripRoom(v, rules, on.id, on.grip, p0, q, fine, free)
-  if (!r) return { error: ROOM_NO_ROOM, key: ROOM_NO_ROOM }
+  if (!r) return { error: feilTekst(feil('rom-ikke-plass')), key: 'rom-ikke-plass' }
   const after = r === 'still' ? v : r
   const outline = roomGripOutline(after, on)!
   const b = bounds(outline)

@@ -16,12 +16,12 @@ const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
 function put(v: Variant, x: number, y: number, aim?: [number, number]) {
   const t = textileDoorFloor(v, { x, y })!;
   const r = placeTextileDoor(v, RULES, t.id, [x, y], 'metre', aim);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r;
 }
 function draw(v: Variant, a: [number, number], b: [number, number]) {
   const r = addFreeTextile(v, RULES, a, b);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 }
 

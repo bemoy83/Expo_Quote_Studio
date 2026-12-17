@@ -17,7 +17,7 @@ const res = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller'
 const island = createVariant('A', { width: 6, depth: 5, type: 'island' });
 const draw = (v: Variant, a: Point, b: Point, at: { x: number; y: number }) => {
   const r = drawTextile(v, RULES, a, b, at, 'metre');
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return settle(r.v, () => 0);
 };
 const at = (v: Variant, p: Point) => freeCorners(v).find((c) => Math.abs(c.at[0] - p[0]) < 1e-6 && Math.abs(c.at[1] - p[1]) < 1e-6)!;

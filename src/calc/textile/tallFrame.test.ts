@@ -112,7 +112,7 @@ describe('X18 a tall textile wall on foot plates', () => {
   const island = () => createVariant('A', { width: 10, depth: 8, type: 'island' });
   const draw = (v: Variant, a: Point, b: Point) => {
     const r = addFreeTextile(v, RULES, a, b);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     return r;
   };
   const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
