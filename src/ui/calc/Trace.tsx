@@ -14,11 +14,17 @@ const k2 = (x: number) => fmt(x, 2)
 const DG_NAME = { utleie: 'utleie', arbeid: 'arbeid', salg: 'salg' } as const
 
 function howText(h: TraceHow): string {
-  if (h.kind === 'owned')
-    return `innkjøp i dag ${k2(h.buy)} kr × ((1 / ${fmt(h.lifetimeYears)} år + rente ${pct(h.interest)} / 2) / ${fmt(h.usesPerYear)} bruk i året + tap ${pct(h.lossPerUse)})`
+  if (h.kind === 'owned') {
+    // The rest of the year's cost, shown only where it is set: residual value, upkeep and storage
+    const wear = h.residual ? `(1 − restverdi ${pct(h.residual)}) / ${fmt(h.lifetimeYears)} år` : `1 / ${fmt(h.lifetimeYears)} år`
+    const interest = h.residual ? `rente ${pct(h.interest)} × (1 + ${pct(h.residual)}) / 2` : `rente ${pct(h.interest)} / 2`
+    const more = [h.upkeep ? `vedlikehold ${pct(h.upkeep)}` : '', h.storage ? `lager ${pct(h.storage)}` : ''].filter(Boolean).map((x) => ` + ${x}`).join('')
+    return `innkjøp i dag ${k2(h.buy)} kr × ((${wear} + ${interest}${more}) / ${fmt(h.usesPerYear)} bruk i året + tap ${pct(h.lossPerUse)})`
+  }
   if (h.kind === 'bought') return `innkjøp i dag ${k2(h.buy)} kr × (1 + svinn ${pct(h.waste)})`
   if (h.kind === 'cut') return `innkjøp i dag ${k2(h.buy)} kr × (1 + svinn ${pct(h.waste)}) × (1 − gjenbruk ${pct(h.reuse)})`
-  return `timekost ${k2(h.hourly)} kr/t (${k2(h.baseRate)} i ${h.baseYear}, lønnsindeks til ${h.year}) / 60`
+  const billable = h.billableShare !== 1 ? `, / fakturerbar andel ${pct(h.billableShare)}` : ''
+  return `timekost ${k2(h.hourly)} kr/t (${k2(h.baseRate)} i ${h.baseYear}${h.fromWage ? ' fra timelønn' : ''}, lønnsindeks til ${h.year}${billable}) / 60`
 }
 
 function Row({ r }: { r: TraceRow }) {
