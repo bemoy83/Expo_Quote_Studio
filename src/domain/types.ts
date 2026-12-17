@@ -7,6 +7,7 @@
 //   Prosjekt → Project · Produkt → Product (see catalog)
 
 import type { End } from './ends';
+import type { ObjectId, TextileId, WallId } from './ids';
 
 export type Point = readonly [x: number, y: number];
 
@@ -27,7 +28,7 @@ export interface Stand {
 
 /** A straight wall run on the 1 m grid. It is built from modules at cc 1000. */
 export interface Wall {
-  id: string;
+  id: WallId;
   from: Point;
   to: Point;
   /** RAL code of the wall plate. Falls back to the variant's default plate. */
@@ -92,7 +93,7 @@ export interface Door {
 /** A door or curtain as it stands in a wall module: a view of a Door (openingsOf), never stored. */
 export interface Opening {
   id: string;
-  wallId: string;
+  wallId: WallId;
   /** Module index counted from the wall's `from` end. */
   module: number;
   /** Art.nr of the door or curtain. */
@@ -146,7 +147,7 @@ export interface Floor {
 export type PlacedObject = Furniture | Podium;
 
 interface ObjectBase {
-  id: string;
+  id: ObjectId;
   product: string;
   x: number;
   y: number;
@@ -237,7 +238,7 @@ export interface PodiumDecal {
  * whose ends meet at a right angle share a 92LTX corner post (X7).
  */
 export interface Textile {
-  id: string;
+  id: TextileId;
   /** The frame's ends in plan, m, on its centre line. */
   from: Point;
   to: Point;
@@ -251,7 +252,7 @@ export interface Textile {
   /** Byggeregel K24: the counter it is mounted on, by id. Stored because a frame standing free against a counter stands
    *  where a mounted one does (the counter stands over its foot plates, K23): where it stands cannot tell them apart.
    *  It is mounted only while it also stands against a closed side of that counter. */
-  counter?: string;
+  counter?: ObjectId;
   /** Byggeregel X23: the ends of this run that stand at a 194 because a T split the run there (Bjørn 9.12.2026: a T
    *  always splits the wall running through). Stored on the run so it moves with it; a post is there when any run
    *  ending at the point has it. In a corner the engine chooses 92LTX or 194 itself (posts.ts), never stored. */
@@ -292,8 +293,8 @@ export interface TextileDoor {
 /** A textile wall as it stands on a system wall (InFrame), read from where its run stands (mounts.ts): on wall
  *  `wallId`, face `side`, over the span `from`–`from + width` along the wall. A view, never stored. */
 export interface TextileWall {
-  id: string;
-  wallId: string;
+  id: TextileId;
+  wallId: WallId;
   /** Offset along the wall from `from`, metres. */
   from: number;
   /** Span along the wall, metres. */
@@ -338,7 +339,7 @@ export type FreeTextile = Textile;
 /** Foil decor inside a single wall panel (960 × 2420), never across a post. A print covering the panel may sit on a door. */
 export interface Foil {
   id: string;
-  wallId: string;
+  wallId: WallId;
   module: number;
   /** Wall face, as for textiles. */
   side?: 1 | -1;
@@ -378,7 +379,7 @@ export type DoorSurface = 'header' | 'leaf';
  */
 export interface Shelf {
   id: string;
-  wallId: string;
+  wallId: WallId;
   module: number;
   /** Wall face, as for textiles and foils. */
   side?: 1 | -1;

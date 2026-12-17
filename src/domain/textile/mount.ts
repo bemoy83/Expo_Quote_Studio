@@ -19,6 +19,7 @@ import { counterFaceNear, mountOnCounter } from './onCounter';
 import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
 import { r3 } from '../geom';
 import { isPodium } from '../types';
+import type { TextileId } from '../ids';
 
 const EPS = 1e-6;
 
@@ -76,7 +77,7 @@ export interface RunSize {
  * before and after, `more` how many frames more than itself it became (one per height). `loose` (M5): only right onto
  * the line. Null when no counter catches it, or it is in a group.
  */
-export function counterMountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number, loose = false): { v: Variant; id: string; was: RunSize; now: RunSize; more: number } | null {
+export function counterMountDrag(v: Variant, rules: Rules, id: TextileId, dx: number, dy: number, loose = false): { v: Variant; id: string; was: RunSize; now: RunSize; more: number } | null {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t || !v.objects.some(isPodium)) return null;
   if (!loose && groupSize(groupOf(v, { kind: 'textile', id })) > 1) return null;

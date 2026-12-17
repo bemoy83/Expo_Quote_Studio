@@ -2,6 +2,7 @@
 // pen (podiums.ts), the grips (podiumGrips.ts) and the links (podiumLinks.ts) share. Pure, mm in the counter's frame.
 import { RECIPES } from '../foga/recipes';
 import { isPodium, type CounterSection, type Variant } from './types';
+import type { ObjectId } from './ids';
 
 export const EPS = 1e-6;
 /** The grid sections are drawn on, mm (K10). */
@@ -16,7 +17,7 @@ export type Range = readonly [number, number];
 export type Axis = 'x' | 'z';
 
 /** The sketch with the sections of counter `id` changed by `fn`; the same sketch when nothing changed (no undo step). */
-export function withSections(v: Variant, id: string, fn: (sections: CounterSection[]) => CounterSection[]): Variant {
+export function withSections(v: Variant, id: ObjectId, fn: (sections: CounterSection[]) => CounterSection[]): Variant {
   const o = v.objects.find((x) => x.id === id);
   if (!o || !isPodium(o)) return v;
   const sections = fn(o.sections);

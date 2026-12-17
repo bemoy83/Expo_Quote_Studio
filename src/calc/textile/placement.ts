@@ -13,6 +13,7 @@ import { asBuilt } from '../../domain/textile/asBuilt';
 import { mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { endCuts, runEnds } from './ends';
 import type { PerEnd } from '../../domain/ends';
+import type { TextileId } from '../../domain/ids';
 
 export interface Box {
   x0: number;
@@ -140,7 +141,7 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
 
 /** Byggeregel X23: how far each end of mounted frame `id` moves in at a 194 (the low and high end of its span along the
  *  wall), m: from where it is stored to the post's face. 0 at an end with no post. */
-export function postCuts(v: Variant, rules: Rules, id: string): { lo: number; hi: number } {
+export function postCuts(v: Variant, rules: Rules, id: TextileId): { lo: number; hi: number } {
   const m = mountedOn(v, id);
   const t = v.textiles.find((x) => x.id === id);
   if (!m || !t) return { lo: 0, hi: 0 };

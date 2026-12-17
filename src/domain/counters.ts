@@ -7,6 +7,7 @@ import { counterBuildIn } from './textile/onCounter';
 import { openSides } from './grid';
 import { counterRal, objectBoxes, type Box, type PlaceContext } from './objects';
 import type { PlacedObject, Point, Variant } from './types';
+import type { ObjectId } from './ids';
 
 const EPS = 1e-6;
 
@@ -51,7 +52,7 @@ export function counterInserts(v: Variant, ctx: Pick<PlaceContext, 'footprint' |
 export const overPlate = (ctx: Pick<PlaceContext, 'footprint'>, o: PlacedObject, plates: readonly PlanRect[]) => objectBoxes(ctx, o).some((b) => plates.some((p) => overlaps(b, p)));
 
 /** A counter on inserts 700 where no plate is under it too, or not (K23). */
-export function setCounterInserts(v: Variant, id: string, on: boolean): Variant {
+export function setCounterInserts(v: Variant, id: ObjectId, on: boolean): Variant {
   const set = (o: PlacedObject): PlacedObject => {
     if (on) return { ...o, inserts: true };
     const x = { ...o };

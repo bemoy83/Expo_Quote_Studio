@@ -82,3 +82,8 @@ Flex og tekstil oppfører seg likt og skiller seg bare i spennene mellom knutepu
 de samme typene for endene sine (`domain/ends.ts`): `End` (`'from'` eller `'to'`), `PerEnd<T>` (én verdi per ende) og
 `Segment` (et løp fra → til). Trykket på en tekstil har én type, `PrintSize` i `calc/textile/common.ts`, enten det er en
 ramme på vegg, en side av en frittstående ramme eller dørblad og overstykke.
+
+Id-ene har en type per slags ting (`domain/ids.ts`): `WallId`, `TextileId` og `ObjectId`. De er fortsatt strenger i fila
+og i alle nøkler, så en vanlig streng godtas, men en vegg-id godtas ikke der det skal være en tekstil-id. Funksjonene som
+endrer én ting ut fra id-en (`stretchWall`, `removeTextile`, `moveObject` og de andre i domain), spør etter riktig slag.
+`src/domain/ids.test.ts` viser det med typetester. Valgnøklene i planen (`PlanSelection`) er uendret.

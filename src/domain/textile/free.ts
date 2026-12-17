@@ -26,6 +26,7 @@ export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
 import { dirOf, lengthOf, r3, onStand } from '../geom';
 import type { End } from '../ends';
+import type { TextileId } from '../ids';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
@@ -255,7 +256,7 @@ export function faceOfPoint(t: FreeTextile, q: { x: number; y: number }): FaceKe
 }
 
 /** Move a run by (dx, dy), snapped to the grid. Null when it cannot stand there; corners it shared come apart. */
-export function moveFreeTextile(v: Variant, rules: Rules, id: string, dx: number, dy: number): Variant | null {
+export function moveFreeTextile(v: Variant, rules: Rules, id: TextileId, dx: number, dy: number): Variant | null {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return null;
   const g = rules.textile.grid;
@@ -277,7 +278,7 @@ export function fitFreeTextiles(v: Variant, rules: Rules): Variant {
 }
 
 /** Set a run's length on the grid, keeping its `from` end. Null when it cannot stand there. */
-export function resizeFreeTextile(v: Variant, rules: Rules, id: string, length: number): Variant | null {
+export function resizeFreeTextile(v: Variant, rules: Rules, id: TextileId, length: number): Variant | null {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return null;
   const L = Math.max(rules.textile.minLength, snapTo(length, rules.textile.grid));
@@ -294,7 +295,7 @@ export function resizeFreeTextile(v: Variant, rules: Rules, id: string, length: 
  * where it would stick out. Faces A and B turn with it. Checked by the same rules as drawing one; the error says why
  * when it cannot stand there.
  */
-export function rotateFreeTextile(v: Variant, rules: Rules, id: string): { v: Variant } | { error: string } {
+export function rotateFreeTextile(v: Variant, rules: Rules, id: TextileId): { v: Variant } | { error: string } {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Tekstilveggen finnes ikke' };
   const g = rules.textile.grid;
@@ -332,7 +333,7 @@ export function freeGripEnds(v: Variant, t: FreeTextile): End[] {
 
 /** The run `id` with its end `end` moved `d` m along it (out when d > 0), checked as when drawn; or why not. With Fin
  *  (`step` standard, Bjørn 29.11.2026) the run is on the 500 steps, as the pen draws it (Byggeregel X9). */
-export function stretchFreeTextile(v: Variant, rules: Rules, id: string, end: End, d: number, step: TextileStep = 'free'): { v: Variant } | { error: string } {
+export function stretchFreeTextile(v: Variant, rules: Rules, id: TextileId, end: End, d: number, step: TextileStep = 'free'): { v: Variant } | { error: string } {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: 'Tekstilveggen finnes ikke' };
   if (step === 'standard') d = r3(onSteps(runLength(t) + d) - runLength(t));

@@ -16,6 +16,7 @@ import { counterFootprint, sectionRects, toPlan } from './counterShape';
 import { counterTextiles, freeTextiles, onCounterOf, wallTextiles } from './textile/mounts';
 import { frameRect } from './textile/free';
 import { isPodium } from './types';
+import type { ObjectId } from './ids';
 
 export interface Box {
   x0: number;
@@ -280,7 +281,7 @@ export function addObjectAnywhere(v: Variant, ctx: PlaceContext, product: string
 
 /** Move an object; it may overlap while dragging, the plan shows the conflict. Kept inside the stand. A piece of a set
  *  moves its whole set (Bjørn 14.11.2026). */
-export function moveObject(v: Variant, ctx: PlaceContext, id: string, x: number, y: number): Variant {
+export function moveObject(v: Variant, ctx: PlaceContext, id: ObjectId, x: number, y: number): Variant {
   const self = v.objects.find((o) => o.id === id);
   if (self?.set) return moveSet(v, ctx, self, x - self.x, y - self.y);
   return {
@@ -364,7 +365,7 @@ export const placeSet = (v: Variant, ctx: PlaceContext, pieces: readonly SetPiec
   addSet(v, ctx, pieces.map((p) => ({ product: p.artnr, x: r6(x + p.x), y: r6(y + p.y), rot: p.rot })));
 
 /** A piece loosened from its set: it stays where it is and is a piece on its own; a set left with one piece is none. */
-export function loosenObject(v: Variant, id: string): Variant {
+export function loosenObject(v: Variant, id: ObjectId): Variant {
   const o = v.objects.find((x) => x.id === id);
   if (!o?.set) return v;
   const rest = v.objects.filter((x) => x.set === o.set && x.id !== id);
@@ -376,7 +377,7 @@ export function loosenObject(v: Variant, id: string): Variant {
 export const JOIN = 0.3;
 
 /** The piece of a set that the loose furniture `id` stands within JOIN of, nearest first; none for a counter. */
-export function nearSet(v: Variant, ctx: PlaceContext, id: string): PlacedObject | undefined {
+export function nearSet(v: Variant, ctx: PlaceContext, id: ObjectId): PlacedObject | undefined {
   const o = v.objects.find((x) => x.id === id);
   if (!o || o.set || o.sections || ctx.isCounter(o.product)) return undefined;
   const mine = objectBoxes(ctx, o);
@@ -391,7 +392,7 @@ export function nearSet(v: Variant, ctx: PlaceContext, id: string): PlacedObject
 }
 
 /** A loose piece put into the set of `into` (dropped by one of its pieces, as counters link, K15). */
-export function joinSet(v: Variant, id: string, into: string): Variant {
+export function joinSet(v: Variant, id: ObjectId, into: string): Variant {
   const t = v.objects.find((x) => x.id === into);
   const o = v.objects.find((x) => x.id === id);
   if (!t || !o || o.set || t.sections || o.sections || t.id === o.id) return v;
@@ -405,12 +406,12 @@ function withoutSet(o: PlacedObject): PlacedObject {
 }
 
 /** The whole set of `id` removed, or the piece alone when it is loose. */
-export function removeSet(v: Variant, id: string): Variant {
+export function removeSet(v: Variant, id: ObjectId): Variant {
   const o = v.objects.find((x) => x.id === id);
   return o?.set ? { ...v, objects: v.objects.filter((x) => x.set !== o.set) } : removeObject(v, id);
 }
 
-export function removeObject(v: Variant, id: string): Variant {
+export function removeObject(v: Variant, id: ObjectId): Variant {
   return { ...v, objects: v.objects.filter((o) => o.id !== id) };
 }
 
@@ -434,7 +435,7 @@ export function conflicts(v: Variant, ctx: PlaceContext): Set<string> {
  * After a drag: an object left overlapping something moves to the nearest free spot within 1 m,
  * or back to where the drag started. `ok` is false when it had to go back.
  */
-export function settleObject(v: Variant, ctx: PlaceContext, id: string, start: { x: number; y: number }): { v: Variant; ok: boolean } {
+export function settleObject(v: Variant, ctx: PlaceContext, id: ObjectId, start: { x: number; y: number }): { v: Variant; ok: boolean } {
   const o = v.objects.find((x) => x.id === id);
   if (o?.set) {
     if (!setBlocked(v, ctx, o.set)) return { v, ok: true };
@@ -463,7 +464,7 @@ export function settleAll(v: Variant, ctx: PlaceContext): Variant {
  * Turn an object a quarter turn (rot 0, 90, 180, 270), settled as after a drag: moved to the nearest free spot within
  * 1 m when it collides. Null when it does not fit turned.
  */
-export function rotateObject(v: Variant, ctx: PlaceContext, id: string, by = 90): Variant | null {
+export function rotateObject(v: Variant, ctx: PlaceContext, id: ObjectId, by = 90): Variant | null {
   const o = v.objects.find((x) => x.id === id);
   // A counter of Disker og podier turns only by quarters: its sides, joints and stock shape follow the stand's lines
   if (o?.sections && by % 90) return null;
@@ -481,7 +482,7 @@ export function rotateObject(v: Variant, ctx: PlaceContext, id: string, by = 90)
  * Swap an object for another variant of the same product (a colour), keeping its place and turn; settled as after a
  * drag when the new one is larger. Null when it does not fit.
  */
-export function setObjectProduct(v: Variant, ctx: PlaceContext, id: string, product: string): Variant | null {
+export function setObjectProduct(v: Variant, ctx: PlaceContext, id: ObjectId, product: string): Variant | null {
   const o = v.objects.find((x) => x.id === id);
   const f = ctx.footprint(product);
   if (!o || !f) return null;

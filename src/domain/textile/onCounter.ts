@@ -25,6 +25,7 @@ import { lightsOf, onSide, partKey, partsOn, podiumParts, type PodiumPart } from
 import { covered, GRID, lineOf, ONTO } from '../podiumSections';
 import type { PlacedObject, Podium, Point, Textile, TextileFace, Variant } from '../types';
 import { isPodium } from '../types';
+import type { ObjectId, TextileId } from '../ids';
 
 const R = RECIPES.counter;
 const EPS = 1e-6;
@@ -270,7 +271,7 @@ export interface SideFrame {
 }
 
 /** Byggeregel K24: the frames mounted on side `side` of counter `id`, along it. */
-export function framesOnSide(v: V, id: string, side: CounterSide): SideFrame[] {
+export function framesOnSide(v: V, id: ObjectId, side: CounterSide): SideFrame[] {
   const out: SideFrame[] = [];
   for (const t of v.textiles) {
     if (t.counter !== id) continue;
@@ -304,7 +305,7 @@ export const framedStretches = (v: V, id: string): Bare => framedPartsOf(v, id).
 export const counterBuildIn = (v: V, o: PlacedObject): CounterBuild => counterBuildOf(o, framedStretches(v, o.id));
 
 /** The frames on the same counter side as frame `id` (K24), its own among them; just its own when it is on none. */
-export function sideFrames(v: V, id: string): string[] {
+export function sideFrames(v: V, id: TextileId): string[] {
   const t = v.textiles.find((x) => x.id === id);
   const m = t && counterMountOf(v.objects, t);
   if (!m) return [id];
@@ -324,7 +325,7 @@ export const counterFaceNear = (objects: readonly PlacedObject[], run: Pick<Text
  * height (`settleCounterTextiles`). Null when it does not end up there: the side is open where it lies, or frames there
  * already cover it.
  */
-export function mountOnCounter<T extends V>(v: T, id: string, run: Pick<Textile, 'from' | 'to'>, near: ByFace): { v: T; id: string } | null {
+export function mountOnCounter<T extends V>(v: T, id: TextileId, run: Pick<Textile, 'from' | 'to'>, near: ByFace): { v: T; id: string } | null {
   const t = v.textiles.find((x) => x.id === id);
   const host = near.face.host;
   if (!t || host.kind !== 'counter') return null;
@@ -379,7 +380,7 @@ export function addCounterTextile<T extends V>(v: T, counterId: string, side: Co
  * Byggeregel K24, X13: «Løsne» on a frame on a counter: it lets go of the counter and stands free where it is, on foot
  * plates with textile on both faces (F2), the counter lifted on inserts over them (K23). v itself when it is on none.
  */
-export function loosenCounterTextile<T extends V>(v: T, id: string): T {
+export function loosenCounterTextile<T extends V>(v: T, id: TextileId): T {
   const t = v.textiles.find((x) => x.id === id);
   if (!t?.counter) return v;
   const free: Textile = { ...t };

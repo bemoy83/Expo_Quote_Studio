@@ -17,6 +17,7 @@ import { r3 } from '../geom';
 import { isFence } from '../wallProducts';
 import { cornerJamb, ownPosts } from './door';
 import type { End } from '../ends';
+import type { TextileId } from '../ids';
 
 const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -246,7 +247,7 @@ export function updateTextile(v: Variant, rules: Rules, id: string, patch: Texti
 }
 
 /** Fill the free span the textile sits in, and keep filling it when walls or rooms change ("Fyll veggen"). */
-export function fillTextile(v: Variant, rules: Rules, id: string): Variant {
+export function fillTextile(v: Variant, rules: Rules, id: TextileId): Variant {
   const t = wallTextiles(v).find((x) => x.id === id);
   if (!t) return v;
   const s = sideOf(v, t);
@@ -284,7 +285,7 @@ export function moveTextileBy(v: Variant, rules: Rules, start: TextileWall, dt: 
 }
 
 /** Which end of its span along the wall the run end `end` of frame `id` is: the low one (at `from`) or the high one. */
-export function spanEnd(v: Variant, id: string, end: End): 'lo' | 'hi' | null {
+export function spanEnd(v: Variant, id: TextileId, end: End): 'lo' | 'hi' | null {
   const m = mountedOn(v, id);
   const t = v.textiles.find((x) => x.id === id);
   if (!m || !t) return null;

@@ -26,6 +26,7 @@ import type { RunEnds } from './ends';
 import { postRuns } from '../../domain/textile/posts';
 import { wholeAcrossTees } from './across';
 import type { PerEnd } from '../../domain/ends';
+import type { TextileId } from '../../domain/ids';
 
 export { bracePoints, splitRail };
 
@@ -120,7 +121,7 @@ export interface FreeFrame {
 const mm = (m: number) => Math.round(m * 1000);
 
 /** Byggeregel X16: a textile wall's position, T1, T2 … in drawing order, one series whatever it is mounted on. */
-export const textilePos = (v: Pick<Variant, 'textiles'>, id: string) => `T${v.textiles.findIndex((t) => t.id === id) + 1}`;
+export const textilePos = (v: Pick<Variant, 'textiles'>, id: TextileId) => `T${v.textiles.findIndex((t) => t.id === id) + 1}`;
 
 /**
  * Where the feet stand along a run of `len` mm, measured from its `from` end. A corner post at an
