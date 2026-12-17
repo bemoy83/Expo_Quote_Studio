@@ -27,16 +27,40 @@ export type Bare = readonly (readonly [Point, Point])[];
 /** The parts and open stretches of a counter (K10, K16). */
 export const counterLayoutOf = (o: Pick<PlacedObject, 'sections'>): CounterLayout => sectionsLayout(sectionsOf(o));
 
-const built = new Map<string, CounterBuild>();
+/** Builds kept per sections list (a counter's own, or the stock's), then per bare stretches. Held weakly: a counter that
+ *  is changed gets a new list, and the builds of the old one go with it, so the cache never outgrows the counters there are. */
+const built = new WeakMap<readonly CounterSection[], Map<string, CounterBuild>>();
+/** The last shapes built by content, for lists made anew each time (a pen's preview while it is drawn): at most
+ *  `RECENT_MAX`, the oldest dropped first. */
+const recent = new Map<string, CounterBuild>();
+export const RECENT_MAX = 64;
+
+function buildByContent(sections: readonly CounterSection[], bare: Bare): CounterBuild {
+  const key = JSON.stringify([sections, bare]);
+  let b = recent.get(key);
+  if (b) recent.delete(key);
+  else b = layoutBuild(R, sectionsLayout(sections, bare));
+  recent.set(key, b);
+  if (recent.size > RECENT_MAX) recent.delete(recent.keys().next().value!);
+  return b;
+}
+
+/** How many shapes are kept by content (for the test: never more than RECENT_MAX). */
+export const recentBuilds = () => recent.size;
 /** Every piece of a counter (K1–K5, K10–K12, K16), built once per shape; without plates on the `bare` stretches (K24:
  *  read through `counterBuildIn` wherever the plates count). */
 export function counterBuildOf(o: Pick<PlacedObject, 'sections'>, bare: Bare = []): CounterBuild {
   const sections = sectionsOf(o);
-  const key = JSON.stringify([sections, bare]);
-  let b = built.get(key);
+  let byBare = built.get(sections);
+  if (!byBare) {
+    byBare = new Map();
+    built.set(sections, byBare);
+  }
+  const key = bare.length ? JSON.stringify(bare) : '';
+  let b = byBare.get(key);
   if (!b) {
-    b = layoutBuild(R, sectionsLayout(sections, bare));
-    built.set(key, b);
+    b = buildByContent(sections, bare);
+    byBare.set(key, b);
   }
   return b;
 }
