@@ -16,6 +16,7 @@ import { textilePosts } from './textile/posts';
 import { cover, type Seg } from './lines';
 import type { Point, Variant } from './types';
 import { RULES } from '../rules/rules';
+import { fullHeight } from '../calc/textile/common';
 import { withOnWall } from './textile/mounts';
 import { settle } from '../ui/edits';
 import { addFreeTextile } from './textile/free';
@@ -333,6 +334,6 @@ describe('Bakrom flyttet ut langs bakveggen (Bjørn 15.12.2026)', () => {
     expect([built.get(side.id)!.from, built.get(side.id)!.to]).toContainEqual(corner);
     expect([built.get(front.id)!.from, built.get(front.id)!.to]).toContainEqual(corner);
     // One corner post there, as calc, plan and 3D read it (its outside seen: a 92LTX)
-    expect(cornerPosts(out).map((c) => c.p)).toEqual([corner]);
+    expect(cornerPosts(out, fullHeight(RULES.textile.inFrame)).map((c) => c.p)).toEqual([corner]);
   });
 });

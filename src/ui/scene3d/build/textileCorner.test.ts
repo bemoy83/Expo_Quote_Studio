@@ -13,6 +13,7 @@ import { withOnWall } from '../../../domain/textile/mounts'
 import type { Variant } from '../../../domain/types'
 import { createVariant } from '../../../domain/variant'
 import { RULES } from '../../../rules/rules'
+import { fullHeight } from '../../../calc/textile/common'
 import { settle } from '../../edits'
 import { build } from '../build'
 
@@ -40,7 +41,7 @@ describe('92LTX in 3D', () => {
     g.updateMatrixWorld(true)
     g.traverse((o) => meshes.push(o as THREE.Mesh))
     const posts = meshes.filter((m) => m.geometry?.name?.startsWith('92LTX-post'))
-    const want = cornerPosts(v)
+    const want = cornerPosts(v, fullHeight(RULES.textile.inFrame))
     expect(want.map((c) => c.p)).toEqual([[2, 1.04]])
     expect(posts).toHaveLength(1)
     // Over the 194 at the T on the back wall (2, 0.04), 1 m into the stand: plan x is world x, plan y world z

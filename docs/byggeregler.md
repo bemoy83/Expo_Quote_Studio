@@ -590,7 +590,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   begge ender.
   *Bjørn 31.10.2026, skjøt 7.11.2026 · `RECIPES.textileFrame` · kode `src/calc/textile/free.ts`, `src/calc/textile/inFrame.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/fabric.test.ts`*
 - **X7 Hjørne.** To tekstilvegger som møtes ende mot ende i rett vinkel, kobles i hjørnet. Perfect-corner (92LTX,
-  kappet 2526 for full høyde, endelokk 7 mm under og over, ikke plukket) står der hjørnet er synlig utvendig (Bjørn
+  kappet 2526 for full høyde og like mye kortere når prosjektets tekstilhøyde `rules.textile.inFrame.wallH` er lavere, endelokk 7 mm under og over, ikke plukket) står der hjørnet er synlig utvendig (Bjørn
   12.12.2026): hver ramme har duk på siden som vender bort fra den andre (hjørnets utside), og den siden står ikke mot
   en vegg, og rammene er like høye. Da går duken sømløst rundt utsiden. Er hjørnet bare synlig innvendig, står en
   stolpe 194 (X23), som gir et sømløst innvendig hjørne mellom to rammer i 90°: rammer i et innvendig hjørne av

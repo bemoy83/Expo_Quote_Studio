@@ -24,7 +24,6 @@ import { bracePoints, buttEnds, cornerLeg, frameParts, fullHeight, printFileName
 import { builtEnds, counterTextiles, freeTextiles, onCounterOf } from '../../domain/textile/mounts';
 import type { RunEnds } from './ends';
 import { postRuns } from '../../domain/textile/posts';
-import { RULES } from '../../rules/rules';
 import { wholeAcrossTees } from './across';
 
 export { bracePoints, splitRail };
@@ -378,8 +377,9 @@ export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParam
 }
 
 /** Byggeregel X7: the 92LTX corner posts, one per corner, shared by the two runs meeting there (on walls or foot
- *  plates), with the height of the frames they join, mm. */
-export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
+ *  plates), with the height of the frames they join, mm. `full`: a frame's full height by the project's rules
+ *  (`fullHeight`), never the default rules: a post the default height beside frames built lower would be wrong. */
+export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full: number): { p: Point; H: number }[] {
   const out = new Map<string, { p: Point; H: number }>();
   const corners = cornerEnds(v);
   const line = builtEnds(v);
@@ -396,7 +396,7 @@ export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, 
 
 /** Byggeregel X23: the 194 posts, one per point, as tall as the lowest frame ending at it (no foot, Bjørn 6.12.2026;
  *  it only links the frames where they meet, Bjørn 8.12.2026), mm. */
-export function textilePostsBuilt(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full = fullHeight(RULES.textile.inFrame)): { p: Point; H: number }[] {
+export function textilePostsBuilt(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full: number): { p: Point; H: number }[] {
   return postRuns(v).map(({ p, ids }) => ({
     p,
     H: Math.min(...v.textiles.filter((t) => ids.includes(t.id)).map((t) => (t.height !== undefined ? mm(t.height) : full))),
