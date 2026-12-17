@@ -4,8 +4,7 @@
 import { foilSpan } from '../../../domain/decor'
 import { runNormal, type FaceKey } from '../../../domain/textile/free'
 import { wallDirection } from '../../../domain/grid'
-import { alongRun, cornerPosts } from '../../../calc/textile/free'
-import { fullHeight } from '../../../calc/textile/common'
+import { alongRun } from '../../../calc/textile/free'
 import { postRuns } from '../../../domain/textile/posts'
 import type { Point } from '../../../domain/types'
 import { INK, INK_MUTED, SURFACE } from '../../colors'
@@ -115,7 +114,7 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
   // 92LTX corner posts: white squares with an ink edge, like the system wall posts; those at frames on walls are
   // drawn with them, where their strokes meet. 194 posts where textile walls meet without a 92LTX (X23): drawn as a post
   const posts: Part[] = [
-    ...cornerPosts(v, fullHeight(current().rules.textile.inFrame))
+    ...res.production.cornerAt
       .filter(({ p }) => !onWallEnds.has(`${p[0]},${p[1]}`))
       .map(({ p }) => ({ key: `92:${p}`, el: <CornerPost p={p} sc={sc} /> })),
     ...postRuns(v)
