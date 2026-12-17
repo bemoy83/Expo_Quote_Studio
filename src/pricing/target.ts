@@ -57,10 +57,11 @@ export function dgTarget(lines: readonly Targeted[], list: PriceList, off = 0): 
 
 /**
  * The order cost (once per quote, cost only: administration, walking, print start, lift) when it alone puts the stand
- * under its target (Bjørn 17.12.2026): the lines meet theirs, but the stand's DG with the order cost does not. Then the
- * kalkyle says so under DG, so a low DG on a small quote reads right. Null otherwise.
+ * under its target (Bjørn 17.12.2026): the stand's DG is under the target with the order cost, and at or over it
+ * without. Then the kalkyle says so under DG, so a low DG on a small quote reads right. `sum`: the stand's sum. Null
+ * otherwise, also when lines without a target (floor, furniture) pull the stand down by themselves.
  */
-export function orderDrag(standDg: number, order: number, t: DgTarget | null): number | null {
-  if (!t || t.below || order <= 0) return null;
-  return standDg < t.target ? order : null;
+export function orderDrag(standDg: number, order: number, sum: number, t: DgTarget | null): number | null {
+  if (!t || t.below || order <= 0 || sum <= 0) return null;
+  return standDg < t.target && standDg + order / sum >= t.target - 1e-9 ? order : null;
 }
