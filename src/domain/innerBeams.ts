@@ -8,6 +8,7 @@ import type { InnerBeam, Point, Stand, Variant } from './types';
 import { builtModules } from './walls';
 import { r3 } from './geom';
 import type { End } from './ends';
+import { feil, type Feil } from './result';
 
 /** A straight run the brush refuses to lie along: a standard beam (from the calc). */
 export interface Run {
@@ -15,7 +16,7 @@ export interface Run {
   to: Point;
 }
 
-export type BeamEdit = { v: Variant; id: string } | { error: string };
+export type BeamEdit = { v: Variant; id: string } | { error: Feil };
 
 /** The shortest takdrager, m: a half metre (Byggeregel T8). */
 const HALF = 0.5;
@@ -24,14 +25,14 @@ const EPS = 1e-6;
 const inStand = (v: Variant, [x, y]: Point) => x >= 0 && y >= 0 && x <= v.stand.width && y <= v.stand.depth;
 
 /** Why a beam from a to b can not go there, or null. `others`: drawn beams it must not lie on (itself left out). */
-function refusal(v: Variant, a: Point, b: Point, standard: readonly Run[], others: readonly InnerBeam[]): string | null {
-  if (a[0] !== b[0] && a[1] !== b[1]) return 'Takdrageren må gå rett langs rutenettet';
-  if (!inStand(v, a) || !inStand(v, b)) return 'Takdrageren må stå innenfor standen';
-  if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < HALF - EPS) return 'Takdrageren må være minst en halv meter';
+function refusal(v: Variant, a: Point, b: Point, standard: readonly Run[], others: readonly InnerBeam[]): Feil | null {
+  if (a[0] !== b[0] && a[1] !== b[1]) return feil('drager-skrå');
+  if (!inStand(v, a) || !inStand(v, b)) return feil('drager-utenfor-standen');
+  if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < HALF - EPS) return feil('drager-for-kort');
   // Along for some length, wherever the wall or beam stands in the grid
-  if (modulesAlong(builtModules(v), a, b).length) return 'Takdrageren kan ikke gå langs en vegg';
+  if (modulesAlong(builtModules(v), a, b).length) return feil('drager-langs-vegg');
   const beams = [...standard, ...others].map((r) => ({ a: r.from, b: r.to }));
-  if (modulesAlong(beams, a, b).length) return 'Det går allerede en takdrager her';
+  if (modulesAlong(beams, a, b).length) return feil('drager-finnes');
   return null;
 }
 

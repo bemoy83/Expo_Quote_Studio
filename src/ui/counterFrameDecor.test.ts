@@ -20,7 +20,7 @@ const ratio = () => 0;
 const counter = (v: Variant) => v.objects.find((o) => o.id === 'c1')!;
 const framed = (v: Variant, side = front) => {
   const r = addCounterTextile(v, 'c1', side);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 const keysOn = (side = front) => partsOn(one.sections!, side).map(partKey);

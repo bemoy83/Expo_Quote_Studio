@@ -15,7 +15,7 @@ const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
 const wall: Variant = { ...base, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] };
 const placed = (v: Variant, q: [number, number] = [2.5, 2.1], step: 'metre' | 'standard' | 'free' = 'metre') => {
   const r = placeTextileDoor(v, RULES, 'f1', q, step);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 
@@ -23,7 +23,7 @@ describe('Byggeregel X21: tekstildør', () => {
   it('turns toward the pointer dragged out from the press, as a Flex door: side and the half of the opening', () => {
     const turned = (aim: [number, number]) => {
       const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2], 'metre', aim);
-      if ('error' in r) throw new Error(r.error);
+      if ('error' in r) throw new Error(r.error.kode);
       const { swing, hinge } = r.v.textileDoors![0];
       return { swing, hinge };
     };

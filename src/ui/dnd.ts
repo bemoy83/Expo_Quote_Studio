@@ -10,6 +10,7 @@ import { rules } from './env'
 import { addTextile, freeSpans, fullTextileHeight, textileAt, textileHeight } from '../domain/textile/inFrame'
 import { type FaceSide, wallFelt, wallUpperFelt } from '../domain/faces'
 import { wallTextiles } from '../domain/textile/mounts'
+import { feilTekst } from './feilTekster'
 
 /** A textile frame (InFrame) or a motif from the graphics library. */
 export type DecorDrag = { kind: 'textile' } | { kind: 'motif'; motif: string }
@@ -89,9 +90,9 @@ export function dropSpot(v: Variant, d: DecorDrag, h: FaceTarget): DropSpot | nu
   const foil = h.foilId && v.foils.find((x) => x.id === h.foilId)
   if (foil) return onFelt(foil.module, undefined, !!foil.upper)
   // Over the middle rail of a raised wall: its upper felt (V20)
-  if (aboveRail(v, rules, h.wallId, h.y)) return onFelt(module, foilBlocked(v, rules, h.wallId, module, h.s, false, true) ?? undefined, true)
+  if (aboveRail(v, rules, h.wallId, h.y)) return onFelt(module, feilTekst(foilBlocked(v, rules, h.wallId, module, h.s, false, true)) ?? undefined, true)
   if (tx) return onTextile()
-  return onFelt(module, foilBlocked(v, rules, h.wallId, module, h.s) ?? undefined)
+  return onFelt(module, feilTekst(foilBlocked(v, rules, h.wallId, module, h.s)) ?? undefined)
 }
 
 /** Apply a drop: a new textile filling the free span, or a motif as print or decal. The new selection, or the reason it failed. */
@@ -108,6 +109,6 @@ export function applyDrop(v: Variant, d: DecorDrag, h: FaceTarget, ratio: (motif
     return { v: updateFoil(v, rules, h.foilId, { motif: d.motif }, ratio(d.motif)), select: { wallId: h.wallId, side: h.s, foilId: h.foilId } }
   }
   const r = dropMotif(v, rules, h.wallId, h.s, h.t, d.motif, ratio(d.motif), h.y)
-  if ('error' in r) return r
+  if ('error' in r) return { error: feilTekst(r.error) }
   return { v: r.v, select: { wallId: h.wallId, side: h.s, ...(r.textileId ? { textileId: r.textileId } : { foilId: r.foilId }) } }
 }

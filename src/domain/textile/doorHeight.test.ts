@@ -15,7 +15,7 @@ const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
 const door = (height?: number): Variant => {
   const wall: Variant = { ...base, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2], ...(height ? { height } : {}) }] };
   const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 2.1], 'metre');
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 const built = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).production;
@@ -60,7 +60,7 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
       ],
     };
     const r = placeTextileDoor(lager, RULES, 'fr', [1.5, 2], 'metre');
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const P = built(setTextileDoorHeight(r.v, RULES, 'td1', 3.04));
     expect(P.doors[0].held).toEqual({ from: true, to: true });
     expect(P.doors[0].wireAt).toBeUndefined();
@@ -77,7 +77,7 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
     const corner = createVariant('A', { width: 6, depth: 5, type: 'corner', cornerSide: 'right' });
     const wall: Variant = { ...corner, textiles: [{ id: 'f1', from: [1, 0.5], to: [5, 0.5], a: { motif: 'm1' }, b: { motif: 'm1' } }] };
     const r = placeTextileDoor(wall, RULES, 'f1', [2.5, 0.6], 'metre');
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     expect(neighbourNotes(r.v, RULES).some((n) => n.kind === 'textileDoor')).toBe(false);
     const tall = setTextileDoorHeight(r.v, RULES, 'td1', 3.04);
     const n = neighbourNotes(tall, RULES).find((x) => x.kind === 'textileDoor');

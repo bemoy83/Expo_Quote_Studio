@@ -8,9 +8,10 @@ import { stepsOf } from './grips';
 import { keptSides, sideKey, withSide } from './podiumFaces';
 import { toLocal, toPlan } from './counterShape';
 import type { PlaceContext } from './objects';
-import { centred, hasRoom, NO_ROOM, podiumSides, type PodiumSide } from './podiums';
+import { centred, hasRoom, podiumSides, type PodiumSide } from './podiums';
 import { along, bounds as box, EPS, GRID, groups, meet, overlaps, runNodes, SECTION_MAX, shared, withAlong, withAxis, type Axis } from './podiumSections';
 import type { CounterSection, Podium, Point, Variant } from './types';
+import { feil, type Feil } from './result';
 
 type Range = readonly [number, number];
 
@@ -156,12 +157,10 @@ function shifts(o: Podium, lines: Line[], p0: Point, q: Point, fine: boolean): n
 
 /** A grip of `o` dragged (K14): the counter after, and `gone`, what is taken away (in o's frame), or the reason it is
  *  refused. The size goes no smaller than one section of GRID × GRID. */
-export type PodiumGripDraw = { v: Variant; o: Podium; gone: Podium | null } | { error: string; o: Podium; gone: Podium | null };
-
-const SMALLEST = 'Minste disk er 250 × 250';
+export type PodiumGripDraw = { v: Variant; o: Podium; gone: Podium | null } | { error: Feil; o: Podium; gone: Podium | null };
 
 /** The sections of o with each line moved by its amount: the result, what was taken away, or why it cannot be. */
-function moved(sections: readonly CounterSection[], lines: Line[], ds: number[]): { sections: CounterSection[]; gone: CounterSection[] } | { error: string; gone: CounterSection[] } {
+function moved(sections: readonly CounterSection[], lines: Line[], ds: number[]): { sections: CounterSection[]; gone: CounterSection[] } | { error: Feil; gone: CounterSection[] } {
   let now = [...sections];
   const gone: CounterSection[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -177,9 +176,9 @@ function moved(sections: readonly CounterSection[], lines: Line[], ds: number[])
       gone.push(...r.gone);
     }
   }
-  if (!now.length) return { error: SMALLEST, gone };
-  if (overlaps(now)) return { error: 'Disken kan ikke gå over seg selv', gone };
-  if (!connected(now)) return { error: 'En del ville stått løst', gone };
+  if (!now.length) return { error: feil('disk-minste'), gone };
+  if (overlaps(now)) return { error: feil('disk-over-seg-selv'), gone };
+  if (!connected(now)) return { error: feil('disk-del-løs'), gone };
   return { sections: joined(now), gone };
 }
 
@@ -193,13 +192,13 @@ export function gripPodium(v: Variant, ctx: PlaceContext, o: Podium, grip: Podiu
   const step = gripStep(fine);
   let ds = shifts(o, lines, p0, q, fine);
   let r = moved(sections, lines, ds);
-  while ('error' in r && r.error === SMALLEST && ds.some((d) => d < 0)) {
+  while ('error' in r && r.error.kode === 'disk-minste' && ds.some((d) => d < 0)) {
     ds = ds.map((d) => (d < 0 ? d + step : d));
     r = moved(sections, lines, ds);
   }
   const gone = r.gone.length ? { ...o, sections: r.gone } : null;
   if ('error' in r) return { error: r.error, o, gone };
   const after = centred(o, r.sections);
-  if (!hasRoom(v, ctx, after)) return { error: NO_ROOM, o: after, gone };
+  if (!hasRoom(v, ctx, after)) return { error: feil('disk-ikke-plass'), o: after, gone };
   return { v: { ...v, objects: v.objects.map((x) => (x.id === o.id ? after : x)) }, o: after, gone };
 }

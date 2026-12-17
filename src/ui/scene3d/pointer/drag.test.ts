@@ -38,7 +38,7 @@ describe('release in 3D', () => {
 
   it('a click on a textile wall on foot plates selects it, with the face pressed', () => {
     const f = addFreeTextile(v, rules, [1, 2], [3, 2])
-    if ('error' in f) throw new Error(f.error)
+    if ('error' in f) throw new Error(f.error.kode)
     const onSelect = vi.fn()
     const P: PointerProps = { ...props().P, v: f.v, onSelect }
     endDrag(P, hits, { kind: 'free', id: f.id, p0: { x: 0, y: 0 }, v0: f.v, moved: false, loose: false } as Drag, at({ textileId: f.id }), true)
@@ -160,7 +160,7 @@ describe('takdrager in 3D (Byggeregel T8)', () => {
 
 describe('a free-standing textile wall dragged in 3D, as in the plan (Bjørn 21.11.2026)', () => {
   const r = addFreeTextile(createVariant('A', { width: 6, depth: 4, type: 'row' }), rules, [1, 2], [3, 2])
-  if ('error' in r) throw new Error(r.error)
+  if ('error' in r) throw new Error(r.error.kode)
   const floor = (x: number, y: number) => ({ onFloor: () => ({ x, y }), toModel: (p: THREE.Vector3) => p, faceOf: () => null }) as unknown as SceneHits
   it('moves it on the floor, 250 with Fin, and a drag selects nothing', () => {
     let out = r.v
@@ -179,7 +179,7 @@ describe('a textile door chosen in 3D (Byggeregel X21, Bjørn 16.12.2026)', () =
     const { placeTextileDoor } = await import('../../../domain/textile/door')
     const island = createVariant('A', { width: 10, depth: 8, type: 'island' })
     const r = placeTextileDoor({ ...island, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }, rules, 'f1', [2.5, 2.1], 'metre')
-    if ('error' in r) throw new Error(r.error)
+    if ('error' in r) throw new Error(r.error.kode)
     const grips = sceneGrips(r.v, calc(r.v, rules, catalog).built, { textileDoorId: r.door, face: 'a' })
     const move = grips.find((g) => g.kind !== 'height' && g.on.type === 'door')!
     const height = grips.find((g) => g.kind === 'height')!

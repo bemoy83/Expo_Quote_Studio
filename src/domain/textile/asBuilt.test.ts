@@ -19,7 +19,7 @@ const AIR10 = withAir(10);
 const lone = (): Variant => paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2, 2], [3, 2]);
 const draw = (v: Variant, a: [number, number], b: [number, number], step: TextileStep = 'metre') => {
   const r = drawTextile(v, RULES, a, b, { x: 2.5, y: 2.2 }, step);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 const W = (v: Variant, rules: Rules) => production(v, rules, '').pieces.map((p) => p.W);
@@ -71,7 +71,7 @@ describe('the standard sizes follow the same rules', () => {
   it('a free-standing 1 m stroke is built 1000 − side − air long, whatever the air', () => {
     const v = createVariant('A', { width: 8, depth: 6, type: 'island' });
     const r = drawTextile(v, RULES, [2, 3], [3, 3], { x: 2.5, y: 3 }, 'metre');
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     // The pen stores the stroke; the calc stands each free end half the side deduction and air in (X8)
     const t = freeTextiles(r.v)[0];
     expect(Math.round(Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) * 1000)).toBe(1000);

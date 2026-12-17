@@ -146,11 +146,11 @@ describe('Grips on frames on system walls (X12, M6)', () => {
     const v = lone();
     expect(joined(v)).toEqual([]);
     const r = stretchFrame(v, RULES, 't2', end(v, 't2', 'from'), 1);
-    if (!('v' in r)) throw new Error(r.error);
+    if (!('v' in r)) throw new Error(r.error.kode);
     expect(wallTextiles(r.v).find((t) => t.id === 't2')).toMatchObject({ from: 0, width: 2 });
     expect(joined(r.v)).toEqual([[MOUNT_OFFSET, MOUNT_OFFSET]]);
     const back = stretchFrame(r.v, RULES, 't2', end(r.v, 't2', 'from'), -1);
-    if (!('v' in back)) throw new Error(back.error);
+    if (!('v' in back)) throw new Error(back.error.kode);
     expect(joined(back.v)).toEqual([]);
     expect(wallTextiles(back.v).find((t) => t.id === 't2')).toMatchObject({ from: 1, width: 1 });
   });
@@ -161,7 +161,7 @@ describe('Grips on frames on system walls (X12, M6)', () => {
     // post at the stand's edge (the 20 mm Flex builds with)
     expect(stretchFrame(v, RULES, 't1', end(v, 't1', 'to'), 5, 'free')).toHaveProperty('error');
     const gross = stretchFrame(v, RULES, 't1', end(v, 't1', 'to'), 5);
-    if ('error' in gross) throw new Error(gross.error);
+    if ('error' in gross) throw new Error(gross.error.kode);
     expect(r3(wallTextiles(gross.v).find((t) => t.id === 't1')!.from + wallTextiles(gross.v).find((t) => t.id === 't1')!.width)).toBe(6.035);
     expect(stretchFrame(v, RULES, 't2', end(v, 't2', 'to'), -1)).toHaveProperty('error');
   });
@@ -177,7 +177,7 @@ describe('A free-standing run drawn to a frame’s end (X11, X23, M4)', () => {
   it('drawn from the wall’s line where the frame’s span ends, at a right angle: it stays as drawn and meets it on a 194', () => {
     const v = on(CORNER, [frame('t1', 'side-back', 1, 2)]);
     const r = drawTextile(v, RULES, [3, 0], [3, 2], { x: 3.1, y: 1 });
-    if (!('free' in r)) throw new Error('error' in r ? r.error : 'mounted');
+    if (!('free' in r)) throw new Error('error' in r ? r.error.kode : 'mounted');
     const f = r.v.textiles.find((t) => t.id === r.free.id)!;
     // Nothing moved: the grid is only a drawing aid (Bjørn 8.12.2026)
     expect(f.from).toEqual([3, 0]);
@@ -200,7 +200,7 @@ describe('A free-standing run against a wall meets a frame on it (X7, X11)', () 
   it('the frame there first, the run drawn from the wall: they meet on a 194 at the frame’s end, nothing moved', () => {
     const v = below();
     const r = drawTextile(v, RULES, [0, 2], [3, 2], { x: 1, y: 2.1 });
-    if (!('free' in r)) throw new Error('error' in r ? r.error : 'mounted');
+    if (!('free' in r)) throw new Error('error' in r ? r.error.kode : 'mounted');
     const f = r.v.textiles.find((t) => t.id === r.free.id)!;
     expect(f.from).toEqual([0, 2]);
     expect(joinedEnds(r.v).get(r.free.id)?.from).toBeDefined();
@@ -229,7 +229,7 @@ describe('A joined free-standing corner dragged onto system walls (X13, M4)', ()
   it('into a corner of system walls: the magnet takes the group, both arms are mounted and stay joined on a 194', () => {
     const v = { ...createVariant('A', CORNER), textiles: [free('a', [1, 1], [3.25, 1]), free('b', [1, 1], [1, 3])] };
     const r = groupMountDrag(v, RULES, 'a', -0.75, -0.75);
-    if (!r || 'error' in r) throw new Error(r ? r.error : 'not caught');
+    if (!r || 'error' in r) throw new Error(r ? r.error.kode : 'not caught');
     expect(wallTextiles(r.v).map((t) => [t.id, t.wallId, t.from, t.width])).toEqual([
       ['a', 'side-back', 0, 2],
       ['b', 'side-left', 0, 2],
@@ -241,7 +241,7 @@ describe('A joined free-standing corner dragged onto system walls (X13, M4)', ()
   it('one arm along a wall: it is mounted, the other stands out into the stand and meets it at its end', () => {
     const v = { ...createVariant('A', CORNER), textiles: [free('a', [2, 1], [4, 1]), free('b', [2, 1], [2, 3])] };
     const r = groupMountDrag(v, RULES, 'b', 0, -0.75);
-    if (!r || 'error' in r) throw new Error(r ? r.error : 'not caught');
+    if (!r || 'error' in r) throw new Error(r ? r.error.kode : 'not caught');
     const x = r.v;
     expect(wallTextiles(x).map((t) => [t.id, t.from, t.width])).toEqual([['a', 2, 2]]);
     const b = x.textiles.find((t) => t.id === 'b')!;
@@ -256,7 +256,7 @@ describe('A joined free-standing corner dragged onto system walls (X13, M4)', ()
     // 1.75 wide, the niche 2: the right arm is caught by the inner wall on its own, the back stretches
     const v = { ...niche, textiles: [free('a', [0.5, 0.5], [2.25, 0.5]), free('b', [0.5, 0.5], [0.5, 1.5]), free('c', [2.25, 0.5], [2.25, 1.5])] };
     const r = groupMountDrag(v, RULES, 'a', -0.5, -0.5);
-    if (!r || 'error' in r) throw new Error(r ? r.error : 'not caught');
+    if (!r || 'error' in r) throw new Error(r ? r.error.kode : 'not caught');
     const inner = niche.walls.find((w) => w.from[0] === 2)!.id;
     expect(wallTextiles(r.v).map((t) => [t.id, t.wallId, t.from, t.width])).toEqual([
       ['a', 'side-back', 0, 2],
@@ -268,7 +268,7 @@ describe('A joined free-standing corner dragged onto system walls (X13, M4)', ()
     // 2.25 wide, past the inner wall: the right arm goes onto the face inside the niche, the back shortens
     const wide = { ...niche, textiles: [free('a', [0.5, 0.5], [2.75, 0.5]), free('b', [0.5, 0.5], [0.5, 1.5]), free('c', [2.75, 0.5], [2.75, 1.5])] };
     const w = groupMountDrag(wide, RULES, 'a', -0.5, -0.5);
-    if (!w || 'error' in w) throw new Error(w ? w.error : 'not caught');
+    if (!w || 'error' in w) throw new Error(w ? w.error.kode : 'not caught');
     expect(wallTextiles(w.v).map((t) => [t.id, t.wallId, t.from, t.width])).toEqual(wallTextiles(r.v).map((t) => [t.id, t.wallId, t.from, t.width]));
   });
 
@@ -284,7 +284,7 @@ describe('A corner on walls dragged off them takes the group with it (X13, M4)',
   it('a frame in a wall corner dragged out past the magnet: both arms come off, still joined, now at a 92LTX', () => {
     const v = on(CORNER, [frame('a', 'side-back', 0, 2), frame('b', 'side-left', 0, 2)]);
     const r = unmountDrag(v, RULES, 'a', 1, 1);
-    if (!r || 'error' in r) throw new Error(r ? r.error : 'held');
+    if (!r || 'error' in r) throw new Error(r ? r.error.kode : 'held');
     expect(wallTextiles(r.v)).toEqual([]);
     const [a, b] = ['a', 'b'].map((id) => r.v.textiles.find((t) => t.id === id)!);
     expect(a.from).toEqual(b.from);
@@ -301,7 +301,7 @@ describe('A corner on walls dragged off them takes the group with it (X13, M4)',
     // Drawn from the back wall's line where the frame's span starts
     const w = { ...v, textiles: [...v.textiles, { id: 'f', from: [2, 0], to: [2, 2] } as Textile] };
     const r = unmountDrag(w, RULES, 'a', 0, 1);
-    if (!r || 'error' in r) throw new Error(r ? r.error : 'held');
+    if (!r || 'error' in r) throw new Error(r ? r.error.kode : 'held');
     const f = r.v.textiles.find((t) => t.id === 'f')!;
     // On to where the frame's centre line ends now, a metre out
     expect(f.from).toEqual([2, MOUNT_OFFSET + 1]);
@@ -325,7 +325,7 @@ describe('The whole corner follows a drag of any arm (X13, M4)', () => {
   it('the free-standing arm dragged along the wall: the frame slides along it, joined', () => {
     const { v, end } = withArm();
     const r = moveCornerGroup(v, RULES, 'f', 1, 0);
-    if (!r || 'error' in r) throw new Error(r ? r.error : 'null');
+    if (!r || 'error' in r) throw new Error(r ? r.error.kode : 'null');
     expect(wallTextiles(r.v).find((t) => t.id === 'a')).toMatchObject({ from: 3, width: 2 });
     expect(r.v.textiles.find((t) => t.id === 'f')!.from).toEqual([end[0] + 1, end[1]]);
     expect(joinedEnds(r.v).get('f')?.from).toBeDefined();
@@ -335,7 +335,7 @@ describe('The whole corner follows a drag of any arm (X13, M4)', () => {
     const { v } = withArm();
     expect(moveCornerGroup(v, RULES, 'f', 0, 0.25)).toBeNull();
     const r = moveCornerGroup(v, RULES, 'f', 0, 1);
-    if (!r || 'error' in r) throw new Error(r ? r.error : 'null');
+    if (!r || 'error' in r) throw new Error(r ? r.error.kode : 'null');
     expect(wallTextiles(r.v)).toEqual([]);
     expect(joinedEnds(r.v).get('a')?.from ?? joinedEnds(r.v).get('a')?.to).toBeDefined();
   });

@@ -37,7 +37,7 @@ describe('door pose', () => {
     expect(flex.normal).toEqual([0, -1])
     const t: Variant = { ...v, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }
     const r = placeTextileDoor(t, RULES, 'f1', [2.5, 2], 'metre', [2.8, 1.4])
-    if ('error' in r) throw new Error(r.error)
+    if ('error' in r) throw new Error(r.error.kode)
     const [d] = calc(r.v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.doors
     expect(d.pose.hinge.a).toEqual([2.98, 2])
     expect(d.pose.normal).toEqual([0, -1])

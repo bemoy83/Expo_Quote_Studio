@@ -70,10 +70,10 @@ describe('frames on walls in the plan', () => {
   it('a bakrom against frames on both walls: the side wall’s T and the door split the frames, each on ONE post (Bjørn 15.12.2026)', () => {
     let v = withOnWall(createVariant('A', CORNER), [frame('b', 'side-back', 0, 4), frame('l', 'side-left', 0, 3)])
     const r = addFreeTextile(v, RULES, [0, 1], [1, 1])
-    if ('error' in r) throw new Error(r.error)
+    if ('error' in r) throw new Error(r.error.kode)
     v = settle(r.v, () => 0)
     const d = placeTextileDoor(v, RULES, textileDoorEnd(v, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre')
-    if ('error' in d) throw new Error(d.error)
+    if ('error' in d) throw new Error(d.error.kode)
     const out = settle(d.v, () => 0)
     const fs = drawn(out)
     // The door's lower jamb in the corner with the side wall's end: a 194 they share (Bjørn 15.12.2026)

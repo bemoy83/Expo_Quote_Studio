@@ -13,6 +13,7 @@ import { STANDARD_STEP, standardFrames } from './limits';
 import { MOUNT_INSET } from './mounts';
 import { r3 } from '../geom';
 import type { End, PerEnd } from '../ends';
+import { feil, type Feil } from '../result';
 
 const EPS = 1e-6;
 
@@ -166,7 +167,7 @@ export interface FrameHold {
   foot: FootPlate;
   /** The outermost post holding the part past each wall end, so it is always fastened; absent where none is past. */
   forced: { from?: number; to?: number };
-  problem: string | null;
+  problem: Feil | null;
 }
 
 /**
@@ -186,8 +187,8 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
   const flush = foot.along / 2000;
   const feet: number[] = [];
   const forced: { from?: number; to?: number } = {};
-  let problem: string | null = null;
-  if (!fixings.length) return { fixings, feet, foot, forced, problem: 'Tekstilveggen når ikke over noen stolpe på veggen' };
+  let problem: Feil | null = null;
+  if (!fixings.length) return { fixings, feet, foot, forced, problem: feil('feste-ingen-stolpe') };
   // Past each end of the wall: out from the outermost post, as a free end out from a corner
   const past = (end: End) => {
     const p = end === 'to' ? fixings[fixings.length - 1].at : fixings[0].at;
@@ -199,7 +200,7 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
     const at = spreadSupports(len, n, f.support, { from: true, to: false }, (need) => [Math.max(flush * 1000, need)]);
     for (const x of at) {
       const u = end === 'to' ? p + x / 1000 : p - x / 1000;
-      if (Math.abs(u - p) < clear - EPS) problem = FOOT_ON_FOOT;
+      if (Math.abs(u - p) < clear - EPS) problem = feil('fotplate-mot-endefot');
       feet.push(u);
     }
   };
@@ -213,14 +214,12 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
     const ends = (['to', 'from'] as const).filter((e) => !held[e] && (e === 'to' ? f1 > L + EPS : f0 < -EPS));
     const e = ends.find((x) => Math.abs((x === 'to' ? f1 - flush : f0 + flush) - fixings[x === 'to' ? fixings.length - 1 : 0].at) >= clear - EPS);
     if (e) feet.push(e === 'to' ? f1 - flush : f0 + flush);
-    else problem ??= 'Tekstilveggen når ikke over nok stolper til å festes, og det er ikke plass til en fotplate';
+    else problem ??= feil('feste-for-få-stolper-uten-fot');
   }
   feet.sort((a, b) => a - b);
   problem ??= fixingProblem([...fixings, ...feet.map((at) => ({ at, code: foot.code }))], f0, f1, held, need);
   return { fixings, feet, foot, forced, problem };
 }
-
-const FOOT_ON_FOOT = 'Fotplaten treffer justeringsfoten på veggens endestolpe';
 
 /** Byggeregler X8, X19: the supports a frame `len` m long needs, on a wall as on foot plates (one support rule): one
  *  guard against toppling under a metre (960 counts as one, X9; Bjørn 29.11.2026), else `min`. */
@@ -234,13 +233,13 @@ export function supportsNeeded(rules: Rules, len: number): number {
  * rule (X2): at least `min` (supportsNeeded) with a 92LTX corner counting as one, none more than `maxGap` apart, and a
  * free end no more than `maxEnd` past the outermost one.
  */
-export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: PerEnd<boolean> = { from: false, to: false }, min = RECIPES.textileFrame.wall.fixing.support.min): string | null {
+export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: PerEnd<boolean> = { from: false, to: false }, min = RECIPES.textileFrame.wall.fixing.support.min): Feil | null {
   const rule = RECIPES.textileFrame.wall.fixing.support;
   const all = [...(held.from ? [f0] : []), ...fixings.map((x) => x.at), ...(held.to ? [f1] : [])].sort((a, b) => a - b);
-  if (all.length < min) return 'Tekstilveggen når ikke over nok stolper til å festes';
-  if (!held.from && (all[0] - f0) * 1000 > rule.maxEnd + EPS) return 'Tekstilveggen stikker for langt ut forbi stolpen den er festet til';
-  if (!held.to && (f1 - all[all.length - 1]) * 1000 > rule.maxEnd + EPS) return 'Tekstilveggen stikker for langt ut forbi stolpen den er festet til';
-  if (all.some((x, i) => i > 0 && (x - all[i - 1]) * 1000 > rule.maxGap + EPS)) return 'For langt mellom stolpene tekstilveggen kan festes til';
+  if (all.length < min) return feil('feste-for-få-stolper');
+  if (!held.from && (all[0] - f0) * 1000 > rule.maxEnd + EPS) return feil('feste-stikker-ut');
+  if (!held.to && (f1 - all[all.length - 1]) * 1000 > rule.maxEnd + EPS) return feil('feste-stikker-ut');
+  if (all.some((x, i) => i > 0 && (x - all[i - 1]) * 1000 > rule.maxGap + EPS)) return feil('feste-for-langt-mellom');
   return null;
 }
 

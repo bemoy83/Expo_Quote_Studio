@@ -122,7 +122,7 @@ describe('V20 print and decals on the upper felt', () => {
 
   it('a decal stays in its band, and goes when the felt is made lower than it', () => {
     const r = addFoil(high, RULES, wall.id, 1, 1, 'a', 1, true);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const d = r.v.foils[0]!;
     expect(d).toMatchObject({ upper: true, full: false });
     expect(d.y - d.height / 2).toBeGreaterThanOrEqual(2.54 - 1e-9);
@@ -145,16 +145,16 @@ describe('V20 print and decals on the upper felt', () => {
 
   it('a motif dropped over the middle rail becomes a decal on the upper felt, where it was dropped', () => {
     const r = dropMotif(high, RULES, wall.id, 1, 1.5, 'a', 1, 2.95);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const d = r.v.foils.find((f) => f.id === r.foilId)!;
     expect(d).toMatchObject({ module: 1, upper: true, full: false });
     expect(d.y).toBeCloseTo(2.95);
     // Under the rail it is a decal on the plate, and on a wall not raised always on the plate
     const low = dropMotif(high, RULES, wall.id, 1, 1.5, 'a', 1, 1.5);
-    if ('error' in low) throw new Error(low.error);
+    if ('error' in low) throw new Error(low.error.kode);
     expect(low.v.foils[0]!.upper).toBeUndefined();
     const flat = dropMotif(island, RULES, wall.id, 1, 1.5, 'a', 1, 3.2);
-    if ('error' in flat) throw new Error(flat.error);
+    if ('error' in flat) throw new Error(flat.error.kode);
     expect(flat.v.foils[0]!.upper).toBeUndefined();
   });
 });

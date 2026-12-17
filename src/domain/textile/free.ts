@@ -8,7 +8,7 @@
 // against a wall (a T, or end to end) is fine, it only stands there, not coupled. A stroke along a wall becomes a
 // textile on that wall instead (brush.ts).
 // Byggeregler X5, X7, F1, F2 (docs/byggeregler.md).
-import { onSteps, tooShort, type TextileStep } from './limits';
+import { onSteps, type TextileStep } from './limits';
 import { RULES, type Rules } from '../../rules/rules';
 import type { FreeTextile, Point, Variant } from '../types';
 import { nextId } from '../ids';
@@ -27,6 +27,7 @@ import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
 import { dirOf, lengthOf, r3, onStand } from '../geom';
 import type { End } from '../ends';
 import type { TextileId } from '../ids';
+import { feil, type Feil } from '../result';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
@@ -93,28 +94,28 @@ function parallelGap(a: Pick<FreeTextile, 'from' | 'to'>, b: Pick<FreeTextile, '
  * itself left out). Only what is physically in the way: a system wall it stands in or goes through, a wall's adjustable
  * feet its foot plates would meet, another run.
  */
-export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 'to'>, others: FreeTextile[]): string | null {
-  if (runLength(t) < rules.textile.minLength - EPS) return tooShort(rules);
+export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 'to'>, others: FreeTextile[]): Feil | null {
+  if (runLength(t) < rules.textile.minLength - EPS) return feil('tekstil-for-kort', { min: rules.textile.minLength });
   const clear = wallClearance(t, rules);
   for (const m of builtModules(v)) {
     const seg = { from: m.a, to: m.b };
     const c = contact(t, seg);
     // F1: in the wall's own volume. Up against it (a T, or end to end in line) is fine: it only stands there
-    if (c.kind === 'line' && !c.touchOnly) return 'Tekstilveggen står i systemveggen · dra den inntil for å montere den på veggen';
+    if (c.kind === 'line' && !c.touchOnly) return feil('tekstil-i-systemvegg');
     if (c.kind === 'point' && !isEnd(t, c.p)) {
       // A wall that ends on its middle, its modules on one side only: the end post would stand 20 mm into the frame
-      if (!wallGoesOn(v, t, c.p)) return 'En systemvegg kan ikke ende midt på en tekstilvegg · endestolpen står i rammen';
-      return 'Tekstilveggen kan ikke stå gjennom en systemvegg';
+      if (!wallGoesOn(v, t, c.p)) return feil('tekstil-vegg-ender-midt-på');
+      return feil('tekstil-gjennom-systemvegg');
     }
     // F2: the foot plates on the wall's adjustable feet
     const gap = parallelGap(t, seg);
-    if (gap !== null && gap > EPS && gap < clear - EPS) return 'Fotplatene treffer justeringsføttene på systemveggen · nærmere veggen monteres den på veggen';
+    if (gap !== null && gap > EPS && gap < clear - EPS) return feil('tekstil-fot-mot-fot');
   }
   // Byggeregel X21: nothing stands in a door's opening (its own jambs end at it), as drawn: a door drawn to a system
   // wall is built 40 mm back from it, and the run in line with it with it (X23)
   for (const d of textileDoors(v)) {
     const c = contact(t, drawnOpening(d));
-    if (c.kind === 'point' || (c.kind === 'line' && !c.touchOnly)) return 'Døråpningen i tekstilveggen er i veien';
+    if (c.kind === 'point' || (c.kind === 'line' && !c.touchOnly)) return feil('tekstil-døråpning-i-veien');
   }
   // Runs in line are always joined into one, so at most two runs (at a right angle) can end at the same point
   for (const o of others) {
@@ -123,12 +124,12 @@ export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 
     if (c.kind === 'line') {
       // End to end in line on a 194, in a T or a cross (Byggeregel X23)
       if (c.touchOnly && onPost(t, o)) continue;
-      return 'Tekstilvegger kan ikke stå oppå hverandre';
+      return feil('tekstil-oppå-hverandre');
     }
     // Byggeregel X24: a loose end stands against the other's face, in a corner or a T
     const loose = (x: Pick<FreeTextile, 'from' | 'to' | 'loose'>) => (['from', 'to'] as const).some((e) => same(x[e], c.p) && x.loose?.includes(e));
     if (loose(t) || loose(o)) continue;
-    if (!isEnd(t, c.p) || !isEnd(o, c.p)) return 'Tekstilvegger kan bare møtes ende mot ende i et hjørne';
+    if (!isEnd(t, c.p) || !isEnd(o, c.p)) return feil('tekstil-ende-mot-ende');
   }
   return null;
 }
@@ -137,9 +138,9 @@ export function blocked(v: Variant, rules: Rules, t: Pick<FreeTextile, 'from' | 
  * Draw a run from a to b. A run in line with one that already stands, overlapping or end to end, joins it into one
  * longer run (the first one keeps its id and faces). Returns the new or grown run's id, or why it cannot stand there.
  */
-export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { v: Variant; id: string } | { error: string } {
-  if (same(a, b)) return { error: 'Dra en strek for å tegne tekstilveggen' };
-  if (Math.abs(a[0] - b[0]) > EPS && Math.abs(a[1] - b[1]) > EPS) return { error: 'Tekstilvegger tegnes rett, langs rutenettet' };
+export function addFreeTextile(v: Variant, rules: Rules, a: Point, b: Point): { v: Variant; id: string } | { error: Feil } {
+  if (same(a, b)) return { error: feil('tekstil-dra-strek') };
+  if (Math.abs(a[0] - b[0]) > EPS && Math.abs(a[1] - b[1]) > EPS) return { error: feil('tekstil-rett') };
   let run: FreeTextile = { id: nextId(v.textiles.map((t) => t.id), 'ft'), from: a, to: b };
   let rest = freeTextiles(v);
   for (;;) {
@@ -295,9 +296,9 @@ export function resizeFreeTextile(v: Variant, rules: Rules, id: TextileId, lengt
  * where it would stick out. Faces A and B turn with it. Checked by the same rules as drawing one; the error says why
  * when it cannot stand there.
  */
-export function rotateFreeTextile(v: Variant, rules: Rules, id: TextileId): { v: Variant } | { error: string } {
+export function rotateFreeTextile(v: Variant, rules: Rules, id: TextileId): { v: Variant } | { error: Feil } {
   const t = freeTextiles(v).find((x) => x.id === id);
-  if (!t) return { error: 'Tekstilveggen finnes ikke' };
+  if (!t) return { error: feil('tekstil-finnes-ikke') };
   const g = rules.textile.grid;
   const cx = (t.from[0] + t.to[0]) / 2;
   const cy = (t.from[1] + t.to[1]) / 2;
@@ -311,7 +312,7 @@ export function rotateFreeTextile(v: Variant, rules: Rules, id: TextileId): { v:
   to = [to[0] + sx, to[1] + sy];
   const lo = (i: 0 | 1) => Math.min(from[i], to[i]);
   const hi = (i: 0 | 1) => Math.max(from[i], to[i]);
-  if (hi(0) - lo(0) > v.stand.width + EPS || hi(1) - lo(1) > v.stand.depth + EPS) return { error: 'Tekstilveggen er for lang til å snus på standen' };
+  if (hi(0) - lo(0) > v.stand.width + EPS || hi(1) - lo(1) > v.stand.depth + EPS) return { error: feil('tekstil-for-lang-å-snu') };
   // Back inside the stand
   const dx = lo(0) < 0 ? -lo(0) : hi(0) > v.stand.width ? v.stand.width - hi(0) : 0;
   const dy = lo(1) < 0 ? -lo(1) : hi(1) > v.stand.depth ? v.stand.depth - hi(1) : 0;
@@ -333,14 +334,14 @@ export function freeGripEnds(v: Variant, t: FreeTextile): End[] {
 
 /** The run `id` with its end `end` moved `d` m along it (out when d > 0), checked as when drawn; or why not. With Fin
  *  (`step` standard, Bjørn 29.11.2026) the run is on the 500 steps, as the pen draws it (Byggeregel X9). */
-export function stretchFreeTextile(v: Variant, rules: Rules, id: TextileId, end: End, d: number, step: TextileStep = 'free'): { v: Variant } | { error: string } {
+export function stretchFreeTextile(v: Variant, rules: Rules, id: TextileId, end: End, d: number, step: TextileStep = 'free'): { v: Variant } | { error: Feil } {
   const t = freeTextiles(v).find((x) => x.id === id);
-  if (!t) return { error: 'Tekstilveggen finnes ikke' };
+  if (!t) return { error: feil('tekstil-finnes-ikke') };
   if (step === 'standard') d = r3(onSteps(runLength(t) + d) - runLength(t));
   if (Math.abs(d) < EPS) return { v };
   const run = { ...t, ...movedEnd(t, end, d) };
-  if (!onStand(v.stand, run.from, run.to)) return { error: 'Tekstilveggen må stå på standen' };
-  if (d < 0 && runLength(t) + d < rules.textile.minLength - EPS) return { error: tooShort(rules) };
+  if (!onStand(v.stand, run.from, run.to)) return { error: feil('tekstil-utenfor-standen') };
+  if (d < 0 && runLength(t) + d < rules.textile.minLength - EPS) return { error: feil('tekstil-for-kort', { min: rules.textile.minLength }) };
   const why = blocked(v, rules, run, freeTextiles(v).filter((x) => x.id !== id));
   if (why) return { error: why };
   return { v: { ...v, textiles: v.textiles.map((x) => (x.id === id ? run : x)) } };

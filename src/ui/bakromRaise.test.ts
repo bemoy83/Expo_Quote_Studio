@@ -22,7 +22,7 @@ it('a raised bakrom side wall, in T with the frame on the stand wall and in a co
     ],
   };
   const r = placeTextileDoor(v0, RULES, 'd', [1, 0.5], 'metre', [1.5, 0.5]);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   const v = settle(r.v, () => 1);
   const raised = settle(setTextileSize(v, RULES, 's', { height: 3.04 }), () => 1);
   // N1 leaves the lager's inside toward the back neighbour without textile (X20), so the door needs no 194 (M7)

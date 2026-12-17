@@ -15,9 +15,9 @@ const ctx: PlaceContext = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, 
 const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000): CounterSection => ({ x: [x0, x1], z: [z0, z1], h });
 const base = { ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [] };
 const vOf = (...objects: PlacedObject[]): Variant => ({ ...base, objects });
-const ok = <T extends object>(r: T | { error: string }): T => {
-  if ('error' in r) throw new Error(r.error);
-  return r;
+const ok = <T extends object>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
+  if ('error' in r) throw new Error(JSON.stringify(r.error));
+  return r as Exclude<T, { error: unknown }>;
 };
 /** A counter 1000 + 500 long, 500 deep, its back (z−) open on both parts. */
 const two = [sec(-750, 250, -250, 250), sec(250, 750, -250, 250)];

@@ -20,6 +20,7 @@ import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
 import { r3 } from '../geom';
 import { isPodium } from '../types';
 import type { TextileId } from '../ids';
+import { feil, type Feil } from '../result';
 
 const EPS = 1e-6;
 
@@ -48,7 +49,7 @@ function wallNear(v: Variant, run: Seg, reach: number): { wall: Wall; t0: number
  * and past the magnet: then only a drag right onto the wall's line mounts it, as that is the only way it can stand
  * there. Null when no wall catches it (then it moves as M2 says), or when it is in a 92LTX corner (unless `loose`).
  */
-export function mountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number, loose = false): { v: Variant; id: string } | { error: string } | null {
+export function mountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number, loose = false): { v: Variant; id: string } | { error: Feil } | null {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return null;
   if (!loose && groupSize(groupOf(v, { kind: 'textile', id })) > 1) return null;
@@ -93,9 +94,9 @@ export function counterMountDrag(v: Variant, rules: Rules, id: TextileId, dx: nu
 }
 
 /** The free-standing textile wall `id` mounted on face `s` of wall `w` over t0–t1, its faces kept (X13). */
-export function mountFree(v: Variant, rules: Rules, id: string, w: Wall, s: FaceSide, t0: number, t1: number): { v: Variant; id: string } | { error: string } {
+export function mountFree(v: Variant, rules: Rules, id: string, w: Wall, s: FaceSide, t0: number, t1: number): { v: Variant; id: string } | { error: Feil } {
   const t = freeTextiles(v).find((x) => x.id === id);
-  if (!t) return { error: 'Tekstilveggen finnes ikke' };
+  if (!t) return { error: feil('tekstil-finnes-ikke') };
   const r = addTextileSpan(removeTextile(v, id), rules, w.id, s, t0, t1);
   if ('error' in r) return r;
   const key = outward(t, w, s);
@@ -115,7 +116,7 @@ export function mountFree(v: Variant, rules: Rules, id: string, w: Wall, s: Face
  * free on foot plates where it is let go, the same length. It must come out past the magnet (M4, 300 mm) on its own
  * face; closer, the magnet holds it on the wall. It keeps its height (X18). Null when it does not come out that far.
  */
-export function unmountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number): Unmounted | { error: string } | null {
+export function unmountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number): Unmounted | { error: Feil } | null {
   const t = wallTextiles(v).find((x) => x.id === id);
   const w = t && v.walls.find((x) => x.id === t.wallId);
   if (!t || !w) return null;
@@ -149,7 +150,7 @@ function cornerGroup(v: Variant, id: string): string[] {
  * floor for now (X5). Each stands where it lands, free on foot plates or still along a wall. Null when the group has no
  * frame on a wall (then it moves as M2 says) or the drag does not move it; why not when it has no room there.
  */
-export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number, oy: number): Unmounted | { error: string } | null {
+export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number, oy: number): Unmounted | { error: Feil } | null {
   const ids = cornerGroup(v, id);
   const mounted = ids.filter((x) => mountedOn(v, x));
   if (ids.length < 2 || !mounted.length) return null;
@@ -187,7 +188,7 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
     const why = blocked(next, rules, t, freeTextiles(next).filter((x) => x.id !== t.id && !ids.includes(x.id)));
     if (why) return { error: why };
   }
-  for (const view of wallTextiles(next).filter((x) => ids.includes(x.id))) if (!fitsFace(next, rules, view)) return { error: 'Ikke plass til tekstilveggen langs veggen her' };
+  for (const view of wallTextiles(next).filter((x) => ids.includes(x.id))) if (!fitsFace(next, rules, view)) return { error: feil('tekstil-ikke-plass-langs-veggen') };
   return { v: next, id };
 }
 
@@ -195,10 +196,10 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
  * Byggeregler X13, F2: «Løsne» on a mounted textile wall: it comes off the wall and stands free on foot plates right in
  * front of it, as close as its plates let it (clear of the wall's adjustable feet), the same length, its faces kept.
  */
-export function loosenMounted(v: Variant, rules: Rules, id: string): Unmounted | { error: string } {
+export function loosenMounted(v: Variant, rules: Rules, id: string): Unmounted | { error: Feil } {
   const t = wallTextiles(v).find((x) => x.id === id);
   const w = t && v.walls.find((x) => x.id === t.wallId);
-  if (!t || !w) return { error: 'Tekstilveggen finnes ikke' };
+  if (!t || !w) return { error: feil('tekstil-finnes-ikke') };
   const n = faceNormal(w, sideOf(v, t));
   const out = wallClearance({ from: pointAlong(w, t.from), to: pointAlong(w, t.from + t.width) }, rules);
   return takeOff(v, rules, id, n[0] * out, n[1] * out);
@@ -217,7 +218,7 @@ export interface Unmounted {
 }
 
 /** The mounted textile wall `id` taken off and stood free on foot plates moved (ox, oy) from its place on the wall. */
-function takeOff(v: Variant, rules: Rules, id: string, ox: number, oy: number): Unmounted | { error: string } {
+function takeOff(v: Variant, rules: Rules, id: string, ox: number, oy: number): Unmounted | { error: Feil } {
   const t = wallTextiles(v).find((x) => x.id === id)!;
   const w = v.walls.find((x) => x.id === t.wallId)!;
   const s = sideOf(v, t);
@@ -252,7 +253,7 @@ function takeOff(v: Variant, rules: Rules, id: string, ox: number, oy: number): 
  * face goes onto it and the runs it meets stretch or shorten with it. Null when no wall catches it, or it is not such a
  * group; then it moves as M2 says. The error says why when the walls it would go on have no room for it.
  */
-export function groupMountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number): { v: Variant; id: string } | { error: string } | null {
+export function groupMountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number): { v: Variant; id: string } | { error: Feil } | null {
   const g = groupOf(v, { kind: 'textile', id });
   if (g.walls.length || g.textiles.length < 2) return null;
   const runs = freeTextiles(v).filter((t) => g.textiles.includes(t.id));
@@ -323,7 +324,7 @@ export function groupMountDrag(v: Variant, rules: Rules, id: string, dx: number,
   });
   // Room on the walls for them (X4)
   for (const view of views.filter((x) => on.some((t) => t.id === x.id))) {
-    if (!fitsFace(placed, rules, view, views.filter((x) => x.id !== view.id && x.wallId === view.wallId && sideOf(placed, x) === sideOf(placed, view)))) return { error: 'Ikke plass til tekstilveggene på veggen her' };
+    if (!fitsFace(placed, rules, view, views.filter((x) => x.id !== view.id && x.wallId === view.wallId && sideOf(placed, x) === sideOf(placed, view)))) return { error: feil('tekstiler-ikke-plass-på-veggen') };
   }
   return { v: withOnWall(placed, views), id };
 }

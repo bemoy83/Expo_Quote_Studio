@@ -8,6 +8,7 @@ import { createVariant } from '../variant';
 import { brushHeight, paintShelves, shelfUnder, spreadFelt, stackFelt } from './brush';
 import { addShelf } from './edit';
 import { shelvesIn, shelvesOf, shelfFits } from './model';
+import { feilTekst } from '../../ui/feilTekster';
 
 /** Row stand 6 × 3: back wall from (0,0) to (6,0), its face toward the stand is 1; side walls in both corners. A door
  *  in each side wall's corner module closes the corners: the back wall's felts 0 and 5 cannot take a shelf (the side
@@ -16,7 +17,7 @@ const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row'
 const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
 const at = (v: Variant, m: number, y: number) => {
   const r = addShelf(v, RULES, 'side-back', m, 1, y);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 
@@ -64,14 +65,14 @@ describe('a brush stroke', () => {
     const r = paintShelves(v, RULES, 'side-back', 1, 0, 4, 0.9);
     expect(r.ids).toHaveLength(3);
     expect(r.out.map((x) => x.module)).toEqual([0, 3]);
-    expect(r.out[1].why).toBe('Hylle her fra før');
+    expect(feilTekst(r.out[1].why)).toBe('Hylle her fra før');
     expect(shelvesOf(r.v).filter((x) => x.y === 0.9).map((x) => x.module).sort()).toEqual([1, 2, 3, 4]);
   });
 
   it('keeps the clear height to a shelf in the felt (H5)', () => {
     const v = at(row(), 2, 1.3);
-    expect(shelfFits(v, RULES, 'side-back', 2, 1, 1.25)).toBe('Hylle her fra før');
-    expect(shelfFits(v, RULES, 'side-back', 2, 1, 1.2)).toMatch(/For nær/);
+    expect(feilTekst(shelfFits(v, RULES, 'side-back', 2, 1, 1.25))).toBe('Hylle her fra før');
+    expect(feilTekst(shelfFits(v, RULES, 'side-back', 2, 1, 1.2))).toMatch(/For nær/);
     expect(shelfFits(v, RULES, 'side-back', 2, 1, 1.15)).toBeNull();
     expect(paintShelves(v, RULES, 'side-back', 1, 2, 2, 1.2).ids).toEqual([]);
   });

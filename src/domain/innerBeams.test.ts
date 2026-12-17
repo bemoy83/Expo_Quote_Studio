@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { Point, Variant } from './types';
 import { createVariant } from './variant';
 import { drawInnerBeam, eraseInnerBeams, innerBeamAt, moveInnerBeam, offGrid, shiftInnerBeam, stretchInnerBeam } from './innerBeams';
+import { feilTekst } from '../ui/feilTekster';
 
 const ROW = createVariant('A', { width: 6, depth: 4, type: 'row' });
 // The standard front beam of the row stand
 const FRONT = [{ from: [0, 4] as Point, to: [6, 4] as Point }];
 const draw = (v: Variant, a: Point, b: Point) => {
   const r = drawInnerBeam(v, a, b, FRONT);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 
@@ -24,10 +25,10 @@ describe('tegne innvendig takdrager', () => {
       const r = drawInnerBeam(v, a, b, FRONT);
       return 'error' in r ? r.error : null;
     };
-    expect(why([0, 0], [3, 0])).toBe('Takdrageren kan ikke gå langs en vegg');
-    expect(why([1, 4], [3, 4])).toBe('Det går allerede en takdrager her');
-    expect(why([3, 1], [3, 2])).toBe('Det går allerede en takdrager her');
-    expect(why([3, 2], [7, 2])).toBe('Takdrageren må stå innenfor standen');
+    expect(feilTekst(why([0, 0], [3, 0]))).toBe('Takdrageren kan ikke gå langs en vegg');
+    expect(feilTekst(why([1, 4], [3, 4]))).toBe('Det går allerede en takdrager her');
+    expect(feilTekst(why([3, 1], [3, 2]))).toBe('Det går allerede en takdrager her');
+    expect(feilTekst(why([3, 2], [7, 2]))).toBe('Takdrageren må stå innenfor standen');
     expect(why([1, 2], [5, 2])).toBeNull();
   });
 
@@ -76,7 +77,7 @@ describe('whole and half metres (Byggeregel T8)', () => {
     expect(draw(ROW, [3, 0], [3, 2.5]).innerBeams).toEqual([{ id: 'td1', from: [3, 0], to: [3, 2.5] }]);
     expect(draw(ROW, [0.5, 2], [5.5, 2]).innerBeams?.[0]).toMatchObject({ from: [0.5, 2], to: [5.5, 2] });
     const r = drawInnerBeam(ROW, [3, 1], [3, 1.25], FRONT);
-    expect('error' in r && r.error).toBe('Takdrageren må være minst en halv meter');
+    expect('error' in r && feilTekst(r.error)).toBe('Takdrageren må være minst en halv meter');
   });
   it('refuses along a wall or beam also when the ends are on half metres', () => {
     const v = draw(ROW, [0.5, 2], [2.5, 2]);
@@ -84,8 +85,8 @@ describe('whole and half metres (Byggeregel T8)', () => {
       const r = drawInnerBeam(v, a, b, FRONT);
       return 'error' in r ? r.error : null;
     };
-    expect(why([1.5, 0], [3.5, 0])).toBe('Takdrageren kan ikke gå langs en vegg');
-    expect(why([2, 2], [4, 2])).toBe('Det går allerede en takdrager her');
+    expect(feilTekst(why([1.5, 0], [3.5, 0]))).toBe('Takdrageren kan ikke gå langs en vegg');
+    expect(feilTekst(why([2, 2], [4, 2]))).toBe('Det går allerede en takdrager her');
     expect(why([2.5, 2], [4, 2])).toBeNull();
   });
   it('Tøm takes the part stroked, a half-metre rest stays', () => {

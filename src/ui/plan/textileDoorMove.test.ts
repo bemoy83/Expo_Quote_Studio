@@ -14,7 +14,7 @@ import { moduleKey } from '../../domain/grid'
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' })
 const placed = (v: Variant, id: string, q: [number, number], aim?: [number, number]) => {
   const r = placeTextileDoor(v, RULES, id, q, 'metre', aim)
-  if ('error' in r) throw new Error(r.error)
+  if ('error' in r) throw new Error(r.error.kode)
   return r
 }
 

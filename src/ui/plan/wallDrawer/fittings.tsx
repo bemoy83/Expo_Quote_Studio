@@ -7,7 +7,7 @@ import type { FaceSide } from '../../../domain/faces'
 import { moduleCount } from '../../../domain/grid'
 import { addShelfToFelt } from '../../../domain/shelves/edit'
 import { addShelfRowToFace, addShelfToFace } from '../../../domain/shelves/fill'
-import { gapNote, shelfBlocked, shelvesIn, shelvesOn } from '../../../domain/shelves/model'
+import { gapMm, shelfBlocked, shelvesIn, shelvesOn } from '../../../domain/shelves/model'
 import type { Shelf as Board, Variant, Wall } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
 import { Button, Dim, FlatChoice, IconButton, Section } from '../../controls'
@@ -16,6 +16,8 @@ import { mm } from '../../format'
 import { type PlanSelection } from '../selection'
 import { shelfActions } from '../shelfActions'
 import { FeltArrows } from './panels'
+import { feilTekst, withText } from '../../feilTekster'
+import { feil } from '../../../domain/result'
 
 type Edit = (fn: (v: Variant) => Variant, history?: boolean) => void
 
@@ -40,7 +42,7 @@ export function FeltFittings({ v, w, s, m, mods, onBrush, select, onEdit, onToas
       }
     >
       <div className="wd-actions">
-        <Button variant="ghost" icon={Plus} onClick={() => added(onEdit, onToast)(addShelfToFelt(v, rules, w.id, m, s))} disabled={!!why}>
+        <Button variant="ghost" icon={Plus} onClick={() => added(onEdit, onToast)(withText(addShelfToFelt(v, rules, w.id, m, s)))} disabled={!!why}>
           Hylle til i feltet
         </Button>
       </div>
@@ -63,10 +65,10 @@ export function WallFittings({ v, w, s, brush, onBrush, onEdit, onToast }: { v: 
       tools={<IconButton icon={Paintbrush} label={BRUSH_LABEL} size={15} className="ink" pressed={brush} onClick={() => onBrush(!brush)} />}
     >
       <div className="wd-actions">
-        <Button variant="ghost" icon={Plus} onClick={() => add(addShelfToFace(v, rules, w.id, s))}>
+        <Button variant="ghost" icon={Plus} onClick={() => add(withText(addShelfToFace(v, rules, w.id, s)))}>
           Hylle
         </Button>
-        <Button variant="ghost" icon={Plus} onClick={() => add(addShelfRowToFace(v, rules, w.id, s))}>
+        <Button variant="ghost" icon={Plus} onClick={() => add(withText(addShelfRowToFace(v, rules, w.id, s)))}>
           Hyllerad
         </Button>
       </div>
@@ -89,7 +91,7 @@ export function ShelfPanel({ v, H, w, s, sel, select, onEdit, onToast }: { v: Va
     <>
       <Section title={n > 1 ? `Hyllerad · ${n} hyller` : 'Hylle'} aside={`${mm(H.y)} mm fra gulv`}>
         <div className="wd-dims">
-          <Dim big unit="mm" label="Fra gulv" value={H.y} step={sh.step} min={sh.min} max={sh.max} onChange={(y) => move({ y }, `For nær en annen hylle · ${gapNote(rules)}`)} />
+          <Dim big unit="mm" label="Fra gulv" value={H.y} step={sh.step} min={sh.min} max={sh.max} onChange={(y) => move({ y }, feilTekst(feil('hylle-for-nær', { lysmål: gapMm(rules) })))} />
         </div>
         <FlatChoice<number>
           label="Faste høyder"

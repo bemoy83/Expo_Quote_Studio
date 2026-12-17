@@ -25,7 +25,7 @@ const open = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row'
 const row = (): Variant => withOpenings(open(), (['side-left', 'side-right'] as const).map((wallId, i) => ({ id: `o${i + 7}`, wallId, module: 0, product: DOOR })));
 const withShelf = () => {
   const r = addShelf(row(), RULES, 'side-back', 2, 1);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r;
 };
 const ctx = (v: Variant) => {
@@ -52,7 +52,7 @@ describe('the shelf pen', () => {
 
   it('a row drawn on from a shelf takes its height, so it stays one row (H2)', () => {
     const r = addShelf(row(), RULES, 'side-back', 2, 1, 0.9);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const c = ctx(r.v);
     const d = startShelf(c, { x: 3.5, y: 0.2 })!;
     shelf.move!(c, d as never, { x: 4.5, y: 0.25 });

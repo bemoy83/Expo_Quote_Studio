@@ -26,6 +26,7 @@ import { Motifs, MoveTools, type Content, type PillActions } from './parts'
 import { RaiseOffer } from './RaiseOffer'
 import { layerSwitch } from './wall'
 import { withNeighbour } from './notes'
+import { feilTekst } from '../../feilTekster'
 
 
 /** Byggeregel T19: a tall textile that takes the takdrager over it away says so in its pill (the reason is in the drawer). */
@@ -95,7 +96,7 @@ function OnWall({ p, id }: { p: PillActions; id: string }) {
 function OffWall({ p, id }: { p: PillActions; id: string }) {
   const loosen = () => {
     const r = loosenMounted(p.v, rules, id)
-    if ('error' in r) return p.onToast(r.error)
+    if ('error' in r) return p.onToast(feilTekst(r.error))
     p.onEdit(() => r.v)
     p.onSelect({ textileId: r.id })
   }

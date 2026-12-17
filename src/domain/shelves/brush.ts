@@ -11,7 +11,8 @@ import type { Rules } from '../../rules/rules';
 import type { FaceSide } from '../faces';
 import { addShelfToFelt } from './edit';
 import type { Shelf, Variant } from '../types';
-import { EPS, fitsIn, gapNote, putShelf, shelfBlocked, shelfFits, shelfHeight, shelvesIn, shelvesOn } from './model';
+import { EPS, fitsIn, gapMm, putShelf, shelfBlocked, shelfFits, shelfHeight, shelvesIn, shelvesOn } from './model';
+import { feil, type Feil } from '../result';
 
 /** How far from the pointer a height catches the brush, m: a shelf in a felt beside it, and a quick pick. */
 export const BRUSH_CATCH = { row: 0.06, quick: 0.04 } as const;
@@ -53,7 +54,7 @@ export interface BrushResult {
   /** The new shelves, in module order. */
   ids: string[];
   /** The felts in the stroke that got none, with why. */
-  out: { module: number; why: string }[];
+  out: { module: number; why: Feil }[];
 }
 
 /**
@@ -83,7 +84,7 @@ export function paintShelves(v: Variant, rules: Rules, wallId: string, s: FaceSi
  * empty felt one at a neighbour's height or the start height, then the next quick pick above, then below). Stops where
  * the felt has no more room, with why in `full`.
  */
-export function stackFelt(v: Variant, rules: Rules, wallId: string, s: FaceSide, module: number, n: number): { v: Variant; ids: string[]; full?: string } {
+export function stackFelt(v: Variant, rules: Rules, wallId: string, s: FaceSide, module: number, n: number): { v: Variant; ids: string[]; full?: Feil } {
   let x = v;
   const ids: string[] = [];
   for (let i = 0; i < n; i++) {
@@ -116,7 +117,7 @@ export function spreadFelt(v: Variant, rules: Rules, wallId: string, s: FaceSide
     const have = shelvesIn(x, wallId, m, s).map((o) => o.y);
     const add = ys.filter((y) => !have.some((h) => Math.abs(h - y) < EPS));
     if (!add.every((y) => fitsIn(x, rules, wallId, m, s, y))) {
-      out.push({ module: m, why: `Feltet har hyller som står for nær · ${gapNote(rules)}` });
+      out.push({ module: m, why: feil('felt-hyller-for-nær', { lysmål: gapMm(rules) }) });
       continue;
     }
     for (const y of add) {

@@ -7,6 +7,7 @@ import { moduleCount } from '../grid';
 import type { Shelf, Variant } from '../types';
 import { acrossCorner } from './corners';
 import { apart, fillHeights, fitsIn, putShelf, shelfTop, shelfBlocked, shelfFits, shelfHeight, shelvesIn, shelvesOf, shelvesOn } from './model';
+import { feil, type Feil } from '../result';
 
 /**
  * Put a shelf in a felt at `y` (default the start height). A felt that already has shelves keeps them: the result is the
@@ -20,7 +21,7 @@ export function addShelf(
   module: number,
   s: FaceSide,
   y = rules.shelf.start,
-): { v: Variant; id: string; existing: boolean } | { error: string } {
+): { v: Variant; id: string; existing: boolean } | { error: Feil } {
   const why = shelfBlocked(v, wallId, module, s);
   if (why) return { error: why };
   const there = shelvesIn(v, wallId, module, s);
@@ -52,13 +53,13 @@ export function addShelfRow(v: Variant, rules: Rules, wallId: string, from: numb
  * next below, then the lowest, then the middle of the widest gap in the felt (fillHeights, H4), as long as every felt
  * keeps the clear height (H5). Null with the reason when there is no room.
  */
-export function addShelvesAbove(v: Variant, rules: Rules, ids: string[]): { v: Variant; ids: string[] } | { error: string } {
+export function addShelvesAbove(v: Variant, rules: Rules, ids: string[]): { v: Variant; ids: string[] } | { error: Feil } {
   const group = ids.map((id) => shelvesOf(v).find((x) => x.id === id)).filter((x): x is Shelf => !!x);
-  if (!group.length) return { error: 'Fant ikke hyllen' };
+  if (!group.length) return { error: feil('hylle-finnes-ikke') };
   const f = group[0];
   const there = shelvesIn(v, f.wallId, f.module, sideOf(v, f));
   const y = fillHeights(rules, f.y, there.map((x) => x.y)).find((t) => group.every((x) => fitsIn(v, rules, x.wallId, x.module, sideOf(v, x), t)));
-  if (y === undefined) return { error: 'Ingen plass til flere hyller i feltet' };
+  if (y === undefined) return { error: feil('hylle-felt-fullt') };
   let x = v;
   const added: string[] = [];
   for (const g of group) {
@@ -221,7 +222,7 @@ export function penHeight(v: Variant, rules: Rules, wallId: string, s: FaceSide,
  * (penHeight: a neighbour's, else the start height), a felt with shelves one more over the top one, then under
  * (addShelvesAbove). The new shelf's id, or why not (H2–H6).
  */
-export function addShelfToFelt(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide): { v: Variant; id: string } | { error: string } {
+export function addShelfToFelt(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide): { v: Variant; id: string } | { error: Feil } {
   const there = shelvesIn(v, wallId, module, s);
   if (!there.length) {
     const r = addShelf(v, rules, wallId, module, s, penHeight(v, rules, wallId, s, module, module));

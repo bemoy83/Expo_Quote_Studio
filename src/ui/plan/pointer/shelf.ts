@@ -6,6 +6,7 @@ import { addShelf, addShelfRow, penHeight } from '../../../domain/shelves/edit'
 import { mm } from '../../format'
 import { rules } from '../../env'
 import type { Drag, DragHandlers, P, PointerCtx } from './types'
+import { feilTekst } from '../../feilTekster'
 
 export function startShelf(c: PointerCtx, q: P): Drag | undefined {
   const h = c.hits.faceHit(q)
@@ -32,7 +33,7 @@ export const shelf: DragHandlers<'shelf'> = {
     const y = penHeight(c.v, rules, d.wallId, d.s, d.m0, d.m1)
     if (d.m0 === d.m1) {
       const r = addShelf(c.v, rules, d.wallId, d.m0, d.s, y)
-      if ('error' in r) return c.onToast(r.error)
+      if ('error' in r) return c.onToast(feilTekst(r.error))
       if (r.existing) return c.onSelect({ wallId: d.wallId, side: d.s, shelfId: r.id })
       c.onEdit(() => r.v)
       return c.onToast(`Hylle ${mm(y)} mm fra gulvet · velg den for å endre høyden`)

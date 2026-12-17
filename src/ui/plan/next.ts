@@ -52,6 +52,7 @@ import { paintPlates, plateAt, platesAlong } from './pointer/plates'
 import type { Drag, P } from './pointer/types'
 import { onCounterOf, wallTextiles } from '../../domain/textile/mounts'
 import { runLength } from '../../domain/textile/free'
+import { feilTekst } from '../feilTekster'
 
 /** The symbol's width a hatched invalid target or a measure pill goes by. */
 export type Width = 'wall' | 'beam' | 'textile' | 'print'
@@ -187,7 +188,7 @@ function targetOf(p: NextInput): NextTarget | null {
         const L = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])
         if (!L) return line({ hint: null })
         const r = drawInnerBeam(v, a, b, p.standardRuns)
-        if ('error' in r) return line({ hint: r.error, invalid: { seg: [a, b], width: 'beam' } })
+        if ('error' in r) return line({ hint: feilTekst(r.error), invalid: { seg: [a, b], width: 'beam' } })
         return line({ edit: () => r.v, hint: null, pill: pressed ? { a, b, width: 'beam', text: mm(L) } : undefined })
       })
     }
@@ -236,7 +237,7 @@ function targetOf(p: NextInput): NextTarget | null {
   // A counter of Disker og podier dragged against another (K15): they become one on release
   if (dragging?.kind === 'object' && dragging.moved && dragging.fuse) {
     const r = fusePodiums(v, place, dragging.fuse, dragging.id)
-    return target(`fuse:${dragging.fuse}:${'error' in r ? r.error : ''}`, () => line({ hint: 'error' in r ? r.error : 'Slipp for å slå diskene sammen' }))
+    return target(`fuse:${dragging.fuse}:${'error' in r ? r.error : ''}`, () => line({ hint: 'error' in r ? feilTekst(r.error) : 'Slipp for å slå diskene sammen' }))
   }
 
   // An inner wall or free-standing textile wall dragged onto another part (M4), or onto a system wall's line (X13): a
@@ -329,7 +330,7 @@ function textileClickKey(p: NextInput, q: P, m: Module): string {
 /** The preview of a textile click or run: hatched along the run where it cannot stand. */
 function textileOutcome(r: TextileClick, run: [Point, Point] | null): NextOutcome {
   if ('print' in r) return area({ edit: r.print, hint: null })
-  if ('error' in r) return area({ hint: r.error, invalid: run ? { seg: run, width: 'textile' } : undefined })
+  if ('error' in r) return area({ hint: feilTekst(r.error), invalid: run ? { seg: run, width: 'textile' } : undefined })
   return area({ edit: () => r.v, hint: null, pill: textilePill(r) })
 }
 
@@ -340,7 +341,7 @@ const onStandFloor = (v: Variant, q: P) => q.x >= 0 && q.y >= 0 && q.x < v.stand
 const faceKey = (h: FaceHit) => `face:${h.w.id}:${h.s}:${Math.floor(h.t * 20)}`
 
 /** The pill of the textile a stroke or click lays: on a wall its width on the face, free-standing its frame length. */
-function textilePill(r: Exclude<TextileResult, { error: string }>): Pill {
+function textilePill(r: Exclude<TextileResult, { error: unknown }>): Pill {
   if ('mounted' in r) {
     const t = wallTextiles(r.v).find((x) => x.id === r.mounted.id)!
     const w = r.v.walls.find((x) => x.id === t.wallId)!
@@ -361,7 +362,7 @@ function textilePill(r: Exclude<TextileResult, { error: string }>): Pill {
 /** What a door held says, Flex or textile: drag out to turn it (the shared door block, doorPose.ts). */
 const DOOR_HELD = 'Dra mot siden døren skal slå · slipp for å sette inn · Esc avbryter'
 
-const doorInvalid = (v: Variant, e: Module): NextOutcome => line({ hint: doorBlocked(v, e.a, e.b), invalid: { seg: [e.a, e.b], width: 'wall' } })
+const doorInvalid = (v: Variant, e: Module): NextOutcome => line({ hint: feilTekst(doorBlocked(v, e.a, e.b)), invalid: { seg: [e.a, e.b], width: 'wall' } })
 
 /**
  * Door or curtain in module e. Held (q), a door turns toward the pointer as a release stores it (placeOpening): the key
@@ -461,7 +462,7 @@ function podiumTarget(r: PodiumDraw, pill = true): NextTarget {
   const box = (o: PlacedObject) => footprintBox(o, objectFootprint(place, o)!)
   const b = box(r.o)
   const key = `pod:${'error' in r ? 'x' : ''}:${JSON.stringify(r.o)}:${JSON.stringify(r.cell)}`
-  if ('error' in r) return target(key, () => line({ hint: r.error, invalid: { rect: box(r.cell) } }))
+  if ('error' in r) return target(key, () => line({ hint: feilTekst(r.error), invalid: { rect: box(r.cell) } }))
   const size = `${mm(b.x1 - b.x0)} × ${mm(b.y1 - b.y0)} · H ${podiumHeights(r.o).map((x) => mm(x / 1000)).join('/')}`
   const c = box(r.cell)
   const face = (2 * COUNTER_FACE) / 1000
@@ -482,7 +483,7 @@ function shelfTarget(v: Variant, wallId: string, s: FaceSide, m0: number, m1: nu
     const seg = (a: number, b: number) => faceSegment(w, s, Math.min(a, b), Math.max(a, b) + 1, 0)
     if (m0 === m1) {
       const r = addShelf(v, rules, wallId, m0, s, y)
-      if ('error' in r) return line({ hint: r.error, invalid: { seg: seg(m0, m0), width: 'print' } })
+      if ('error' in r) return line({ hint: feilTekst(r.error), invalid: { seg: seg(m0, m0), width: 'print' } })
       if (r.existing) return line({ hint: 'Feltet har hylle · klikk for å velge den' })
       return line({ edit: () => r.v, hint: null })
     }

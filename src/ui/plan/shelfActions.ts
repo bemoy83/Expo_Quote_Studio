@@ -6,6 +6,7 @@ import { highWarning, shelfRow, shelvesOf, tooHigh } from '../../domain/shelves/
 import type { Shelf, Variant } from '../../domain/types'
 import { rules } from '../env'
 import { chosenShelves, type PlanSelection } from './selection'
+import { feilTekst } from '../feilTekster'
 
 type Edit = (fn: (v: Variant) => Variant, history?: boolean) => void
 
@@ -48,7 +49,7 @@ export function shelfActions(
     /** One more (a row gets a row): the next quick pick above, then below (H4). */
     more() {
       const r = addShelvesAbove(v, rules, ids)
-      if ('error' in r) return onToast(r.error)
+      if ('error' in r) return onToast(feilTekst(r.error))
       onEdit(() => r.v)
       choose(r.ids[ids.indexOf(H.id)] ?? r.ids[0], sel.shelfOnly)
     },

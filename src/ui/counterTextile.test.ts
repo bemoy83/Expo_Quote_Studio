@@ -23,7 +23,7 @@ const ratio = () => 0;
 describe('a frame let go of its counter (K24)', () => {
   it('stands free where it was, against the counter', () => {
     const r = addCounterTextile(base, 'c1', counterSides(one).find((s) => s.axis === 'z' && s.out === 1)!);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const loose = (x: Variant) => loosenCounterTextile(x, r.id);
     expect(refused(r.v, loose, ratio)).toBeNull();
     const after = guarded(r.v, loose, ratio);
@@ -37,7 +37,7 @@ describe('frames on a counter stay when something else is edited (K24)', () => {
     let v = base;
     for (const side of counterSides(one)) {
       const r = addCounterTextile(v, 'c1', side);
-      if ('error' in r) throw new Error(r.error);
+      if ('error' in r) throw new Error(r.error.kode);
       v = r.v;
     }
     return v;
@@ -56,7 +56,7 @@ describe('frames on a counter stay when something else is edited (K24)', () => {
   it('moving a free-standing textile wall that stands against the counter (Bjørn 5.12.2026)', () => {
     const v0 = withFrames();
     const r = addFreeTextile(v0, RULES, [1, 3.5], [3, 3.5]);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw new Error(r.error.kode);
     const moved = guarded(r.v, (x) => moveTextileGroup(x, RULES, r.id, 0, -0.5) ?? x, ratio);
     expect(freeTextiles(moved).find((t) => t.id === r.id)?.from[1]).toBeCloseTo(3, 9);
     expect(counterTextiles(moved)).toHaveLength(4);

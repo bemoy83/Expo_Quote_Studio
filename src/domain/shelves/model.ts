@@ -10,6 +10,7 @@ import type { Shelf, Variant } from '../types';
 import { EPS, shelvesIn, shelvesOf, shelvesOn } from './base';
 import { acrossCorner, cornerLayout, railsOn, shelfBlocked, shelfSpan, type CornerLayout } from './corners';
 import { r3 } from '../geom';
+import { feil, type Feil } from '../result';
 
 export { shelfBlocked };
 export { EPS, shelvesIn, shelvesOf, shelvesOn };
@@ -60,7 +61,8 @@ export const highWarning = (rules: Rules) =>
 export const clearBetween = (rules: Rules, lower: number, upper: number) => r3(upper - rules.shelf.board.thickness - lower);
 
 /** The clear height between shelves as said in a reason (H5): «minst 100 mm lysmål». */
-export const gapNote = (rules: Rules) => `minst ${Math.round(rules.shelf.gap * 1000)} mm lysmål`;
+/** The clear height shelves keep between them (H5), mm. */
+export const gapMm = (rules: Rules) => Math.round(rules.shelf.gap * 1000);
 
 /** Whether two shelves in one felt keep the clear height between them (H5). */
 export const apart = (rules: Rules, a: number, b: number) => clearBetween(rules, Math.min(a, b), Math.max(a, b)) >= rules.shelf.gap - EPS;
@@ -100,15 +102,15 @@ export const fitsIn = (v: Variant, rules: Rules, wallId: string, module: number,
  * on the other wall's felt there, unless at the same height (they meet). Every edit that places a shelf asks this, and
  * fitShelves keeps the shelves to it after any edit. `y` is taken as given (snap it with shelfHeight first, H4).
  */
-export function shelfFits(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, y: number, skipId?: string): string | null {
+export function shelfFits(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, y: number, skipId?: string): Feil | null {
   const why = shelfBlocked(v, wallId, module, s);
   if (why) return why;
   const own = shelvesIn(v, wallId, module, s, skipId);
-  if (y > shelfTop(v, rules, wallId) + EPS) return `Over veggens topp · høyst ${Math.round(shelfTop(v, rules, wallId) * 1000)} mm`;
-  if (own.some((o) => Math.abs(o.y - y) <= rules.shelf.gap / 2 + EPS)) return 'Hylle her fra før';
-  if (!own.every((o) => apart(rules, o.y, y))) return `For nær en annen hylle · ${gapNote(rules)}`;
+  if (y > shelfTop(v, rules, wallId) + EPS) return feil('hylle-over-topp', { høyst: Math.round(shelfTop(v, rules, wallId) * 1000) });
+  if (own.some((o) => Math.abs(o.y - y) <= rules.shelf.gap / 2 + EPS)) return feil('hylle-finnes');
+  if (!own.every((o) => apart(rules, o.y, y))) return feil('hylle-for-nær', { lysmål: gapMm(rules) });
   if (!acrossCorner(v, wallId, module, s, skipId).every((o) => Math.abs(o.y - y) < EPS || apart(rules, o.y, y)))
-    return `For nær hyllen på naboveggen i hjørnet · ${gapNote(rules)}`;
+    return feil('hylle-for-nær-hjørne', { lysmål: gapMm(rules) });
   return null;
 }
 

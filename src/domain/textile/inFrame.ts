@@ -3,7 +3,7 @@
 // `rules.textile.minLength` (X17, limits.ts). Where they may sit, and the edits that place them. fitDecor (domain/decor.ts) keeps them
 // valid after other edits.
 // Byggeregel X4 (docs/byggeregler.md).
-import { minSpan, tooShort, type TextileStep } from './limits';
+import { minSpan, type TextileStep } from './limits';
 import type { Rules } from '../../rules/rules';
 import { isLow, wallHeight, wallTop } from '../../rules/rules';
 import { blockedModules, faceNormal, faces, sideOf, type FaceSide } from '../faces';
@@ -18,6 +18,7 @@ import { isFence } from '../wallProducts';
 import { cornerJamb, ownPosts } from './door';
 import type { End } from '../ends';
 import type { TextileId } from '../ids';
+import { feil, type Feil } from '../result';
 
 const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -168,7 +169,7 @@ export function addTextile(v: Variant, rules: Rules, wallId: string, s: FaceSide
  * Add a textile on a face over the stretch t0–t1 (drawn with the textile brush along the wall), clipped to the free span
  * it overlaps most. Where it covers that whole span it follows it ("Fyll veggen").
  */
-export function addTextileSpan(v: Variant, rules: Rules, wallId: string, s: FaceSide, t0: number, t1: number): { v: Variant; id: string } | { error: string } {
+export function addTextileSpan(v: Variant, rules: Rules, wallId: string, s: FaceSide, t0: number, t1: number): { v: Variant; id: string } | { error: Feil } {
   const lo = Math.min(t0, t1);
   const hi = Math.max(t0, t1);
   // Byggeregel X19: within the room on the face, past a free wall end too; it fills ("Fyll veggen") when it covers a
@@ -183,10 +184,10 @@ export function addTextileSpan(v: Variant, rules: Rules, wallId: string, s: Face
     return best as Span | null;
   };
   const best = most(faceRoom(v, rules, wallId, s));
-  if (!best) return { error: 'Ingen ledig veggflate her' };
+  if (!best) return { error: feil('tekstil-ingen-veggflate') };
   const from = r3(Math.max(lo, best[0]));
   const width = r3(Math.min(hi, best[1]) - from);
-  if (width < minSpan(rules) - EPS) return { error: tooShort(rules) };
+  if (width < minSpan(rules) - EPS) return { error: feil('tekstil-for-kort', { min: rules.textile.minLength }) };
   const span = most(freeSpans(v, rules, wallId, s));
   const fit = !!span && Math.abs(from - span[0]) < EPS && Math.abs(from + width - span[1]) < EPS;
   const id = nextId(v.textiles.map((t) => t.id), 't');
@@ -295,20 +296,17 @@ export function spanEnd(v: Variant, id: TextileId, end: End): 'lo' | 'hi' | null
   return along(t[end]) < along(other) ? 'lo' : 'hi';
 }
 
-const NO_ROOM = 'Ikke plass til tekstilveggen her: en åpning, en vegg, en annen ramme eller gangen er i veien';
-const NO_FRAME_STRETCH = 'Tekstilveggen kan ikke gå dit: en åpning, en vegg som møter flaten, en annen ramme eller gangen er i veien';
-
 /**
  * Byggeregel X12: the end `end` of frame `id` on a system wall moved `d` m along its wall (out when d > 0), its other
  * end kept; or why not. Dragged into a corner where a frame stands on the other wall it meets it at a 92LTX (X7),
  * dragged out it is a free end again (X2): both read from where the ends stand. `step` as the textile pen draws
  * (limits.ts): whole metres stand gross past a free end, Fin on standard lengths, Fri as dragged.
  */
-export function stretchFrame(v: Variant, rules: Rules, id: string, end: End, d: number, step: TextileStep = 'metre'): { v: Variant } | { error: string } {
+export function stretchFrame(v: Variant, rules: Rules, id: string, end: End, d: number, step: TextileStep = 'metre'): { v: Variant } | { error: Feil } {
   const t = wallTextiles(v).find((x) => x.id === id);
   const e = spanEnd(v, id, end);
   const w = v.walls.find((x) => x.id === t?.wallId);
-  if (!t || !e || !w) return { error: 'Tekstilveggen finnes ikke' };
+  if (!t || !e || !w) return { error: feil('tekstil-finnes-ikke') };
   if (!d) return { v };
   const want: Span = e === 'hi' ? [t.from, t.from + t.width + d] : [t.from - d, t.from + t.width];
   // Byggeregel X19, X9: dragged past a free wall end, in whole metres it stands gross (flush with the end post)
@@ -320,9 +318,9 @@ export function stretchFrame(v: Variant, rules: Rules, id: string, end: End, d: 
   // With Fin the end moved lands where Fin draws it: on the 500 grid, or past a free end a standard length (X9)
   if (step === 'standard' && e === 'hi') want[1] = standardEnd(v, rules, w, sideOf(v, t), want[0], want[1], 1);
   if (step === 'standard' && e === 'lo') want[0] = standardEnd(v, rules, w, sideOf(v, t), want[1], want[0], -1);
-  if (want[1] - want[0] < minSpan(rules) - EPS) return { error: tooShort(rules) };
+  if (want[1] - want[0] < minSpan(rules) - EPS) return { error: feil('tekstil-for-kort', { min: rules.textile.minLength }) };
   const why = faceProblem(v, rules, { ...t, from: want[0], width: want[1] - want[0] });
-  if (why) return { error: why === NO_ROOM ? NO_FRAME_STRETCH : why };
+  if (why) return { error: why.kode === 'tekstil-ikke-plass-flate' ? feil('tekstil-kan-ikke-strekkes') : why };
   const { fit: _f, ...rest } = t;
   return { v: putOnWall(v, { ...rest, from: r3(want[0]), width: r3(want[1] - want[0]) }) };
 }
@@ -334,9 +332,9 @@ export function fitsFace(v: Variant, rules: Rules, t: TextileWall, others: Texti
 }
 
 /** Byggeregel X19: why frame `t` cannot stand on its face (room, then fastening), or null. */
-export function faceProblem(v: Variant, rules: Rules, t: TextileWall, others: TextileWall[] = textilesOn(v, t.wallId, sideOf(v, t), t.id)): string | null {
-  if (t.width < minSpan(rules) - EPS) return tooShort(rules);
-  if (!faceRoom(v, rules, t.wallId, sideOf(v, t), others).some(([a, b]) => t.from >= a - EPS && t.from + t.width <= b + EPS)) return NO_ROOM;
+export function faceProblem(v: Variant, rules: Rules, t: TextileWall, others: TextileWall[] = textilesOn(v, t.wallId, sideOf(v, t), t.id)): Feil | null {
+  if (t.width < minSpan(rules) - EPS) return feil('tekstil-for-kort', { min: rules.textile.minLength });
+  if (!faceRoom(v, rules, t.wallId, sideOf(v, t), others).some(([a, b]) => t.from >= a - EPS && t.from + t.width <= b + EPS)) return feil('tekstil-ikke-plass-flate');
   const w = v.walls.find((x) => x.id === t.wallId)!;
   const [f0, f1] = [t.from + MOUNT_INSET, t.from + t.width - MOUNT_INSET];
   return frameHold(v, rules, w, f0, f1).problem;

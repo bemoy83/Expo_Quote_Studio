@@ -10,6 +10,7 @@ import { rules } from '../env'
 import type { PlanSelection } from './selection'
 import { turnPart } from './turn'
 import { frameCouplings, loosenFrame } from '../../calc/textile/loosen'
+import { feilTekst } from '../feilTekster'
 
 export function TextileActions(p: {
   v: Variant
@@ -24,7 +25,7 @@ export function TextileActions(p: {
   if (m) {
     const loosen = () => {
       const r = loosenMounted(v, rules, id)
-      if ('error' in r) return p.onToast(r.error)
+      if ('error' in r) return p.onToast(feilTekst(r.error))
       p.onEdit(() => r.v)
       p.onSelect({ textileId: r.id })
     }

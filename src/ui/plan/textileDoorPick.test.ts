@@ -9,7 +9,7 @@ import { deleteSelection } from './selected'
 describe('a chosen textile door', () => {
   const base = createVariant('A', { width: 6, depth: 5, type: 'island' })
   const r = placeTextileDoor({ ...base, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }, RULES, 'f1', [2.5, 2])
-  if ('error' in r) throw new Error(r.error)
+  if ('error' in r) throw new Error(r.error.kode)
   const sel = { textileDoorId: r.door }
   it('is its own kind, with its own drawer, on side A unless a side is chosen', () => {
     expect(kindOf(sel)).toEqual({ kind: 'textileDoor', id: 'td1' })

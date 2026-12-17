@@ -11,6 +11,7 @@ import { builtByShape } from '../../podiumPen'
 import type { Brush } from '../../tools'
 import { pressMove, startPress } from './draw'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
+import { feilTekst } from '../../feilTekster'
 
 /** What the pen draws with: its product, colour and height (K12), the standard counter a click places and its turn (K22). */
 const penOf = (b: Brush | null) => (b?.kind === 'podium' ? { product: b.product, ral: b.ral, h: b.h, stock: b.stock, turn: b.turn } : null)
@@ -54,12 +55,12 @@ export const podium: DragHandlers<'podium'> = {
       if (on) return c.clickSelect({ objectId: on })
       const r = d.click
       if (!r) return
-      if ('error' in r) return c.onToast(r.error)
+      if ('error' in r) return c.onToast(feilTekst(r.error))
       return c.onEdit(() => shaped(c, r.v, r.id))
     }
     if (!d.drag) return
     const r = drawPodiumAt(c, d.drag, q)
-    if ('error' in r) return c.onToast(r.error)
+    if ('error' in r) return c.onToast(feilTekst(r.error))
     c.onEdit(() => shaped(c, r.v, r.id))
     c.onSelect({ objectId: r.id })
   },

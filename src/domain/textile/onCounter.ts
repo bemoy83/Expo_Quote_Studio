@@ -26,6 +26,7 @@ import { covered, GRID, lineOf, ONTO } from '../podiumSections';
 import type { PlacedObject, Podium, Point, Textile, TextileFace, Variant } from '../types';
 import { isPodium } from '../types';
 import type { ObjectId, TextileId } from '../ids';
+import { feil, type Feil } from '../result';
 
 const R = RECIPES.counter;
 const EPS = 1e-6;
@@ -360,10 +361,10 @@ export function counterSideAt(v: Pick<Variant, 'objects'>, q: Point): { counter:
  * Byggeregel K24: textile on a counter side, as the rules build it: a frame on every stretch of it that can carry one
  * (one per height, none over an open light opening or a sliding door). The new frames are printed, without a motif yet.
  */
-export function addCounterTextile<T extends V>(v: T, counterId: string, side: CounterSide): { v: T; id: string } | { error: string } {
+export function addCounterTextile<T extends V>(v: T, counterId: string, side: CounterSide): { v: T; id: string } | { error: Feil } {
   const c = v.objects.find((o) => o.id === counterId);
-  if (!c || !isPodium(c)) return { error: 'Disken finnes ikke' };
-  if (!stretchesOf(c, side).length) return { error: 'Siden er åpen eller har skyvedør: tekstilveggen kan ikke stå over en åpning' };
+  if (!c || !isPodium(c)) return { error: feil('disk-finnes-ikke') };
+  if (!stretchesOf(c, side).length) return { error: feil('disk-side-åpen') };
   const face = counterFaces(c).find((f) => f.host.kind === 'counter' && sameSide(f.host.side, side))!;
   const on = (x: V) => x.textiles.filter((t) => t.counter === c.id && onFace(face, t));
   const had = on(v);
@@ -372,7 +373,7 @@ export function addCounterTextile<T extends V>(v: T, counterId: string, side: Co
   // The frames already there keep their ids and faces: the new run only covers what they leave
   const next = settleCounterTextiles({ ...v, textiles: [...v.textiles, { id, from, to, counter: c.id }] });
   const now = on(next);
-  if (now.length <= had.length) return { error: 'Siden har tekstilvegg fra før' };
+  if (now.length <= had.length) return { error: feil('disk-side-har-tekstil') };
   return { v: next, id: (now.find((t) => !had.some((h) => h.id === t.id)) ?? now[0]).id };
 }
 

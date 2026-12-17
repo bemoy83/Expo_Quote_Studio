@@ -18,6 +18,7 @@ import { addAt, anywhere, counterSpot, gapOf, blockers, COUNTER_STOCK_RAL, footp
 import { bounds, covered, edgeRuns, EPS, GRID, ONTO, overlaps, runNodes, withSections, type EdgeRun, type Range } from './podiumSections';
 import { isPodium, type CounterSection, type PlacedObject, type Podium, type Point, type Variant } from './types';
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
+import { feil, type Feil } from './result';
 
 const R = RECIPES.counter;
 export { GRID };
@@ -145,7 +146,7 @@ export function centred(o: Podium, sections: CounterSection[]): Podium {
  * `onto`: the counter and side a påbygg lies against (PR 3).
  */
 /** `fused`: made part of a counter it was drawn beside (K15, fusedBeside). */
-export type PodiumDraw = ({ v: Variant; id: string; fused?: boolean } | { error: string }) & { o: Podium; cell: Podium; onto?: PodiumOnto };
+export type PodiumDraw = ({ v: Variant; id: string; fused?: boolean } | { error: Feil }) & { o: Podium; cell: Podium; onto?: PodiumOnto };
 
 /** Whether a counter of Disker og podier has room where it stands (K10): inside the stand, clear of everything but
  *  itself (an earlier version of it, by id). */
@@ -157,13 +158,10 @@ export function hasRoom(v: Variant, ctx: PlaceContext, o: PlacedObject): boolean
   return inside && !hitsAny(objectBoxes(ctx, o), blockers(v, ctx, o.id), gapOf(o));
 }
 
-/** No room for the counter here (K10). */
-export const NO_ROOM = 'Ikke plass til disken her';
-
 /** Stored where it stands, or refused where it has no room (K10); with `onto`, in place of the counter it builds on. */
 function placed(v: Variant, ctx: PlaceContext, o: Podium, cell: Podium, onto?: PodiumOnto): PodiumDraw {
   const at = { o, cell, ...(onto && { onto }) };
-  if (!hasRoom(v, ctx, o)) return { error: NO_ROOM, ...at };
+  if (!hasRoom(v, ctx, o)) return { error: feil('disk-ikke-plass'), ...at };
   const objects = onto ? v.objects.map((x) => (x.id === o.id ? o : x)) : [...v.objects, o];
   return { v: { ...v, objects }, id: o.id, ...at };
 }
@@ -230,10 +228,10 @@ function cellOf(c: Podium, s: CounterSection): Podium {
 function addOnto(v: Variant, ctx: PlaceContext, c: Podium, added: CounterSection[], cell: Podium, onto: PodiumOnto): PodiumDraw {
   const at = { o: c, cell, onto };
   const { side } = onto;
-  if (overlaps(added, c.sections)) return { error: 'Disken kan ikke gå over seg selv', ...at };
+  if (overlaps(added, c.sections)) return { error: feil('disk-over-seg-selv'), ...at };
   const run = (s: CounterSection) => (side.axis === 'x' ? s.z : s.x);
   const shared = Math.max(...added.map((s) => Math.min(run(s)[1], side.b) - Math.max(run(s)[0], side.a)));
-  if (shared < GRID - EPS) return { error: 'En del ville stått løst', ...at };
+  if (shared < GRID - EPS) return { error: feil('disk-del-løs'), ...at };
   return placed(v, ctx, centred(c, [...c.sections, ...added]), cell, onto);
 }
 
@@ -255,7 +253,7 @@ export function podiumAt(v: Variant, ctx: PlaceContext, pen: { product: string; 
   const sections = stock ? stockSections(stock.artnr) : [{ x: [-half, half] as [number, number], z: [-half, half] as [number, number], h: pen.h ?? HEIGHT }];
   const o: Podium = { kind: 'podium', id, product: pen.product, x: q[0], y: q[1], rot: ((stock?.func === 'disker' ? frontRot(v, q, true) : 0) + (stock ? (pen.turn ?? 0) : 0)) % 360, ...colour, sections };
   const f = objectFootprint(ctx, o);
-  if (!f) return { error: 'Ukjent disk', o, cell: o };
+  if (!f) return { error: feil('disk-ukjent'), o, cell: o };
   // Kept inside the stand
   const b = footprintBox(o, f);
   const into = (lo: number, hi: number, size: number) => (lo < 0 ? -lo : hi > size ? size - hi : 0);
@@ -282,7 +280,7 @@ export function addStockAnywhere(v: Variant, ctx: PlaceContext, product: string,
  */
 export function drawPodium(v: Variant, ctx: PlaceContext, d: PodiumDrag, q: Point): PodiumDraw {
   const s = d.o.sections?.[0];
-  if (!s) return { error: 'Ukjent disk', o: d.o, cell: d.o };
+  if (!s) return { error: feil('disk-ukjent'), o: d.o, cell: d.o };
   const span = dragSpans(d, q);
   const mm = ([a, b]: [number, number]): [number, number] => [a * GRID, b * GRID];
   const from = { x: span.x[0] === d.x.lo ? ('lo' as const) : ('hi' as const), z: span.z[0] === d.z.lo ? ('lo' as const) : ('hi' as const) };
@@ -293,7 +291,7 @@ export function drawPodium(v: Variant, ctx: PlaceContext, d: PodiumDrag, q: Poin
     return placed(v, ctx, o, o);
   }
   const c = v.objects.find((x) => x.id === d.onto!.id);
-  if (!c || !isPodium(c)) return { error: 'Ukjent disk', o: d.o, cell: d.o };
+  if (!c || !isPodium(c)) return { error: feil('disk-ukjent'), o: d.o, cell: d.o };
   const cell = { ...d.o, sections: drawn };
   const [ox, oz] = originOf(c);
   const added = drawn.map((t): CounterSection => ({ x: [t.x[0] + ox, t.x[1] + ox], z: [t.z[0] + oz, t.z[1] + oz], h: t.h }));

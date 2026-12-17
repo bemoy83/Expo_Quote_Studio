@@ -8,10 +8,11 @@ import { RECIPES } from '../../foga/recipes';
 import type { BoardKind } from '../../foga/structure';
 import { isLow, wallHeight, type Rules } from '../../rules/rules';
 import { faceNormal, faces, sideOf, type FaceSide } from '../faces';
-import { CHANNEL_TAKEN, channelTakers, feltBlocked, modulePosts } from '../fittings';
+import { channelTakers, feltBlocked, modulePosts } from '../fittings';
 import { moduleStart, pointAlong, pointKey } from '../grid';
 import type { Point, Shelf, Variant } from '../types';
 import { EPS, shelvesIn, shelvesOf } from './base';
+import { feil, type Feil } from '../result';
 
 const C = RECIPES.shelf.corner;
 const mm = (n: number) => n / 1000;
@@ -84,17 +85,17 @@ export function feltCorner(v: Variant, wallId: string, module: number, s: FaceSi
  * its face channel free or is an inner corner whose other felt can carry the 01 rail. A felt with a corner at both
  * ends (a 1 m module between two walls) is not built yet.
  */
-export function shelfBlocked(v: Variant, wallId: string, module: number, s: FaceSide): string | null {
+export function shelfBlocked(v: Variant, wallId: string, module: number, s: FaceSide): Feil | null {
   const why = feltBlocked(v, wallId, module, s, 'Hylle');
   if (why) return why;
   const ends = postEnds(v, wallId, module, s);
-  if (ends.includes('taken')) return CHANNEL_TAKEN;
+  if (ends.includes('taken')) return feil('kanal-opptatt');
   const corners = ends.filter((x): x is Corner => typeof x === 'object');
-  if (corners.length > 1) return 'Hylle mellom to hjørner kommer senere';
+  if (corners.length > 1) return feil('hylle-to-hjørner');
   const c = corners[0];
   // Lav vegg (V23): the corner's 01 rails hang from a standard wall's top; a corner on a lav vegg is not built yet
-  if (c && [wallId, c.other.wallId].some((id) => isLow(v.walls.find((x) => x.id === id) ?? {}))) return 'Hjørnehylle på lav vegg er ikke bygget ennå';
-  if (c && feltBlocked(v, c.other.wallId, c.other.module, c.other.s)) return 'Naboveggen i hjørnet kan ikke ta 01-skinne';
+  if (c && [wallId, c.other.wallId].some((id) => isLow(v.walls.find((x) => x.id === id) ?? {}))) return feil('hylle-hjørne-lav-vegg');
+  if (c && feltBlocked(v, c.other.wallId, c.other.module, c.other.s)) return feil('hylle-hjørne-nabo');
   return null;
 }
 

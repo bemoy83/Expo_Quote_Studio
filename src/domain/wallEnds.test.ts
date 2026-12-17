@@ -70,7 +70,7 @@ describe('end grips on a free-standing textile wall (X12)', () => {
     const v = twoRuns();
     const r = stretchFreeTextile(v, RULES, 'ft1', 'to', 0.75);
     expect('v' in r && freeTextiles(r.v)[0].to).toEqual([4.75, 2]);
-    expect(stretchFreeTextile(v, RULES, 'ft1', 'to', 3)).toEqual({ error: 'Tekstilveggen må stå på standen' });
+    expect(stretchFreeTextile(v, RULES, 'ft1', 'to', 3)).toEqual({ error: { kode: 'tekstil-utenfor-standen' } });
     expect('error' in stretchFreeTextile(v, RULES, 'ft1', 'to', -2)).toBe(true);
   });
 });

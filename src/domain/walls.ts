@@ -6,6 +6,7 @@ import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot } from './geom';
 import { takes, WALL_NEEDS } from './wallNeeds';
 import { isFence } from './wallProducts';
+import { feil, type Feil } from './result';
 
 /**
  * A wall's physical ends along it, m: the outside of its end posts, half a post past the post centres it is laid
@@ -334,13 +335,11 @@ export function doorAllowed(v: Variant, a: Point, b: Point): boolean {
 
 /** Why a door or curtain cannot stand in the module a–b, or null when it can: not in a stand wall (V6), and only in a
  *  whole module, its leaf is 95 cm (Byggeregel V1). */
-export function doorBlocked(v: Variant, a: Point, b: Point): string | null {
-  if (standWallKeys(v).has(moduleKey(a, b))) return DOOR_IN_STAND_WALL;
-  if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < 1 - 1e-6) return DOOR_IN_SHORT;
+export function doorBlocked(v: Variant, a: Point, b: Point): Feil | null {
+  if (standWallKeys(v).has(moduleKey(a, b))) return feil('dør-i-standvegg');
+  if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < 1 - 1e-6) return feil('dør-delmodul');
   // What the door needs of the module (domain/wallNeeds.ts)
   if (builtModules(v).some((m) => m.key === moduleKey(a, b) && !takes(m, 'door'))) return WALL_NEEDS.door.why;
   return null;
 }
 
-const DOOR_IN_STAND_WALL = 'Dører og forheng kan ikke stå i standveggen';
-const DOOR_IN_SHORT = 'Dører og forheng står bare i hele moduler';

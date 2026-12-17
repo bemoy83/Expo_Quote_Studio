@@ -24,9 +24,9 @@ const oldDoor = (v: Variant, a: Point, b: Point): Variant => {
 };
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const ctx = placeContext(RULES, DEFAULT_CATALOG);
-const ok = <T,>(r: T | null | { error: string }): T => {
+const ok = <T,>(r: T | null | { error: unknown }): Exclude<T, { error: unknown }> => {
   if (!r || (typeof r === 'object' && 'error' in r)) throw new Error('expected a result');
-  return r as T;
+  return r as Exclude<T, { error: unknown }>;
 };
 
 describe('textile walls', () => {
@@ -165,9 +165,9 @@ describe('foil decor', () => {
 
   it('is refused on an opening and behind a textile', () => {
     let v = oldDoor(row(), [0, 0], [1, 0]);
-    expect(addFoil(v, RULES, 'side-back', 0, 1, 'logo', 1)).toEqual({ error: 'Folie kan ikke ligge på en åpning' });
+    expect(addFoil(v, RULES, 'side-back', 0, 1, 'logo', 1)).toEqual({ error: { kode: 'folie-på-åpning' } });
     v = ok(addTextile(v, RULES, 'side-back', 1, 3)).v;
-    expect(addFoil(v, RULES, 'side-back', 3, 1, 'logo', 1)).toEqual({ error: 'Feltet er dekket av en tekstilvegg' });
+    expect(addFoil(v, RULES, 'side-back', 3, 1, 'logo', 1)).toEqual({ error: { kode: 'felt-dekket-av-tekstil' } });
   });
 
   it('a full felt replaces the decals on that felt', () => {
@@ -213,7 +213,7 @@ describe('drag and drop on a wall (3D)', () => {
 
   it('a drop on an opening is refused with the reason', () => {
     const v = oldDoor(row(), [0, 0], [1, 0]);
-    expect(dropMotif(v, RULES, 'side-back', 1, 0.5, 'logo', 1, 1)).toEqual({ error: 'Folie kan ikke ligge på en åpning' });
+    expect(dropMotif(v, RULES, 'side-back', 1, 0.5, 'logo', 1, 1)).toEqual({ error: { kode: 'folie-på-åpning' } });
   });
 
   it('dragging a textile keeps its width and stops at the free span', () => {

@@ -48,7 +48,7 @@ export function textileClick(v: Variant, hits: PlanHits, q: P, pen: TextilePen, 
 export const textileRun = (v: Variant, a: Point, b: Point, at: P, pen: TextilePen, step: TextileStep = 'free'): TextileResult => withPen(drawTextile(v, rules, a, b, at, step), pen)
 
 /** What the plan says once a textile wall is laid. */
-export function textileToast(r: Exclude<TextileResult, { error: string }>): string {
+export function textileToast(r: Exclude<TextileResult, { error: unknown }>): string {
   if ('mounted' in r) {
     const t = wallTextiles(r.v).find((x) => x.id === r.mounted.id)!
     return `Tekstilvegg ${fmt(t.width, 2)} m på systemveggen · Velg den for å justere`

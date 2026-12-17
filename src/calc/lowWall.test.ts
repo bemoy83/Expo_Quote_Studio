@@ -17,6 +17,7 @@ import { bomSizes } from './bom/fromVariant';
 import { RECIPES } from '../foga/recipes';
 import { RULES, wallTops } from '../rules/rules';
 import { calc } from './calc';
+import { feilTekst } from '../ui/feilTekster';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 // An island with one inner wall of 3 m (3 modules, 4 posts), lowered to a 1040 post
@@ -67,12 +68,12 @@ describe('V23 lav vegg', () => {
     expect(shelfTop(island, RULES, id)).toBe(2.4);
     const r = addShelf(low, RULES, id, 0, 1);
     expect('error' in r ? r.error : r.v.shelves!.at(-1)!.y).toBe(0.95);
-    expect(shelfFits(low, RULES, id, 1, 1, 1.3)).toMatch(/Over veggens topp/);
+    expect(feilTekst(shelfFits(low, RULES, id, 1, 1, 1.3))).toMatch(/Over veggens topp/);
   });
 
   it('a wall with a shelf over the lower top is not lowered; under it, it is', () => {
     const shelved = addShelf(island, RULES, id, 0, 1, 1.3);
-    if ('error' in shelved) throw new Error(shelved.error);
+    if ('error' in shelved) throw new Error(shelved.error.kode);
     expect(setWallTop(shelved.v, id, 1090)).toBe(shelved.v);
     expect(setWallTop(shelved.v, id, 1590)).not.toBe(shelved.v);
   });

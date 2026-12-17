@@ -24,7 +24,7 @@ const box = (x: number, y: number, w: number, d: number): Variant => ({
 });
 const door = (v: Variant, id: string, q: [number, number]) => {
   const r = placeTextileDoor(v, RULES, id, q);
-  if ('error' in r) throw new Error(r.error);
+  if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
 

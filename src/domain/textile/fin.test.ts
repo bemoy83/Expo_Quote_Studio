@@ -104,7 +104,7 @@ describe('Byggeregel X9: a textile wall end dragged with Fin', () => {
     const r = drawTextile(row(), RULES, [1, 2], [1.97, 2], { x: 1, y: 2 }, 'free');
     if (!('free' in r)) throw new Error('expected free');
     const s = stretchFreeTextile(r.v, RULES, r.free.id, 'to', 0.45, 'standard');
-    if ('error' in s) throw new Error(s.error);
+    if ('error' in s) throw new Error(s.error.kode);
     expect(freeTextiles(s.v)[0].to).toEqual([2.5, 2]);
   });
 
@@ -112,7 +112,7 @@ describe('Byggeregel X9: a textile wall end dragged with Fin', () => {
     const r = drawTextile(lone(), RULES, [2, 2], [3, 2], { x: 2.5, y: 2.2 }, 'metre');
     if (!('mounted' in r)) throw new Error('expected mounted');
     const s = stretchFrame(r.v, RULES, r.mounted.id, 'to', 0.6, 'standard');
-    if ('error' in s) throw new Error(s.error);
+    if ('error' in s) throw new Error(s.error.kode);
     expect(frame(s.v)).toBe(1540);
   });
 });
