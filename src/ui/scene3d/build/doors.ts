@@ -7,10 +7,10 @@ import { fabricOf } from '../../../catalog/lookup'
 import { doorHinge, doorLevels, doorRal, doorSwing, doorWindows } from '../../../domain/doors'
 import { wallDirection } from '../../../domain/grid'
 import type { BuiltModule } from '../../../domain/walls'
+import type { ModuleSection } from '../../../calc/built'
 import { RECIPES } from '../../../foga/recipes'
-import { cutInto, openingSection } from '../../../foga/section'
+import { cutInto } from '../../../foga/section'
 import { railDepth } from '../../../foga/profiles'
-import { standardPost } from '../../../rules/rules'
 import { plateColor, productOf, rules } from '../../env'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, CHROME, CURTAIN, INK, LOCK, selectGlow, type BuildContext, type Tag } from './context'
@@ -19,8 +19,10 @@ import { ALU, ALU_FINISH, CHROME, CURTAIN, INK, LOCK, selectGlow, type BuildCont
 const DEPTH = railDepth(RECIPES.door.frame) / 1000
 /** How far the plate goes into the channel on each side, m (as a plate we cut in the wall, V24). */
 const IN_CHANNEL = cutInto() / 2000
+/** The curtain's play, m: it hangs this much above the floor and this much narrower than its module's light opening. */
+const CURTAIN_PLAY = 0.02
 
-export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag) {
+export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag, section: ModuleSection) {
   const { v, at, mat, add, root, post, sel } = c
   const o = m.opening!
   const w = v.walls.find((x) => x.id === o.wallId)
@@ -34,16 +36,17 @@ export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag) {
   root.add(g)
 
   const product = productOf(o.product)
-  if (product?.opening !== 'door') {
-    // Curtain: a folded sheet from the glider down to just above the floor
-    const h = rules.wall.feet + openingSection(standardPost(rules), true).rails[0].y0 / 1000 - 0.02
+  // Door or curtain as the calc counts it (calc/built.ts): a product the catalog does not know is a door
+  if (section.curtain) {
+    // Curtain: a folded sheet from the glider in the header's bottom rail down to just above the floor
+    const h = rules.wall.feet + section.header!.rails[0].y0 / 1000 - CURTAIN_PLAY
     // As wide as its module as built (a curtain in a shorter module is shorter)
-    const geo = new THREE.PlaneGeometry(m.cc - post - 0.02, h, 24, 1)
+    const geo = new THREE.PlaneGeometry(m.cc - post - CURTAIN_PLAY, h, 24, 1)
     const pos = geo.attributes.position
     for (let k = 0; k < pos.count; k++) pos.setZ(k, Math.sin((pos.getX(k) + 0.5) * Math.PI * 12) * 0.025)
     geo.computeVertexNormals()
     const mesh = new THREE.Mesh(geo, mat('openings', fabricOf(product, o.fabric)?.color ?? CURTAIN, { side: THREE.DoubleSide, roughness: 1 }))
-    mesh.position.y = 0.02 + h / 2
+    mesh.position.y = CURTAIN_PLAY + h / 2
     add(mesh, tag, g)
     return
   }
