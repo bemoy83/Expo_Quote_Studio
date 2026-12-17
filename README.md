@@ -30,9 +30,10 @@ Node 22 (`.nvmrc`).
 ```
 npm install
 npm run dev      # app
-npm test         # calc and file format tests
+npm test         # logic tests (node) and component tests (jsdom)
 npm run lint     # oxlint; a warning stops the build too
 npm run build
+node scripts/smoke.mjs   # the built app in Chromium with every example sketch (CI runs it before deploy)
 ```
 
 Real purchase prices never go in the repo: `src/test/priceGuard.test.ts` fails on a file that looks like the Foga price

@@ -8,9 +8,9 @@
 // plan, the 3D view, the drawers listed below, Tilbud and Arbeidsordre for every variant.
 // Transitions are turned off and the 3D view waits for its motifs, so two runs of the same build give the same pictures.
 // Needs Chromium for Playwright: `npx playwright install chromium` once (or CHROMIUM=/path/to/chrome).
-import { createServer } from 'node:http';
+import { serve } from './lib/serve.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -35,19 +35,6 @@ const DRAWERS = {
   '15-tekstilhjorner': [['inframe', 1.5, 0.08]],
 };
 const PAGES = ['Tilbud', 'Arbeidsordre'];
-
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.json': 'application/json' };
-
-function serve(dir) {
-  const server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = join(dir, path);
-    if (!file.startsWith(dir) || !existsSync(file) || path.endsWith('/')) file = join(dir, 'index.html');
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    res.end(readFileSync(file));
-  });
-  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
-}
 
 async function shoot(dist, out) {
   dist = resolve(dist);
