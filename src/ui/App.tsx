@@ -43,6 +43,7 @@ import { usePriceChange } from './plan/usePriceChange'
 import { QuotePage } from './quote/QuotePage'
 import { SketchBand, type Layout } from './shell/SketchBand'
 import { StorageNotice } from './shell/StorageNotice'
+import { ErrorBoundary, ViewError } from './ErrorBoundary'
 import { TopNav, type Page } from './shell/TopNav'
 import type { Highlight, PenTool } from './tools'
 import { useCloseRooms } from './useCloseRooms'
@@ -369,33 +370,37 @@ export default function App() {
                         preview={preview}
                       />
                       <div className="minimap">
-                        <Suspense fallback={null}>
-                          <Scene3DPreview v={v} res={res} motifs={motifs} />
-                        </Suspense>
+                        <ErrorBoundary fallback={() => null}>
+                          <Suspense fallback={null}>
+                            <Scene3DPreview v={v} res={res} motifs={motifs} />
+                          </Suspense>
+                        </ErrorBoundary>
                         <IconButton icon={Maximize2} label="Vis 3D" size={14} className="minimap-open" onClick={() => showView('3d')} />
                       </div>
                     </>
                   ) : (
-                    <Suspense fallback={<div className="stage-empty">Laster 3D …</div>}>
-                      <Scene3D
-                        v={v}
-                        res={res}
-                        highlight={highlight}
-                        selection={selection}
-                        onSelect={setSelection}
-                        drawerOpen={drawerOpen}
-                        onOpenDrawer={openDrawer}
-                        onEdit={onEdit}
-                        onCheckpoint={onCheckpoint}
-                        onDragEnd={onDragEnd}
-                        onToast={showToast}
-                        motifs={motifs}
-                      />
-                      <div className="minimap low">
-                        <PlanPreview mini v={v} res={res} />
-                        <IconButton icon={Maximize2} label="Vis plan" size={14} className="minimap-open" onClick={() => showView('plan')} />
-                      </div>
-                    </Suspense>
+                    <ErrorBoundary fallback={() => <ViewError />}>
+                      <Suspense fallback={<div className="stage-empty">Laster 3D …</div>}>
+                        <Scene3D
+                          v={v}
+                          res={res}
+                          highlight={highlight}
+                          selection={selection}
+                          onSelect={setSelection}
+                          drawerOpen={drawerOpen}
+                          onOpenDrawer={openDrawer}
+                          onEdit={onEdit}
+                          onCheckpoint={onCheckpoint}
+                          onDragEnd={onDragEnd}
+                          onToast={showToast}
+                          motifs={motifs}
+                        />
+                        <div className="minimap low">
+                          <PlanPreview mini v={v} res={res} />
+                          <IconButton icon={Maximize2} label="Vis plan" size={14} className="minimap-open" onClick={() => showView('plan')} />
+                        </div>
+                      </Suspense>
+                    </ErrorBoundary>
                   )}
                   <StandChip v={v} res={res} onEdit={onEdit} terms={terms} onTerms={setTerms} view={view} onView={showView} hint={view === '3d' ? HINT_3D : planHint ? { text: planHint, more: planHint } : hint(tool, brush, tools.rollBrush)} />
                   {view === 'plan' && change?.at && <PriceChangePill key={change.id} change={change} />}

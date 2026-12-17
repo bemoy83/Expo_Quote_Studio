@@ -94,6 +94,9 @@ export function discardUnread(key: string) {
   held.delete(key);
 }
 
+/** The text stored under `key` as it is, unread: what the error page offers for download. */
+export const storedText = (key: string): string | null => read(key);
+
 /** The sketch stored in this browser, or null when there is none or it cannot be read (then kept, see readKept). */
 export function loadSketch(): Sketch | null {
   return readKept(KEYS.sketch, (text) => {

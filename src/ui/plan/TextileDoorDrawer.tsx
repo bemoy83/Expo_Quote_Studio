@@ -58,8 +58,9 @@ export function TextileDoorDrawer(p: Props) {
   const { v, door: d, built: b, motifs } = p
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)
-  const px0 = useRef((n: number) => n)
-  const { heightGrip } = useElevationGrips({ v, px: (n) => px0.current(n), onEdit: p.onEdit, onToast: p.onToast })
+  // The grips are sized in screen px by the drawing's scale, known further down this render: read when they are drawn
+  let pxNow = (n: number) => n
+  const { heightGrip } = useElevationGrips({ v, px: (n) => pxNow(n), onEdit: p.onEdit, onToast: p.onToast })
   const id = d.id
   const face: FaceKey = p.selection.face ?? 'a'
   const part = p.selection.doorSurface
@@ -112,7 +113,7 @@ export function TextileDoorDrawer(p: Props) {
   const view = frame(size, M, H, [], { chainOver: true, above: wires.length ? WIRE_ROOM : 0, minView: MIN_VIEW.wall })
   const sc = planScale(1 / view.u, {})
   const px = (n: number) => sizePx(sc, n)
-  px0.current = px
+  pxNow = px
   // Each jamb as tall as what it is: a textile wall's end its wall, a 194 or Flex post the door (the header spans free
   // over a lower jamb, Bjørn 16.12.2026)
   const jambTop = (at: 'from' | 'to') => {

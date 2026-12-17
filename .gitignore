@@ -29,3 +29,8 @@ design_docs/design_handoff_engangsteppe/
 
 # Screenshot diff output (scripts/shots.mjs)
 shots/
+
+# Real prices never go in the repo (src/test/priceGuard.test.ts): kostgrunnlag files and Foga price lists
+kostgrunnlag-*.json
+*prisliste*.csv
+foga-*.csv
