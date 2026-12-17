@@ -3,13 +3,13 @@
 // PreviewLayer in Velg and with the pen, beside the grips (Grips.tsx); a click is pointer/podiumLink.ts.
 import { Link2, Unlink2 } from 'lucide-react'
 import { podiumLinks } from '../../../domain/podiumLinks'
-import type { PlacedObject, Point, Variant } from '../../../domain/types'
+import type { Podium, Point, Variant } from '../../../domain/types'
 import { INK, SURFACE } from '../../colors'
 import { sizePx, usePlanScale } from '../planScale'
 import { useLift } from './LiftFilter'
 
 /** `hot`: the link under the pointer, filled with ink. */
-export function PodiumLinks({ v, o, hot }: { v: Variant; o: PlacedObject; hot?: Point }) {
+export function PodiumLinks({ v, o, hot }: { v: Variant; o: Podium; hot?: Point }) {
   const sc = usePlanScale()
   const lift = useLift()
   const r = sizePx(sc, LINK.r)

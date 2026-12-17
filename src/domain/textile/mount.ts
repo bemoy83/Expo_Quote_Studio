@@ -18,6 +18,7 @@ import { removeTextile } from './edit';
 import { counterFaceNear, mountOnCounter } from './onCounter';
 import { faceToward, hasFace, nearestFace, wallFaces } from '../flexFaces';
 import { r3 } from '../geom';
+import { isPodium } from '../types';
 
 const EPS = 1e-6;
 
@@ -77,7 +78,7 @@ export interface RunSize {
  */
 export function counterMountDrag(v: Variant, rules: Rules, id: string, dx: number, dy: number, loose = false): { v: Variant; id: string; was: RunSize; now: RunSize; more: number } | null {
   const t = freeTextiles(v).find((x) => x.id === id);
-  if (!t || !v.objects.some((o) => o.sections?.length)) return null;
+  if (!t || !v.objects.some(isPodium)) return null;
   if (!loose && groupSize(groupOf(v, { kind: 'textile', id })) > 1) return null;
   const [ox, oy] = [textileStep(rules, dx), textileStep(rules, dy)];
   const run: Seg = { from: [t.from[0] + ox, t.from[1] + oy], to: [t.to[0] + ox, t.to[1] + oy] };

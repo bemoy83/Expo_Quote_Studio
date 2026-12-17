@@ -14,7 +14,7 @@ import { framedParts } from '../../../domain/textile/onCounter'
 import { NO_DOOR, setPodiumLight, takesDoor } from '../../../domain/podiumFaces'
 import { heightName, HEIGHTS, outerHeight, podiumSize, setSectionHeight } from '../../../domain/podiums'
 import { SHELF_HEIGHTS, lowered, movePodiumShelf, setPodiumShelf } from '../../../domain/podiumShelves'
-import type { CounterLight, Motif, PlacedObject, Variant } from '../../../domain/types'
+import type { CounterLight, Motif, Podium, Variant } from '../../../domain/types'
 import { Button, FlatChoice, FlatToggles, Section } from '../../controls'
 import { counterName, footPlatesOf, place, plateColor } from '../../env'
 import { overPlate, setCounterInserts } from '../../../domain/counters'
@@ -32,7 +32,7 @@ import { chosenSide, coloursShown, counterFrame, drawerSides, printShown, sideDe
 
 interface Props {
   v: Variant
-  o: PlacedObject
+  o: Podium
   selection: PlanSelection
   motifs: Motif[]
   onUpload: (f: File) => void
@@ -88,11 +88,11 @@ export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect,
   const decor = sideDecor(o, S.side, (id) => findMotif(motifs, id)?.ratio ?? 0)
   const decals = podiumDecals(o.sections ?? [])
   // K20: nothing chosen takes print or a decal (open all over)
-  const decorOpen = !parts.some((p) => takesDecor(o.sections!, p.part))
+  const decorOpen = !parts.some((p) => takesDecor(o.sections, p.part))
   // K24: the textile frames on the side, and whether they cover all that is chosen
   const frames = elevationFrames(v, o, S.side)
   const framed = framedParts(v, o.id)
-  const decorFramed = !decorOpen && parts.every((p) => framed.has(p.key) || !takesDecor(o.sections!, p.part))
+  const decorFramed = !decorOpen && parts.every((p) => framed.has(p.key) || !takesDecor(o.sections, p.part))
   const chosenDecal = decals.find((d) => d.decal.id === sel.podiumDecal)
   // A tool is out on «Farge og profilering» with nothing chosen: the drawing paints instead of choosing
   const painting = page === 'decor' && tool !== null && pi === undefined && !chosenDecal
@@ -111,15 +111,15 @@ export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect,
   }
 
   const secs = [...new Set(parts.map((p) => p.part.section))]
-  const heights = [...new Set(secs.map((i) => o.sections![i].h))].sort((a, b) => a - b)
+  const heights = [...new Set(secs.map((i) => o.sections[i].h))].sort((a, b) => a - b)
   const heightOf = (which: number[], h: number) => {
-    setGone(which.reduce((n, i) => n + lowered(o.sections![i], h).gone, 0))
+    setGone(which.reduce((n, i) => n + lowered(o.sections[i], h).gone, 0))
     onEdit((x) => setSectionHeight(x, o.id, which, h))
   }
   // K19: a shelf is on when every section along has it; one that is not lower than a section's height is greyed out
-  const shelvesNow = SHELF_HEIGHTS.filter((y) => secs.every((i) => o.sections![i].shelves?.includes(y)))
-  const lowest = Math.min(...secs.map((i) => o.sections![i].h))
-  const shelfCount = secs.reduce((n, i) => n + (o.sections![i].shelves?.length ?? 0), 0)
+  const shelvesNow = SHELF_HEIGHTS.filter((y) => secs.every((i) => o.sections[i].shelves?.includes(y)))
+  const lowest = Math.min(...secs.map((i) => o.sections[i].h))
+  const shelfCount = secs.reduce((n, i) => n + (o.sections[i].shelves?.length ?? 0), 0)
   const toggleShelf = (y: number, on: boolean) => edit((x) => setPodiumShelf(x, o.id, secs, y, on))
   const several = pi === undefined && secs.length > 1
   const scope = pi === undefined ? 'Hele siden' : li === undefined ? `Del ${pi + 1} av ${el.parts.length}` : `Del ${pi + 1} · åpning ${li + 1}/${parts[0].lights.length}`
@@ -174,7 +174,7 @@ export function PodiumDrawer({ v, o, selection: sel, motifs, onUpload, onSelect,
             <FlatChoice<number> label="Høyde" value={heights.length === 1 ? heights[0] : 0} onChange={(h) => heightOf(secs, h)} options={HEIGHTS.map((h) => ({ value: h, label: heightName(h), title: `${outerHeight(h)} mm utvendig` }))} />
           </Section>
           <Section title="Hyller" aside={shelfCount ? count(shelfCount, 'hylle', 'hyller') : 'ingen'}>
-            <FlatToggles<number> label="Hyller" value={shelvesNow} onToggle={toggleShelf} options={SHELF_HEIGHTS.map((y) => ({ value: y, label: heightName(y), disabled: y >= Math.max(...secs.map((i) => o.sections![i].h)), title: y >= lowest ? 'Hyllen må stå lavere enn seksjonen' : `Hylle ${heightName(y)} · ${outerHeight(y)} mm over gulvet, topp skinne` }))} />
+            <FlatToggles<number> label="Hyller" value={shelvesNow} onToggle={toggleShelf} options={SHELF_HEIGHTS.map((y) => ({ value: y, label: heightName(y), disabled: y >= Math.max(...secs.map((i) => o.sections[i].h)), title: y >= lowest ? 'Hyllen må stå lavere enn seksjonen' : `Hylle ${heightName(y)} · ${outerHeight(y)} mm over gulvet, topp skinne` }))} />
           </Section>
           <hr className="set-rule" />
           {/* K23: the whole counter on inserts 700; always on over a foot plate, and the title says why */}

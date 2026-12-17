@@ -5,7 +5,7 @@ import type { PlaceContext } from './objects';
 import { counterBuildOf } from './counterShape';
 import { breakJoint, fusedBeside, fusePodiums, NOT_ALONE, podiumJoints, podiumLinks, snapBeside } from './podiumLinks';
 import { drawPodium, dragLike, podiumAt, podiumSize, startDrag, type PodiumDraw } from './podiums';
-import type { CounterSection, PlacedObject, Variant } from './types';
+import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { createVariant } from './variant';
 
 const ctx: PlaceContext = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, h: 1.04 }), swings: () => false, isCounter: () => true };
@@ -18,8 +18,8 @@ const ok = <T extends object>(r: T | { error: string }): T => {
 };
 const outer = (o: PlacedObject) => [podiumSize(o).length, podiumSize(o).depth];
 
-const a: PlacedObject = { id: 'a', product: 'P', x: 2, y: 2.5, rot: 0, ral: '3002', sections: [sec(-500, 500, -500, 500)] };
-const b: PlacedObject = { id: 'b', product: 'P', x: 3, y: 2.6, rot: 0, ral: '7012', sections: [sec(-250, 250, -250, 250)] };
+const a: Podium = { kind: 'podium' as const, id: 'a', product: 'P', x: 2, y: 2.5, rot: 0, ral: '3002', sections: [sec(-500, 500, -500, 500)] };
+const b: Podium = { kind: 'podium' as const, id: 'b', product: 'P', x: 3, y: 2.6, rot: 0, ral: '7012', sections: [sec(-250, 250, -250, 250)] };
 
 describe('fusion (K15)', () => {
   it('a counter dragged within 300 mm lies face against face, its nodes in the other one\'s grid', () => {
@@ -72,7 +72,7 @@ describe('joints and links (K15)', () => {
     expect(part.ral).toBe('3002');
     // The part stands 20 mm off: face against face
     expect(part.x - keep.x).toBeCloseTo(0.77);
-    const links = podiumLinks(r.v, keep);
+    const links = podiumLinks(r.v, keep as Podium);
     expect(links).toEqual([{ kind: 'neighbour', id: part.id, at: [2.26, 2.5] }]);
     const back = ok(fusePodiums(r.v, ctx, 'a', part.id));
     expect(back.v.objects.map(outer)).toEqual([[1520, 520]]);
@@ -99,7 +99,7 @@ describe('joints and links (K15)', () => {
 });
 
 describe('a Disk drawn beside a counter becomes part of it (K15, K22, Bjørn 16.11.2026)', () => {
-  const stand = (x: number) => ({ id: 'a', product: 'P', x, y: 2.5, rot: 0, sections: [{ ...sec(-500, 500, -250, 250), shelves: [750] }] }) as PlacedObject;
+  const stand = (x: number) => ({ kind: 'podium' as const, id: 'a', product: 'P', x, y: 2.5, rot: 0, sections: [{ ...sec(-500, 500, -250, 250), shelves: [750] }] }) as PlacedObject;
   const v = vOf(stand(1.5));
   const got = (r: PodiumDraw) => {
     if ('error' in r) throw new Error(r.error);
@@ -134,9 +134,9 @@ describe('a Disk drawn beside a counter becomes part of it (K15, K22, Bjørn 16.
 describe('fusion keeps what each counter is built with', () => {
   it('two 6560 joined keep their shelves and open backs, also the one turned round (Bjørn 16.11.2026)', () => {
     const s = (): CounterSection => ({ ...sec(-500, 500, -250, 250), shelves: [750], sides: { 'z-': { lights: ['open', 'open'] } } });
-    const p: PlacedObject = { id: 'p', product: 'P', x: 1.5, y: 2.5, rot: 0, sections: [s()] };
+    const p: Podium = { kind: 'podium' as const, id: 'p', product: 'P', x: 1.5, y: 2.5, rot: 0, sections: [s()] };
     for (const rot of [0, 180]) {
-      const q: PlacedObject = { id: 'q', product: 'P', x: 2.52, y: 2.5, rot, sections: [s()] };
+      const q: Podium = { kind: 'podium' as const, id: 'q', product: 'P', x: 2.52, y: 2.5, rot, sections: [s()] };
       const r = ok(fusePodiums(vOf(p, q), ctx, 'p', 'q'));
       const o = r.v.objects.find((x) => x.id === 'p')!;
       expect(o.sections!.map((x) => x.shelves)).toEqual([[750], [750]]);

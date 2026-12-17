@@ -148,7 +148,7 @@ function PrintMarks({ o, motifs }: { o: PlacedObject; motifs?: Motif[] }) {
 function DoorMarks({ o, stroke }: { o: PlacedObject; stroke: string }) {
   const sc = usePlanScale()
   if (!o.sections?.some((s) => s.sides)) return null
-  const doors = podiumParts(o.sections).filter((p) => lightsOf(o.sections!, p).includes('door'))
+  const doors = podiumParts(o.sections).filter((p) => lightsOf(o.sections, p).includes('door'))
   const face = COUNTER_FACE
   const { door } = RECIPES.counter
   return (

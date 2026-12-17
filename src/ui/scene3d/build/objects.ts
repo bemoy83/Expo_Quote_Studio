@@ -6,6 +6,7 @@ import { idx, place } from '../../env'
 import { CHROME, CONFLICT, NO_COLOR, SELECT, type BuildContext, type Tag } from './context'
 import { buildCounter, buildInserts, buildPodiumDecor } from './counter'
 import { counterBuildIn } from '../../../domain/textile/onCounter'
+import { isPodium } from '../../../domain/types'
 
 export function buildObjects(c: BuildContext) {
   const { v, root, at, mat, add, sel } = c
@@ -25,7 +26,7 @@ export function buildObjects(c: BuildContext) {
     const counter = r.product.counter
     if (counter) {
       buildCounter(c, g, counterBuildIn(c.v, o), counterRal(o), tag, warn)
-      if (o.sections) buildPodiumDecor(c, g, o.sections, tag, warn)
+      if (isPodium(o)) buildPodiumDecor(c, g, o.sections, tag, warn)
       const inserts = c.res.inserts?.get(o.id)
       if (inserts) buildInserts(c, g, o.id, inserts, tag)
       continue

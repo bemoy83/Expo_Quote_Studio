@@ -6,7 +6,7 @@ import { openingsOf } from './doorList';
 import type { Footprint, SetPiece } from '../catalog/types';
 import type { Rules } from '../rules/rules';
 import { pointAlong, wallDirection, moduleEnd, moduleStart } from './grid';
-import type { PlacedObject, Point, Variant } from './types';
+import type { Furniture, PlacedObject, Point, Variant } from './types';
 import { builtModules } from './walls';
 import { doorSwing, SWING_CLEAR } from './doors';
 import { nextId } from './ids';
@@ -15,6 +15,7 @@ import { RECIPES } from '../foga/recipes';
 import { counterFootprint, sectionRects, toPlan } from './counterShape';
 import { counterTextiles, freeTextiles, onCounterOf, wallTextiles } from './textile/mounts';
 import { frameRect } from './textile/free';
+import { isPodium } from './types';
 
 export interface Box {
   x0: number;
@@ -137,7 +138,7 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
   }
   const self = skipId !== undefined ? v.objects.find((o) => o.id === skipId) : undefined;
   // Furniture stands on the floor, not on a foot plate (F2); a counter stands over one on inserts (K23)
-  if (self && !self.sections && !ctx.isCounter(self.product)) for (const p of ctx.plates?.(v) ?? []) out.push({ ...p, kind: 'plate' });
+  if (self && !isPodium(self) && !ctx.isCounter(self.product)) for (const p of ctx.plates?.(v) ?? []) out.push({ ...p, kind: 'plate' });
   const own = self?.set;
   for (const o of v.objects) {
     if (o.id === skipId || (own && o.set === own)) continue;
@@ -163,7 +164,7 @@ export function hitsAny(boxes: Omit<Box, 'kind'>[], others: Box[], gap = GAP): B
 export function furnitureOnPlates(v: Variant, ctx: Pick<PlaceContext, 'footprint' | 'isCounter'>, plates: readonly { x0: number; y0: number; x1: number; y1: number }[]): string[] {
   if (!plates.length) return [];
   const boxes = plates.map((p) => ({ ...p, kind: 'plate' as const }));
-  return v.objects.filter((o) => !o.sections && !ctx.isCounter(o.product) && hitsAny(objectBoxes(ctx, o), boxes)).map((o) => o.id);
+  return v.objects.filter((o) => !isPodium(o) && !ctx.isCounter(o.product) && hitsAny(objectBoxes(ctx, o), boxes)).map((o) => o.id);
 }
 
 /** Byggeregel F1: the free-standing textile walls whose frame stands in a placed object (furniture or a counter), by id.
@@ -192,8 +193,8 @@ export const COUNTER_SNAP = 0.1;
  * on whole NODE_GRID (the outer face COUNTER_FACE out from the node line). Kept inside the stand. Other objects
  * as they are. Without `ctx`, the grid alone.
  */
-export function counterSpot(v: Variant, o: PlacedObject, f: Footprint, ctx?: PlaceContext): PlacedObject {
-  if (!o.sections?.length) return o;
+export function counterSpot<T extends PlacedObject>(v: Variant, o: T, f: Footprint, ctx?: PlaceContext): T {
+  if (!isPodium(o)) return o;
   const h = footprintBox({ ...o, x: 0, y: 0 }, f);
   const face = COUNTER_FACE / 1000;
   const bl = ctx ? blockers(v, ctx, o.id) : [];
@@ -217,7 +218,7 @@ function clampInto(v: Variant, o: PlacedObject, f: Footprint, ctx?: PlaceContext
   const hw = b.x1;
   const hd = b.y1;
   // A counter of Disker og podier against what is near, else on its node grid (K10)
-  if (o.sections?.length) return counterSpot(v, o, f, ctx);
+  if (isPodium(o)) return counterSpot(v, o, f, ctx);
   // On the 5 cm grid, never rounded out past the edge (a 1020 counter at the edge: 5,49 is 5,45, not 5,50)
   const r = (n: number, lo: number, hi: number) => {
     const q = Math.round(Math.max(lo, Math.min(hi, n)) * 20) / 20;
@@ -258,7 +259,7 @@ export function findSpot(v: Variant, ctx: PlaceContext, o: PlacedObject, radius:
 /** Add one object near (x, y). Null when it does not fit anywhere. */
 /** Place a product at x, y or the nearest free spot; a counter (`ral`) with its plates in that colour (Byggeregel K6). */
 export function addObject(v: Variant, ctx: PlaceContext, product: string, x: number, y: number): Variant | null {
-  return addAt(v, ctx, { id: nextId(v.objects.map((o) => o.id), 'i'), product, x, y, rot: 0 });
+  return addAt(v, ctx, { kind: 'furniture', id: nextId(v.objects.map((o) => o.id), 'i'), product, x, y, rot: 0 });
 }
 
 /** `o` stored in the free spot nearest where it is, or null where the stand has none. */
@@ -344,14 +345,14 @@ function setSpot(v: Variant, ctx: PlaceContext, set: string, radius: number): [n
 
 /** A set of pieces stored together where they fit nearest their given places, or null where the stand has no room
  *  for all of them (Møbel by use, Bjørn 14.11.2026). Each piece gets its own id and the set's id. */
-export function addSet(v: Variant, ctx: PlaceContext, pieces: Omit<PlacedObject, 'id' | 'set'>[]): Variant | null {
+export function addSet(v: Variant, ctx: PlaceContext, pieces: Omit<Furniture, 'id' | 'set' | 'kind'>[]): Variant | null {
   if (!pieces.length) return null;
   const ids = v.objects.map((o) => o.id);
   const set = nextId(v.objects.flatMap((o) => (o.set ? [o.set] : [])), 's');
   const added: PlacedObject[] = pieces.map((p) => {
     const id = nextId(ids, 'i');
     ids.push(id);
-    return { ...p, id, set };
+    return { ...p, kind: 'furniture', id, set };
   });
   const placed = { ...v, objects: [...v.objects, ...added] };
   const s = setSpot(placed, ctx, set, Math.max(v.stand.width, v.stand.depth));

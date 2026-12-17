@@ -65,7 +65,7 @@ describe('K18: the height grips of a counter or podium', () => {
   // A podium of two sections, 1000 × 500 each, at CC 500 and 750, turned a quarter
   const v = {
     ...createVariant('A', { width: 6, depth: 3, type: 'row' }),
-    objects: [{ id: 'p', product: '6571', x: 3, y: 1.5, rot: 90, sections: [
+    objects: [{ kind: 'podium' as const, id: 'p', product: '6571', x: 3, y: 1.5, rot: 90, sections: [
       { x: [-500, 500] as [number, number], z: [-500, 0] as [number, number], h: 500, shelves: [250] },
       { x: [-500, 500] as [number, number], z: [0, 500] as [number, number], h: 750 },
     ] }],

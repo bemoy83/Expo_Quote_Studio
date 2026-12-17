@@ -66,3 +66,14 @@ Ett brudd står igjen: `foga/recipes.ts` leser reglene (`RULES`). Det rettes nå
    lenger opp.
 2. Flytt det som er feil plassert, med `git mv` når det er en hel fil, så historikken følger med.
 3. Ta linjen ut av `ALLOWED_UP` og kjør `src/test/imports.test.ts`.
+
+## 3. Typen sier hva en ting er
+
+En ting som er plassert i planen (`PlacedObject` i `domain/types.ts`) er enten et møbel (`Furniture`) eller en disk eller
+et podium bygget av seksjoner (`Podium`). Feltet `kind` sier hvilken, og bare `Podium` har `sections`. Koden spør
+`isPodium(o)` og gjetter aldri ut fra om `sections` finnes. Typen lagres i fila fra filformat 12 (migreringen
+`persistence/migrations/v11.ts` setter den på eldre skisser), og `variantError` i `persistence/guards.ts` avviser en ting
+med ukjent type eller et podium uten seksjoner.
+
+Om det er en disk eller et podium lagres ikke: det leses av formen (K13, `funcByShape`), så det aldri kan bli stående
+feil når seksjonene endres.

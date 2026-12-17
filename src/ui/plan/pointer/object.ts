@@ -7,6 +7,7 @@ import { place, productOf } from '../../env'
 import { dropObject } from '../../drag'
 import { placedBy } from '../../tools'
 import type { DragHandlers, P, PointerCtx } from './types'
+import { isPodium } from '../../../domain/types'
 
 /** A click with the object pen: place the product here. */
 export function objectClick(c: PointerCtx, q: P) {
@@ -29,7 +30,8 @@ export const object: DragHandlers<'object'> = {
     }
     c.onEdit((x) => {
       const y = moveObject(x, place, d.id, q.x - d.dx, q.y - d.dy)
-      const s = snapBeside(y, place, y.objects.find((o) => o.id === d.id)!)
+      const m = y.objects.find((o) => o.id === d.id)!
+      const s = isPodium(m) ? snapBeside(y, place, m) : null
       d.fuse = s?.onto
       return s ? { ...y, objects: y.objects.map((o) => (o.id === d.id ? s.o : o)) } : y
     }, false)

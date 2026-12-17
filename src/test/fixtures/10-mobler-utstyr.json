@@ -1,6 +1,6 @@
 {
   "format": "standskisse",
-  "versjon": 11,
+  "versjon": 12,
   "prosjekt": {
     "fields": [
       {
@@ -86,21 +86,24 @@
           "product": "5276",
           "x": 1,
           "y": 1,
-          "rot": 0
+          "rot": 0,
+          "kind": "furniture"
         },
         {
           "id": "i2",
           "product": "5186",
           "x": 2.5,
           "y": 1.5,
-          "rot": 0
+          "rot": 0,
+          "kind": "furniture"
         },
         {
           "id": "i3",
           "product": "5296",
           "x": 3,
           "y": 2.2,
-          "rot": 0
+          "rot": 0,
+          "kind": "furniture"
         },
         {
           "id": "i4",
@@ -108,6 +111,7 @@
           "x": 1.2,
           "y": 2.5,
           "rot": 0,
+          "kind": "podium",
           "sections": [
             {
               "x": [

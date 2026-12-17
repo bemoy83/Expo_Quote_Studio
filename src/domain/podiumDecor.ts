@@ -14,6 +14,7 @@ import { coverCrop, cropWindow, type Crop } from './print';
 import { EPS, withSections, type Axis } from './podiumSections';
 import { framedParts } from './textile/onCounter';
 import type { CounterSection, PodiumDecal, PodiumPrint, SectionSide, Variant } from './types';
+import { isPodium } from './types';
 
 const R = RECIPES.counter;
 
@@ -193,8 +194,8 @@ export function uncolourPrinted(v: Variant, id: string): Variant {
     }, ss),
   );
   const o = x.objects.find((q) => q.id === id);
-  if (!o?.sections || o.ral === undefined) return x;
-  const plates = podiumParts(o.sections).flatMap((p) => partWindows(o.sections!, p).map((w) => printAt(o.sections!, p, w.light)));
+  if (!o || !isPodium(o) || o.ral === undefined) return x;
+  const plates = podiumParts(o.sections).flatMap((p) => partWindows(o.sections, p).map((w) => printAt(o.sections, p, w.light)));
   if (!plates.length || !plates.every(Boolean)) return x;
   const { ral: _r, ...rest } = o;
   return { ...x, objects: x.objects.map((q) => (q.id === id ? rest : q)) };
@@ -254,7 +255,7 @@ export function unprintCounter(v: Variant, id: string, keys: readonly string[] |
 export function addPodiumDecal(v: Variant, id: string, key: string, motif: string, ratio: number): { v: Variant; decal?: string } {
   const o = v.objects.find((x) => x.id === id);
   const p = o?.sections && podiumParts(o.sections).find((q) => partKey(q) === key);
-  if (!o?.sections || !p || !takesDecor(o.sections, p) || framedParts(v, id).has(key)) return { v };
+  if (!o || !isPodium(o) || !p || !takesDecor(o.sections, p) || framedParts(v, id).has(key)) return { v };
   const { lo, hi, span, mid } = decalRoom(o.sections, p);
   const r = ratio > 0 ? ratio : 1;
   let w = Math.min(600, span * 0.8);

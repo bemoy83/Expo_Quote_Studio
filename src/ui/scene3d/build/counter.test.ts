@@ -10,7 +10,7 @@ import { ellCounter, straightCounter } from '../../../test/counterSections'
 import { catalog, rules } from '../../env'
 import { build, type Tag } from '../build'
 
-const sketch = (rot: number) => ({ ...createVariant('A', { width: 4, depth: 3, type: 'row' }), walls: [], objects: [{ id: 'i1', product: '6560', x: 2, y: 1.5, rot }] })
+const sketch = (rot: number) => ({ ...createVariant('A', { width: 4, depth: 3, type: 'row' }), walls: [], objects: [{ kind: 'furniture' as const, id: 'i1', product: '6560', x: 2, y: 1.5, rot }] })
 const meshesOf = (rot: number) => {
   const v = sketch(rot)
   const g = build(v, calc(v, rules, catalog))
@@ -67,7 +67,7 @@ describe('counter in 3D', () => {
 
   /** The meshes of a counter of these sections built on site, and that counter. */
   const drawn = (sections: CounterSection[]) => {
-    const o: PlacedObject = { id: 'i1', product: '6571', x: 2, y: 2, rot: 0, sections }
+    const o: PlacedObject = { kind: 'podium' as const, id: 'i1', product: '6571', x: 2, y: 2, rot: 0, sections }
     const v: Variant = { ...createVariant('A', { width: 4, depth: 4, type: 'row' }), walls: [], objects: [o] }
     const g = build(v, calc(v, rules, catalog))
     g.updateMatrixWorld(true)

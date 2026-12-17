@@ -1,7 +1,7 @@
 // The sections of a counter of Disker og podier as rectangles on the 250 grid (Byggeregler K10–K15): the geometry the
 // pen (podiums.ts), the grips (podiumGrips.ts) and the links (podiumLinks.ts) share. Pure, mm in the counter's frame.
 import { RECIPES } from '../foga/recipes';
-import type { CounterSection, Variant } from './types';
+import { isPodium, type CounterSection, type Variant } from './types';
 
 export const EPS = 1e-6;
 /** The grid sections are drawn on, mm (K10). */
@@ -18,10 +18,10 @@ export type Axis = 'x' | 'z';
 /** The sketch with the sections of counter `id` changed by `fn`; the same sketch when nothing changed (no undo step). */
 export function withSections(v: Variant, id: string, fn: (sections: CounterSection[]) => CounterSection[]): Variant {
   const o = v.objects.find((x) => x.id === id);
-  if (!o?.sections) return v;
+  if (!o || !isPodium(o)) return v;
   const sections = fn(o.sections);
   if (JSON.stringify(sections) === JSON.stringify(o.sections)) return v;
-  return { ...v, objects: v.objects.map((x) => (x.id === id ? { ...x, sections } : x)) };
+  return { ...v, objects: v.objects.map((x) => (x.id === id ? { ...o, sections } : x)) };
 }
 
 /** The ends of a line across `axis` at `at`, from `a` to `b` along, as (x, z) in the counter's frame: a part, a side, a

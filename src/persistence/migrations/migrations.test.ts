@@ -31,3 +31,43 @@ describe('migration chain', () => {
     expect(() => migrate({}, MIN_VERSION - 1, VERSION)).toThrow(/Mangler migrering fra versjon 8/);
   });
 });
+
+describe('version 11 to 12: each object says what it is', () => {
+  const sec = { x: [-500, 500] as [number, number], z: [-250, 250] as [number, number], h: 1000 };
+  const objects = [
+    { id: 'm', product: '5276', x: 1, y: 1, rot: 0 },
+    { id: 's', product: '6560', x: 2, y: 1, rot: 0, ral: '3002' },
+    { id: 'p', product: '6571', x: 3, y: 2, rot: 90, sections: [sec] },
+    { id: 'e', product: '6571', x: 4, y: 2, rot: 0, sections: [] },
+  ];
+  const opened = (versjon: number) => {
+    const f = JSON.parse(serialize({ ...newSketch(), variants: [{ ...r2(), rooms: [] }] }));
+    const old = { ...f.varianter[0], objects };
+    const res = parse(JSON.stringify({ ...f, versjon, varianter: [old] }));
+    if (!res.ok) throw new Error(res.error);
+    return res.sketch;
+  };
+  it('furniture and a stock counter are furniture, a counter with sections a podium; empty sections were furniture to the app', () => {
+    for (const n of [9, 10, 11]) {
+      expect(opened(n).variants[0].objects, `versjon ${n}`).toEqual([
+        { kind: 'furniture', id: 'm', product: '5276', x: 1, y: 1, rot: 0 },
+        { kind: 'furniture', id: 's', product: '6560', x: 2, y: 1, rot: 0, ral: '3002' },
+        { kind: 'podium', id: 'p', product: '6571', x: 3, y: 2, rot: 90, sections: [sec] },
+        { kind: 'furniture', id: 'e', product: '6571', x: 4, y: 2, rot: 0 },
+      ]);
+    }
+  });
+  it('saved and opened again gives the same objects', () => {
+    const s = opened(11);
+    const again = parse(serialize(s));
+    if (!again.ok) throw new Error(again.error);
+    expect(again.sketch.variants[0].objects).toEqual(s.variants[0].objects);
+  });
+  it('a version 12 file with an object of no kind, or a podium without sections, is refused', () => {
+    const f = JSON.parse(serialize({ ...newSketch(), variants: [r2()] }));
+    const bad = (o: object) => parse(JSON.stringify({ ...f, varianter: [{ ...f.varianter[0], objects: [o] }] }));
+    expect(bad({ id: 'm', product: '5276', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: expect.stringMatching(/objekt 1 har ukjent type/) });
+    expect(bad({ kind: 'podium', id: 'p', product: '6571', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: expect.stringMatching(/ugyldige seksjoner/) });
+    expect(bad({ kind: 'furniture', id: 'm', product: '5276', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: true });
+  });
+});

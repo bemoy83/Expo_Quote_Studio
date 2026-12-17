@@ -10,7 +10,7 @@ import type { PaintTool } from '../paintTools';
 import { counterPaintAt } from './paint';
 import { drawerSides, sideElevation } from './podiumView';
 
-const counter: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
+const counter: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
 const start = (): Variant => ({ ...createVariant('A', { width: 4, depth: 3, type: 'row' }), objects: [counter] });
 const logo = { id: 'logo', name: 'Logo', ratio: 1 } as never;
 

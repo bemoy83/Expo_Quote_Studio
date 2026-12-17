@@ -12,7 +12,7 @@ import { calc } from '../calc';
 import { frameSizes } from './lines';
 import { textileFootRects } from './free';
 
-const c: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
+const c: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
 const v0: Variant = { ...createVariant('A', { width: 6, depth: 4, type: 'island' }), objects: [c] };
 const r = addCounterTextile(v0, 'c1', counterSides(c).find((s) => s.axis === 'z' && s.out === 1)!);
 if ('error' in r) throw new Error(r.error);

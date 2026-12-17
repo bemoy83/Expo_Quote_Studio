@@ -13,7 +13,7 @@ const real = placeContext(RULES, DEFAULT_CATALOG);
 const BENCH: Footprint = { w: 2, d: 0.5, h: 0.45 };
 const WIDE: Footprint = { w: 2.6, d: 0.5, h: 0.45 };
 const ctx: PlaceContext = { ...real, footprint: (p) => (p === 'bench' ? BENCH : p === 'wide' ? WIDE : real.footprint(p)) };
-const withBench = (v: Variant, x: number, y: number): Variant => ({ ...v, objects: [{ id: 'i1', product: 'bench', x, y, rot: 0 }] });
+const withBench = (v: Variant, x: number, y: number): Variant => ({ ...v, objects: [{ kind: 'furniture' as const, id: 'i1', product: 'bench', x, y, rot: 0 }] });
 
 describe('turning furniture', () => {
   it('turns a quarter turn at a time and back to 0, its footprint with it', () => {
@@ -49,7 +49,7 @@ describe('turning furniture', () => {
   it('turns a counter of Disker og podier by quarters only', () => {
     const v: Variant = {
       ...createVariant('A', { width: 6, depth: 4, type: 'row' }),
-      objects: [{ id: 'i1', product: '6571', x: 3, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] }],
+      objects: [{ kind: 'podium' as const, id: 'i1', product: '6571', x: 3, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] }],
     };
     expect(rotateObject(v, ctx, 'i1', 15)).toBeNull();
     expect(rotateObject(v, ctx, 'i1', -90)!.objects[0].rot).toBe(270);
@@ -64,9 +64,9 @@ describe('turning furniture', () => {
 
 describe('swapping a variant of furniture', () => {
   it('keeps place and turn', () => {
-    const v = { ...createVariant('A', { width: 6, depth: 4, type: 'row' }), objects: [{ id: 'i1', product: '5276', x: 3, y: 2, rot: 90 }] };
+    const v = { ...createVariant('A', { width: 6, depth: 4, type: 'row' }), objects: [{ kind: 'furniture' as const, id: 'i1', product: '5276', x: 3, y: 2, rot: 90 }] };
     const s = setObjectProduct(v, ctx, 'i1', '5275')!;
-    expect(s.objects[0]).toEqual({ id: 'i1', product: '5275', x: 3, y: 2, rot: 90 });
+    expect(s.objects[0]).toEqual({ kind: 'furniture' as const, id: 'i1', product: '5275', x: 3, y: 2, rot: 90 });
   });
 
   it('a larger one settles clear of what it would hit', () => {

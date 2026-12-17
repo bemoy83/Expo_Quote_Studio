@@ -18,12 +18,13 @@ import { countBy, type CalcContext } from '../context';
 import { plateUses } from '../plates';
 import type { CalcLine } from '../types';
 import { r3 } from '../../domain/geom';
+import { isPodium } from '../../domain/types';
 
 export function objectLines(c: CalcContext): CalcLine[] {
   const { v } = c;
   // A counter of Disker og podier (K13) has its own line below, unless it is a standard counter (K22); the rest count by
   // the product they are sold as
-  const stock = (o: PlacedObject) => !o.sections || !!stockOf(o.sections);
+  const stock = (o: PlacedObject) => !isPodium(o) || !!stockOf(o.sections);
   const objectCounts = countBy(v.objects.filter(stock).map(soldAs));
   for (const x of v.counted) objectCounts.set(x.product, (objectCounts.get(x.product) ?? 0) + x.qty);
   const lines = [...objectCounts].map(([a, n]) => {

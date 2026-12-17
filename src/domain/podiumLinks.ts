@@ -10,15 +10,14 @@ import { turnedSides } from './podiumFaces';
 import type { PlaceContext } from './objects';
 import { centred, hasRoom, NO_ROOM, ONTO, podiumSides, type PodiumDraw, type PodiumSide } from './podiums';
 import { covered, edgeRuns, EPS, GRID, groups, meet, overlaps, shared, shifted, type EdgeRun, type Range } from './podiumSections';
-import type { CounterSection, PlacedObject, Point, Variant } from './types';
+import { isPodium, type CounterSection, type Podium, type Point, type Variant } from './types';
 
 /** Node lines of two counters standing against each other: face against face. */
 const APART = 2 * COUNTER_FACE;
 const mm = (n: number) => snap(n) + 0;
-const isPodium = (o: PlacedObject) => !!o.sections?.length;
 
 /** The sections of `o` in the frame of `c`, mm, their sides turned with them (K16), keeping their height and shelves (K19). */
-export function inFrame(c: PlacedObject, o: PlacedObject): CounterSection[] {
+export function inFrame(c: Podium, o: Podium): CounterSection[] {
   return (o.sections ?? []).map((s) => {
     const p = toLocal(c, toPlan(o, [s.x[0], s.z[0]]));
     const q = toLocal(c, toPlan(o, [s.x[1], s.z[1]]));
@@ -43,14 +42,14 @@ function facing(cs: readonly CounterSection[], os: readonly CounterSection[]) {
 
 /** Where `o`, dragged, lies against another counter of Disker og podier within ONTO of it (K15): moved so the two stand
  *  face against face, its nodes in the other's grid, sharing at least GRID along. Null when it is by none. */
-export function snapBeside(v: Variant, ctx: PlaceContext, o: PlacedObject): { o: PlacedObject; onto: string } | null {
+export function snapBeside(v: Variant, ctx: PlaceContext, o: Podium): { o: Podium; onto: string } | null {
   if (!isPodium(o)) return null;
-  let best: { o: PlacedObject; onto: string; cost: number } | null = null;
+  let best: { o: Podium; onto: string; cost: number } | null = null;
   for (const c of v.objects) {
     if (c.id === o.id || !isPodium(c)) continue;
     const os = inFrame(c, o);
-    const [gx, gz] = [c.sections![0].x[0], c.sections![0].z[0]];
-    for (const { side, other, d } of facing(c.sections!, os)) {
+    const [gx, gz] = [c.sections[0].x[0], c.sections[0].z[0]];
+    for (const { side, other, d } of facing(c.sections, os)) {
       const gap = d - APART;
       if (gap > ONTO + EPS || gap < -GRID) continue;
       const grid = side.axis === 'x' ? gz : gx;
@@ -63,7 +62,7 @@ export function snapBeside(v: Variant, ctx: PlaceContext, o: PlacedObject): { o:
       const [dx, dy] = turn(delta, c.rot);
       const at = { ...o, x: mm(o.x + dx / 1000), y: mm(o.y + dy / 1000) };
       const moved = inFrame(c, at);
-      if (overlaps(moved, c.sections!) || !hasRoom({ ...v, objects: v.objects.filter((x) => x.id !== c.id) }, ctx, at)) continue;
+      if (overlaps(moved, c.sections) || !hasRoom({ ...v, objects: v.objects.filter((x) => x.id !== c.id) }, ctx, at)) continue;
       best = { o: at, onto: c.id, cost };
     }
   }
@@ -77,13 +76,13 @@ export function fusePodiums(v: Variant, ctx: PlaceContext, aId: string, bId: str
   const b = v.objects.find((x) => x.id === bId);
   if (!a || !b || !isPodium(a) || !isPodium(b)) return { error: 'Ukjent disk' };
   const bs = inFrame(a, b);
-  const pair = facing(a.sections!, bs).find((f) => Math.abs(f.d - APART) < 1 && f.along[1] - f.along[0] >= GRID - EPS);
+  const pair = facing(a.sections, bs).find((f) => Math.abs(f.d - APART) < 1 && f.along[1] - f.along[0] >= GRID - EPS);
   if (!pair) return { error: 'Diskene står ikke inntil hverandre' };
   const { side } = pair;
   const shift = -APART * side.out;
   const laid = bs.map((s) => shifted(s, side.axis, shift));
-  if (overlaps(laid, a.sections!)) return { error: 'Disken kan ikke gå over seg selv' };
-  const o = centred(a, [...a.sections!, ...laid]);
+  if (overlaps(laid, a.sections)) return { error: 'Disken kan ikke gå over seg selv' };
+  const o = centred(a, [...a.sections, ...laid]);
   const rest = { ...v, objects: v.objects.filter((x) => x.id !== b.id) };
   if (!hasRoom(rest, ctx, o)) return { error: NO_ROOM };
   return { v: { ...rest, objects: rest.objects.map((x) => (x.id === a.id ? o : x)) }, id: a.id };
@@ -117,7 +116,7 @@ function parts(sections: readonly CounterSection[], cut: PodiumJoint): CounterSe
  *  its own, moved off the joint so the two stand face against face. Refused when the joint does not part it alone. */
 export function breakJoint(v: Variant, ctx: PlaceContext, id: string, joint: PodiumJoint): { v: Variant; ids: string[] } | { error: string } {
   const o = v.objects.find((x) => x.id === id);
-  if (!o?.sections) return { error: 'Ukjent disk' };
+  if (!o || !isPodium(o)) return { error: 'Ukjent disk' };
   const groups = parts(o.sections, joint);
   if (groups.length < 2) return { error: NOT_ALONE };
   const area = (g: CounterSection[]) => g.reduce((n, s) => n + (s.x[1] - s.x[0]) * (s.z[1] - s.z[0]), 0);
@@ -144,16 +143,16 @@ export function breakJoint(v: Variant, ctx: PlaceContext, id: string, joint: Pod
 export type PodiumLink = { kind: 'joint'; joint: PodiumJoint; at: Point } | { kind: 'neighbour'; id: string; at: Point };
 
 /** The links of a counter of Disker og podier: its joints, and the counters standing face against face with it. */
-export function podiumLinks(v: Variant, o: PlacedObject): PodiumLink[] {
+export function podiumLinks(v: Variant, o: Podium): PodiumLink[] {
   if (!isPodium(o)) return [];
-  const joints = podiumJoints(o.sections!).map((joint): PodiumLink => {
+  const joints = podiumJoints(o.sections).map((joint): PodiumLink => {
     const mid = (joint.a + joint.b) / 2;
     return { kind: 'joint', joint, at: toPlan(o, joint.axis === 'x' ? [joint.at, mid] : [mid, joint.at]) };
   });
   const near: PodiumLink[] = [];
   for (const n of v.objects) {
     if (n.id === o.id || !isPodium(n)) continue;
-    for (const { side, d, along } of facing(o.sections!, inFrame(o, n))) {
+    for (const { side, d, along } of facing(o.sections, inFrame(o, n))) {
       if (Math.abs(d - APART) > 1 || along[1] - along[0] < GRID - EPS) continue;
       const mid = (along[0] + along[1]) / 2;
       const across = side.at + side.out * COUNTER_FACE;
@@ -174,5 +173,5 @@ export function fusedBeside(v: Variant, ctx: PlaceContext, r: PodiumDraw): Podiu
   if (!s) return r;
   const f = fusePodiums({ ...v, objects: [...v.objects, s.o] }, ctx, s.onto, r.o.id);
   if ('error' in f) return r;
-  return { v: f.v, id: f.id, o: f.v.objects.find((x) => x.id === f.id)!, cell: s.o, fused: true };
+  return { v: f.v, id: f.id, o: f.v.objects.find((x): x is Podium => x.id === f.id && isPodium(x))!, cell: s.o, fused: true };
 }

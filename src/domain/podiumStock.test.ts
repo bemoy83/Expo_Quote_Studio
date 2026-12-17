@@ -14,10 +14,10 @@ import { addStockAnywhere, podiumAt } from './podiums';
 import { soldAs, stockOf, stockSections } from './podiumStock';
 import { removeObjects } from './objects';
 const isStock6560 = (s: CounterSection[]) => stockOf(s)?.artnr === '6560';
-import type { CounterSection, PlacedObject, Variant } from './types';
+import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { createVariant } from './variant';
 
-const stock = (): PlacedObject => ({ id: 'i1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() });
+const stock = (): PlacedObject => ({ kind: 'podium' as const, id: 'i1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() });
 const vOf = (...objects: PlacedObject[]): Variant => ({ ...createVariant('A', { width: 5, depth: 3, type: 'row' }), objects });
 const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
 const linesOf = (v: Variant) => run(v).groups.flatMap((g) => g.lines);
@@ -133,7 +133,7 @@ describe('Podie 50 × 50, a standard podie per height (K22, Bjørn 14.11.2026)',
     expect(stockOf([{ ...s, x: [-250, 500] }])).toBeUndefined();
     expect(stockOf([{ ...s, h: 600 }])).toBeUndefined();
     expect(stockOf([{ ...s, shelves: [250] }])).toBeUndefined();
-    const v = { ...base, objects: [{ id: 'i1', product: '6571', x: 2, y: 1.5, rot: 0, sections: [{ ...s, x: [-250, 500] as [number, number] }] }] };
+    const v = { ...base, objects: [{ kind: 'podium' as const, id: 'i1', product: '6571', x: 2, y: 1.5, rot: 0, sections: [{ ...s, x: [-250, 500] as [number, number] }] }] };
     expect(lineOf(v)).toMatchObject({ artnr: '6571', strategy: 'sum' });
   });
 
@@ -141,7 +141,7 @@ describe('Podie 50 × 50, a standard podie per height (K22, Bjørn 14.11.2026)',
     const r = podiumAt(base, ctx, { product: '6571', h: 500 }, [2, 1.5]);
     if ('error' in r) throw new Error(r.error);
     expect(lineOf(r.v)).toMatchObject({ artnr: '5450-1', price: 380 });
-    const shelved = { ...r.v, objects: [{ ...r.v.objects[0], sections: [{ ...r.v.objects[0].sections![0], shelves: [250] }] }] };
+    const shelved = { ...r.v, objects: [{ ...(r.v.objects[0] as Podium), sections: [{ ...r.v.objects[0].sections![0], shelves: [250] }] }] };
     expect(lineOf(shelved)).toMatchObject({ artnr: '6571' });
   });
 });

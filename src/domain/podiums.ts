@@ -16,7 +16,7 @@ import { stockByArtnr, stockSections } from './podiumStock';
 import { nextId } from './ids';
 import { addAt, anywhere, counterSpot, gapOf, blockers, COUNTER_STOCK_RAL, footprintBox, hitsAny, objectBoxes, objectFootprint, type PlaceContext } from './objects';
 import { bounds, covered, edgeRuns, EPS, GRID, ONTO, overlaps, runNodes, withSections, type EdgeRun, type Range } from './podiumSections';
-import type { CounterSection, PlacedObject, Point, Variant } from './types';
+import { isPodium, type CounterSection, type PlacedObject, type Podium, type Point, type Variant } from './types';
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
 
 const R = RECIPES.counter;
@@ -46,7 +46,7 @@ export interface PodiumOnto {
  *  origin, or for a påbygg turned as the counter with nodes on whole grid units), and each way's axis. `fine`: Shift
  *  held, or «Fin» on. */
 export interface PodiumDrag {
-  o: PlacedObject;
+  o: Podium;
   x: DrawAxis;
   z: DrawAxis;
   fine: boolean;
@@ -56,15 +56,15 @@ export interface PodiumDrag {
 }
 
 /** A plan point in grid units of the section's frame. */
-const unitsOf = (o: PlacedObject, q: Point): Point => {
+const unitsOf = (o: Podium, q: Point): Point => {
   const [u, w] = toLocal(o, q);
   return [u / GRID, w / GRID];
 };
 
 /** A drag pressed at q on the section `o` the pen shows: it grows past its edges, in 500 or with Shift in 250 (the
  *  section shown is then 250, podiumAt). On a påbygg the edge against the counter stays. */
-export function startDrag(o: PlacedObject, q: Point, fine: boolean, onto?: PodiumOnto, like?: CounterSection): PodiumDrag {
-  const s = o.sections![0];
+export function startDrag(o: Podium, q: Point, fine: boolean, onto?: PodiumOnto, like?: CounterSection): PodiumDrag {
+  const s = o.sections[0];
   if (like) fine = false;
   const [u, w] = unitsOf(o, q);
   const fix = (a: 'x' | 'z') => (onto?.side.axis === a ? { fix: (-onto.side.out) as -1 | 1 } : {});
@@ -129,7 +129,7 @@ export function funcByShape(sections: readonly CounterSection[]): 'disker' | 'po
 
 /** The counter with its sections centred on its own origin, (x, y) moved to match, turned as it is; sides that are no
  *  longer outside lose their choice (K16). */
-export function centred(o: PlacedObject, sections: CounterSection[]): PlacedObject {
+export function centred(o: Podium, sections: CounterSection[]): Podium {
   const b = bounds(sections);
   const cx = (b.x[0] + b.x[1]) / 2;
   const cz = (b.z[0] + b.z[1]) / 2;
@@ -145,7 +145,7 @@ export function centred(o: PlacedObject, sections: CounterSection[]): PlacedObje
  * `onto`: the counter and side a påbygg lies against (PR 3).
  */
 /** `fused`: made part of a counter it was drawn beside (K15, fusedBeside). */
-export type PodiumDraw = ({ v: Variant; id: string; fused?: boolean } | { error: string }) & { o: PlacedObject; cell: PlacedObject; onto?: PodiumOnto };
+export type PodiumDraw = ({ v: Variant; id: string; fused?: boolean } | { error: string }) & { o: Podium; cell: Podium; onto?: PodiumOnto };
 
 /** Whether a counter of Disker og podier has room where it stands (K10): inside the stand, clear of everything but
  *  itself (an earlier version of it, by id). */
@@ -161,7 +161,7 @@ export function hasRoom(v: Variant, ctx: PlaceContext, o: PlacedObject): boolean
 export const NO_ROOM = 'Ikke plass til disken her';
 
 /** Stored where it stands, or refused where it has no room (K10); with `onto`, in place of the counter it builds on. */
-function placed(v: Variant, ctx: PlaceContext, o: PlacedObject, cell: PlacedObject, onto?: PodiumOnto): PodiumDraw {
+function placed(v: Variant, ctx: PlaceContext, o: Podium, cell: Podium, onto?: PodiumOnto): PodiumDraw {
   const at = { o, cell, ...(onto && { onto }) };
   if (!hasRoom(v, ctx, o)) return { error: NO_ROOM, ...at };
   const objects = onto ? v.objects.map((x) => (x.id === o.id ? o : x)) : [...v.objects, o];
@@ -178,17 +178,17 @@ export const podiumSides = (sections: readonly CounterSection[]): PodiumSide[] =
 export { ONTO };
 
 /** The section a counter's grid lines run through: nodes on whole grid units from here. */
-const originOf = (c: PlacedObject): Point => [c.sections![0].x[0], c.sections![0].z[0]];
+const originOf = (c: Podium): Point => [c.sections[0].x[0], c.sections[0].z[0]];
 
 /**
  * What the pen shows by a counter of its own at q (PR 3): one section of `size` × `size` (START, GRID with Shift) against
  * the nearest side within ONTO of it, in the counter's grid, slid along in steps of its size from the side's end and at most GRID past either end; it takes
  * the height of the section it lies against. Null when q is by no side.
  */
-function ontoAt(v: Variant, q: Point, size: number): { c: PlacedObject; side: PodiumSide; cell: CounterSection } | null {
-  let best: { c: PlacedObject; side: PodiumSide; d: number; t: number } | null = null;
+function ontoAt(v: Variant, q: Point, size: number): { c: Podium; side: PodiumSide; cell: CounterSection } | null {
+  let best: { c: Podium; side: PodiumSide; d: number; t: number } | null = null;
   for (const c of v.objects) {
-    if (!c.sections?.length) continue;
+    if (!isPodium(c)) continue;
     const [u, w] = toLocal(c, q);
     for (const side of podiumSides(c.sections)) {
       const [across, t] = side.axis === 'x' ? [u, w] : [w, u];
@@ -202,7 +202,7 @@ function ontoAt(v: Variant, q: Point, size: number): { c: PlacedObject; side: Po
   const a0 = Math.min(Math.max(side.a + Math.round((t - size / 2 - side.a) / size) * size, side.a - GRID), side.b - GRID);
   const along: [number, number] = [a0, a0 + size];
   const off: [number, number] = side.out > 0 ? [side.at, side.at + size] : [side.at - size, side.at];
-  const h = against(c.sections!, side, along);
+  const h = against(c.sections, side, along);
   return { c, side, cell: side.axis === 'x' ? { x: off, z: along, h } : { x: along, z: off, h } };
 }
 
@@ -220,21 +220,21 @@ function against(sections: readonly CounterSection[], side: PodiumSide, along: R
 }
 
 /** A section in the counter's frame as one in the frame a påbygg's drag goes on in (`cell`, nodes on whole units). */
-function cellOf(c: PlacedObject, s: CounterSection): PlacedObject {
+function cellOf(c: Podium, s: CounterSection): Podium {
   const [ox, oz] = originOf(c);
   const [x, y] = toPlan(c, [ox, oz]);
   return { ...c, x, y, sections: [{ x: [s.x[0] - ox, s.x[1] - ox], z: [s.z[0] - oz, s.z[1] - oz], h: s.h }] };
 }
 
 /** `added`, in the counter's frame, stored as part of counter `c` (PR 3): refused over itself, loose, or with no room. */
-function addOnto(v: Variant, ctx: PlaceContext, c: PlacedObject, added: CounterSection[], cell: PlacedObject, onto: PodiumOnto): PodiumDraw {
+function addOnto(v: Variant, ctx: PlaceContext, c: Podium, added: CounterSection[], cell: Podium, onto: PodiumOnto): PodiumDraw {
   const at = { o: c, cell, onto };
   const { side } = onto;
-  if (overlaps(added, c.sections!)) return { error: 'Disken kan ikke gå over seg selv', ...at };
+  if (overlaps(added, c.sections)) return { error: 'Disken kan ikke gå over seg selv', ...at };
   const run = (s: CounterSection) => (side.axis === 'x' ? s.z : s.x);
   const shared = Math.max(...added.map((s) => Math.min(run(s)[1], side.b) - Math.max(run(s)[0], side.a)));
   if (shared < GRID - EPS) return { error: 'En del ville stått løst', ...at };
-  return placed(v, ctx, centred(c, [...c.sections!, ...added]), cell, onto);
+  return placed(v, ctx, centred(c, [...c.sections, ...added]), cell, onto);
 }
 
 /** What the pen shows and a click at q stores: one section of START × START (250 × 250 with Shift or Fin) round q, kept inside the stand and moved in
@@ -253,7 +253,7 @@ export function podiumAt(v: Variant, ctx: PlaceContext, pen: { product: string; 
   // A standard counter as it is in stock, a disk with its front toward the aisle, a podie straight (K22); else one section
   const stock = pen.stock ? stockByArtnr(pen.stock) : undefined;
   const sections = stock ? stockSections(stock.artnr) : [{ x: [-half, half] as [number, number], z: [-half, half] as [number, number], h: pen.h ?? HEIGHT }];
-  const o: PlacedObject = { id, product: pen.product, x: q[0], y: q[1], rot: ((stock?.func === 'disker' ? frontRot(v, q, true) : 0) + (stock ? (pen.turn ?? 0) : 0)) % 360, ...colour, sections };
+  const o: Podium = { kind: 'podium', id, product: pen.product, x: q[0], y: q[1], rot: ((stock?.func === 'disker' ? frontRot(v, q, true) : 0) + (stock ? (pen.turn ?? 0) : 0)) % 360, ...colour, sections };
   const f = objectFootprint(ctx, o);
   if (!f) return { error: 'Ukjent disk', o, cell: o };
   // Kept inside the stand
@@ -269,7 +269,7 @@ export function podiumAt(v: Variant, ctx: PlaceContext, pen: { product: string; 
  *  free spot; null where the stand has none. `product`: the product of Disker og podier. */
 export function addStockAnywhere(v: Variant, ctx: PlaceContext, product: string, artnr: string, ral?: string): Variant | null {
   const colour = ral && ral !== COUNTER_STOCK_RAL ? { ral } : {};
-  const o: PlacedObject = { id: nextId(v.objects.map((x) => x.id), 'i'), product, x: 0, y: 0, rot: 0, ...colour, sections: stockSections(artnr) };
+  const o: Podium = { kind: 'podium', id: nextId(v.objects.map((x) => x.id), 'i'), product, x: 0, y: 0, rot: 0, ...colour, sections: stockSections(artnr) };
   const f = objectFootprint(ctx, o);
   if (!f) return null;
   const [x, y] = anywhere(v, f.d);
@@ -293,7 +293,7 @@ export function drawPodium(v: Variant, ctx: PlaceContext, d: PodiumDrag, q: Poin
     return placed(v, ctx, o, o);
   }
   const c = v.objects.find((x) => x.id === d.onto!.id);
-  if (!c?.sections) return { error: 'Ukjent disk', o: d.o, cell: d.o };
+  if (!c || !isPodium(c)) return { error: 'Ukjent disk', o: d.o, cell: d.o };
   const cell = { ...d.o, sections: drawn };
   const [ox, oz] = originOf(c);
   const added = drawn.map((t): CounterSection => ({ x: [t.x[0] + ox, t.x[1] + ox], z: [t.z[0] + oz, t.z[1] + oz], h: t.h }));

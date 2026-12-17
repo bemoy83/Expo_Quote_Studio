@@ -18,6 +18,7 @@ import { gripsOf, gripWith, type GripOn, type PlanGrip } from '../plan/grips'
 import { heightGripsOf, sameHeightOn, type HeightOn } from '../plan/heightGrips'
 import type { Point } from '../../domain/types'
 import type { PlanSelection } from '../plan/selection'
+import { isPodium } from '../../domain/types'
 
 /** A grip as the 3D view shows it: the plan's grip, or a height grip, and the height it stands at, m. */
 export type SceneGrip = (PlanGrip & { y: number }) | { kind: 'height'; height: HeightOn; at: Point; y: number }
@@ -77,7 +78,7 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
 function objectTop(v: Variant, id: string): number {
   const o = v.objects.find((x) => x.id === id)
   if (!o) return 0
-  if (o.sections) return outerHeight(Math.max(...o.sections.map((s) => s.h))) / 1000
+  if (isPodium(o)) return outerHeight(Math.max(...o.sections.map((s) => s.h))) / 1000
   return objectFootprint(place, o)?.h ?? 0
 }
 

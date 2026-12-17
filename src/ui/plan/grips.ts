@@ -22,7 +22,7 @@ import { gripRoom, ROOM_NO_ROOM } from '../../domain/roomGrips'
 import { roomById, roomProfile } from '../../domain/areas'
 import { NO_ROOM } from '../../domain/podiums'
 import { gripPodium, podiumGrips, type PodiumGrip } from '../../domain/podiumGrips'
-import type { PlacedObject, Point, Variant } from '../../domain/types'
+import { isPodium, type PlacedObject, type Podium, type Point, type Variant } from '../../domain/types'
 import { moduleEnd, moduleStart, pointAlong } from '../../domain/grid'
 import { place, rules } from '../env'
 import type { Brush, Tool } from '../tools'
@@ -96,7 +96,7 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   // A round piece alone looks the same whatever its turn: no turn grip
   const turns = !!o.set || !objectFootprint(place, o)?.round
   const rotate: PlanGrip[] = turns ? [{ on: { type: 'rotate', id: o.id }, kind: 'rotate', at: [u.x1 + ROTATE_OUT, u.y1 + ROTATE_OUT] }] : []
-  if (!o.sections) return [{ on, kind: 'move', at: [o.x, o.y] }, ...rotate]
+  if (!isPodium(o)) return [{ on, kind: 'move', at: [o.x, o.y] }, ...rotate]
   const grips = podiumGrips(o).map(({ grip, at }): PlanGrip => ({ on: { type: 'podium', id: o.id, grip }, kind: grip.kind, at }))
   return [...grips, { on, kind: 'move', at: counterMiddle(v, o, grips) }, ...rotate]
 }
@@ -183,10 +183,10 @@ const turnBox = (v: Variant, o: PlacedObject) => union(setMembers(v, o).flatMap(
 
 /** Where a counter's move grip stands: on the counter also for an L or a T, as far as it goes from its links (which come
  *  first, K15) and its other grips; the middle of a section or of one of its 500 modules, the first of the furthest. */
-function counterMiddle(v: Variant, o: PlacedObject, grips: PlanGrip[]): Point {
+function counterMiddle(v: Variant, o: Podium, grips: PlanGrip[]): Point {
   const mid = (a: number, b: number) => (a + b) / 2
   const cells = (a: number, b: number) => Array.from({ length: Math.round((b - a) / 500) }, (_, i) => a + 250 + i * 500)
-  const local = o.sections!.flatMap((s) => [
+  const local = o.sections.flatMap((s) => [
     [mid(...s.x), mid(...s.z)] as Point,
     ...cells(...s.x).flatMap((x) => cells(...s.z).map((z): Point => [x, z])),
   ])
@@ -216,7 +216,7 @@ export function keptFor(selection: PlanSelection, b: Brush, v: Variant): PlanSel
   if (b.kind === 'textile' && selection.textileId) return { textileId: selection.textileId }
   if (b.kind === 'textile' && selection.textileId && mountedOn(v, selection.textileId)) return { wallId: selection.wallId, textileId: selection.textileId }
   if (b.kind === 'beam' && selection.beamId) return { beamId: selection.beamId }
-  if (b.kind === 'podium' && selection.objectId && v.objects.find((o) => o.id === selection.objectId)?.sections) return { objectId: selection.objectId }
+  if (b.kind === 'podium' && selection.objectId && v.objects.find((o) => o.id === selection.objectId)?.kind === 'podium') return { objectId: selection.objectId }
   return {}
 }
 
@@ -243,7 +243,7 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
   if (on.type === 'door') return DOOR_MOVES[on.door].drag(v, on.id, p0, q, fine, free)
   if (on.type === 'turnDoor') return dragDoorTurn(v, on.id, p0, q)
   const o = v.objects.find((x) => x.id === on.id)
-  if (!o) return null
+  if (!o || !isPodium(o)) return null
   const r = gripPodium(v, place, o, on.grip, p0, q, fine)
   const key = `${'error' in r ? r.error : ''}:${JSON.stringify(r.o)}`
   if ('error' in r) return { error: r.error, key, ...(r.error === NO_ROOM && { invalid: boxOf(r.o) }) }
@@ -269,7 +269,7 @@ function dragTurnGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean
   const o = v.objects.find((x) => x.id === id)
   if (!o) return null
   const u = turnBox(v, o)
-  const step = fine && !o.sections ? 15 : 90
+  const step = fine && !isPodium(o) ? 15 : 90
   const n = stepsOf(turnOf([(u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2], p0, q), step)
   const r = furthest(n, 0, (a) => (a ? rotateObject(v, place, id, a * step) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }

@@ -20,7 +20,7 @@ import type { FaceSide } from './faces';
 import { wallModules } from './grid';
 import { colourPlates, colourUpper, uncolourAll, uncolourPlates, uncolourUpper, wallRal } from './plateDecor';
 import { clearPrint, hiddenPlates, printsOn, uncolourHidden, withoutDoorPart } from './print';
-import type { CounterSection, DoorSurface, PlacedObject, Variant } from './types';
+import { isPodium, type CounterSection, type DoorSurface, type PlacedObject, type Variant } from './types';
 import { builtModules, type BuiltModule } from './walls';
 
 /** A stroke and how many printed surfaces it left as they were (for the toast). */
@@ -184,7 +184,7 @@ const ralEach = (ss: readonly CounterSection[], plates: readonly [PodiumPart, nu
  *  print comes off the plates coloured. Decals stay. The counter's own colour is stored as none. */
 export function paintCounterPlates(v: Variant, id: string, keys: readonly string[], ral: string, light?: number): Variant {
   const o = v.objects.find((x) => x.id === id);
-  if (!o?.sections) return v;
+  if (!o || !isPodium(o)) return v;
   const x = withSections(v, id, (ss) => setPlateRal(ss, partsOf(ss, keys), own(o, ral), light));
   return unprintCounter(x, id, keys, light);
 }
@@ -195,7 +195,7 @@ export function paintCounterPlates(v: Variant, id: string, keys: readonly string
  */
 export function paintCounterSide(v: Variant, id: string, keys: readonly string[], ral: string): Painted {
   const o = v.objects.find((x) => x.id === id);
-  if (!o?.sections) return { v, skipped: 0 };
+  if (!o || !isPodium(o)) return { v, skipped: 0 };
   const { printed, plain } = byPrint(o.sections, partsOf(o.sections, keys));
   return { v: withSections(v, id, (ss) => ralEach(ss, plain, () => own(o, ral))), skipped: printed.length };
 }
@@ -203,11 +203,13 @@ export function paintCounterSide(v: Variant, id: string, keys: readonly string[]
 /** A counter's sections with its colour `ral` and its plates' colours of their own off. The printed plates keep their
  *  print, and no colour: the print hides it (V15, `uncolourPrinted`). */
 function recoloured(o: PlacedObject, ral: string): { o: PlacedObject; skipped: number } {
-  const { ral: _r, ...rest } = o;
-  const next: PlacedObject = ral === COUNTER_STOCK_RAL ? rest : { ...rest, ral };
-  if (!o.sections) return { o: next, skipped: 0 };
+  const coloured = <T extends PlacedObject>(x: T): T => {
+    const { ral: _r, ...rest } = x;
+    return (ral === COUNTER_STOCK_RAL ? rest : { ...rest, ral }) as T;
+  };
+  if (!isPodium(o)) return { o: coloured(o), skipped: 0 };
   const { printed, plain } = byPrint(o.sections, podiumParts(o.sections));
-  return { o: { ...next, sections: ralEach(o.sections, [...plain, ...printed], () => null) }, skipped: printed.length };
+  return { o: { ...coloured(o), sections: ralEach(o.sections, [...plain, ...printed], () => null) }, skipped: printed.length };
 }
 
 /** The counter's colour (the pill's colours): every plate of it in `ral`, colours of their own off; a printed plate
@@ -223,7 +225,7 @@ export function paintCounter(v: Variant, id: string, ral: string): Painted {
 export function paintAllCounters(v: Variant, ral: string): Painted {
   let skipped = 0;
   const objects = v.objects.map((o) => {
-    if (!o.sections) return o;
+    if (!isPodium(o)) return o;
     const r = recoloured(o, ral);
     skipped += r.skipped;
     return r.o;
@@ -249,7 +251,7 @@ export type ClearAt =
 export function clearSurface(v: Variant, at: ClearAt): Variant {
   if (at.kind === 'counter') {
     const o = v.objects.find((x) => x.id === at.id);
-    if (!o?.sections) return v;
+    if (!o || !isPodium(o)) return v;
     const x = withSections(v, at.id, (ss) => setPlateRal(ss, partsOf(ss, at.keys), null, at.light));
     return same(unprintCounter(x, at.id, at.keys, at.light), v);
   }

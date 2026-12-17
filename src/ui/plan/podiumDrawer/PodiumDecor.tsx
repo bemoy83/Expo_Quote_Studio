@@ -8,7 +8,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { framedParts } from '../../../domain/textile/onCounter'
 import { addPodiumDecal, printCounterPlate, printCounterSide, takesDecor, updatePodiumDecal, type PlacedDecal } from '../../../domain/podiumDecor'
-import type { Motif, PlacedObject, Variant } from '../../../domain/types'
+import type { Motif, Podium, Variant } from '../../../domain/types'
 import { counterRal } from '../../../domain/objects'
 import { paintCounterPlates } from '../../../domain/paint'
 import { Button, IconButton, Section } from '../../controls'
@@ -23,7 +23,7 @@ import { coloursShown, printShown, type ElevationPart } from './podiumView'
 
 interface Props {
   v: Variant
-  o: PlacedObject
+  o: Podium
   /** The parts chosen: the whole side, or the part `part` (its light opening `light`). */
   parts: ElevationPart[]
   part?: number
@@ -48,7 +48,7 @@ export function PodiumDecor(props: Props) {
   const ral = counterRal(o)
   // K20: print and decals go on the parts that take them: not open all over, and not covered by a textile frame (K24)
   const framed = framedParts(v, o.id)
-  const decorParts = parts.filter((p) => takesDecor(o.sections!, p.part) && !framed.has(p.key))
+  const decorParts = parts.filter((p) => takesDecor(o.sections, p.part) && !framed.has(p.key))
   const scopePrint = printShown(o, parts, light)
   // K6: the colour of what is chosen, of its plates and sliding doors (not of what is open); none when they differ
   const colours = coloursShown(parts, ral, light)

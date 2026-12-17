@@ -162,8 +162,8 @@ describe('Fyll on the whole stand', () => {
 });
 
 describe('a counter of Disker og podier: a colour per plate (Byggeregel K6, Bjørn 18.11.2026)', () => {
-  const counter: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
-  const v0 = (): Variant => ({ ...createVariant('A', { width: 4, depth: 3, type: 'row' }), objects: [counter, { id: 'i2', product: '5276', x: 3, y: 1, rot: 0 }] });
+  const counter: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
+  const v0 = (): Variant => ({ ...createVariant('A', { width: 4, depth: 3, type: 'row' }), objects: [counter, { kind: 'furniture' as const, id: 'i2', product: '5276', x: 3, y: 1, rot: 0 }] });
   const keys = (v: Variant) => podiumParts(v.objects[0].sections!).map(partKey);
   const rals = (v: Variant) => counterBuildOf(v.objects[0]).plates.map((p) => p.ral ?? counterRal(v.objects[0]));
   const front = (v: Variant) => podiumParts(v.objects[0].sections!).filter((p) => takesDecor(v.objects[0].sections!, p))[0];
@@ -228,7 +228,7 @@ describe('«Fjern farge og print»: one way back to plain on every surface (Bjø
   });
 
   it('a counter\'s light opening or the side shown back to the counter\'s colour, print off', () => {
-    const counter: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
+    const counter: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
     const v0: Variant = { ...createVariant('A', { width: 4, depth: 3, type: 'row' }), objects: [counter] };
     const all = podiumParts(counter.sections!).map(partKey);
     const front = podiumParts(counter.sections!).filter((p) => takesDecor(counter.sections!, p))[0];

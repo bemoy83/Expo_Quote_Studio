@@ -164,7 +164,7 @@ describe('Byggeregel R1, R4, R8: rom av systemvegger', () => {
     expect(moveRoomSides(v, RULES, id, [{ side: RECT_SIDE.front, k: 0.1 }])).toBeNull();
   });
   it('moved, the furniture in it along (R4)', () => {
-    const f: Variant = { ...v, objects: [{ id: 'o1', product: 'x', x: 2, y: 2, rot: 0 }, { id: 'o2', product: 'x', x: 6, y: 5, rot: 0 }] };
+    const f: Variant = { ...v, objects: [{ kind: 'furniture' as const, id: 'o1', product: 'x', x: 2, y: 2, rot: 0 }, { kind: 'furniture' as const, id: 'o2', product: 'x', x: 6, y: 5, rot: 0 }] };
     const n = moveRoom(f, RULES, id, 2, 1)!;
     expect(outline(n)).toEqual([[3, 2], [6, 2], [6, 4], [3, 4]]);
     expect(n.objects.map((o) => [o.x, o.y])).toEqual([[4, 3], [6, 5]]);

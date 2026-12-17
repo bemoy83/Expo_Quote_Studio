@@ -8,7 +8,7 @@ import { lightOf, partKey, partsOn, podiumHas, podiumLights, podiumParts, pruned
 import { gripPodium, joined, podiumGrips } from './podiumGrips';
 import { fusePodiums, inFrame, snapBeside } from './podiumLinks';
 import { podiumSides, setSectionHeight } from './podiums';
-import type { CounterSection, PlacedObject, Variant } from './types';
+import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { createVariant } from './variant';
 
 const ctx: PlaceContext = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, h: 1.04 }), swings: () => false, isCounter: () => true };
@@ -23,7 +23,7 @@ const ok = <T extends object>(r: T | { error: string }): T => {
 const two = [sec(-750, 250, -250, 250), sec(250, 750, -250, 250)];
 const backOf = (sections: CounterSection[]) => podiumParts(sections).filter((p) => p.axis === 'z' && p.out === -1);
 const openBack = (sections: CounterSection[]) => setLight(sections, backOf(sections), 'open');
-const at = (sections: CounterSection[], x = 3, y = 2.5, rot = 0): PlacedObject => ({ id: 'a', product: 'P', x, y, rot, sections });
+const at = (sections: CounterSection[], x = 3, y = 2.5, rot = 0): Podium => ({ kind: 'podium' as const, id: 'a', product: 'P', x, y, rot, sections });
 
 describe('parts and their choice (K16)', () => {
   it('a part runs node to node on the outline, in front of the section behind it', () => {
@@ -90,7 +90,7 @@ describe('the choice follows the part', () => {
   it('fused with a podium against its short side: that side loses its choice, the rest keep theirs (fasit)', () => {
     const ends = podiumParts(two).filter((p) => p.axis === 'x' && p.out === 1);
     const a = at(setLight(openBack(two), ends, 'open'), 2, 2.5);
-    const b: PlacedObject = { id: 'b', product: 'P', x: 3.03, y: 2.5, rot: 0, sections: [sec(-250, 250, -250, 250)] };
+    const b: Podium = { kind: 'podium' as const, id: 'b', product: 'P', x: 3.03, y: 2.5, rot: 0, sections: [sec(-250, 250, -250, 250)] };
     const s = snapBeside(vOf(a, b), ctx, b)!;
     const r = ok(fusePodiums(vOf(a, s.o), ctx, 'a', 'b'));
     const o = r.v.objects[0].sections!;
@@ -104,7 +104,7 @@ describe('the choice follows the part', () => {
     const chosen = setLight(s, right, 'open');
     expect(prunedSides([...chosen, sec(500, 1000, 0, 500)])[0].sides).toBeUndefined();
     // Seen from a counter turned a quarter, x+ of the other is its z+
-    const turned = inFrame({ id: 'c', product: 'P', x: 0, y: 0, rot: 90, sections: [] }, { id: 'o', product: 'P', x: 0, y: 0, rot: 0, sections: chosen });
+    const turned = inFrame({ kind: 'podium' as const, id: 'c', product: 'P', x: 0, y: 0, rot: 90, sections: [] }, { kind: 'podium' as const, id: 'o', product: 'P', x: 0, y: 0, rot: 0, sections: chosen });
     expect(Object.keys(turned[0].sides!)).toEqual(['z-']);
   });
 

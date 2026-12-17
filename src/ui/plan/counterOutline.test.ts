@@ -3,8 +3,7 @@ import type { PlacedObject } from '../../domain/types'
 import { place } from '../env'
 import { counterOutline } from './counterOutline'
 import { ellCounter } from '../../test/counterSections'
-
-const at = (o: Partial<PlacedObject>): PlacedObject => ({ id: 'd', product: '6560', x: 2, y: 2, rot: 0, ...o })
+const at = (o: Partial<PlacedObject>): PlacedObject => ({ id: 'd', product: '6560', x: 2, y: 2, rot: 0, ...(o.sections ? { kind: 'podium' } : { kind: 'furniture' }), ...o }) as PlacedObject
 const len = (s: { a: readonly number[]; b: readonly number[] }) => Math.round(Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) * 1000)
 
 describe('a counter outline in the plan (K7, K8)', () => {

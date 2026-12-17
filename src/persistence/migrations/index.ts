@@ -4,6 +4,7 @@
 import type { Variant } from '../../domain/types';
 import { textileDoorsOf, type V9 } from './v9';
 import { roomsOf, type V10 } from './v10';
+import { kindsOf, type V11 } from './v11';
 
 /** The oldest version that still opens. Version 8 and older are refused (Bjørn 6.12.2026: no code for older sketches). */
 export const MIN_VERSION = 9;
@@ -12,6 +13,7 @@ export const MIN_VERSION = 9;
 export const STEPS: Record<number, (x: unknown) => unknown> = {
   9: (x) => textileDoorsOf(x as V9),
   10: (x) => roomsOf(x as V10),
+  11: (x) => kindsOf(x as V11),
 };
 
 /** A variant stored in version `from`, as version `to` stores it. */

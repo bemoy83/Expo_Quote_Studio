@@ -16,8 +16,8 @@ import type { CounterSection } from '../domain/types';
 const v = {
   ...createVariant('A', { width: 4, depth: 3, type: 'row' }),
   objects: [
-    { id: 'i1', product: '6560', x: 1, y: 2, rot: 0 },
-    { id: 'i2', product: '6560', x: 2.02, y: 2, rot: 0 },
+    { kind: 'furniture' as const, id: 'i1', product: '6560', x: 1, y: 2, rot: 0 },
+    { kind: 'furniture' as const, id: 'i2', product: '6560', x: 2.02, y: 2, rot: 0 },
   ],
 };
 const res = calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
@@ -61,7 +61,7 @@ describe('counter colour (Byggeregel K6)', () => {
 
   it('one plate of its own colour swaps that plate only', () => {
     const sections = setPlateRal(stockSections(), podiumParts(stockSections()).slice(0, 1), '3002', 0);
-    const one = { ...v, objects: [v.objects[0], { ...v.objects[1], sections }] };
+    const one = { ...v, objects: [v.objects[0], { ...v.objects[1], kind: 'podium' as const, sections }] };
     const x = calc(one, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).groups.flatMap((g) => g.lines).find((y) => y.artnr === '6560')!;
     const swap = DEFAULT_PRICING.items.get(ITEM.counterPlates(1020, 520))!;
     expect(x).toMatchObject({ qty: 2, price: 1320, meta: 'RAL 3002 × 1 plate · RAL 9010 × 11 plater' });
@@ -74,14 +74,14 @@ describe('a counter built on site (Byggeregler K9, K13)', () => {
   const ell = ellCounter();
   /** A counter of these sections built on site. */
   const drawn = (sections: CounterSection[], ral?: string) => {
-    const o = { id: 'd1', product: '6571', x: 2, y: 2, rot: 0, sections, ...(ral && { ral }) };
+    const o = { kind: 'podium' as const, id: 'd1', product: '6571', x: 2, y: 2, rot: 0, sections, ...(ral && { ral }) };
     const s = { ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [], objects: [o] };
     const r = calc(s, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
     return { o, r, l: r.groups.flatMap((g) => g.lines).find((x) => x.artnr === '6571')! };
   };
 
   it('built on site, 1,0 m costs about the 1320 of the counter in stock', () => {
-    const one = sumItems(podiumUses({ id: 'd1', product: '6571', x: 0, y: 0, rot: 0, sections: stockSections() }), DEFAULT_PRICING.items);
+    const one = sumItems(podiumUses({ kind: 'podium' as const, id: 'd1', product: '6571', x: 0, y: 0, rot: 0, sections: stockSections() }), DEFAULT_PRICING.items);
     expect(one.missing).toEqual([]);
     expect(Math.abs(one.price - 1320) / 1320).toBeLessThan(0.01);
     expect(drawn(straight(1500)).l.strategy).toBe('sum');

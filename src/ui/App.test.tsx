@@ -1,5 +1,6 @@
 // The app in a DOM (vitest project «ui»): it draws, opens a sketch file, saves one, and warns when what is stored in
 // this browser cannot be read (PR 1).
+import { VERSION } from '../persistence/file'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -42,7 +43,7 @@ describe('App', () => {
     fireEvent.click(screen.getByTitle('Lagre fil'))
     expect(click).toHaveBeenCalledOnce()
     const text = await blobs[0].text()
-    expect(JSON.parse(text)).toMatchObject({ format: 'standskisse', versjon: 11 })
+    expect(JSON.parse(text)).toMatchObject({ format: 'standskisse', versjon: VERSION })
   })
 
   it('a stored sketch that cannot be read is kept and shown in the banner', () => {
