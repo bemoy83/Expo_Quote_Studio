@@ -3,6 +3,12 @@
 import { DEFAULT_PRICING, type PricingData } from '../pricing/data';
 import type { CalcGroup, CalcLine } from './types';
 
+/** Byggeregel X23: the fabrics carried whole across a T among the parts, each a side of its own on the merged line. */
+const whole = (parts: CalcLine[]) => {
+  const w = parts.flatMap((p) => p.quote?.whole ?? []);
+  return w.length ? { whole: w } : {};
+};
+
 /** Lines of one group as the quote shows them: lines sharing a quote key merged at the first one's place. */
 export function quoteLines(lines: CalcLine[], pricing: PricingData = DEFAULT_PRICING): CalcLine[] {
   const out: CalcLine[] = [];
@@ -45,7 +51,7 @@ export function quoteLines(lines: CalcLine[], pricing: PricingData = DEFAULT_PRI
       dg: cost === null || !sum ? null : (sum - cost) / sum,
       terms,
       // Kept: the merged line is the article its parts are (calc/positions.ts)
-      quote: { ...l.quote!, lead: true },
+      quote: { ...l.quote!, lead: true, ...whole(parts) },
     };
   });
 }

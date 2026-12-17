@@ -41,7 +41,9 @@ type Face = { W: number; H: number; pw: number; ph: number; fill: TextileFill };
  * Textile of one frame size per m² of visible face, by fill. Printed and white: the textile incl. bleed; all: pressed in along the whole
  * perimeter. The customer's own textile is only mounted.
  */
-function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine['quote'] = quoteOf(size, false)): CalcLine[] {
+function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine['quote'] = quoteOf(size, false), top = Math.max(0, ...faces.map((f) => f.H))): CalcLine[] {
+  // Cost rule 6, Byggeregel X14: the textile on a tall frame is put up from the lift like the frame, the most of its work
+  const high = needsLift(top, c.pricing.height);
   return (['print', 'white', 'reuse'] as const).map((fill) => {
     const fs = faces.filter((f) => f.fill === fill);
     const uses: Use[] = [
@@ -49,7 +51,8 @@ function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine
       { id: ITEM.textileEdge, qty: fs.reduce((a, f) => a + (2 * (f.W + f.H)) / 1000, 0) },
     ];
     const meta = `${count(fs.length, 'duk', 'duker')} · ${size.name}`;
-    return c.line(c.sys.textileFill[fill], fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0), { ...c.built, meta, quote }, uses);
+    const line = c.line(c.sys.textileFill[fill], fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0), { ...c.built, meta, quote }, atHeight(c, uses, top));
+    return high ? { ...line, top } : line;
   });
 }
 
@@ -147,18 +150,24 @@ export function textileWallLines(c: CalcContext): CalcLine[] {
   const bySize = new Map<string, { size: Size; faces: Face[] }>();
   const add = (size: Size, faces: Face[]) => bySize.set(size.name, { size, faces: [...(bySize.get(size.name)?.faces ?? []), ...faces] });
   for (const p of c.prod.pieces) add(sizeOf([p]), [p]);
-  // A fabric carried whole across a T (X23) is its own size
+  // A fabric carried whole across a T (X23) is its own line, on the quote under the frame that carries it, as a side of
+  // its own (Bjørn 17.12.2026: the frames are split, the fabric is not)
+  const whole: CalcLine[] = [];
   for (const f of c.prod.free) {
     const own = f.faces.filter((x) => !x.joined && !x.whole);
     if (own.length) add(sizeOf(f.faces), own);
-    for (const x of fabricsOf(f).filter((y) => y.whole)) add(sizeOf([x]), [x]);
+    for (const x of fabricsOf(f).filter((y) => y.whole)) {
+      const side = `${x.W} × ${x.H} mm hel over ${[x.pos, ...x.whole!.with].join(' og ')}`;
+      whole.push(...textileLines(c, [x], sizeOf([x]), { ...quoteOf(sizeOf(f.faces), false), whole: [side] }));
+    }
   }
   // Byggeregel X21: the textile on a door's leaf and header goes with the door on the quote
   const doors = new Map<string, Face[]>();
   for (const d of c.prod.doors) doors.set(String(d.top), [...(doors.get(String(d.top)) ?? []), ...d.faces]);
   return [
     ...[...bySize.values()].flatMap(({ size, faces }) => textileLines(c, faces, size)),
-    ...[...doors].flatMap(([top, faces]) => textileLines(c, faces, { name: `dør ${top}` }, doorQuote(c, Number(top), false))),
+    ...whole,
+    ...[...doors].flatMap(([top, faces]) => textileLines(c, faces, { name: `dør ${top}` }, doorQuote(c, Number(top), false), Number(top))),
   ];
 }
 

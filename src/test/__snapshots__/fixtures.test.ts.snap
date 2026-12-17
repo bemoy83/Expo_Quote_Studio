@@ -7139,7 +7139,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
     "modules": [],
     "posts": 0,
   },
-  "gross": 28169.399999999998,
+  "gross": 28169,
   "groups": [
     {
       "cost": 22.26,
@@ -7467,7 +7467,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 3960 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 4454.099999999999,
+          "sum": 4454,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 26,
@@ -7545,7 +7545,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             ],
           },
           "strategy": "sum",
-          "sum": 3019.4,
+          "sum": 3019,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 20,
@@ -7627,7 +7627,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             ],
           },
           "strategy": "sum",
-          "sum": 2068.3,
+          "sum": 2068,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 16,
@@ -7668,7 +7668,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
             ],
           },
           "strategy": "sum",
-          "sum": 1033.6,
+          "sum": 1034,
           "time": {
             "demontering": 16.16,
             "montering": 32.32,
@@ -7684,7 +7684,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         },
       ],
       "name": "Profilering",
-      "sum": 27989.399999999998,
+      "sum": 27989,
     },
   ],
   "hooks": [],
@@ -7738,8 +7738,8 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
   },
   "margin": {
     "cost": 13668.875459847997,
-    "db": 14500.524540152,
-    "dg": 0.5147615689419015,
+    "db": 14500.124540152003,
+    "dg": 0.5147546785527354,
     "order": [
       {
         "cost": 527.5077279999999,
@@ -7763,7 +7763,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 28169.399999999998,
+    "sum": 28169,
     "unknown": 0,
   },
   "organiser": {
@@ -8273,7 +8273,7 @@ exports[`08-tekstil.json > variant A > calculation 1`] = `
     "textilePosts": [],
     "textileWires": [],
   },
-  "sum": 28169.399999999998,
+  "sum": 28169,
   "wallSupports": [],
 }
 `;
@@ -8919,7 +8919,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040",
         "cost": 3598.6102,
-        "dg": 0.5684653979446223,
+        "dg": 0.5684602230483271,
         "drawn": [
           "t1",
         ],
@@ -8929,7 +8929,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 3960 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 8339.099999999999,
+        "price": 8339,
         "qty": 1,
         "quote": {
           "key": "tekstil:3960 × 2540 mm",
@@ -8937,7 +8937,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 3960 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 8339.099999999999,
+        "sum": 8339,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 6,
@@ -9041,7 +9041,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040+8041",
         "cost": 4524.8686099999995,
-        "dg": 0.49178194734595776,
+        "dg": 0.4917591137818713,
         "drawn": [
           "ft1",
         ],
@@ -9051,7 +9051,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 2460/2500 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 8903.4,
+        "price": 8903,
         "qty": 1,
         "quote": {
           "key": "tekstil:2460/2500 × 2540 mm",
@@ -9063,7 +9063,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
           ],
         },
         "strategy": "sum",
-        "sum": 8903.4,
+        "sum": 8903,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -9117,7 +9117,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040+8042",
         "cost": 2816.2826099999997,
-        "dg": 0.5491711713009653,
+        "dg": 0.5491783880262526,
         "drawn": [
           "ft2",
         ],
@@ -9127,7 +9127,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1500/1460 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 6246.9,
+        "price": 6247,
         "qty": 1,
         "quote": {
           "key": "tekstil:1500/1460 × 2540 mm",
@@ -9139,7 +9139,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
           ],
         },
         "strategy": "sum",
-        "sum": 6246.9,
+        "sum": 6247,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -9192,7 +9192,7 @@ exports[`08-tekstil.json > variant A > quote lines 1`] = `
       },
     ],
     "name": "Profilering",
-    "sum": 27989.399999999998,
+    "sum": 27989,
   },
 ]
 `;
@@ -15400,7 +15400,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     ],
     "wallFeet": 1,
   },
-  "gross": 50720.1,
+  "gross": 50720,
   "groups": [
     {
       "cost": 457.36,
@@ -15851,7 +15851,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 1920 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 17527.4,
+          "sum": 17527,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 124.88000000000001,
@@ -15888,7 +15888,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 2880 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 3423.7,
+          "sum": 3424,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 21.68,
@@ -15925,7 +15925,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 1905 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 2491.2,
+          "sum": 2491,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 17.78,
@@ -15962,7 +15962,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 945 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 1576.8,
+          "sum": 1577,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 13.94,
@@ -15983,7 +15983,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         },
       ],
       "name": "Profilering",
-      "sum": 49070.1,
+      "sum": 49070,
     },
   ],
   "hooks": [],
@@ -16021,8 +16021,8 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
   },
   "margin": {
     "cost": 23397.363239848,
-    "db": 27322.736760151998,
-    "dg": 0.5386964292292798,
+    "db": 27322.636760152,
+    "dg": 0.5386955197190851,
     "order": [
       {
         "cost": 527.5077279999999,
@@ -16046,7 +16046,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 50720.1,
+    "sum": 50720,
     "unknown": 0,
   },
   "organiser": {
@@ -16909,7 +16909,7 @@ exports[`15-tekstilhjorner.json > variant A > calculation 1`] = `
     ],
     "textileWires": [],
   },
-  "sum": 50720.1,
+  "sum": 50720,
   "wallSupports": [
     {
       "at": [
@@ -18094,7 +18094,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8000+8040",
         "cost": 13341.3947,
-        "dg": 0.5701648699675241,
+        "dg": 0.5701593304980991,
         "drawn": [
           "t1",
           "t4",
@@ -18106,7 +18106,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1920 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 6207.68,
+        "price": 6207.6,
         "qty": 5,
         "quote": {
           "key": "tekstil:1920 × 2540 mm",
@@ -18114,7 +18114,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 1920 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 31038.4,
+        "sum": 31038,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 12,
@@ -18159,7 +18159,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040",
         "cost": 3747.0534,
-        "dg": 0.49464531268965706,
+        "dg": 0.49466575859743767,
         "drawn": [
           "t2",
         ],
@@ -18169,7 +18169,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 2880 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 7414.7,
+        "price": 7415,
         "qty": 1,
         "quote": {
           "key": "tekstil:2880 × 2540 mm",
@@ -18177,7 +18177,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 2880 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 7414.7,
+        "sum": 7415,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -18231,7 +18231,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040",
         "cost": 2852.7249,
-        "dg": 0.5266915151314042,
+        "dg": 0.5266758088601294,
         "drawn": [
           "t3",
         ],
@@ -18241,7 +18241,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1905 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 6027.2,
+        "price": 6027,
         "qty": 1,
         "quote": {
           "key": "tekstil:1905 × 2540 mm",
@@ -18249,7 +18249,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 1905 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 6027.2,
+        "sum": 6027,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -18303,7 +18303,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040",
         "cost": 1955.1562,
-        "dg": 0.5740214824175346,
+        "dg": 0.5740400435729848,
         "drawn": [
           "t6",
         ],
@@ -18313,7 +18313,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 945 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 4589.8,
+        "price": 4590,
         "qty": 1,
         "quote": {
           "key": "tekstil:945 × 2540 mm",
@@ -18321,7 +18321,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 945 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 4589.8,
+        "sum": 4590,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -18378,7 +18378,7 @@ exports[`15-tekstilhjorner.json > variant A > quote lines 1`] = `
       },
     ],
     "name": "Profilering",
-    "sum": 49070.1,
+    "sum": 49070,
   },
 ]
 `;
@@ -18629,7 +18629,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
     "posts": 7,
     "wallFeet": 6,
   },
-  "gross": 19586.5,
+  "gross": 19587,
   "groups": [
     {
       "cost": 1212.5900000000001,
@@ -18921,7 +18921,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 2480 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 3042.9,
+          "sum": 3043,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 20.08,
@@ -18958,7 +18958,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
             "name": "Tekstilvegg 1040 × 2540 mm",
           },
           "strategy": "sum",
-          "sum": 1666.6000000000001,
+          "sum": 1667,
           "terms": "Kjøp av tekstil, montering inkludert",
           "time": {
             "demontering": 14.32,
@@ -19016,7 +19016,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
         },
       ],
       "name": "Profilering",
-      "sum": 15806.5,
+      "sum": 15807,
     },
   ],
   "hooks": [],
@@ -19054,8 +19054,8 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
   },
   "margin": {
     "cost": 9194.588039848,
-    "db": 10391.911960152,
-    "dg": 0.5305650300029101,
+    "db": 10392.411960152,
+    "dg": 0.5305770133329248,
     "order": [
       {
         "cost": 527.5077279999999,
@@ -19079,7 +19079,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
         "name": "Gange til og fra demontering",
       },
     ],
-    "sum": 19586.5,
+    "sum": 19587,
     "unknown": 0,
   },
   "organiser": {
@@ -19334,7 +19334,7 @@ exports[`16-brutto-og-fot.json > variant A > calculation 1`] = `
     "textilePosts": [],
     "textileWires": [],
   },
-  "sum": 19586.5,
+  "sum": 19587,
   "wallSupports": [
     {
       "at": [
@@ -19903,7 +19903,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040",
         "cost": 3387.8512,
-        "dg": 0.5076441744539232,
+        "dg": 0.5076513297485831,
         "drawn": [
           "t1",
         ],
@@ -19913,7 +19913,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 2480 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 6880.9,
+        "price": 6881,
         "qty": 1,
         "quote": {
           "key": "tekstil:2480 × 2540 mm",
@@ -19921,7 +19921,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 2480 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 6880.9,
+        "sum": 6881,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -19979,7 +19979,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
       {
         "artnr": "8000+8040",
         "cost": 1453.8528000000001,
-        "dg": 0.6179701492537314,
+        "dg": 0.6180102995270625,
         "drawn": [
           "t2",
         ],
@@ -19989,7 +19989,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
         "name": "Tekstilvegg 1040 × 2540 mm",
         "payer": "utstiller",
         "placeholder": false,
-        "price": 3805.6000000000004,
+        "price": 3806,
         "qty": 1,
         "quote": {
           "key": "tekstil:1040 × 2540 mm",
@@ -19997,7 +19997,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
           "name": "Tekstilvegg 1040 × 2540 mm",
         },
         "strategy": "sum",
-        "sum": 3805.6000000000004,
+        "sum": 3806,
         "terms": "Leie av ramme, kjøp av tekstil",
         "time": {
           "demontering": 4,
@@ -20088,7 +20088,7 @@ exports[`16-brutto-og-fot.json > variant A > quote lines 1`] = `
       },
     ],
     "name": "Profilering",
-    "sum": 15806.5,
+    "sum": 15807,
   },
 ]
 `;

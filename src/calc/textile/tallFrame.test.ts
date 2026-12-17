@@ -7,6 +7,7 @@ import { wallTextiles } from '../../domain/textile/mounts';
 import { RULES } from '../../rules/rules';
 import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { calc } from '../calc';
+import { ITEM } from '../../pricing/data';
 import { postPieces } from './common';
 import { framePiece } from './inFrame';
 import { production, textileHeightMm } from './production';
@@ -59,6 +60,23 @@ describe('X14 a tall textile on a wall', () => {
     const line = (v: typeof tall) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).groups.flatMap((g) => g.lines).find((l) => l.name.includes('mm, på vegg'))!;
     expect(line(tall).top).toBe(3540);
     expect(line(v0.v).top).toBeUndefined();
+  });
+
+  it('cost rule 6: the textile on a tall frame is worked from the lift too, the most of the work up there', () => {
+    const v0 = onWall();
+    const tall = updateTextile(v0.v, RULES, 't1', { height: 3.54 });
+    const res = (v: typeof tall) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const fabric = (v: typeof tall) => res(v).groups.flatMap((g) => g.lines).find((l) => l.artnr === DEFAULT_CATALOG.system.textileFill.print)!;
+    expect(fabric(tall).top).toBe(3540);
+    expect(fabric(v0.v).top).toBeUndefined();
+    // × 1,25 up there: the extra minutes are price items on the line
+    const extra = (v: typeof tall) => fabric(v).uses?.find((u) => u.id === ITEM.heightMontering)?.qty ?? 0;
+    expect(extra(tall)).toBeGreaterThan(0);
+    expect(extra(v0.v)).toBe(0);
+    // The lift is rented for the textile's minutes as well as the frame's
+    const minutes = res(tall).groups.flatMap((g) => g.lines).filter((l) => l.top).reduce((a, l) => a + (l.time.montering ?? 0) + (l.time.demontering ?? 0), 0);
+    expect(res(tall).margin.order.find((o) => o.id === 'lift')!.name).toBe(`Sakselift ${Math.ceil(minutes / 60)} t`);
+    expect(minutes).toBeGreaterThan(fabric(tall).time.montering!);
   });
 
   it('over its wall top a frame hangs from the ceiling: wires by the foot plate rule, through-eyebolt in the top rail', () => {

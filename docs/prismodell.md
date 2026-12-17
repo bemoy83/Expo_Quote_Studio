@@ -104,6 +104,8 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
   Linjene beholder prisene sine. I marginen trekkes rabatten fra linjene med kost etter deres andel av summen.
   Tilbudet viser Sum, «Rabatt 10 %» (eller «Rabatt» for et beløp) og Sum eks. mva. Arrangørens linjer er utenfor
   standens sum og får aldri rabatt.
+- **Hele kroner per linje** (17.12.2026): hver linjesum rundes til hele kroner (tekstil selges per m² i 0,1 m² og ga
+  øre), så linjene på tilbudet summerer til summen.
 - **Sammenlign varianter**: «Mot A» øverst i kalkylen viser hva hver gruppe og linje koster mer (+) eller mindre (−)
   enn den andre varianten, linjene og gruppene bare den andre har (dempet, «bare i A»), og forskjellen på summen.
   En linje er den samme når artikkelnummer og navn er like (`compare` i `ui/calc/view.ts`).
@@ -120,6 +122,8 @@ hver artikkel og hvert produkt som egen størrelse, også når kronene er regnet
   summen av målprisene (`pricing/target.ts`). Målet blir da kostvektet etter hva standen er bygget av. Linjer motoren
   priser når målet av seg selv; en fast pris (OMS) kan ligge under. Linjer uten oppskrift har ikke mål og telles ikke.
   Kalkylen viser DG på en gruppe bare når den er under målet, i rav, og under summen «under mål: DG av mål».
+  Når linjene når målet, men ordrekosten alene trekker standens DG under det (et lite tilbud), står «ordrekost N kr
+  trekker DG ned» under summen (Bjørn 17.12.2026, `orderDrag`).
 - **Gyldighet**: tilbudet gjelder 30 dager fra det sendes, men aldri lenger enn 14 dager før montering
   (`rules.quote`). Datoene for montering, åpning og demontering ligger på prosjektet. De er plassholdere i appen og
   skal komme fra prosjektet i OMS via API.

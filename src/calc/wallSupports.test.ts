@@ -133,3 +133,27 @@ describe('short modules (Byggeregler S3, S4 with V1, V10, D8)', () => {
     expect(on(v, 3)).toEqual(['2,3', '5,3']);
   });
 });
+
+describe('what a corner or T must weigh to hold (Byggeregel S5, Bjørn 17.12.2026)', () => {
+  // As much as the foot plate it stands in for: the legs' height × length × distance from the post, against the held
+  // wall's height × 1,5 m × 250 mm (half the plate 750 across the wall)
+  const island = { ...createVariant('A', { width: 8, depth: 6, type: 'island' }), noBeams: true };
+  const wall = (to: [number, number], top?: number): Wall => ({ ...inner('w2', [2, 3], to), ...(top ? { top } : {}) });
+  const long = inner('w1', [2, 3], [5, 3]);
+  const on = (v: Variant) => feet(v).filter((p) => p.endsWith(',3'));
+  it('a 250 leg is almost no support: the 3 m wall gets plates as if it stood alone', () => {
+    expect(on(withWalls(island, long, wall([2, 3.25])))).toEqual(on(withWalls(island, long)));
+  });
+  it('a 1 m leg at standard height holds; a 500 leg does not', () => {
+    expect(on(withWalls(island, long, wall([2, 4])))).toEqual(['5,3']);
+    expect(on(withWalls(island, long, wall([2, 3.5])))).toEqual(on(withWalls(island, long)));
+  });
+  it('a low wall 1090 holds only with a long enough leg; one 2 m high holds at 1 m (E5c)', () => {
+    expect(on(withWalls(island, long, wall([2, 4], 1090)))).toEqual(on(withWalls(island, long)));
+    expect(on(withWalls(island, long, wall([2, 4.5], 1090)))).toEqual(['5,3']);
+    expect(on(withWalls(island, long, wall([2, 4], 2040)))).toEqual(['5,3']);
+  });
+  it('a leg out both ways (cross) is a foot each way', () => {
+    expect(on(withWalls(island, long, inner('w2', [2, 2.75], [2, 3.25])))).toEqual(['5,3']);
+  });
+});

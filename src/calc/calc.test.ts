@@ -552,3 +552,13 @@ describe('gange til og fra standen (Bjørn 10.11.2026)', () => {
     expect(order.find((o) => o.id === 'gange-demontering')?.minutes).toBeUndefined();
   });
 });
+
+describe('whole kroner per line (prismodell § 5)', () => {
+  // A textile sold per m² in 0,1 m² gives øre: each line is rounded, so the quote's lines add up to its sum
+  const res = run(r2());
+  it('every line sum is whole kroner, and the quote lines add up to the sum', () => {
+    expect(lines(res).every((l) => Number.isInteger(l.sum))).toBe(true);
+    const shown = quoteLines(lines(res)).reduce((a, l) => a + l.sum, 0);
+    expect(shown).toBe(res.gross);
+  });
+});

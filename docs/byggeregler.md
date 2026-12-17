@@ -257,7 +257,17 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 3.11.2026 · kode `src/calc/supports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S5 Hva som holder.** Et hjørne, en T eller et kryss med en annen systemvegg (et rom holder veggene det står
   inntil), og en stolpe under en takdrager. En takdrager over en lav vegg holder ikke dens stolper (V23).
-  *Bjørn 1.11.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
+  Et hjørne eller en T holder bare når den hindrer veggen i å tippe begge veier, like godt som fotplaten den står i
+  stedet for (Bjørn 17.12.2026: det handler om tyngdepunkt). Fotplaten stikker 250 mm ut på hver side av senter (halve
+  750 på tvers), og veggen den bærer tipper om den kanten. Hver vegg som går ut fra stolpen (et ben) er en fot mot sin
+  side når den er minst like lang som det. Mot den andre siden holder bare benenes vekt igjen: summen over modulene av
+  høyde × lengde × avstand fra stolpen må være minst den holdte veggens høyde × 1,5 m × 0,25 m. 1,5 m er den delen av
+  veggen én støtte ved enden bærer (halve 3 m i S3), og aldri mer enn veggen rekker ut fra stolpen. Vekten regnes som
+  høyde × lengde, lik for systemvegg, lav vegg og gjerde (et gjerde er en systemvegg i praksis). Et ben som er holdt i
+  den andre enden (hjørne, T, takdrager) holder begge veier. Mot en 2540-vegg holder et ben på 1 m i standardhøyde,
+  1 m lav vegg 2040 og 1,5 m lav vegg 1090; ben på 250 og 500 holder ikke, et kryss holder alltid. Vaierne (S9)
+  regner fortsatt hvert hjørne og hver T som støtte (Bjørn 16.12.2026).
+  *Bjørn 1.11.2026, 17.12.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S6 Fire låste sider.** Med takdrager på får en strekning som er holdt i begge ender, og der endene henger sammen
   rundt en annen vei med vegger og takdragere (en lukket firkant), ingen plater. Det gjelder også vegger og dragere
   utenfor hele meter (V9, T15): en drager henger sammen med hver stolpe og dragerende som ligger på den, og en drager
@@ -762,7 +772,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   3540, 4040 og 4540 (X9); en ramme på 3040 mot en vegg hevet til 3080 står 40 under toppen. En stående 43TX lengre
   enn lengste stykke (5000) skjøtes som en skinne (X9), med 609 inni og ikke noe mer (stagene ved en skinneskjøt
   gjelder skinnene). En 92LTX i et høyt hjørne har lengdene til 43TX minus endelokkene og skjøtes butt mot butt (X7).
-  Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`).
+  Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`), både rammen og duken
+  på den: duken er det meste av arbeidet der oppe (17.12.2026).
   *Høydegrepet* (Bjørn 29.11.2026, med Disker og podier som mønster): en valgt tekstilvegg, på vegg og på fotplater, har
   et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned alltid i 500 på
   standardhøydene (2540, 3040, 3540 … 5040, Bjørn 5.12.2026), og med Fri eller Alt i 10 mm,
@@ -980,7 +991,9 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   **Hel duk over T** (Bjørn 9.12.2026): deler en T en tosidig vegg, går duken på siden bort fra T-en hel over begge
   rammene og stolpen, så veggen ikke ser delt ut. Den monteres som vanlig; bare gummilisten som er sydd på duken klippes
   40 mm oppe og nede der duken krysser stolpen og ikke treffer noe spor. Det er én duk med én trykkfil og én størrelse
-  på tilbudet og i arbeidsordren (på den første rammens flate, «hel over stolpe 194 med T2B»); rammene er som før.
+  i arbeidsordren (på den første rammens flate, «hel over stolpe 194 med T2B»); rammene er som før. På tilbudet står
+  duken under tilbudslinjen til rammen som bærer den, som en egen side: «Hel duk: 3960 × 2540 mm hel over T1B og T2B»
+  (Bjørn 17.12.2026: rammene er delt, duken er det ikke), aldri som en linje alene.
   Gjelder når dukene har samme fyll, motiv og høyde, og bare når grenen står på én side (ikke i et kryss). Ingen
   maksimal lengde: duker sys sammen til ønsket størrelse. Ligger flere T-er på samme side etter hverandre, går duken
   hel over alle.
