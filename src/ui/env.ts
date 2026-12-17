@@ -17,7 +17,7 @@ import { readHistory, withEntry, type HistoryEntry } from '../cost/history'
 import { soldAs } from '../domain/podiumStock'
 import type { PlacedObject, Point, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
-import { keepAside, KEYS, loadCostBasis, loadJson, loadJsonKept, readKept, saveCostBasis, saveJson, storedText } from '../persistence/storage'
+import { keepAside, KEYS, loadCostBasis, loadHistory, loadJsonKept, readKept, saveCostBasis, saveJson, storedText } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
 import { counterTextiles } from '../domain/textile/mounts'
 
@@ -47,7 +47,8 @@ export let rules: Rules = withInFrame(ownInFrame(loadJsonKept<Partial<InFramePar
 export let catalog = applyEdits(DEFAULT_CATALOG, edits)
 export let idx = indexCatalog(catalog)
 export let place = withPosts(placeContext(rules, catalog))
-/** The kostgrunnlag the cost engine runs on: a file loaded in this browser, else the example. */
+/** The kostgrunnlag the cost engine runs on: a file loaded in this browser, else the example. One that cannot be read
+ *  is kept and shown in the banner (persistence/storage.ts, ui/shell/StorageNotice.tsx). */
 export let costBasis: CostBasis = loadCostBasis() ?? EXAMPLE_BASIS
 /** The price items, with wall and takdrager costed from the kostgrunnlag. */
 export let pricing = pricingFrom(costBasis)
@@ -90,7 +91,7 @@ export function setCostBasis(b: CostBasis | null): boolean {
 }
 
 /** Saved versions of the kostgrunnlag, newest first (cost/history.ts). */
-export let costHistory: HistoryEntry[] = readHistory(loadJson<unknown>(KEYS.costHistory, []))
+export let costHistory: HistoryEntry[] = loadHistory(readHistory)
 
 const keepEntry = (e: HistoryEntry) => {
   costHistory = withEntry(costHistory, e)

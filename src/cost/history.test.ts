@@ -31,12 +31,12 @@ describe('kostgrunnlag history', () => {
 
   it('an edit saved as a new version makes the number the owner’s and keeps the rest', () => {
     const f = basisFields(B).find((x) => x.path === 'parametere.owned.interest')!;
-    const r = withValues(B, [{ field: f, value: 0.07, note: { status: 'Bjørn', kilde: 'Bank', dato: '2026-11-07' } }], { version: '2026-11 A', date: '2026-11-07', source: 'Bjørn' });
+    const r = withValues(B, [{ field: f, value: 0.07, note: { status: 'fastsatt', kilde: 'Bank', dato: '2026-11-07' } }], { version: '2026-11 A', date: '2026-11-07', source: 'Bjørn' });
     if (!r.ok) throw new Error(r.error);
     expect(r.basis.params.owned.interest).toBe(0.07);
     expect(r.basis.version).toBe('2026-11 A');
     const after = basisFields(r.basis).find((x) => x.path === f.path)!;
-    expect(after).toMatchObject({ own: true, status: 'Bjørn', source: 'Bank', value: 0.07 });
+    expect(after).toMatchObject({ own: true, status: 'fastsatt', source: 'Bank', value: 0.07 });
     expect(basisFields(r.basis).filter((x) => x.own).map((x) => x.path)).toEqual([f.path]);
     const e = entryFor(B, null, '2026-11 A', 'Ny rente', [{ field: f, value: 0.07 }], '2026-11-07T10:00:00Z');
     expect(e.changes).toEqual([{ path: f.path, label: f.label, unit: '%', old: f.value, new: 0.07 }]);

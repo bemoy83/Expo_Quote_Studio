@@ -5,7 +5,7 @@
 import { FOGA_PARTS, type PartKind } from '../foga/parts';
 import type { ItemDef } from './itemDefs';
 import { supplierList, type CostBasis } from './basis';
-import { boughtCost, cutMaterial, labourCost, ownedPerUse, priceAtDg, purchaseCost } from './model';
+import { boughtCost, cutMaterial, labourCost, loadedRate, ownedPerUse, priceAtDg, purchaseCost } from './model';
 import { OWN_SUPPLIER } from './own-list';
 import { supplierItem } from './prices';
 import { HANDLING_STEPS, type Time } from './time';
@@ -61,13 +61,13 @@ export interface CostedItem {
 /** How one row of an item's cost came about, with the numbers that were used. */
 export type TraceHow =
   /** Owned and rented out (rule 1): purchase today, lifetime, uses a year, interest, loss per use. */
-  | { kind: 'owned'; buy: number; lifetimeYears: number; usesPerYear: number; interest: number; lossPerUse: number }
+  | { kind: 'owned'; buy: number; lifetimeYears: number; usesPerYear: number; interest: number; lossPerUse: number; residual: number; upkeep: number; storage: number }
   /** Bought for the job (rule 3): purchase today and waste. */
   | { kind: 'bought'; buy: number; waste: number }
   /** Special cut (rule 2): purchase today, waste and the share used again. */
   | { kind: 'cut'; buy: number; waste: number; reuse: number }
   /** Labour (rule 4): person-minutes at the hourly cost for the basis year. */
-  | { kind: 'labour'; hourly: number; baseRate: number; baseYear: number; year: number };
+  | { kind: 'labour'; hourly: number; baseRate: number; baseYear: number; year: number; billableShare: number; fromWage: boolean };
 
 /** One row of the explanation: `qty` × `each` = `sum`, per unit of the item. */
 export interface TraceRow {
@@ -109,7 +109,7 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
   const recipe = `oppskrifter.${base.id}`;
   const owned = (buy: number, kind: PartKind): TraceHow => {
     const g = p.owned.groups[kind];
-    return { kind: 'owned', buy, lifetimeYears: g.lifetimeYears, usesPerYear: g.usesPerYear, interest: p.owned.interest, lossPerUse: p.owned.lossPerUse };
+    return { kind: 'owned', buy, lifetimeYears: g.lifetimeYears, usesPerYear: g.usesPerYear, interest: p.owned.interest, lossPerUse: p.owned.lossPerUse, residual: g.residual, upkeep: g.upkeep, storage: g.storage };
   };
   const ownedFrom = (kind: PartKind) => [`parametere.owned.groups.${kind}`, 'parametere.owned.interest', 'parametere.owned.lossPerUse', 'parametere.materialIndex'];
   const fogaList = supplierList(b, 'Foga');
@@ -154,7 +154,7 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
   }
   const material = rows.reduce((a, x) => a + x.sum, 0);
   const hourly = labourCost(60, year, p);
-  const labourHow: TraceHow = { kind: 'labour', hourly, baseRate: p.labour.baseRate, baseYear: p.labour.baseYear, year };
+  const labourHow: TraceHow = { kind: 'labour', hourly, baseRate: loadedRate(p), baseYear: p.labour.baseYear, year, billableShare: p.labour.billableShare, fromWage: p.labour.wage > 0 };
   const minutes = HANDLING_STEPS.reduce((a, s) => a + (base.time?.[s] ?? 0), 0);
   const cutMinutes = (r.cuts ?? 0) * p.cut.minutes;
   const labour = labourCost(minutes + cutMinutes, year, p);

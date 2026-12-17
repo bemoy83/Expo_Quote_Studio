@@ -17,6 +17,8 @@ import {
   priceAtDg,
   purchaseCost,
   specialCutCost,
+  loadedRate,
+  ownedPerYear,
 } from './model';
 import { DEFAULT_COST_PARAMS as P, ORDER_COSTS, type CostParams } from './params';
 import { supplierItem } from './prices';
@@ -66,6 +68,22 @@ describe('cost buckets', () => {
     const q = with_({ owned: { ...P.owned, interest: 0, lossPerUse: 0 } });
     expect(ownedPerUse(150, 'profile', q)).toBeCloseTo(150 / 14);
     expect(ownedPerUse(150, 'foot', q)).toBeCloseTo(150 / 25);
+  });
+  it('owned, as rental pricing: a cost a year with residual value, upkeep and storage, over the uses that year', () => {
+    const g = { ...P.owned.groups.profile, residual: 0.1, upkeep: 0.02, storage: 0.03 };
+    const q = with_({ owned: { ...P.owned, groups: { ...P.owned.groups, profile: g } } });
+    // (150 − 15) / 2 + 0,05 × (150 + 15) / 2 + 0,05 × 150 = 67,5 + 4,125 + 7,5
+    expect(ownedPerYear(150, 'profile', q)).toBeCloseTo(79.125);
+    expect(ownedPerUse(150, 'profile', q)).toBeCloseTo(79.125 / 7 + 1.5);
+    // Not set (0): the same as before the year's cost had them
+    expect(ownedPerYear(150, 'profile', P)).toBeCloseTo(75 + 3.75);
+  });
+  it('labour: the hourly cost built from the wage once it is set, else the rate as it is', () => {
+    expect(loadedRate(P)).toBe(391.4);
+    const l = { ...P.labour, wage: 250 };
+    // 250 × 1,12 × 1,141 + 250 × (0,02 + 0)
+    expect(loadedRate(with_({ labour: l }))).toBeCloseTo(250 * 1.12 * 1.141 + 5);
+    expect(hourlyCost(2022, with_({ labour: { ...l, billableShare: 0.8 } }))).toBeCloseTo((250 * 1.12 * 1.141 + 5) / 0.8);
   });
   it('labour: person-minutes at the indexed hourly cost, overtime only on its share', () => {
     expect(hourlyCost(2022, P)).toBeCloseTo(391.4);
