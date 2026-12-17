@@ -142,7 +142,8 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
       qty: q,
       unit: hit?.product.unit ?? 'stk',
       price: p.price,
-      sum: q * p.price,
+      // Whole kroner per line (a textile m² price × 0,1 m² gives øre), so the quote's lines add up to its sum
+      sum: Math.round(q * p.price),
       artnr,
       // A summed price is from OMS item prices, not a placeholder (the example price list is flagged in the kalkyle)
       placeholder: !hit || (p.strategy === 'fast' && !!hit.variant.placeholder),
