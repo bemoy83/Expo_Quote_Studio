@@ -17,6 +17,7 @@ import type { Layer } from '../../tools'
 import { linePx, sizePx, usePlanScale, type PlanScale } from '../planScale'
 import { printBand, printOffset, textileOffset, textileWidth, wallWidth } from '../planStyle'
 import { wallTextiles } from '../../../domain/textile/mounts'
+import { EPS_EXACT } from '../../../domain/geom';
 
 /** Chip size and its gap to what it marks, screen px. */
 const CHIP = 13
@@ -59,9 +60,9 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
   // Plates in a row on one wall with the same number: one chip at the middle of the row
   const rows: { wallId: string; side: 1 | -1; from: number; to: number; pos: number; layer: Layer; off: number }[] = []
   const row = (wallId: string, side: 1 | -1, from: number, to: number, pos: number, layer: Layer, off: number) => {
-    const r = rows.find((x) => x.wallId === wallId && x.side === side && x.pos === pos && (Math.abs(x.to - from) < 1e-9 || Math.abs(x.from - to) < 1e-9))
+    const r = rows.find((x) => x.wallId === wallId && x.side === side && x.pos === pos && (Math.abs(x.to - from) < EPS_EXACT || Math.abs(x.from - to) < EPS_EXACT))
     if (!r) rows.push({ wallId, side, from, to, pos, layer, off })
-    else if (Math.abs(r.to - from) < 1e-9) r.to = to
+    else if (Math.abs(r.to - from) < EPS_EXACT) r.to = to
     else r.from = from
   }
   const tangent = (wallId: string): Point | undefined => {

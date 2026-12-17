@@ -17,6 +17,7 @@ import { type PlanSelection } from './selection'
 import { DrawerHead } from './drawerParts'
 import { Hatched } from './Hatched'
 import { CUT_FOOT, cutRows } from '../cutList'
+import { EPS_EXACT } from '../../domain/geom'
 
 interface Props {
   v: Variant
@@ -127,7 +128,7 @@ function LaneDrawer({ v, lane, onSelect, onEdit, onClose }: Props & { lane: { i:
         <Button icon={RotateCw} onClick={() => move(rotateLane(v, lane))}>
           Snu banen (R)
         </Button>
-        <p className="panel-note">Kappes {fmt(len + 0.2, 2)} m fra rullen med 10 cm i hver ende{width < roll - 1e-9 ? `, og ${fmt(roll - width, 2)} m av bredden er svinn` : ''}.</p>
+        <p className="panel-note">Kappes {fmt(len + 0.2, 2)} m fra rullen med 10 cm i hver ende{width < roll - EPS_EXACT ? `, og ${fmt(roll - width, 2)} m av bredden er svinn` : ''}.</p>
       </div>
       <div className="wd-view">
         <LaneView t={t} roll={roll} />
@@ -181,12 +182,12 @@ function LaneView({ t, roll }: { t: FloorTile; roll: number }) {
   return (
     <svg className="wd-svg" viewBox={`${-pad} ${-pad} ${L + 2 * pad} ${roll + 2 * pad}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Bane ${fmt(L, 2)} m`}>
       <rect x={0} y={0} width={L} height={w} fill={color} />
-      {w < roll - 1e-9 && <Hatched x={0} y={w} width={L} height={roll - w} />}
+      {w < roll - EPS_EXACT && <Hatched x={0} y={w} width={L} height={roll - w} />}
       <text x={L / 2} y={w / 2} textAnchor="middle" dominantBaseline="middle" style={{ font: '600 0.2px var(--font-numeric)', fill: jointColor(color) }}>
         {fmt(L, 2)} m →
       </text>
       <text x={L / 2} y={roll + 0.28} textAnchor="middle" style={{ font: '500 0.15px var(--font-numeric)', fill: 'rgb(var(--ink-muted))' }}>
-        rull {fmt(roll, 2)} m{w < roll - 1e-9 ? ` · ${fmt(w, 2)} m lagt, resten svinn` : ''}
+        rull {fmt(roll, 2)} m{w < roll - EPS_EXACT ? ` · ${fmt(w, 2)} m lagt, resten svinn` : ''}
       </text>
     </svg>
   )

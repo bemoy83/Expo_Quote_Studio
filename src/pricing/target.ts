@@ -6,6 +6,7 @@
 // out on both sides. docs/prismodell.md.
 import type { PriceList } from '../cost/items';
 import type { Use } from './model';
+import { EPS_EXACT } from '../domain/geom';
 
 interface Targeted {
   sum: number;
@@ -63,5 +64,5 @@ export function dgTarget(lines: readonly Targeted[], list: PriceList, off = 0): 
  */
 export function orderDrag(standDg: number, order: number, sum: number, t: DgTarget | null): number | null {
   if (!t || t.below || order <= 0 || sum <= 0) return null;
-  return standDg < t.target && standDg + order / sum >= t.target - 1e-9 ? order : null;
+  return standDg < t.target && standDg + order / sum >= t.target - EPS_EXACT ? order : null;
 }

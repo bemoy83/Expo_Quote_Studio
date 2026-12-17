@@ -1,6 +1,6 @@
 import { MEASURES } from '../rules/measures';
 import type { Point, Side, Stand, Wall } from './types';
-import { EPS, r3 } from './geom';
+import { EPS, EPS_EXACT, r3 } from './geom';
 import { spanOf } from './wallProducts';
 
 export const pointKey = ([x, y]: Point): string => `${r3(x)},${r3(y)}`;
@@ -31,7 +31,7 @@ export function makeModule(a: Point, b: Point): Module {
 
 /** p lies on the axis-aligned segment a–b, its ends included. */
 export function onSpan(a: Point, b: Point, p: Point): boolean {
-  const e = 1e-6;
+  const e = EPS;
   return p[0] >= Math.min(a[0], b[0]) - e && p[0] <= Math.max(a[0], b[0]) + e && p[1] >= Math.min(a[1], b[1]) - e && p[1] <= Math.max(a[1], b[1]) + e;
 }
 
@@ -231,7 +231,7 @@ export function nearestEdge(stand: Stand, p: { x: number; y: number }, step = 1)
   // The nearest line: a step, or the stand's edge when that is nearer
   const on = (v: number, size: number) => {
     const r = Math.round(v / step) * step;
-    const c = r <= size + 1e-9 ? r : Math.floor(v / step) * step;
+    const c = r <= size + EPS_EXACT ? r : Math.floor(v / step) * step;
     return r3(size - v < Math.abs(v - c) ? size : c);
   };
   const hy = on(y, D);
@@ -244,7 +244,7 @@ export function nearestEdge(stand: Stand, p: { x: number; y: number }, step = 1)
 /** The grid cell [start, end] of `step` m that v lies in along a stand side of `size` m, clamped to the side: the grid
  *  starts at 0, and on a stand in half metres the last cell is the rest out to the edge (Byggeregel V14). */
 export function cellAt(v: number, size: number, step = 1): [number, number] {
-  const last = (Math.ceil(size / step - 1e-6) - 1) * step;
+  const last = (Math.ceil(size / step - EPS) - 1) * step;
   const lo = r3(Math.max(0, Math.min(last, Math.floor(v / step) * step)));
   return [lo, r3(Math.min(lo + step, size))];
 }
@@ -307,19 +307,19 @@ export function openSides(stand: Stand): Side[] {
  *  line too on a stand in half metres (Byggeregel V14). */
 export function onMetreLine(stand: Pick<Stand, 'width' | 'depth'>, p: Point, k: 0 | 1): boolean {
   const v = p[k];
-  return Math.abs(v - Math.round(v)) < 1e-6 || Math.abs(v - (k === 0 ? stand.width : stand.depth)) < 1e-6;
+  return Math.abs(v - Math.round(v)) < EPS || Math.abs(v - (k === 0 ? stand.width : stand.depth)) < EPS;
 }
 
 /** The end of a run grown in whole steps that stops short of the stand's edge `max`: the edge once the pointer `to` is
  *  past the middle of the rest, so in whole metres the half metre is the last step (Byggeregel V14). Any unit. */
 export function toEdge(end: number, to: number, max: number, step: number): number {
   const rest = max - end;
-  return rest > 1e-9 && rest < step - 1e-9 && to > end + rest / 2 ? max : end;
+  return rest > EPS_EXACT && rest < step - EPS_EXACT && to > end + rest / 2 ? max : end;
 }
 
 /** The cells of `step` m along a stand side of `size` m, from 0: the last is the rest out to the edge (Byggeregel V14). */
 export const cellsUpTo = (size: number, step = 1): [number, number][] =>
-  Array.from({ length: Math.max(0, Math.ceil(size / step - 1e-6)) }, (_, i) => cellAt(i * step, size, step));
+  Array.from({ length: Math.max(0, Math.ceil(size / step - EPS)) }, (_, i) => cellAt(i * step, size, step));
 
 /** The whole metres inside a stand side of `size` m, its ends left out: 1, 2, 3 on 3,5 and on 4 (the stand is in whole and
  *  half metres, Byggeregel V14). The plan's metre grid. */

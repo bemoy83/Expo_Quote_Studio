@@ -1,6 +1,7 @@
 // Display names and short texts shared by several screens.
 import type { KeyFigures } from '../calc/calc'
 import { count, fmt } from './format'
+import { EPS_EXACT } from '../domain/geom'
 
 /** The stand's size, width × depth, in whole and half metres with decimal comma: «3,5 × 2,5 m». */
 export const standSize = (s: { width: number; depth: number }) => `${fmt(s.width, 2)} × ${fmt(s.depth, 2)} m`
@@ -20,7 +21,7 @@ export function fromOrganiser(k: Pick<KeyFigures, 'organiserWallLm' | 'organiser
  *  '1 lm vegg · fra arrangør: 8 lm standvegg, 8 m takdrager'. Posts are part of the wall and the takdrager, never a
  *  separate item in text: only the picking list counts them. 'uten takdrager' only when there are none at all. */
 export function standScope(k: Pick<KeyFigures, 'wallLm' | 'organiserWallLm' | 'beamLm' | 'organiserBeamLm' | 'raisedLm'>) {
-  const some = (n: number) => n > 1e-9
+  const some = (n: number) => n > EPS_EXACT
   const ownBeam = k.beamLm - k.organiserBeamLm
   // A raise is the exhibitor's, also on the organiser's stand wall (Byggeregler V18, V22)
   const own = [`${fmt(k.wallLm - k.organiserWallLm, 2)} lm vegg`, ...(some(k.raisedLm ?? 0) ? [`${fmt(k.raisedLm!, 2)} lm hevet`] : []), ...(some(ownBeam) ? [`${fmt(ownBeam)} m takdrager`] : some(k.beamLm) ? [] : ['uten takdrager'])]

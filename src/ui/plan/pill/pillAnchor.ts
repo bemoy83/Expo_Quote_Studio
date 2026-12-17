@@ -8,6 +8,7 @@ import type { FloorTile, Point, Variant, Wall } from '../../../domain/types'
 import { isPerimeterWall } from '../../../domain/walls'
 import { counterDimSides, DIM_NEAR, DIM_TOTAL } from '../dims'
 import { awayFrom } from './pillPlace'
+import { EPS_EXACT } from '../../../domain/geom'
 
 export type PillDir = 'up' | 'down' | 'left' | 'right'
 
@@ -63,8 +64,8 @@ export function box(ps: Point[]) {
 export const over = (v: Variant, b: { x0: number; y0: number; x1: number; y1: number }): PillAnchor => ({
   ...b,
   tries: [
-    { dir: 'up', gap: b.y0 <= 1e-9 ? PILL_PAST_NAME : PILL_GAP },
-    { dir: 'down', gap: b.y1 >= v.stand.depth - 1e-9 ? PILL_PAST_NAME : PILL_GAP },
+    { dir: 'up', gap: b.y0 <= EPS_EXACT ? PILL_PAST_NAME : PILL_GAP },
+    { dir: 'down', gap: b.y1 >= v.stand.depth - EPS_EXACT ? PILL_PAST_NAME : PILL_GAP },
   ],
 })
 

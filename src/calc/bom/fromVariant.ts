@@ -15,6 +15,7 @@ import type { Rules } from '../../rules/rules';
 import type { CounterParts } from '../../foga/counter';
 import { moduleSpecOf } from '../../foga/plates';
 import type { BeamSpec, BomSizes, FogaStructure, ShelfSpec } from '../../foga/structure';
+import { EPS } from '../../domain/geom';
 
 export interface Derived {
   mods: BuiltModule[];
@@ -56,7 +57,7 @@ export function raisesOf(mods: readonly BuiltModule[], back: ReadonlyMap<BuiltMo
   const byLen = new Map<number, number>();
   for (const { raise: len } of raisedPostsIn(wallPosts(raised))) byLen.set(len, (byLen.get(len) ?? 0) + 1);
   return {
-    modules: raised.map((m) => ({ plate: m.raise!.ral, len: m.raise!.len, ...(Math.abs(m.cc - 1) > 1e-6 && { cc: Math.round(m.cc * 1000) }), ...(back.has(m) && { back: back.get(m) }) })),
+    modules: raised.map((m) => ({ plate: m.raise!.ral, len: m.raise!.len, ...(Math.abs(m.cc - 1) > EPS && { cc: Math.round(m.cc * 1000) }), ...(back.has(m) && { back: back.get(m) }) })),
     posts: [...byLen].sort(([a], [b]) => b - a).map(([len, qty]) => ({ len, qty })),
   };
 }

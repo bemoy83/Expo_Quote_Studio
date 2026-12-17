@@ -12,6 +12,7 @@ import { beamBody, PLAN_MARGIN } from '../planStyle'
 import { DIM_NEAR, DIM_TOTAL, FRONT_NAME_DROP, sideNameOffset, totalSides } from '../dims'
 import { BeamStroke, WireMark } from './BeamLayer'
 import { RasterPattern, TextileStroke } from './TextileLayer'
+import { EPS_EXACT } from '../../../domain/geom'
 
 /** Gap from the aisle's edges, row height and type sizes, screen px. */
 const PAD = 12
@@ -32,7 +33,7 @@ type Row =
 /** «X fra arrangør · Y tilvalg» when the organiser pays some takdragere, else the running metres. */
 function beamText(k: CalcResult['keyFigures']): string {
   const ours = k.beamLm - k.organiserBeamLm
-  if (k.organiserBeamLm) return `Takdrager · ${fmt(k.organiserBeamLm)} m fra arrangør${ours > 1e-9 ? ` · ${fmt(ours)} m tilvalg` : ''}`
+  if (k.organiserBeamLm) return `Takdrager · ${fmt(k.organiserBeamLm)} m fra arrangør${ours > EPS_EXACT ? ` · ${fmt(ours)} m tilvalg` : ''}`
   return `Takdrager · ${fmt(k.beamLm)} m`
 }
 
@@ -49,7 +50,7 @@ function legendBlocks(v: Variant, res: CalcResult, doc: boolean): { keys: Row[];
   const textiles = v.textiles.length
   if (textiles) keys.push({ kind: 'textile', text: `Tekstilvegg · ${textiles} stk` })
   if (v.foils.length) keys.push({ kind: 'print', text: 'Print og dekal' })
-  if (k.beamLm > 1e-9) keys.push({ kind: 'beam', text: beamText(k) })
+  if (k.beamLm > EPS_EXACT) keys.push({ kind: 'beam', text: beamText(k) })
   if (res.wires?.length) keys.push({ kind: 'wire', text: `Vaier fra tak · ${res.wires.length} stk` })
   return {
     keys: keys.length ? [{ kind: 'eyebrow', text: 'TEGNFORKLARING' }, ...keys] : [],
@@ -92,7 +93,7 @@ export function Legend({ v, res, doc }: { v: Variant; res: CalcResult; doc: bool
     const x0 = Math.max(left, x1 - width(rows))
     // Under the side name «Front · …» (Labels.tsx, about 1,2 m wide round the middle) when the column reaches it
     const top = x0 < W / 2 + 0.75 ? Math.max(below, D + sideNameOffset(sc, false) + FRONT_NAME_DROP + 0.1) : below
-    const fit = rows.slice(0, Math.max(0, Math.floor((bottom - top + 1e-9) / px(ROW))))
+    const fit = rows.slice(0, Math.max(0, Math.floor((bottom - top + EPS_EXACT) / px(ROW))))
     // A lone eyebrow at the end is dropped with its rows
     while (fit.length && fit[fit.length - 1].kind === 'eyebrow') fit.pop()
     return { rows: fit, x0, top: bottom - fit.length * px(ROW) }

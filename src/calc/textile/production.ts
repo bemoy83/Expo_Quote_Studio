@@ -14,7 +14,7 @@ import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { fabricsOf } from './across';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
-import { dirOf } from '../../domain/geom';
+import { dirOf, EPS_EXACT } from '../../domain/geom';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
@@ -122,7 +122,7 @@ function wallFixings(v: Variant, rules: Rules, r: TextileFrameRecipe, run: Texti
   const a = hold.forced.from ?? m.t0;
   const b = hold.forced.to ?? m.t1;
   const stops = { from: held.from || hold.forced.from !== undefined, to: held.to || hold.forced.to !== undefined };
-  const between = hold.fixings.map((f) => f.at).filter((x) => (hold.forced.from === undefined || x >= a - 1e-9) && (hold.forced.to === undefined || x <= b + 1e-9));
+  const between = hold.fixings.map((f) => f.at).filter((x) => (hold.forced.from === undefined || x >= a - EPS_EXACT) && (hold.forced.to === undefined || x <= b + EPS_EXACT));
   const chosen = new Set([...bestPosts(a, b, between, stops, r.wall.fixing.support), ...Object.values(hold.forced)]);
   const start = alongWall(m.wall, run.from);
   const fromRun = (u: number) => mm(Math.abs(u - start));

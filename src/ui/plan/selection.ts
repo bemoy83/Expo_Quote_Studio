@@ -12,6 +12,7 @@ import { freeTextiles, mountedOn, onCounterOf, wallTextiles } from '../../domain
 import { seenFaces } from '../../domain/textile/edit'
 import { doorBuilt, textileDoors, type DoorAt } from '../../domain/textile/door'
 import { roomById, type RoomAt } from '../../domain/areas'
+import { EPS } from '../../domain/geom'
 
 export interface PlanSelection {
   wallId?: string
@@ -149,7 +150,7 @@ export function chosen(v: Variant, sel: PlanSelection): Chosen | null {
   switch (k.kind) {
     case 'corner': {
       const at = sel.corner!
-      const here = (c: { at: Point }) => Math.abs(c.at[0] - at[0]) < 1e-6 && Math.abs(c.at[1] - at[1]) < 1e-6
+      const here = (c: { at: Point }) => Math.abs(c.at[0] - at[0]) < EPS && Math.abs(c.at[1] - at[1]) < EPS
       const free = freeCorners(v).find(here)
       return free ? { kind: 'freeCorner', corner: free } : null
     }

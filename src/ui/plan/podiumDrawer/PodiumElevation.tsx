@@ -26,6 +26,7 @@ import { plateColor } from '../../grunnlag'
 import { ElevationGrip, Handles, Print, type Edge } from '../drawerParts'
 import { TextileFace } from '../elevation'
 import { lightBands, type ElevationDecal, type ElevationFrame, type ElevationPart, type ElevationPrint } from './podiumView'
+import { EPS } from '../../../domain/geom'
 
 const R = RECIPES.counter
 const RAIL = railHeight(R.rail) / 1000
@@ -150,7 +151,7 @@ export function PodiumElevation({ parts: given, length, h: hTop, title, fill, ch
     const c = x(n)
     const x0 = Math.min(Math.max(c - POST / 2, 0), L - POST)
     // As high as the highest part it holds
-    const hi = Math.max(...parts.filter((p) => Math.abs(p.n0 - n) < 1e-6 || Math.abs(p.n1 - n) < 1e-6).map((p) => p.h))
+    const hi = Math.max(...parts.filter((p) => Math.abs(p.n0 - n) < EPS || Math.abs(p.n1 - n) < EPS).map((p) => p.h))
     return <rect key={`n${n}`} x={x0} y={yAt(outerHeight(hi))} width={POST} height={outerHeight(hi) / 1000} fill={ALU_POST} />
   }
   const chainTs = [0, ...nodes.slice(1, -1).map(x), L]

@@ -45,12 +45,12 @@ export function drawerSides(o: PlacedObject): DrawerSide[] {
     const d = [-n[1], n[0]]
     return (q[0] - p[0]) * d[0] + (q[1] - p[1]) * d[1] > 0 ? { from: p, to: q } : { from: q, to: p }
   })
-  const near = (a: Readonly<[number, number]>, b: Readonly<[number, number]>) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6
+  const near = (a: Readonly<[number, number]>, b: Readonly<[number, number]>) => Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS
   const len = (s: PodiumSide) => s.b - s.a
   const fronts = sides.map((_, i) => i).filter((i) => facingOf(facingOf_(sides[i])) === 'front')
   // The longest; of two as long, the one nearer the front of the stand
   const lowY = (i: number) => ends[i].from[1]
-  const first = fronts.length ? fronts.reduce((m, i) => (len(sides[i]) > len(sides[m]) || (len(sides[i]) === len(sides[m]) && lowY(i) > lowY(m) + 1e-6) ? i : m)) : 0
+  const first = fronts.length ? fronts.reduce((m, i) => (len(sides[i]) > len(sides[m]) || (len(sides[i]) === len(sides[m]) && lowY(i) > lowY(m) + EPS) ? i : m)) : 0
   const order: number[] = [first]
   const left = new Set(sides.map((_, i) => i).filter((i) => i !== first))
   while (left.size) {

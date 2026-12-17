@@ -4,6 +4,7 @@ import { FILL_NAME, textileRows } from '../../calc/textile/production'
 import { resolveGroup } from '../../catalog/groups'
 import { plateName } from '../grunnlag'
 import { fmt } from '../format'
+import { EPS_EXACT } from '../../domain/geom'
 
 export interface PickRow {
   key: string
@@ -69,7 +70,7 @@ export function pickRows(res: CalcResult): PickRow[] {
  * 1,4 m²": pieces as cut from the roll, with the end allowance. */
 function rollDetail(r: NonNullable<CalcResult['groups'][number]['lines'][number]['roll']>) {
   const pieces = r.pieces.map((x) => {
-    const how = x.parts.length > 1 ? ` delt på langs i ${x.parts.length} × ${fmt(x.parts[0], 1)} m${x.endToEnd ? ', lagt etter hverandre' : ''}` : x.parts[0] < r.width - 1e-9 ? ` kappet til ${fmt(x.parts[0], 1)} m bredde` : ''
+    const how = x.parts.length > 1 ? ` delt på langs i ${x.parts.length} × ${fmt(x.parts[0], 1)} m${x.endToEnd ? ', lagt etter hverandre' : ''}` : x.parts[0] < r.width - EPS_EXACT ? ` kappet til ${fmt(x.parts[0], 1)} m bredde` : ''
     return `${x.qty} × ${fmt(x.length, 1)} m${how}`
   })
   return [...pieces, `svinn ${fmt(r.waste, 1)} m²`].join(' · ')

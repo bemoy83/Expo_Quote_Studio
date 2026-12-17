@@ -14,6 +14,7 @@ import { EM, textPx } from './planScale'
 import { current, useGrunnlag } from '../grunnlag'
 import { Print } from './drawerParts'
 import type { RaisedFelt } from './raiseDrawing'
+import { EPS } from '../../domain/geom'
 
 /** System wall posts with their feet, at each x. */
 /** One plate of the wall drawing from `at` along the wall, `cc` long: the plate between its posts and the top and bottom
@@ -78,7 +79,7 @@ export function Posts({ xs, H, plated = [] }: { xs: number[]; H: number; plated?
   const { rules } = useGrunnlag()
   const { post, feet } = rules.wall
   const plate = RECIPES.wall.support.foot
-  const on = (x: number) => plated.some((p) => Math.abs(p - x) < 1e-6)
+  const on = (x: number) => plated.some((p) => Math.abs(p - x) < EPS)
   return (
     <>
       {xs.map((x) => (

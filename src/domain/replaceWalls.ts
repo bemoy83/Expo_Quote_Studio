@@ -5,7 +5,7 @@ import type { Door, Opening, Point, Variant, Wall } from './types';
 import { spanOn } from './doorList';
 import { defaultSwing } from './walls';
 import { mountedOn, mountOf } from './textile/mounts';
-import { dot, EPS_EXACT, r3 } from './geom';
+import { dot, EPS, EPS_EXACT, r3 } from './geom';
 
 /** The module of `w` that starts `t` metres along it, or the one t lies in. */
 const moduleOn = (w: Wall, t: number) => moduleFrom(w, t) ?? moduleAt(w, t + 1e-3);
@@ -59,7 +59,7 @@ export interface PlacedOpening {
 }
 
 /** A start off the whole metres, m (Byggeregel D8). */
-const offMetre = (t: number) => Math.abs(t - Math.round(t)) > 1e-6;
+const offMetre = (t: number) => Math.abs(t - Math.round(t)) > EPS;
 
 /**
  * Where the doors and curtains on a wall start, when one of them is off the whole metres (Byggeregel D8): the wall's

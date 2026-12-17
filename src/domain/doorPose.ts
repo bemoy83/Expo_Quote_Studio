@@ -3,7 +3,7 @@
 // stored differently and built of different parts, but they lie in the plan the same way: an opening from one jamb to
 // the other, a leaf hung on one of them, swinging to one side. Each makes a DoorPose; aiming, the swing area, the plan
 // mark and the preview read only the pose, so the two doors behave and look the same.
-import { dirOf, dot, lengthOf } from './geom';
+import { dirOf, dot, EPS_EXACT, lengthOf } from './geom';
 import type { Point } from './types';
 
 /** Pointer at least this far from the wall's centre line, m, before it turns the door (a plain click keeps the default). */
@@ -62,5 +62,5 @@ export function inSwingArea(a: Point, b: Point, q: { x: number; y: number }, rea
   const d = dirOf({ from: a, to: b });
   const along = (q.x - a[0]) * d[0] + (q.y - a[1]) * d[1];
   const across = (q.x - a[0]) * -d[1] + (q.y - a[1]) * d[0];
-  return along >= -1e-9 && along <= L + 1e-9 && Math.abs(across) <= reach;
+  return along >= -EPS_EXACT && along <= L + EPS_EXACT && Math.abs(across) <= reach;
 }

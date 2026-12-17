@@ -2,6 +2,7 @@
 // how long it is cut and which lanes in the plan it becomes, and how.
 import { type RollPiece } from '../domain/floor/lanes'
 import { fmt } from './format'
+import { EPS_EXACT } from '../domain/geom'
 
 export interface CutRow {
   /** «Kapp 3,7 m av rullen» */
@@ -20,8 +21,8 @@ export function cutRows(pieces: readonly RollPiece[], roll: number): CutRow[] {
     const what = x.endToEnd
       ? `Deles på langs i to halve à ${m(roll / 2)}, som legges etter hverandre som ${lanes}: ${m(ls[0].length)} + ${m(ls[1].length)}.`
       : x.split
-        ? `Deles på langs i to à ${m(roll / 2)}: ${ls.map((l) => `bane ${l.n} ${m(l.length)}`).join(' og ')}${ls.some((l) => l.width < roll / 2 - 1e-9) ? ', kappet til bredden' : ''}.`
-        : ls[0].width < roll - 1e-9
+        ? `Deles på langs i to à ${m(roll / 2)}: ${ls.map((l) => `bane ${l.n} ${m(l.length)}`).join(' og ')}${ls.some((l) => l.width < roll / 2 - EPS_EXACT) ? ', kappet til bredden' : ''}.`
+        : ls[0].width < roll - EPS_EXACT
           ? `Blir ${lanes}, ${m(ls[0].length)} lang. Kappes til ${m(ls[0].width)} bredde, ${m(roll - ls[0].width)} av bredden er svinn.`
           : `Blir ${lanes}, ${m(ls[0].length)} lang i full bredde.`
     return { cut: `Kapp ${m(x.length)} av rullen`, what }

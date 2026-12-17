@@ -50,4 +50,4 @@ export function distToSegment(p: { x: number; y: number }, a: Point, b: Point): 
 
 /** Whether every point stands on the stand (its edge counts), plan m: what a line may stand on, whatever it is. */
 export const onStand = (stand: { width: number; depth: number }, ...ps: readonly (readonly [number, number])[]): boolean =>
-  ps.every((p) => p[0] >= -1e-6 && p[1] >= -1e-6 && p[0] <= stand.width + 1e-6 && p[1] <= stand.depth + 1e-6);
+  ps.every((p) => p[0] >= -EPS && p[1] >= -EPS && p[0] <= stand.width + EPS && p[1] <= stand.depth + EPS);

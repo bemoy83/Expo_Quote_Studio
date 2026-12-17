@@ -17,6 +17,7 @@ import { counterTextiles, freeTextiles, onCounterOf, wallTextiles } from './text
 import { frameRect } from './textile/free';
 import { isPodium } from './types';
 import type { ObjectId } from './ids';
+import { EPS, EPS_EXACT } from './geom';
 
 export interface Box {
   x0: number;
@@ -135,7 +136,7 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
   // A takdrager's own post standing free (94 with its foot, T12): outside the wall boxes it is in the way too
   for (const [x, y] of ctx.posts?.(v) ?? []) {
     const p = { x0: x - half, y0: y - half, x1: x + half, y1: y + half };
-    if (!out.some((r) => r.kind === 'wall' && p.x0 >= r.x0 - 1e-9 && p.x1 <= r.x1 + 1e-9 && p.y0 >= r.y0 - 1e-9 && p.y1 <= r.y1 + 1e-9)) out.push({ ...p, kind: 'post' });
+    if (!out.some((r) => r.kind === 'wall' && p.x0 >= r.x0 - EPS_EXACT && p.x1 <= r.x1 + EPS_EXACT && p.y0 >= r.y0 - EPS_EXACT && p.y1 <= r.y1 + EPS_EXACT)) out.push({ ...p, kind: 'post' });
   }
   const self = skipId !== undefined ? v.objects.find((o) => o.id === skipId) : undefined;
   // Furniture stands on the floor, not on a foot plate (F2); a counter stands over one on inserts (K23)
@@ -150,7 +151,7 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
 
 /** How much of `o` may overlap what it stands by, m: furniture GAP; a counter of Disker og podier none, its outer faces
  *  are its real size (Byggeregel K10, Bjørn 16.11.2026: never into a wall). */
-export const gapOf = (o: Pick<PlacedObject, 'sections'>) => (o.sections?.length ? 1e-6 : GAP);
+export const gapOf = (o: Pick<PlacedObject, 'sections'>) => (o.sections?.length ? EPS : GAP);
 
 /** The first of `others` any of `boxes` hits, overlapping more than `gap`. */
 export function hitsAny(boxes: Omit<Box, 'kind'>[], others: Box[], gap = GAP): Box | null {
@@ -173,7 +174,7 @@ export function furnitureOnPlates(v: Variant, ctx: Pick<PlaceContext, 'footprint
 export function framesInObjects(v: Variant, ctx: Pick<PlaceContext, 'footprint' | 'rules'>): string[] {
   const objects: Box[] = v.objects.flatMap((o) => objectBoxes(ctx, o).map((b) => ({ ...b, kind: 'object' as const, id: o.id })));
   if (!objects.length) return [];
-  return freeTextiles(v).flatMap((t) => (hits(frameRect(t, ctx.rules), objects, 1e-6) ? [t.id] : []));
+  return freeTextiles(v).flatMap((t) => (hits(frameRect(t, ctx.rules), objects, EPS) ? [t.id] : []));
 }
 
 export function hits(box: Omit<Box, 'kind'>, others: Box[], gap = GAP): Box | null {
@@ -204,7 +205,7 @@ export function counterSpot<T extends PlacedObject>(v: Variant, o: T, f: Footpri
   const inside = (n: number, half: number, size: number) => Math.max(half, Math.min(size - half, n));
   const grid = (n: number, half: number) => r6n(Math.round((n - half + face) / NODE_GRID) * NODE_GRID + half - face);
   const axis = (n: number, half: number, size: number, edges: number[], room: (n: number) => boolean) => {
-    const near = edges.flatMap((e) => [e + half, e - half]).filter((c) => Math.abs(c - n) <= COUNTER_SNAP + 1e-9 && c >= half - 1e-9 && c <= size - half + 1e-9);
+    const near = edges.flatMap((e) => [e + half, e - half]).filter((c) => Math.abs(c - n) <= COUNTER_SNAP + EPS_EXACT && c >= half - EPS_EXACT && c <= size - half + EPS_EXACT);
     near.sort((a, b) => Math.abs(a - n) - Math.abs(b - n));
     return r6n(near.find(room) ?? inside(grid(n, half), half, size));
   };
@@ -223,7 +224,7 @@ function clampInto(v: Variant, o: PlacedObject, f: Footprint, ctx?: PlaceContext
   // On the 5 cm grid, never rounded out past the edge (a 1020 counter at the edge: 5,49 is 5,45, not 5,50)
   const r = (n: number, lo: number, hi: number) => {
     const q = Math.round(Math.max(lo, Math.min(hi, n)) * 20) / 20;
-    return q > hi + 1e-9 ? Math.floor(hi * 20) / 20 : q < lo - 1e-9 ? Math.ceil(lo * 20) / 20 : q;
+    return q > hi + EPS_EXACT ? Math.floor(hi * 20) / 20 : q < lo - EPS_EXACT ? Math.ceil(lo * 20) / 20 : q;
   };
   return { ...o, x: r(o.x, hw, v.stand.width - hw), y: r(o.y, hd, v.stand.depth - hd) };
 }
@@ -239,7 +240,7 @@ export function findSpot(v: Variant, ctx: PlaceContext, o: PlacedObject, radius:
   const free = (q: PlacedObject) => !hitsAny(boxes.map((b) => shifted(b, q.x - o.x, q.y - o.y)), bl, gapOf(o));
   const start = clampInto(v, o, f, ctx);
   if (free(start)) return start;
-  for (let r = 0.05; r <= radius + 1e-9; r += 0.05) {
+  for (let r = 0.05; r <= radius + EPS_EXACT; r += 0.05) {
     let best: PlacedObject | null = null;
     let bd = Infinity;
     for (let k = 0; k < 24; k++) {
@@ -311,7 +312,7 @@ function moveSet(v: Variant, ctx: PlaceContext, self: PlacedObject, dx: number, 
   if (!Number.isFinite(u.x0)) return v;
   const step = (n: number, lo: number, hi: number) => {
     const q = Math.round(Math.max(lo, Math.min(hi, n)) * 20) / 20;
-    return q > hi + 1e-9 ? Math.floor(hi * 20) / 20 : q < lo - 1e-9 ? Math.ceil(lo * 20) / 20 : q;
+    return q > hi + EPS_EXACT ? Math.floor(hi * 20) / 20 : q < lo - EPS_EXACT ? Math.ceil(lo * 20) / 20 : q;
   };
   const mx = step(dx, -u.x0, v.stand.width - u.x1);
   const my = step(dy, -u.y0, v.stand.depth - u.y1);
@@ -330,10 +331,10 @@ const setBlocked = (v: Variant, ctx: PlaceContext, set: string) =>
 function setSpot(v: Variant, ctx: PlaceContext, set: string, radius: number): [number, number] | null {
   const members = v.objects.filter((o) => o.set === set);
   const u = union(members.flatMap((m) => objectBoxes(ctx, m)));
-  const inside = (dx: number, dy: number) => u.x0 + dx >= -1e-9 && u.y0 + dy >= -1e-9 && u.x1 + dx <= v.stand.width + 1e-9 && u.y1 + dy <= v.stand.depth + 1e-9;
+  const inside = (dx: number, dy: number) => u.x0 + dx >= -EPS_EXACT && u.y0 + dy >= -EPS_EXACT && u.x1 + dx <= v.stand.width + EPS_EXACT && u.y1 + dy <= v.stand.depth + EPS_EXACT;
   const free = (dx: number, dy: number) => inside(dx, dy) && !setBlocked(shiftSet(v, set, dx, dy), ctx, set);
   if (free(0, 0)) return [0, 0];
-  for (let r = 0.05; r <= radius + 1e-9; r += 0.05) {
+  for (let r = 0.05; r <= radius + EPS_EXACT; r += 0.05) {
     for (let k = 0; k < 24; k++) {
       const t = (k / 24) * Math.PI * 2;
       const dx = Math.round(Math.cos(t) * r * 20) / 20;
@@ -386,7 +387,7 @@ export function nearSet(v: Variant, ctx: PlaceContext, id: ObjectId): PlacedObje
   for (const x of v.objects) {
     if (!x.set || x.id === id) continue;
     const d = Math.min(...objectBoxes(ctx, x).flatMap((b) => mine.map((m) => gap(m, b))));
-    if (d <= JOIN + 1e-9 && (!best || d < best.d)) best = { o: x, d };
+    if (d <= JOIN + EPS_EXACT && (!best || d < best.d)) best = { o: x, d };
   }
   return best?.o;
 }
@@ -513,7 +514,7 @@ function rotateSet(v: Variant, ctx: PlaceContext, set: string, by: number): Vari
 }
 
 /** The footprint is no wider or deeper than the stand. */
-const fitsStand = (v: Variant, b: Omit<Box, 'kind'>) => b.x1 - b.x0 <= v.stand.width + 1e-9 && b.y1 - b.y0 <= v.stand.depth + 1e-9;
+const fitsStand = (v: Variant, b: Omit<Box, 'kind'>) => b.x1 - b.x0 <= v.stand.width + EPS_EXACT && b.y1 - b.y0 <= v.stand.depth + EPS_EXACT;
 
 /** Colour of a counter's plates in stock (Byggeregel K6). */
 export const COUNTER_STOCK_RAL = RECIPES.counter.stock.ral;

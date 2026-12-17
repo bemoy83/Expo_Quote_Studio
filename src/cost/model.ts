@@ -15,6 +15,7 @@
 import { FOGA_PARTS, type PartKind } from '../foga/parts';
 import type { CostParams, IndexSeries } from './params';
 import { supplierItem, type SupplierList } from './prices';
+import { EPS_EXACT } from '../domain/geom';
 
 /** Growth from the end of `from` to `to`: the product of every year's change after `from` up to and incl. `to`.
  *  A year missing from the series counts as no change. */
@@ -115,7 +116,7 @@ export const heightExtra = (minutes: number, h: CostParams['height']) => minutes
 
 /** 6 Height: the lift's hours for an order: the minutes of the work above the limit, already slowed by the factor (the
  *  lift stands as long as the montør works from it), rounded up to whole hours once per order (Bjørn 27.11.2026). */
-export const liftHours = (minutes: number) => (minutes > 0 ? Math.ceil(minutes / 60 - 1e-9) : 0);
+export const liftHours = (minutes: number) => (minutes > 0 ? Math.ceil(minutes / 60 - EPS_EXACT) : 0);
 
 /** Indirect cost on top of a direct cost: its own line in the kalkyle. */
 export const indirectCost = (direct: number, p: CostParams) => direct * p.indirect;

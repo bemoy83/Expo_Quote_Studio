@@ -53,6 +53,7 @@ import type { Drag, P } from './pointer/types'
 import { onCounterOf, wallTextiles } from '../../domain/textile/mounts'
 import { runLength } from '../../domain/textile/free'
 import { feilTekst } from '../feilTekster'
+import { EPS } from '../../domain/geom';
 
 /** The symbol's width a hatched invalid target or a measure pill goes by. */
 export type Width = 'wall' | 'beam' | 'textile' | 'print'
@@ -130,8 +131,8 @@ function newModules(built: readonly BuiltModule[], a: Point, b: Point, product?:
 
 /** How a stroke is laid (Byggeregel V1): «3 moduler», or with a shorter one «2 × 1000 + 750». */
 function moduleSplit(mods: Module[], span: number): string {
-  const whole = mods.filter((m) => m.cc > span - 1e-6).length
-  const rest = mods.filter((m) => m.cc <= span - 1e-6).map((m) => mm(m.cc))
+  const whole = mods.filter((m) => m.cc > span - EPS).length
+  const rest = mods.filter((m) => m.cc <= span - EPS).map((m) => mm(m.cc))
   if (!rest.length) return `${whole} ${whole === 1 ? 'modul' : 'moduler'}`
   return [whole > 1 ? `${whole} × ${mm(span)}` : whole ? mm(span) : '', ...rest].filter(Boolean).join(' + ')
 }

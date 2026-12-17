@@ -8,6 +8,7 @@ import type { InFrameParams } from '../../rules/rules';
 import { endSeats } from '../../foga/couplings';
 import { nodeReach } from '../../foga/nodes';
 import type { PerEnd } from '../../domain/ends';
+import { EPS_EXACT } from '../../domain/geom';
 
 export type { FrameParts };
 
@@ -90,9 +91,9 @@ export function printFileName(customer: string, pos: string, p: Pick<PrintSize, 
  * pair: equal pairs, standard and splice piece in turn.
  */
 export function splitRail(len: number, max: number, standard: readonly number[] = RECIPES.textileFrame.standard, minSplice: number = shortestSplice()): number[] {
-  if (len <= max + 1e-9) return [len];
+  if (len <= max + EPS_EXACT) return [len];
   const longest = Math.max(...standard.filter((x) => x <= max));
-  const pairs = Math.max(1, Math.ceil(len / (longest + max) - 1e-9));
+  const pairs = Math.max(1, Math.ceil(len / (longest + max) - EPS_EXACT));
   const pair = len / pairs;
   const fits = (x: number) => x <= max && pair - x >= minSplice && pair - x <= max;
   const both = [...standard].filter((x) => fits(x) && standard.includes(Math.round(pair - x))).sort((a, b) => b - a)[0];
@@ -123,7 +124,7 @@ export function bracePoints(len: number, splices: readonly number[], maxBrace: n
   const out: number[] = [];
   for (let i = 0; i < posts.length - 1; i++) {
     const [a, b] = [posts[i], posts[i + 1]];
-    const n = Math.max(0, Math.ceil((b - a) / maxBrace - 1e-9) - 1);
+    const n = Math.max(0, Math.ceil((b - a) / maxBrace - EPS_EXACT) - 1);
     for (let k = 1; k <= n; k++) out.push(Math.round(a + ((b - a) * k) / (n + 1)));
     if (i + 1 < posts.length - 1) out.push(b);
   }

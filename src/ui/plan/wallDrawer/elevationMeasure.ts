@@ -9,6 +9,7 @@ import { textileHeight } from '../../../domain/textile/inFrame'
 import type { Foil, Shelf, TextileWall, Wall } from '../../../domain/types'
 import type { Rules } from '../../../rules/rules'
 import { textPx } from '../planScale'
+import { EPS } from '../../../domain/geom'
 
 /** A textile frame or a print on the face, as drawn: x from left to right, heights above the floor, m. */
 export interface ElevationItem {
@@ -154,7 +155,7 @@ export function leaders(items: ElevationItem[], H: number, u: number, raised = f
       // Text from just right of the line, about 0,6 em a letter
       const text = it.label ?? LABEL[it.kind]
       const width = (textPx(text, LEADER_FONT) + 8) * u
-      const under = raised && it.top <= H + 1e-6
+      const under = raised && it.top <= H + EPS
       const row = ends[under ? 'under' : 'over']
       let level = 0
       while (row[level] !== undefined && row[level] > x) level++
