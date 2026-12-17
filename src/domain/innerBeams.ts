@@ -1,12 +1,13 @@
 // Editing innvendige takdragere: drawn straight inside the stand in whole and half metres, never along a wall or on top
 // of another beam. Layout, posts, hooks and foot plates: calc/beams/innerBeams.ts.
 // Byggeregel T8 (docs/byggeregler.md).
-import { movedEnd, type RunEnd } from './grips';
+import { movedEnd } from './grips';
 import { nextId } from './ids';
 import { modulesAlong, onMetreLine, uncoveredRuns } from './grid';
 import type { InnerBeam, Point, Stand, Variant } from './types';
 import { builtModules } from './walls';
 import { r3 } from './geom';
+import type { End } from './ends';
 
 /** A straight run the brush refuses to lie along: a standard beam (from the calc). */
 export interface Run {
@@ -113,7 +114,7 @@ export function shiftInnerBeam(v: Variant, id: string, offset: number, standard:
  * half metres with Shift or «Fin». Null when it cannot: shorter than a half metre, outside the stand, along a wall or
  * on another beam.
  */
-export function stretchInnerBeam(v: Variant, id: string, end: RunEnd, d: number, standard: readonly Run[]): Variant | null {
+export function stretchInnerBeam(v: Variant, id: string, end: End, d: number, standard: readonly Run[]): Variant | null {
   const x = v.innerBeams?.find((y) => y.id === id);
   if (!x) return null;
   if (!d) return v;

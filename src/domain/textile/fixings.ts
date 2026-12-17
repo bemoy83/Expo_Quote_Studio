@@ -12,6 +12,7 @@ import { builtModules } from '../walls';
 import { STANDARD_STEP, standardFrames } from './limits';
 import { MOUNT_INSET } from './mounts';
 import { r3 } from '../geom';
+import type { End, PerEnd } from '../ends';
 
 const EPS = 1e-6;
 
@@ -41,7 +42,7 @@ export function wallPosts(v: Variant, w: Wall): number[] {
  * standing at that end in line, or leaving it toward the face, is in the way; one leaving it away from the face is not
  * (the frame passes in front of it), nor is nothing.
  */
-export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: 'from' | 'to'): boolean {
+export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: End): boolean {
   const p = w[end];
   const n = faceNormal(w, s);
   const [dx, dy] = wallDirection(w);
@@ -71,7 +72,7 @@ export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: 'from' | 'to'):
  * standing across its way. How far it reaches past the post decides its support, not whether it may stand (Bjørn
  * 29.11.2026: past 1 m it gets a foot plate, as a free end does).
  */
-export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: 'from' | 'to'): number {
+export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: End): number {
   if (endBlocks(v, w, s, end)) return 0;
   const [dx, dy] = wallDirection(w);
   const out = end === 'to' ? 1 : -1;
@@ -136,7 +137,7 @@ export interface Fixing {
  * no solution designed yet), the coupling is a placeholder until one is chosen. A 92LTX corner end (`held`)
  * has no 43TX upright; it counts as a support itself (X2), so its posts are not counted.
  */
-export function fixingPosts(posts: readonly number[], f0: number, f1: number, rules: Rules, held: { from: boolean; to: boolean } = { from: false, to: false }): Fixing[] {
+export function fixingPosts(posts: readonly number[], f0: number, f1: number, rules: Rules, held: PerEnd<boolean> = { from: false, to: false }): Fixing[] {
   const half = rules.wall.post / 2;
   const prof = rules.textile.depth;
   const w = RECIPES.textileFrame.wall;
@@ -175,7 +176,7 @@ export interface FrameHold {
  * part past the end stands as a free end out from its outermost post does (S4, X8: up to 1 m by itself, then feet by
  * the foot plate rule, flush with the frame's end). At least two supports in all, a 92LTX counting as one.
  */
-export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: number, held: { from: boolean; to: boolean } = { from: false, to: false }): FrameHold {
+export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: number, held: PerEnd<boolean> = { from: false, to: false }): FrameHold {
   const posts = wallPosts(v, w);
   const fixings = fixingPosts(posts, f0, f1, rules, held);
   const f = textileFrameOf(rules.textile.inFrame).feet;
@@ -188,7 +189,7 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
   let problem: string | null = null;
   if (!fixings.length) return { fixings, feet, foot, forced, problem: 'Tekstilveggen når ikke over noen stolpe på veggen' };
   // Past each end of the wall: out from the outermost post, as a free end out from a corner
-  const past = (end: 'from' | 'to') => {
+  const past = (end: End) => {
     const p = end === 'to' ? fixings[fixings.length - 1].at : fixings[0].at;
     const len = (end === 'to' ? f1 - p : p - f0) * 1000;
     const beyond = end === 'to' ? f1 > L + EPS : f0 < -EPS;
@@ -233,7 +234,7 @@ export function supportsNeeded(rules: Rules, len: number): number {
  * rule (X2): at least `min` (supportsNeeded) with a 92LTX corner counting as one, none more than `maxGap` apart, and a
  * free end no more than `maxEnd` past the outermost one.
  */
-export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: { from: boolean; to: boolean } = { from: false, to: false }, min = RECIPES.textileFrame.wall.fixing.support.min): string | null {
+export function fixingProblem(fixings: readonly Fixing[], f0: number, f1: number, held: PerEnd<boolean> = { from: false, to: false }, min = RECIPES.textileFrame.wall.fixing.support.min): string | null {
   const rule = RECIPES.textileFrame.wall.fixing.support;
   const all = [...(held.from ? [f0] : []), ...fixings.map((x) => x.at), ...(held.to ? [f1] : [])].sort((a, b) => a - b);
   if (all.length < min) return 'Tekstilveggen når ikke over nok stolper til å festes';

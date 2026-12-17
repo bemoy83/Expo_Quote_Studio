@@ -2,8 +2,7 @@
 // where it may stand and its steps). One entry per kind of line: where its run is, which ends have grips, its fine
 // step, whether Fri applies, how a drag of an end is checked and stored, and its hint. dragEndGrip (grips.ts) is the
 // one drag for them all. To give a new kind of line end grips: add it here.
-import type { Point, Variant } from '../../domain/types'
-import type { RunEnd } from '../../domain/grips'
+import type { Variant } from '../../domain/types'
 import { stretchWall, wallGripEnds } from '../../domain/wallEnds'
 import { stretchInnerBeam } from '../../domain/innerBeams'
 import { BEAM_UNIT, TEXTILE_UNIT } from '../../domain/runDraw'
@@ -14,19 +13,20 @@ import { freeTextiles } from '../../domain/textile/mounts'
 import { stretchFrame } from '../../domain/textile/inFrame'
 import type { TextileStep } from '../../domain/textile/limits'
 import { rules } from '../env'
+import type { End, Segment } from '../../domain/ends'
 
 /** A kind of line with end grips. */
 export interface LineEnds {
   /** Its run, from–to, plan m; undefined when gone. */
-  run(v: Variant, id: string): { from: Point; to: Point } | undefined
+  run(v: Variant, id: string): Segment | undefined
   /** The ends that have grips. */
-  ends(v: Variant, id: string): RunEnd[]
+  ends(v: Variant, id: string): End[]
   /** Its step with Shift or Fin (whole metres without), m. */
   fine: number
   /** Whether Fri (Alt) drags it in free length. */
   free: boolean
   /** The sketch with end `end` moved `d` m along the run (out when d > 0), or why not ('' or null: the kind's own no). */
-  stretch(v: Variant, id: string, end: RunEnd, d: number, how: TextileStep): Variant | { error: string } | null
+  stretch(v: Variant, id: string, end: End, d: number, how: TextileStep): Variant | { error: string } | null
   /** Why not, when the stretch says no without a reason. */
   no: string
   /** The hint on its end grip. */
@@ -36,7 +36,7 @@ export interface LineEnds {
 /** How a textile wall's end steps (Byggeregel X9, Bjørn 29.11.2026). */
 const TEXTILE_STEPS = 'hele meter, Shift eller Fin standardlengder, Alt eller Fri fri lengde'
 
-const both = (): RunEnd[] => ['from', 'to']
+const both = (): End[] => ['from', 'to']
 
 /** The beams standing whole on standard lengths, once per sketch (a drag tries many steps). */
 const standard = new WeakMap<Variant, ReturnType<typeof standardRuns>>()

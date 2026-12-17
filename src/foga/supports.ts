@@ -5,7 +5,8 @@
 // Byggeregler S3, S4, X8 (docs/byggeregler.md).
 import { minLength, type SupportRule } from './recipes';
 
-/** Whether each end of a run is held already: a corner, T or cross, or a takdrager. */
+/** Whether each end of a run is held already: a corner, T or cross, or a takdrager. The same shape as
+ *  `PerEnd<boolean>` (domain/ends.ts), written out because foga sits below domain. */
 export type Ends = { from: boolean; to: boolean };
 
 /** The fewest supports a run of `len` mm needs, its held ends (corner, T, beam) not counted. */

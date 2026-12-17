@@ -8,6 +8,7 @@ import { fullTextileHeight, updateTextile } from './inFrame';
 import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
 import { doorAtPoint } from './door';
 import { r3 } from '../geom';
+import type { End } from '../ends';
 
 const EPS = 1e-6;
 
@@ -24,10 +25,10 @@ export function removeTextile(v: Variant, id: string): Variant {
     const [x, y] = at;
     if (at.length === 2 && inLine(x, y) && !doorAtPoint(v, p)) {
       // One run again, as drawn: the first keeps its id, faces and the far ends' posts
-      const xFar: 'from' | 'to' = same(x.from, p) ? 'to' : 'from';
-      const yFar: 'from' | 'to' = same(y.from, p) ? 'to' : 'from';
+      const xFar: End = same(x.from, p) ? 'to' : 'from';
+      const yFar: End = same(y.from, p) ? 'to' : 'from';
       const joined = { ...x, [xFar === 'from' ? 'to' : 'from']: y[yFar] };
-      const keep = (e: 'from' | 'to') => (e === xFar ? (x.posts ?? []).includes(xFar) : (y.posts ?? []).includes(yFar));
+      const keep = (e: End) => (e === xFar ? (x.posts ?? []).includes(xFar) : (y.posts ?? []).includes(yFar));
       const posts = (['from', 'to'] as const).filter(keep);
       const { posts: _p, ...base } = joined;
       const one = { ...base, ...(posts.length ? { posts } : {}) };

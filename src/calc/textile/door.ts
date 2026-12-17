@@ -11,22 +11,17 @@ import { doorFaceOf } from '../../domain/textile/doorDecor';
 import type { FaceKey } from '../../domain/textile/free';
 import type { Point, TextileFill, Variant } from '../../domain/types';
 import type { InFrameParams, Rules } from '../../rules/rules';
-import { frameParts, printFileName, type FrameParts } from './common';
+import { frameParts, printFileName, type FrameParts, type PrintSize } from './common';
+import type { End, PerEnd } from '../../domain/ends';
 
 /** One textile face of a leaf or header. */
-export interface DoorFace {
+export interface DoorFace extends PrintSize {
   face: FaceKey;
   /** Which side of the opening it is on: 1 left of a → b. */
   side: 1 | -1;
   /** T1dA (leaf), T1oA (header) … from the wall's position. */
   pos: string;
   part: 'leaf' | 'header';
-  W: number;
-  H: number;
-  pw: number;
-  ph: number;
-  fw: number;
-  fh: number;
   fill: TextileFill;
   motif: string | null;
   fileName: string | null;
@@ -63,7 +58,7 @@ export interface TextileDoorBuild {
   /** Byggeregel S9, X14 (Bjørn 16.12.2026): the jambs that hold the door sideways, as a support in the foot plate rule:
    *  a coupling into a corner (a textile wall's end at a right angle, or the 194 they share) or a Flex post. A jamb in
    *  line holds nothing sideways. `a` is the jamb at the door's `from`. */
-  held: { from: boolean; to: boolean };
+  held: PerEnd<boolean>;
   /** Byggeregel X14: over the standard top the header hangs in wire, mm along the opening from `a` (production.ts). */
   wireAt?: number[];
 }
@@ -137,8 +132,8 @@ export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: I
 }
 
 /** Which of a door's jambs hold it sideways (S9): a corner coupling, or a Flex post (a wall's end, held itself). */
-function heldEnds(x: DoorAt): { from: boolean; to: boolean } {
-  const at = (e: 'from' | 'to') => {
+function heldEnds(x: DoorAt): PerEnd<boolean> {
+  const at = (e: End) => {
     if (x.jambs.some((j) => j.at === e && j.corner)) return true;
     const p = x.door[e];
     // A post there that is no textile wall's 194 in line: a Flex post

@@ -6,13 +6,13 @@
 // steps of Fin and Fri (Shift and Alt held), live, and say why on release
 // when a step could not be taken. A system wall's height grip (V19) is the same grip, alone (`heightGrip`).
 import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
-import type { RunEnd } from '../../domain/grips'
 import type { Point, Variant } from '../../domain/types'
 import { useFine } from '../fine'
 import { fineKeys } from '../fineKeys'
 import { ElevationGrip } from './drawerParts'
 import { dragGrip } from './grips'
 import { dragHeight, heightLabel, heightOf, type HeightOn } from './heightGrips'
+import type { End } from '../../domain/ends'
 
 /** Where the chosen textile wall stands in the drawing, m (y down), and how the drawing lies in the plan. */
 export interface TextileInDrawing {
@@ -20,7 +20,7 @@ export interface TextileInDrawing {
   /** On a wall (`frame`) or on foot plates (`textile`): which of the plan's end grips it has. */
   what: 'frame' | 'textile'
   /** Its ends in the drawing, left and right, and which run end each is; an end without a grip is left out. */
-  ends: { x: number; end: RunEnd }[]
+  ends: { x: number; end: End }[]
   /** Its middle and its top in the drawing, and the height of its middle for the end grips. */
   cx: number
   top: number
@@ -32,7 +32,7 @@ export interface TextileInDrawing {
   to: Point
 }
 
-type Drag = { kind: 'height'; on: HeightOn; h0: number } | { kind: 'end'; end: RunEnd; p0: Point; error?: string; toast?: string }
+type Drag = { kind: 'height'; on: HeightOn; h0: number } | { kind: 'end'; end: End; p0: Point; error?: string; toast?: string }
 
 interface Deps {
   v: Variant
@@ -50,7 +50,7 @@ export function useElevationGrips({ v, px, onEdit, onToast }: Deps): {
   heightGrip: (on: HeightOn, cx: number, top: number) => ReactNode
 } {
   const { fine, free } = useFine()
-  const [live, setLive] = useState<'height' | RunEnd | null>(null)
+  const [live, setLive] = useState<'height' | End | null>(null)
   const d = useRef<{ drag: Drag; x0: number; y0: number; scale: number; v0: Variant; moved: boolean } | null>(null)
 
   const start = (e: RPointerEvent, drag: Drag) => {

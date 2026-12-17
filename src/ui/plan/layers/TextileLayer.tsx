@@ -37,6 +37,7 @@ import type { PlanState } from '../nextArea'
 import type { LayerCtx, Part, PartGroup } from './parts'
 import { mountedOn } from '../../../domain/textile/mounts'
 import { drawnFrames, key as pointKey } from './mountedFrames'
+import type { Segment } from '../../../domain/ends'
 
 /** Frittstående tekstilvegger, textile walls on a wall face, and the print and decal bands, as parts (parts.tsx): one
  *  per frame, door, post, foot plate, wire and band. A free-standing frame's parts belong to its textile wall. */
@@ -206,7 +207,7 @@ export function RasterPattern({ id, sc }: { id: string; sc: PlanScale }) {
 }
 
 /** The face shown in the drawer: a thin line on that side. */
-function FaceMark({ t, face, sc, stroke = INK, width }: { t: { from: Point; to: Point }; face: FaceKey; sc: PlanScale; stroke?: string; width?: number }) {
+function FaceMark({ t, face, sc, stroke = INK, width }: { t: Segment; face: FaceKey; sc: PlanScale; stroke?: string; width?: number }) {
   const [nx, ny] = runNormal(t, face)
   const wd = width ?? linePx(sc, 1.5)
   const o = textileWidth(sc) / 2 + sizePx(sc, 1.5) + wd / 2

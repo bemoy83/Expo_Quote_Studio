@@ -8,6 +8,7 @@ import type { Point } from '../../domain/types';
 import type { BeamLift } from './beamLift';
 import type { BeamLayout } from './beamSegments';
 import { onSegment } from './beamSegments';
+import type { Segment } from '../../domain/ends';
 
 export interface BeamHook {
   at: Point;
@@ -40,7 +41,7 @@ export function beamHooks(all: BeamLayout, wallPoints: ReadonlyMap<string, Point
   for (const [k, p] of ends) {
     const hanging = all.segments.filter((s) => pointKey(s.from) === k || pointKey(s.to) === k);
     const through = all.segments.find((s) => !hanging.includes(s) && onSegment(s, p));
-    const horizontal = (s: { from: Point; to: Point }) => Math.abs(s.from[1] - s.to[1]) < EPS;
+    const horizontal = (s: Segment) => Math.abs(s.from[1] - s.to[1]) < EPS;
     // Without a beam through the point it is on a wall between its posts, which runs across the hanging beam
     const along = through ? (horizontal(through) ? 'h' : 'v') : horizontal(hanging[0]) ? 'v' : 'h';
     const axis = along === 'h' ? 1 : 0;

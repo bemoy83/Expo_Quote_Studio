@@ -13,6 +13,7 @@ import { MOUNT_INSET } from './mounts';
 import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { minSpan, onSteps, STANDARD_STEP, type TextileStep } from './limits';
 import { dirOf, lengthOf, pointOut, r3 } from '../geom';
+import type { End } from '../ends';
 
 const EPS = 1e-6;
 
@@ -53,7 +54,7 @@ export type TextileResult = { v: Variant; mounted: { id: string } } | { v: Varia
 function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, gross: boolean): [number, number] {
   const L = wallLength(plan.wall);
   const g = grossPast(rules);
-  const end = (u: number, at: 'from' | 'to', edge: number, out: 1 | -1) => {
+  const end = (u: number, at: End, edge: number, out: 1 | -1) => {
     const past = (u - edge) * out;
     if (past <= EPS) return null;
     const reach = endReach(v, rules, plan.wall, plan.s, at);

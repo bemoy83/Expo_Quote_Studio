@@ -77,3 +77,8 @@ med ukjent type eller et podium uten seksjoner.
 
 Om det er en disk eller et podium lagres ikke: det leses av formen (K13, `funcByShape`), så det aldri kan bli stående
 feil når seksjonene endres.
+
+Flex og tekstil oppfører seg likt og skiller seg bare i spennene mellom knutepunktene (Bjørn 12.12.2026). Derfor bruker de
+de samme typene for endene sine (`domain/ends.ts`): `End` (`'from'` eller `'to'`), `PerEnd<T>` (én verdi per ende) og
+`Segment` (et løp fra → til). Trykket på en tekstil har én type, `PrintSize` i `calc/textile/common.ts`, enten det er en
+ramme på vegg, en side av en frittstående ramme eller dørblad og overstykke.

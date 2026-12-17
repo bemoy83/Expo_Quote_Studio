@@ -5,9 +5,9 @@ import { profileSize } from '../../foga/profiles';
 import { RECIPES, type TextileFrameRecipe } from '../../foga/recipes';
 import type { FrameParts } from '../../foga/structure';
 import type { InFrameParams } from '../../rules/rules';
-import type { FramePiece } from './inFrame';
 import { endSeats } from '../../foga/couplings';
 import { nodeReach } from '../../foga/nodes';
+import type { PerEnd } from '../../domain/ends';
 
 export type { FrameParts };
 
@@ -34,7 +34,7 @@ export function frameParts(r: TextileFrameRecipe, railCuts: readonly number[], s
 /** Rail pieces with butt ends, two rails (top and bottom) each: every end at a 92LTX corner post is cut straight; the
  *  frame's own corners are mitred (Bjørn 8.11.2026), and so is every splice, so a standard length can be used in a
  *  spliced rail (Byggeregel X9, Bjørn 27.11.2026). */
-export function buttEnds(railCuts: readonly number[], corner: { from: boolean; to: boolean } = { from: false, to: false }): NonNullable<FrameParts['butt']> {
+export function buttEnds(railCuts: readonly number[], corner: PerEnd<boolean> = { from: false, to: false }): NonNullable<FrameParts['butt']> {
   const last = railCuts.length - 1;
   return railCuts.flatMap((len, j) => {
     const ends = (j === 0 && corner.from ? 1 : 0) + (j === last && corner.to ? 1 : 0);
@@ -63,8 +63,21 @@ export function postPieces(frameH: number, r: TextileFrameRecipe = RECIPES.texti
   return splitRail(postHeight(frameH, r), r.maxRail - caps, r.standard.map((x) => x - caps));
 }
 
+/** A textile's print as it is made, mm: the frame or visible size, the print with bleed, and the file at scale (one
+ *  decimal). The same for a frame on a wall, a free frame's face and a door's leaf or header (Flex and textile alike). */
+export interface PrintSize {
+  W: number;
+  H: number;
+  /** Print size including bleed. */
+  pw: number;
+  ph: number;
+  /** File size at scale. */
+  fw: number;
+  fh: number;
+}
+
 /** `Kunde_T1_970x2540mm.pdf`. Strips everything but letters and digits from the customer name. */
-export function printFileName(customer: string, pos: string, p: Pick<FramePiece, 'W' | 'H'>): string {
+export function printFileName(customer: string, pos: string, p: Pick<PrintSize, 'W' | 'H'>): string {
   const name = (customer || 'Firma').replace(/[^A-Za-z0-9æøåÆØÅ]+/g, '');
   return `${name}_${pos}_${p.W}x${p.H}mm.pdf`;
 }

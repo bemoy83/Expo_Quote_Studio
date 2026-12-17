@@ -8,16 +8,17 @@ import type { Point, Textile, Variant } from '../types';
 import { textilePosts, type PostReason } from './posts';
 import { looseWallCorners, nodeEnds, standsFree, wallTextiles, withOnWall } from './mounts';
 import { teeAt } from './tees';
+import type { End } from '../ends';
 
 const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
-type End = { id: string; e: 'from' | 'to' };
+type Meet = { id: string; e: End };
 
 /** Byggeregler X7, X23, X24: a point where textile walls meet: a 92LTX (`post` false) or a 194, why the 194 is the only
  *  way (`forced`), or chosen loose; and the run ends there. */
 export interface FreeCorner {
   at: Point;
   ids: string[];
-  ends: End[];
+  ends: Meet[];
   post: boolean;
   forced?: PostReason;
   /** Chosen loose (X24): nothing couples there. */
@@ -35,9 +36,9 @@ export function freeCorners(v: Variant): FreeCorner[] {
   const posts = textilePosts(v);
   const nodes = nodeEnds(v);
   const doors = new Set((v.textileDoors ?? []).flatMap((d) => [keyOf(d.from), keyOf(d.to)]));
-  const isLoose = (x: End) => !!byId.get(x.id)?.loose?.includes(x.e);
+  const isLoose = (x: Meet) => !!byId.get(x.id)?.loose?.includes(x.e);
   // Coupled: the ends meeting at each node
-  const at = new Map<string, { p: Point; ends: End[] }>();
+  const at = new Map<string, { p: Point; ends: Meet[] }>();
   for (const t of runs) {
     for (const e of ['from', 'to'] as const) {
       if (t.loose?.includes(e)) continue;
@@ -46,7 +47,7 @@ export function freeCorners(v: Variant): FreeCorner[] {
       at.set(k, { p: at.get(k)?.p ?? p, ends: [...(at.get(k)?.ends ?? []), { id: t.id, e }] });
     }
   }
-  const out$ = (x: End) => {
+  const out$ = (x: Meet) => {
     const t = byId.get(x.id)!;
     const d = dirOf(t);
     return x.e === 'to' ? d : ([-d[0], -d[1]] as Point);
@@ -63,7 +64,7 @@ export function freeCorners(v: Variant): FreeCorner[] {
     out.set(k, { at: p, ids: [...new Set(ends.map((x) => x.id))], ends, post: !!post, ...(forced ? { forced } : {}), canLoose });
   }
   // Loose: free-standing ends chosen loose, where they are drawn
-  const loose = new Map<string, { p: Point; ends: End[] }>();
+  const loose = new Map<string, { p: Point; ends: Meet[] }>();
   for (const t of runs) {
     if (!standsFree(v, t.id)) continue;
     for (const e of t.loose ?? []) {
@@ -98,7 +99,7 @@ export function setLoose(
    *  always yields; the wall running through cannot. */
   yielder?: string,
 ): Variant {
-  const flag = (t: Textile, e: 'from' | 'to'): Textile => {
+  const flag = (t: Textile, e: End): Textile => {
     const loose = on ? [...new Set([...(t.loose ?? []), e])] : (t.loose ?? []).filter((x) => x !== e);
     const posts = on ? (t.posts ?? []).filter((x) => x !== e) : t.posts;
     const { loose: _l, posts: _p, ...base } = t;
@@ -109,13 +110,13 @@ export function setLoose(
     const next = { ...v, textiles: v.textiles.map((t) => ends.filter((x) => x.id === t.id).reduce((r, x) => flag(r, x.e), t)) };
     return teeAt(next, c.at);
   }
-  const run = (x: End) => v.textiles.find((t) => t.id === x.id)!;
-  const way = (x: End): Point => {
+  const run = (x: Meet) => v.textiles.find((t) => t.id === x.id)!;
+  const way = (x: Meet): Point => {
     const d = dirOf(run(x));
     return x.e === 'to' ? d : [-d[0], -d[1]];
   };
   // The two that run on through the point, if it is a T
-  let pair: [End, End] | undefined;
+  let pair: [Meet, Meet] | undefined;
   for (let i = 0; i < ends.length && !pair; i++) for (let j = i + 1; j < ends.length && !pair; j++) if (dot(way(ends[i]), way(ends[j])) < -0.5) pair = [ends[i], ends[j]];
   const all = pair ? ends.filter((x) => !pair!.includes(x)) : ends;
   const branches = yielder && !pair && all.some((x) => x.id === yielder) ? all.filter((x) => x.id === yielder) : all;
@@ -125,7 +126,7 @@ export function setLoose(
     const [x, y] = pair;
     if (standsFree(v, x.id) && standsFree(v, y.id)) {
       // Two free-standing runs in line: one again, the first drawn keeping its id, direction and faces
-      const order = (z: End) => v.textiles.findIndex((t) => t.id === z.id);
+      const order = (z: Meet) => v.textiles.findIndex((t) => t.id === z.id);
       const [keep, gone] = order(x) <= order(y) ? [x, y] : [y, x];
       const k = run(keep);
       const g = run(gone);

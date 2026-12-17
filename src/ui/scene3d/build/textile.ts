@@ -24,6 +24,7 @@ import { RECIPES } from '../../../foga/recipes'
 const CORNER_POST = RECIPES.textileFrame.feet.cornerPost
 const corner = nodePoint(CORNER_POST)
 import { builtEnds, mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts'
+import type { PerEnd } from '../../../domain/ends'
 
 export function buildTextile(c: BuildContext) {
   const { v, res, opts, at, mat, add, along, sel } = c
@@ -183,8 +184,8 @@ export function buildTextile(c: BuildContext) {
   }
 
   /** 43TX: top and bottom rail from x0 to x1, and an upright at each end that has one (mitred into the rails). */
-  function profiles(g: THREE.Group, L: number, h: number, y0: number, up: { from: boolean; to: boolean }, x0: number, x1: number, m: THREE.Material, tag: Tag) {
-    const piece = (len: number, mitre: { from: boolean; to: boolean }, x: number, y: number, rz: number, rx = 0) => {
+  function profiles(g: THREE.Group, L: number, h: number, y0: number, up: PerEnd<boolean>, x0: number, x1: number, m: THREE.Material, tag: Tag) {
+    const piece = (len: number, mitre: PerEnd<boolean>, x: number, y: number, rz: number, rx = 0) => {
       const mesh = new THREE.Mesh(mitredProfile(RECIPES.textileFrame.profile, len, mitre), m)
       mesh.position.set(x, y, 0)
       mesh.rotation.set(rx, 0, rz)

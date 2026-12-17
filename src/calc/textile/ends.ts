@@ -20,6 +20,7 @@ import { builtModules } from '../../domain/walls';
 import type { Point, Textile, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import type { PlacedFrame } from './placement';
+import type { End, PerEnd } from '../../domain/ends';
 
 const EPS = 1e-6;
 
@@ -52,10 +53,7 @@ export interface RunEnd {
   shared?: number;
 }
 
-export interface RunEnds {
-  from: RunEnd;
-  to: RunEnd;
-}
+export type RunEnds = PerEnd<RunEnd>;
 
 /**
  * Every free-standing run's two ends as they are built. `frames`: the frames on walls where they stand (placement.ts),
@@ -91,8 +89,8 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   const feet = RECIPES.textileFrame.feet;
   const footOf = (len: number) => (len * 1000 < minLength(feet.support) - 1e-6 ? feet.smallFoot : feet.foot);
   /** Branches standing against a wall running through, to clear of its plates once its ends are known. */
-  const tees: { id: string; e: 'from' | 'to'; through: string; p: Point }[] = [];
-  const loose = (t: Textile, e: 'from' | 'to', away: Point): RunEnd | null => {
+  const tees: { id: string; e: End; through: string; p: Point }[] = [];
+  const loose = (t: Textile, e: End, away: Point): RunEnd | null => {
     if (!t.loose?.includes(e)) return null;
     const p = t[e];
     // A door's own 194 there (the door stands free on foot plates): the frame stops against its face
@@ -133,7 +131,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
     const j = jambs.get(t.id);
     const p = postEnds(v, t);
     const cuts = endCuts(v, rules, t);
-    const end = (e: 'from' | 'to', away: Point): RunEnd => {
+    const end = (e: End, away: Point): RunEnd => {
       const onStandLine = v.walls.some((w) => onWallLine(w, t[e]));
       const l = loose(t, e, away);
       if (l) return l;
@@ -180,11 +178,11 @@ export const postFace = () => nodeReach({ profile: '194', turns: 0 }, [1, 0]) / 
  * no 194 stands at the end). The post stands on the node of the runs' centre lines (posts.ts), so a run drawn to a frame
  * on a wall reaches past the wall's line to it, and the frame's end reaches to it; both stop half a profile short.
  */
-export function endCuts(v: Variant, _rules: Rules, t: Pick<Textile, 'id' | 'from' | 'to'>): { from: number; to: number } {
+export function endCuts(v: Variant, _rules: Rules, t: Pick<Textile, 'id' | 'from' | 'to'>): PerEnd<number> {
   const [dx, dy] = runDirection(t);
   // From where the run is built (a door drawn to a wall moves it back, X23), else where it is stored
   const b = builtEnds(v).get(t.id) ?? t;
-  const cut = (e: 'from' | 'to') => {
+  const cut = (e: End) => {
     const n = postNode(v, t, e);
     if (!n) return 0;
     const sign = e === 'from' ? 1 : -1;

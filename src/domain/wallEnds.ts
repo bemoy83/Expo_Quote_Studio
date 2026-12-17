@@ -6,16 +6,17 @@ import { openingsOf } from './doorList';
 import { onSpan, uncoveredRuns, wallDirection, wallLength, wallModules, moduleEnds } from './grid';
 import { canMoveWall } from './edit';
 import { replaceWalls } from './replaceWalls';
-import { movedEnd, type RunEnd } from './grips';
+import { movedEnd } from './grips';
 import { onStand, samePoint } from './geom';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, standWallKeys } from './walls';
 import { freeTextiles, wallTextiles } from './textile/mounts';
+import type { End } from './ends';
 
 const EPS = 1e-6;
 
 /** The ends of an inner wall that have a grip: those no other wall touches (a free end). None for a stand wall. */
-export function wallGripEnds(v: Variant, w: Wall): RunEnd[] {
+export function wallGripEnds(v: Variant, w: Wall): End[] {
   if (!canMoveWall(w)) return [];
   const others = builtModules(v).filter((m) => m.wallId !== w.id);
   const free = (p: Point) => !others.some((m) => onSpan(m.a, m.b, p)) && !freeTextiles(v).some((t) => onSpan(t.from, t.to, p));
@@ -27,7 +28,7 @@ export function wallGripEnds(v: Variant, w: Wall): RunEnd[] {
  * one 250 module, outside the stand, onto another wall or a stand wall, or a door, foil, shelf or textile on it would be
  * cut off or end up elsewhere on the wall.
  */
-export function stretchWall(v: Variant, id: string, end: RunEnd, d: number): Variant | null {
+export function stretchWall(v: Variant, id: string, end: End, d: number): Variant | null {
   const w = v.walls.find((x) => x.id === id);
   if (!w || !canMoveWall(w)) return null;
   if (!d) return v;

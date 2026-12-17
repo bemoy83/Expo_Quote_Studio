@@ -2,6 +2,7 @@
 // scales it.
 import * as THREE from 'three'
 import { OUTLINES, type ProfileName } from '../../../foga/profiles'
+import type { PerEnd } from '../../../domain/ends'
 
 
 /** A recipe's profile code (recipes.ts) as one we can draw; a code without an outline here is a bug. */
@@ -56,7 +57,7 @@ export function turnedProfile(code: string, e: THREE.Vector3, u: THREE.Vector3, 
  * edge keeps the full length, the inner edge is a profile depth shorter, so two pieces meet in a frame corner. A
  * square end butts against something (a 92LTX leg). Its own geometry: free it with the build.
  */
-export function mitredProfile(name: ProfileName, len: number, mitre: { from: boolean; to: boolean }): THREE.BufferGeometry {
+export function mitredProfile(name: ProfileName, len: number, mitre: PerEnd<boolean>): THREE.BufferGeometry {
   const g = unitProfile(name).clone()
   g.userData = {}
   const pos = g.attributes.position

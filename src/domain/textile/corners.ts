@@ -6,6 +6,7 @@ import type { FreeTextile, Point, Variant } from '../types';
 import { postAt } from './posts';
 import { nodeEnds } from './mounts';
 import { samePoint } from '../geom';
+import type { Segment } from '../ends';
 
 const EPS = 1e-6;
 export const same = (p: Point, q: Point) => samePoint(p, q, EPS);
@@ -35,10 +36,7 @@ export function contact(a: Pick<FreeTextile, 'from' | 'to'>, b: Pick<FreeTextile
 export const isEnd = (t: Pick<FreeTextile, 'from' | 'to'>, p: Point) => same(t.from, p) || same(t.to, p);
 
 /** A run's ends that meet another run's end at a right angle, with the direction the other run leaves the corner. */
-export interface CornerEnds {
-  from?: Point;
-  to?: Point;
-}
+export type CornerEnds = Partial<Segment>;
 
 type V = Pick<Variant, 'textiles' | 'walls' | 'objects'>;
 type Cache = WeakMap<readonly FreeTextile[], { walls: Variant['walls']; objects: Variant['objects']; out: Map<string, CornerEnds> }>;

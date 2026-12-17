@@ -9,7 +9,7 @@ import { openingsOf } from '../../domain/doorList';
 import { lengthKind } from '../../calc/textile/standard'
 import { freeFrames } from '../../calc/textile/free'
 import { textileFrameOf } from '../../foga/recipes'
-import { furthest, stepsOf, turnOf, type GripKind, type RunEnd } from '../../domain/grips'
+import { furthest, stepsOf, turnOf, type GripKind } from '../../domain/grips'
 import { textileStepOf } from '../../domain/textile/limits'
 import { groupOf, type Part } from '../../domain/joints'
 import { cornerGrips, dragCorner, groupBox, segOf, turnGroup } from '../../domain/groupGrips'
@@ -34,6 +34,7 @@ import { textileDoors, turnFreeDoor } from '../../domain/textile/door'
 import { moveFlexDoor, moveTextileDoor } from './pointer/opening'
 import { midOf } from '../../domain/geom'
 import { LINE_ENDS, type LineEnds, type LineKind } from './lineEnds'
+import type { End, Segment } from '../../domain/ends'
 
 /** What a grip belongs to, and which of its grips it is. */
 export type GripOn =
@@ -52,7 +53,7 @@ export type GripOn =
   /** A free end of a chosen inner wall or free-standing textile wall, either end of a textile frame on a system wall
    *  (`frame`, X12) or of a drawn takdrager: moves along it (wallEnds.ts, textile/free.ts, textile/inFrame.ts,
    *  innerBeams.ts). */
-  | { type: 'end'; what: LineKind; id: string; end: RunEnd }
+  | { type: 'end'; what: LineKind; id: string; end: End }
   /** Out from the bottom right corner of a piece of furniture or a counter: turns it round its middle, 90° a step, 15° with
    *  Shift or Fin (furniture only; a counter turns by quarters). */
   | { type: 'rotate'; id: string }
@@ -291,7 +292,7 @@ function dragCornerGrip(v: Variant, on: Extract<GripOn, { type: 'corner' }>, p0:
   if (!r || ((nx || ny) && !r.a && !r.b)) return { error: NO_CORNER, key: `${NO_CORNER}:${nx},${ny}` }
   const h = segOf(r.value, on.h)!
   const vt = segOf(r.value, on.v)!
-  const len = (x: { from: Point; to: Point }) => Math.hypot(x.to[0] - x.from[0], x.to[1] - x.from[1])
+  const len = (x: Segment) => Math.hypot(x.to[0] - x.from[0], x.to[1] - x.from[1])
   return { v: r.value, key: `corner:${r.a},${r.b}`, pill: { a: h.from, b: h.to, text: `${mm(len(h))} × ${mm(len(vt))}` } }
 }
 

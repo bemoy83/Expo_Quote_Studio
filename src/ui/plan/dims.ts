@@ -13,6 +13,7 @@ import { shelvesOf } from '../../domain/shelves/model'
 import { sizePx, type PlanScale } from './planScale'
 import { PLAN_MARGIN } from './planStyle'
 import { freeTextiles, wallTextiles } from '../../domain/textile/mounts'
+import type { Segment } from '../../domain/ends'
 
 const EPS = 1e-6
 
@@ -55,7 +56,7 @@ export function totalSides(v: Variant): Side[] {
 }
 
 /** Whether a wall or run lies along x. */
-export const horizontal = (w: { from: Point; to: Point }) => Math.abs(w.from[1] - w.to[1]) < EPS
+export const horizontal = (w: Segment) => Math.abs(w.from[1] - w.to[1]) < EPS
 
 /** Positions along a chain: rounded to the millimetre, sorted, each once. */
 export const chainPoints = (ts: number[]) => [...new Set(ts.map((t) => Math.round(t * 1000) / 1000))].sort((a, b) => a - b)
@@ -68,7 +69,7 @@ export function placementRow(v: Variant, s: Side): number[] {
   const L = sideLength(v.stand, s)
   const line = sideLine(v, s)
   const meets: number[] = []
-  const runs: { from: Point; to: Point }[] = [...v.walls.filter((w) => !isStandWall(w)), ...freeTextiles(v)]
+  const runs: Segment[] = [...v.walls.filter((w) => !isStandWall(w)), ...freeTextiles(v)]
   for (const r of runs) {
     // Perpendicular to the side, with one end on it
     if (horizontal(r) === (line.axis === 'x')) continue
@@ -166,7 +167,7 @@ export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, select
 }
 
 /** A chain along a wall or run's line through `ts` (plan coordinates along it), standing `dir` off the line. */
-const beside = (line: { from: Point; to: Point }, dir: 1 | -1, ts: number[], clear: InnerChain['clear']): InnerChain => {
+const beside = (line: Segment, dir: 1 | -1, ts: number[], clear: InnerChain['clear']): InnerChain => {
   const hz = horizontal(line)
   return { axis: hz ? 'x' : 'y', at: hz ? line.from[1] : line.from[0], dir, ts: chainPoints(ts), clear }
 }
@@ -175,7 +176,7 @@ const beside = (line: { from: Point; to: Point }, dir: 1 | -1, ts: number[], cle
 const alongWall = (w: Wall, ts: number[]) => ts.map((t) => pointAlong(w, t)[horizontal(w) ? 0 : 1])
 
 /** Which way from a run's line its chain stands: the side its normal `n` points to, across the run. */
-const toward = (line: { from: Point; to: Point }, n: Point): 1 | -1 => ((horizontal(line) ? n[1] : n[0]) < 0 ? -1 : 1)
+const toward = (line: Segment, n: Point): 1 | -1 => ((horizontal(line) ? n[1] : n[0]) < 0 ? -1 : 1)
 
 /** A chosen counter's dimensions, m (Byggeregel K8): its whole outer size across x and along y.
  *  An L gives its two outer lengths; the depth (always 520) needs no line of its own (Bjørn 12.11.2026). */

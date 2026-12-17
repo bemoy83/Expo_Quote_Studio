@@ -12,6 +12,7 @@ import type { Rules } from '../../rules/rules';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { mountedOn, wallTextiles } from '../../domain/textile/mounts';
 import { endCuts, runEnds } from './ends';
+import type { PerEnd } from '../../domain/ends';
 
 export interface Box {
   x0: number;
@@ -155,7 +156,7 @@ export function postCuts(v: Variant, rules: Rules, id: string): { lo: number; hi
 export interface FreeTrim {
   from: number;
   to: number;
-  held: { from: boolean; to: boolean };
+  held: PerEnd<boolean>;
 }
 
 /**
