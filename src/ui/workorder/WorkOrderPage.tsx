@@ -4,13 +4,13 @@
 // It can be filtered by product group, so carpet goes to the carpet layer and the stand to the stand builders. It shows the requirement to
 // the OMS in practice: everything here comes from the drawing and the price list. Background: docs/prismodell.md.
 // The plan carries the mållinjer of drawn beams off the grid (T15). Byggeregler P4, H8, T15 (docs/byggeregler.md).
+import { useCalc, useSketch, useSketchDispatch } from '../sketch'
+import { motifLibrary } from '../motifs'
 import { Printer } from 'lucide-react'
-import { useState } from 'react'
-import type { CalcResult } from '../../calc/calc'
+import { useMemo, useState } from 'react'
 import { FILL_NAME, foilRows, production, textileRows } from '../../calc/textile/production'
 import { groupItems, PRODUCT_GROUPS } from '../../catalog/groups'
 import { dateText, DELIVERY_FIELDS, today } from '../../domain/delivery'
-import type { Motif, Project, Variant } from '../../domain/types'
 import { customerName, projectField } from '../../domain/variant'
 import { addTime, type HandlingStep, type Time } from '../../cost/time'
 import { Button } from '../controls'
@@ -31,16 +31,6 @@ import { PlanPreview } from '../plan/PlanPreview'
 import { PageBand } from '../shell/PageBand'
 import { VariantTabs } from '../shell/VariantTabs'
 
-interface Props {
-  project: Project
-  variants: Variant[]
-  current: number
-  onSelect: (i: number) => void
-  calcOf: (v: Variant) => CalcResult
-  /** The motifs print and decals on a counter show. */
-  motifs?: Motif[]
-}
-
 /** From the order is started until it is delivered (Bjørn 31.10.2026). Vask and demontering come after the fair:
  *  they stay in the data for planning, but not on the work order. */
 const A_TO_B: HandlingStep[] = ['plukk', 'forhåndsmontering', 'transport', 'montering']
@@ -52,7 +42,14 @@ const aToB = (t: Time) => A_TO_B.reduce((a, st) => a + (t[st] ?? 0), 0)
 /** Hours with one decimal, '–' for none. */
 const h = (min: number | undefined) => (min ? hours(min) : '–')
 
-export function WorkOrderPage({ project, variants, current, onSelect, calcOf, motifs }: Props) {
+/** The page for the sketch being edited, read from the store (ui/sketch.ts). */
+export function WorkOrderPage() {
+  const { sketch, current } = useSketch()
+  const { project, variants } = sketch
+  const dispatch = useSketchDispatch()
+  const onSelect = (index: number) => dispatch({ type: 'select', index })
+  const calcOf = useCalc()
+  const motifs = useMemo(() => motifLibrary(sketch.motifs), [sketch.motifs])
   const { idx, rules } = useGrunnlag()
   const v = variants[current]
   const res = calcOf(v)

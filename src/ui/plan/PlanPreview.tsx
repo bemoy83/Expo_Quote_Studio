@@ -28,8 +28,6 @@ export function PlanPreview(p: { v: Variant; res: CalcResult; mini?: boolean; gr
       highlight={null}
       selection={NO_SELECTION}
       onSelect={noop}
-      onEdit={noop}
-      onCheckpoint={noop}
       onToast={noop}
     />
   )

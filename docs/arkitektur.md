@@ -147,3 +147,21 @@ regner på nytt ved bytte. Kode som kjører på en hendelse eller i en beregning
 `productOf` og `artnrName`), leser `current()` når den kjører. `ui/env.ts`, som holdt reglene, katalogen og prisene som
 navn andre filer leste og som endret seg, er borte; `src/test/imports.test.ts` feiler om fila kommer tilbake eller en fil
 eksporterer en `let`.
+
+## 6. Skissen har én lager, sidene leser den selv
+
+Skissen (prosjektet, variantene, angre og gjør om) ligger i én lager, `createSketchStore` i `state/sketchStore.ts`:
+`getState`, `dispatch` og `subscribe` rundt `reduce` i `state/history.ts`, og den varsler bare når tilstanden faktisk
+endres. `App.tsx` lager den én gang og gir den videre i `SketchContext` (`ui/sketch.ts`). Sidene og båndene leser det de
+trenger selv: `useSketch()` gir tilstanden, `useSketchDispatch()` gir `dispatch`, og `useCalc()` gir kalkylen for valgt
+variant med grunnlaget og standvegg-vilkårene. Tilbudet, arbeidsordren, skissebåndet og toppmenyen tar derfor nesten
+ingen props, og en ny side trenger ikke at `App.tsx` fører data ned til den.
+
+Hvilken side som vises, ligger i `ui/nav.ts` (`useNav()`, `setPage`, og `showInBasis(sti)` som åpner Kostgrunnlag på
+radene en sti peker på). Den erstatter vindushendelsen som «Slik er det regnet» brukte før.
+
+Plan, 3D og skuffene redigerer gjennom ett objekt, `EditFns` i `ui/editFns.ts` (`onEdit`, `onCheckpoint`, `onDragEnd`),
+i stedet for tre løse props. En visning uten objektet (forhåndsvisningen) er skrivebeskyttet.
+
+`react/exhaustive-deps` er en feil i `.oxlintrc.json`, så en `useMemo` eller `useCallback` som glemmer en avhengighet
+stopper bygget.

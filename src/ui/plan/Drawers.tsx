@@ -1,5 +1,6 @@
 // The drawer for what is selected in Velg: a free-standing textile wall, a textile door, engangsteppe (plan only), a counter of Disker
 // og podier, or a wall with its doors, frames and decals. They open under the plan or the 3D view.
+import type { EditFns } from '../editFns'
 import type { CalcResult } from '../../calc/calc'
 import type { Motif, Variant } from '../../domain/types'
 import { CarpetDrawer } from './CarpetDrawer'
@@ -15,15 +16,15 @@ interface Props {
   view: 'plan' | '3d'
   selection: PlanSelection
   onSelect: (s: PlanSelection) => void
-  onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void
-  onCheckpoint: () => void
+  edit: EditFns
   onToast: (text: string) => void
   motifs: Motif[]
   /** Add the customer's own motif to the library. */
   onUpload: (f: File) => void
 }
 
-export function Drawers({ v, res, view, selection, onSelect, onEdit, onCheckpoint, onToast, motifs, onUpload }: Props) {
+export function Drawers({ v, res, view, selection, onSelect, edit, onToast, motifs, onUpload }: Props) {
+  const { onEdit, onCheckpoint } = edit
   const onClose = () => onSelect({})
   const c = chosen(v, selection)
   const freeFrame = c?.kind === 'free' ? res.production.free.find((f) => f.textileId === c.textile.id) : undefined

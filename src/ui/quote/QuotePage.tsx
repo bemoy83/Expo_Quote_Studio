@@ -1,14 +1,14 @@
 // Tilbud: an A4 document built from the calc. Printing from the browser gives the PDF.
+import { useCalc, useSketch, useSketchDispatch } from '../sketch'
+import { motifLibrary } from '../motifs'
 import { openingsOf } from '../../domain/doorList';
 import { neighbourNotes } from '../../domain/neighbour'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Download, Printer } from 'lucide-react'
-import type { CalcResult } from '../../calc/calc'
 import { positionsOf } from '../../calc/positions'
 import { printFiles } from '../../calc/textile/production'
 import { frameSizes, mountName } from '../../calc/textile/lines'
 import { quoteGroups } from '../../calc/quoteLines'
-import type { Motif, Project, Variant } from '../../domain/types'
 import { roomName, roomSize } from '../../domain/rooms'
 import { rooms, type RoomAt } from '../../domain/areas'
 import { standardBeamsOn } from '../../domain/walls'
@@ -29,16 +29,14 @@ import { printCsv } from './printCsv'
 // three.js stays in its own chunk, loaded when the quote opens
 const QuoteRender = lazy(() => import('../scene3d/QuoteRender').then((m) => ({ default: m.QuoteRender })))
 
-interface Props {
-  project: Project
-  variants: Variant[]
-  current: number
-  onSelect: (i: number) => void
-  calcOf: (v: Variant) => CalcResult
-  motifs: Motif[]
-}
-
-export function QuotePage({ project, variants, current, onSelect, calcOf, motifs }: Props) {
+/** The page for the sketch being edited, read from the store (ui/sketch.ts). */
+export function QuotePage() {
+  const { sketch, current } = useSketch()
+  const { project, variants } = sketch
+  const dispatch = useSketchDispatch()
+  const onSelect = (index: number) => dispatch({ type: 'select', index })
+  const calcOf = useCalc()
+  const motifs = useMemo(() => motifLibrary(sketch.motifs), [sketch.motifs])
   const { catalog, rules } = useGrunnlag()
   const v = variants[current]
   const res = calcOf(v)
