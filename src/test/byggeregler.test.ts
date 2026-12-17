@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 const DOC = Object.values(import.meta.glob<string>('../../docs/byggeregler.md', { query: '?raw', import: 'default', eager: true }))[0];
 const SRC = import.meta.glob<string>(['../**/*.ts', '../**/*.tsx'], { query: '?raw', import: 'default', eager: true });
 /** Source files by repo path (src/…). */
-const files = new Map(Object.entries(SRC).map(([k, text]) => [`src/${k.replace(/^\.\.\//, '')}`, text]));
+// The glob names files beside this one `./x`, the rest `../dir/x`
+const files = new Map(Object.entries(SRC).map(([k, text]) => [k.startsWith('./') ? `src/test/${k.slice(2)}` : `src/${k.replace(/^\.\.\//, '')}`, text]));
 
 interface Rule {
   id: string;
