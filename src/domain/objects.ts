@@ -15,6 +15,7 @@ import { RECIPES } from '../foga/recipes';
 import { counterFootprint, sectionRects, toPlan } from './counterShape';
 import { counterTextiles, freeTextiles, onCounterOf, wallTextiles } from './textile/mounts';
 import { frameRect } from './textile/free';
+import { isPodium } from './types';
 
 export interface Box {
   x0: number;
@@ -137,7 +138,7 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
   }
   const self = skipId !== undefined ? v.objects.find((o) => o.id === skipId) : undefined;
   // Furniture stands on the floor, not on a foot plate (F2); a counter stands over one on inserts (K23)
-  if (self && !self.sections && !ctx.isCounter(self.product)) for (const p of ctx.plates?.(v) ?? []) out.push({ ...p, kind: 'plate' });
+  if (self && !isPodium(self) && !ctx.isCounter(self.product)) for (const p of ctx.plates?.(v) ?? []) out.push({ ...p, kind: 'plate' });
   const own = self?.set;
   for (const o of v.objects) {
     if (o.id === skipId || (own && o.set === own)) continue;
@@ -163,7 +164,7 @@ export function hitsAny(boxes: Omit<Box, 'kind'>[], others: Box[], gap = GAP): B
 export function furnitureOnPlates(v: Variant, ctx: Pick<PlaceContext, 'footprint' | 'isCounter'>, plates: readonly { x0: number; y0: number; x1: number; y1: number }[]): string[] {
   if (!plates.length) return [];
   const boxes = plates.map((p) => ({ ...p, kind: 'plate' as const }));
-  return v.objects.filter((o) => !o.sections && !ctx.isCounter(o.product) && hitsAny(objectBoxes(ctx, o), boxes)).map((o) => o.id);
+  return v.objects.filter((o) => !isPodium(o) && !ctx.isCounter(o.product) && hitsAny(objectBoxes(ctx, o), boxes)).map((o) => o.id);
 }
 
 /** Byggeregel F1: the free-standing textile walls whose frame stands in a placed object (furniture or a counter), by id.
@@ -193,7 +194,7 @@ export const COUNTER_SNAP = 0.1;
  * as they are. Without `ctx`, the grid alone.
  */
 export function counterSpot<T extends PlacedObject>(v: Variant, o: T, f: Footprint, ctx?: PlaceContext): T {
-  if (!o.sections?.length) return o;
+  if (!isPodium(o)) return o;
   const h = footprintBox({ ...o, x: 0, y: 0 }, f);
   const face = COUNTER_FACE / 1000;
   const bl = ctx ? blockers(v, ctx, o.id) : [];
@@ -217,7 +218,7 @@ function clampInto(v: Variant, o: PlacedObject, f: Footprint, ctx?: PlaceContext
   const hw = b.x1;
   const hd = b.y1;
   // A counter of Disker og podier against what is near, else on its node grid (K10)
-  if (o.sections?.length) return counterSpot(v, o, f, ctx);
+  if (isPodium(o)) return counterSpot(v, o, f, ctx);
   // On the 5 cm grid, never rounded out past the edge (a 1020 counter at the edge: 5,49 is 5,45, not 5,50)
   const r = (n: number, lo: number, hi: number) => {
     const q = Math.round(Math.max(lo, Math.min(hi, n)) * 20) / 20;

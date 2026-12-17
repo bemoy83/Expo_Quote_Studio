@@ -216,7 +216,7 @@ export function keptFor(selection: PlanSelection, b: Brush, v: Variant): PlanSel
   if (b.kind === 'textile' && selection.textileId) return { textileId: selection.textileId }
   if (b.kind === 'textile' && selection.textileId && mountedOn(v, selection.textileId)) return { wallId: selection.wallId, textileId: selection.textileId }
   if (b.kind === 'beam' && selection.beamId) return { beamId: selection.beamId }
-  if (b.kind === 'podium' && selection.objectId && v.objects.find((o) => o.id === selection.objectId)?.sections) return { objectId: selection.objectId }
+  if (b.kind === 'podium' && selection.objectId && v.objects.find((o) => o.id === selection.objectId)?.kind === 'podium') return { objectId: selection.objectId }
   return {}
 }
 
@@ -269,7 +269,7 @@ function dragTurnGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean
   const o = v.objects.find((x) => x.id === id)
   if (!o) return null
   const u = turnBox(v, o)
-  const step = fine && !o.sections ? 15 : 90
+  const step = fine && !isPodium(o) ? 15 : 90
   const n = stepsOf(turnOf([(u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2], p0, q), step)
   const r = furthest(n, 0, (a) => (a ? rotateObject(v, place, id, a * step) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }

@@ -18,6 +18,7 @@ import { isStandWall } from '../../domain/walls'
 import { isFence } from '../../domain/wallProducts'
 import { rules } from '../env'
 import { midOf } from '../../domain/geom'
+import { isPodium } from '../../domain/types'
 
 /** What a height grip belongs to: a textile wall (X14), a textile door (X21, its own height), a section of a counter or podium of Disker og podier (K18), or a
  *  system wall (its raise, V18, V19). */
@@ -52,7 +53,7 @@ export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
   const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined
   if (t) return [{ on: { what: 'textile', id: t.id }, at: midOf(t.from, t.to), top: textileHeight(t, rules) }]
   const o = s.objectId ? v.objects.find((x) => x.id === s.objectId) : undefined
-  if (!o?.sections) return []
+  if (!o || !isPodium(o)) return []
   return o.sections.map((sec, i) => ({
     on: { what: 'podium', id: o.id, section: i },
     at: toPlan(o, [(sec.x[0] + sec.x[1]) / 2, (sec.z[0] + sec.z[1]) / 2]),

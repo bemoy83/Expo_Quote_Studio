@@ -13,6 +13,7 @@ import { Chain } from '../DimChain'
 import { mainGroupOf } from '../../../catalog/groups'
 import { isCounter, place, productOf, rules } from '../../env'
 import { textileOffset, textileWidth, wallWidth } from '../planStyle'
+import { isPodium } from '../../../domain/types'
 
 /** All dimension chains for the current selection. */
 export function DimLayer({ v, res, selection, counters, walls, off }: { v: Variant; res: CalcResult; selection: PlanSelection; counters?: boolean; /** The measures of the walls off the metre lines (V12), on the work order. */ walls?: boolean; off?: (group: string) => boolean }) {
@@ -59,7 +60,7 @@ function WallOffsets({ sc, v, mods }: { sc: PlanScale; v: Variant; mods: readonl
  *  a standard counter none (K22). */
 function CounterDims({ sc, v, selection, all, off }: { sc: PlanScale; v: Variant; selection: PlanSelection; all?: boolean; off?: (group: string) => boolean }) {
   // On a work order filtered to other groups, the dimmed counters get no measures
-  const shown = v.objects.filter((o) => isCounter(o.product) && (all ? !!o.sections && !stockOf(o.sections) && !off?.(mainGroupOf(productOf(o.product)?.group)) : o.id === selection.objectId))
+  const shown = v.objects.filter((o) => isCounter(o.product) && (all ? isPodium(o) && !stockOf(o.sections) && !off?.(mainGroupOf(productOf(o.product)?.group)) : o.id === selection.objectId))
   const gap = sizePx(sc, DIM_NEAR)
   return shown.map((o) => {
     const c = counterChains(objectBoxes(place, o))

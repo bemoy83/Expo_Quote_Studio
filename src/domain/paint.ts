@@ -184,7 +184,7 @@ const ralEach = (ss: readonly CounterSection[], plates: readonly [PodiumPart, nu
  *  print comes off the plates coloured. Decals stay. The counter's own colour is stored as none. */
 export function paintCounterPlates(v: Variant, id: string, keys: readonly string[], ral: string, light?: number): Variant {
   const o = v.objects.find((x) => x.id === id);
-  if (!o?.sections) return v;
+  if (!o || !isPodium(o)) return v;
   const x = withSections(v, id, (ss) => setPlateRal(ss, partsOf(ss, keys), own(o, ral), light));
   return unprintCounter(x, id, keys, light);
 }
@@ -195,7 +195,7 @@ export function paintCounterPlates(v: Variant, id: string, keys: readonly string
  */
 export function paintCounterSide(v: Variant, id: string, keys: readonly string[], ral: string): Painted {
   const o = v.objects.find((x) => x.id === id);
-  if (!o?.sections) return { v, skipped: 0 };
+  if (!o || !isPodium(o)) return { v, skipped: 0 };
   const { printed, plain } = byPrint(o.sections, partsOf(o.sections, keys));
   return { v: withSections(v, id, (ss) => ralEach(ss, plain, () => own(o, ral))), skipped: printed.length };
 }
@@ -225,7 +225,7 @@ export function paintCounter(v: Variant, id: string, ral: string): Painted {
 export function paintAllCounters(v: Variant, ral: string): Painted {
   let skipped = 0;
   const objects = v.objects.map((o) => {
-    if (!o.sections) return o;
+    if (!isPodium(o)) return o;
     const r = recoloured(o, ral);
     skipped += r.skipped;
     return r.o;
@@ -251,7 +251,7 @@ export type ClearAt =
 export function clearSurface(v: Variant, at: ClearAt): Variant {
   if (at.kind === 'counter') {
     const o = v.objects.find((x) => x.id === at.id);
-    if (!o?.sections) return v;
+    if (!o || !isPodium(o)) return v;
     const x = withSections(v, at.id, (ss) => setPlateRal(ss, partsOf(ss, at.keys), null, at.light));
     return same(unprintCounter(x, at.id, at.keys, at.light), v);
   }

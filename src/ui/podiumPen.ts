@@ -10,6 +10,7 @@ import { stockByArtnr, stockOf, stockSize, STOCK_COUNTERS, type StockCounter } f
 import { funcByShape, HEIGHT, HEIGHTS } from '../domain/podiums';
 import type { Variant } from '../domain/types';
 import type { Brush, PenPicks } from './tools';
+import { isPodium } from '../domain/types'
 
 type PodiumBrush = Extract<Brush, { kind: 'podium' }>;
 
@@ -98,7 +99,7 @@ export function builtByShape(v: Variant, id: string, isNew: boolean, b: PodiumBr
   return {
     ...v,
     objects: v.objects.map((o) => {
-      if (o.id !== id || !o.sections) return o;
+      if (o.id !== id || !isPodium(o)) return o;
       const func = stockOf(o.sections)?.func ?? funcByShape(o.sections);
       const p = builtProduct(products, func);
       return p ? { ...o, product: p.variants[0].artnr } : o;

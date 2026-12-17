@@ -188,7 +188,7 @@ const originOf = (c: Podium): Point => [c.sections[0].x[0], c.sections[0].z[0]];
 function ontoAt(v: Variant, q: Point, size: number): { c: Podium; side: PodiumSide; cell: CounterSection } | null {
   let best: { c: Podium; side: PodiumSide; d: number; t: number } | null = null;
   for (const c of v.objects) {
-    if (!c.sections?.length) continue;
+    if (!isPodium(c)) continue;
     const [u, w] = toLocal(c, q);
     for (const side of podiumSides(c.sections)) {
       const [across, t] = side.axis === 'x' ? [u, w] : [w, u];

@@ -23,7 +23,8 @@ import { byFace, counterFaces, counterSides, faceLength, faceToward, hasFace, mo
 import { nextId } from '../ids';
 import { lightsOf, onSide, partKey, partsOn, podiumParts, type PodiumPart } from '../podiumFaces';
 import { covered, GRID, lineOf, ONTO } from '../podiumSections';
-import type { PlacedObject, Point, Textile, TextileFace, Variant } from '../types';
+import type { PlacedObject, Podium, Point, Textile, TextileFace, Variant } from '../types';
+import { isPodium } from '../types';
 
 const R = RECIPES.counter;
 const EPS = 1e-6;
@@ -34,7 +35,7 @@ type V = Pick<Variant, 'textiles' | 'walls' | 'objects'>;
 /** Where a run stands on a counter: the counter, the face (one straight side of its outline) and the frame's ends along
  *  the face from its `from`, m. */
 export interface OnCounter {
-  counter: PlacedObject;
+  counter: Podium;
   face: FlexFace;
   side: CounterSide;
   t0: number;
@@ -45,7 +46,7 @@ export interface OnCounter {
  *  off its closed sides. The longest overlap wins. */
 export function counterMountOf(objects: readonly PlacedObject[], t: Pick<Textile, 'from' | 'to' | 'counter'>): OnCounter | null {
   const c = t.counter ? objects.find((o) => o.id === t.counter) : undefined;
-  if (!c) return null;
+  if (!c || !isPodium(c)) return null;
   let best: OnCounter | null = null;
   for (const f of counterFaces(c)) {
     const on = onFace(f, t);
@@ -76,8 +77,8 @@ const closed = (sections: Parameters<typeof lightsOf>[0], p: PodiumPart) => ligh
 
 /** The stretches of a side that a frame can cover (K24): closed parts of one height in a row, split at a light opening
  *  that is open or has a sliding door, and where the height changes. Ends not yet set. */
-function stretchesOf(c: PlacedObject, side: CounterSide): Stretch[] {
-  const sections = c.sections!;
+function stretchesOf(c: Podium, side: CounterSide): Stretch[] {
+  const sections = c.sections;
   const parts = podiumParts(sections).filter(onSide(side)).sort((p, q) => p.a - q.a);
   const out: Stretch[] = [];
   let cur: Stretch | null = null;
@@ -97,16 +98,16 @@ function stretchesOf(c: PlacedObject, side: CounterSide): Stretch[] {
 }
 
 /** The part next to node `n` on the side, the way `d` goes along it, if any. */
-function neighbour(c: PlacedObject, side: CounterSide, n: number, d: -1 | 1): PodiumPart | undefined {
-  return podiumParts(c.sections!)
+function neighbour(c: Podium, side: CounterSide, n: number, d: -1 | 1): PodiumPart | undefined {
+  return podiumParts(c.sections)
     .filter(onSide(side))
     .find((p) => Math.abs((d > 0 ? p.a : p.b) - n) < EPS);
 }
 
 /** Whether the corner at node `n`, the side's end the way `d` goes, is an inner corner: the outline turns outward. */
-function inner(c: PlacedObject, side: CounterSide, n: number, d: -1 | 1): boolean {
+function inner(c: Podium, side: CounterSide, n: number, d: -1 | 1): boolean {
   const [x, z] = sidePoint(side, n + d, 1);
-  return covered(c.sections!, x, z);
+  return covered(c.sections, x, z);
 }
 
 /** The side round the corner at node `n` of `side`. */
@@ -152,7 +153,7 @@ export function settleCounterTextiles<T extends V>(v: T): T {
   const replace = new Map<string, Textile[]>();
   const taken = new Set(v.textiles.map((t) => t.id));
   for (const [cid, runs] of on) {
-    const c = v.objects.find((o) => o.id === cid)!;
+    const c = v.objects.filter(isPodium).find((o) => o.id === cid)!;
     const sides = counterSides(c);
     // Which stretches carry textile: those a frame standing there overlaps
     const all = sides.flatMap((side) => stretchesOf(c, side).map((s) => ({ s, by: runs.filter((r) => sameSide(r.m.side, side) && covers(r.m.t0 * 1000 + side.a, r.m.t1 * 1000 + side.a, s.n0, s.n1)) })));
@@ -165,7 +166,7 @@ export function settleCounterTextiles<T extends V>(v: T): T {
         const n = d < 0 ? s.n0 : s.n1;
         const next = neighbour(c, s.side, n, d);
         let at = n;
-        if (next) at = closed(c.sections!, next) ? n : n + d * COUNTER_JOINT;
+        if (next) at = closed(c.sections, next) ? n : n + d * COUNTER_JOINT;
         else {
           const other = roundCorner(sides, s.side, n);
           const both = !!other && hasAt(other, s.side.at);
@@ -236,7 +237,7 @@ export function carryCounterTextiles<T extends V>(before: T, after: T): T {
     const run = { from: moved(t.from), to: moved(t.to) };
     // Onto the nearest face of a counter that looks the way its side looks now and runs along it
     const want = turn(m.side.axis === 'x' ? [m.side.out, 0] : [0, m.side.out], host.rot);
-    const counters = now ? [now] : after.objects.filter((o) => o.sections?.length);
+    const counters = now ? [now] : after.objects.filter(isPodium);
     let best: { f: FlexFace; off: number } | null = null;
     for (const c of counters)
       for (const f of counterFaces(c)) {
@@ -283,10 +284,10 @@ export function framesOnSide(v: V, id: string, side: CounterSide): SideFrame[] {
 /** Byggeregel K24: the parts of counter `id` a frame on it covers (`covers`). */
 function framedPartsOf(v: V, id: string): PodiumPart[] {
   const c = v.objects.find((o) => o.id === id);
-  if (!c?.sections?.length || !v.textiles.some((t) => t.counter === id)) return [];
+  if (!c || !isPodium(c) || !v.textiles.some((t) => t.counter === id)) return [];
   return counterSides(c).flatMap((side) => {
     const frames = framesOnSide(v, id, side);
-    return frames.length ? partsOn(c.sections!, side).filter((p) => frames.some((f) => covers(f.a, f.b, p.a, p.b))) : [];
+    return frames.length ? partsOn(c.sections, side).filter((p) => frames.some((f) => covers(f.a, f.b, p.a, p.b))) : [];
   });
 }
 
@@ -342,7 +343,7 @@ const SIDE_REACH = { out: ONTO, in: GRID };
 export function counterSideAt(v: Pick<Variant, 'objects'>, q: Point): { counter: PlacedObject; side: CounterSide } | null {
   let best: { counter: PlacedObject; side: CounterSide; d: number } | null = null;
   for (const c of v.objects) {
-    if (!c.sections?.length) continue;
+    if (!isPodium(c)) continue;
     const [u, w] = toLocal(c, q);
     for (const side of counterSides(c)) {
       const [across, t] = side.axis === 'x' ? [u, w] : [w, u];
@@ -360,7 +361,7 @@ export function counterSideAt(v: Pick<Variant, 'objects'>, q: Point): { counter:
  */
 export function addCounterTextile<T extends V>(v: T, counterId: string, side: CounterSide): { v: T; id: string } | { error: string } {
   const c = v.objects.find((o) => o.id === counterId);
-  if (!c?.sections?.length) return { error: 'Disken finnes ikke' };
+  if (!c || !isPodium(c)) return { error: 'Disken finnes ikke' };
   if (!stretchesOf(c, side).length) return { error: 'Siden er åpen eller har skyvedør: tekstilveggen kan ikke stå over en åpning' };
   const face = counterFaces(c).find((f) => f.host.kind === 'counter' && sameSide(f.host.side, side))!;
   const on = (x: V) => x.textiles.filter((t) => t.counter === c.id && onFace(face, t));

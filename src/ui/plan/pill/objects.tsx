@@ -13,6 +13,7 @@ import { FinBtn, QBtn, Sep, Sw, TextileSteps } from '../quick/parts'
 import type { ChosenOf } from '../selection'
 import { turnObject } from '../turn'
 import { Colours, type Content, type PillActions } from './parts'
+import { isPodium } from '../../../domain/types'
 
 
 /** A room (Byggeregel R1): its name, one of the room names, the steps for its grips (R5, R8: Fin for a room with a Flex
@@ -69,13 +70,13 @@ export function objectPill(p: PillActions, c: ChosenOf<'object'>, remove: () => 
   const fp = objectFootprint(place, o)
   const family = objectFamily(o.product)
   // Disker og podier: «Disk» or «Podie» by its shape, as on the quote (Byggeregel K13)
-  const name = o.sections ? counterName(o) : (family.find((x) => x.artnr === o.product)?.name ?? f?.product.name ?? 'Møbel')
+  const name = isPodium(o) ? counterName(o) : (family.find((x) => x.artnr === o.product)?.name ?? f?.product.name ?? 'Møbel')
   // A piece of a furniture set moves and turns with its set until it is loosened (Bjørn 14.11.2026)
   const set = o.set ? setMembers(v, o).length : 0
   const turns = (fp && !fp.round) || set > 1
   return {
     name,
-    meta: set > 1 ? `i sett med ${set - 1} til` : fp ? `${fp.round ? `ø ${mm(fp.w)}` : `${mm(fp.w)} × ${mm(fp.d)}`}${o.sections ? ` · H ${podiumHeights(o).map((x) => mm(x / 1000)).join('/')}` : ''}${o.rot ? ` · ${o.rot}°` : ''}` : undefined,
+    meta: set > 1 ? `i sett med ${set - 1} til` : fp ? `${fp.round ? `ø ${mm(fp.w)}` : `${mm(fp.w)} × ${mm(fp.d)}`}${isPodium(o) ? ` · H ${podiumHeights(o).map((x) => mm(x / 1000)).join('/')}` : ''}${o.rot ? ` · ${o.rot}°` : ''}` : undefined,
     body: (
       <>
         {/* A counter's plates in the wall colours, as on a wall (Byggeregel K6): the whole counter, a printed plate stays as it is */}
@@ -115,7 +116,7 @@ export function objectPill(p: PillActions, c: ChosenOf<'object'>, remove: () => 
       </>
     ),
     // Disker og podier has a drawer: its sides, one at a time (trinn 2)
-    more: !!o.sections,
+    more: isPodium(o),
     remove,
     ...(set > 1 && { removeLabel: 'Slett settet (Delete)' }),
   }

@@ -116,7 +116,7 @@ function parts(sections: readonly CounterSection[], cut: PodiumJoint): CounterSe
  *  its own, moved off the joint so the two stand face against face. Refused when the joint does not part it alone. */
 export function breakJoint(v: Variant, ctx: PlaceContext, id: string, joint: PodiumJoint): { v: Variant; ids: string[] } | { error: string } {
   const o = v.objects.find((x) => x.id === id);
-  if (!o?.sections) return { error: 'Ukjent disk' };
+  if (!o || !isPodium(o)) return { error: 'Ukjent disk' };
   const groups = parts(o.sections, joint);
   if (groups.length < 2) return { error: NOT_ALONE };
   const area = (g: CounterSection[]) => g.reduce((n, s) => n + (s.x[1] - s.x[0]) * (s.z[1] - s.z[0]), 0);

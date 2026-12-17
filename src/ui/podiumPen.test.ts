@@ -52,7 +52,7 @@ describe('Disker og podier by function (Bjørn 14.11.2026)', () => {
 
 describe('what «Fri» stores is built as its function (K13)', () => {
   const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000) => ({ x: [x0, x1] as [number, number], z: [z0, z1] as [number, number], h });
-  const at = (sections: ReturnType<typeof sec>[]) => ({ objects: [{ id: 'i1', product: '6571', x: 1, y: 1, rot: 0, sections }] }) as unknown as Variant;
+  const at = (sections: ReturnType<typeof sec>[]) => ({ objects: [{ id: 'i1', kind: 'podium', product: '6571', x: 1, y: 1, rot: 0, sections }] }) as unknown as Variant;
   it('by its shape, or the standard item it is; a function in hand and a påbygg keep theirs', () => {
     expect(builtByShape(at([sec(-500, 500, -500, 500)]), 'i1', true, fri, P).objects[0].product).toBe('6572');
     expect(builtByShape(at([sec(-500, 500, -250, 250)]), 'i1', true, fri, P).objects[0].product).toBe('6571');

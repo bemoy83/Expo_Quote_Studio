@@ -4,11 +4,12 @@ import type { Motif, Variant } from '../../domain/types'
 import { counterName } from '../env'
 import { findMotif } from '../motifs'
 import { drawerSides, sideDecor, sideElevation, elevationFrames } from '../plan/podiumDrawer/podiumView'
+import { isPodium } from '../../domain/types'
 
 /** The sides worth a drawing: a light opening open or a door, a shelf behind, print or a decal on it, or a textile frame. */
 export function podiumSidesToDraw(v: Variant, motifs: readonly Motif[] = []) {
   const ratio = (id: string) => findMotif(motifs, id)?.ratio ?? 0
-  const counters = v.objects.filter((o) => o.sections?.length)
+  const counters = v.objects.filter(isPodium)
   return counters.flatMap((o, n) => {
     const name = `${counterName(o)} ${n + 1}`
     return drawerSides(o).flatMap((S) => {

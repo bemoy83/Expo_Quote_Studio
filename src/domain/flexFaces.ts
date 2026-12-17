@@ -11,6 +11,7 @@ import { toPlan, turn } from './counterShape';
 import { wallDirection, wallLength } from './grid';
 import { covered, edgeRuns, type EdgeRun } from './podiumSections';
 import type { PlacedObject, Point, Textile, TextileFace, Wall } from './types';
+import { isPodium } from './types';
 
 const EPS = 1e-6;
 
@@ -63,7 +64,7 @@ export const sidePoint = (side: CounterSide, along: number, across = 0): Point =
 /** A face on each straight side of counter c's outline (Byggeregel K24), the outer face 10 mm out from the node line
  *  (K7), its line running from the side's node `a` to `b`. A counter without sections (the one in stock) has none. */
 export function counterFaces(c: PlacedObject): FlexFace[] {
-  if (!c.sections?.length) return [];
+  if (!isPodium(c)) return [];
   return counterSides(c).map((side) => ({
     host: { kind: 'counter', counter: c, side },
     from: toPlan(c, sidePoint(side, side.a)),

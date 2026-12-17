@@ -321,7 +321,7 @@ Alt tekstil ligger i to mapper: `domain/textile/` og `calc/textile/`.
 Verktøyet for alle disker og podier (tast D), K10–K23 i [byggeregler.md](byggeregler.md). Det deler bygger, omriss, 3D
 og kalkyle med 6560, som er et ferdig oppsett i det (K22).
 
-- Modell: `PlacedObject.sections` (`CounterSection`: x og z mellom knutepunkter, mm på 250-raster, og høyden `h`). Bygget: `layoutBuild(recipe, layout)` i `foga/counter.ts` (ingen midtskinne eller hylle,
+- Modell: `PlacedObject` er `Furniture | Podium` (`kind` i `domain/types.ts`, fra filformat 12; `isPodium` er den ene sjekken, aldri om `sections` finnes). Bare `Podium` har `sections` (`CounterSection`: x og z mellom knutepunkter, mm på 250-raster, og høyden `h`). Bygget: `layoutBuild(recipe, layout)` i `foga/counter.ts` (ingen midtskinne eller hylle,
   én plate i hele høyden, høyde per del), lest via `counterBuildOf`, `sectionsLayout`, `counterLayoutOf` og
   `sectionRects` i `domain/counterShape.ts` (én boks per seksjon i `objectBoxes`)
 - Pennen, ren og testet: `domain/podiums.ts` (`podiumAt`: én seksjon under pekeren, inntil vegg og standkant innen 10 cm;

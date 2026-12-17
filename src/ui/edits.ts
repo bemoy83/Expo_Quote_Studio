@@ -23,6 +23,7 @@ import { floorBoxes, floorOfVariant, footPlatesOf, place, rules } from './env'
 import { findMotif } from './motifs'
 import { fitFencePosts } from '../domain/fencePosts'
 import { beamPostsOf } from '../calc/beams/beams'
+import { isPodium } from '../domain/types'
 
 /** A decal's width over height, by motif; 0 for an unknown motif. */
 export const ratioFor = (motifs: Motif[] | undefined) => (id: string | undefined) => findMotif(motifs, id)?.ratio ?? 0
@@ -66,7 +67,7 @@ function physical(before: Variant, raw: Variant, after: Variant): string | null 
   const was = new Set(framesInObjects(before, place))
   if (framesInObjects(after, place).some((id) => !was.has(id))) return 'Tekstilveggen står i en disk eller et møbel'
   // Furniture on a foot plate (F2): only worked out when there is furniture, as it lays out every plate
-  if (after.objects.some((o) => !o.sections && !place.isCounter(o.product))) {
+  if (after.objects.some((o) => !isPodium(o) && !place.isCounter(o.product))) {
     const sat = new Set(furnitureOnPlates(before, place, footPlatesOf(before)))
     if (furnitureOnPlates(after, place, footPlatesOf(after)).some((id) => !sat.has(id))) return 'Fotplatene treffer et møbel'
   }
