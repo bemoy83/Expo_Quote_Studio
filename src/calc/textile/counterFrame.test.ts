@@ -1,23 +1,22 @@
 // Byggeregel K24: the calc builds a frame on a counter as every textile wall (X1), with textile on the face that looks
 // out, no feet, bridges to the counter in the channels its plates leave empty, and the quote names it «på disk».
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { addCounterTextile, counterBuildIn } from '../../domain/textile/onCounter';
 import { counterBuildOf } from '../../domain/counterShape';
 import { counterSides } from '../../domain/flexFaces';
 import { createVariant } from '../../domain/variant';
 import type { PlacedObject, Variant } from '../../domain/types';
-import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
 import { frameSizes } from './lines';
 import { textileFootRects } from './free';
+import { STANDARD } from '../grunnlag';
 
 const c: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
 const v0: Variant = { ...createVariant('A', { width: 6, depth: 4, type: 'island' }), objects: [c] };
 const r = addCounterTextile(v0, 'c1', counterSides(c).find((s) => s.axis === 'z' && s.out === 1)!);
 if ('error' in r) throw new Error(r.error.kode);
 const v = r.v;
-const res = calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const res = calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const f = res.production.free[0];
 
 describe('a frame on a counter in the calc (K24)', () => {

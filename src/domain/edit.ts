@@ -10,7 +10,7 @@ import { ownPlate, uncolourPlates, uncolourUpper } from './plateDecor';
 import { replaceWalls } from './replaceWalls';
 import { alone, groupOf, moveGroupNear } from './joints';
 import { blocked, runLength } from './textile/free';
-import { isLow, RULES, type Rules } from '../rules/rules';
+import { isLow, type Rules } from '../rules/rules';
 import { freeTextiles, mountedOn, standsFree } from './textile/mounts';
 
 /**
@@ -162,7 +162,7 @@ export const canMoveWall = (w: Wall) => !isStandWall(w);
  * wall there. Refused (returns v) for stand walls, moves outside the stand and moves onto a
  * stand wall.
  */
-export function moveWall(v: Variant, wallId: string, delta: number, along = 0, rules: Rules = RULES, loose = false): Variant {
+export function moveWall(v: Variant, wallId: string, delta: number, along = 0, rules: Rules, loose = false): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   if (!w || (!delta && !along) || !canMoveWall(w)) return v;
   const horizontal = w.from[1] === w.to[1];
@@ -178,7 +178,7 @@ export function moveWall(v: Variant, wallId: string, delta: number, along = 0, r
  * Textile walls are never joined to it (M1). Along its length only while no other inner wall touches it. A forankret group moves this way, and so
  * does an arm dragged by a corner grip (M6). Returns v when it cannot.
  */
-export function slideWall(v: Variant, wallId: string, delta: number, along = 0, rules: Rules = RULES): Variant {
+export function slideWall(v: Variant, wallId: string, delta: number, along = 0, rules: Rules): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   if (!w || (!delta && !along) || !canMoveWall(w)) return v;
   const horizontal = w.from[1] === w.to[1];

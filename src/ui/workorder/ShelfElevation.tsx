@@ -32,7 +32,7 @@ export function ShelfElevation({ v, built: b, wallId, s, shelves, layout, wired,
   const w = v.walls.find((x) => x.id === wallId)
   if (!w) return null
   const L = wallLength(w)
-  const H = storeyTop(w, rules)
+  const H = storeyTop(w)
   const u = (t: number) => (s === 1 ? t : L - t)
   const spanX = (a: number, b: number) => Math.min(u(a), u(b))
   const all = b.mods

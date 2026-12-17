@@ -30,6 +30,7 @@ import { textileFootRects } from './textile/free';
 import type { CounterProfile } from '../foga/counter';
 import type { SupportBeamLayout } from './beams/supportBeams';
 import type { CalcLine } from './types';
+import type { Grunnlag } from './grunnlag';
 import type { WallSupport } from './wallSupports';
 import { floorOf, type Floor } from './footPlates';
 import { wallHolds } from './wallWires';
@@ -116,7 +117,8 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 /** Metres to the centimetre: a wall of 1,75 m is 1,75 (Byggeregel V1); other units to a tenth. */
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, standWalls: StandWallTerms, pricing: PricingData): CalcContext {
+export function calcContext(sketch: Variant, g: Grunnlag, standWalls: StandWallTerms): CalcContext {
+  const { rules, catalog, pricing } = g;
   // Byggeregel X2, X19: the stand as built, its frames on walls where the project's rules put them
   const v = asBuilt(sketch, rules);
   const idx = indexCatalog(catalog);
@@ -167,7 +169,7 @@ export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, sta
   const points = wallPoints(mods);
   // Takdrager are laid against the walls they can stand on: a lav vegg holds none (V23)
   const tall = beamWalls(mods);
-  const laid = variantBeams(v, tall.mods, tall.points, rules.beam.max);
+  const laid = variantBeams(v, tall.mods, tall.points, rules.beam);
   const lift = liftBeams(v, rules, laid.all, tall.points, tall.mods);
   // A lifted beam passing another level is one whole length (Byggeregel T16)
   const standard = withJoins(laid.standard, lift);

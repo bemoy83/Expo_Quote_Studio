@@ -2,14 +2,13 @@
 // open side is split in whole metres with the half metre last (T2, T18), a cross beam from a joint the same way, the
 // støttedrager stays 3 m from the corner (T7) and free-standing stand walls get their foot plates (S2).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { createVariant } from '../domain/variant';
 import type { Point, Stand, Variant } from '../domain/types';
-import { RULES } from '../rules/rules';
 import { calc } from './calc';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
-const run = (stand: Stand, extra: Partial<Variant> = {}) => calc({ ...createVariant('A', stand), ...extra }, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const run = (stand: Stand, extra: Partial<Variant> = {}) => calc({ ...createVariant('A', stand), ...extra }, STANDARD, EXHIBITOR);
 const segs = (r: ReturnType<typeof calc>, pick: (s: { cross: boolean; support?: boolean }) => boolean) =>
   r.beams.segments.filter(pick).map((s) => [s.from, s.to, s.length] as [Point, Point, number]);
 

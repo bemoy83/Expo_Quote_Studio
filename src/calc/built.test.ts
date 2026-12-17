@@ -1,7 +1,7 @@
 // What the calc builds for the drawings to read (calc/built.ts): each module's section, the standard section and the
 // textile frames as built. Byggeregler V5, V18, V20, V23, V25, D2, X2, X19 (docs/byggeregler.md).
 import { describe, expect, it } from 'vitest';
-import { CURTAIN, DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
+import { CURTAIN, DOOR } from '../catalog/defaultCatalog';
 import { withOpenings } from '../domain/doorList';
 import { paintWalls } from '../domain/edit';
 import { setWallTop } from '../domain/raise';
@@ -12,9 +12,10 @@ import { RULES } from '../rules/rules';
 import { EXAMPLES } from '../test/examples';
 import { calc } from './calc';
 import { r2 } from './referenceStands';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const run = (v: Variant) => calc(v, STANDARD, EXHIBITOR);
 const island = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);
 const id = island.walls.at(-1)!.id;
 const profiles = (rails: readonly { profile: string }[]) => rails.map((r) => r.profile);
@@ -35,19 +36,19 @@ describe('the sections the calc builds', () => {
   });
 
   it('a lav vegg on its shorter post with 92 at the bottom and the top (V23)', () => {
-    for (const s of sectionsOf(setWallTop(island, id, 1090))) {
+    for (const s of sectionsOf(setWallTop(island, id, 1090, RULES))) {
       expect(s.wall.height).toBe(1040);
       expect(profiles(s.wall.rails)).toEqual(['92', '92']);
     }
   });
 
   it('a raised wall: the 94 joined on and the 292 on top (V18, V20), or 91 over the joint and 92 on top (V25)', () => {
-    for (const s of sectionsOf(setWallTop(island, id, 3080))) {
+    for (const s of sectionsOf(setWallTop(island, id, 3080, RULES))) {
       expect(s.wall.posts).toEqual([2490, 540]);
       expect(profiles(s.wall.rails)).toEqual(['91', '92', '292']);
       expect(s.wall.felts.filter((f) => f.upper)).toHaveLength(1);
     }
-    for (const s of sectionsOf(setWallTop(island, id, 5030))) expect(profiles(s.wall.rails)).toEqual(['91', '92', '91', '92']);
+    for (const s of sectionsOf(setWallTop(island, id, 5030, RULES))) expect(profiles(s.wall.rails)).toEqual(['91', '92', '91', '92']);
   });
 
   it('a door has the header with 91 at the bottom, a curtain the 92 for its glider; a product the catalog does not know is a door, as the quote counts it (D2)', () => {
@@ -68,7 +69,7 @@ describe('the sections the calc builds', () => {
 
   it('has one section for every module, by its key, and the keys are unique', () => {
     for (const x of EXAMPLES) {
-      const b = calc(x.v(), RULES, DEFAULT_CATALOG, x.terms).built;
+      const b = calc(x.v(), STANDARD, x.terms).built;
       expect(new Set(b.mods.map((m) => m.key)).size).toBe(b.mods.length);
       expect([...b.sections.keys()].sort()).toEqual(b.mods.map((m) => m.key).sort());
     }
@@ -77,7 +78,7 @@ describe('the sections the calc builds', () => {
   it('the textile walls as built are the frames on walls where the rules put them (X2, X19)', () => {
     for (const x of EXAMPLES) {
       const v = x.v();
-      expect(calc(v, RULES, DEFAULT_CATALOG, x.terms).built.textiles).toEqual(asBuilt(v, RULES).textiles);
+      expect(calc(v, STANDARD, x.terms).built.textiles).toEqual(asBuilt(v, RULES).textiles);
     }
   });
 });

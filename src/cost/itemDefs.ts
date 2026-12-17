@@ -19,7 +19,7 @@ import type { Time } from './time';
 export const ITEM = {
   /** A wall post 94 with its foot, by length (plan step 6: the id is the part and its length): the standard 2490, and
    *  lav vegg's shorter ones (V23). */
-  post: (lengthMm: number = standardPost(RULES)) => `stolpe-94-${lengthMm}`,
+  post: (lengthMm: number = standardPost()) => `stolpe-94-${lengthMm}`,
   rail: (code: string, lengthMm: number) => `skinne-${code}-${lengthMm}`,
   /** A plate of the range by its two measures, either way round (Bjørn 8.12.2026: a plate has no way up, and is priced
    *  by its size): wall, counter and fence take the same plates (domain/plateRange.ts), each cut from a whole
@@ -157,7 +157,7 @@ const W = RECIPES.wall;
 /** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm; and every module length any product
  *  builds (a fence's up to 2000, Bjørn 8.12.2026), whose rails are in the list too. */
 const WALL_CC = spanSteps(RULES.wall.span);
-const RAIL_CC = allSpans(RULES);
+const RAIL_CC = allSpans();
 
 /** A rail between two posts `cc` apart: the span between their faces (foga/nodes.ts), mm. */
 const railMm = (cc: number) => wallSpan(cc);
@@ -165,13 +165,13 @@ const railMm = (cc: number) => wallSpan(cc);
 const RAISE = RULES.wall.raise.lengths;
 const RAISE_RAIL = RECIPES.wall.raise.topRail;
 /** Lav vegg (Bjørn 7.12.2026): its posts. */
-const LOW = lowPosts(RULES);
+const LOW = lowPosts();
 /** The plates in stock, priced by size (Bjørn 8.12.2026), the long side last. */
 const WALL_PLATE_AREA = RECIPES.wall.plate.w * RECIPES.wall.plate.h;
 /** A plate's share of a whole one by area. */
 const shareOf = (w: number, h: number) => Math.round(((w * h) / WALL_PLATE_AREA) * 1000) / 1000;
 /** All the wall posts with a foot: the standard and lav vegg's (V23). */
-const POSTS = [standardPost(RULES), ...LOW];
+const POSTS = [standardPost(), ...LOW];
 
 /** Takdrager 292 in every standard length: centres 1–6 m and the half metre joined on (T18), cut 40 shorter, couplings
  *  mounted. */

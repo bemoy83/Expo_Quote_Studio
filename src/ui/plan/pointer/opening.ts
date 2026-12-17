@@ -107,7 +107,7 @@ export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P, step: T
   // Right over a free-standing textile wall, else an open gap between two of them (textileDoorGap), else open floor
   // out from a free end, the door on its own 194 (X23), else a wall near, else open floor: the door on its own, its
   // walls drawn to it later (Bjørn 6.12.2026: in any order), as a Flex door on an empty edge
-  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK) ?? textileDoorFloor(c.v, q, step)
+  return freeTextileAt(c.v, q, 0.15) ?? textileDoorGap(c.v, rules, q, DOOR_PICK) ?? textileDoorEnd(c.v, rules, q, DOOR_PICK) ?? freeTextileAt(c.v, q, DOOR_PICK) ?? textileDoorFloor(c.v, rules, q, step)
 }
 
 /**

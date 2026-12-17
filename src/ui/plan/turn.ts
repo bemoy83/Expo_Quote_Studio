@@ -48,7 +48,7 @@ export function turnTextileDoor(p: Turn, id: string) {
   if (!d) return
   const run = d.jambs[0]?.run
   if (run) return turnPart(p, { kind: 'textile', id: run.id })
-  const next = turnFreeDoor(p.v, id, 1)
+  const next = turnFreeDoor(p.v, rules, id, 1)
   if (!next) return p.onToast('Ikke plass til å rotere døren her')
   p.onEdit(() => next)
 }

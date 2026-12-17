@@ -14,7 +14,7 @@ export function foilAreas(c: CalcContext): { decal: number; full: number; fullCo
   const { v, rules } = c;
   const wallIds = new Set(v.walls.map((w) => w.id));
   // A lav vegg's felt is its own light opening (V23): by the foil's area, as the upper felt
-  const low = new Set(v.walls.filter((w) => isLow(w, rules)).map((w) => w.id));
+  const low = new Set(v.walls.filter((w) => isLow(w)).map((w) => w.id));
   const fullFelt = (rules.wall.plate.width * rules.wall.plate.height) / 1e6;
   const foils = v.foils.filter((f) => wallIds.has(f.wallId));
   const fullCount = foils.filter((f) => f.full).length;

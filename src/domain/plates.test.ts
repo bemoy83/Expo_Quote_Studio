@@ -73,7 +73,7 @@ const counterOf = (v: Variant) => v.objects.find((o) => o.sections && ctx.isCoun
 const changed = (v: Variant, next: Variant | null) => (next && next !== v ? next : null);
 
 const EDITS: Edit[] = [
-  { name: 'Flytt innervegg 1 m', expect: 'alle beholdes', run: (v) => { const w = innerWall(v); return w ? changed(v, moveWall(v, w.id, 1)) : null; } },
+  { name: 'Flytt innervegg 1 m', expect: 'alle beholdes', run: (v) => { const w = innerWall(v); return w ? changed(v, moveWall(v, w.id, 1, 0, RULES)) : null; } },
   { name: 'Endegrep innervegg +1 m', expect: 'alle beholdes, én ny', run: (v) => { const w = innerWall(v); return w ? changed(v, stretchWall(v, w.id, 'to', 1) ?? stretchWall(v, w.id, 'from', 1)) : null; } },
   {
     name: 'Ny vegg deler en modul (V10)',

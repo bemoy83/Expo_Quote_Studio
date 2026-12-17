@@ -69,8 +69,8 @@ describe('Eksempel 1: tekstildør i hjørnet mot midten av en tekstilvegg (T)', 
     expect(d.posts.map(String)).toContain('1,0');
   };
   it('from the free end of the wall, as a gap closed by the wall running through', () => check(textileDoorGap(v, RULES, { x: 1, y: 0.5 }), [1, 0.5]));
-  it('out from the free end', () => check(textileDoorEnd(v, { x: 1, y: 0.5 }), [1, 0.5]));
-  it('drawn on open floor', () => check(textileDoorFloor(v, { x: 1, y: 0.5 }), [1, 0.5]));
+  it('out from the free end', () => check(textileDoorEnd(v, RULES, { x: 1, y: 0.5 }), [1, 0.5]));
+  it('drawn on open floor', () => check(textileDoorFloor(v, RULES, { x: 1, y: 0.5 }), [1, 0.5]));
 });
 
 describe('Eksempel 2: rommets sider dras med grepene, ikke bare dørsiden', () => {
@@ -276,7 +276,7 @@ describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 
   };
   it('the door turned from the free end up to the back wall splits the frame there and hangs on a 194 shared with both pieces', () => {
     const v = start();
-    const target = textileDoorEnd(v, { x: 1, y: 0.4 });
+    const target = textileDoorEnd(v, RULES, { x: 1, y: 0.4 });
     expect(target?.id).toMatch(/:-?1$/);
     const r = placeTextileDoor(v, RULES, target!.id, [1, 0.4], 'metre');
     if ('error' in r) throw new Error(r.error.kode);
@@ -291,7 +291,7 @@ describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 
   it('a door alone on the floor, drawn out from the frame mid-felt, splits it there too: its 194 is the frame’s coupling; without a frame its own 194 stands against the wall', () => {
     const v = withOnWall(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), [{ id: 'b', wallId: 'side-back', from: 0, width: 4 }]);
     // With Fin (250): across the back wall, its point midway between the posts at 1 and 2 m
-    const target = textileDoorFloor(v, { x: 1.5, y: 0.45 }, 'standard');
+    const target = textileDoorFloor(v, RULES, { x: 1.5, y: 0.45 }, 'standard');
     expect(target?.id).toBe('floor:1.5:0:v');
     const r = placeTextileDoor(v, RULES, target!.id, [1.5, 0.45], 'standard');
     if ('error' in r) throw new Error(r.error.kode);
@@ -301,10 +301,10 @@ describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 
     expect(out.textiles.filter((t) => Math.abs(t.from[1] - 0.04) < 1e-6 && Math.abs(t.to[1] - 0.04) < 1e-6)).toHaveLength(2);
     expect([...textilePosts(out).values()].find((p) => p.forced === 'door' && p.ends === 2)?.p).toEqual([1.5, 0.04]);
     // On a Flex post the frame covers, in whole metres, the same
-    expect(textileDoorFloor(v, { x: 1.05, y: 0.45 })?.id).toBe('floor:1:0:v');
+    expect(textileDoorFloor(v, RULES, { x: 1.05, y: 0.45 })?.id).toBe('floor:1:0:v');
     // Without a frame on the wall the door stands its own 194 against the wall, 40 mm out (Bjørn 13.12.2026)
     const bare = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
-    const own = placeTextileDoor(bare, RULES, textileDoorFloor(bare, { x: 1.5, y: 0.45 }, 'standard')!.id, [1.5, 0.45], 'standard');
+    const own = placeTextileDoor(bare, RULES, textileDoorFloor(bare, RULES, { x: 1.5, y: 0.45 }, 'standard')!.id, [1.5, 0.45], 'standard');
     if ('error' in own) throw new Error(own.error.kode);
     const [o] = textileDoors(settle(own.v, () => 0));
     expect(doorBuilt(o)).toBe(true);
@@ -321,7 +321,7 @@ describe('Bakrom flyttet ut langs bakveggen (Bjørn 15.12.2026)', () => {
     const r = addFreeTextile(v, RULES, [0, 1], [1, 1]);
     if ('error' in r) throw new Error(r.error.kode);
     v = settle(r.v, () => 0);
-    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre');
+    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, RULES, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre');
     if ('error' in d) throw new Error(d.error.kode);
     v = withRoom(settle(d.v, () => 0));
     // Out of the corner, 2 m along the back wall: the left side is drawn anew, a free run from the back wall

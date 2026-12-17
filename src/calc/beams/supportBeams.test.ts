@@ -5,13 +5,15 @@ import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import type { InnerBeam, Point, Stand, Variant } from '../../domain/types';
 import { createVariant } from '../../domain/variant';
 import { standardBeamsOn, withStandardBeams } from '../../domain/walls';
-import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
 import { supportBeamPoints } from './supportBeams';
+import { STANDARD } from '../grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const ORGANISER = { payer: 'arrangør', ral: '9010' } as const;
-const run = (v: Variant, terms: typeof EXHIBITOR | typeof ORGANISER = EXHIBITOR) => calc(v, RULES, DEFAULT_CATALOG, terms);
+/** The free span that gets a støttedrager (T7), m. */
+const SPAN = STANDARD.rules.beam.supportSpan;
+const run = (v: Variant, terms: typeof EXHIBITOR | typeof ORGANISER = EXHIBITOR) => calc(v, STANDARD, terms);
 const withWall = (v: Variant, from: Point, to: Point, id = 'iw'): Variant => ({ ...v, walls: [...v.walls, { id, from, to }] });
 const supports = (v: Variant) =>
   run(v)
@@ -28,16 +30,16 @@ const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to 
 describe('free spans on one stand wall', () => {
   const ends = (...at: number[]) => (i: number) => at.includes(i);
   it('one in the middle from 6 m, nothing under', () => {
-    expect(supportBeamPoints(5, ends(0, 5))).toEqual([]);
-    expect(supportBeamPoints(6, ends(0, 6))).toEqual([3]);
-    expect(supportBeamPoints(12, ends(0, 12))).toEqual([4, 8]);
+    expect(supportBeamPoints(5, ends(0, 5), SPAN)).toEqual([]);
+    expect(supportBeamPoints(6, ends(0, 6), SPAN)).toEqual([3]);
+    expect(supportBeamPoints(12, ends(0, 12), SPAN)).toEqual([4, 8]);
   });
   it('each span between held points on its own; a free end is left alone', () => {
-    expect(supportBeamPoints(10, ends(0, 4, 10))).toEqual([7]);
-    expect(supportBeamPoints(7, ends(0, 4, 7))).toEqual([]);
-    expect(supportBeamPoints(8, ends(8))).toEqual([]);
+    expect(supportBeamPoints(10, ends(0, 4, 10), SPAN)).toEqual([7]);
+    expect(supportBeamPoints(7, ends(0, 4, 7), SPAN)).toEqual([]);
+    expect(supportBeamPoints(8, ends(8), SPAN)).toEqual([]);
     // Posts in metres (a short module, Byggeregel V1): 6,5 m held at both ends, the middle 3,25 is nearest the post at 3
-    expect(supportBeamPoints(7, ends(0, 7), undefined, [], [0, 1, 2, 3, 4, 5, 6, 6.5])).toEqual([3]);
+    expect(supportBeamPoints(7, ends(0, 7), SPAN, [], [0, 1, 2, 3, 4, 5, 6, 6.5])).toEqual([3]);
   });
 });
 

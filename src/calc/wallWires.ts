@@ -24,7 +24,7 @@ const NO_BEAMS = { segments: [], posts: new Map(), lm: 0 };
  */
 function wiredModules(mods: readonly BuiltModule[], plated: ReadonlySet<string>, rules: Rules): BuiltModule[] {
   const onPlates = new Set(wallRuns(mods).flatMap((r) => (r.points.some((p) => plated.has(pointKey(p))) ? r.mods : [])));
-  return mods.filter((m) => m.raise && (onPlates.has(m) || raiseTop(m.raise.len, rules) > rules.wall.raise.wireAbove));
+  return mods.filter((m) => m.raise && (onPlates.has(m) || raiseTop(m.raise.len) > rules.wall.raise.wireAbove));
 }
 
 /** One wire per post where the foot plate rule without takdrager puts a plate (S3, S4, S7), on the wired modules'

@@ -3,15 +3,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { calc } from '../../calc/calc'
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog'
-import { DEFAULT_PRICING } from '../../pricing/data'
-import { RULES } from '../../rules/rules'
 import { example } from '../../test/examples'
 import { CalcPanel } from './CalcPanel'
+import { STANDARD } from '../../calc/grunnlag'
 
 const res = () => {
   const e = example('E2')
-  return calc(e.v(), RULES, DEFAULT_CATALOG, e.terms, DEFAULT_PRICING)
+  return calc(e.v(), STANDARD, e.terms)
 }
 
 describe('CalcPanel', () => {

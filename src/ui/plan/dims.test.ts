@@ -8,15 +8,15 @@ import { addShelfRow } from '../../domain/shelves/edit'
 import { RULES } from '../../rules/rules'
 import { withTextiles } from '../../test/textiles'
 import { calc } from '../../calc/calc'
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog'
 import { drawTextile } from '../../domain/textile/brush'
 import { MOUNT_OFFSET } from '../../domain/textile/mounts'
 import { settle } from '../edits'
 import { frameSize } from '../../calc/textile/production'
 import { frameLength, resizeTextile } from '../../domain/textile/edit'
 import type { Point, Variant } from '../../domain/types'
+import { STANDARD } from '../../calc/grunnlag'
 
-const built = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG)
+const built = (v: Variant) => calc(v, STANDARD)
 
 describe('plan dimensions', () => {
   const corner = () => createVariant('A', { width: 6, depth: 4, type: 'corner' })

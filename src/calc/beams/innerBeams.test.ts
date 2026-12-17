@@ -16,12 +16,13 @@ import { beamHooks } from './beamHooks';
 import { RULES } from '../../rules/rules';
 import { variantBeams } from './beams';
 import { calc } from '../calc';
+import { STANDARD } from '../grunnlag';
 
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
 const variant = (stand: Stand, innerBeams: InnerBeam[], noBeams = false): Variant => ({ ...createVariant('A', stand), innerBeams, ...(noBeams ? { noBeams } : {}) });
 const layout = (v: Variant) => {
   const mods = builtModules(v);
-  return variantBeams(v, mods, wallPoints(mods), RULES.beam.max);
+  return variantBeams(v, mods, wallPoints(mods), RULES.beam);
 };
 /** Hook points a drawn beam hangs on (calc/beams/beamHooks.ts). */
 const hooks = (v: Variant) => {
@@ -97,7 +98,7 @@ describe('innvendig takdrager', () => {
 
   it('calc: always the exhibitor, own line when the organiser pays the standard beams', () => {
     const v = variant(ROW, [beam('b1', [3, 0], [3, 4])]);
-    const res = calc(v, RULES, DEFAULT_CATALOG, { payer: 'arrangør', ral: '9010' });
+    const res = calc(v, STANDARD, { payer: 'arrangør', ral: '9010' });
     const beamLines = res.groups.flatMap((g) => g.lines).filter((l) => l.artnr === DEFAULT_CATALOG.system.beam);
     expect(beamLines.map((l) => [l.qty, l.meta])).toEqual([[4, 'innvendig · 1 lengde · 1 krok']]);
     expect(res.organiser.lines.find((l) => l.artnr === DEFAULT_CATALOG.system.beam)?.qty).toBe(6);
@@ -107,7 +108,7 @@ describe('innvendig takdrager', () => {
   });
 
   it('calc: free-standing beam posts are included and stand on plates without the foot', () => {
-    const res = calc(variant(ISLAND, [beam('b1', [1, 1], [5, 1])], true), RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const res = calc(variant(ISLAND, [beam('b1', [1, 1], [5, 1])], true), STANDARD, { payer: 'utstiller', ral: '9010' });
     expect(res.keyFigures).toMatchObject({ beamLm: 4, beamPosts: 2, wallSupports: 2 });
     expect(res.foga.barePosts).toBe(2);
   });
@@ -128,8 +129,8 @@ describe('innvendig takdrager', () => {
     });
 
     it('the wall under it is no longer held by it, so it gets its own foot plates', () => {
-      const res = calc(withRoom(), RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
-      const without = calc(addRoom(variant(ISLAND, [], true), { x: 2, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+      const res = calc(withRoom(), STANDARD, { payer: 'utstiller', ral: '9010' });
+      const without = calc(addRoom(variant(ISLAND, [], true), { x: 2, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!, STANDARD, { payer: 'utstiller', ral: '9010' });
       expect(res.keyFigures.beamLm).toBe(7);
       expect(res.keyFigures.wallSupports).toBe(without.keyFigures.wallSupports + 2);
     });

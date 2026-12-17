@@ -31,7 +31,7 @@ describe('N1 neighbour approval', () => {
   });
 
   it('a raised stand wall on the boundary needs approval; neutral in the organiser colour', () => {
-    const v = setWallTop(row(), 'side-back', 3080);
+    const v = setWallTop(row(), 'side-back', 3080, RULES);
     const [n] = neighbourNotes(v, RULES);
     expect(n).toMatchObject({ kind: 'wall', id: 'side-back', side: 'back', distance: 0, top: 3080, neutral: true });
     expect(neighbourText(n)).toBe('Krever godkjenning fra nabo');
@@ -40,7 +40,7 @@ describe('N1 neighbour approval', () => {
   });
 
   it('Byggeregel V20: a coloured upper felt stays neutral, the organiser’s plate stands back to back with it', () => {
-    const v = setWallTop(row(), 'side-back', 3080);
+    const v = setWallTop(row(), 'side-back', 3080, RULES);
     const coloured = { ...v, walls: v.walls.map((w) => (w.id === 'side-back' ? { ...w, plate: '3020' } : w)) };
     expect(neighbourNotes(coloured, RULES)[0]).toMatchObject({ neutral: true });
   });
@@ -49,14 +49,14 @@ describe('N1 neighbour approval', () => {
     const near = paintWalls(row(), [1, 0.5], [4, 0.5]);
     const far = paintWalls(row(), [1, 2], [4, 2]);
     const id = (v: ReturnType<typeof row>) => v.walls[v.walls.length - 1].id;
-    expect(neighbourNotes(setWallTop(near, id(near), 3080), RULES).map((n) => n.side)).toContain('back');
-    expect(neighbourNotes(setWallTop(far, id(far), 3080), RULES).filter((n) => n.side === 'back')).toEqual([]);
+    expect(neighbourNotes(setWallTop(near, id(near), 3080, RULES), RULES).map((n) => n.side)).toContain('back');
+    expect(neighbourNotes(setWallTop(far, id(far), 3080, RULES), RULES).filter((n) => n.side === 'back')).toEqual([]);
     // A wall across the back boundary is not parallel to it: its end does not count
     const across = paintWalls(row(), [2, 0], [2, 2]);
-    expect(neighbourNotes(setWallTop(across, id(across), 3080), RULES).filter((n) => n.side === 'back')).toEqual([]);
+    expect(neighbourNotes(setWallTop(across, id(across), 3080, RULES), RULES).filter((n) => n.side === 'back')).toEqual([]);
     // The distance is a value: another one needs no code
     const wide = { ...RULES, neighbour: { distance: 2.5 } };
-    expect(neighbourNotes(setWallTop(far, id(far), 3080), wide).some((n) => n.side === 'back')).toBe(true);
+    expect(neighbourNotes(setWallTop(far, id(far), 3080, RULES), wide).some((n) => n.side === 'back')).toBe(true);
   });
 
   it('a tall textile on the stand wall: its back over the wall is seen, hidden once the wall is raised as high', () => {
@@ -66,7 +66,7 @@ describe('N1 neighbour approval', () => {
     expect(t).toMatchObject({ side: 'back', top: 3040, neutral: false });
     expect(neighbourText(t)).toBe('Krever godkjenning fra nabo og nøytral side mot naboen');
     // Raised to 3080 the wall hides it: approval still needed, but neutral
-    const raised = setWallTop(tall, 'side-back', 3080);
+    const raised = setWallTop(tall, 'side-back', 3080, RULES);
     expect(neighbourNotes(raised, RULES).find((n) => n.kind === 'textile')).toMatchObject({ neutral: true });
   });
 
@@ -100,8 +100,8 @@ describe('N1 neighbour approval', () => {
     const near = paintWalls(row(), [1, 0.5], [4, 0.5]);
     const far = paintWalls(row(), [1, 1.5], [4, 1.5]);
     const id = (v: ReturnType<typeof row>) => v.walls[v.walls.length - 1].id;
-    const vn = setWallTop(near, id(near), 3080);
-    const vf = setWallTop(far, id(far), 3080);
+    const vn = setWallTop(near, id(near), 3080, RULES);
+    const vf = setWallTop(far, id(far), 3080, RULES);
     // The wall from (1,0.5) to (4,0.5): face 1 is the left normal (0, 1), into the stand; face −1 looks to the back
     expect(facesNeighbour(vn, RULES, id(vn), -1)).toBe(true);
     expect(facesNeighbour(vn, RULES, id(vn), 1)).toBe(false);

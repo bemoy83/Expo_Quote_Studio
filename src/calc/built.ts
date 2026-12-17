@@ -55,8 +55,8 @@ export interface ModuleSection {
 }
 
 /** The section of module `m` as it is built (foga/section.ts). `curtain`: whether an opening's product is a curtain. */
-export function moduleSection(m: BuiltModule, rules: Rules, curtain: (product: string) => boolean): ModuleSection {
-  const post = standardPost(rules);
+export function moduleSection(m: BuiltModule, curtain: (product: string) => boolean): ModuleSection {
+  const post = standardPost();
   const wall = wallSection(m.low ?? post + (m.raise?.len ?? 0), post);
   if (!m.opening) return { wall };
   const c = curtain(m.opening.product);
@@ -84,7 +84,7 @@ export interface BuiltJoint {
 /** What is built, from `v` the stand as built (calc/context.ts: `asBuilt`), its modules, production and beams. */
 export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Production, lift: BeamLift, laid: Pick<BeamLayout, 'segments' | 'posts'>, curtain: (product: string) => boolean): Built {
   const { segments } = laid;
-  const H = wallHeight(rules);
+  const H = wallHeight();
   const wallTop = new Map<string, number>();
   // A lav vegg's module is as high as its post on its foot (Bjørn 7.12.2026)
   const topOf = (m: BuiltModule) => (m.low !== undefined ? rules.wall.feet + m.low / 1000 : H + (m.raise?.len ?? 0) / 1000);
@@ -101,7 +101,7 @@ export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Pro
   const lifted = lift.segments.size ? H + lift.length / 1000 : H;
   const top = Math.max(H, lifted, ...wallTop.values(), ...textileTop.values());
   const pieces = beamPieces(v, rules, segments, lift);
-  return { mods, wallPosts: wallPosts(mods, laid.posts.values()), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules), sections: new Map(mods.map((m) => [m.key, moduleSection(m, rules, curtain)])), standard: wallSection(standardPost(rules), standardPost(rules)), textiles: v.textiles };
+  return { mods, wallPosts: wallPosts(mods, laid.posts.values()), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules), sections: new Map(mods.map((m) => [m.key, moduleSection(m, curtain)])), standard: wallSection(standardPost(), standardPost()), textiles: v.textiles };
 }
 
 /** Half a metre of takdrager, centres, m (Byggeregel T18). */
@@ -111,7 +111,7 @@ const EPS = 1e-6;
 /** Each length as its 292 pieces: a length in whole and half metres is the whole length and a half metre joined onto
  *  it with a standing 92 (T18), at the whole-metre line, the half last on the run. */
 function beamPieces(v: Variant, rules: Rules, segments: readonly BeamSegment[], lift: BeamLift): Pick<Built, 'beams' | 'beamJoints'> {
-  const H = wallHeight(rules);
+  const H = wallHeight();
   const post = rules.wall.post;
   const beams: BuiltBeam[] = [];
   const beamJoints: BuiltJoint[] = [];
@@ -142,7 +142,7 @@ function beamPieces(v: Variant, rules: Rules, segments: readonly BeamSegment[], 
  *  and at a hook point between a lifted beam and one that is not, at the level of the beam hanging there. */
 function liftPieces(rules: Rules, mods: BuiltModule[], segments: readonly BeamSegment[], lift: BeamLift): Built['liftPieces'] {
   if (!lift.segments.size) return [];
-  const H = wallHeight(rules);
+  const H = wallHeight();
   const length = lift.length / 1000;
   const walls = wallPoints(mods);
   return [

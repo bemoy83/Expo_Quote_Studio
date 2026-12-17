@@ -4,6 +4,7 @@ import { paintWalls } from './edit'
 import { setWallTop } from './raise'
 import { createVariant } from './variant'
 import { builtModules, lowPostsIn, raisedPostsIn, wallPosts } from './walls'
+import { RULES } from '../rules/rules';
 
 const island = createVariant('A', { width: 6, depth: 6, type: 'island' })
 const low = paintWalls(island, [1, 2], [4, 2], undefined, 1090)
@@ -27,7 +28,7 @@ describe('one post count', () => {
   })
 
   it('a raised wall: a 94 joined on each post, the higher at a step (V18, V21)', () => {
-    const up = setWallTop(both, both.walls.at(-1)!.id, 3080)
+    const up = setWallTop(both, both.walls.at(-1)!.id, 3080, RULES)
     const raised = raisedPostsIn(wallPosts(builtModules(up)))
     expect(raised.map((p) => [p.at, p.raise])).toEqual([[[4, 2], 540], [[4, 3], 540], [[4, 4], 540]])
   })

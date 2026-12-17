@@ -3,14 +3,14 @@ import { calc } from '../../calc/calc';
 import { positionsOf } from '../../calc/positions';
 import { builtModules } from '../../domain/walls';
 import { parse } from '../../persistence/file';
-import { catalog, rules } from '../env';
+import { catalog, grunnlag } from '../env';
 import { articleKey, chosenLines, marksOf } from './link';
 
 const TEXTS = import.meta.glob<string>('../../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const r = parse(TEXTS['../../test/fixtures/01-hjorne-arrangor.json']);
 if (!r.ok) throw new Error(r.error.kode);
 const v = r.sketch.variants[0];
-const res = calc(v, rules, catalog);
+const res = calc(v, grunnlag);
 const pos = positionsOf(v, res, catalog);
 const mods = builtModules(v);
 const lines = res.groups.flatMap((g) => g.lines);
@@ -56,7 +56,7 @@ describe('shelves: one number for all, one line', () => {
   const r = parse(TEXTS['../../test/fixtures/11-hyller.json']);
   if (!r.ok) throw new Error(r.error.kode);
   const v = r.sketch.variants[0];
-  const res = calc(v, rules, catalog);
+  const res = calc(v, grunnlag);
   const pos = positionsOf(v, res, catalog);
   const shelf = res.groups.flatMap((g) => g.lines).find((l) => l.artnr === catalog.system.shelf)!;
   it('the shelf line has one number and marks every shelf', () => {

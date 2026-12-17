@@ -1,4 +1,4 @@
-import { RULES } from '../rules/rules';
+import { MEASURES } from '../rules/measures';
 import type { Point, Side, Stand, Wall } from './types';
 import { r3 } from './geom';
 import { spanOf } from './wallProducts';
@@ -97,7 +97,7 @@ export function moduleSpans(w: Wall): readonly (readonly [number, number])[] {
   const L = wallLength(w);
   // The wall product's span (plan step 5): whole modules of its largest (a fence's 2000, V26), the door's module the wall's
   const span = spanOf(w).max;
-  const door = RULES.wall.span.max;
+  const door = MEASURES.wall.span.max;
   const out: [number, number][] = [];
   const run = (from: number, to: number) => {
     for (let t = from; to - t > MODULE_EPS; t = Math.min(t + span, to)) out.push([r3(t), r3(Math.min(t + span, to))]);
@@ -327,7 +327,7 @@ export const cellsUpTo = (size: number, step = 1): [number, number][] =>
 export const metreLines = (size: number): number[] => cellsUpTo(size).slice(0, -1).map(([, e]) => e);
 
 /** Floor cell size in metres. */
-export const CELL = RULES.floor.cell;
+export const CELL = MEASURES.floor.cell;
 
 export const cellKey = (i: number, j: number) => `${i},${j}`;
 

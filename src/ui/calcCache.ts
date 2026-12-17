@@ -3,7 +3,7 @@
 // and a new kostgrunnlag start a fresh cache, and so do new stand-wall terms (the project says who pays the stand walls).
 import { calc, type CalcResult } from '../calc/calc'
 import type { StandWallTerms, Variant } from '../domain/types'
-import { catalog, getVersion, pricing, rules } from './env'
+import { getVersion, grunnlag } from './env'
 
 let cache = new WeakMap<Variant, CalcResult>()
 let version = getVersion()
@@ -17,7 +17,7 @@ export function calcOf(v: Variant, terms: StandWallTerms): CalcResult {
   }
   let r = cache.get(v)
   if (!r) {
-    r = calc(v, rules, catalog, terms, pricing)
+    r = calc(v, grunnlag, terms)
     cache.set(v, r)
   }
   return r

@@ -5,11 +5,11 @@ import { describe, expect, it } from 'vitest'
 import { calc } from '../../../calc/calc'
 import { addShelfRow } from '../../../domain/shelves/edit'
 import { createVariant } from '../../../domain/variant'
-import { catalog, rules } from '../../env'
+import { grunnlag, rules } from '../../env'
 import { build, type Tag } from '../build'
 
 const v = addShelfRow(createVariant('A', { width: 6, depth: 3, type: 'row' }), rules, 'side-back', 1, 2, 1).v
-const g = build(v, calc(v, rules, catalog))
+const g = build(v, calc(v, grunnlag))
 g.updateMatrixWorld(true)
 const all: THREE.Mesh[] = []
 g.traverse((o) => {
@@ -41,7 +41,7 @@ describe('shelves in 3D', () => {
 
   it('draws the shelves and brackets the calc counts, and none on a module the wall lacks', () => {
     const odd = { ...v, shelves: [...(v.shelves ?? []), { ...v.shelves![0], id: 'hx', module: 99 }] }
-    const res = calc(odd, rules, catalog)
+    const res = calc(odd, grunnlag)
     const meshes: THREE.Mesh[] = []
     build(odd, res).traverse((o) => meshes.push(o as THREE.Mesh))
     const n = (x: string) => meshes.filter((m) => m.geometry?.name === x).length

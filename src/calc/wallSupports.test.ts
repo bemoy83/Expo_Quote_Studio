@@ -11,15 +11,15 @@ import { addRoom } from '../domain/rooms';
 import type { Variant, Wall } from '../domain/types';
 import { createVariant } from '../domain/variant';
 import { RECIPES } from '../foga/recipes';
-import { RULES } from '../rules/rules';
 import { calc } from './calc';
 import { stretchPosts } from './wallSupports';
+import { STANDARD } from './grunnlag';
 
 const RULE = RECIPES.wall.support.rule;
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const ORGANISER = { payer: 'arrangør', ral: '9010' } as const;
 const feet = (v: Variant, terms = EXHIBITOR) =>
-  calc(v, RULES, DEFAULT_CATALOG, terms)
+  calc(v, STANDARD, terms)
     .wallSupports.map((s) => s.at.join(','))
     .sort();
 const inner = (id: string, from: [number, number], to: [number, number]): Wall => ({ id, from, to });
@@ -63,14 +63,14 @@ describe('stand walls', () => {
     expect(feet({ ...row(6, 4), noBeams: true })).toEqual(['0,3', '3,0', '6,3']);
   });
   it('the exhibitor pays and picks them, also under walls the organiser pays', () => {
-    const res = calc({ ...row(3, 3), noBeams: true }, RULES, DEFAULT_CATALOG, ORGANISER);
+    const res = calc({ ...row(3, 3), noBeams: true }, STANDARD, ORGANISER);
     const l = res.groups.flatMap((g) => g.lines).find((x) => x.artnr === DEFAULT_CATALOG.system.wallSupport);
     expect(l).toMatchObject({ qty: 2, payer: 'utstiller', unit: 'stk' });
     expect(res.bom.lines.find((b) => b.name === 'Fotplate 750 med 795')).toMatchObject({ qty: 2, preassembled: true, detail: '1 × 750 (876 750 93) · 1 × 795 (876 745 92)' });
     expect(res.keyFigures.wallSupports).toBe(2);
   });
   it('a post on a plate is picked without the adjustable foot', () => {
-    const res = calc({ ...row(3, 3), noBeams: true }, RULES, DEFAULT_CATALOG, EXHIBITOR);
+    const res = calc({ ...row(3, 3), noBeams: true }, STANDARD, EXHIBITOR);
     const post = (name: string) => res.bom.lines.find((b) => b.name === name)?.qty;
     expect(post('Stolpe 94 uten fot')).toBe(2);
     expect(post('Stolpe 94 med justeringsfot')).toBe(8);

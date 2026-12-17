@@ -81,11 +81,11 @@ export interface Footprint {
 /** Plan footprints of the textile frames that reach up into the beams, where they stand (calc/textile/placement.ts). */
 export function textileFootprints(v: Variant, rules: Rules): Footprint[] {
   const depth = rules.textile.depth;
-  const underside = wallHeight(rules) - rules.beam.height;
+  const underside = wallHeight() - rules.beam.height;
   const { frames, trims } = placement(v, rules);
   const out: Footprint[] = frames.filter((f) => f.top > underside + EPS).map((f) => ({ box: f.box, id: f.t.id, top: f.top }));
   for (const t of freeTextiles(v)) {
-    const top = t.height ?? wallHeight(rules);
+    const top = t.height ?? wallHeight();
     if (top <= underside + EPS) continue;
     const [dx, dy] = runDirection(t);
     const trim = trims.get(t.id);
@@ -98,7 +98,7 @@ export function textileFootprints(v: Variant, rules: Rules): Footprint[] {
   }
   // Byggeregel X21 (Bjørn 16.12.2026): a textile door reaches up as a textile wall of its height does, jamb to jamb
   for (const d of v.textileDoors ?? []) {
-    const top = textileDoorHeight(d, rules);
+    const top = textileDoorHeight(d);
     if (top <= underside + EPS) continue;
     out.push({ box: boxOf(d.from, d.to, -depth / 2, depth / 2), id: d.id, top });
   }
@@ -110,7 +110,7 @@ export function textileFootprints(v: Variant, rules: Rules): Footprint[] {
  * a beam top of `rules.beam.maxTop`. The shortest that clears `need` mm, or null.
  */
 export function liftLength(rules: Rules, need: number): number | null {
-  const max = Math.round((rules.beam.maxTop - wallHeight(rules)) * 1000);
+  const max = Math.round((rules.beam.maxTop - wallHeight()) * 1000);
   const steps = [RECIPES.beam.lift.length, ...rules.wall.raise.lengths].filter((l) => l <= max).sort((a, b) => a - b);
   return steps.find((l) => l >= need - 0.5) ?? null;
 }
@@ -153,7 +153,7 @@ export function liftBeams(v: Variant, rules: Rules, all: BeamLayout, wallPosts: 
   const frames = wallTextiles(v).length || freeTextiles(v).length || v.textileDoors?.length ? textileFootprints(v, rules) : [];
   const half = rules.wall.post / 2;
   const t = rules.beam.thickness / 2;
-  const underside = wallHeight(rules) - rules.beam.height;
+  const underside = wallHeight() - rules.beam.height;
   // The beam between the posts' faces (cut centres − 40), its width across: the frames under it
   const under = (s: BeamSegment) => {
     const L = s.length;
@@ -285,7 +285,7 @@ function liftPoints(all: BeamLayout, segments: Set<BeamSegment>, onPost: (k: str
 /** The lift of the sketch's takdrager, or null with none. */
 function sketchLift(v: Variant, rules: Rules): BeamLift | null {
   const { mods, points } = beamWalls(builtModules(v));
-  const { all } = variantBeams(v, mods, points, rules.beam.max);
+  const { all } = variantBeams(v, mods, points, rules.beam);
   return all.segments.length ? liftBeams(v, rules, all, points, mods) : null;
 }
 
@@ -303,6 +303,6 @@ export function beamNote(v: Variant, rules: Rules, textileId: string): string | 
   if (!lift) return null;
   const clear = metres(liftClear(rules));
   if (lift.by.removed.has(textileId)) return `Takdrageren over tas bort: ingen hevet drager over ${clear} m. Veggene får fotplater i stedet, på kundens regning`;
-  if (lift.by.lifted.has(textileId) && lift.length > RECIPES.beam.lift.length) return `Takdrageren heves til ${metres(wallHeight(rules) + lift.length / 1000)} m. Høyere enn ${clear} m tas den bort`;
+  if (lift.by.lifted.has(textileId) && lift.length > RECIPES.beam.lift.length) return `Takdrageren heves til ${metres(wallHeight() + lift.length / 1000)} m. Høyere enn ${clear} m tas den bort`;
   return null;
 }

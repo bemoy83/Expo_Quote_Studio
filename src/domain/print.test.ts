@@ -2,7 +2,7 @@ import { openingsOf, withOpenings } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { foilRows } from '../calc/textile/production';
-import { CURTAIN, DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
+import { CURTAIN, DOOR } from '../catalog/defaultCatalog';
 import { RULES } from '../rules/rules';
 import { addFoil, fitDecor, updateFoil } from './decor';
 import { paintWalls, setWallPlate } from './edit';
@@ -16,6 +16,7 @@ import { createVariant } from './variant';
 import { addTextile } from './textile/inFrame';
 import { faces } from './faces';
 import { wallTextiles } from './textile/mounts';
+import { STANDARD } from '../calc/grunnlag';
 
 const ok = <T,>(r: T | { error: unknown } | null): Exclude<T, { error: unknown }> => {
   if (!r || (typeof r === 'object' && 'error' in r)) throw new Error('expected a result');
@@ -24,7 +25,7 @@ const ok = <T,>(r: T | { error: unknown } | null): Exclude<T, { error: unknown }
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const back = (v: Variant) => v.walls.find((w) => w.id === 'side-back')!;
 const opening = (v: Variant, module: number, product: string): Variant => withOpenings(v, [...openingsOf(v), { id: `o${openingsOf(v).length + 1}`, wallId: 'side-back', module, product }]);
-const qty = (v: Variant, artnr: string) => calc(v, RULES, DEFAULT_CATALOG).groups.flatMap((g) => g.lines).find((l) => l.artnr === artnr)?.qty ?? 0;
+const qty = (v: Variant, artnr: string) => calc(v, STANDARD).groups.flatMap((g) => g.lines).find((l) => l.artnr === artnr)?.qty ?? 0;
 
 describe('print on whole plates', () => {
   it('the paint bucket stretches one motif over every plate of the face, cut per plate', () => {

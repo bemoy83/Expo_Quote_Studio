@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog'
 import { parse } from '../persistence/file'
-import { RULES } from '../rules/rules'
 import { standWallTerms } from '../domain/variant'
 import { calc } from './calc'
 import { lineKey, positions } from './positions'
 import { quoteGroups } from './quoteLines'
+import { STANDARD } from './grunnlag';
 
 const TEXTS = import.meta.glob<string>('../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true })
 
@@ -13,7 +13,7 @@ const all = Object.entries(TEXTS).flatMap(([f, text]) => {
   const res = parse(text)
   if (!res.ok) throw new Error(f)
   return res.sketch.variants.map((v) => {
-    const r = calc(v, RULES, DEFAULT_CATALOG, standWallTerms(res.sketch.project))
+    const r = calc(v, STANDARD, standWallTerms(res.sketch.project))
     return { name: `${f.replace('../test/fixtures/', '')} ${v.name}`, v, r }
   })
 })
@@ -44,7 +44,7 @@ describe('position numbers', () => {
     const textile = find('08-tekstil')
     const furniture = find('10-mobler')
     const v = { ...textile.v, objects: furniture.v.objects }
-    const r = calc(v, RULES, DEFAULT_CATALOG)
+    const r = calc(v, STANDARD)
     const p = positions(v, r.groups.flatMap((g) => g.lines), DEFAULT_CATALOG)
     expect(p.items.map((i) => `${i.pos} ${i.kind}`)).toEqual(['1 textile', '2 textile', '3 freeTextile', '4 freeTextile', '5 object', '6 object', '7 object', '8 object'])
     // Textile on a wall and on foot plates is one product, but each frame size its own quote line and number (Bjørn 7.11.2026)

@@ -8,16 +8,16 @@ import type { FloorTile, Point, Variant } from '../domain/types';
 import { createVariant, fillFloor } from '../domain/variant';
 import { addRoom, RECT_SIDE } from '../domain/rooms';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
-import { RULES } from '../rules/rules';
 import { calc, type CalcResult } from './calc';
 import { quoteLines } from './quoteLines';
 import { r1, r2, r3 } from './referenceStands';
 import { wallTextiles, withOnWall } from '../domain/textile/mounts';
 import { textileRows } from './textile/production';
+import { STANDARD } from './grunnlag';
 
 // The exhibitor pays every wall, stand walls too: the whole drawing is theirs. Organiser-paid stand walls below.
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const run = (v: Variant) => calc(v, STANDARD, EXHIBITOR);
 const lines = (res: CalcResult) => res.groups.flatMap((g) => g.lines);
 const qty = (res: CalcResult, artnr: string) => lines(res).filter((l) => l.artnr === artnr).reduce((a, l) => a + l.qty, 0);
 const S = DEFAULT_CATALOG.system;
@@ -351,7 +351,7 @@ describe('catalog price, cost from what is built (pricing/data.ts, cost engine)'
   it('an article missing from the price list leaves the cost unknown, the price stays', () => {
     const items = new Map(DEFAULT_PRICING.items);
     items.delete('montering-modul');
-    const r = calc(r1(), RULES, DEFAULT_CATALOG, EXHIBITOR, { ...DEFAULT_PRICING, items });
+    const r = calc(r1(), { ...STANDARD, pricing: { ...DEFAULT_PRICING, items } }, EXHIBITOR);
     expect(lines(r).find((x) => x.artnr === '6120-9010')).toMatchObject({ price: WALL_PRICE, cost: null, strategy: 'fast', placeholder: false });
   });
   it('handling time per step is in the prices, not a line', () => {
@@ -403,7 +403,7 @@ describe('objects, counted items and sums', () => {
 
 describe('stand walls the organiser pays (docs/vegger.md)', () => {
   const ORGANISER = { payer: 'arrangør', ral: '9010' } as const;
-  const org = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, ORGANISER);
+  const org = (v: Variant) => calc(v, STANDARD, ORGANISER);
   const coloured = (v: Variant, wallId: string, plate: string): Variant => ({ ...v, walls: v.walls.map((w) => (w.id === wallId ? { ...w, plate } : w)) });
   const picked = (res: CalcResult, ral: string) => res.bom.lines.filter((l) => l.ral === ral).reduce((a, l) => a + l.qty, 0);
 

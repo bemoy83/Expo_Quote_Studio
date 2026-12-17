@@ -5,7 +5,6 @@ import { createVariant } from '../../../domain/variant'
 import { withOnWall } from '../../../domain/textile/mounts'
 import { asBuilt } from '../../../domain/textile/asBuilt'
 import { calc } from '../../../calc/calc'
-import { DEFAULT_CATALOG } from '../../../catalog/defaultCatalog'
 import { RULES } from '../../../rules/rules'
 import { paintWalls } from '../../../domain/edit'
 import { drawTextile } from '../../../domain/textile/brush'
@@ -14,16 +13,17 @@ import { placeTextileDoor, textileDoorEnd } from '../../../domain/textile/door'
 import { settle } from '../../edits'
 import { postRuns } from '../../../domain/textile/posts'
 import { drawnFrames } from './mountedFrames'
+import { STANDARD } from '../../../calc/grunnlag'
 
 const CORNER: Stand = { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }
 const frame = (id: string, wallId: string, from: number, width: number): TextileWall => ({ id, wallId, from, width })
 const O = 0.1
-const drawn = (v: ReturnType<typeof createVariant>) => drawnFrames(asBuilt(v, RULES), calc(asBuilt(v, RULES), RULES, DEFAULT_CATALOG), O)
+const drawn = (v: ReturnType<typeof createVariant>) => drawnFrames(asBuilt(v, RULES), calc(asBuilt(v, RULES), STANDARD), O)
 
 describe('frames on walls in the plan', () => {
   it('an inner corner of frames on the back and left wall: a 194, drawn where the strokes meet (Bjørn 13.12.2026)', () => {
     const v = asBuilt(withOnWall(createVariant('A', CORNER), [frame('t1', 'side-back', 0, 4), frame('t2', 'side-left', 0, 3)]), RULES)
-    const fs = drawnFrames(v, calc(v, RULES, DEFAULT_CATALOG), O)
+    const fs = drawnFrames(v, calc(v, STANDARD), O)
     const back = fs.find((f) => f.t.id === 't1')!
     const left = fs.find((f) => f.t.id === 't2')!
     // The post stands at the corner end of each, and the strokes meet there, O in front of both walls
@@ -72,7 +72,7 @@ describe('frames on walls in the plan', () => {
     const r = addFreeTextile(v, RULES, [0, 1], [1, 1])
     if ('error' in r) throw new Error(r.error.kode)
     v = settle(r.v, () => 0)
-    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre')
+    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, RULES, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre')
     if ('error' in d) throw new Error(d.error.kode)
     const out = settle(d.v, () => 0)
     const fs = drawn(out)

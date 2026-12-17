@@ -101,7 +101,7 @@ export function elevationItems(
   const spanX = (a: number, b: number) => Math.min(x(a), x(b))
   return mergePrints([
     ...tex.map((t): ElevationItem => {
-      const height = textileHeight(t, rules)
+      const height = textileHeight(t)
       const p = facts(t.id)
       const d = textileDrawing(rules, t, p, x)
       return {

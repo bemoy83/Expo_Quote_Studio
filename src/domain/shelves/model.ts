@@ -40,8 +40,8 @@ export function shelfTop(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string
   const w = v.walls.find((x) => x.id === wallId);
   const { max, step } = rules.shelf;
   if (!w) return max;
-  const under = standardTop(rules) / 1000 - max;
-  return r3(Math.min(max, Math.floor((storeyTop(w, rules) - under) / step + EPS) * step));
+  const under = standardTop() / 1000 - max;
+  return r3(Math.min(max, Math.floor((storeyTop(w) - under) / step + EPS) * step));
 }
 
 /** A height snapped to the step and kept within lowest and highest (H4; above `high` is allowed, with tooHigh's warning). */

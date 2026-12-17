@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { r2 } from '../calc/referenceStands';
-import { RULES } from '../rules/rules';
+import { STANDARD, withCatalog } from '../calc/grunnlag';
 import { DEFAULT_CATALOG } from './defaultCatalog';
 import { addProduct, applyEdits, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parseTable, readEdits, removeProduct } from './edits';
 import { toCSV } from '../persistence/csv';
@@ -28,8 +28,8 @@ describe('catalog edits', () => {
   it('a new price reaches the calc (a fast-priced product)', () => {
     const v = { ...r2(), counted: [{ product: '5280', qty: 3 }] };
     const e = editRow(NO_EDITS, rowOf('5280'), { price: 400, placeholder: false });
-    const before = calc(v, RULES, base).groups.find((g) => g.id === 'mob')!;
-    const after = calc(v, RULES, applyEdits(base, e)).groups.find((g) => g.id === 'mob')!;
+    const before = calc(v, withCatalog(STANDARD, base)).groups.find((g) => g.id === 'mob')!;
+    const after = calc(v, withCatalog(STANDARD, applyEdits(base, e))).groups.find((g) => g.id === 'mob')!;
     // 3 × (400 − 690) = −870
     expect(after.sum - before.sum).toBe(-870);
     expect(after.lines[0].placeholder).toBe(false);

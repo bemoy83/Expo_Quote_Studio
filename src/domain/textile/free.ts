@@ -9,7 +9,7 @@
 // textile on that wall instead (brush.ts).
 // Byggeregler X5, X7, F1, F2 (docs/byggeregler.md).
 import { onSteps, type TextileStep } from './limits';
-import { RULES, type Rules } from '../../rules/rules';
+import { type Rules } from '../../rules/rules';
 import type { FreeTextile, Point, Variant } from '../types';
 import { nextId } from '../ids';
 import { snapTo } from '../snapGrid';
@@ -59,7 +59,7 @@ export function frameRect(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules): { 
  * foot plates (740, or 730 on a short frame, centred under the frame) lie clear of the wall's adjustable feet
  * (Bjørn 21.11.2026: the frame moves out so the plates lie outside the feet, not between them; closer, it is mounted).
  */
-export function wallClearance(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules = RULES): number {
+export function wallClearance(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules): number {
   const f = textileFrameOf(rules.textile.inFrame).feet;
   const foot = runLength(t) * 1000 < minLength(f.support) - EPS ? f.smallFoot : f.foot;
   return (foot.across + RECIPES.wall.footprint.across) / 2000;

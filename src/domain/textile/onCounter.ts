@@ -16,7 +16,7 @@
 import { COUNTER_FACE, COUNTER_JOINT } from '../../foga/counter';
 import { RECIPES } from '../../foga/recipes';
 import { railHeight } from '../../foga/profiles';
-import { RULES } from '../../rules/rules';
+import { MEASURES } from '../../rules/measures';
 import { counterBuildOf, toLocal, toPlan, turn, type Bare } from '../counterShape';
 import type { CounterBuild } from '../../foga/counter';
 import { byFace, counterFaces, counterSides, faceLength, faceToward, hasFace, mountOffset, nearestFace, onFace, sidePoint, type ByFace, type CounterSide, type FlexFace } from '../flexFaces';
@@ -69,7 +69,7 @@ interface Stretch {
   h: number;
 }
 
-const depthMm = () => RULES.textile.depth * 1000;
+const depthMm = () => MEASURES.textile.depth * 1000;
 
 /** Whether a frame from `a` to `b` along a side covers the stretch or part from node `n0` to `n1` (mm): it overlaps it by
  *  more than a frame ever reaches past a node (to a post's edge at an opening, COUNTER_JOINT). The one test for which parts and
@@ -247,7 +247,7 @@ export function carryCounterTextiles<T extends V>(before: T, after: T): T {
         const by = byFace(f, run);
         if (!by || Math.min(by.t1, faceLength(f)) - Math.max(by.t0, 0) <= EPS) continue;
         // Without its own counter, only one it now stands against, within half a frame (a link broken, Byggeregel K15)
-        if (!now && Math.abs(by.off) > RULES.textile.depth / 2) continue;
+        if (!now && Math.abs(by.off) > MEASURES.textile.depth / 2) continue;
         if (!best || Math.abs(by.off) < Math.abs(best.off)) best = { f, off: by.off };
       }
     if (!best) return [];

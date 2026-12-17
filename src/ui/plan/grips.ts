@@ -259,7 +259,7 @@ function dragDoorTurn(v: Variant, id: string, p0: Point, q: Point): GripDraw | n
   const f = v.textileDoors?.find((x) => x.id === id)
   if (!f) return null
   const n = stepsOf(turnOf(midOf(f.from, f.to), p0, q), 90)
-  const r = furthest(n, 0, (a) => (a ? turnFreeDoor(v, id, a) : v))
+  const r = furthest(n, 0, (a) => (a ? turnFreeDoor(v, rules, id, a) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }
   const after = r.value.textileDoors!.find((x) => x.id === id)!
   return { v: r.value, key: `turnDoor:${r.a}`, pill: { a: after.from, b: after.to, text: `${(((r.a * 90) % 360) + 360) % 360}°` }, select: { textileDoorId: id } }

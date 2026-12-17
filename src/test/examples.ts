@@ -84,10 +84,10 @@ add('E3', 'Øy 8×6 takdrager, tekstil-L + dør, 6560, disk m/ramme, podie', EXH
 add('E4', 'Ende 6×6, hevet bakvegg 3580, hevet innervegg 3080, innv. takdrager', EXH, () => {
   let v = createVariant('A', { width: 6, depth: 6, type: 'end' });
   const back = v.walls.find((w) => w.id === 'side-back') ?? v.walls[0];
-  v = setWallTop(v, back.id, 3580);
+  v = setWallTop(v, back.id, 3580, RULES);
   v = paintWalls(v, [2, 3], [5, 3]);
   const inner = wallId(v, [2, 3], [5, 3])!;
-  v = setWallTop(v, inner, 3080);
+  v = setWallTop(v, inner, 3080, RULES);
   v = { ...v, innerBeams: [{ id: 'ib1', from: [0, 2], to: [6, 2] }] };
   return v;
 });
@@ -110,7 +110,7 @@ add('E5c', 'Øy 6x6: 2540-vegg 3 m med lav vegg 1090 i T midt på', EXH, () => {
   v = paintWalls(v, [1, 2], [4, 2]);
   v = paintWalls(v, [4, 2], [4, 5]);
   const low = wallId(v, [4, 2], [4, 5])!;
-  return setWallTop(v, low, 1090);
+  return setWallTop(v, low, 1090, RULES);
 });
 for (const [id, to, top] of [['E5d', [4, 3], 1090], ['E5e', [4, 3.5], 1090], ['E5f', [4, 2.25], 0], ['E5g', [4, 3], 2040]] as const)
   add(id, `Øy 6x6: 2540-vegg 3 m + ben til ${to} ${top || 'standard'}`, EXH, () => {
@@ -118,7 +118,7 @@ for (const [id, to, top] of [['E5d', [4, 3], 1090], ['E5e', [4, 3.5], 1090], ['E
     v = paintWalls(v, [1, 2], [4, 2]);
     v = paintWalls(v, [4, 2], to as Point);
     const w = wallId(v, [4, 2], to as Point)!;
-    return top ? setWallTop(v, w, top) : v;
+    return top ? setWallTop(v, w, top, RULES) : v;
   });
 // E6 Øy 10x8: tekstil-Bakrom (4 tekstilvegger + tekstildør), høy fri tekstil 4040, engangsteppe
 add('E6', 'Øy 10×8 tekstilrom m/dør, høy tekstil 4040, engangsteppe', EXH, () => {
@@ -138,7 +138,7 @@ add('E6', 'Øy 10×8 tekstilrom m/dør, høy tekstil 4040, engangsteppe', EXH, (
 // E7 Hjørne 5x3 arrangør betaler: utstiller hever en standvegg, hylle og tekstil på arrangørvegg, print på arrangørvegg
 add('E7', 'Hjørne 5×3 arrangør, hevet standvegg, hylle+tekstil+print på standvegg', ORG, () => {
   let v = createVariant('A', { width: 5, depth: 3, type: 'corner', cornerSide: 'right' });
-  v = setWallTop(v, 'side-back', 3080);
+  v = setWallTop(v, 'side-back', 3080, RULES);
   const left = v.walls.find((w) => w.id === 'side-left')!;
   v = addShelfRow(v, RULES, left.id, 0, 1, -1).v;
   v = ok(addTextileSpan(v, RULES, 'side-back', 1, 0, 3), 'textile').v;
@@ -175,7 +175,7 @@ add('E12', 'Hjørne 6×4 utstiller, Bakrom m/dør, romvegg m/dør hevet 3080', E
   let v = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
   v = ok(addRoom(v, { x: 0, y: 0, w: 2, d: 2 }, { side: RECT_SIDE.front, product: DOOR }, 'bk'), 'room');
   const front = v.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
-  return setWallTop(v, front.id, 3080);
+  return setWallTop(v, front.id, 3080, RULES);
 });
 add('E13', 'Rekke 6×3 utstiller, høy tekstil 4040 på bakvegg (ikke hevet)', EXH, () => {
   let v = createVariant('A', { width: 6, depth: 3, type: 'row' });

@@ -3,15 +3,13 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { calc } from '../../calc/calc'
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog'
-import { DEFAULT_PRICING } from '../../pricing/data'
-import { RULES } from '../../rules/rules'
 import { example } from '../../test/examples'
 import { Margin } from './Margin'
+import { STANDARD } from '../../calc/grunnlag'
 
 const resOf = (id: string) => {
   const e = example(id)
-  return calc(e.v(), RULES, DEFAULT_CATALOG, e.terms, DEFAULT_PRICING)
+  return calc(e.v(), STANDARD, e.terms)
 }
 
 describe('Margin', () => {

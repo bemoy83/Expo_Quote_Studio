@@ -10,7 +10,7 @@ import { doorBuilt, textileDoorHeight, textileDoorPose, textileDoors, type DoorA
 import { doorFaceOf } from '../../domain/textile/doorDecor';
 import type { FaceKey } from '../../domain/textile/free';
 import type { Point, TextileFill, Variant } from '../../domain/types';
-import type { InFrameParams, Rules } from '../../rules/rules';
+import type { InFrameParams } from '../../rules/rules';
 import { frameParts, printFileName, type FrameParts, type PrintSize } from './common';
 import type { End, PerEnd } from '../../domain/ends';
 
@@ -71,12 +71,12 @@ function doorFrame(r: TextileFrameRecipe, pos: string, W: number, H: number, bot
 }
 
 /** Byggeregel X21: every built textile door: both jambs there (a door with one jamb only is not built). */
-export function doorBuilds(v: Variant, rules: Rules, r: TextileFrameRecipe, s: InFrameParams, customer: string, d: TextileDoorRecipe = RECIPES.textileDoor): TextileDoorBuild[] {
+export function doorBuilds(v: Variant, r: TextileFrameRecipe, s: InFrameParams, customer: string, d: TextileDoorRecipe = RECIPES.textileDoor): TextileDoorBuild[] {
   return textileDoors(v).flatMap((x) => {
     if (!doorBuilt(x)) return [];
     // A section of its own (Bjørn 8.12.2026), numbered TD1, TD2 …, with its own height (Bjørn 16.12.2026)
     const pos = `TD${(v.textileDoors ?? []).findIndex((f) => f.id === x.id) + 1}`;
-    const top = mm(textileDoorHeight(x.door, rules));
+    const top = mm(textileDoorHeight(x.door));
     const hb = headerBottom(d);
     const leaf = doorFrame(r, `${pos}d`, d.leaf.w, d.leaf.h, d.air.floor, [[d.hinge.code, d.hinge.qty]]);
     const header = doorFrame(r, `${pos}o`, doorOpening(d), top - hb, hb, [

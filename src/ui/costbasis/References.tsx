@@ -2,8 +2,8 @@
 // changes not saved yet, so a new number is seen in what it does before it is saved. docs/kostmodell.md.
 import { REFERENCE_CASES, referenceFigures, type ReferenceFigures } from '../../calc/referenceSet'
 import { withValues } from '../../cost/fields'
-import { pricingFrom, type PricingData } from '../../pricing/data'
-import { catalog, costBasis, pricing, rules } from '../env'
+import { withCostBasis, type Grunnlag } from '../../calc/grunnlag'
+import { costBasis, grunnlag } from '../env'
 import { fmt, kr } from '../format'
 import { today, type Change } from './text'
 
@@ -20,11 +20,11 @@ const delta = (f: (typeof FIGURES)[number], from: number, to: number) => `${to >
 
 /** The reference cases with the basis in use, and with the changes not saved yet when there are any. */
 export function References({ changes }: { changes: readonly Change[] }) {
-  let after: PricingData | null = null
+  let after: Grunnlag | null = null
   let error = ''
   if (changes.length) {
     const r = withValues(costBasis, changes, { version: 'endring', date: today() })
-    if (r.ok) after = pricingFrom(r.basis)
+    if (r.ok) after = withCostBasis(grunnlag, r.basis)
     else error = r.error
   }
   return (
@@ -39,8 +39,8 @@ export function References({ changes }: { changes: readonly Change[] }) {
         ))}
       </div>
       {REFERENCE_CASES.map((c) => {
-        const now = referenceFigures(c, rules, catalog, pricing)
-        const then = after && referenceFigures(c, rules, catalog, after)
+        const now = referenceFigures(c, grunnlag)
+        const then = after && referenceFigures(c, after)
         return (
           <div key={c.id} className="kg-ref kg-row tbl-row">
             <span className="n">

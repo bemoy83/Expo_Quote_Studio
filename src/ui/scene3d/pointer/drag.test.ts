@@ -11,7 +11,7 @@ import { calc } from '../../../calc/calc'
 import { setWallTop } from '../../../domain/raise'
 import { sceneGrips } from '../grips'
 import { createVariant } from '../../../domain/variant'
-import { catalog, rules } from '../../env'
+import { grunnlag, rules } from '../../env'
 import type { PlanSelection } from '../../plan/selection'
 import { endDrag, hoverCursor, moveDrag, startDrag, type Drag, type PointerProps } from './drag'
 import type { Hit, SceneHits } from './hits'
@@ -88,7 +88,7 @@ describe('Disker og podier in 3D (K18)', () => {
   it('its height grip dragged up and down snaps to the grid, from the sketch at the press', () => {
     const edits: ((v: typeof pv) => typeof pv)[] = []
     const Q = { ...P, onEdit: (fn: (v: typeof pv) => typeof pv) => edits.push(fn) } as unknown as PointerProps
-    const grip = sceneGrips(pv, calc(pv, rules, catalog).built, { objectId: 'p' }).find((g) => g.kind === 'height')!
+    const grip = sceneGrips(pv, calc(pv, grunnlag).built, { objectId: 'p' }).find((g) => g.kind === 'height')!
     let y = grip.y
     const h = { onUpright: () => y } as unknown as SceneHits
     const d = startDrag(Q, h, hit(0.52), {} as PointerEvent, grip)
@@ -111,28 +111,28 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
   const id = free.walls.find((w) => !w.id.startsWith('side'))!.id
 
   it('shows the grips of what is chosen at the height of what they move', () => {
-    const g = sceneGrips(free, calc(free, rules, catalog).built, { wallId: id })
+    const g = sceneGrips(free, calc(free, grunnlag).built, { wallId: id })
     expect(g.map((x) => [x.at, x.y])).toEqual([
-      [[3, 1], wallHeight(rules)],
-      [[3, 3], wallHeight(rules)],
+      [[3, 1], wallHeight()],
+      [[3, 3], wallHeight()],
       // The turn grip of a wall standing free (Byggeregel M6); the move grip is the wall itself
-      [[3.25, 3.25], wallHeight(rules)],
+      [[3.25, 3.25], wallHeight()],
       // Its height grip on the middle of its top (V19)
-      [[3, 2], wallHeight(rules)],
+      [[3, 2], wallHeight()],
     ])
   })
 
   it('on a raised wall the grips stand on its top as built, not at the wall height', () => {
-    const raised = setWallTop(free, id, 3040)
-    const g = sceneGrips(raised, calc(raised, rules, catalog).built, { wallId: id })
-    expect(g.map((x) => x.y)).toEqual([0, 0, 0, 0].map(() => wallHeight(rules) + 0.5))
+    const raised = setWallTop(free, id, 3040, rules)
+    const g = sceneGrips(raised, calc(raised, grunnlag).built, { wallId: id })
+    expect(g.map((x) => x.y)).toEqual([0, 0, 0, 0].map(() => wallHeight() + 0.5))
   })
 
   it('a grip dragged stores the plan grip live, and the toast on release', () => {
     let after = free
     const P: PointerProps = { v: free, selection: { wallId: id }, onSelect: vi.fn(), onEdit: (fn) => (after = fn(after)), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false, free: false }
     const floor = (x: number, y: number) => ({ onFloor: () => ({ x, y }) }) as unknown as SceneHits
-    const grip = sceneGrips(free, calc(free, rules, catalog).built, { wallId: id })[1]
+    const grip = sceneGrips(free, calc(free, grunnlag).built, { wallId: id })[1]
     const d = startDrag(P, floor(3, 3), null, {} as PointerEvent, grip)
     expect(d.kind).toBe('grip')
     moveDrag(P, floor(3, 3.9), d as Exclude<Drag, { kind: 'orbit' }>, { shiftKey: false } as PointerEvent)
@@ -180,11 +180,11 @@ describe('a textile door chosen in 3D (Byggeregel X21, Bjørn 16.12.2026)', () =
     const island = createVariant('A', { width: 10, depth: 8, type: 'island' })
     const r = placeTextileDoor({ ...island, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }, rules, 'f1', [2.5, 2.1], 'metre')
     if ('error' in r) throw new Error(r.error.kode)
-    const grips = sceneGrips(r.v, calc(r.v, rules, catalog).built, { textileDoorId: r.door, face: 'a' })
+    const grips = sceneGrips(r.v, calc(r.v, grunnlag).built, { textileDoorId: r.door, face: 'a' })
     const move = grips.find((g) => g.kind !== 'height' && g.on.type === 'door')!
     const height = grips.find((g) => g.kind === 'height')!
     // The door at the standard height: the height grip on its top, the move grip under the header
-    expect(height.y).toBe(wallHeight(rules))
+    expect(height.y).toBe(wallHeight())
     expect(move.y).toBeLessThan(height.y - 0.3)
     expect(move.at).toEqual(height.at)
   })

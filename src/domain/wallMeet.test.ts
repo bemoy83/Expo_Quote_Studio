@@ -4,17 +4,16 @@
 import { colourPlates } from './plateDecor';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
-import { RULES } from '../rules/rules';
 import { eraseWalls, paintWalls } from './edit';
 import { makeModule, moduleKey } from './grid';
 import type { Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules, splitAt, wallParts, wallPoints } from './walls';
+import { STANDARD } from '../calc/grunnlag';
 
 const row = () => createVariant('A', { width: 6, depth: 4, type: 'row' });
 const ccOf = (v: Variant, id: string) => builtModules(v).filter((m) => m.wallId === id).map((m) => m.cc);
-const feet = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG).groups.flatMap((g) => g.lines).find((l) => l.name.startsWith('Støtteplate'))?.qty ?? 0;
+const feet = (v: Variant) => calc(v, STANDARD).groups.flatMap((g) => g.lines).find((l) => l.name.startsWith('Støtteplate'))?.qty ?? 0;
 
 describe('walls meeting between posts (V10)', () => {
   it('splits a module at the points on it', () => {
@@ -61,7 +60,7 @@ describe('walls meeting between posts (V10)', () => {
 });
 
 const lines = (v: Variant, payer: 'arrangør' | 'utstiller' = 'utstiller') => {
-  const r = calc(v, RULES, DEFAULT_CATALOG, { payer, ral: '9010' });
+  const r = calc(v, STANDARD, { payer, ral: '9010' });
   return { ours: r.groups.flatMap((g) => g.lines), theirs: r.organiser.lines };
 };
 const qtyOf = (ls: readonly { artnr: string; qty: number }[], artnr: string) => ls.filter((l) => l.artnr === artnr).reduce((a, l) => a + l.qty, 0);

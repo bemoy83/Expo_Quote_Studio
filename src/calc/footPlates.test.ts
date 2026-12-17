@@ -9,10 +9,10 @@ import { addFreeTextile } from '../domain/textile/free';
 import type { Point, Variant } from '../domain/types';
 import { createVariant } from '../domain/variant';
 import { RULES } from '../rules/rules';
-import { DEFAULT_PRICING } from '../pricing/data';
 import { calcContext } from './context';
 import { footClashes, newFootClash } from './footPlates';
 import { feilTekst } from '../ui/feilTekster';
+import { STANDARD } from './grunnlag';
 
 const row = () => createVariant('A', { width: 8, depth: 6, type: 'row' });
 const free = (v: Variant, a: Point, b: Point) => {
@@ -20,7 +20,7 @@ const free = (v: Variant, a: Point, b: Point) => {
   if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
-const floor = (v: Variant) => calcContext(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }, DEFAULT_PRICING).floor;
+const floor = (v: Variant) => calcContext(v, STANDARD, { payer: 'utstiller', ral: '9010' }).floor;
 const clashes = (v: Variant) => footClashes(floor(v));
 const what = (v: Variant) => clashes(v).map((c) => c.what);
 const refusal = (a: Variant, b: Variant) => newFootClash(floor(a), floor(b));

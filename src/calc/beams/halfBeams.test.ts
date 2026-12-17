@@ -1,14 +1,13 @@
 // Takdrager i hele og halve meter (Bjørn 15.11.2026, Byggeregel T18): never cut to 1460; a whole length and a 500 (cut
 // 460) joined with a standing 92 × 80, no post in that joint; the half metre last on the run (T2). Same lm price.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import type { InnerBeam, Point, Stand, Variant } from '../../domain/types';
 import { createVariant } from '../../domain/variant';
-import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
+import { STANDARD } from '../grunnlag';
 
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const ISLAND: Stand = { width: 10, depth: 6, type: 'island' };
 const variant = (b: InnerBeam[]): Variant => ({ ...createVariant('A', ISLAND), innerBeams: b });
 const beams = (v: Variant) => run(v).bom.lines.filter((x) => /Takdrager|Skjøt 92/.test(x.name)).map((x): [string, number] => [x.name, x.qty]);

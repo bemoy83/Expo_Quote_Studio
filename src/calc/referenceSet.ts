@@ -2,11 +2,9 @@
 // calibration (7.11.2026, the exhibitor pays walls and takdrager) and free-standing textile walls of 3 to 6 m, the
 // catalog's sizes, on standard lengths (Byggeregel X9), with one cut frame beside them. The Kostgrunnlag page shows price, cost, DG and hours for each, before and after a change, so a new
 // number is seen in what it does before it is saved. docs/kostmodell.md.
-import type { Catalog } from '../catalog/types';
 import type { Variant } from '../domain/types';
 import { createVariant } from '../domain/variant';
-import type { PricingData } from '../pricing/data';
-import type { Rules } from '../rules/rules';
+import type { Grunnlag } from './grunnlag';
 import { calc } from './calc';
 
 export interface ReferenceCase {
@@ -50,9 +48,9 @@ export interface ReferenceFigures {
   unknown: number;
 }
 
-/** Price, cost, DG and hours of one case with the given price items. */
-export function referenceFigures(c: ReferenceCase, rules: Rules, catalog: Catalog, pricing: PricingData): ReferenceFigures {
-  const r = calc(c.variant(), rules, catalog, EXHIBITOR, pricing);
+/** Price, cost, DG and hours of one case with the grunnlag `g`. */
+export function referenceFigures(c: ReferenceCase, g: Grunnlag): ReferenceFigures {
+  const r = calc(c.variant(), g, EXHIBITOR);
   const minutes = r.groups.flatMap((g) => g.lines).reduce((a, l) => a + Object.values(l.time).reduce((b, m) => b + (m ?? 0), 0), 0);
   return { price: r.sum, cost: r.margin.cost, dg: r.margin.dg, hours: minutes / 60, unknown: r.margin.unknown };
 }

@@ -16,6 +16,7 @@ import { moveRoom, moveRoomSides } from './roomSides';
 import type { Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
+import { STANDARD } from '../calc/grunnlag';
 
 const row = (w = 6, d = 4) => createVariant('A', { width: w, depth: d, type: 'row' });
 const doorKey = (v: Variant) => builtModules(v).find((m) => m.opening)!.key;
@@ -90,7 +91,7 @@ describe('door settings', () => {
     let v = r2();
     v = setOpening(v, moduleKey([2, 0], [2, 1]), DOOR);
     v = setDoorRal(v, openingsOf(v)[1].id, '9005');
-    const doors = calc(v, RULES, DEFAULT_CATALOG).groups.flatMap((g) => g.lines).filter((l) => l.artnr === DOOR);
+    const doors = calc(v, STANDARD).groups.flatMap((g) => g.lines).filter((l) => l.artnr === DOOR);
     expect(doors.map((l) => [l.qty, l.meta]).sort()).toEqual([
       [1, 'RAL 9005'],
       [1, `RAL ${v.defaultPlate}`],
@@ -193,7 +194,7 @@ describe('doorLevels (Byggeregel D2)', () => {
     expect(lv.leaf).toBeCloseTo(0.07);
     expect(lv.top).toBeCloseTo(2.07);
     expect(lv.header).toBeCloseTo(2.08);
-    expect(wallHeight(RULES) - lv.header).toBeCloseTo(0.46);
+    expect(wallHeight() - lv.header).toBeCloseTo(0.46);
   });
 });
 

@@ -4,11 +4,9 @@
 import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { calc } from '../../../calc/calc'
-import { DEFAULT_CATALOG } from '../../../catalog/defaultCatalog'
-import { DEFAULT_PRICING } from '../../../pricing/data'
-import { RULES } from '../../../rules/rules'
 import { example } from '../../../test/examples'
 import { SelectionPill } from './SelectionPill'
+import { STANDARD } from '../../../calc/grunnlag'
 
 /** A button of the pill by its label (the hidden pill has no accessible names to query by role); '' any button. */
 const button = (label: string) => document.querySelector<HTMLButtonElement>(label ? `.sel-pill button[aria-label="${label}"]` : '.sel-pill button')!
@@ -19,7 +17,7 @@ const setup = () => {
   const inner = v.walls.find((w) => !w.id.startsWith('side-'))!
   const p = {
     v,
-    res: calc(v, RULES, DEFAULT_CATALOG, e.terms, DEFAULT_PRICING),
+    res: calc(v, STANDARD, e.terms),
     selection: { wallId: inner.id },
     motifs: [],
     onEdit: vi.fn(),

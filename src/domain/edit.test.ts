@@ -13,8 +13,9 @@ import type { Variant } from './types';
 import { createVariant, fillFloor } from './variant';
 import { builtModules, doorAllowed } from './walls';
 import { doorSwing, drawOpening, flipSwing, setOpening } from './doors';
+import { STANDARD } from '../calc/grunnlag';
 
-const kf = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG).keyFigures;
+const kf = (v: Variant) => calc(v, STANDARD).keyFigures;
 const ctx = placeContext(RULES, DEFAULT_CATALOG);
 
 describe('walls', () => {
@@ -136,7 +137,7 @@ describe('a door section in line goes with its wall (Bjørn 6.12.2026: what hang
     v = paintWalls(v, [1, 2], [3, 2]);
     v = drawOpening(v, [3, 2], [4, 2], DOOR);
     const id = v.walls.find((w) => w.from[0] === 1 && w.from[1] === 2)!.id;
-    const next = slideWall(v, id, 1);
+    const next = slideWall(v, id, 1, 0, RULES);
     expect(next.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to])).toEqual([[[1, 3], [3, 3]], [[3, 3], [4, 3]]]);
     expect(next.doors.map((d) => [d.from, d.to])).toEqual([[[3, 3], [4, 3]]]);
   });

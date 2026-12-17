@@ -89,12 +89,12 @@ describe('textile walls', () => {
 
   it('X14: the height stays under the tallest textile, also over the wall top, standing on the floor', () => {
     let v = ok(addTextile(row(), RULES, 'side-back', 1, 1)).v;
-    expect(textileHeight(wallTextiles(v)[0], RULES)).toBe(2.54);
+    expect(textileHeight(wallTextiles(v)[0])).toBe(2.54);
     v = updateTextile(v, RULES, 't1', { height: 1.5 });
-    expect(textileHeight(wallTextiles(v)[0], RULES)).toBe(1.5);
+    expect(textileHeight(wallTextiles(v)[0])).toBe(1.5);
     // Over the 2540 wall top is allowed: the textile is its own unit
     v = updateTextile(v, RULES, 't1', { height: 3.04 });
-    expect(textileHeight(wallTextiles(v)[0], RULES)).toBe(3.04);
+    expect(textileHeight(wallTextiles(v)[0])).toBe(3.04);
     v = updateTextile(v, RULES, 't1', { height: 9 });
     expect(wallTextiles(v)[0].height).toBe(RULES.textile.maxHeight);
     v = updateTextile(v, RULES, 't1', { height: 2.54 });

@@ -14,6 +14,7 @@ import { liftBeams, withJoins } from './beamLift';
 import { variantBeams } from './beams';
 import { calc } from '../calc';
 import { withTextiles } from '../../test/textiles';
+import { STANDARD } from '../grunnlag';
 
 const ROW: Stand = { width: 6, depth: 4, type: 'row' };
 const ISLAND: Stand = { width: 10, depth: 6, type: 'island' };
@@ -26,7 +27,7 @@ const variant = (stand: Stand, { textiles = [], ...x }: Draft): Variant => withT
 const lift = (v: Variant) => {
   const mods = builtModules(v);
   const points = wallPoints(mods);
-  const { all: laid } = variantBeams(v, mods, points, RULES.beam.max);
+  const { all: laid } = variantBeams(v, mods, points, RULES.beam);
   const l = liftBeams(v, RULES, laid, points, mods);
   return { all: withJoins(laid, l), lift: l };
 };
@@ -91,7 +92,7 @@ describe('takdrager over tekstilvegg', () => {
 
   it('quote, picking list: an own line per piece, and the pieces with their coupling', () => {
     const v = variant(ROW, { innerBeams: drawn, textiles: [free('f1', [2, 2], [4, 2])] });
-    const res = calc(v, RULES, DEFAULT_CATALOG);
+    const res = calc(v, STANDARD);
     const line = res.groups.flatMap((g) => g.lines).find((l) => l.artnr === DEFAULT_CATALOG.system.beamLift);
     expect(line?.qty).toBe(2);
     expect(line?.meta).toBe('1 stolpe + 1 krok skjøtet opp');
@@ -108,7 +109,7 @@ describe('takdrager over tekstilvegg', () => {
   });
 
   it('nothing lifted: no line, no lift in the result', () => {
-    const res = calc(variant(ROW, { innerBeams: drawn }), RULES, DEFAULT_CATALOG);
+    const res = calc(variant(ROW, { innerBeams: drawn }), STANDARD);
     expect(res.groups.flatMap((g) => g.lines).some((l) => l.artnr === DEFAULT_CATALOG.system.beamLift)).toBe(false);
     expect(res.lift).toBeUndefined();
   });
@@ -138,7 +139,7 @@ describe('takdrager over tekstilvegg', () => {
       // Its own posts at both free ends, nothing at the crossing
       expect(l.posts).toEqual([[1, 2], [5, 2]]);
       expect(l.hooks).toEqual([]);
-      const res = calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+      const res = calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
       expect(res.hooks.filter((h) => h.at[1] === 2)).toEqual([]);
       expect(res.foga.beamLift).toEqual({ posts: 2, hooks: 0 });
     });
@@ -173,7 +174,7 @@ describe('takdrager over tekstilvegg', () => {
       expect(inner(v)).toEqual([[[1.5, 0], [1.5, 4], 4]]);
       const { lift: l } = lift(v);
       expect(l.walls).toEqual([[1.5, 0]]);
-      const run = (x: Variant) => calc(x, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+      const run = (x: Variant) => calc(x, STANDARD, { payer: 'utstiller', ral: '9010' });
       expect(run(v).hooks.filter((h) => h.at[1] === 2)).toEqual([]);
       // Lying loose on the wall, not on a post, a hook or a joint piece, it does not hold it: 3 m from the T at x = 0
       // to a free end takes a plate at the end. Hung on the hook (not lifted), the wall is held at x = 1,5, and the last

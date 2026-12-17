@@ -1,7 +1,7 @@
 import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
-import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
+import { DOOR } from '../catalog/defaultCatalog';
 import { RULES } from '../rules/rules';
 import { eraseWalls, moveWall, paintWalls, setWallPlate } from './edit';
 import { moduleKey } from './grid';
@@ -13,6 +13,7 @@ import { stretchWall } from './wallEnds';
 import type { Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
+import { STANDARD } from '../calc/grunnlag';
 
 const BLACK = '9005';
 const plateAt = (v: Variant, key: string) => builtModules(v).find((m) => m.key === key)?.plate;
@@ -37,7 +38,7 @@ describe('colour per plate', () => {
 
   it('counts plates per colour in the calc', () => {
     const v = colour(paintWalls(island(), [1, 2], [4, 2]), [moduleKey([2, 2], [3, 2])]);
-    const groups = JSON.stringify(calc(v, RULES, DEFAULT_CATALOG).groups);
+    const groups = JSON.stringify(calc(v, STANDARD).groups);
     expect(groups).toContain(BLACK);
     expect(groups).toContain(v.defaultPlate);
   });
@@ -54,7 +55,7 @@ describe('colour per plate', () => {
     let v = paintWalls(island(), [1, 2], [4, 2]);
     const id = v.walls.find((w) => w.from[1] === 2)!.id;
     v = colour(v, [moduleKey([2, 2], [3, 2])]);
-    const moved = moveWall(v, id, -1);
+    const moved = moveWall(v, id, -1, 0, RULES);
     expect(plateAt(moved, moduleKey([2, 1], [3, 1]))).toBe(BLACK);
     expect(plateColours(moved)[moduleKey([2, 2], [3, 2])]).toBeUndefined();
     const erased = carryDecor(v, eraseWalls(v, [moduleKey([2, 2], [3, 2])]));
@@ -83,8 +84,8 @@ describe('V17: decor carried to where the plates went (trinn B1, Bjørn 18.11.20
   it('a wall moved as a whole takes its plates along, also slid along its line', () => {
     const v = colour(row(), [moduleKey([2, 2], [3, 2])]);
     const id = wallAt(v).id;
-    expect(plateAt(carryDecor(v, moveWall(v, id, 1)), moduleKey([2, 3], [3, 3]))).toBe(BLACK);
-    expect(plateAt(carryDecor(v, moveWall(v, id, 0, 1)), moduleKey([3, 2], [4, 2]))).toBe(BLACK);
+    expect(plateAt(carryDecor(v, moveWall(v, id, 1, 0, RULES)), moduleKey([2, 3], [3, 3]))).toBe(BLACK);
+    expect(plateAt(carryDecor(v, moveWall(v, id, 0, 1, RULES)), moduleKey([3, 2], [4, 2]))).toBe(BLACK);
   });
 
   it('a wall stretched at its start keeps each plate where it stands', () => {
@@ -116,7 +117,7 @@ describe('V17: decor carried to where the plates went (trinn B1, Bjørn 18.11.20
     let v = paintWalls(island(), [1, 2], [4, 2]);
     v = placeOpening(v, [2, 2], [3, 2], '6130', true, null, { ral: '3020' });
     const o = openingsOf(v)[0];
-    expect(leafRal(carryDecor(v, moveWall(v, o.wallId, 1)), o.id)).toBe('3020');
+    expect(leafRal(carryDecor(v, moveWall(v, o.wallId, 1, 0, RULES)), o.id)).toBe('3020');
     expect(carryDecor(v, removeOpening(v, o.id)).decor).toBeUndefined();
   });
 });

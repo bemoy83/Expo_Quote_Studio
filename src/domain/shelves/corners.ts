@@ -154,14 +154,14 @@ const bracketBottom = (rules: Rules, y: number, kind: RailKind) =>
  * under a lone corner shelf's bracket there, rounded up to 10 mm. Longest first.
  */
 export function railLengths(rules: Rules): number[] {
-  const top = wallHeight(rules);
+  const top = wallHeight();
   const ys = [...new Set([rules.shelf.min, ...rules.shelf.heights])];
   return ys.map((y) => Math.ceil(Math.round((top - bracketBottom(rules, y, 'short')) * 1000) / 10) * 10).sort((a, b) => b - a);
 }
 
 /** The shortest standard rail reaching from the wall's top down to `bottom`, mm (H12). */
 function railLength(rules: Rules, bottom: number): number {
-  const need = Math.round((wallHeight(rules) - bottom) * 1000);
+  const need = Math.round((wallHeight() - bottom) * 1000);
   const ls = railLengths(rules);
   return [...ls].reverse().find((l) => l >= need) ?? ls[0];
 }

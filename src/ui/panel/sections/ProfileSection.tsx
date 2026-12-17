@@ -5,7 +5,7 @@ import { wallLabel } from '../../../domain/walls'
 import { textileHeight } from '../../../domain/textile/inFrame'
 import { Button, IconButton, ImageInput } from '../../controls'
 import { decorSource } from '../../dnd'
-import { catalog, productOf, rules } from '../../env'
+import { catalog, productOf } from '../../env'
 import { count, fmt, kr } from '../../format'
 import { findMotif, SAMPLE_MOTIFS } from '../../motifs'
 import { motifOn } from '../../profilePen'
@@ -58,7 +58,7 @@ export function ProfileSection({ v, res, brush, tool, pick, motifs, onUpload, on
               {t.fill === 'reuse' ? <span className="faint"> · kundens duk</span> : t.fill === 'none' ? <span className="faint"> · uten duk</span> : t.fill === 'white' ? <span className="faint"> · hvit</span> : m ? <span className="faint"> · {m}</span> : <span className="warn"> · uten motiv</span>}
             </span>
             <span className="num">
-              {fmt(t.width)} × {fmt(textileHeight(t, rules), 2)} m
+              {fmt(t.width)} × {fmt(textileHeight(t), 2)} m
             </span>
           </button>
         )

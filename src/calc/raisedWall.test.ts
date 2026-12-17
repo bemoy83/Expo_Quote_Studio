@@ -2,7 +2,6 @@
 // 609, the old top rail 92 as the middle rail, a 292 top rail and an upper felt in its own plate. Sold per metre on a
 // line of its own, priced by the cost engine, always the exhibitor's.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { setWallTop } from '../domain/raise';
 import { addRoom } from '../domain/rooms';
@@ -15,19 +14,20 @@ import { RECIPES } from '../foga/recipes';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
 import { raiseTop, RULES } from '../rules/rules';
 import { calc } from './calc';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const ORGANISER = { payer: 'arrangør', ral: '9010' } as const;
 const item = (id: string) => DEFAULT_PRICING.items.get(id)!;
 const raise = (v: Variant, id: (w: Variant['walls'][number]) => boolean, len: number): Variant => ({ ...v, walls: v.walls.map((w) => (id(w) ? { ...w, top: raiseTop(len) } : w)) });
-const lines = (v: Variant, terms: StandWallTerms = EXHIBITOR) => calc(v, RULES, DEFAULT_CATALOG, terms).groups.flatMap((g) => g.lines);
+const lines = (v: Variant, terms: StandWallTerms = EXHIBITOR) => calc(v, STANDARD, terms).groups.flatMap((g) => g.lines);
 
 // An island with one inner wall of 3 m (3 modules, 4 posts), raised 540
 const island = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);
 const raised = raise(island, () => true, 540);
 
 describe('V18 the parts of a raised wall', () => {
-  const b = bom(calc(raised, RULES, DEFAULT_CATALOG, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
+  const b = bom(calc(raised, STANDARD, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
   const named = (s: string) => b.lines.find((l) => l.name.startsWith(s));
 
   it('joins a 94 of the stock length onto every post with a 609', () => {
@@ -40,7 +40,7 @@ describe('V18 the parts of a raised wall', () => {
   });
 
   it('V25: a 2490 raise is a whole wall on top, 91 over the joint and 92 on top, no 292', () => {
-    const full = bom(calc(raise(island, () => true, 2490), RULES, DEFAULT_CATALOG, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
+    const full = bom(calc(raise(island, () => true, 2490), STANDARD, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
     const n = (s: string) => full.lines.filter((l) => l.name.startsWith(s)).reduce((a, l) => a + l.qty, 0);
     expect(n('Toppskinne 92, 960 mm')).toBe(6);
     expect(n('Bunnskinne 91, 960 mm')).toBe(6);
@@ -61,7 +61,7 @@ describe('V18 the parts of a raised wall', () => {
   });
 
   it('a wall not raised has none of it', () => {
-    const plain = bom(calc(island, RULES, DEFAULT_CATALOG, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
+    const plain = bom(calc(island, STANDARD, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
     expect(plain.lines.some((l) => l.name.startsWith('Stolpeskjøt') || l.name.startsWith('Toppskinne 292'))).toBe(false);
   });
 });
@@ -89,8 +89,8 @@ describe('V22 the raise on the quote', () => {
     const line = all.find((l) => l.artnr === '6124-540')!;
     expect(line).toMatchObject({ qty: 4, payer: 'utstiller' });
     // The organiser's own wall line is unchanged
-    const organiser = calc(back, RULES, DEFAULT_CATALOG, ORGANISER);
-    const before = calc(corner, RULES, DEFAULT_CATALOG, ORGANISER);
+    const organiser = calc(back, STANDARD, ORGANISER);
+    const before = calc(corner, STANDARD, ORGANISER);
     expect(organiser.organiser).toEqual(before.organiser);
   });
 });
@@ -100,7 +100,7 @@ describe('V21 a step between two heights', () => {
     const two = paintWalls(paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [1, 2], [4, 2]), [4, 2], [6, 2]);
     const [a, b] = two.walls.map((w) => w.id);
     const stepped = raise(raise(two, (w) => w.id === a, 540), (w) => w.id === b, 1040);
-    expect(calc(stepped, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.raises!.posts).toEqual([
+    expect(calc(stepped, STANDARD, EXHIBITOR).foga.raises!.posts).toEqual([
       { len: 1040, qty: 3 },
       { len: 540, qty: 3 },
     ]);
@@ -109,7 +109,7 @@ describe('V21 a step between two heights', () => {
 
 describe('cost rule 6: the lift', () => {
   it('a raised wall rents a sakselift by the hour, in the cost and never on the quote', () => {
-    const res = calc(raise(island, () => true, 1040), RULES, DEFAULT_CATALOG, EXHIBITOR);
+    const res = calc(raise(island, () => true, 1040), STANDARD, EXHIBITOR);
     const high = res.groups.flatMap((g) => g.lines).filter((l) => (l.top ?? 0) > DEFAULT_PRICING.height.limit);
     const minutes = high.reduce((a, l) => a + (l.time.montering ?? 0) + (l.time.demontering ?? 0), 0);
     const hours = Math.ceil(minutes / 60);
@@ -129,15 +129,15 @@ describe('cost rule 6: the lift', () => {
   });
 
   it('nothing above 3080 mm, no lift: a wall to 3080 counts as 3 m (Bjørn 27.11.2026)', () => {
-    expect(calc(island, RULES, DEFAULT_CATALOG, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
-    expect(calc(raised, RULES, DEFAULT_CATALOG, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
+    expect(calc(island, STANDARD, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
+    expect(calc(raised, STANDARD, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
   });
 });
 
 describe('V18 a room side is raised like any other wall', () => {
   it('gets its own raise line, priced as a wall', () => {
     const room = addRoom(createVariant('B', { width: 6, depth: 6, type: 'island' }), { x: 1, y: 1, w: 3, d: 2 })!;
-    const up = setWallTop(room, room.walls.find((w) => w.from[1] === 1 && w.to[1] === 1)!.id, 3080);
+    const up = setWallTop(room, room.walls.find((w) => w.from[1] === 1 && w.to[1] === 1)!.id, 3080, RULES);
     expect(lines(up).find((l) => l.artnr === '6124-540')!.qty).toBeCloseTo(3);
   });
 });
@@ -146,11 +146,11 @@ describe('V20 a coloured upper plate toward a neighbour', () => {
   // Row 6 × 3: the back stand wall is on the neighbour's boundary (N1)
   const row = createVariant('A', { width: 6, depth: 3, type: 'row' });
   const back = (v: Variant, plate?: string) => {
-    const r = setWallTop(v, 'side-back', 3080);
+    const r = setWallTop(v, 'side-back', 3080, RULES);
     return plate ? { ...r, walls: r.walls.map((w) => (w.id === 'side-back' ? { ...w, plate } : w)) } : r;
   };
   const raiseLine = (v: Variant) => lines(v).find((l) => l.artnr === '6124-540')!;
-  const upper = (v: Variant) => bom(calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).foga, RECIPES, bomSizes(RULES)).lines.filter((l) => l.detail.includes('øvre felt'));
+  const upper = (v: Variant) => bom(calc(v, STANDARD, EXHIBITOR).foga, RECIPES, bomSizes(RULES)).lines.filter((l) => l.detail.includes('øvre felt'));
   const qty = (ls: ReturnType<typeof upper>) => ls.reduce((a, l) => a + l.qty, 0);
 
   it('in the organiser’s colour: one plate per felt, no swap', () => {
@@ -171,7 +171,7 @@ describe('V20 a coloured upper plate toward a neighbour', () => {
   });
 
   it('an inner wall far from the boundary keeps its one coloured plate', () => {
-    const v = setWallTop({ ...paintWalls(row, [1, 2], [4, 2]) }, paintWalls(row, [1, 2], [4, 2]).walls.at(-1)!.id, 3080);
+    const v = setWallTop({ ...paintWalls(row, [1, 2], [4, 2]) }, paintWalls(row, [1, 2], [4, 2]).walls.at(-1)!.id, 3080, RULES);
     const coloured = { ...v, walls: v.walls.map((w) => (w.top ? { ...w, plate: '3020' } : w)) };
     expect(raiseLine(coloured).uses?.some((u) => u.id === ITEM.plateSwap)).toBe(false);
   });

@@ -10,7 +10,6 @@ import { printsOn } from '../../../domain/print'
 import { highWarning, offRow, shelfBlocked, tooHigh } from '../../../domain/shelves/model'
 import type { Foil, Opening, Shelf, TextileWall, Variant, Wall } from '../../../domain/types'
 import type { Rules } from '../../../rules/rules'
-import { rules } from '../../env'
 import { hintLine, REUSE_NOTE } from '../drawerText'
 import { isStandWall, wallLabel } from '../../../domain/walls'
 import { innerWallName } from '../../../domain/wallProducts'
@@ -28,7 +27,7 @@ export function wallTitle(v: Variant, w: Wall, T?: TextileWall, F?: Foil, S?: Sh
   if (F) return F.full ? (F.upper ? 'Print på øvre felt' : 'Print på hel plate') : 'Foliedekal'
   const room = !isStandWall(w) && rooms(v).find((r) => wallModules(w).some((m) => onRim(r, m.a, m.b)))
   if (room) return `${roomName(room.room)} ${roomSize(room.area)} · vegg`
-  if (!isStandWall(w)) return innerWallName(w, rules)
+  if (!isStandWall(w)) return innerWallName(w)
   return `Standvegg · ${wallLabel(w).toLowerCase()}`
 }
 

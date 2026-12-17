@@ -1,7 +1,6 @@
 // Checks Byggeregel X16 (docs/byggeregler.md): one number series for all textile walls, and the visible face as the
 // size on the quote, one line per frame even when its two faces differ.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { addFreeTextile } from '../../domain/textile/free';
 import { withOnWall } from '../../domain/textile/mounts';
 import type { Point, Variant } from '../../domain/types';
@@ -10,6 +9,7 @@ import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
 import { quoteLines } from '../quoteLines';
 import { frameSizes, sizeOf } from './lines';
+import { STANDARD } from '../grunnlag';
 
 const draw = (v: Variant, a: Point, b: Point) => {
   const r = addFreeTextile(v, RULES, a, b);
@@ -18,7 +18,7 @@ const draw = (v: Variant, a: Point, b: Point) => {
 };
 const island = () => createVariant('A', { width: 10, depth: 8, type: 'island' });
 const quoted = (v: Variant) =>
-  calc(v, RULES, DEFAULT_CATALOG)
+  calc(v, STANDARD)
     .groups.flatMap((g) => quoteLines(g.lines))
     .filter((l) => l.quote?.key.startsWith('tekstil:'));
 
@@ -45,7 +45,7 @@ describe('X16 names and sizes', () => {
     const back = v0.walls.find((w) => w.from[1] === w.to[1] && w.from[1] === 0)!;
     let v = withOnWall(v0, [{ id: 'w1', wallId: back.id, side: 1, from: 0, width: 2 }]);
     v = draw(v, [3, 1.5], [5, 1.5]);
-    const r = calc(v, RULES, DEFAULT_CATALOG);
+    const r = calc(v, STANDARD);
     expect(r.production.pieces.map((p) => p.pos)).toEqual(['T1']);
     expect(r.production.free.map((f) => [f.pos, ...f.faces.map((x) => x.pos)])).toEqual([['T2', 'T2A', 'T2B']]);
     expect(frameSizes(r.production).map((x) => [x.size.name, x.mount, x.qty])).toEqual([

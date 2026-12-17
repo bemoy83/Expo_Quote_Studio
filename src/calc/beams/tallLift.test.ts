@@ -9,9 +9,9 @@ import { RULES, type Rules } from '../../rules/rules';
 import { beamGone, beamNote, liftBeams, liftClear, liftLength, withJoins } from './beamLift';
 import { variantBeams } from './beams';
 import { calc } from '../calc';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { withTextiles } from '../../test/textiles';
 import { ITEM } from '../../pricing/data';
+import { STANDARD } from '../grunnlag';
 
 const ROW: Stand = { width: 6, depth: 4, type: 'row' };
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
@@ -21,7 +21,7 @@ const variant = (stand: Stand, { textiles = [], ...x }: Draft): Variant => withT
 const lift = (v: Variant, rules: Rules = RULES) => {
   const mods = builtModules(v);
   const points = wallPoints(mods);
-  const { all: laid } = variantBeams(v, mods, points, rules.beam.max);
+  const { all: laid } = variantBeams(v, mods, points, rules.beam);
   const l = liftBeams(v, rules, laid, points, mods);
   return { laid, all: withJoins(laid, l), lift: l };
 };
@@ -77,7 +77,7 @@ describe('Byggeregel T19: takdrager mot høy tekstil', () => {
   });
 
   it('the calc picks the 540 piece, and no beam once it is taken away', () => {
-    const at = (h: number) => calc(variant(ROW, { innerBeams: drawn, textiles: [free('f1', [2, 2], [4, 2], h)] }), RULES, DEFAULT_CATALOG);
+    const at = (h: number) => calc(variant(ROW, { innerBeams: drawn, textiles: [free('f1', [2, 2], [4, 2], h)] }), STANDARD);
     const lifted = at(3.0);
     expect(lifted.lift?.length).toBe(540);
     expect(lifted.bom.lines.some((b) => b.name.includes('94, 540 mm'))).toBe(true);
@@ -92,7 +92,7 @@ describe('Byggeregel T19: takdrager mot høy tekstil', () => {
 
 describe('Byggeregel T19: a stand-wall beam taken away', () => {
   it('the walls it held stand on foot plates instead, the exhibitor’s', () => {
-    const at = (h: number) => calc(variant(ROW, { textiles: [free('f1', [1, 3.98], [3, 3.98], h)] }), RULES, DEFAULT_CATALOG);
+    const at = (h: number) => calc(variant(ROW, { textiles: [free('f1', [1, 3.98], [3, 3.98], h)] }), STANDARD);
     const kept = at(3.0);
     const gone = at(3.04);
     expect(kept.beams.segments.length).toBeGreaterThan(0);

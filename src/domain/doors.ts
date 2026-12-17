@@ -530,7 +530,7 @@ function aimOpening(v: Variant, a: Point, b: Point, product: string, door: boole
 export function doorLevels(r: Rules) {
   const d = RECIPES.door;
   const leaf = r.wall.feet + d.floorGap / 1000;
-  return { leaf, top: leaf + d.leaf / 1000, header: r.wall.feet + openingSection(standardPost(r), false).rails[0].y0 / 1000 };
+  return { leaf, top: leaf + d.leaf / 1000, header: r.wall.feet + openingSection(standardPost(), false).rails[0].y0 / 1000 };
 }
 
 /** A window in an opening module, m: `w` wide centred on the module, from `y0` to `y1` above the floor. */
@@ -549,7 +549,7 @@ export function doorWindows(r: Rules): { header: DoorWindow; leaf: DoorWindow; f
   const lv = doorLevels(r);
   const frame = railHeight(RECIPES.door.frame) / 1000;
   // The header's plate shows between its rails: the section's felt (foga/section.ts), a whole module wide
-  const felt = openingSection(standardPost(r), false).felts[0];
+  const felt = openingSection(standardPost(), false).felts[0];
   return {
     header: { w: wallSpan(Math.round(r.wall.span.max * 1000)) / 1000, y0: r.wall.feet + felt.y0 / 1000, y1: r.wall.feet + felt.y1 / 1000 },
     leaf: { w: r.door.swing - 2 * frame, y0: lv.leaf + frame, y1: lv.top - frame },

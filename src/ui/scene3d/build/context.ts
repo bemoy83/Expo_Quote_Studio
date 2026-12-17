@@ -80,7 +80,7 @@ export interface BuildContext {
 
 export function buildContext(v: Variant, res: CalcResult, opts: BuildOptions): BuildContext {
   const { width: W, depth: D } = v.stand
-  const H = wallHeight(rules)
+  const H = wallHeight()
   const { post, feet } = rules.wall
   const prof = rules.wall.profile
   const root = new THREE.Group()

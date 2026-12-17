@@ -2,7 +2,7 @@
 // a 292 or a 94 can be mounted anywhere at any height. The limit comes from the product using it: a takdrager rests on
 // the top of a whole post (2540, Byggeregel V23), a door or curtain needs a whole module's height under its header (D1,
 // V23). Every reader asks here whether a module takes the product, instead of asking whether the wall is a lav vegg.
-import { standardPost, RULES, type Rules } from '../rules/rules';
+import { standardPost } from '../rules/measures';
 import type { BuiltModule } from './walls';
 import { feil, type Feil } from './result';
 
@@ -11,7 +11,7 @@ export type WallUse = 'beam' | 'door';
 
 interface WallNeed {
   /** The shortest post (mm from its foot) the module may stand on. */
-  minPost: (r: Rules) => number;
+  minPost: () => number;
   /** Why not, as the user is told. */
   why: Feil;
 }
@@ -24,7 +24,7 @@ export const WALL_NEEDS: Record<WallUse, WallNeed> = {
 };
 
 /** The post a module stands on, mm from its foot: a lav vegg's shorter one, else the standard (a raise is joined on). */
-export const modulePost = (m: Pick<BuiltModule, 'low'>, r: Rules = RULES) => m.low ?? standardPost(r);
+export const modulePost = (m: Pick<BuiltModule, 'low'>) => m.low ?? standardPost();
 
 /** Whether a module can carry or hold the product `use`. */
-export const takes = (m: Pick<BuiltModule, 'low'>, use: WallUse, r: Rules = RULES) => modulePost(m, r) >= WALL_NEEDS[use].minPost(r);
+export const takes = (m: Pick<BuiltModule, 'low'>, use: WallUse) => modulePost(m) >= WALL_NEEDS[use].minPost();

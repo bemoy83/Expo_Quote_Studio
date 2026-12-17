@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
 import { doorEnds, flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorGap, textileDoors } from '../../domain/textile/door';
 import type { FreeTextile, Variant } from '../../domain/types';
@@ -8,9 +7,10 @@ import { clearTextileSwing } from '../../domain/doors';
 import { calc } from '../calc';
 import { textilePosts } from '../../domain/textile/posts';
 import { freeGripEnds, runNormal } from '../../domain/textile/free';
+import { STANDARD } from '../grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const run = (v: Variant) => calc(v, STANDARD, EXHIBITOR);
 const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
 // An L: a front run along y = 2 meeting a side wall going back at x = 4, a 92LTX corner
 const ell: Variant = {

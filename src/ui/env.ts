@@ -8,6 +8,7 @@ import { doorFloors, type FloorBoxes } from '../domain/doors'
 import { objectBoxes, type PlaceContext } from '../domain/objects'
 import type { Floor } from '../calc/footPlates'
 import { standsOn } from '../calc/standsOn'
+import { grunnlag as makeGrunnlag, type Grunnlag } from '../calc/grunnlag'
 import type { PlanRect } from '../domain/counters'
 import type { Product } from '../catalog/types'
 import { EXAMPLE_BASIS, parseBasis, serializeBasis, type CostBasis } from '../cost/basis'
@@ -50,6 +51,8 @@ export let place = withPosts(placeContext(rules, catalog))
 export let costBasis: CostBasis = loadCostBasis() ?? EXAMPLE_BASIS
 /** The price items, with wall and takdrager costed from the kostgrunnlag. */
 export let pricing = pricingFrom(costBasis)
+/** All of the above as the one value the calc runs on (calc/grunnlag.ts): a new one, with a new code, on every change. */
+export let grunnlag: Grunnlag = makeGrunnlag({ rules, catalog, costBasis }, pricing)
 
 let version = 0
 const listeners = new Set<() => void>()
@@ -59,6 +62,7 @@ export const subscribe = (fn: () => void) => {
 }
 export const getVersion = () => version
 const changed = () => {
+  grunnlag = makeGrunnlag({ rules, catalog, costBasis }, pricing)
   idx = indexCatalog(catalog)
   place = withPosts(placeContext(rules, catalog))
   version++
@@ -148,7 +152,7 @@ export const counterName = (o: Pick<PlacedObject, 'product' | 'sections'>) => ar
 
 /** What the counters of a variant stand among, with the app's rules, product list and prices (calc/standsOn.ts). */
 function standsOnHere(v: Variant) {
-  return standsOn(v, rules, catalog, pricing)
+  return standsOn(v, grunnlag)
 }
 
 /** Every foot plate of a variant (Byggeregel K23). */

@@ -1,7 +1,6 @@
 // Byggeregel V1 (Bjørn 14.11.2026): a shorter module is the same parts, cut. The quote sells it as its own product per
 // piece, priced as a whole metre; the cost is the cut rails and plate as their share of the whole ones, and the cutting.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { createVariant } from '../domain/variant';
 import { BOM_GROUP, bom } from './bom/engine';
@@ -10,6 +9,7 @@ import { RECIPES } from '../foga/recipes';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
 import { RULES } from '../rules/rules';
 import { calc } from './calc';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const item = (id: string) => DEFAULT_PRICING.items.get(id)!;
@@ -17,7 +17,7 @@ const sumOf = (uses: [string, number][]) => uses.reduce((a, [id, n]) => a + item
 
 // An island (no stand walls, no takdrager) with one inner wall of 1 750: 1 000 + 750 on 3 posts
 const v = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [2.75, 2]);
-const res = calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const res = calc(v, STANDARD, EXHIBITOR);
 const all = res.groups.flatMap((g) => g.lines);
 const wall = all.find((l) => l.artnr === '6120-9010')!;
 const short = all.find((l) => l.artnr === '6121-9010')!;

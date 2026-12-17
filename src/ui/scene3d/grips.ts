@@ -13,7 +13,7 @@ import { outerHeight } from '../../domain/podiums'
 import type { Built } from '../../calc/built'
 import type { Part } from '../../domain/joints'
 import { wallHeight } from '../../rules/rules'
-import { place, rules } from '../env'
+import { place } from '../env'
 import { gripsOf, gripWith, type GripOn, type PlanGrip } from '../plan/grips'
 import { heightGripsOf, sameHeightOn, type HeightOn } from '../plan/heightGrips'
 import type { Point } from '../../domain/types'
@@ -41,7 +41,7 @@ export function sceneGrips(v: Variant, built: Built, selection: PlanSelection): 
 /** On top of what the grip moves, as built: a room or a wall at the top of its walls (raised too), a textile frame on
  *  its top (over the wall's when tall, X14), a takdrager on its top, a counter on its top, furniture on its own. */
 function gripHeight(v: Variant, built: Built, on: GripOn): number {
-  const H = wallHeight(rules)
+  const H = wallHeight()
   const part = (p: Part) => (p.kind === 'wall' ? built.wallTop : built.textileTop).get(p.id) ?? H
   switch (on.type) {
     case 'room':

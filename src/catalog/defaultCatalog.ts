@@ -172,7 +172,7 @@ const products: Product[] = [
     group: 'vegg.vegger',
     dim: '92 oppe og nede, montert',
     pricing: 'sum',
-    variants: lowPosts(RULES).map((post) => ({ artnr: `6126-${post}`, name: `${post + Math.round(RULES.wall.feet * 1000)} mm`, price: 900, placeholder: true })),
+    variants: lowPosts().map((post) => ({ artnr: `6126-${post}`, name: `${post + Math.round(RULES.wall.feet * 1000)} mm`, price: 900, placeholder: true })),
   },
   // Gjerde (Bjørn 8.12.2026): lav vegg with spans up to 2000 c/c, per metre, one product per height it can be built in,
   // priced by the cost engine; always the exhibitor's. Its own pen under Flex. Art.nr 6127 is a placeholder.

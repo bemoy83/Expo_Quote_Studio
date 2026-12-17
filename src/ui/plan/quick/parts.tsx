@@ -143,7 +143,7 @@ export function TextileSteps({ what }: { what: 'draw' | 'drag' | 'door' | 'room'
 /** Byggeregler X14, X18: the standard heights of a textile wall as quick picks on the textile pen (2540 … 4540, from
  *  the rules), the one `value` (m; none = the full frame) chosen. */
 export function TextileHeights({ value, onPick }: { value: number | undefined; onPick: (height: number | undefined) => void }) {
-  const full = wallHeight(rules)
+  const full = wallHeight()
   const now = value ?? full
   return (
     <>

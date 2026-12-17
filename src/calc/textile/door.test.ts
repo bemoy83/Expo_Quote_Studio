@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
 import { carryDoors, placeTextileDoor, removeTextileDoor, textileDoors } from '../../domain/textile/door';
 import { groupOf, moveTextileGroup } from '../../domain/joints';
@@ -8,9 +7,10 @@ import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
 import { quoteLines } from '../quoteLines';
 import { textileRows } from './production';
+import { STANDARD } from '../grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const run = (v: Variant) => calc(v, STANDARD, EXHIBITOR);
 const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
 const wall: Variant = { ...base, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] };
 const placed = (v: Variant, q: [number, number] = [2.5, 2.1], step: 'metre' | 'standard' | 'free' = 'metre') => {

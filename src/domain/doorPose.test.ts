@@ -1,6 +1,5 @@
 // The shared door block (Bjørn 6.12.2026): a Flex door and a textile door lie in the plan as one pose.
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog'
 import { calc } from '../calc/calc'
 import { RULES } from '../rules/rules'
 import { aimAt, inSwingArea, leafPivot, poseOf } from './doorPose'
@@ -8,6 +7,7 @@ import { openingPose } from './doors'
 import { placeTextileDoor } from './textile/door'
 import { createVariant } from './variant'
 import type { Point, Variant } from './types'
+import { STANDARD } from '../calc/grunnlag';
 
 describe('door pose', () => {
   it('hangs on a or b, swings left or right of a → b, the leaf centred in the opening', () => {
@@ -38,7 +38,7 @@ describe('door pose', () => {
     const t: Variant = { ...v, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }
     const r = placeTextileDoor(t, RULES, 'f1', [2.5, 2], 'metre', [2.8, 1.4])
     if ('error' in r) throw new Error(r.error.kode)
-    const [d] = calc(r.v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.doors
+    const [d] = calc(r.v, STANDARD, { payer: 'utstiller', ral: '9010' }).production.doors
     expect(d.pose.hinge.a).toEqual([2.98, 2])
     expect(d.pose.normal).toEqual([0, -1])
     expect(d.pose.leaf).toBe(0.95)

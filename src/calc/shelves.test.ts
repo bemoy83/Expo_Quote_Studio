@@ -1,12 +1,12 @@
 // Shelves in the kalkyle and on the picking list (Byggeregler H2, H3, H7).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { addShelfRow, moveShelves } from '../domain/shelves/edit';
 import { putShelf, shelvesOf } from '../domain/shelves/model';
 import { createVariant } from '../domain/variant';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
 import { RULES } from '../rules/rules';
 import { calc } from './calc';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const row = () => createVariant('A', { width: 6, depth: 3, type: 'row' });
@@ -14,7 +14,7 @@ const threeInARow = () => addShelfRow(row(), RULES, 'side-back', 1, 3, 1).v;
 const item = (id: string) => DEFAULT_PRICING.items.get(id)!;
 
 describe('shelf line (Byggeregel H7)', () => {
-  const res = calc(threeInARow(), RULES, DEFAULT_CATALOG, EXHIBITOR);
+  const res = calc(threeInARow(), STANDARD, EXHIBITOR);
   const line = res.groups.flatMap((g) => g.lines).find((l) => l.artnr === '6311')!;
 
   it('one line, 247 kr per shelf alone or in a row', () => {
@@ -41,12 +41,12 @@ describe('shelf line (Byggeregel H7)', () => {
   it('a shelf moved to another height leaves the row: its brackets become ends', () => {
     const v = threeInARow();
     const moved = moveShelves(v, RULES, [shelvesOf(v)[2].id], { y: 1.2 });
-    const bom = calc(moved, RULES, DEFAULT_CATALOG, EXHIBITOR).bom.lines.filter((l) => l.group === 'hyll.hyller');
+    const bom = calc(moved, STANDARD, EXHIBITOR).bom.lines.filter((l) => l.group === 'hyll.hyller');
     expect(bom.map((l) => l.qty)).toEqual([4, 1, 3]);
   });
 
   it('no shelves, no line', () => {
-    expect(calc(row(), RULES, DEFAULT_CATALOG, EXHIBITOR).groups.flatMap((g) => g.lines).some((l) => l.artnr === '6311')).toBe(false);
+    expect(calc(row(), STANDARD, EXHIBITOR).groups.flatMap((g) => g.lines).some((l) => l.artnr === '6311')).toBe(false);
   });
 });
 
@@ -57,7 +57,7 @@ describe('shelves in a corner on the picking list (Byggeregler H10–H13)', () =
     for (const [wallId, y] of [['side-back', 0.5], ['side-back', 1.3], ['side-left', 1.3]] as const) x = putShelf(x, RULES, wallId, 0, wallId === 'side-back' ? 1 : -1, y).v;
     return x;
   })();
-  const res = calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+  const res = calc(v, STANDARD, EXHIBITOR);
 
   it('same article and price per shelf', () => {
     expect(res.groups.flatMap((g) => g.lines).find((l) => l.artnr === '6311')).toMatchObject({ qty: 3, price: 247, sum: 741 });
