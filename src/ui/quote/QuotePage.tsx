@@ -11,7 +11,7 @@ import { quoteGroups } from '../../calc/quoteLines'
 import type { Motif, Project, Variant } from '../../domain/types'
 import { roomName, roomSize } from '../../domain/rooms'
 import { rooms, type RoomAt } from '../../domain/areas'
-import { builtModules, standardBeamsOn } from '../../domain/walls'
+import { standardBeamsOn } from '../../domain/walls'
 import { dateText, DELIVERY_FIELDS, today, validUntil } from '../../domain/delivery'
 import { isFixedField, projectField, standWallTerms } from '../../domain/variant'
 import { Button } from '../controls'
@@ -59,7 +59,7 @@ export function QuotePage({ project, variants, current, onSelect, calcOf, motifs
   const inFrame = rules.textile.inFrame
 
   // Summary next to the sketch
-  const plates = [...new Set(builtModules(v).filter((m) => !m.opening).map((m) => m.plate))]
+  const plates = [...new Set(res.built.mods.filter((m) => !m.opening).map((m) => m.plate))]
   const openingNames = Object.entries(
     openingsOf(v).reduce<Record<string, number>>((a, o) => {
       const n = productOf(o.product)?.name.toLowerCase() ?? o.product

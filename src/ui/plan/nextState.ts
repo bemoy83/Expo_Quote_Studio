@@ -5,7 +5,6 @@
 import type { CalcResult } from '../../calc/calc'
 import { conflicts } from '../../domain/objects'
 import type { Variant } from '../../domain/types'
-import { builtModules } from '../../domain/walls'
 import { place } from '../env'
 import type { NextOutcome, NextTarget } from './next'
 import { floorDiff, type FloorArea, type PlanState } from './nextArea'
@@ -40,7 +39,8 @@ function nextStateOf(outcome: NextOutcome, base: PlanState, preview: Preview): N
   if (!outcome.edit) return { outcome, scene: null }
   const nv = preview.result(outcome.edit)
   if (nv === v) return { outcome, scene: null }
-  const scene: PlanState = { v: nv, res: onlyObjects(v, nv) ? res : preview.calc(nv), mods: builtModules(nv), bad: conflicts(nv, place) }
+  const r = onlyObjects(v, nv) ? res : preview.calc(nv)
+  const scene: PlanState = { v: nv, res: r, mods: r.built.mods, bad: conflicts(nv, place) }
   return { outcome, scene: { ...scene, floor: floorDiff(v, nv), follows: textileFollows(base, scene) } }
 }
 

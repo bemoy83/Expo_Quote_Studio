@@ -18,7 +18,7 @@ import { outlineSide } from '../../domain/outline'
 import { freeTextileAt } from '../../domain/textile/free'
 import { textileDoorAt } from '../../domain/textile/door'
 import type { Motif, Side, Variant } from '../../domain/types'
-import { builtModules, standWallKeys } from '../../domain/walls'
+import { standWallKeys } from '../../domain/walls'
 import { SURFACE } from '../colors'
 import { place, rules } from '../env'
 import { standardRuns as standardBeamRuns } from '../../calc/beams/beams'
@@ -128,7 +128,7 @@ export function PlanView(p: Props) {
   const marks = p.mini ? [] : (p.marks ?? [])
   const { width: W, depth: D } = v.stand
 
-  const mods = useMemo(() => builtModules(v), [v])
+  const mods = res.built.mods
   const bad = useMemo(() => conflicts(v, place), [v])
   /** Edges carrying a stand wall: locked, and the only ones the side labels count (an inner wall leaves a side open). */
   const standKeys = useMemo(() => standWallKeys(v), [v])

@@ -9,11 +9,13 @@ import { bounds } from '../../domain/outline'
 import { roomSize } from '../../domain/rooms'
 import { rooms } from '../../domain/areas'
 import type { Point, Side, Variant } from '../../domain/types'
-import { builtModules, isStandWall } from '../../domain/walls'
+import { isStandWall, type BuiltModule } from '../../domain/walls'
 import { BORDER, INK, INK_FAINT, LAYER_COLOR, SUNKEN, SURFACE } from '../colors'
 
 interface Props {
   v: Variant
+  /** The modules the calc built for `v` (calc/built.ts). */
+  mods: readonly BuiltModule[]
   openingId: string
   onEdit: (fn: (v: Variant) => Variant) => void
 }
@@ -23,13 +25,12 @@ const cellOf = (W: number, D: number) => Math.max(16, Math.min(30, Math.floor(Ma
 
 const SIDE_DIR: Record<Side, Point> = { back: [0, -1], front: [0, 1], left: [-1, 0], right: [1, 0] }
 
-export function DoorMap({ v, openingId, onEdit }: Props) {
+export function DoorMap({ v, mods, openingId, onEdit }: Props) {
   const [hover, setHover] = useState<string | null>(null)
   const { width: W, depth: D } = v.stand
   const c = cellOf(W, D)
   const P = Math.max(12, Math.round(c * 0.6))
   const px = (m: number) => m * c
-  const mods = builtModules(v)
   const spots = doorSpots(v, openingId)
   const o = openingById(v, openingId)
   const room = o && openingRoom(v, o)

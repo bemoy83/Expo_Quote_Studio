@@ -26,7 +26,7 @@ import { addShelf, addShelfRow, penHeight } from '../../domain/shelves/edit'
 import type { TextileResult } from '../../domain/textile/brush'
 import type { Motif, PlacedObject, Point, Variant, Wall } from '../../domain/types'
 import { spanOf } from '../../domain/wallProducts'
-import { builtModules, doorAllowed, doorBlocked, type BuiltModule } from '../../domain/walls'
+import { doorAllowed, doorBlocked, type BuiltModule } from '../../domain/walls'
 import { textileFrameOf } from '../../foga/recipes'
 import { applyDrop, type DecorDrag } from '../dnd'
 import { floorBoxes, place, pricing, productOf, rules } from '../env'
@@ -123,8 +123,8 @@ const target = (key: string, outcome: () => NextOutcome): NextTarget => ({ key, 
 
 
 /** The modules of the stroke a→b that are not built yet: a stroke over walls that exist only adds the rest. */
-function newModules(v: Variant, a: Point, b: Point, product?: Wall['product']): Module[] {
-  return uncoveredRuns(builtModules(v), a, b).flatMap(([from, to]) => wallModules({ id: '', from, to, ...(product && { product }) }))
+function newModules(built: readonly BuiltModule[], a: Point, b: Point, product?: Wall['product']): Module[] {
+  return uncoveredRuns(built, a, b).flatMap(([from, to]) => wallModules({ id: '', from, to, ...(product && { product }) }))
 }
 
 /** How a stroke is laid (Byggeregel V1): «3 moduler», or with a shorter one «2 × 1000 + 750». */
@@ -176,7 +176,7 @@ function targetOf(p: NextInput): NextTarget | null {
     if (pens.wallTool && wallRal) {
       return target(`wall:${pt(a)}:${pt(b)}:${pressed}`, () => {
         const wall = brush?.kind === 'wall' ? brush : undefined
-        const mods = newModules(v, a, b, wall?.product)
+        const mods = newModules(p.mods, a, b, wall?.product)
         if (!mods.length) return area({ hint: pressed ? 'Veggen finnes allerede' : null })
         const text = `${mm(mods.reduce((s, m) => s + m.cc, 0))} · ${moduleSplit(mods, spanOf({ product: wall?.product }).max)}`
         return area({ edit: (x) => paintWalls(x, a, b, wallRal, wall?.top, wall?.product), hint: null, pill: pressed ? { a, b, width: 'wall', text } : undefined })
