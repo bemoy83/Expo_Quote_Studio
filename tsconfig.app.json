@@ -24,6 +24,6 @@
     "strict": true
   },
   "include": ["src"],
-  // Reads the files git tracks with node, so it is checked as node code (tsconfig.node.json)
-  "exclude": ["src/test/priceGuard.test.ts"]
+  // Read files with node, so they are checked as node code (tsconfig.node.json)
+  "exclude": ["src/test/priceGuard.test.ts", "src/test/kodekart.test.ts", "src/test/datedComments.test.ts"]
 }

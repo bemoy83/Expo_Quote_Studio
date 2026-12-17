@@ -1,6 +1,6 @@
 # Regler og priser er data
 
-17.12.2026. Godkjent av Bjørn som del av planen for kodekvalitet (delplan D, «Som anbefalt»).
+17.12.2026. Godkjent av Bjørn som del av planen for kodekvalitet (delplan D, «Som anbefalt»). Andre beslutninger: [lagrekken](lagrekken.md), [kalkylen bygger én gang](kalkylen-bygger-en-gang.md), [filformatet beholder norske nøkler](filformat-norske-nokler.md).
 
 ## Beslutning
 

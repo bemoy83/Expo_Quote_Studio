@@ -460,3 +460,6 @@ og kalkyle med 6560, som er et ferdig oppsett i det (K22).
   `scene3d/pointer/` eller `drop.ts` endres, med samme `run` og `compare` som over.
 - **Ny eksempelskisse:** tegn den i appen, «Lagre fil», legg filen i `src/test/fixtures/` og kjør testene (nye
   snapshots skrives da). Gjør det i en egen PR, ikke sammen med en refaktorering.
+- **Dokumentasjonen holder følge:** `src/test/kodekart.test.ts` feiler når dette kartet viser til en fil som ikke finnes,
+  og `src/test/datedComments.test.ts` teller daterte «Bjørn»-kommentarer i koden, så tallet bare kan gå ned. Ordene i
+  domenet og navneregelen står i [ordliste.md](ordliste.md), beslutningene i [beslutninger/](beslutninger/).

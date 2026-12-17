@@ -1,45 +1,70 @@
 # Expo Quote Studio · Standskisse
 
-Internal sales tool for expo stands: sketch the stand (walls, back rooms, floor, furniture, InFrame textile walls),
-compare up to four variants and send an indicative quote. Web app, no server; state lives in `localStorage` and in
-sketch files (JSON).
+Et internt salgsverktøy for messestander. Selgeren tegner standen (vegger, bakrom, gulv, møbler, disker,
+tekstilvegger), sammenligner opptil fire varianter og sender et veiledende tilbud. Appen regner kalkyle, tilbud og
+arbeidsordre (plukkliste for montøren) fra det som er tegnet. Alt er bygget i Foga System.
 
-## Structure
+Det er en nettapp uten server. Skissen lagres i nettleseren (`localStorage`) og som skissefiler (JSON), og appen
+publiseres på GitHub Pages.
 
-```
-src/
-  domain/       pure types and functions: grid, walls, openings, floor, variants
-  rules/        build rules as data (approved 30.10.2026). Change values here, never in calc
-  catalog/      products, variants, prices (examples) and the art.nr the calc uses for system parts
-  calc/         calc(variant, rules, catalog) → groups, lines, sums, key figures. InFrame production sizes
-  foga/         Foga System engine: stand → Foga parts list (cut list + couplings). See docs/foga-system.md
-  persistence/  sketch file format (versioned) and localStorage
-```
-
-The build system is Foga System; how it works is in `docs/foga-system.md`.
-Everything decided or wanted but not built yet is listed in one place, `docs/ikke-bygget.md`.
-Stand walls, inner walls and room walls (terms and what each may do) are locked in `docs/vegger.md`.
-
-The stand model is the single source of truth. Plan, 3D, calc, quote and production are derived from it.
-A room (bakrom, lager, møterom) is a `Room` with an orthogonal outline; its walls are derived and reuse stand walls.
-
-## Develop
+## Kom i gang
 
 Node 22 (`.nvmrc`).
 
-```
+```sh
 npm install
-npm run dev      # app
-npm test         # logic tests (node) and component tests (jsdom)
-npm run lint     # oxlint; a warning stops the build too
+npm run dev              # appen
+npm test                 # logikktester (node) og komponenttester (jsdom)
+npm run lint             # oxlint; en advarsel stopper bygget
 npm run build
-node scripts/smoke.mjs   # the built app in Chromium with every example sketch (CI runs it before deploy)
+node scripts/smoke.mjs   # det bygde appen i Chromium med hver eksempelskisse (CI kjører den før utrulling)
 ```
 
-Real purchase prices never go in the repo: `src/test/priceGuard.test.ts` fails on a file that looks like the Foga price
-list or a real kostgrunnlag, and `.gitignore` keeps such files out.
+Skjermbilder og pekerbevis for refaktorering står i [docs/kodekart.md](docs/kodekart.md) under «Sikkerhetsnett».
 
-## Deploy
+## Slik er koden bygd
 
-`.github/workflows/deploy.yml` runs `npm audit` (critical), lint, tests and build on every pull request and deploys `main` to GitHub Pages.
-Enable it once under Settings → Pages → Source: GitHub Actions.
+Mappene under `src/` er lag. Et lag bruker bare lagene før seg (testen `src/test/imports.test.ts` passer på det):
+
+```
+foga → rules → domain → catalog → cost → pricing → calc → persistence → state → ui
+```
+
+| Mappe | Hva |
+|---|---|
+| `foga/` | Foga System: profiler, oppskrifter, seksjoner, deler |
+| `rules/` | Byggereglene som data, og systemmålene (`measures.ts`) |
+| `domain/` | Standen: typer og rene funksjoner for vegger, tekstil, rom, disker, møbler |
+| `catalog/` | Produktene, variantene og grupperingen |
+| `cost/` | Kostmotoren og kostgrunnlaget |
+| `pricing/` | Pris fra kost og DG-mål |
+| `calc/` | Kalkylen: bygger standen én gang og gir linjer, summer, stykkliste og produksjon |
+| `persistence/` | Skissefilen (med migreringer), lagring i nettleseren, CSV |
+| `state/` | Skissen med angre og gjør om, som lager |
+| `ui/` | React: plan, 3D, skuffer, kalkylepanel, tilbud, arbeidsordre, kostgrunnlag |
+
+Kalkylen bygger standen, og plan, 3D, tilbud og arbeidsordre leser det den bygde. De regner aldri en regel selv.
+
+## Dokumentasjon
+
+| Fil | Hva |
+|---|---|
+| [docs/kodekart.md](docs/kodekart.md) | Hvor koden for hvert produkt ligger |
+| [docs/arkitektur.md](docs/arkitektur.md) | Lagene, grunnlaget, feilkoder, lageret for skissen |
+| [docs/ordliste.md](docs/ordliste.md) | Ordene i domenet med kodenavnet ved siden av, og navneregelen |
+| [docs/beslutninger/](docs/beslutninger/) | Beslutninger (ADR) og hvorfor |
+| [docs/byggeregler.md](docs/byggeregler.md) | Byggereglene som er bygget, med kode og test per regel |
+| [docs/ikke-bygget.md](docs/ikke-bygget.md) | Alt som er bestemt eller ønsket, men ikke bygget |
+| [docs/foga-system.md](docs/foga-system.md) | Hvordan Foga System virker |
+| [docs/vegger.md](docs/vegger.md) | Standvegger, innervegger og romvegger |
+| [docs/prismodell.md](docs/prismodell.md), [docs/kostmodell.md](docs/kostmodell.md) | Pris og kost |
+
+## Priser
+
+Ekte innkjøpspriser skal aldri inn i repoet. `src/test/priceGuard.test.ts` feiler på en fil som ser ut som Foga-prislisten
+eller et ekte kostgrunnlag, og `.gitignore` holder slike filer ute. Repoet har bare eksempelpriser.
+
+## Utrulling
+
+`.github/workflows/deploy.yml` kjører `npm audit` (kritisk), lint, tester, bygg og røyktest på hver pull request, og
+ruller `main` ut til GitHub Pages. Slås på én gang under Settings → Pages → Source: GitHub Actions.
