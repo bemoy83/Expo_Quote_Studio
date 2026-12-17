@@ -14,6 +14,9 @@ export const KEYS = {
   costBasis: 'expo-quote-studio.kostgrunnlag',
   /** Saved versions of the kostgrunnlag, with the basis each replaced. Only in this browser, like the basis. */
   costHistory: 'expo-quote-studio.kostgrunnlag-historikk',
+  /** Where the app 17.12.2026 kept a kostgrunnlag or history it could not read; moved to the reserve (`adopt`). */
+  costBasisUnread: 'expo-quote-studio.kostgrunnlag-ulest',
+  costHistoryUnread: 'expo-quote-studio.kostgrunnlag-historikk-ulest',
 } as const;
 
 function read(key: string): string | null {
@@ -141,12 +144,42 @@ export function loadTheme(): Theme {
 
 export const saveTheme = (t: Theme) => write(KEYS.theme, t);
 
-/** The kostgrunnlag kept in this browser, or null for the example. */
+/** Text an app version from 17.12.2026 kept under a key of its own (`-ulest`) because it could not read it: moved once
+ *  to the reserve of the key it came from, where the banner shows it like any other. Left where it is when that reserve
+ *  already holds other text, so nothing is written over. */
+function adopt(old: string, key: string) {
+  const text = read(old);
+  if (text === null) return;
+  const kept = read(reserveOf(key));
+  if (kept === text || (kept === null && write(reserveOf(key), text))) remove(old);
+}
+
+/** The kostgrunnlag kept in this browser, or null for the example. One that cannot be read is kept (readKept). */
 export function loadCostBasis(): CostBasis | null {
-  const text = read(KEYS.costBasis);
-  if (!text) return null;
-  const r = parseBasis(text);
-  return r.ok ? r.basis : null;
+  adopt(KEYS.costBasisUnread, KEYS.costBasis);
+  return readKept(KEYS.costBasis, (text) => {
+    const r = parseBasis(text);
+    return r.ok ? { ok: true, value: r.basis } : { ok: false, error: r.error };
+  });
+}
+
+/** The stored kostgrunnlag history, the entries `valid` keeps; [] when there is none. When it is not JSON, or `valid`
+ *  keeps fewer entries than it has, the text is kept (readKept) before anything writes over it. */
+export function loadHistory<T>(valid: (x: unknown) => T[]): T[] {
+  adopt(KEYS.costHistoryUnread, KEYS.costHistory);
+  let out: T[] = [];
+  readKept(KEYS.costHistory, (text) => {
+    let data: unknown;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return { ok: false, error: 'Ikke gyldig JSON' };
+    }
+    out = valid(data);
+    const lost = Array.isArray(data) ? data.length - out.length : 1;
+    return lost ? { ok: false, error: `${lost} av versjonene kunne ikke leses` } : { ok: true, value: out };
+  });
+  return out;
 }
 
 /** Keep a kostgrunnlag in this browser, or null to go back to the example. False when the browser would not store it. */

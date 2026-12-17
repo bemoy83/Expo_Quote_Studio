@@ -11,6 +11,8 @@ const WHAT: Record<string, { name: string; file: string }> = {
   [KEYS.sketch]: { name: 'Skissen', file: 'skisse-som-ikke-kunne-apnes.json' },
   [KEYS.catalog]: { name: 'Produktendringene', file: 'produktendringer-som-ikke-kunne-apnes.json' },
   [KEYS.inFrame]: { name: 'Rammemålene', file: 'rammemal-som-ikke-kunne-apnes.json' },
+  [KEYS.costBasis]: { name: 'Kostgrunnlaget', file: 'kostgrunnlag-som-ikke-kunne-apnes.json' },
+  [KEYS.costHistory]: { name: 'Kostgrunnlagets historikk', file: 'kostgrunnlag-historikk-som-ikke-kunne-apnes.json' },
 }
 const whatOf = (key: string) => WHAT[key] ?? { name: 'Data', file: 'data-som-ikke-kunne-apnes.txt' }
 

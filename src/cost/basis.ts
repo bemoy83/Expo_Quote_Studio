@@ -22,15 +22,26 @@ import type { Currency, SupplierItem, SupplierList } from './prices';
 export const BASIS_FORMAT = 'kostgrunnlag';
 export const BASIS_FILE_VERSION = 2;
 
-/** Who set a number: Bjørn (confirmed), kalibrert (fitted to real jobs), forslag (a starting value), eksempel. */
-export type FieldStatus = 'Bjørn' | 'kalibrert' | 'forslag' | 'eksempel';
-export const FIELD_STATUSES: readonly FieldStatus[] = ['Bjørn', 'kalibrert', 'forslag', 'eksempel'];
+/** How far a number is settled (Bjørn 17.12.2026): plassholder (a number to go on with, not set by its owner),
+ *  anbefalt (from a public source that can be checked), fastsatt (set by its owner, with name and date), kalibrert
+ *  (fitted to real jobs). */
+export type FieldStatus = 'plassholder' | 'anbefalt' | 'fastsatt' | 'kalibrert';
+export const FIELD_STATUSES: readonly FieldStatus[] = ['plassholder', 'anbefalt', 'fastsatt', 'kalibrert'];
+
+/** Statuses from files saved before 17.12.2026, read as today's: Bjørn set it, forslag and eksempel were placeholders. */
+const OLD_STATUS: Readonly<Record<string, FieldStatus>> = { Bjørn: 'fastsatt', forslag: 'plassholder', eksempel: 'plassholder' };
+
+/** A status as written in a file, today's or an older one; undefined when it is neither. */
+export const readStatus = (x: unknown): FieldStatus | undefined =>
+  FIELD_STATUSES.includes(x as FieldStatus) ? (x as FieldStatus) : typeof x === 'string' ? OLD_STATUS[x] : undefined;
 
 /** Where one number came from, kept beside it (file `merknader`, by the number's path, e.g. "parametere.indirect"). */
 export interface FieldNote {
   status?: FieldStatus;
-  /** Free text: "Megaprint faktura okt. 2026". */
+  /** Free text or a link: "Megaprint faktura okt. 2026", "https://www.skatteetaten.no/…". */
   kilde?: string;
+  /** Who set it: "Kari, økonomi". */
+  av?: string;
   /** When it was last set, YYYY-MM-DD. */
   dato?: string;
 }
@@ -389,11 +400,13 @@ function readNotes(x: unknown): Record<string, FieldNote> {
   return Object.fromEntries(
     Object.entries(x).map(([path, n]) => {
       if (!isObj(n)) return fail(`merknader.${path} må være et objekt.`);
-      if (n.status !== undefined && !FIELD_STATUSES.includes(n.status as FieldStatus)) return fail(`merknader.${path}: status må være ${FIELD_STATUSES.join(', ')}.`);
+      const status = readStatus(n.status);
+      if (n.status !== undefined && !status) return fail(`merknader.${path}: status må være ${FIELD_STATUSES.join(', ')}.`);
       if (n.dato !== undefined && (typeof n.dato !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(n.dato))) return fail(`merknader.${path}: dato må være ÅÅÅÅ-MM-DD.`);
       const note: FieldNote = {
-        ...(n.status ? { status: n.status as FieldStatus } : {}),
+        ...(status ? { status } : {}),
         ...(isStr(n.kilde) ? { kilde: n.kilde } : {}),
+        ...(isStr(n.av) ? { av: n.av } : {}),
         ...(n.dato ? { dato: n.dato as string } : {}),
       };
       return [path, note];

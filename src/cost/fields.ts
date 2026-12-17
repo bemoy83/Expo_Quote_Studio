@@ -40,6 +40,12 @@ export interface Field {
   status: FieldStatus;
   source: string;
   date: string;
+  /** Who set it, where the owner has said. */
+  by?: string;
+  /** Who decides it. */
+  owner: FieldOwner;
+  /** What a public source recommends, with a link to check it. */
+  recommendation?: Recommendation;
   /** Cost rule the number belongs to (1–6, docs/kostmodell.md), when it is one of them. */
   rule?: number;
   /** In the kostgrunnlag, not used by the calc yet. */
@@ -50,34 +56,118 @@ export interface Field {
   put: (file: Obj, v: number) => void;
 }
 
-/** What the app's example numbers are, per path prefix: status and source (from the comments in params.ts and the
- *  decisions recorded there). The longest matching prefix wins. */
+/** Who decides a number (Bjørn 17.12.2026): økonomi what is in the accounts (prices, wages, interest, lifetime, indirect
+ *  cost), drift what is measured in the stock and on jobs (uses, times, loss, order costs), ledelse the DG targets. */
+export type FieldOwner = 'Økonomi' | 'Drift' | 'Ledelse';
+export const FIELD_OWNERS: readonly FieldOwner[] = ['Økonomi', 'Drift', 'Ledelse'];
+
+/** Owner per path prefix; the longest match wins. Owned-equipment numbers are matched by their last key. */
+const OWNERS: Readonly<Record<string, FieldOwner>> = {
+  prisliste: 'Økonomi',
+  parametere: 'Økonomi',
+  'parametere.owned.lossPerUse': 'Drift',
+  'parametere.cut': 'Drift',
+  'parametere.boughtWaste': 'Drift',
+  'parametere.carpet': 'Drift',
+  'parametere.height': 'Drift',
+  'parametere.dg': 'Ledelse',
+  ordrekost: 'Drift',
+  tider: 'Drift',
+  oppskrifter: 'Drift',
+  'katalog.kost': 'Økonomi',
+  'katalog.tider': 'Drift',
+};
+
+function ownerOf(path: string): FieldOwner {
+  if (/^parametere\.owned\.groups\.\w+\.usesPerYear$/.test(path)) return 'Drift';
+  return byPrefix(OWNERS, path) ?? 'Økonomi';
+}
+
+/** The value of the longest key that is `path` or a prefix of it (by "." or " "). */
+function byPrefix<T>(map: Readonly<Record<string, T>>, path: string): T | undefined {
+  let best = '';
+  for (const k of Object.keys(map)) if ((path === k || path.startsWith(`${k}.`) || path.startsWith(`${k} `)) && k.length > best.length) best = k;
+  return best ? map[best] : undefined;
+}
+
+/** A recommendation beside a number: what a public source says, with a link to check it, and the value where the source
+ *  gives one. Shown beside a placeholder; the calc uses it only when the owner takes it (Bjørn 17.12.2026). */
+export interface Recommendation {
+  text: string;
+  url?: string;
+  value?: number;
+}
+
+const SELVKOST = 'https://www.regjeringen.no/contentassets/6833f61fe994424f84ce295bc99359e7/veileder-til-selvkostforskriften-versjon-til-publisering-host-25.pdf';
+const URL_AGA = 'https://www.skatteetaten.no/satser/arbeidsgiveravgift/?year=2026';
+const URL_FERIE = 'https://www.virke.no/arbeidsgiverstotte/ferie/feriepenger/';
+const URL_OTP = 'https://www.skatteetaten.no/en/business-and-organisation/employer/otp---mandatory-occupational-pension-scheme/?pageid=276656';
+
+/** Recommendations per path prefix (Bjørn 17.12.2026, «Kalkylen etter bransjekonvensjon»). Owned-equipment numbers by
+ *  their last key. */
+const RECOMMENDATIONS: Readonly<Record<string, Recommendation>> = {
+  'parametere.owned.interest': { text: 'Bedriftens lånerente. Uten den: 3 mnd NIBOR + 0,7 prosentpoeng, som selvkostforskriften fra 2026', url: SELVKOST },
+  'parametere.owned.lossPerUse': { text: 'Utrangert eller tapt utstyr per år delt på antall jobber, fra etterkalkyle' },
+  'parametere.labour.baseRate': { text: 'Brukes til timelønnen er satt. Da bygges timekosten av timelønn, feriepenger, arbeidsgiveravgift og pensjon' },
+  'parametere.labour.wage': { text: 'Lønnsavdelingen: grunnlønn per time for montør, uten tillegg. 0 = ikke satt' },
+  'parametere.labour.holidayPay': { text: 'Ferieloven: 10,2 % ved 4 uker og 1 dag, 12 % ved 5 ukers ferie', url: URL_FERIE, value: 0.12 },
+  'parametere.labour.employerTax': { text: 'Skatteetaten 2026: 14,1 % i sone 1, også på feriepenger', url: URL_AGA, value: 0.141 },
+  'parametere.labour.pension': { text: 'OTP: minst 2 % av lønn. Bedriftens avtale kan være høyere', url: URL_OTP, value: 0.02 },
+  'parametere.labour.billableShare': { text: 'Montører og serviceteknikere ligger på 70–85 %. Måles som timer på ordre delt på betalte timer', url: 'https://fieldedge.com/blog/technician-utilization-benchmarks/', value: 0.8 },
+  'parametere.labour.overtimeSurcharge': { text: 'Tariffavtalen bedriften følger' },
+  'parametere.labourIndex': { text: 'Tariffoppgjøret, eller SSBs lønnsindeks' },
+  'parametere.materialIndex': { text: 'SSB produsentprisindeks, metallindustri (Statbank-tabell 12462). Erstattes når en ny prisliste lastes inn', url: 'https://www.ssb.no/ppi' },
+  'parametere.rates': { text: 'Norges Banks kurs på kostgrunnlagets dato' },
+  'parametere.freightShare': { text: 'Fakturaer fra Foga: frakt og toll delt på varebeløp' },
+  'parametere.indirect': { text: 'Faste kostnader delt på direkte kost i fjorårets regnskap. Selvkostforskriften fordeler etter nøkler som speiler bruk', url: SELVKOST },
+  'parametere.dg': { text: 'Et forretningsvalg. Til sammenligning ganger eventutleie break-even med ca. 2,5 (DG 60 %)', url: 'https://booqable.com/blog/calculate-equipment-rental-rates/' },
+};
+
+const OWNED_RECOMMENDATIONS: Readonly<Record<string, Recommendation>> = {
+  lifetimeYears: { text: 'Avskrivningstiden i regnskapet, som selvkostveilederen godtar. Eller lageret delt på erstatningskjøp per år (ikke kjøp som øker lageret)', url: SELVKOST },
+  usesPerYear: { text: 'Meter (stk) ute per år delt på meter (stk) på lager, fra ordrehistorikken. Bransjen kaller det tidsutnyttelse', url: 'https://en.wikipedia.org/wiki/Rental_utilization' },
+  residual: { text: 'Skrapverdi eller salgsverdi ved utrangering, i prosent av innkjøp' },
+  upkeep: { text: 'Regnskapet: vedlikehold og forsikring av utleieutstyr delt på innkjøpsverdien', url: 'https://rentman.io/blog/how-to-calculate-rental-price' },
+  storage: { text: 'Husleie for lageret fordelt etter plassen gruppen tar, delt på gruppens innkjøpsverdi' },
+};
+
+export function recommendationFor(path: string): Recommendation | undefined {
+  const owned = /^parametere\.owned\.groups\.\w+\.(\w+)$/.exec(path);
+  return owned ? OWNED_RECOMMENDATIONS[owned[1]] : byPrefix(RECOMMENDATIONS, path);
+}
+
+/** What the app's example numbers are, per path prefix: status and source. The longest matching prefix wins. Everything
+ *  økonomi, drift or ledelse has not set is a plassholder; anbefalt where a public source gives the number (Bjørn
+ *  17.12.2026). */
 const EXAMPLE_NOTES: Readonly<Record<string, Required<Pick<FieldNote, 'status' | 'kilde'>>>> = {
-  parametere: { status: 'eksempel', kilde: 'Eksempeltall i appen' },
-  'parametere.rates': { status: 'forslag', kilde: 'Plassholder, ikke en ekte kurs' },
-  'parametere.freightShare': { status: 'forslag', kilde: 'Ikke sjekket (kanskje 1 700 kr per Foga-ordre)' },
-  'parametere.materialIndex': { status: 'Bjørn', kilde: 'Bjørns kalkulator' },
-  'parametere.labourIndex': { status: 'eksempel', kilde: 'Som materialindeksen til ekte tall finnes' },
-  'parametere.owned.groups': { status: 'kalibrert', kilde: 'Kalibrert mot tre stander og katalogens tekstilvegger 7.11.2026' },
-  'parametere.owned.interest': { status: 'forslag', kilde: 'Startverdi' },
-  'parametere.owned.lossPerUse': { status: 'forslag', kilde: 'Startverdi' },
-  'parametere.cut': { status: 'forslag', kilde: 'Startverdi' },
-  'parametere.boughtWaste': { status: 'forslag', kilde: 'Startverdi' },
-  'parametere.labour.baseRate': { status: 'Bjørn', kilde: 'Bjørn 7.11.2026, 2022-nivå' },
-  'parametere.labour.baseYear': { status: 'Bjørn', kilde: 'Bjørn 7.11.2026' },
-  'parametere.labour.overtimeSurcharge': { status: 'Bjørn', kilde: 'Bjørn 7.11.2026' },
-  'parametere.labour.billableShare': { status: 'forslag', kilde: 'Startverdi' },
-  'parametere.labour.wageShare': { status: 'forslag', kilde: 'Startverdi' },
-  'parametere.indirect': { status: 'Bjørn', kilde: 'Bjørn 7.11.2026: katalog = kalkulator + 10 % administrasjon' },
-  'parametere.dg': { status: 'eksempel', kilde: 'Bjørns kalkulator (påslag 300 / 125 / 30 %)' },
-  'parametere.height.limit': { status: 'Bjørn', kilde: 'Bjørn 7.11.2026: over 3 m når ikke en 5-trinns stige; 27.11.2026: 3040 og 3080 teller som 3 m' },
-  'parametere.height': { status: 'forslag', kilde: 'Startverdi' },
-  'parametere.carpet': { status: 'forslag', kilde: 'Startverdi, ikke godkjent' },
-  ordrekost: { status: 'Bjørn', kilde: 'Bjørns kalkulator' },
-  tider: { status: 'forslag', kilde: 'Første anslag' },
-  oppskrifter: { status: 'forslag', kilde: 'Fra Foga-oppbygningen i appen' },
-  katalog: { status: 'eksempel', kilde: 'Eksempeltall til OMS gir dem per produkt' },
-  prisliste: { status: 'eksempel', kilde: 'Oppdiktede priser' },
+  parametere: { status: 'plassholder', kilde: 'Eksempeltall i appen' },
+  'parametere.rates': { status: 'plassholder', kilde: 'Ikke en ekte kurs' },
+  'parametere.freightShare': { status: 'plassholder', kilde: 'Ikke sjekket (kanskje 1 700 kr per Foga-ordre)' },
+  'parametere.materialIndex': { status: 'plassholder', kilde: 'Bjørns kalkulator' },
+  'parametere.labourIndex': { status: 'plassholder', kilde: 'Som materialindeksen' },
+  'parametere.owned.groups': { status: 'plassholder', kilde: 'Bjørns anslag fra innkjøp og lager over 2 år, kalibrert mot tre stander 7.11.2026' },
+  'parametere.owned.interest': { status: 'plassholder', kilde: 'Startverdi' },
+  'parametere.owned.lossPerUse': { status: 'plassholder', kilde: 'Startverdi' },
+  'parametere.cut': { status: 'plassholder', kilde: 'Startverdi' },
+  'parametere.boughtWaste': { status: 'plassholder', kilde: 'Startverdi' },
+  'parametere.labour': { status: 'plassholder', kilde: 'Startverdi' },
+  'parametere.labour.baseRate': { status: 'plassholder', kilde: 'Bjørn 7.11.2026, 2022-nivå' },
+  'parametere.labour.wage': { status: 'plassholder', kilde: 'Ikke satt' },
+  'parametere.labour.holidayPay': { status: 'anbefalt', kilde: 'Ferieloven, 5 ukers ferie' },
+  'parametere.labour.employerTax': { status: 'anbefalt', kilde: 'Skatteetaten 2026, sone 1' },
+  'parametere.labour.pension': { status: 'anbefalt', kilde: 'OTP, lovens minimum' },
+  'parametere.labour.baseYear': { status: 'plassholder', kilde: 'Bjørn 7.11.2026' },
+  'parametere.labour.overtimeSurcharge': { status: 'plassholder', kilde: 'Bjørn 7.11.2026' },
+  'parametere.indirect': { status: 'plassholder', kilde: 'Bjørn 7.11.2026: katalog = kalkulator + 10 % administrasjon' },
+  'parametere.dg': { status: 'plassholder', kilde: 'Bjørns kalkulator (påslag 300 / 125 / 30 %)' },
+  'parametere.height.limit': { status: 'fastsatt', kilde: 'Bjørn 7.11.2026: over 3 m når ikke en 5-trinns stige; 27.11.2026: 3040 og 3080 teller som 3 m' },
+  'parametere.height': { status: 'plassholder', kilde: 'Startverdi' },
+  'parametere.carpet': { status: 'plassholder', kilde: 'Startverdi, ikke godkjent' },
+  ordrekost: { status: 'plassholder', kilde: 'Bjørns kalkulator' },
+  tider: { status: 'plassholder', kilde: 'Første anslag' },
+  oppskrifter: { status: 'fastsatt', kilde: 'Fra Foga-oppbygningen i appen' },
+  katalog: { status: 'plassholder', kilde: 'Eksempeltall til OMS gir dem per produkt' },
+  prisliste: { status: 'plassholder', kilde: 'Oppdiktede priser' },
 };
 
 /** Wall and takdrager items: their times are calibrated against three stands (7.11.2026); textile frame work too. */
@@ -86,9 +176,7 @@ const CALIBRATED_TIMES = new Set(['stolpe-94-2490', 'skinne-92-960', 'skinne-91-
 function exampleNote(path: string): Required<Pick<FieldNote, 'status' | 'kilde'>> {
   if (path.startsWith('tider.') && CALIBRATED_TIMES.has(path.split('.')[1])) return { status: 'kalibrert', kilde: 'Kalibrert mot tre stander 7.11.2026' };
   if (path.startsWith('tider.takdrager-')) return { status: 'kalibrert', kilde: 'Kalibrert mot tre stander 7.11.2026' };
-  let best = '';
-  for (const k of Object.keys(EXAMPLE_NOTES)) if ((path === k || path.startsWith(`${k}.`) || path.startsWith(`${k} `)) && k.length > best.length) best = k;
-  return EXAMPLE_NOTES[best] ?? { status: 'eksempel', kilde: 'Eksempeltall i appen' };
+  return byPrefix(EXAMPLE_NOTES, path) ?? { status: 'plassholder', kilde: 'Eksempeltall i appen' };
 }
 
 /** Is the number at `path` taken from the example? Its path or a parent of it is listed in `fromExample`. */
@@ -138,7 +226,12 @@ const PARAMS: Readonly<Record<string, ParamDef>> = {
   'cut.waste': { label: 'Spesialkapp: svinn', unit: '%', group: 'Spesialkapp (regel 2)', tab: 'avskrivning', rule: 2 },
   'cut.minutes': { label: 'Spesialkapp: minutter per kapp', unit: 'personmin', group: 'Spesialkapp (regel 2)', tab: 'avskrivning', rule: 2 },
   boughtWaste: { label: 'Svinn på det som kjøpes til jobben (trykk)', unit: '%', group: 'Kjøpt til jobben', tab: 'avskrivning', rule: 3 },
-  'labour.baseRate': { label: 'Timekost montør, inkl. sosiale kostnader', unit: 'kr/t', group: 'Montør', tab: 'arbeid', rule: 4 },
+  'labour.wage': { label: 'Timelønn montør, uten tillegg', unit: 'kr/t', group: 'Montør', tab: 'arbeid', rule: 4 },
+  'labour.holidayPay': { label: 'Feriepenger', unit: '%', group: 'Montør', tab: 'arbeid', rule: 4 },
+  'labour.employerTax': { label: 'Arbeidsgiveravgift', unit: '%', group: 'Montør', tab: 'arbeid', rule: 4 },
+  'labour.pension': { label: 'Pensjon (OTP)', unit: '%', group: 'Montør', tab: 'arbeid', rule: 4 },
+  'labour.otherCosts': { label: 'Andre personalkostnader', unit: '%', group: 'Montør', tab: 'arbeid', rule: 4 },
+  'labour.baseRate': { label: 'Timekost montør, inkl. sosiale kostnader (brukes til timelønn er satt)', unit: 'kr/t', group: 'Montør', tab: 'arbeid', rule: 4 },
   'labour.baseYear': { label: 'Timekostens år', unit: 'år', group: 'Montør', tab: 'arbeid', rule: 4 },
   'labour.billableShare': { label: 'Andel av betalte timer som kan faktureres', unit: '%', group: 'Montør', tab: 'arbeid', rule: 4 },
   'labour.overtimeSurcharge': { label: 'Overtidstillegg på lønnen', unit: '%', group: 'Montør', tab: 'arbeid', rule: 4 },
@@ -163,16 +256,20 @@ const isExampleList = (l: SupplierList) => l === EXAMPLE_LIST || l === EXAMPLE_O
 /** Every number in the kostgrunnlag, in the order the page shows them. */
 export function basisFields(b: CostBasis): Field[] {
   const out: Field[] = [];
-  const add = (path: string, f: Omit<Field, 'path' | 'own' | 'status' | 'source' | 'date'>, own = !fromExample(b, path)) => {
+  const add = (path: string, f: Omit<Field, 'path' | 'own' | 'status' | 'source' | 'date' | 'owner'>, own = !fromExample(b, path)) => {
     const ex = exampleNote(path);
     const note = b.notes[path];
+    const recommendation = recommendationFor(path);
     out.push({
       path,
       ...f,
       own,
-      status: note?.status ?? (own ? 'Bjørn' : ex.status),
+      status: note?.status ?? (own ? 'fastsatt' : ex.status),
       source: note?.kilde ?? (own ? b.source || 'Eget kostgrunnlag' : ex.kilde),
       date: note?.dato ?? (own ? b.date : EXAMPLE_BASIS.date),
+      ...(note?.av ? { by: note.av } : {}),
+      owner: ownerOf(path),
+      ...(recommendation ? { recommendation } : {}),
     });
   };
   const p = b.params;
@@ -213,9 +310,12 @@ export function basisFields(b: CostBasis): Field[] {
 
   // Avskrivning: lifetime and uses per group, interest and loss, special cut, bought for the job
   for (const [kind, g] of Object.entries(p.owned.groups) as [PartKind, CostParams['owned']['groups'][PartKind]][]) {
-    const group = 'Levetid og bruk per artikkelgruppe';
+    const group = `${KIND_NAME[kind]}`;
     param(`owned.groups.${kind}.lifetimeYears`, g.lifetimeYears, { label: `${KIND_NAME[kind]}: levetid`, unit: 'år', group, tab: 'avskrivning', rule: 1 });
     param(`owned.groups.${kind}.usesPerYear`, g.usesPerYear, { label: `${KIND_NAME[kind]}: bruk i året`, unit: 'bruk i året', group, tab: 'avskrivning', rule: 1 });
+    param(`owned.groups.${kind}.residual`, g.residual, { label: `${KIND_NAME[kind]}: restverdi`, unit: '%', group, tab: 'avskrivning', rule: 1 });
+    param(`owned.groups.${kind}.upkeep`, g.upkeep, { label: `${KIND_NAME[kind]}: vedlikehold og forsikring per år`, unit: '%', group, tab: 'avskrivning', rule: 1 });
+    param(`owned.groups.${kind}.storage`, g.storage, { label: `${KIND_NAME[kind]}: lager per år`, unit: '%', group, tab: 'avskrivning', rule: 1 });
   }
   for (const [key, d] of Object.entries(PARAMS)) if (d.tab === 'avskrivning') param(key, valueAt(p, key), d);
 
@@ -356,4 +456,18 @@ export function withValues(
   if (name.source !== undefined) file.kilde = name.source;
   file.merknader = Object.keys(notes).length ? notes : undefined;
   return parseBasis(JSON.stringify(file));
+}
+
+/** The numbers someone must decide: parameters and order costs, an index series counted once. Price lists, times,
+ *  recipes and catalog rates are data, not decisions, and are left out. */
+const decision = (f: Field) => f.path.startsWith('parametere.') || f.path.startsWith('ordrekost.');
+const subject = (path: string) => path.replace(/^(parametere\.(?:materialIndex|labourIndex))\.\d{4}$/, '$1');
+
+/** Placeholders left per owner, for the Kostgrunnlag page and the kalkyle (Bjørn 17.12.2026). */
+export function placeholders(fields: readonly Field[]): { total: number; byOwner: Record<FieldOwner, number> } {
+  const seen = new Map<string, Field>();
+  for (const f of fields) if (decision(f) && f.status === 'plassholder' && !f.unused) seen.set(subject(f.path), f);
+  const byOwner: Record<FieldOwner, number> = { Økonomi: 0, Drift: 0, Ledelse: 0 };
+  for (const f of seen.values()) byOwner[f.owner]++;
+  return { total: seen.size, byOwner };
 }
