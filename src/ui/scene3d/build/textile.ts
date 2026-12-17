@@ -13,7 +13,8 @@ import { printMaterial } from './motifs'
 import { noteMaterial } from './note'
 import { WIRE } from './frame'
 import { textileNote } from '../../textileNote'
-import { ALU, ALU_FINISH, PLATE, selectGlow, type BuildContext, type Tag } from './context'
+import { ALU, ALU_FINISH, PLATE, type BuildContext, type Tag } from './context'
+import { chosenLook } from '../look'
 import { counterLift } from './counter'
 import { OUTLINES } from '../../../foga/profiles'
 import { CAP_92LTX, CAP_THICKNESS, mitredProfile, shared, unitProfile } from './profiles'
@@ -47,7 +48,7 @@ export function buildTextile(c: BuildContext) {
     // The frame as the calc builds it (its height can be over the wall top, X14), never worked out again here
     const h = p.H / 1000
     const bottom = p.top / 1000 - h
-    const glow = selectGlow(sel.textileId === t.id)
+    const glow = chosenLook(sel.textileId === t.id)
     const alu = mat('textile', ALU, { ...ALU_FINISH, ...glow })
     const m = p.fill === 'print' ? findMotif(opts.motifs, p.motif ?? undefined) : undefined
     const W = p.W / 1000
@@ -77,7 +78,7 @@ export function buildTextile(c: BuildContext) {
   for (const f of res.production.free) {
     const t = v.textiles.find((x) => x.id === f.textileId)
     if (!t) continue
-    const glow = selectGlow(sel.textileId === t.id)
+    const glow = chosenLook(sel.textileId === t.id)
     const alu = mat('textile', ALU, { ...ALU_FINISH, ...glow })
     const L = f.length / 1000
     const h = f.H / 1000
@@ -108,7 +109,7 @@ export function buildTextile(c: BuildContext) {
   // they do on the foot plates' thickness; the textile on each as the wall's faces have it (none inside a lager, X20)
   for (const d of res.production.doors) {
     // Picked as the door, on the side clicked (its pill and drawer, as in the plan)
-    const glow = selectGlow(sel.textileDoorId === d.id)
+    const glow = chosenLook(sel.textileDoorId === d.id)
     const alu = mat('textile', ALU, { ...ALU_FINISH, ...glow })
     const tag: Tag = { layer: 'textile', pick: { textileDoorId: d.id } }
     const [ox, oy] = [d.b[0] - d.a[0], d.b[1] - d.a[1]]
@@ -252,7 +253,7 @@ function cornerPosts(c: BuildContext) {
       // The legs run along +x and −y of the outline; turn it so they follow the two runs, never mirrored
       const [a, b] = a0[0] * b0[1] - a0[1] * b0[0] < 0 ? [a0, b0] : [b0, a0]
       const chosen = c.sel.textileId === t.id
-      const m = mat('textile', ALU, { ...ALU_FINISH, ...selectGlow(chosen) })
+      const m = mat('textile', ALU, { ...ALU_FINISH, ...chosenLook(chosen) })
       const upright = (part: 'post' | 'cap', y: number, len: number) => {
         const mesh = new THREE.Mesh(cornerGeometry(part, a, b), m)
         mesh.scale.y = len

@@ -7,7 +7,8 @@ import { current, productOf } from '../../grunnlag'
 import { findMotif } from '../../motifs'
 import { sideOf } from '../../../domain/faces'
 import { cropMaterial, printMaterial } from './motifs'
-import { FABRIC, selectGlow, type BuildContext, type Tag } from './context'
+import { FABRIC, type BuildContext, type Tag } from './context'
+import { chosenLook } from '../look'
 
 export function buildDecor(c: BuildContext) {
   const { v, opts, mat, along, mods, sel } = c
@@ -19,7 +20,7 @@ export function buildDecor(c: BuildContext) {
     const s = sideOf(v, f)
     const c = foilCenter(v, current().rules, f)
     const m = findMotif(opts.motifs, f.motif)
-    const glow = selectGlow(sel.foilId === f.id)
+    const glow = chosenLook(sel.foilId === f.id)
     const tag: Tag = { layer: 'foil', pick: { wallId: w.id, foilId: f.id } }
     const blank = mat('foil', FABRIC, { roughness: 0.6, ...glow })
     const face = s * (current().rules.wall.profile.thickness / 2 + 0.002)

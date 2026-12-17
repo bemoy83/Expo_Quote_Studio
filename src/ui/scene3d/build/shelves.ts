@@ -14,7 +14,8 @@ import { RECIPES } from '../../../foga/recipes'
 import { flangeTop, profileSize } from '../../../foga/profiles'
 import { wallHeight } from '../../../rules/rules'
 import { current } from '../../grunnlag'
-import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
+import { ALU, ALU_FINISH, type BuildContext, type Tag } from './context'
+import { chosenLook } from '../look'
 import { profile, unitProfile } from './profiles'
 
 /** Melamine white. */
@@ -50,7 +51,7 @@ export function buildShelves(c: BuildContext) {
     const len = span.b - span.a
     // A narrow corner board keeps its front edge where every board has it (H12)
     const mid = inner + depth - span.depth / 2
-    along(a, b, len, t, span.depth, f.y - t, mat('objects', BOARD, { roughness: 0.55, ...selectGlow(on) }), tag, s * mid)
+    along(a, b, len, t, span.depth, f.y - t, mat('objects', BOARD, { roughness: 0.55, ...chosenLook(on) }), tag, s * mid)
     // An unseen grip around the thin board, so a finger or the mouse finds it (Bjørn 9.11.2026): GRIP tall, still clear
     // of the shelf above or below (H5 keeps 100 mm between them)
     const grip = along(a, b, len, GRIP, span.depth, f.y - t / 2 - GRIP / 2, mat('objects', BOARD), tag, s * mid)

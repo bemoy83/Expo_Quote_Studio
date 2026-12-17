@@ -7,7 +7,8 @@ import { plateWidth, type SectionFelt, type SectionRail } from '../../../foga/se
 import { plateColor } from '../../grunnlag'
 import { buildOpening } from './doors'
 import { profile, unitProfile } from './profiles'
-import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
+import { ALU, ALU_FINISH, type BuildContext, type Tag } from './context'
+import { chosenLook } from '../look'
 
 /** A wall plate's thickness, m: the same 3 mm HDF as the counter's (V5, K4). */
 const PLATE_T = RECIPES.counter.plateThickness / 1000
@@ -19,7 +20,7 @@ export function buildWalls(c: BuildContext) {
     const tag: Tag = m.opening ? { layer: 'openings', pick: { wallId: m.wallId, openingId: m.opening.id } } : { layer: 'walls', pick: { wallId: m.wallId } }
     const wallTag: Tag = { layer: 'walls', pick: { wallId: m.wallId } }
     const selected = sel.wallId === m.wallId && !sel.textileId && !sel.foilId
-    const plate = mat('walls', plateColor(m.plate), selectGlow(selected))
+    const plate = mat('walls', plateColor(m.plate), chosenLook(selected))
     const frame = mat('walls', ALU, ALU_FINISH)
     const len = m.cc - post
     const cc = Math.round(m.cc * 1000)
@@ -38,7 +39,7 @@ export function buildWalls(c: BuildContext) {
     const s = built.wall
     const lower = s.felts.filter((f) => !f.upper)
     rails(m.opening ? s.rails.filter((r) => r.role !== 'bottom' || r.y0 > 0) : s.rails, wallTag)
-    if (m.raise) for (const f of s.felts.filter((x) => x.upper)) felt(f, mat('walls', plateColor(m.raise.ral), selectGlow(selected)), wallTag)
+    if (m.raise) for (const f of s.felts.filter((x) => x.upper)) felt(f, mat('walls', plateColor(m.raise.ral), chosenLook(selected)), wallTag)
     if (!m.opening) {
       for (const f of lower) felt(f, plate, wallTag)
       continue
