@@ -1,6 +1,6 @@
 {
   "format": "standskisse",
-  "versjon": 11,
+  "versjon": 12,
   "prosjekt": {
     "fields": [
       {
@@ -53,6 +53,7 @@
           "x": 1.5,
           "y": 1.5,
           "rot": 0,
+          "kind": "podium",
           "sections": [
             {
               "x": [
@@ -90,6 +91,7 @@
           "y": 1.5,
           "rot": 0,
           "ral": "7012",
+          "kind": "podium",
           "sections": [
             {
               "x": [
@@ -150,6 +152,7 @@
           "y": 3.5,
           "rot": 0,
           "ral": "3002",
+          "kind": "podium",
           "sections": [
             {
               "x": [
@@ -227,6 +230,7 @@
           "x": 1.5,
           "y": 3.75,
           "rot": 0,
+          "kind": "podium",
           "sections": [
             {
               "x": [

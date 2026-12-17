@@ -375,8 +375,8 @@ describe('objects, counted items and sums', () => {
     const res = run({
       ...v,
       objects: [
-        { id: 'a', product: '5276', x: 1, y: 2, rot: 0 },
-        { id: 'b', product: '5276', x: 2, y: 2, rot: 0 },
+        { kind: 'furniture' as const, id: 'a', product: '5276', x: 1, y: 2, rot: 0 },
+        { kind: 'furniture' as const, id: 'b', product: '5276', x: 2, y: 2, rot: 0 },
       ],
       counted: [{ product: '5190-1', qty: 4 }, { product: '7010', qty: 1 }],
     });

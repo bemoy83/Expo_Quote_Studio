@@ -6,12 +6,12 @@ import { addPodiumDecal, partWindows, podiumDecals, podiumDecorAreas, podiumPrin
 import { withShelf } from './podiumShelves';
 import { partKey, podiumParts, ralsOf, setLight, setPlateRal } from './podiumFaces';
 import { withSections } from './podiumSections';
-import type { CounterSection, PlacedObject, Variant } from './types';
+import type { CounterSection, Variant } from './types';
 import { createVariant } from './variant';
 
 const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000, shelves?: number[]): CounterSection => ({ x: [x0, x1], z: [z0, z1], h, ...(shelves && { shelves }) });
 const two = [sec(-500, 500, -250, 250), sec(500, 1000, -250, 250)];
-const vOf = (sections: CounterSection[]): Variant => ({ ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [], objects: [{ id: 'a', product: 'P', x: 3, y: 2.5, rot: 0, sections } as PlacedObject] });
+const vOf = (sections: CounterSection[]): Variant => ({ ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [], objects: [{ kind: 'podium', id: 'a', product: 'P', x: 3, y: 2.5, rot: 0, sections }] });
 const front = (s: CounterSection[]) => podiumParts(s).filter((p) => p.axis === 'z' && p.out === 1);
 const sectionsOf = (v: Variant) => v.objects[0].sections!;
 

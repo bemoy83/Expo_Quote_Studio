@@ -8,7 +8,7 @@ import { counterMountDrag } from './mount';
 import { counterFaceNear, framesOnSide } from './onCounter';
 import { counterTextiles, freeTextiles } from './mounts';
 
-const one: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
+const one: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] };
 const base: Variant = { ...createVariant('A', { width: 6, depth: 4, type: 'island' }), objects: [one] };
 const with_ = (t: Textile, o: PlacedObject = one): Variant => ({ ...base, objects: [o], textiles: [t] });
 // 2 m long, full height, parallel to the counter's long sides, 2.6 along y

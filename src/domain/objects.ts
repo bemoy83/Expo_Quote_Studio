@@ -6,7 +6,7 @@ import { openingsOf } from './doorList';
 import type { Footprint, SetPiece } from '../catalog/types';
 import type { Rules } from '../rules/rules';
 import { pointAlong, wallDirection, moduleEnd, moduleStart } from './grid';
-import type { PlacedObject, Point, Variant } from './types';
+import type { Furniture, PlacedObject, Point, Variant } from './types';
 import { builtModules } from './walls';
 import { doorSwing, SWING_CLEAR } from './doors';
 import { nextId } from './ids';
@@ -192,7 +192,7 @@ export const COUNTER_SNAP = 0.1;
  * on whole NODE_GRID (the outer face COUNTER_FACE out from the node line). Kept inside the stand. Other objects
  * as they are. Without `ctx`, the grid alone.
  */
-export function counterSpot(v: Variant, o: PlacedObject, f: Footprint, ctx?: PlaceContext): PlacedObject {
+export function counterSpot<T extends PlacedObject>(v: Variant, o: T, f: Footprint, ctx?: PlaceContext): T {
   if (!o.sections?.length) return o;
   const h = footprintBox({ ...o, x: 0, y: 0 }, f);
   const face = COUNTER_FACE / 1000;
@@ -258,7 +258,7 @@ export function findSpot(v: Variant, ctx: PlaceContext, o: PlacedObject, radius:
 /** Add one object near (x, y). Null when it does not fit anywhere. */
 /** Place a product at x, y or the nearest free spot; a counter (`ral`) with its plates in that colour (Byggeregel K6). */
 export function addObject(v: Variant, ctx: PlaceContext, product: string, x: number, y: number): Variant | null {
-  return addAt(v, ctx, { id: nextId(v.objects.map((o) => o.id), 'i'), product, x, y, rot: 0 });
+  return addAt(v, ctx, { kind: 'furniture', id: nextId(v.objects.map((o) => o.id), 'i'), product, x, y, rot: 0 });
 }
 
 /** `o` stored in the free spot nearest where it is, or null where the stand has none. */
@@ -344,14 +344,14 @@ function setSpot(v: Variant, ctx: PlaceContext, set: string, radius: number): [n
 
 /** A set of pieces stored together where they fit nearest their given places, or null where the stand has no room
  *  for all of them (Møbel by use, Bjørn 14.11.2026). Each piece gets its own id and the set's id. */
-export function addSet(v: Variant, ctx: PlaceContext, pieces: Omit<PlacedObject, 'id' | 'set'>[]): Variant | null {
+export function addSet(v: Variant, ctx: PlaceContext, pieces: Omit<Furniture, 'id' | 'set' | 'kind'>[]): Variant | null {
   if (!pieces.length) return null;
   const ids = v.objects.map((o) => o.id);
   const set = nextId(v.objects.flatMap((o) => (o.set ? [o.set] : [])), 's');
   const added: PlacedObject[] = pieces.map((p) => {
     const id = nextId(ids, 'i');
     ids.push(id);
-    return { ...p, id, set };
+    return { ...p, kind: 'furniture', id, set };
   });
   const placed = { ...v, objects: [...v.objects, ...added] };
   const s = setSpot(placed, ctx, set, Math.max(v.stand.width, v.stand.depth));

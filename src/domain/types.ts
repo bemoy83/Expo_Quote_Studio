@@ -136,7 +136,15 @@ export interface Floor {
 }
 
 /** Furniture, counters: drawn from above, placed and colliding. */
-export interface PlacedObject {
+/**
+ * Something placed on the floor, by what it is (file version 12, Bjørn 17.12.2026: the file says itself what an object
+ * is): furniture and the stock counters from the product list (`furniture`), or a counter or podium of Disker og podier
+ * built on site from its sections (`podium`, Byggeregler K10–K13). Whether a built one is a counter or a podium is read
+ * from its shape (K13, `funcByShape`), so it is not stored.
+ */
+export type PlacedObject = Furniture | Podium;
+
+interface ObjectBase {
   id: string;
   product: string;
   x: number;
@@ -144,9 +152,6 @@ export interface PlacedObject {
   rot: number;
   /** A counter's plates (Byggeregel K6): a wall colour, RAL. Omitted = the counter as in stock, white 9010. */
   ral?: string;
-  /** A counter or podium from Disker og podier (Byggeregler K10–K13, domain/podiums.ts): its sections in its own
-   *  coordinates around (x, y), mm c/c between nodes on the 250 grid, front toward +y unturned. */
-  sections?: CounterSection[];
   /** A counter on inserts 700 also where no foot plate is under it, so it stands as high as one over a plate
    *  (Byggeregel K23, Bjørn 16.11.2026). */
   inserts?: true;
@@ -155,6 +160,22 @@ export interface PlacedObject {
    *  from the set, it is a piece on its own. */
   set?: string;
 }
+
+/** Furniture, and a counter from the product list as it stands in stock. */
+export interface Furniture extends ObjectBase {
+  kind: 'furniture';
+  sections?: never;
+}
+
+/** A counter or podium from Disker og podier (Byggeregler K10–K13, domain/podiums.ts). */
+export interface Podium extends ObjectBase {
+  kind: 'podium';
+  /** Its sections in its own coordinates around (x, y), mm c/c between nodes on the 250 grid, front toward +y unturned. */
+  sections: CounterSection[];
+}
+
+/** A counter or podium built on site from its sections. */
+export const isPodium = (o: PlacedObject): o is Podium => o.kind === 'podium';
 
 /** One section of Disker og podier (K10, K12): x and z from node to node, mm, and its height `h`, CC 250, 500, 750 or
  *  1000 (the underside of its top rail). `sides`: what its outer sides are (K16), by the way each faces. */

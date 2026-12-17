@@ -77,7 +77,7 @@ describe('release in 3D', () => {
 
 describe('Disker og podier in 3D (K18)', () => {
   // A podium 1000 × 1000 at CC 500 in the middle of the stand: world origin is the stand's middle
-  const pv = { ...createVariant('A', { width: 6, depth: 3, type: 'row' }), walls: [], objects: [{ id: 'p', product: '6571', x: 3, y: 1.5, rot: 0, sections: [{ x: [-500, 500] as [number, number], z: [-500, 500] as [number, number], h: 500, shelves: [250] }] }] }
+  const pv = { ...createVariant('A', { width: 6, depth: 3, type: 'row' }), walls: [], objects: [{ kind: 'podium' as const, id: 'p', product: '6571', x: 3, y: 1.5, rot: 0, sections: [{ x: [-500, 500] as [number, number], z: [-500, 500] as [number, number], h: 500, shelves: [250] }] }] }
   const hit = (y: number): Hit => ({ objectId: 'p', point: new THREE.Vector3(0.2, y, 0.1) }) as Hit
   const P = { v: pv, selection: { objectId: 'p' }, onSelect: vi.fn(), onEdit: vi.fn(), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false, free: false } as unknown as PointerProps
   it('pressed on its top it moves, as anywhere on it (Bjørn 29.11.2026: grips only on what is chosen)', () => {

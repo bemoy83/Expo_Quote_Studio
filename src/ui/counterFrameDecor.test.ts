@@ -12,7 +12,7 @@ import { sideElevation, elevationFrames } from './plan/podiumDrawer/podiumView';
 import { podiumSidesToDraw } from './workorder/podiumSideList';
 
 // 1500 × 500
-const one: PlacedObject = { id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-750, 750], z: [-250, 250], h: 1000 }] };
+const one: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 2, rot: 0, sections: [{ x: [-750, 750], z: [-250, 250], h: 1000 }] };
 const base: Variant = { ...createVariant('A', { width: 6, depth: 4, type: 'island' }), objects: [one] };
 const front = counterSides(one).find((s) => s.axis === 'z' && s.out === 1)!;
 const back = counterSides(one).find((s) => s.axis === 'z' && s.out === -1)!;

@@ -73,7 +73,7 @@ describe('Byggeregel R1, X22: rom av tekstilvegger', () => {
   it('a drag of one of its walls moves the room with what stands in it', () => {
     const before = box(1, 1, 2, 2);
     const made = closeRooms(before, door(before, 'fr', [2, 3]))!.v;
-    const v: Variant = { ...made, objects: [{ id: 'o1', product: 'x', x: 2, y: 2, rot: 0 }, { id: 'o2', product: 'x', x: 6, y: 6, rot: 0 }] };
+    const v: Variant = { ...made, objects: [{ kind: 'furniture' as const, id: 'o1', product: 'x', x: 2, y: 2, rot: 0 }, { kind: 'furniture' as const, id: 'o2', product: 'x', x: 6, y: 6, rot: 0 }] };
     const moved = moveTextileGroup(v, RULES, 'bk', 1, 0)!;
     expect(moved.objects.map((o) => [o.x, o.y])).toEqual([[3, 2], [6, 6]]);
     expect(rooms(moved)[0].area.outline[0]).toEqual([2, 1]);

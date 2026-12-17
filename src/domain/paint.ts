@@ -20,7 +20,7 @@ import type { FaceSide } from './faces';
 import { wallModules } from './grid';
 import { colourPlates, colourUpper, uncolourAll, uncolourPlates, uncolourUpper, wallRal } from './plateDecor';
 import { clearPrint, hiddenPlates, printsOn, uncolourHidden, withoutDoorPart } from './print';
-import type { CounterSection, DoorSurface, PlacedObject, Variant } from './types';
+import { isPodium, type CounterSection, type DoorSurface, type PlacedObject, type Variant } from './types';
 import { builtModules, type BuiltModule } from './walls';
 
 /** A stroke and how many printed surfaces it left as they were (for the toast). */
@@ -203,11 +203,13 @@ export function paintCounterSide(v: Variant, id: string, keys: readonly string[]
 /** A counter's sections with its colour `ral` and its plates' colours of their own off. The printed plates keep their
  *  print, and no colour: the print hides it (V15, `uncolourPrinted`). */
 function recoloured(o: PlacedObject, ral: string): { o: PlacedObject; skipped: number } {
-  const { ral: _r, ...rest } = o;
-  const next: PlacedObject = ral === COUNTER_STOCK_RAL ? rest : { ...rest, ral };
-  if (!o.sections) return { o: next, skipped: 0 };
+  const coloured = <T extends PlacedObject>(x: T): T => {
+    const { ral: _r, ...rest } = x;
+    return (ral === COUNTER_STOCK_RAL ? rest : { ...rest, ral }) as T;
+  };
+  if (!isPodium(o)) return { o: coloured(o), skipped: 0 };
   const { printed, plain } = byPrint(o.sections, podiumParts(o.sections));
-  return { o: { ...next, sections: ralEach(o.sections, [...plain, ...printed], () => null) }, skipped: printed.length };
+  return { o: { ...coloured(o), sections: ralEach(o.sections, [...plain, ...printed], () => null) }, skipped: printed.length };
 }
 
 /** The counter's colour (the pill's colours): every plate of it in `ral`, colours of their own off; a printed plate

@@ -10,7 +10,7 @@ import { toLocal, toPlan } from './counterShape';
 import type { PlaceContext } from './objects';
 import { centred, hasRoom, NO_ROOM, podiumSides, type PodiumSide } from './podiums';
 import { along, bounds as box, EPS, GRID, groups, meet, overlaps, runNodes, SECTION_MAX, shared, withAlong, withAxis, type Axis } from './podiumSections';
-import type { CounterSection, PlacedObject, Point, Variant } from './types';
+import type { CounterSection, Podium, Point, Variant } from './types';
 
 type Range = readonly [number, number];
 
@@ -25,7 +25,7 @@ const len = (r: Range) => r[1] - r[0];
 const bare = (s: CounterSection): CounterSection => withSide(withSide(withSide(withSide(s, 'x-', undefined), 'x+', undefined), 'z-', undefined), 'z+', undefined);
 
 /** Each grip of a counter and where it is drawn on the plan (m): on the outer face, a side's in its middle. */
-export function podiumGrips(o: PlacedObject): { grip: PodiumGrip; at: Point }[] {
+export function podiumGrips(o: Podium): { grip: PodiumGrip; at: Point }[] {
   const sections = o.sections ?? [];
   if (!sections.length) return [];
   const sides = podiumSides(sections).map((side) => {
@@ -147,7 +147,7 @@ export const connected = (sections: readonly CounterSection[]): boolean =>
 const gripStep = (fine: boolean) => (fine ? GRID : 2 * GRID);
 
 /** How far (mm, + out) a grip on each line has moved with the pointer gone from p0 to q, in whole steps. */
-function shifts(o: PlacedObject, lines: Line[], p0: Point, q: Point, fine: boolean): number[] {
+function shifts(o: Podium, lines: Line[], p0: Point, q: Point, fine: boolean): number[] {
   const [u0, w0] = toLocal(o, p0);
   const [u, w] = toLocal(o, q);
   const step = gripStep(fine);
@@ -156,7 +156,7 @@ function shifts(o: PlacedObject, lines: Line[], p0: Point, q: Point, fine: boole
 
 /** A grip of `o` dragged (K14): the counter after, and `gone`, what is taken away (in o's frame), or the reason it is
  *  refused. The size goes no smaller than one section of GRID × GRID. */
-export type PodiumGripDraw = { v: Variant; o: PlacedObject; gone: PlacedObject | null } | { error: string; o: PlacedObject; gone: PlacedObject | null };
+export type PodiumGripDraw = { v: Variant; o: Podium; gone: Podium | null } | { error: string; o: Podium; gone: Podium | null };
 
 const SMALLEST = 'Minste disk er 250 × 250';
 
@@ -187,7 +187,7 @@ function moved(sections: readonly CounterSection[], lines: Line[], ds: number[])
  * `o` with `grip` dragged from p0 to q (plan m, K14). Inward it stops at the smallest step that leaves something (one
  * section of GRID × GRID at the least).
  */
-export function gripPodium(v: Variant, ctx: PlaceContext, o: PlacedObject, grip: PodiumGrip, p0: Point, q: Point, fine: boolean): PodiumGripDraw {
+export function gripPodium(v: Variant, ctx: PlaceContext, o: Podium, grip: PodiumGrip, p0: Point, q: Point, fine: boolean): PodiumGripDraw {
   const sections = o.sections ?? [];
   const lines = linesOf(sections, grip);
   const step = gripStep(fine);

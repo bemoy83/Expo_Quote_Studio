@@ -4,16 +4,16 @@ import { RULES } from '../rules/rules';
 import type { PlaceContext } from './objects';
 import { gripPodium, podiumGrips, type PodiumGrip } from './podiumGrips';
 import { podiumSize } from './podiums';
-import type { CounterSection, PlacedObject, Variant } from './types';
+import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { createVariant } from './variant';
 
 const ctx: PlaceContext = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, h: 1.04 }), swings: () => false, isCounter: () => true };
 const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000): CounterSection => ({ x: [x0, x1], z: [z0, z1], h });
-const at = (sections: CounterSection[], rot = 0): PlacedObject => ({ id: 'i1', product: 'P', x: 3, y: 2.5, rot, sections });
+const at = (sections: CounterSection[], rot = 0): Podium => ({ kind: 'podium' as const, id: 'i1', product: 'P', x: 3, y: 2.5, rot, sections });
 const vOf = (o: PlacedObject): Variant => ({ ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [], objects: [o] });
 
 /** The grip of o found by `pick`, dragged by (dx, dy) mm on the plan. */
-function drag(o: PlacedObject, pick: (g: PodiumGrip) => boolean, dx: number, dy: number, fine = false) {
+function drag(o: Podium, pick: (g: PodiumGrip) => boolean, dx: number, dy: number, fine = false) {
   const g = podiumGrips(o).find((x) => pick(x.grip));
   if (!g) throw new Error('no grip');
   return gripPodium(vOf(o), ctx, o, g.grip, g.at, [g.at[0] + dx / 1000, g.at[1] + dy / 1000], fine);

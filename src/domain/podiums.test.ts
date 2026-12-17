@@ -7,7 +7,7 @@ import { dragLike, drawPodium, GRID, innerCorners, podiumAt, funcByShape, podium
 import { moveObject, objectBoxes, type PlaceContext } from './objects';
 import { createVariant } from './variant';
 import { RULES } from '../rules/rules';
-import type { CounterSection, PlacedObject, Variant } from './types';
+import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { stockOf } from './podiumStock';
 
 const ctx: PlaceContext = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, h: 1.04 }), swings: () => false, isCounter: () => true };
@@ -102,7 +102,7 @@ describe('the pen (PR 1)', () => {
     if ('error' in r) throw new Error(r.error);
     return r.o;
   };
-  const drawn = (start: PlacedObject, q: [number, number], v = base) => {
+  const drawn = (start: Podium, q: [number, number], v = base) => {
     const r = drawPodium(v, ctx, startDrag(start, [start.x, start.y], false), q);
     if ('error' in r) throw new Error(r.error);
     return r.o;
@@ -126,7 +126,7 @@ describe('the pen (PR 1)', () => {
 
   it('moves in against a counter without sections within 10 cm, and shows nothing where it has no room', () => {
     // The counter in stock as a placed object: no påbygg on it, only against it (by one of its own sections, PR 3)
-    const one = { ...base, objects: [{ id: 'c1', product: '6560', x: 2, y: 2, rot: 0 }] };
+    const one = { ...base, objects: [{ kind: 'furniture' as const, id: 'c1', product: '6560', x: 2, y: 2, rot: 0 }] };
     expect(at([2.6, 2], one).x).toBe(2.52);
     expect('error' in podiumAt(one, ctx, pen, [2.3, 2])).toBe(true);
   });
@@ -226,7 +226,7 @@ describe('Shift: the pen shows and draws in 250 (Bjørn 14.11.2026)', () => {
 
 describe('påbygg (PR 3)', () => {
   // A counter 1500 × 1000 c/c (1 520 × 1 020 outer), front toward +y, its middle at (3, 2.5)
-  const counter: PlacedObject = { id: 'i1', product: 'P', x: 3, y: 2.5, rot: 0, ral: '3002', sections: [sec(-750, 250, -500, 500), sec(250, 750, -500, 500)] };
+  const counter: Podium = { kind: 'podium' as const, id: 'i1', product: 'P', x: 3, y: 2.5, rot: 0, ral: '3002', sections: [sec(-750, 250, -500, 500), sec(250, 750, -500, 500)] };
   const v: Variant = { ...base, objects: [counter] };
   const ok = (r: PodiumDraw) => {
     if ('error' in r) throw new Error(r.error);
@@ -337,7 +337,7 @@ describe('Disk in hand draws a disk built as 6560 (K22, Bjørn 16.11.2026)', () 
     if ('error' in r) throw new Error(r.error);
     return r.o;
   };
-  const drag = (o: PlacedObject, q: [number, number]) => {
+  const drag = (o: Podium, q: [number, number]) => {
     const r = drawPodium(base, ctx, startDrag(o, [o.x, o.y], true, undefined, dragLike('6560')), q);
     if ('error' in r) throw new Error(r.error);
     return r.o;
@@ -386,7 +386,7 @@ describe('node lines on whole 5 cm (K10, Bjørn 16.11.2026)', () => {
 
   it('a move puts them on 5 cm too, also turned', () => {
     for (const rot of [0, 90]) {
-      const o: PlacedObject = { id: 'm', product: 'P', x: 3, y: 2.5, rot, sections: [sec(-500, 500, -250, 250)] };
+      const o: Podium = { kind: 'podium' as const, id: 'm', product: 'P', x: 3, y: 2.5, rot, sections: [sec(-500, 500, -250, 250)] };
       const w = moveObject({ ...base, objects: [o] }, ctx, 'm', 2.437, 2.618);
       expect(nodes(w.objects[0]).map((n) => n % 50)).toEqual([0, 0]);
     }

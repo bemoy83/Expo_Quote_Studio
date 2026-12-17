@@ -1,11 +1,11 @@
 // What the drawer for a counter of Disker og podier shows: its sides round it and one seen from outside.
 import { describe, expect, it } from 'vitest'
 import { setLight, podiumParts } from '../../../domain/podiumFaces'
-import type { CounterSection, PlacedObject } from '../../../domain/types'
+import type { CounterSection, Podium } from '../../../domain/types'
 import { chosenSide, counterFrame, drawerSides, nearestSide, sideElevation } from './podiumView'
 
 const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000): CounterSection => ({ x: [x0, x1], z: [z0, z1], h })
-const at = (sections: CounterSection[], rot = 0): PlacedObject => ({ id: 'a', product: 'P', x: 3, y: 2, rot, sections })
+const at = (sections: CounterSection[], rot = 0): Podium => ({ kind: 'podium' as const, id: 'a', product: 'P', x: 3, y: 2, rot, sections })
 
 describe('the drawer for Disker og podier', () => {
   const two = at([sec(-750, 250, -250, 250), sec(250, 750, -250, 250)])

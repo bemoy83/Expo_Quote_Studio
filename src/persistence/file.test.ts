@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { r2, r3 } from '../calc/referenceStands';
 import { createProject, fillFloor } from '../domain/variant';
 import { newSketch, parse, serialize, VERSION, type Sketch } from './file';
+import { MIN_VERSION } from './migrations';
 import { wallTextiles } from '../domain/textile/mounts';
 import { rooms } from '../domain/areas';
 // The example sketch with rooms as version 10 saved it (src/test/fixtures/03-rom.json before 11.12.2026)
@@ -33,7 +34,7 @@ describe('sketch file', () => {
   });
   it('refuses an older version with an explanation', () => {
     const f = JSON.parse(serialize(sketch()));
-    const res = parse(JSON.stringify({ ...f, versjon: VERSION - 3 }));
+    const res = parse(JSON.stringify({ ...f, versjon: MIN_VERSION - 1 }));
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toMatch(/eldre versjon/);
   });

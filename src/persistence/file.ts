@@ -8,7 +8,7 @@ import { migrate, MIN_VERSION } from './migrations';
 import { isObject, ownMotifs, variantError } from './guards';
 
 export const FORMAT = 'standskisse';
-export const VERSION = 11;
+export const VERSION = 12;
 
 export interface SketchFile {
   format: typeof FORMAT;
@@ -64,7 +64,7 @@ export function parse(text: string): ParseResult {
   }
   if (!Array.isArray(motifs)) return { ok: false, error: 'Egne motiver er ugyldige.' };
   // Checked before the migration reads it, and again as the app will use it: a file that fails is not opened
-  const before = variants.map(variantError).find((e) => e !== null);
+  const before = variants.map((x, i) => variantError(x, i)).find((e) => e !== null);
   if (before) return { ok: false, error: before };
   let vs: Variant[];
   try {
@@ -78,7 +78,7 @@ export function parse(text: string): ParseResult {
   } catch (e) {
     return { ok: false, error: `Filen kunne ikke gjøres om fra versjon ${v}: ${(e as Error).message}` };
   }
-  const error = vs.map(variantError).find((e) => e !== null);
+  const error = vs.map((x, i) => variantError(x, i, true)).find((e) => e !== null);
   if (error) return { ok: false, error };
   const own = ownMotifs(motifs);
   const sketch = { project: project as unknown as Project, variants: vs, motifs: own.motifs };

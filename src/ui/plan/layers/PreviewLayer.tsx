@@ -9,7 +9,7 @@ import type { FloorBrushSize } from '../../../domain/floor/brush'
 import { laneAt } from '../../../domain/floor/edit'
 import { fillTilesOf } from '../../../domain/floor/rollFill'
 import { standCells } from '../../../domain/floor/tiles'
-import type { Variant } from '../../../domain/types'
+import { isPodium, type Variant } from '../../../domain/types'
 import { INK } from '../../colors'
 import { idx } from '../../env'
 import type { Brush, Tool } from '../../tools'
@@ -69,7 +69,7 @@ export function PreviewLayer(p: Props) {
   // The grips of what is chosen (plan/grips.ts), those the pen in hand takes (gripWith); not while one is
   // dragged, when the plan shows what the release stores
   const chosen = selection.objectId ? v.objects.find((o) => o.id === selection.objectId) : undefined
-  const counter = !mini && chosen?.sections && (tool === 'select' || brush?.kind === 'podium') ? chosen : null
+  const counter = !mini && chosen && isPodium(chosen) && (tool === 'select' || brush?.kind === 'podium') ? chosen : null
   const gripsShown = !mini && !(dragging?.kind === 'grip' && dragging.moved)
 
   const bad = !mini ? next?.invalid : undefined

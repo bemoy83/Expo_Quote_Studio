@@ -22,8 +22,9 @@ const LISTS: { key: string; name: string; points?: true; at?: true; required: bo
 ];
 
 /** Why variant `x` (as the current version stores it) cannot be used, or null. Named for the person opening the file:
- *  «Variant A: vegg 3 har ugyldig punkt». */
-export function variantError(x: unknown, i: number): string | null {
+ *  «Variant A: vegg 3 har ugyldig punkt». `current`: checked as the current version stores it, after the migration
+ *  (each object's kind, file version 12). */
+export function variantError(x: unknown, i: number, current = false): string | null {
   if (!isObject(x)) return `Variant ${i + 1} er ugyldig.`;
   const name = typeof x.name === 'string' ? x.name : String(i + 1);
   const bad = (what: string) => `Variant ${name}: ${what}.`;
@@ -41,6 +42,10 @@ export function variantError(x: unknown, i: number): string | null {
       if (typeof e.id !== 'string' || !e.id) return bad(`${it} mangler id`);
       if (l.points && !(isPoint(e.from) && isPoint(e.to))) return bad(`${it} har ugyldig punkt`);
       if (l.at && !(isNum(e.x) && isNum(e.y))) return bad(`${it} har ugyldig plassering`);
+      if (current && l.key === 'objects') {
+        if (e.kind !== 'furniture' && e.kind !== 'podium') return bad(`${it} har ukjent type`);
+        if (e.kind === 'podium' ? !(Array.isArray(e.sections) && e.sections.length) : e.sections !== undefined) return bad(`${it} har ugyldige seksjoner`);
+      }
     }
   }
   if (!Array.isArray(x.counted)) return bad('listen counted mangler');

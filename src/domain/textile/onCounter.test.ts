@@ -2,13 +2,13 @@
 // as the rules say after every edit, and carried with its counter.
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../variant';
-import type { CounterSection, PlacedObject, Textile, Variant } from '../types';
+import type { CounterSection, PlacedObject, Podium, Textile, Variant } from '../types';
 import { addCounterTextile, carryCounterTextiles, counterSideAt, loosenCounterTextile, settleCounterTextiles } from './onCounter';
 import { counterSides } from '../flexFaces';
 import { counterTextiles, freeTextiles } from './mounts';
 
 const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000, extra: Partial<CounterSection> = {}): CounterSection => ({ x: [x0, x1], z: [z0, z1], h, ...extra });
-const counter = (sections: CounterSection[], rot = 0): PlacedObject => ({ id: 'c1', product: '6571', x: 2, y: 2, rot, sections });
+const counter = (sections: CounterSection[], rot = 0): Podium => ({ kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 2, rot, sections });
 const base = (c: PlacedObject): Variant => ({ ...createVariant('A', { width: 6, depth: 4, type: 'island' }), objects: [c] });
 const side = (c: PlacedObject, axis: 'x' | 'z', out: -1 | 1) => counterSides(c).find((s) => s.axis === axis && s.out === out)!;
 const len = (t: Textile) => Math.round(Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]) * 1000);

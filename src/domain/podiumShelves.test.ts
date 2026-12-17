@@ -117,7 +117,7 @@ describe('the choice follows the light opening', () => {
     const { section, gone } = lowered(one([250, 500, 750])[0], 500);
     expect(section.shelves).toEqual([250]);
     expect(gone).toBe(2);
-    const o: PlacedObject = { id: 'a', product: 'P', x: 3, y: 2.5, rot: 0, sections: one([750]) };
+    const o: PlacedObject = { kind: 'podium' as const, id: 'a', product: 'P', x: 3, y: 2.5, rot: 0, sections: one([750]) };
     const v: Variant = { ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [], objects: [o] };
     expect(setSectionHeight(v, 'a', [0], 750).objects[0].sections![0].shelves).toBeUndefined();
   });
