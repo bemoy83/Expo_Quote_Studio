@@ -32,6 +32,8 @@ const DATA: { [K in FeilKode as object extends FeilData[K] ? never : K]: FeilDat
   'variant-ting-seksjoner': { variant: 'A', ting: 'objekt 1' },
   'variant-telt-vare': { variant: 'A', nr: 1 },
   'katalog-endringer-ubrukelige': { antall: 2 },
+  'kostgrunnlag-ulest': { grunn: 'Ukjent filversjon' },
+  'historikk-versjoner-ulest': { antall: 1 },
 }
 
 describe('feilTekster', () => {

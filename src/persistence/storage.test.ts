@@ -2,6 +2,7 @@
 // reserve is never written over, and a key whose text could not be kept is not written until it is handled.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newSketch, serialize } from './file';
+import { EXAMPLE_BASIS, parseBasis } from '../cost/basis';
 import { feilTekst } from '../ui/feilTekster';
 
 /** A localStorage that keeps strings in a map, and can be told to refuse writes (full or blocked). */
@@ -120,5 +121,61 @@ describe('other kept keys', () => {
     expect(s.loadJsonKept(CATALOG, null, isEdits)).toEqual({ version: 1 });
     expect(s.loadJsonKept('expo-quote-studio.inframe', {}, (x): x is object => typeof x === 'object')).toEqual({});
     expect(s.unreadStored()).toEqual([]);
+  });
+});
+
+describe('the stored kostgrunnlag and its history (with #452)', () => {
+  const BASIS = 'expo-quote-studio.kostgrunnlag';
+  const HISTORY = 'expo-quote-studio.kostgrunnlag-historikk';
+  const old = JSON.stringify({ format: 'kostgrunnlag', versjon: 1, kostversjon: '2026-11 A', dato: '2026-11-07' });
+
+  it('one that cannot be read is kept with its reason, and a later save does not lose it', async () => {
+    store.map.set(BASIS, old);
+    const s = await load();
+    expect(s.loadCostBasis()).toBeNull();
+    expect(s.unreadStored()).toMatchObject([{ key: BASIS, text: old }]);
+    expect(feilTekst(s.unreadStored()[0].error)).toMatch(/filversjon/);
+    const b = parseBasis(JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-12 A', dato: '2026-12-17' }));
+    if (!b.ok) throw new Error(b.error);
+    expect(s.saveCostBasis(b.basis)).toBe(true);
+    expect(s.loadCostBasis()?.version).toBe('2026-12 A');
+    expect(store.map.get(BASIS + '.reserve')).toBe(old);
+  });
+
+  it('nothing stored, or a good one: nothing to report', async () => {
+    const s = await load();
+    expect(s.loadCostBasis()).toBeNull();
+    s.saveCostBasis({ ...EXAMPLE_BASIS, version: '2026-12 A', fromExample: [...EXAMPLE_BASIS.fromExample] });
+    expect(s.loadCostBasis()?.version).toBe('2026-12 A');
+    expect(s.unreadStored()).toEqual([]);
+  });
+
+  it('what the app kept under «-ulest» on 17.12 moves to the reserve once, and is shown like the rest', async () => {
+    store.map.set('expo-quote-studio.kostgrunnlag-ulest', old);
+    store.map.set('expo-quote-studio.kostgrunnlag-historikk-ulest', '{nope');
+    const s = await load();
+    expect(s.loadCostBasis()).toBeNull();
+    s.loadHistory(() => []);
+    expect(store.map.has('expo-quote-studio.kostgrunnlag-ulest')).toBe(false);
+    expect(store.map.has('expo-quote-studio.kostgrunnlag-historikk-ulest')).toBe(false);
+    expect(store.map.get(BASIS + '.reserve')).toBe(old);
+    expect(store.map.get(HISTORY + '.reserve')).toBe('{nope');
+    expect(s.unreadStored().map((u) => u.key)).toEqual([BASIS, HISTORY]);
+  });
+
+  it('a history with entries that cannot be read keeps the rest and the whole text', async () => {
+    const valid = (x: unknown) => (Array.isArray(x) ? x.filter((e): e is { ok: true } => (e as { ok?: boolean })?.ok === true) : []);
+    const text = JSON.stringify([{ ok: true }, { ok: false }]);
+    store.map.set(HISTORY, text);
+    const s = await load();
+    expect(s.loadHistory(valid)).toEqual([{ ok: true }]);
+    expect(store.map.get(HISTORY + '.reserve')).toBe(text);
+    expect(s.unreadStored()[0]).toMatchObject({ key: HISTORY, error: { kode: 'historikk-versjoner-ulest', antall: 1 } });
+    expect(feilTekst(s.unreadStored()[0].error)).toBe('1 av versjonene kunne ikke leses');
+    store.map.clear();
+    store.map.set(HISTORY, JSON.stringify([{ ok: true }]));
+    const s2 = await load();
+    expect(s2.loadHistory(valid)).toHaveLength(1);
+    expect(s2.unreadStored()).toEqual([]);
   });
 });

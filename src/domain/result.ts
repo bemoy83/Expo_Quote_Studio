@@ -115,6 +115,8 @@ export interface FeilData {
   'lager-ikke-json': object;
   'lager-ukjent-format': object;
   'katalog-endringer-ubrukelige': { antall: number };
+  'kostgrunnlag-ulest': { grunn: string };
+  'historikk-versjoner-ulest': { antall: number };
 }
 
 export type FeilKode = keyof FeilData;

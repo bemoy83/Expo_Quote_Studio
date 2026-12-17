@@ -112,6 +112,8 @@ export const FEIL_TEKSTER: Texts = {
   'lager-ulest': () => 'Kunne ikke leses',
   'lager-ikke-json': () => 'Ikke gyldig JSON',
   'lager-ukjent-format': () => 'Ukjent format eller versjon',
+  'kostgrunnlag-ulest': (d) => d.grunn,
+  'historikk-versjoner-ulest': (d) => `${d.antall} av versjonene kunne ikke leses`,
   'katalog-endringer-ubrukelige': (d) => `${d.antall} ${d.antall === 1 ? 'endring' : 'endringer'} kunne ikke brukes`,
 }
 

@@ -85,7 +85,7 @@ DG regnes på direkte kost, og kalkylen viser hva som er igjen etter indirekte k
 
 | # | Gjelder | Regel |
 | --- | --- | --- |
-| 1 | Eid og leid ut: profiler i standardlengde, koblinger, føtter, stolper, LED | (innkjøp / levetid + innkjøp / 2 × rente) / bruk per år + innkjøp × tap per jobb |
+| 1 | Eid og leid ut: profiler i standardlengde, koblinger, føtter, stolper, LED | årskost / bruk per år + innkjøp × tap per jobb, der årskost = (innkjøp − restverdi) / levetid + rente × (innkjøp + restverdi) / 2 + (vedlikehold + lager) × innkjøp |
 | 2 | Spesialkapp: profil kappet utenfor sortimentet (byggeregel X9) | innkjøp per m × lengde × (1 + svinn) × (1 − gjenbruk) + kappetid |
 | 3 | Kjøpt til jobben: trykt tekstil, folie, teip | innkjøp × (1 + svinn) |
 | 4 | Arbeid: plukk, vask, transport, forhåndsmontering, montering, demontering | personminutter / 60 × timekost × (1 + andel overtid × overtidstillegg × lønnsandel) |
@@ -101,13 +101,23 @@ det samme som en standard, fordi standardlengdene bare har 4 bruk; med det er 20
 meter (regel 1, gruppen `frame`). Regel 6 (høyde) brukes for hevet vegg og vaier
 (`atHeight` i `calc/height.ts`, `liftCost` i `calc/summary.ts`).
 
-`timekost = timelønn med sosiale kostnader × lønnsindeks fra basisåret / fakturerbar andel`
+`timekost = lastet sats × lønnsindeks fra basisåret / fakturerbar andel`
+
+`lastet sats = timelønn × (1 + feriepenger) × (1 + arbeidsgiveravgift) + timelønn × (pensjon + andre personalkostnader)`
+
+Til økonomi har satt timelønnen (0 = ikke satt), er den lastede satsen timekosten med sosiale kostnader slik den står
+(391,40 kr i 2022), så kalkylen ikke endrer seg før noen setter tallet (Bjørn 17.12.2026). Arbeidsgiveravgiften regnes
+også av feriepengene, som Skatteetaten sier.
 
 Personminutter: to montører i 3 minutter er 6 personminutter. Bemanningen er synlig, uten skjulte faktorer.
 
-Eid utstyr: slitasjen er levetiden, med levetid og bruk per år per artikkelgruppe (profiler, tekstilrammens profiler,
-plater, koblinger, føtter, tilbehør). Renten regnes på snittet av det som er bundet, halve innkjøpet, fordi verdien går mot null over levetiden.
-Svinn er bare det som går tapt eller ødelegges på én jobb. Lager er indirekte kost.
+Eid utstyr regnes slik utleiebransjen gjør det (Bjørn 17.12.2026): en kostnad per år, delt på hvor mange ganger
+delen er ute det året. Hver artikkelgruppe (profiler, tekstilrammens profiler, plater, koblinger, føtter, tilbehør) har
+levetid, bruk per år, restverdi, vedlikehold og forsikring per år og lager per år, de tre siste i prosent av innkjøpet.
+Renten regnes på snittet av det som er bundet, innkjøp og restverdi delt på to, som selvkostforskriften gjør. Restverdi,
+vedlikehold og lager er 0 til økonomi setter dem; da ligger vedlikehold og lager i indirekte kost som før, og kosten er
+den samme. Levetid hentes fra regnskapets avskrivningstid, eller lageret delt på erstatningskjøp per år; bruk per år er
+meter (stk) ute per år delt på meter (stk) på lager. Svinn er bare det som går tapt eller ødelegges på én jobb.
 
 Overtidstillegget betales på lønnen, ikke på sosiale kostnader, så det ganges med lønnsandelen av timekosten.
 Lønnsindeksen er egen, fordi lønn følger tariff og ikke materialpriser.
@@ -177,24 +187,39 @@ administrasjon. Verdiene ligger i kostgrunnlaget (`ordrekost`, med `when: "trykk
 
 ## Tallene
 
-Alle i `src/cost/params.ts`. Bjørn = bekreftet, forslag = startverdi til OMS har historikk, eksempel = Bjørn ba om
-eksempeltall til ekte tall finnes (7.11.2026). Motoren skal kunne få nye tall for kalibrering uten ny kode (trinn 2).
+Alle i `src/cost/params.ts`. Tallene eies ikke av Bjørn, men av den som har dem (Bjørn 17.12.2026): **økonomi** det som
+står i regnskapet (innpriser, lønn, rente, levetid, restverdi, vedlikehold, lager, indirekte kost, indekser, kurs,
+frakt), **drift** det som måles på lager og jobber (bruk per år, tider, tap, ordrekost, kapp, høyde, teppe) og
+**ledelsen** DG-målene. Eieren står ved hvert tall på siden Kostgrunnlag (`ownerOf` i `src/cost/fields.ts`).
+
+Hvert tall har en status: **plassholder** (et tall å regne med til eieren har satt det), **anbefalt** (fra en offentlig
+kilde med lenke), **fastsatt** (satt av eieren, med navn og dato) eller **kalibrert** (tilpasset ekte jobber). Status fra
+filer lagret før 17.12.2026 leses om: Bjørn blir fastsatt, forslag og eksempel blir plassholder. Der en offentlig kilde
+gir et tall eller en metode, står anbefalingen ved siden av plassholderen med lenke (`RECOMMENDATIONS`), men den brukes
+ikke før eieren tar den, så kalkylen ikke flytter seg uten at noen har bestemt det. Siden og kalkylens «Internt» viser
+hvor mange plassholdere kosten bygger på, per eier. Bakgrunn: «Kalkylen etter bransjekonvensjon: forslag» (17.12.2026).
+
+Tabellen under er dagens plassholdere og anbefalte tall:
 
 | Tall | Verdi | Kilde |
 | --- | --- | --- |
-| Levetid, eid utstyr | 2 år | Bjørn |
-| Bruk per år: profiler og plater / koblinger, føtter og tilbehør | 7 / 12,5, altså 14 og 25 bruk i levetiden | kalibrert 7.11.2026 |
-| Bruk per år: tekstilrammens profiler (43TX, 92LTX, 90) | 2, altså 4 bruk i levetiden | Bjørns kalkulator, kalibrert 7.11.2026 |
-| Rente på snittet av bundet kapital | 5 % per år | forslag |
-| Tap per jobb | 1 % av innkjøp | forslag |
-| Indirekte kost | 10 % av direkte kost | eksempel |
-| DG-mål: utleie / arbeid / salg | 75 % / 56 % / 23 %, påslagene 300 % / 125 % / 30 % i Bjørns kalkulator | eksempel |
-| Timelønn med sosiale kostnader | 391,40 kr, 2022 | Bjørn |
-| Fakturerbar andel | 100 % | forslag |
-| Overtidstillegg | 100 % | Bjørn |
-| Lønnsandel av timekosten | 80 % | forslag |
-| Materialindeks | +10 % 2023, +6,7 % 2024, +6 % 2025 og 2026, så +5 % | Bjørns kalkulator |
-| Lønnsindeks | samme tall som materialindeksen til ekte tall finnes | eksempel |
+| Levetid, eid utstyr | 2 år | plassholder (Bjørns anslag fra innkjøp og lager) |
+| Bruk per år: profiler og plater / koblinger, føtter og tilbehør | 7 / 12,5, altså 14 og 25 bruk i levetiden | plassholder, kalibrert 7.11.2026 |
+| Restverdi / vedlikehold og forsikring / lager, per gruppe | 0 / 0 / 0 % (vedlikehold og lager ligger da i indirekte kost) | plassholder |
+| Bruk per år: tekstilrammens profiler (43TX, 92LTX, 90) | 2, altså 4 bruk i levetiden | plassholder, Bjørns kalkulator |
+| Rente på snittet av bundet kapital | 5 % per år | plassholder; anbefalt bedriftens lånerente, ellers 3 mnd NIBOR + 0,7 pp (selvkostforskriften 2026) |
+| Tap per jobb | 1 % av innkjøp | plassholder |
+| Indirekte kost | 10 % av direkte kost | plassholder; anbefalt faste kostnader / direkte kost fra regnskapet |
+| DG-mål: utleie / arbeid / salg | 75 % / 56 % / 23 %, påslagene 300 % / 125 % / 30 % i Bjørns kalkulator | plassholder, eies av ledelsen |
+| Timekost med sosiale kostnader | 391,40 kr, 2022, brukes til timelønnen er satt | plassholder (Bjørn 7.11.2026) |
+| Timelønn uten tillegg | 0 = ikke satt | plassholder |
+| Feriepenger / arbeidsgiveravgift / pensjon | 12 % / 14,1 % / 2 % | anbefalt: ferieloven (5 uker), Skatteetaten 2026 sone 1, OTP-minimum |
+| Andre personalkostnader | 0 % | plassholder |
+| Fakturerbar andel | 100 % | plassholder; anbefalt 80 % (montører 70–85 %) |
+| Overtidstillegg | 100 % | plassholder (Bjørn 7.11.2026; tariffavtalen) |
+| Lønnsandel av timekosten | 80 % | plassholder |
+| Materialindeks | +10 % 2023, +6,7 % 2024, +6 % 2025 og 2026, så +5 % | plassholder (Bjørns kalkulator); anbefalt SSB PPI metallindustri |
+| Lønnsindeks | samme tall som materialindeksen | plassholder |
 | Kurs SEK | 1,00 | plassholder, ikke ekte kurs |
 | Frakt | 0 | Bjørn: kanskje 1 700 kr per bestilling, må sjekkes |
 | Spesialkapp: gjenbruk / svinn / kappetid | 25 % / 10 % / 5 personminutter | forslag |
@@ -203,8 +228,9 @@ eksempeltall til ekte tall finnes (7.11.2026). Motoren skal kunne få nye tall f
 | Startkost trykk | 400 kr, 2022, per tilbud med trykt tekstil | Bjørns kalkulator |
 | Administrasjon, transport | 20 personminutter hver, per tilbud | Bjørns kalkulator |
 
-Eksempel med eksempelprisen 150 kr per m profil, byttet hvert andre år og ute 7 ganger i året: 1 m koster
-(150 / 2 + 75 × 0,05) / 7 + 150 × 0,01 = 12,75 kr per bruk.
+Eksempel med eksempelprisen 150 kr per m profil, byttet hvert andre år og ute 7 ganger i året, uten restverdi,
+vedlikehold og lager: 1 m koster (150 / 2 + 75 × 0,05) / 7 + 150 × 0,01 = 12,75 kr per bruk. Med 10 % restverdi og 5 %
+vedlikehold og lager per år blir årskosten 135 / 2 + 165 / 2 × 0,05 + 7,5 = 79,13 kr, og bruken 79,13 / 7 + 1,5 = 12,80 kr.
 
 ## Kalibrering
 
@@ -242,7 +268,19 @@ Endringen går samme vei som en innlastet fil (`withValues` i `src/cost/fields.t
 nytt), så det som lagres er det samme som «Last ned» gir. En prisliste kan limes inn fra et regneark, én vare per linje
 med varenr først og pris sist; ukjente varenr hoppes over. Historikken (`src/cost/history.ts`) har gammel og ny verdi
 for hvert tall, ligger bare i nettleseren som kostgrunnlaget, kan lastes ned, og «Tilbake til forrige versjon» bruker
-grunnlaget den nyeste versjonen erstattet.
+grunnlaget den nyeste versjonen erstattet. Et tall kan også få «Satt av» (navn), og en anbefaling kan tas med «Bruk
+anbefalt», som setter verdien, status anbefalt og lenken som kilde.
+
+**Skjema for økonomi** (Bjørn 17.12.2026): alle tallene som regneark (CSV med semikolon og desimalkomma, så Excel åpner
+det som kolonner): sti, eier, gruppe, tall, enhet, verdi (prosent som 12 for 12 %), status, kilde, satt av, dato,
+anbefaling og lenke (`src/cost/sheet.ts`). Utfylt og lest inn blir radene endringer på siden, som lagres som en ny
+versjon på samme måte som en endring der. En endret verdi uten status blir fastsatt; ukjente stier og verdier som ikke
+er tall nevnes og hoppes over.
+
+**Ingenting går tapt ved innlesing** (17.12.2026). Kan ikke appen lese kostgrunnlaget eller historikken som ligger i
+nettleseren (for eksempel en eldre filversjon), tas teksten vare på under en egen nøkkel før noe skrives over den, og
+siden sier fra med «Last ned» og «Forkast» (`loadCostBasis` og `loadHistory` i `src/persistence/storage.ts`). Før falt
+appen stille tilbake til eksempeltallene, og neste lagring gjorde tapet permanent.
 
 ## Åpent
 

@@ -1,5 +1,6 @@
 // Historikk: the versions saved in this browser, newest first, with old and new value for each number changed.
 // cost/history.ts, ui/env.ts. docs/kostmodell.md.
+import { readStatus } from '../../cost/basis'
 import { Download, History as HistoryIcon, RotateCcw } from 'lucide-react'
 import type { HistoryEntry } from '../../cost/history'
 import { Button } from '../controls'
@@ -48,7 +49,7 @@ export function History({ entries, onToast }: { entries: readonly HistoryEntry[]
               <span className="r num">
                 <s className="faint">{valueText({ value: c.old, unit: c.unit })}</s> {valueText({ value: c.new, unit: c.unit })}
               </span>
-              <span className="kg-status">{c.note?.status ?? 'Bjørn'}</span>
+              <span className="kg-status">{readStatus(c.note?.status) ?? 'fastsatt'}</span>
               <span className="kg-src">{c.note?.kilde ?? c.path}</span>
             </div>
           ))}
