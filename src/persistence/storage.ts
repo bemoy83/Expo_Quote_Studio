@@ -12,6 +12,9 @@ export const KEYS = {
   costBasis: 'expo-quote-studio.kostgrunnlag',
   /** Saved versions of the kostgrunnlag, with the basis each replaced. Only in this browser, like the basis. */
   costHistory: 'expo-quote-studio.kostgrunnlag-historikk',
+  /** A kostgrunnlag or history this app version could not read, kept as it was so nothing is lost (17.12.2026). */
+  costBasisUnread: 'expo-quote-studio.kostgrunnlag-ulest',
+  costHistoryUnread: 'expo-quote-studio.kostgrunnlag-historikk-ulest',
 } as const;
 
 function read(key: string): string | null {
@@ -70,12 +73,58 @@ export function loadTheme(): Theme {
 
 export const saveTheme = (t: Theme) => write(KEYS.theme, t);
 
-/** The kostgrunnlag kept in this browser, or null for the example. */
-export function loadCostBasis(): CostBasis | null {
+/** What could not be read: the stored text as it was, and why. */
+export interface Unread {
+  text: string;
+  error: string;
+}
+
+/** Keep `text` under `key` unless the same text is already there: the first copy is never written over by a later one. */
+function keep(key: string, text: string) {
+  if (read(key) === null) write(key, text);
+}
+
+/**
+ * The kostgrunnlag kept in this browser, or null for the example. A stored basis this version cannot read is not
+ * dropped in silence: its text is kept under its own key (the next save would otherwise write over it) and returned
+ * with the reason, so the page can say so and offer it for download.
+ */
+export function loadCostBasis(): { basis: CostBasis | null; unread: Unread | null } {
   const text = read(KEYS.costBasis);
+  if (text) {
+    const r = parseBasis(text);
+    if (r.ok) return { basis: r.basis, unread: loadUnreadBasis() };
+    keep(KEYS.costBasisUnread, text);
+  }
+  return { basis: null, unread: loadUnreadBasis() };
+}
+
+/** A kostgrunnlag kept because it could not be read, with why it cannot be read now. */
+function loadUnreadBasis(): Unread | null {
+  const text = read(KEYS.costBasisUnread);
   if (!text) return null;
   const r = parseBasis(text);
-  return r.ok ? r.basis : null;
+  return { text, error: r.ok ? 'Den kan leses nå; last den ned og inn igjen.' : r.error };
+}
+
+/** Forget a kostgrunnlag kept because it could not be read. */
+export const dropUnreadBasis = () => remove(KEYS.costBasisUnread);
+
+/** The stored kostgrunnlag history as JSON, or [] when there is none. When it is not JSON, or `valid` keeps fewer
+ *  entries than it has, the text is kept under its own key before anything writes over it. */
+export function loadHistory<T>(valid: (x: unknown) => T[]): T[] {
+  const text = read(KEYS.costHistory);
+  if (!text) return [];
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    keep(KEYS.costHistoryUnread, text);
+    return [];
+  }
+  const out = valid(data);
+  if (!Array.isArray(data) || out.length < data.length) keep(KEYS.costHistoryUnread, text);
+  return out;
 }
 
 /** Keep a kostgrunnlag in this browser, or null to go back to the example. False when the browser would not store it. */
