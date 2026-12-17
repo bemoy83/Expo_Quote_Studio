@@ -1,6 +1,6 @@
 import { FineContext } from './fine'
 import { Maximize2 } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { r2 } from '../calc/referenceStands'
 import { addObject } from '../domain/objects'
 import { addDefaultRoom } from '../domain/rooms'
@@ -23,7 +23,8 @@ import { CostBasisPage } from './costbasis/CostBasisPage'
 import { BASIS_EVENT } from './costbasis/link'
 import { IconButton, Toast } from './controls'
 import { download } from './download'
-import { catalog, costBasis, getVersion, idx, place, plateColor, pricing, productOf, subscribe } from './env'
+import { catalog, costBasis, idx, place, plateColor, pricing, productOf } from './env'
+import { useGrunnlag } from './grunnlag'
 import { hint, HINT_3D } from './hints'
 import { motifLibrary, readMotif } from './motifs'
 import { NameTip } from './NameTip'
@@ -66,7 +67,8 @@ function exampleSketch(): Sketch {
 }
 
 export default function App() {
-  useSyncExternalStore(subscribe, getVersion)
+  // The grunnlag in use: a new one (product list, assumptions, kostgrunnlag) re-renders the app and calculates anew
+  const { grunnlag } = useGrunnlag()
   const [state, dispatch] = useReducer(reduce, undefined, () => initState(loadSketch() ?? exampleSketch()))
   const { sketch, current } = state
   const v = sketch.variants[current]
@@ -75,7 +77,7 @@ export default function App() {
     vRef.current = v
   }, [v])
   const terms = standWallTerms(sketch.project)
-  const calcFor = useCallback((x: Variant) => calcOf(x, terms), [terms])
+  const calcFor = useCallback((x: Variant) => calcOf(x, terms, grunnlag), [terms, grunnlag])
   /** Who pays the stand walls and their colour: a project setting, set from the stand chip. */
   const setTerms = (patch: Partial<StandWallTerms>) => dispatch({ type: 'standWalls', patch })
   const res = calcFor(v)
@@ -203,8 +205,8 @@ export default function App() {
     })
   const saveFile = () => {
     const name = customerName(sketch.project).replace(/[^A-Za-z0-9æøåÆØÅ]+/g, '') || 'standskisse'
-    // The file remembers which kostgrunnlag the quote was calculated with
-    const project = { ...sketch.project, costBasis: basisRef(costBasis, pricing.code) }
+    // The file remembers which kostgrunnlag, and which grunnlag as a whole, the quote was calculated with
+    const project = { ...sketch.project, costBasis: basisRef(costBasis, pricing.code), grunnlag: grunnlag.code }
     download(serialize({ ...sketch, project }), 'application/json', `${name}.standskisse.json`)
   }
   /** Replace the whole sketch (Ny, Åpne fil). One undo step, offered in the toast. */
@@ -227,7 +229,10 @@ export default function App() {
     const was = r.sketch.project.costBasis
     const now = basisRef(costBasis, pricing.code)
     // Same name with other numbers counts too: the code says the content differs
-    const other = was && !sameBasis(was, now) ? ` · regnet med kostgrunnlag ${basisLabel(was, true)}, nå ${basisLabel(now, true)}` : ''
+    const otherBasis = was && !sameBasis(was, now)
+    // The rest of the grunnlag (rules, product list, the Foga system) is told only when the kostgrunnlag is the same
+    const otherRest = !otherBasis && r.sketch.project.grunnlag !== undefined && r.sketch.project.grunnlag !== grunnlag.code
+    const other = otherBasis ? ` · regnet med kostgrunnlag ${basisLabel(was, true)}, nå ${basisLabel(now, true)}` : otherRest ? ' · regnet med andre regler eller en annen produktliste enn nå' : ''
     const left = r.dropped?.length ? ` · ${r.dropped.length === 1 ? 'motivet' : 'motivene'} ${r.dropped.join(', ')} kunne ikke brukes og er utelatt` : ''
     load(r.sketch, `Åpnet ${f.name}${other}${left}`)
   }
