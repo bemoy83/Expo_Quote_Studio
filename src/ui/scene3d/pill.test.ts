@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { calc } from '../../calc/calc'
 import { r2 } from '../../calc/referenceStands'
 import { addObject, footprintBox, objectFootprint } from '../../domain/objects'
-import { catalog, place, rules } from '../env'
+import { grunnlag, place } from '../env'
 import { build } from './build'
 import { chosenBox } from './pill'
 
 describe('the 3D pill finds what is chosen', () => {
   const v = addObject(r2(), place, '5276', 4, 2.7)!
-  const g = build(v, calc(v, rules, catalog))
+  const g = build(v, calc(v, grunnlag))
   const obj = v.objects[v.objects.length - 1]
 
   it('boxes a piece of furniture around where it stands', () => {

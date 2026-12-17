@@ -30,6 +30,7 @@ import { textileFootRects } from './textile/free';
 import type { CounterProfile } from '../foga/counter';
 import type { SupportBeamLayout } from './beams/supportBeams';
 import type { CalcLine } from './types';
+import type { Grunnlag } from './grunnlag';
 import type { WallSupport } from './wallSupports';
 import { floorOf, type Floor } from './footPlates';
 import { wallHolds } from './wallWires';
@@ -116,7 +117,8 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 /** Metres to the centimetre: a wall of 1,75 m is 1,75 (Byggeregel V1); other units to a tenth. */
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export function calcContext(sketch: Variant, rules: Rules, catalog: Catalog, standWalls: StandWallTerms, pricing: PricingData): CalcContext {
+export function calcContext(sketch: Variant, g: Grunnlag, standWalls: StandWallTerms): CalcContext {
+  const { rules, catalog, pricing } = g;
   // Byggeregel X2, X19: the stand as built, its frames on walls where the project's rules put them
   const v = asBuilt(sketch, rules);
   const idx = indexCatalog(catalog);

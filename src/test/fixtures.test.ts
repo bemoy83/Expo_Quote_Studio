@@ -17,6 +17,7 @@ import { RULES } from '../rules/rules';
 import { cutRows } from '../ui/cutList';
 import { pickRows } from '../ui/workorder/pickRows';
 import { project } from './project';
+import { STANDARD } from '../calc/grunnlag';
 
 const TEXTS = import.meta.glob<string>('./fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const FILES = Object.keys(TEXTS).sort();
@@ -41,7 +42,7 @@ describe.each(FILES.map((f) => [f.replace('./fixtures/', ''), f]))('%s', (_name,
   });
 
   describe.each(sketch.variants.map((v) => [v.name, v] as const))('variant %s', (_, v) => {
-    const res = calc(v, RULES, DEFAULT_CATALOG, standWallTerms(sketch.project));
+    const res = calc(v, STANDARD, standWallTerms(sketch.project));
     const customer = customerName(sketch.project);
 
     it('calculation (projected)', () => {

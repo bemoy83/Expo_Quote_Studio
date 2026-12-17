@@ -13,8 +13,9 @@ import type { Variant } from './types';
 import { createVariant, fillFloor } from './variant';
 import { builtModules, doorAllowed } from './walls';
 import { doorSwing, drawOpening, flipSwing, setOpening } from './doors';
+import { STANDARD } from '../calc/grunnlag';
 
-const kf = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG).keyFigures;
+const kf = (v: Variant) => calc(v, STANDARD).keyFigures;
 const ctx = placeContext(RULES, DEFAULT_CATALOG);
 
 describe('walls', () => {

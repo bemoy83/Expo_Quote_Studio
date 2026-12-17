@@ -1,7 +1,6 @@
 // Byggeregel V26, gjerde (Bjørn 8.12.2026): the lav vegg build with spans up to cc 2000, one plate across, on the 1040
 // post; its own pen under Flex and its own line; foot plates by S3 with two whole 2000 spans allowed 4 m between.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { moduleSpans } from '../domain/grid';
 import { fitFencePosts } from '../domain/fencePosts';
@@ -19,11 +18,12 @@ import { RECIPES } from '../foga/recipes';
 import { RULES, wallTop } from '../rules/rules';
 import { calc } from './calc';
 import { feilTekst } from '../ui/feilTekster';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const empty = createVariant('A', { width: 10, depth: 6, type: 'island' });
 const fence = (from: [number, number], to: [number, number], v = empty) => paintWalls(v, from, to, undefined, undefined, 'fence');
-const result = (v: typeof empty) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const result = (v: typeof empty) => calc(v, STANDARD, EXHIBITOR);
 const plates = (v: typeof empty) => result(v).wallSupports.map((f) => f.at[0]).sort((a, b) => a - b);
 
 describe('V26 gjerde', () => {

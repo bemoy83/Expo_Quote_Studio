@@ -1,15 +1,14 @@
 // Byggeregel X23, hel duk over T (Bjørn 9.12.2026): a two-sided wall split by a T on a 194 has one fabric across both
 // frames on the side away from the branch.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
 import type { Variant } from '../../domain/types';
-import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
 import { textileRows } from './production';
 import { quoteGroups } from '../quoteLines';
+import { STANDARD } from '../grunnlag';
 
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
 // A wall along y = 2 from x = 1 to 5, split at x = 3 by a branch going back to y = 4 (face A of the wall looks there)
 const tee: Variant = {

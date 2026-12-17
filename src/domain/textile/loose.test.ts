@@ -8,12 +8,12 @@ import { freeCorners, setLoose } from './cornerJoin';
 import { textilePosts } from './posts';
 import { cornerEnds, cornerGroup } from './corners';
 import { calc } from '../../calc/calc';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { settle } from '../../ui/edits';
 import { frameCouplings, loosenCorner, loosenFrame } from '../../calc/textile/loosen';
 import type { Point, Variant } from '../types';
+import { STANDARD } from '../../calc/grunnlag';
 
-const res = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const res = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const island = createVariant('A', { width: 6, depth: 5, type: 'island' });
 const draw = (v: Variant, a: Point, b: Point, at: { x: number; y: number }) => {
   const r = drawTextile(v, RULES, a, b, at, 'metre');

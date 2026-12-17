@@ -6,14 +6,14 @@ import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { pointKey } from '../../domain/grid';
 import type { FreeTextile, InnerBeam, Point, Stand, Variant } from '../../domain/types';
 import { createVariant } from '../../domain/variant';
-import { RULES } from '../../rules/rules';
 import { beamOffsets } from './beamOffsets';
 import { calc } from '../calc';
+import { STANDARD } from '../grunnlag';
 
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
 const free = (id: string, from: Point, to: Point): FreeTextile => ({ id, from, to });
 const variant = (stand: Stand, x: Partial<Variant>): Variant => ({ ...createVariant('A', stand), ...x });
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const inner = (v: Variant) => run(v).beams.segments.filter((s) => s.inner).map((s) => [s.from, s.to, s.length]);
 /** Hooks other than a støttedrager's at x = 3. */
 const hooks = (v: Variant) => run(v).hooks.filter((h) => h.at[0] !== 3).map((h) => [h.at, h.on, h.sides.length]);

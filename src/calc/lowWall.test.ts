@@ -2,7 +2,6 @@
 // bottom and the top, the counter's plate. Sold per metre on a line of its own per height, priced by the cost engine,
 // always the exhibitor's; never a stand wall.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { setFeltTop, setWallTop } from '../domain/raise';
 import { addFoil } from '../domain/decor';
@@ -18,13 +17,14 @@ import { RECIPES } from '../foga/recipes';
 import { RULES, wallTops } from '../rules/rules';
 import { calc } from './calc';
 import { feilTekst } from '../ui/feilTekster';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 // An island with one inner wall of 3 m (3 modules, 4 posts), lowered to a 1040 post
 const island = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);
 const id = island.walls.at(-1)!.id;
 const low = setWallTop(island, id, 1090);
-const lines = (v: typeof island) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).groups.flatMap((g) => g.lines);
+const lines = (v: typeof island) => calc(v, STANDARD, EXHIBITOR).groups.flatMap((g) => g.lines);
 
 describe('V23 lav vegg', () => {
   it('the heights: the raise stock lengths shorter than the standard post, on their foot', () => {
@@ -32,7 +32,7 @@ describe('V23 lav vegg', () => {
   });
 
   it('is built on 1040 posts with 92 at the bottom and the top and the counter plate 976', () => {
-    const b = bom(calc(low, RULES, DEFAULT_CATALOG, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
+    const b = bom(calc(low, STANDARD, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
     const named = (s: string) => b.lines.filter((l) => l.name.startsWith(s));
     // The two end posts stand on foot plates, picked without their foot (S2)
     expect(named('Stolpe 94, 1040 mm').map((l) => [l.name, l.qty])).toEqual([['Stolpe 94, 1040 mm, med justeringsfot', 2], ['Stolpe 94, 1040 mm, uten fot', 2]]);
@@ -80,10 +80,10 @@ describe('V23 lav vegg', () => {
 
   it('takdrager stand only on whole posts: one passes over a lav vegg, and one ending on its post makes that a whole post', () => {
     const over = { ...low, innerBeams: [{ id: 'b1', from: [2, 1] as [number, number], to: [2, 3] as [number, number] }] };
-    const segs = calc(over, RULES, DEFAULT_CATALOG, EXHIBITOR).beams.segments.filter((x) => x.from[0] === 2 && x.to[0] === 2);
+    const segs = calc(over, STANDARD, EXHIBITOR).beams.segments.filter((x) => x.from[0] === 2 && x.to[0] === 2);
     expect(segs.map((x) => x.length)).toEqual([2]);
     const onEnd = { ...low, innerBeams: [{ id: 'b1', from: [1, 0] as [number, number], to: [1, 2] as [number, number] }] };
-    expect(calc(onEnd, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 3, bare: 1 }]);
+    expect(calc(onEnd, STANDARD, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 3, bare: 1 }]);
   });
 
   it('a textile frame on it follows its height, also when the wall is raised or lowered', () => {
@@ -94,7 +94,7 @@ describe('V23 lav vegg', () => {
     expect(wallTextiles(up).find((t) => t.id === r.id)!.height).toBeUndefined();
     const down = setWallTop(up, id, 590);
     expect(wallTextiles(down).find((t) => t.id === r.id)!.height).toBe(0.59);
-    const frame = calc(down, RULES, DEFAULT_CATALOG, EXHIBITOR).production.pieces.find((p) => p.textileId === r.id)!;
+    const frame = calc(down, STANDARD, EXHIBITOR).production.pieces.find((p) => p.textileId === r.id)!;
     expect(frame.top).toBe(590);
   });
 
@@ -103,7 +103,7 @@ describe('V23 lav vegg', () => {
     const walls = one.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2);
     expect(walls.map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!)).toEqual([[1, 3, undefined], [3, 4, 1090]]);
     // The post at 3 is the standard wall's (V21): three whole posts, one low post at the end
-    expect(calc(one, RULES, DEFAULT_CATALOG, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1, bare: 1 }]);
+    expect(calc(one, STANDARD, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1, bare: 1 }]);
     const two = setFeltTop(one, walls.find((w) => w.to[0] === 3)!.id, 1, 1090);
     const after = two.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2).map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!);
     expect(after).toEqual([[1, 2, undefined], [2, 4, 1090]]);
@@ -118,7 +118,7 @@ describe('V23 lav vegg', () => {
   });
 
   it('toward the aisle under the beam frame: the beam over it holds none of its posts, so it gets foot plates (S2, S5, S6)', () => {
-    const plates = (v: typeof island) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).wallSupports.map((f) => f.at);
+    const plates = (v: typeof island) => calc(v, STANDARD, EXHIBITOR).wallSupports.map((f) => f.at);
     const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
     // Free at both ends, on the open front: as on an island
     const free = paintWalls(row, [1, 4], [5, 4], undefined, 1090);

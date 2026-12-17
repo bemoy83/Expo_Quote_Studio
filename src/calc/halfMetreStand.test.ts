@@ -2,13 +2,12 @@
 // corner, so the half metre lies toward the right and the front; a stand wall's half metre is sold by the metre, the
 // organiser's too, while an inner wall's short module stays its own product per piece (V1).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { cellsUpTo, metreLines } from '../domain/grid';
 import { createVariant } from '../domain/variant';
 import { builtModules } from '../domain/walls';
-import { RULES } from '../rules/rules';
 import { calc } from './calc';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const ORGANISER = { payer: 'arrangør', ral: '9010' } as const;
@@ -26,20 +25,20 @@ describe('Byggeregel V14: a stand of 3,5 × 2,5', () => {
   });
 
   it('V14 sells the exhibitor\'s stand walls by the metre, the half metres too', () => {
-    const r = calc(row, RULES, DEFAULT_CATALOG, EXHIBITOR);
+    const r = calc(row, STANDARD, EXHIBITOR);
     const walls = lines(r).filter((l) => l.meta?.startsWith('Standvegg'));
     expect(walls.map((l) => [l.artnr, l.qty, l.unit])).toEqual([['6120-9010', 8.5, 'lm']]);
     expect(r.keyFigures).toMatchObject({ area: 8.75, standWallLm: 8.5 });
   });
 
   it('V14 bills the organiser 8,5 lm', () => {
-    const r = calc(row, RULES, DEFAULT_CATALOG, ORGANISER);
+    const r = calc(row, STANDARD, ORGANISER);
     expect(r.organiser.lines.filter((l) => l.meta?.startsWith('Standvegg')).map((l) => [l.artnr, l.qty])).toEqual([['6120-9010', 8.5]]);
   });
 
   it('V14 keeps an inner wall\'s short module per piece (V1)', () => {
     const v = paintWalls(row, [1, 1], [2.5, 1]);
-    const inner = lines(calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR)).filter((l) => l.meta?.startsWith('Innervegg'));
+    const inner = lines(calc(v, STANDARD, EXHIBITOR)).filter((l) => l.meta?.startsWith('Innervegg'));
     expect(inner.map((l) => [l.artnr, l.qty])).toEqual([['6120-9010', 1], ['6122-9010', 1]]);
   });
 

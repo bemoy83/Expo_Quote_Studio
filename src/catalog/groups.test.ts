@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { r2 } from '../calc/referenceStands';
 import { BOM_GROUP } from '../calc/bom/engine';
-import { RULES } from '../rules/rules';
 import { DEFAULT_CATALOG } from './defaultCatalog';
 import { FALLBACK_SUBGROUP, groupItems, isSubgroup, mainGroupOf, PRODUCT_GROUPS, subgroupByName } from './groups';
+import { STANDARD } from '../calc/grunnlag';
 
 describe('product grouping', () => {
   it('every catalog product and every Foga part points to a subgroup in the tree', () => {
@@ -44,7 +44,7 @@ describe('product grouping', () => {
   });
 
   it('the calc groups R2 in tree order: walls, then textile under Profilering', () => {
-    const res = calc(r2(), RULES, DEFAULT_CATALOG);
+    const res = calc(r2(), STANDARD);
     expect(res.groups.map((g) => g.name)).toEqual(['Vegger og bakrom', 'Profilering']);
     expect(res.groups.flatMap((g) => g.lines).every((l) => isSubgroup(l.group))).toBe(true);
   });

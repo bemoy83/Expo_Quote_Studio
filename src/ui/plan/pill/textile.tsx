@@ -18,7 +18,7 @@ import { loosenCounterTextile } from '../../../domain/textile/onCounter'
 import { wallTextiles } from '../../../domain/textile/mounts'
 import type { Variant } from '../../../domain/types'
 import { DEFAULT_STAND_WALLS } from '../../../domain/variant'
-import { catalog, pricing, rules } from '../../env'
+import { grunnlag, rules } from '../../env'
 import { fmt, mm, signed } from '../../format'
 import { QBtn, Sep, TextileSteps } from '../quick/parts'
 import type { ChosenOf } from '../selection'
@@ -143,7 +143,7 @@ function StandardLengths({ p, frame }: { p: PillActions; frame: BuiltFrame }) {
   const { v } = p
   const choices = useMemo(() => {
     const min = rules.textile.minLength * 1000
-    const sum = (x: Variant) => calc(x, rules, catalog, DEFAULT_STAND_WALLS, pricing).sum
+    const sum = (x: Variant) => calc(x, grunnlag, DEFAULT_STAND_WALLS).sum
     const now = standardChoices(frame, min, textileFrameOf(rules.textile.inFrame)).length ? sum(v) : 0
     return standardChoices(frame, min, textileFrameOf(rules.textile.inFrame)).flatMap((L) => {
       const next = toLength(v, frame, L)

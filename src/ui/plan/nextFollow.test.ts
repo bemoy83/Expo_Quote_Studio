@@ -7,11 +7,12 @@ import type { Variant } from '../../domain/types';
 import { createVariant } from '../../domain/variant';
 import { builtModules } from '../../domain/walls';
 import { editResult } from '../edits';
-import { catalog, place, rules } from '../env';
+import { grunnlag, place, rules } from '../env';
+import { withRules } from '../../calc/grunnlag';
 import type { PlanState } from './nextArea';
 import { followHint, textileFollows } from './nextFollow';
 
-const state = (v: Variant, r = rules): PlanState => ({ v, res: calc(v, r, catalog), mods: builtModules(v), bad: conflicts(v, place) });
+const state = (v: Variant, r = rules): PlanState => ({ v, res: calc(v, withRules(grunnlag, r)), mods: builtModules(v), bad: conflicts(v, place) });
 /** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
 const AIR10 = { ...rules, textile: { ...rules.textile, inFrame: { ...rules.textile.inFrame, air: 10 } } };
 const corner = (): Variant => {

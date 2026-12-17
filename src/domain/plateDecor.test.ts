@@ -1,7 +1,7 @@
 import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
-import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
+import { DOOR } from '../catalog/defaultCatalog';
 import { RULES } from '../rules/rules';
 import { eraseWalls, moveWall, paintWalls, setWallPlate } from './edit';
 import { moduleKey } from './grid';
@@ -13,6 +13,7 @@ import { stretchWall } from './wallEnds';
 import type { Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
+import { STANDARD } from '../calc/grunnlag';
 
 const BLACK = '9005';
 const plateAt = (v: Variant, key: string) => builtModules(v).find((m) => m.key === key)?.plate;
@@ -37,7 +38,7 @@ describe('colour per plate', () => {
 
   it('counts plates per colour in the calc', () => {
     const v = colour(paintWalls(island(), [1, 2], [4, 2]), [moduleKey([2, 2], [3, 2])]);
-    const groups = JSON.stringify(calc(v, RULES, DEFAULT_CATALOG).groups);
+    const groups = JSON.stringify(calc(v, STANDARD).groups);
     expect(groups).toContain(BLACK);
     expect(groups).toContain(v.defaultPlate);
   });

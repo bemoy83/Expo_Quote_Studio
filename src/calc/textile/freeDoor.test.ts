@@ -1,6 +1,5 @@
 // Byggeregel X21/X23: a textile door standing on its own, its walls drawn to it later (Bjørn 6.12.2026: any order).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
 import { flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorFloor, textileDoors } from '../../domain/textile/door';
 import { addFreeTextile } from '../../domain/textile/free';
@@ -9,8 +8,9 @@ import { doorSide } from '../../domain/textile/door';
 import type { Variant } from '../../domain/types';
 import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
+import { STANDARD } from '../grunnlag';
 
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
 
 function put(v: Variant, x: number, y: number, aim?: [number, number]) {

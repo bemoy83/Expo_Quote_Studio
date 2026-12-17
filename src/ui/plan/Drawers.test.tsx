@@ -3,19 +3,17 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { calc } from '../../calc/calc'
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog'
-import { DEFAULT_PRICING } from '../../pricing/data'
-import { RULES } from '../../rules/rules'
 import { example } from '../../test/examples'
 import type { PlanSelection } from './selection'
 import { Drawers } from './Drawers'
+import { STANDARD } from '../../calc/grunnlag'
 
 const draw = (id: string, selection: (v: ReturnType<ReturnType<typeof example>['v']>) => PlanSelection) => {
   const e = example(id)
   const v = e.v()
   const onSelect = vi.fn()
   const r = render(
-    <Drawers v={v} res={calc(v, RULES, DEFAULT_CATALOG, e.terms, DEFAULT_PRICING)} view="plan" selection={selection(v)} onSelect={onSelect} onEdit={vi.fn()} onCheckpoint={vi.fn()} onToast={vi.fn()} motifs={[]} onUpload={vi.fn()} />,
+    <Drawers v={v} res={calc(v, STANDARD, e.terms)} view="plan" selection={selection(v)} onSelect={onSelect} onEdit={vi.fn()} onCheckpoint={vi.fn()} onToast={vi.fn()} motifs={[]} onUpload={vi.fn()} />,
   )
   return { ...r, onSelect }
 }

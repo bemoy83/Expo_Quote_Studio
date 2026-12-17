@@ -1,20 +1,19 @@
 // Disker og podier in the kalkyle and on the picking list (Byggeregel K13).
 // Checks Byggeregel K9 (docs/byggeregler.md).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { createVariant } from '../domain/variant';
 import type { CounterSection, PlacedObject } from '../domain/types';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
-import { RULES } from '../rules/rules';
 import { pickRows } from '../ui/workorder/pickRows';
 import { calc } from './calc';
 import { podiumUses } from './lines/objects';
+import { STANDARD } from './grunnlag';
 
 const sec = (x0: number, x1: number, z0: number, z1: number): CounterSection => ({ x: [x0, x1], z: [z0, z1], h: 1000 });
 const counter: PlacedObject = { kind: 'podium' as const, id: 'i1', product: '6571', x: 1, y: 1, rot: 0, sections: [sec(-750, 250, -250, 250), sec(250, 750, -250, 250)] };
 const podium: PlacedObject = { kind: 'podium' as const, id: 'i2', product: '6572', x: 3, y: 1.5, rot: 0, ral: '3002', sections: [sec(-500, 500, -500, 500)] };
 const v = { ...createVariant('A', { width: 5, depth: 3, type: 'row' }), objects: [counter, podium] };
-const res = calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const res = calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const lines = res.groups.flatMap((g) => g.lines).filter((l) => l.artnr === '6571' || l.artnr === '6572');
 
 describe('Disker og podier (Byggeregel K13)', () => {
@@ -31,7 +30,7 @@ describe('Disker og podier (Byggeregel K13)', () => {
     const ids = podiumUses(podium).map((u) => u.id);
     expect(ids).toContain(ITEM.counterBoard(976, 976));
     for (const id of ids) expect(DEFAULT_PRICING.items.get(id), id).toBeDefined();
-    const white = calc({ ...v, objects: [{ ...podium, ral: undefined }] }, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const white = calc({ ...v, objects: [{ ...podium, ral: undefined }] }, STANDARD, { payer: 'utstiller', ral: '9010' });
     expect(white.groups.flatMap((g) => g.lines).find((l) => l.artnr === '6572')!.price).toBe(lines[1].price);
   });
 
@@ -47,7 +46,7 @@ describe('Disker og podier (Byggeregel K13)', () => {
     const door = { ...podium, sections: [{ ...sec(-500, 500, -500, 500), sides: { 'z+': { lights: ['door' as const] } } }] };
     expect(Object.fromEntries(podiumUses(door).map((u) => [u.id, u.qty]))[ITEM.counterDoor]).toBe(1);
     expect(DEFAULT_PRICING.items.get(ITEM.counterDoor)).toBeDefined();
-    const r = calc({ ...v, objects: [door] }, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const r = calc({ ...v, objects: [door] }, STANDARD, { payer: 'utstiller', ral: '9010' });
     expect(r.groups.flatMap((g) => g.lines).find((l) => l.artnr === '6572')!.meta).toBe('bygget på stedet 1020 × 1020 × 1040 mm · 1 skyvedør · RAL 3002');
   });
 
@@ -55,7 +54,7 @@ describe('Disker og podier (Byggeregel K13)', () => {
     const shelf = { ...podium, sections: [sec(-500, 500, -500, 500), sec(500, 1000, -500, 500)].map((s) => ({ ...s, shelves: [500] })) };
     expect(Object.fromEntries(podiumUses(shelf).map((u) => [u.id, u.qty]))[ITEM.counterShelf]).toBe(2);
     expect(DEFAULT_PRICING.items.get(ITEM.counterShelf)).toBeDefined();
-    const r = calc({ ...v, objects: [shelf] }, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const r = calc({ ...v, objects: [shelf] }, STANDARD, { payer: 'utstiller', ral: '9010' });
     expect(r.groups.flatMap((g) => g.lines).find((l) => l.artnr === '6572')!.meta).toContain('· 2 hyller ·');
   });
 

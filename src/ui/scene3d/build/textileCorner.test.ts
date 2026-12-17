@@ -4,7 +4,6 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { calc } from '../../../calc/calc'
 import { cornerPosts } from '../../../calc/textile/free'
-import { DEFAULT_CATALOG } from '../../../catalog/defaultCatalog'
 import { rooms } from '../../../domain/areas'
 import { moveRoom } from '../../../domain/roomSides'
 import { placeTextileDoor, textileDoorEnd } from '../../../domain/textile/door'
@@ -16,6 +15,7 @@ import { RULES } from '../../../rules/rules'
 import { fullHeight } from '../../../calc/textile/common'
 import { settle } from '../../edits'
 import { build } from '../build'
+import { STANDARD } from '../../../calc/grunnlag'
 
 function bakrom(): Variant {
   let v = withOnWall(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), [
@@ -35,7 +35,7 @@ function bakrom(): Variant {
 describe('92LTX in 3D', () => {
   it('a bakrom moved out along the back wall: one 92LTX in its outer corner, where the calc has it', () => {
     const v = settle(moveRoom(bakrom(), RULES, 'r1', 2, 0)!, () => 0)
-    const res = calc(v, RULES, DEFAULT_CATALOG)
+    const res = calc(v, STANDARD)
     const meshes: THREE.Mesh[] = []
     const g = build(v, res)
     g.updateMatrixWorld(true)

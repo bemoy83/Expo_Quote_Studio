@@ -1,7 +1,6 @@
 // Standard counters in Disker og podier (Byggeregel K22): 6560 built as the counter in stock, and the stock product
 // while it is exactly that.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { calc } from '../calc/calc';
 import { profileMetres } from '../foga/counter';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
@@ -16,10 +15,11 @@ import { removeObjects } from './objects';
 const isStock6560 = (s: CounterSection[]) => stockOf(s)?.artnr === '6560';
 import type { CounterSection, PlacedObject, Podium, Variant } from './types';
 import { createVariant } from './variant';
+import { STANDARD } from '../calc/grunnlag';
 
 const stock = (): PlacedObject => ({ kind: 'podium' as const, id: 'i1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() });
 const vOf = (...objects: PlacedObject[]): Variant => ({ ...createVariant('A', { width: 5, depth: 3, type: 'row' }), objects });
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const linesOf = (v: Variant) => run(v).groups.flatMap((g) => g.lines);
 const sectionsOf = (v: Variant) => v.objects[0].sections!;
 

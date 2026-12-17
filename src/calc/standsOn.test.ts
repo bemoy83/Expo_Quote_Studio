@@ -1,20 +1,18 @@
 // What the counters stand among (calc/standsOn.ts, Byggeregel K10, K23, K24, F2).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { counterTextiles } from '../domain/textile/mounts';
 import { DEFAULT_STAND_WALLS } from '../domain/variant';
-import { DEFAULT_PRICING } from '../pricing/data';
-import { RULES } from '../rules/rules';
 import { example } from '../test/examples';
 import { calcContext } from './context';
 import { standsOn } from './standsOn';
+import { STANDARD } from './grunnlag';
 
-const on = (v: Parameters<typeof standsOn>[0]) => standsOn(v, RULES, DEFAULT_CATALOG, DEFAULT_PRICING);
+const on = (v: Parameters<typeof standsOn>[0]) => standsOn(v, STANDARD);
 
 describe('standsOn', () => {
   it('the posts, foot plates and floor of the stand without its furniture, as the calc builds them', () => {
     const v = example('E1').v();
-    const c = calcContext({ ...v, objects: [] }, RULES, DEFAULT_CATALOG, DEFAULT_STAND_WALLS, DEFAULT_PRICING);
+    const c = calcContext({ ...v, objects: [] }, STANDARD, DEFAULT_STAND_WALLS);
     expect(on(v)).toEqual({ posts: [...c.allPosts.values()], plates: c.plates, floor: c.floor });
   });
 
@@ -22,7 +20,7 @@ describe('standsOn', () => {
     const v = example('E3c').v();
     expect(counterTextiles(v)).toHaveLength(1);
     const without = { ...v, objects: [], textiles: v.textiles.filter((t) => !counterTextiles(v).includes(t)) };
-    const c = calcContext(without, RULES, DEFAULT_CATALOG, DEFAULT_STAND_WALLS, DEFAULT_PRICING);
+    const c = calcContext(without, STANDARD, DEFAULT_STAND_WALLS);
     expect(on(v).plates).toEqual(c.plates);
   });
 

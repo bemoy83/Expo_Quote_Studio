@@ -1,6 +1,5 @@
 // Byggeregler S9, S10 (Bjørn 27.11.2026): ceiling wires on raised walls, by the foot plates' rule, instead of plates.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { paintWalls } from '../domain/edit';
 import { addRoom } from '../domain/rooms';
 import type { Variant } from '../domain/types';
@@ -10,10 +9,11 @@ import { bomSizes } from './bom/fromVariant';
 import { RECIPES } from '../foga/recipes';
 import { RULES } from '../rules/rules';
 import { calc } from './calc';
+import { STANDARD } from './grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const raise = (v: Variant, ids: string[], len: number): Variant => ({ ...v, walls: v.walls.map((w) => (ids.includes(w.id) ? { ...w, top: 2540 + len } : w)) });
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR);
+const run = (v: Variant) => calc(v, STANDARD, EXHIBITOR);
 const wireLine = (v: Variant) => run(v).groups.flatMap((g) => g.lines).find((l) => l.artnr === '4300');
 
 // An island without takdrager, an inner wall of 3 m

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { calc } from '../../calc/calc';
 import { textileFootprints } from '../../calc/beams/beamLift';
 import { RULES } from '../../rules/rules';
@@ -9,6 +8,7 @@ import { createVariant } from '../variant';
 import { placeTextileDoor, setTextileDoorHeight, textileDoorHeight } from './door';
 import { setTextileSize } from './edit';
 import { doorFaceOf, updateDoorFace } from './doorDecor';
+import { STANDARD } from '../../calc/grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
@@ -18,7 +18,7 @@ const door = (height?: number): Variant => {
   if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
-const built = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).production;
+const built = (v: Variant) => calc(v, STANDARD, EXHIBITOR).production;
 
 describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () => {
   it('takes the height of the wall it is put in, then keeps its own', () => {

@@ -8,16 +8,16 @@ import { placeTextileDoor, textileDoors } from './door';
 import { textilePosts } from './posts';
 import { freeCorners, setLoose } from './cornerJoin';
 import { calc } from '../../calc/calc';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { settle } from '../../ui/edits';
 import type { Point, Variant } from '../types';
+import { STANDARD } from '../../calc/grunnlag';
 
 const draw = (v: Variant, a: Point, b: Point, at: { x: number; y: number }) => {
   const r = drawTextile(v, RULES, a, b, at, 'metre');
   if ('error' in r) throw new Error(r.error.kode);
   return settle(r.v, () => 0);
 };
-const res = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const res = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const corner = () => createVariant('A', { width: 4, depth: 3, type: 'corner' });
 /** A frame on the whole left stand wall, and a textile wall drawn to its middle at 1 m. */
 const tee = () => draw(draw(corner(), [0, 3], [0, 0], { x: 0.05, y: 3 }), [0, 1], [1, 1], { x: 0, y: 1 });

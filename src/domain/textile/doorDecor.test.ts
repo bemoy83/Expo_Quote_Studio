@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { calc } from '../../calc/calc';
 import { RULES } from '../../rules/rules';
 import type { Variant } from '../types';
 import { createVariant } from '../variant';
 import { placeTextileDoor, textileDoors } from './door';
 import { doorFaceAt, doorFaceOf, updateDoorFace, wholeDoorFace } from './doorDecor';
+import { STANDARD } from '../../calc/grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const base = createVariant('A', { width: 10, depth: 8, type: 'island' });
@@ -15,7 +15,7 @@ const door = (): Variant => {
   if ('error' in r) throw new Error(r.error.kode);
   return r.v;
 };
-const faces = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, EXHIBITOR).production.doors[0].faces.map((f) => [f.pos, f.fill, f.motif]);
+const faces = (v: Variant) => calc(v, STANDARD, EXHIBITOR).production.doors[0].faces.map((f) => [f.pos, f.fill, f.motif]);
 
 describe('Byggeregel X21: duk på tekstildøren, hele døren eller én flate', () => {
   it('takes the wall’s sides when set, leaf and header alike', () => {

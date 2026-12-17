@@ -5,13 +5,13 @@ import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import type { InnerBeam, Point, Stand, Variant } from '../../domain/types';
 import { createVariant } from '../../domain/variant';
 import { standardBeamsOn, withStandardBeams } from '../../domain/walls';
-import { RULES } from '../../rules/rules';
 import { calc } from '../calc';
 import { supportBeamPoints } from './supportBeams';
+import { STANDARD } from '../grunnlag';
 
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const ORGANISER = { payer: 'arrangør', ral: '9010' } as const;
-const run = (v: Variant, terms: typeof EXHIBITOR | typeof ORGANISER = EXHIBITOR) => calc(v, RULES, DEFAULT_CATALOG, terms);
+const run = (v: Variant, terms: typeof EXHIBITOR | typeof ORGANISER = EXHIBITOR) => calc(v, STANDARD, terms);
 const withWall = (v: Variant, from: Point, to: Point, id = 'iw'): Variant => ({ ...v, walls: [...v.walls, { id, from, to }] });
 const supports = (v: Variant) =>
   run(v)

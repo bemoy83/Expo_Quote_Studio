@@ -1,6 +1,5 @@
 // Byggeregel X23: the 194 post where textile walls meet without a 92LTX (Bjørn 6.12.2026).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../catalog/defaultCatalog';
 import { createVariant } from '../../domain/variant';
 import { placeTextileDoor, textileDoorEnd, textileDoorGap, textileDoors } from '../../domain/textile/door';
 import { cornerEnds } from '../../domain/textile/corners';
@@ -11,8 +10,9 @@ import { RULES } from '../../rules/rules';
 import { addFreeTextile } from '../../domain/textile/free';
 import { removeTextile } from '../../domain/textile/edit';
 import { calc } from '../calc';
+import { STANDARD, withRules } from '../grunnlag';
 
-const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
 // An L: front along y = 2 to the corner (4, 2), side going back
 const ell: Variant = { ...base, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
@@ -38,7 +38,7 @@ describe('Byggeregel X23: stolpe 194', () => {
   });
   it('X7: the 92LTX is as tall as the frames it joins with the project wall height for textile, not the default (bug 17.12.2026)', () => {
     const low = { ...RULES, textile: { ...RULES.textile, inFrame: { ...RULES.textile.inFrame, wallH: 2300 } } };
-    const at = (r: typeof RULES) => calc(ell, r, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production;
+    const at = (r: typeof RULES) => calc(ell, withRules(STANDARD, r), { payer: 'utstiller', ral: '9010' }).production;
     const std = at(RULES);
     const lower = at(low);
     // Both frames as much lower as the wall, and the corner post with them (cut on its end caps, postPieces)

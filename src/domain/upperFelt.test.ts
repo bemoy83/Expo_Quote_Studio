@@ -6,7 +6,6 @@ import { bom } from '../calc/bom/engine';
 import { bomSizes } from '../calc/bom/fromVariant';
 import { RECIPES } from '../foga/recipes';
 import { calc } from '../calc/calc';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { RULES } from '../rules/rules';
 import { paintWalls } from './edit';
 import { upperLocal, wallModules } from './grid';
@@ -19,6 +18,7 @@ import { addFoil, dropMotif, fitDecor, foilFelt } from './decor';
 import { hiddenPlates, printPlate, printWall } from './print';
 import { foilAreas } from '../calc/lines/decor';
 import { builtModules } from './walls';
+import { STANDARD } from '../calc/grunnlag';
 
 const island = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);
 const wall = island.walls[island.walls.length - 1]!;
@@ -77,9 +77,9 @@ describe('V20 the upper felt as a plate of its own', () => {
 
   it('is picked in its own colour, at the same cost as any RAL', () => {
     const v = paintUpper(raised, wall.id, 1, 1, keys[1]!, '5015');
-    const plates = (x: Variant) => bom(calc(x, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).foga, RECIPES, bomSizes(RULES)).lines.filter((l) => (l.detail ?? '').includes('øvre felt'));
+    const plates = (x: Variant) => bom(calc(x, STANDARD, { payer: 'utstiller', ral: '9010' }).foga, RECIPES, bomSizes(RULES)).lines.filter((l) => (l.detail ?? '').includes('øvre felt'));
     expect(plates(v).map((l) => [l.ral, l.qty])).toEqual(expect.arrayContaining([['5015', 1], [raised.defaultPlate, 2]]));
-    const cost = (x: Variant) => calc(x, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).sum;
+    const cost = (x: Variant) => calc(x, STANDARD, { payer: 'utstiller', ral: '9010' }).sum;
     expect(cost(v)).toBe(cost(raised));
   });
 });

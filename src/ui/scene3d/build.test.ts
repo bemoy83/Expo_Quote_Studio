@@ -7,7 +7,7 @@ import { setOpeningProduct } from '../../domain/doors'
 import { addObject } from '../../domain/objects'
 import { fillFloor } from '../../domain/variant'
 import { builtModules } from '../../domain/walls'
-import { catalog, place, rules } from '../env'
+import { grunnlag, place } from '../env'
 import { build, type Tag } from './build'
 import { wallTextiles } from '../../domain/textile/mounts'
 
@@ -21,7 +21,7 @@ const meshes = (g: THREE.Object3D) => {
 
 describe('3D scene from the model', () => {
   const v = addObject(fillFloor(r2(), '5903'), place, '5276', 4, 2.7)!
-  const res = calc(v, rules, catalog)
+  const res = calc(v, grunnlag)
   const g = build(v, res)
   const all = meshes(g)
   const layer = (l: Tag['layer']) => all.filter((o) => (o.userData as Tag).layer === l)
@@ -83,7 +83,7 @@ describe('3D scene from the model', () => {
     expect(named(all, 'foga-92')).toHaveLength(mods)
     // A curtain instead: no leaf, and the header's bottom rail is a 92 for the glider
     const cv = setOpeningProduct(v, openingsOf(v)[0].id, '6131')
-    const c = meshes(build(cv, calc(cv, rules, catalog)))
+    const c = meshes(build(cv, calc(cv, grunnlag)))
     expect(named(c, 'foga-292').filter((o) => (o.userData as Tag).layer === 'openings')).toHaveLength(0)
     expect(named(c, 'foga-91-flip')).toHaveLength(mods - 1)
     expect(named(c, 'foga-92')).toHaveLength(mods + 1)
@@ -93,7 +93,7 @@ describe('3D scene from the model', () => {
 describe('drawn takdrager in 3D (Byggeregel T8)', () => {
   it('each of its lengths is picked as the beam, the standard ones are not', () => {
     const v = { ...r2(), innerBeams: [{ id: 'td1', from: [1, 1] as [number, number], to: [3.5, 1] as [number, number] }] }
-    const res = calc(v, rules, catalog)
+    const res = calc(v, grunnlag)
     const beams = meshes(build(v, res)).filter((o) => (o as THREE.Mesh).geometry?.name === 'foga-292')
     const picked = beams.filter((o) => (o.userData as Tag).pick?.beamId === 'td1')
     // Its pieces as built: the half metre at the end its own 292, joined on with a standing 92 (T18)

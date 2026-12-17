@@ -5,16 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { quoteGroups } from '../calc/quoteLines';
 import type { CalcResult } from '../calc/types';
-import { DEFAULT_CATALOG } from '../catalog/defaultCatalog';
 import { DEFAULT_PRICING } from '../pricing/data';
 import { dgTarget, orderDrag } from '../pricing/target';
-import { RULES } from '../rules/rules';
 import { pickRows } from '../ui/workorder/pickRows';
 import { EXAMPLES, example, type Example } from './examples';
+import { STANDARD } from '../calc/grunnlag';
 
 const NOT_BUILT = Object.values(import.meta.glob<string>('../../docs/ikke-bygget.md', { query: '?raw', import: 'default', eager: true }))[0];
 
-const run = (e: Example): CalcResult => calc(e.v(), RULES, DEFAULT_CATALOG, e.terms, DEFAULT_PRICING);
+const run = (e: Example): CalcResult => calc(e.v(), STANDARD, e.terms);
 const res = new Map<string, CalcResult>();
 /** The calc of reference stand `id`, run once. */
 const of = (id: string) => {

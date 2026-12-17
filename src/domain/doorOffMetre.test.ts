@@ -1,6 +1,6 @@
 import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG, DOOR } from '../catalog/defaultCatalog';
+import { DOOR } from '../catalog/defaultCatalog';
 import { calc } from '../calc/calc';
 import { RULES } from '../rules/rules';
 import { moveOpeningAlong, placeOpening, removeOpening, setOpening } from './doors';
@@ -10,6 +10,7 @@ import { fitBreaks } from './replaceWalls';
 import { addRoom, RECT_SIDE } from './rooms';
 import { moveRoomSides } from './roomSides';
 import { createVariant } from './variant';
+import { STANDARD } from '../calc/grunnlag';
 
 const row = () => createVariant('A', { width: 6, depth: 4, type: 'row' });
 
@@ -57,7 +58,7 @@ describe('a door off the whole metres (Byggeregel D8)', () => {
 
   it('the short modules beside the door are priced by their own products (6121–6123)', () => {
     const { v, id } = innerWithDoor();
-    const lines = calc(moveOpeningAlong(v, id, 1.25), RULES, DEFAULT_CATALOG).groups.flatMap((g) => g.lines);
+    const lines = calc(moveOpeningAlong(v, id, 1.25), STANDARD).groups.flatMap((g) => g.lines);
     const ids = lines.map((l) => l.artnr ?? '');
     expect(ids.some((a) => a.startsWith('6123'))).toBe(true);
     expect(ids.some((a) => a.startsWith('6121'))).toBe(true);

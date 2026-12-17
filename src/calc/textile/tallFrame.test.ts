@@ -16,6 +16,7 @@ import { addFreeTextile } from '../../domain/textile/free';
 import { setTextileSize } from '../../domain/textile/edit';
 import { settleCorners, withOnWall } from '../../domain/textile/mounts';
 import type { Point, Variant } from '../../domain/types';
+import { STANDARD } from '../grunnlag';
 
 const S = RULES.textile.inFrame;
 /** A row stand with one textile on its back wall, t1. */
@@ -57,7 +58,7 @@ describe('X14 a tall textile on a wall', () => {
   it('cost rule 6: a frame reaching over the height limit takes the lift and the extra time up there', () => {
     const v0 = onWall();
     const tall = updateTextile(v0.v, RULES, 't1', { height: 3.54 });
-    const line = (v: typeof tall) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).groups.flatMap((g) => g.lines).find((l) => l.name.includes('mm, på vegg'))!;
+    const line = (v: typeof tall) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' }).groups.flatMap((g) => g.lines).find((l) => l.name.includes('mm, på vegg'))!;
     expect(line(tall).top).toBe(3540);
     expect(line(v0.v).top).toBeUndefined();
   });
@@ -65,7 +66,7 @@ describe('X14 a tall textile on a wall', () => {
   it('cost rule 6: the textile on a tall frame is worked from the lift too, the most of the work up there', () => {
     const v0 = onWall();
     const tall = updateTextile(v0.v, RULES, 't1', { height: 3.54 });
-    const res = (v: typeof tall) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const res = (v: typeof tall) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
     const fabric = (v: typeof tall) => res(v).groups.flatMap((g) => g.lines).find((l) => l.artnr === DEFAULT_CATALOG.system.textileFill.print)!;
     expect(fabric(tall).top).toBe(3540);
     expect(fabric(v0.v).top).toBeUndefined();
@@ -82,7 +83,7 @@ describe('X14 a tall textile on a wall', () => {
   it('over its wall top a frame hangs from the ceiling: wires by the foot plate rule, through-eyebolt in the top rail', () => {
     const v0 = onWall();
     const tall = updateTextile(v0.v, RULES, 't1', { height: 3.04 });
-    const res = calc(tall, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+    const res = calc(tall, STANDARD, { payer: 'utstiller', ral: '9010' });
     const piece = res.production.pieces[0];
     // 6 m wide, free at both ends: the ends and one between, no more than 3 m apart (S3)
     expect(piece.wires).toBe(3);
@@ -91,9 +92,9 @@ describe('X14 a tall textile on a wall', () => {
     expect(res.bom.lines.find((l) => l.name === 'Gjennomgående øyebolt')!.qty).toBe(3);
     // Inside a wall raised past it, the wall holds it
     const raised = { ...tall, walls: tall.walls.map((w) => (w.id === 'side-back' ? { ...w, top: 3080 } : w)) };
-    expect(calc(raised, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBeUndefined();
+    expect(calc(raised, STANDARD, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBeUndefined();
     // Lowered again, the wires are back (Bjørn 28.11.2026)
-    expect(calc(setWallTop(raised, 'side-back', undefined), RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBe(3);
+    expect(calc(setWallTop(raised, 'side-back', undefined), STANDARD, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBe(3);
   });
 
   it('where the wires hang: along the frame (3D) and along its wall (plan and elevation)', () => {
@@ -115,7 +116,7 @@ describe('X18 a tall textile wall on foot plates', () => {
     if ('error' in r) throw new Error(r.error.kode);
     return r;
   };
-  const run = (v: Variant) => calc(v, RULES, DEFAULT_CATALOG, { payer: 'utstiller', ral: '9010' });
+  const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 
   it('is built to its own height, its uprights spliced like one on a wall, and hangs in wires by the foot plate rule', () => {
     const r = draw(island(), [1, 2], [7, 2]);
