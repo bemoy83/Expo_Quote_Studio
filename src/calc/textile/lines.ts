@@ -41,7 +41,9 @@ type Face = { W: number; H: number; pw: number; ph: number; fill: TextileFill };
  * Textile of one frame size per m² of visible face, by fill. Printed and white: the textile incl. bleed; all: pressed in along the whole
  * perimeter. The customer's own textile is only mounted.
  */
-function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine['quote'] = quoteOf(size, false)): CalcLine[] {
+function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine['quote'] = quoteOf(size, false), top = Math.max(0, ...faces.map((f) => f.H))): CalcLine[] {
+  // Cost rule 6, Byggeregel X14: the textile on a tall frame is put up from the lift like the frame, the most of its work
+  const high = needsLift(top, c.pricing.height);
   return (['print', 'white', 'reuse'] as const).map((fill) => {
     const fs = faces.filter((f) => f.fill === fill);
     const uses: Use[] = [
@@ -49,7 +51,8 @@ function textileLines(c: CalcContext, faces: Face[], size: Size, quote: CalcLine
       { id: ITEM.textileEdge, qty: fs.reduce((a, f) => a + (2 * (f.W + f.H)) / 1000, 0) },
     ];
     const meta = `${count(fs.length, 'duk', 'duker')} · ${size.name}`;
-    return c.line(c.sys.textileFill[fill], fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0), { ...c.built, meta, quote }, uses);
+    const line = c.line(c.sys.textileFill[fill], fs.reduce((a, f) => a + (f.W * f.H) / 1e6, 0), { ...c.built, meta, quote }, atHeight(c, uses, top));
+    return high ? { ...line, top } : line;
   });
 }
 
@@ -158,7 +161,7 @@ export function textileWallLines(c: CalcContext): CalcLine[] {
   for (const d of c.prod.doors) doors.set(String(d.top), [...(doors.get(String(d.top)) ?? []), ...d.faces]);
   return [
     ...[...bySize.values()].flatMap(({ size, faces }) => textileLines(c, faces, size)),
-    ...[...doors].flatMap(([top, faces]) => textileLines(c, faces, { name: `dør ${top}` }, doorQuote(c, Number(top), false))),
+    ...[...doors].flatMap(([top, faces]) => textileLines(c, faces, { name: `dør ${top}` }, doorQuote(c, Number(top), false), Number(top))),
   ];
 }
 

@@ -762,7 +762,8 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   3540, 4040 og 4540 (X9); en ramme på 3040 mot en vegg hevet til 3080 står 40 under toppen. En stående 43TX lengre
   enn lengste stykke (5000) skjøtes som en skinne (X9), med 609 inni og ikke noe mer (stagene ved en skinneskjøt
   gjelder skinnene). En 92LTX i et høyt hjørne har lengdene til 43TX minus endelokkene og skjøtes butt mot butt (X7).
-  Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`).
+  Når rammen når over høydegrensen, går montering og demontering med lift (kostregel 6, `CalcLine.top`), både rammen og duken
+  på den: duken er det meste av arbeidet der oppe (17.12.2026).
   *Høydegrepet* (Bjørn 29.11.2026, med Disker og podier som mønster): en valgt tekstilvegg, på vegg og på fotplater, har
   et grep med høyden på midten av toppen, i skuffens tegning og i 3D. Det dras opp og ned alltid i 500 på
   standardhøydene (2540, 3040, 3540 … 5040, Bjørn 5.12.2026), og med Fri eller Alt i 10 mm,
