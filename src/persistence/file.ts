@@ -6,6 +6,7 @@ import type { Discount, Motif, Project, Variant } from '../domain/types';
 import { createProject, createVariant } from '../domain/variant';
 import { migrate, MIN_VERSION } from './migrations';
 import { isObject, ownMotifs, variantError } from './guards';
+import { feil, type Feil } from '../domain/result';
 
 export const FORMAT = 'standskisse';
 export const VERSION = 12;
@@ -34,7 +35,7 @@ export function newSketch(): Sketch {
 }
 
 /** A sketch read, with the names of own motifs that were left out because their image could not be used. */
-export type ParseResult = { ok: true; sketch: Sketch; dropped?: string[] } | { ok: false; error: string };
+export type ParseResult = { ok: true; sketch: Sketch; dropped?: string[] } | { ok: false; error: Feil };
 
 export function serialize(s: Sketch): string {
   const file: SketchFile = { format: FORMAT, versjon: VERSION, prosjekt: s.project, varianter: s.variants, egneMotiver: s.motifs };
@@ -46,23 +47,23 @@ export function parse(text: string): ParseResult {
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'Filen er ikke gyldig JSON.' };
+    return { ok: false, error: feil('fil-ikke-json') };
   }
-  if (!isObject(data) || data.format !== FORMAT) return { ok: false, error: 'Filen er ikke en standskisse.' };
+  if (!isObject(data) || data.format !== FORMAT) return { ok: false, error: feil('fil-ikke-standskisse') };
   const v = data.versjon;
-  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) return { ok: false, error: 'Filen mangler gyldig versjon.' };
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) return { ok: false, error: feil('fil-mangler-versjon') };
   if (v > VERSION) {
-    return { ok: false, error: `Filen er laget i en nyere versjon (${v}) enn denne appen støtter (${VERSION}). Oppdater appen.` };
+    return { ok: false, error: feil('fil-nyere', { versjon: v, støttet: VERSION }) };
   }
-  if (v < MIN_VERSION) return { ok: false, error: `Filen er laget i en eldre versjon (${v}) som appen ikke lenger åpner.` };
+  if (v < MIN_VERSION) return { ok: false, error: feil('fil-for-gammel', { versjon: v }) };
   const project = data.prosjekt;
   const variants = data.varianter;
   const motifs = data.egneMotiver ?? [];
-  if (!isObject(project) || !Array.isArray(project.fields)) return { ok: false, error: 'Prosjektinfo mangler i filen.' };
+  if (!isObject(project) || !Array.isArray(project.fields)) return { ok: false, error: feil('fil-mangler-prosjekt') };
   if (!Array.isArray(variants) || variants.length === 0 || variants.length > 4 || !variants.every(isObject)) {
-    return { ok: false, error: 'Filen har ingen gyldige varianter.' };
+    return { ok: false, error: feil('fil-ingen-varianter') };
   }
-  if (!Array.isArray(motifs)) return { ok: false, error: 'Egne motiver er ugyldige.' };
+  if (!Array.isArray(motifs)) return { ok: false, error: feil('fil-motiver-ugyldige') };
   // Checked before the migration reads it, and again as the app will use it: a file that fails is not opened
   const before = variants.map((x, i) => variantError(x, i)).find((e) => e !== null);
   if (before) return { ok: false, error: before };
@@ -76,7 +77,7 @@ export function parse(text: string): ParseResult {
       discount: validDiscount(x.discount),
     }));
   } catch (e) {
-    return { ok: false, error: `Filen kunne ikke gjøres om fra versjon ${v}: ${(e as Error).message}` };
+    return { ok: false, error: feil('fil-migrering', { versjon: v, melding: (e as Error).message }) };
   }
   const error = vs.map((x, i) => variantError(x, i, true)).find((e) => e !== null);
   if (error) return { ok: false, error };

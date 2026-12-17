@@ -28,7 +28,7 @@ import { textileFollows } from './nextFollow';
 const TEXTS = import.meta.glob<string>('../../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const sketch = (name: string): Variant => {
   const r = parse(TEXTS[`../../test/fixtures/${name}.json`]);
-  if (!r.ok) throw new Error(r.error);
+  if (!r.ok) throw new Error(r.error.kode);
   return r.sketch.variants[0];
 };
 const state = (v: Variant, r = rules): PlanState => ({ v, res: calc(v, r, catalog), mods: builtModules(v), bad: conflicts(v, place) });

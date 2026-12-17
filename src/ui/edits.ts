@@ -73,7 +73,7 @@ function physical(before: Variant, raw: Variant, after: Variant): string | null 
     const sat = new Set(furnitureOnPlates(before, place, footPlatesOf(before)))
     if (furnitureOnPlates(after, place, footPlatesOf(after)).some((id) => !sat.has(id))) return 'Fotplatene treffer et møbel'
   }
-  return newFootClash(floorOfVariant(before), floorOfVariant(after))
+  return feilTekst(newFootClash(floorOfVariant(before), floorOfVariant(after)))
 }
 
 /** Why `fn` on v is refused, said in a toast: a door left without free floor (D7), a textile wall where something

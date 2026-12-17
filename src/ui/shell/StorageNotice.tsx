@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { discardUnread, KEYS, unreadStored, type Unread } from '../../persistence/storage'
 import { Button } from '../controls'
 import { download } from '../download'
+import { feilTekst } from '../feilTekster'
 
 /** What each kept key holds, as the banner names it, and the file it downloads as. */
 const WHAT: Record<string, { name: string; it: string; file: string }> = {
@@ -51,7 +52,7 @@ function UnreadRow({ u, onGone }: { u: Unread; onGone: () => void }) {
   return (
     <div className="storage-notice-row">
       <span>
-        {what.name} som var lagret i nettleseren kunne ikke åpnes ({u.error.replace(/\.$/, '')}). {asking ? 'Forkaste for godt?' : `${what.it} er tatt vare på.`}
+        {what.name} som var lagret i nettleseren kunne ikke åpnes ({feilTekst(u.error).replace(/\.$/, '')}). {asking ? 'Forkaste for godt?' : `${what.it} er tatt vare på.`}
       </span>
       {asking ? (
         <>

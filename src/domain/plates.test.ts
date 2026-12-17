@@ -34,7 +34,7 @@ const variants = Object.entries(TEXTS)
   .sort(([a], [b]) => a.localeCompare(b))
   .flatMap(([f, text]) => {
     const r = parse(text);
-    if (!r.ok) throw new Error(r.error);
+    if (!r.ok) throw new Error(r.error.kode);
     return r.sketch.variants.map((v) => ({ name: `${f.replace(/.*\//, '').replace('.json', '')} · ${v.name}`, v }));
   });
 

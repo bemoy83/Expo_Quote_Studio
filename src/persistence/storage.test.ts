@@ -2,6 +2,7 @@
 // reserve is never written over, and a key whose text could not be kept is not written until it is handled.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newSketch, serialize } from './file';
+import { feilTekst } from '../ui/feilTekster';
 
 /** A localStorage that keeps strings in a map, and can be told to refuse writes (full or blocked). */
 function fakeStorage() {
@@ -56,7 +57,7 @@ describe('stored sketch that cannot be read', () => {
     store.map.set(SKETCH, JSON.stringify({ ...JSON.parse(serialize(newSketch())), versjon: 8 }));
     const s = await load();
     expect(s.loadSketch()).toBeNull();
-    expect(s.unreadStored()[0].error).toMatch(/eldre versjon \(8\)/);
+    expect(feilTekst(s.unreadStored()[0].error)).toMatch(/eldre versjon \(8\)/);
   });
   it('the reserve is shown on the next page load too, until it is thrown away', async () => {
     store.map.set(SKETCH, '{ ikke json');
@@ -105,13 +106,13 @@ describe('other kept keys', () => {
     const s = await load();
     expect(s.loadJsonKept(CATALOG, null, isEdits)).toBeNull();
     expect(store.map.get(CATALOG + '.reserve')).toContain('"version":2');
-    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: 'Ukjent format eller versjon' });
+    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: { kode: 'lager-ukjent-format' } });
   });
   it('text that is not JSON is kept as reserve', async () => {
     store.map.set(CATALOG, 'ødelagt');
     const s = await load();
     expect(s.loadJsonKept(CATALOG, null, isEdits)).toBeNull();
-    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: 'Ikke gyldig JSON', text: 'ødelagt' });
+    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: { kode: 'lager-ikke-json' }, text: 'ødelagt' });
   });
   it('accepted JSON reads as before, and nothing stored is no problem', async () => {
     store.map.set(CATALOG, JSON.stringify({ version: 1 }));

@@ -14,7 +14,7 @@ const TEXTS = import.meta.glob<string>('../../../test/fixtures/*.json', { query:
 const sketch = (name: string): Variant => {
   const f = Object.keys(TEXTS).find((k) => k.includes(name))!;
   const r = parse(TEXTS[f]);
-  if (!r.ok) throw new Error(r.error);
+  if (!r.ok) throw new Error(r.error.kode);
   return r.sketch.variants[0];
 };
 const at = (v: Variant, x: number, y: number) => eraseTargetAt(v, planHits(v, builtModules(v), {}), standWallKeys(v), { x, y });

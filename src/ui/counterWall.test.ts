@@ -8,7 +8,7 @@ import { place } from './env';
 
 const TEXTS = import.meta.glob<string>('../test/fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const r = parse(TEXTS['../test/fixtures/02-hjorne-utstiller.json']);
-if (!r.ok) throw new Error(r.error);
+if (!r.ok) throw new Error(r.error.kode);
 const v0 = r.sketch.variants[0];
 
 describe('a counter moved against the back wall', () => {

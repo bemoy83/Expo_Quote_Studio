@@ -15,7 +15,7 @@ const TEXTS = import.meta.glob<string>('../../../test/fixtures/*.json', { query:
 
 describe.each(Object.keys(TEXTS).sort().map((f) => [f.replace(/.*\//, ''), f]))('%s', (_name, f) => {
   const read = parse(TEXTS[f])
-  if (!read.ok) throw new Error(read.error)
+  if (!read.ok) throw new Error(read.error.kode)
   const { sketch } = read
   it.each(sketch.variants.map((v) => [v.name, v] as const))('variant %s: 3D draws what is picked', (_, v) => {
     const res = calc(v, rules, catalog, standWallTerms(sketch.project))

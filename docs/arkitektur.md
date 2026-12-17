@@ -100,4 +100,5 @@ for hver kode, og `ui/feilTekster.test.ts` sjekker at alle kan sies. Test en reg
 er poenget. Sammenlign aldri to feil med `===`: sammenlign `kode`.
 
 Ikke flyttet ennå: tekstene på plater som ikke tar print (`noPrint`, `noDecal` i `domain/plates.ts`) og tekstene ui-en
-lager selv.
+lager selv. Calc og persistence (fotplater som treffer, filer og lagret tekst som ikke kan åpnes) bruker de samme kodene.
+Ikke flyttet: merknader som ikke er avvisninger, som `beamNote`.

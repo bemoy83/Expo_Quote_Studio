@@ -3,6 +3,7 @@
 // it (`readKept`), and the app shows it until it is downloaded or thrown away (ui/shell/StorageNotice.tsx).
 import { parseBasis, serializeBasis, type CostBasis } from '../cost/basis';
 import { parse, serialize, type Sketch } from './file';
+import { feil, type Feil } from '../domain/result';
 
 export const KEYS = {
   sketch: 'expo-quote-studio.sketch',
@@ -47,11 +48,11 @@ function remove(key: string) {
  *  browser would not keep a copy: then its key is held, nothing writes over it). */
 export interface Unread {
   key: string;
-  error: string;
+  error: Feil;
   text: string;
 }
 
-export type Reading<T> = { ok: true; value: T } | { ok: false; error: string };
+export type Reading<T> = { ok: true; value: T } | { ok: false; error: Feil };
 
 const RESERVE = '.reserve';
 const reserveOf = (key: string) => key + RESERVE;
@@ -76,7 +77,7 @@ export function readKept<T>(key: string, parse: (text: string) => Reading<T>): T
 
 /** Keep `text`, read from `key`, aside as its reserve because it cannot be used as it is (whole or in part), and show it
  *  (unreadStored). A reserve already there is never written over: the key is then held, as when the copy fails. */
-export function keepAside(key: string, text: string, error: string) {
+export function keepAside(key: string, text: string, error: Feil) {
   const kept = read(reserveOf(key));
   const copied = kept === text || (kept === null && write(reserveOf(key), text));
   if (!copied) held.add(key);
@@ -88,7 +89,7 @@ export function unreadStored(): Unread[] {
   const out = new Map(unread);
   for (const key of Object.values(KEYS)) {
     const text = read(reserveOf(key));
-    if (text !== null && !out.has(key)) out.set(key, { key, error: 'Kunne ikke leses', text });
+    if (text !== null && !out.has(key)) out.set(key, { key, error: feil('lager-ulest'), text });
   }
   return [...out.values()];
 }
@@ -131,9 +132,9 @@ export function loadJsonKept<T>(key: string, fallback: T, ok: (x: unknown) => x 
     try {
       x = JSON.parse(text);
     } catch {
-      return { ok: false, error: 'Ikke gyldig JSON' };
+      return { ok: false, error: feil('lager-ikke-json') };
     }
-    return ok(x) ? { ok: true, value: x } : { ok: false, error: 'Ukjent format eller versjon' };
+    return ok(x) ? { ok: true, value: x } : { ok: false, error: feil('lager-ukjent-format') };
   });
   return value ?? fallback;
 }

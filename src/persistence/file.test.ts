@@ -8,6 +8,7 @@ import { wallTextiles } from '../domain/textile/mounts';
 import { rooms } from '../domain/areas';
 // The example sketch with rooms as version 10 saved it (src/test/fixtures/03-rom.json before 11.12.2026)
 import ROM from './v10-rom.fixture.json?raw';
+import { feilTekst } from '../ui/feilTekster';
 
 const sketch = (): Sketch => {
   const project = createProject();
@@ -30,13 +31,13 @@ describe('sketch file', () => {
     const f = JSON.parse(serialize(sketch()));
     const res = parse(JSON.stringify({ ...f, versjon: VERSION + 1 }));
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/nyere versjon/);
+    if (!res.ok) expect(feilTekst(res.error)).toMatch(/nyere versjon/);
   });
   it('refuses an older version with an explanation', () => {
     const f = JSON.parse(serialize(sketch()));
     const res = parse(JSON.stringify({ ...f, versjon: MIN_VERSION - 1 }));
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/eldre versjon/);
+    if (!res.ok) expect(feilTekst(res.error)).toMatch(/eldre versjon/);
   });
   it('opens version 9: textile doors stored on a run end become sections of their own (Byggeregel X21, 8.12.2026)', () => {
     const f = JSON.parse(serialize(sketch()));
@@ -53,7 +54,7 @@ describe('sketch file', () => {
       textileRooms: [{ id: 'tr1', door: 'f1:to', side: -1 }],
     };
     const res = parse(JSON.stringify({ ...f, versjon: 9, varianter: [old] }));
-    if (!res.ok) throw new Error(res.error);
+    if (!res.ok) throw new Error(res.error.kode);
     const [v] = res.sketch.variants;
     expect(v.textiles.every((t) => !('doors' in t))).toBe(true);
     expect('freeDoors' in v).toBe(false);
@@ -66,7 +67,7 @@ describe('sketch file', () => {
   });
   it('opens version 10: a room of system walls becomes ordinary walls, and a room again by its door (Byggeregel R1, 11.12.2026)', () => {
     const res = parse(ROM);
-    if (!res.ok) throw new Error(res.error);
+    if (!res.ok) throw new Error(res.error.kode);
     const [v] = res.sketch.variants;
     expect(v.walls.every((w) => !('room' in w))).toBe(true);
     // The L room's sides on the stand walls are not drawn twice: only its four inner sides
