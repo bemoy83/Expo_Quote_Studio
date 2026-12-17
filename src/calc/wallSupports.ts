@@ -131,8 +131,8 @@ export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout, weigh:
       });
     const held = Math.max(...run.mods.filter((m) => pointKey(m.a) === key || pointKey(m.b) === key).map(heightOf)) / 1000;
     // It carries no more wall than there is: out from the post, the longer way along the held run
-    const i = run.points.findIndex((q) => pointKey(q) === key);
-    const out = Math.max(run.at[i], run.at[run.at.length - 1] - run.at[i]);
+    const here = run.at[run.points.findIndex((q) => pointKey(q) === key)];
+    const out = Math.max(here, run.at[run.at.length - 1] - here);
     const need = held * Math.min(weigh.share, out) * weigh.arm;
     const weight = (side: number) => legs.filter((l) => l.side === side).reduce((s, l) => s + l.moment, 0);
     // Tipping toward `side`: a leg on that side is a foot, or the legs on the other side weigh it down

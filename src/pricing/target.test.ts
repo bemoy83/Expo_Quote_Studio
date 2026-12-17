@@ -43,13 +43,17 @@ describe('DG target from the price items', () => {
 
 describe('order cost under DG (Bjørn 17.12.2026)', () => {
   const met = { target: 0.6, dg: 0.7, below: false };
-  it('named when the lines meet their target but the stand with the order cost does not', () => {
-    expect(orderDrag(-0.82, 516, met)).toBe(516);
-    expect(orderDrag(0.65, 516, met)).toBeNull();
+  it('named when the stand meets its target without the order cost, but not with it', () => {
+    expect(orderDrag(-0.82, 516, 283, met)).toBe(516);
+    expect(orderDrag(0.65, 516, 3776, met)).toBeNull();
+  });
+  it('not when other lines pull the stand down by themselves (E1: floor and furniture without a target)', () => {
+    // 0,42 + 516 / 3776 = 0,56: still under 0,6 without the order cost
+    expect(orderDrag(0.42, 516, 3776, met)).toBeNull();
   });
   it('not when the lines are below by themselves, there is no target or no order cost', () => {
-    expect(orderDrag(0.2, 516, { ...met, below: true })).toBeNull();
-    expect(orderDrag(0.2, 516, null)).toBeNull();
-    expect(orderDrag(0.2, 0, met)).toBeNull();
+    expect(orderDrag(0.2, 516, 1000, { ...met, below: true })).toBeNull();
+    expect(orderDrag(0.2, 516, 1000, null)).toBeNull();
+    expect(orderDrag(0.2, 0, 1000, met)).toBeNull();
   });
 });
