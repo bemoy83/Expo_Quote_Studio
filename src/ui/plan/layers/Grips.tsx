@@ -7,13 +7,14 @@ import { INK, SURFACE } from '../../colors'
 import type { PlanGrip } from '../grips'
 import { sizePx, usePlanScale } from '../planScale'
 import { useLift } from './LiftFilter'
+import { EPS } from '../../../domain/geom'
 
 /** `hot`: the grip under the pointer or pressed, filled with ink. Not drawn while a grip is dragged (PreviewLayer). */
 export function Grips({ grips, hot }: { grips: PlanGrip[]; hot?: Point }) {
   const sc = usePlanScale()
   const lift = useLift(1.4)
   const r = sizePx(sc, GRIP.r)
-  const isHot = (p: Point) => !!hot && Math.hypot(p[0] - hot[0], p[1] - hot[1]) < 1e-6
+  const isHot = (p: Point) => !!hot && Math.hypot(p[0] - hot[0], p[1] - hot[1]) < EPS
   return (
     <g>
       <defs>{lift.def}</defs>

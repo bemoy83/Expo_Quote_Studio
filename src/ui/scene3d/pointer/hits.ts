@@ -7,6 +7,7 @@ import type { Variant, Wall } from '../../../domain/types'
 import type { FaceTarget } from '../../dnd'
 import type { Tag } from '../build'
 import { wallTextiles } from '../../../domain/textile/mounts'
+import { EPS_EXACT } from '../../../domain/geom'
 
 /** A pickable mesh under the pointer, and where it was hit. */
 export type Hit = NonNullable<Tag['pick']> & { point: THREE.Vector3 }
@@ -91,7 +92,7 @@ export function sceneHits(renderer: THREE.WebGLRenderer, camera: THREE.Perspecti
     const n = new THREE.Vector3()
     camera.getWorldDirection(n)
     n.y = 0
-    if (n.lengthSq() < 1e-9) return null
+    if (n.lengthSq() < EPS_EXACT) return null
     const q = new THREE.Vector3()
     if (!ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n.normalize(), at), q)) return null
     return q.y

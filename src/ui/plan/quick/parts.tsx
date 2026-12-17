@@ -9,6 +9,7 @@ import { MOTIFS } from './limits'
 import { quickHeights } from '../../../domain/textile/limits'
 import { wallHeight } from '../../../rules/rules'
 import { useGrunnlag } from '../../grunnlag'
+import { EPS } from '../../../domain/geom'
 
 export function QName({ name, meta }: { name: string; meta?: string }) {
   return (
@@ -151,11 +152,11 @@ export function TextileHeights({ value, onPick }: { value: number | undefined; o
       {quickHeights(rules).map((h) => (
         <QBtn
           key={h}
-          on={Math.abs(h - now) < 1e-6}
+          on={Math.abs(h - now) < EPS}
           setting
           title={`Høyde ${Math.round(h * 1000)} mm · tegn tekstilvegg i denne høyden`}
           label={`Høyde ${Math.round(h * 1000)}`}
-          onClick={() => onPick(Math.abs(h - full) < 1e-6 ? undefined : h)}
+          onClick={() => onPick(Math.abs(h - full) < EPS ? undefined : h)}
         >
           {Math.round(h * 1000)}
         </QBtn>

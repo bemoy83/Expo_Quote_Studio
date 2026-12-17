@@ -15,10 +15,11 @@ import { frontRot } from './counters';
 import { stockByArtnr, stockSections } from './podiumStock';
 import { nextId } from './ids';
 import { addAt, anywhere, counterSpot, gapOf, blockers, COUNTER_STOCK_RAL, footprintBox, hitsAny, objectBoxes, objectFootprint, type PlaceContext } from './objects';
-import { bounds, covered, edgeRuns, EPS, GRID, ONTO, overlaps, runNodes, withSections, type EdgeRun, type Range } from './podiumSections';
+import { bounds, covered, edgeRuns, GRID, ONTO, overlaps, runNodes, withSections, type EdgeRun, type Range } from './podiumSections';
 import { isPodium, type CounterSection, type PlacedObject, type Podium, type Point, type Variant } from './types';
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
 import { feil, type Feil } from './result';
+import { EPS } from './geom';
 
 const R = RECIPES.counter;
 export { GRID };

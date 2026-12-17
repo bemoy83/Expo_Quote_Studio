@@ -60,6 +60,7 @@ import { avoidIn, type PillPlace } from './pill/pillAnchor'
 import { pillAnchor } from './selected'
 import { SelectionPill } from './pill/SelectionPill'
 import { selectionKey, type PlanSelection } from './selection'
+import { EPS } from '../../domain/geom'
 
 interface Props {
   v: Variant
@@ -258,7 +259,7 @@ export function PlanView(p: Props) {
     // Module by module from the side's start, the half metre last (Byggeregel V14)
     let c = 0
     for (const [a, e] of cellsUpTo(n)) if (standKeys.has(moduleKey(sidePoint(v.stand, s, a), sidePoint(v.stand, s, e)))) c += e - a
-    return c < 1e-6 ? 'gang' : c > n - 1e-6 ? 'standvegg' : 'delvis standvegg'
+    return c < EPS ? 'gang' : c > n - EPS ? 'standvegg' : 'delvis standvegg'
   }
 
   return (

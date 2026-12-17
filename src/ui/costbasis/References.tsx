@@ -6,6 +6,7 @@ import { withCostBasis, type Grunnlag } from '../../calc/grunnlag'
 import { useGrunnlag } from '../grunnlag'
 import { fmt, kr } from '../format'
 import { today, type Change } from './text'
+import { EPS_EXACT } from '../../domain/geom'
 
 const pctText = (x: number) => `${fmt(x * 100, 1)} %`
 const hoursText = (x: number) => fmt(x, 2)
@@ -54,7 +55,7 @@ export function References({ changes }: { changes: readonly Change[] }) {
                 {then ? (
                   <>
                     <span>{f.text(then[f.key])}</span>
-                    {Math.abs(then[f.key] - now[f.key]) < 1e-9 ? <span className="kg-delta same">uendret</span> : <span className="kg-delta">{delta(f, now[f.key], then[f.key])}</span>}
+                    {Math.abs(then[f.key] - now[f.key]) < EPS_EXACT ? <span className="kg-delta same">uendret</span> : <span className="kg-delta">{delta(f, now[f.key], then[f.key])}</span>}
                   </>
                 ) : (
                   f.text(now[f.key])

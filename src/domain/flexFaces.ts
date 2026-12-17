@@ -12,8 +12,7 @@ import { wallDirection, wallLength } from './grid';
 import { covered, edgeRuns, type EdgeRun } from './podiumSections';
 import type { PlacedObject, Point, Textile, TextileFace, Wall } from './types';
 import { isPodium } from './types';
-
-const EPS = 1e-6;
+import { EPS } from './geom';
 
 /** A straight side of a counter's outline (K10): across `axis` at the node line `at`, facing `out`, nodes `a` to `b`
  *  along, mm in the counter's own coordinates. */

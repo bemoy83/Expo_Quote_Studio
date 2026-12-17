@@ -3,8 +3,7 @@
 // so none of them imports another's layout.
 import { onSpan } from '../../domain/grid';
 import type { Point, Side } from '../../domain/types';
-
-const EPS = 1e-9;
+import { EPS_EXACT } from '../../domain/geom';
 
 export interface BeamSegment {
   from: Point;
@@ -33,9 +32,9 @@ export interface BeamLayout {
  * 7 → 4 + 3, 13 → 5 + 4 + 4. A fractional remainder goes on the last length.
  */
 export function splitBeamLength(length: number, max: number): number[] {
-  if (length <= EPS) return [];
-  const count = Math.ceil(length / max - EPS);
-  const whole = Math.floor(length + EPS);
+  if (length <= EPS_EXACT) return [];
+  const count = Math.ceil(length / max - EPS_EXACT);
+  const whole = Math.floor(length + EPS_EXACT);
   const base = Math.floor(whole / count);
   const extra = whole - base * count;
   const out = Array.from({ length: count }, (_, q) => base + (q < extra ? 1 : 0));

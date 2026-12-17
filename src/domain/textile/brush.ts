@@ -12,11 +12,9 @@ import type { Point, Variant, Wall } from '../types';
 import { MOUNT_INSET } from './mounts';
 import { endReach, grossPast, onGrid, standardEnd } from './fixings';
 import { minSpan, onSteps, STANDARD_STEP, type TextileStep } from './limits';
-import { dirOf, lengthOf, pointOut, r3 } from '../geom';
+import { dirOf, EPS, lengthOf, pointOut, r3 } from '../geom';
 import type { End } from '../ends';
 import { feil, type Feil } from '../result';
-
-const EPS = 1e-6;
 
 /** Where a stroke a → b lands: along a wall (offsets t0–t1 on its face s) or free. */
 export type TextilePlan = { kind: 'mount'; wall: Wall; s: FaceSide; t0: number; t1: number; u0: number; u1: number } | { kind: 'free' };

@@ -5,6 +5,7 @@ import { COUNTER_FACE } from '../../foga/counter'
 import { counterLayoutOf, toLocal, unturn } from '../../domain/counterShape'
 import { objectBoxes, type PlaceContext } from '../../domain/objects'
 import type { PlacedObject, Point } from '../../domain/types'
+import { EPS } from '../../domain/geom'
 
 export interface OutlineSide {
   a: Point
@@ -13,8 +14,6 @@ export interface OutlineSide {
   out: Point
   open: boolean
 }
-
-const EPS = 1e-6
 /** How far past a side (m) to look whether another piece lies there. */
 const PROBE = 1e-4
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6

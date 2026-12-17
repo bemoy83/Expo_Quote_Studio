@@ -2,8 +2,7 @@
 // most (cellsTo). The pens that draw a run (wall, textile, takdrager) use domain/runDraw.ts, Disker og podier the same axis.
 import { cellAt, nearestEdge, toEdge } from './grid';
 import type { Point, Stand } from './types';
-
-const EPS = 1e-9;
+import { EPS_EXACT } from './geom';
 
 /** x on a grid of `g`, rounded to the nearest node. */
 export const snapTo = (x: number, g: number) => Math.round(x / g) * g;
@@ -21,8 +20,8 @@ export const alongX = (p0: { x: number; y: number }, p: { x: number; y: number }
  */
 export function cellsTo(a: number, to: number, step: number, max: number, minCells = 0, back = false): number {
   const d = to - a;
-  const dir = Math.abs(d) < EPS ? (back ? -1 : 1) : Math.sign(d);
-  const room = Math.floor(((dir > 0 ? max - a : a) + EPS) / step);
+  const dir = Math.abs(d) < EPS_EXACT ? (back ? -1 : 1) : Math.sign(d);
+  const room = Math.floor(((dir > 0 ? max - a : a) + EPS_EXACT) / step);
   const n = Math.min(room, Math.max(minCells, Math.round(Math.abs(d) / step)));
   return tidy(a + dir * n * step);
 }

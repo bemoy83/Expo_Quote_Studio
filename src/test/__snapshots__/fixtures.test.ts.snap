@@ -115,6 +115,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -366,6 +367,7 @@ exports[`01-hjorne-arrangor.json > variant A > production: textile and print row
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -760,6 +762,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -988,6 +991,7 @@ exports[`02-hjorne-utstiller.json > variant A > production: textile and print ro
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -1351,6 +1355,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -1504,6 +1509,7 @@ exports[`02-hjorne-utstiller.json > variant B > production: textile and print ro
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -1747,6 +1753,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -1986,6 +1993,7 @@ exports[`03-rom.json > variant A > production: textile and print rows 1`] = `
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -2263,6 +2271,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -2425,6 +2434,7 @@ exports[`04-oy-takdrager.json > variant A > production: textile and print rows 1
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -2695,6 +2705,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -2881,6 +2892,7 @@ exports[`05-takdrager-av.json > variant A > production: textile and print rows 1
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -3189,6 +3201,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -3282,6 +3295,7 @@ exports[`06-stottedrager.json > variant A > production: textile and print rows 1
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -3401,6 +3415,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -3490,6 +3505,7 @@ exports[`07-engangsteppe.json > variant A > production: textile and print rows 1
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -3693,6 +3709,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -3834,6 +3851,7 @@ exports[`07-engangsteppe.json > variant B > production: textile and print rows 1
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -4088,6 +4106,8 @@ production:
   textileWires [0]
   cornerPosts [1]
     {"qty":1,"H":2526}
+  cornerAt [1]
+    {"p":[3,3],"H":2540}
   textilePosts [0]
   area 32.3532
   lm 39.837999999999994
@@ -4338,6 +4358,15 @@ exports[`08-tekstil.json > variant A > production: textile and print rows 1`] = 
   "foil": [],
   "production": {
     "area": 32.3532,
+    "cornerAt": [
+      {
+        "H": 2540,
+        "p": [
+          3,
+          3,
+        ],
+      },
+    ],
     "cornerPosts": [
       {
         "H": 2526,
@@ -5195,6 +5224,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -5432,6 +5462,7 @@ exports[`09-dekor.json > variant A > production: textile and print rows 1`] = `
   ],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -5726,6 +5757,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -5828,6 +5860,7 @@ exports[`10-mobler-utstyr.json > variant A > production: textile and print rows 
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -6140,6 +6173,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -6371,6 +6405,7 @@ exports[`11-hyller.json > variant A > production: textile and print rows 1`] = `
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -6640,6 +6675,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -6960,6 +6996,7 @@ exports[`12-hjornehyller.json > variant A > production: textile and print rows 1
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -7232,6 +7269,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -7578,6 +7616,7 @@ exports[`13-disker-og-podier.json > variant A > production: textile and print ro
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -8035,6 +8074,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 0
   lm 0
@@ -8275,6 +8315,7 @@ exports[`14-halv-meter.json > variant A > production: textile and print rows 1`]
   "foil": [],
   "production": {
     "area": 0,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],
@@ -8669,6 +8710,7 @@ production:
   freeLm 3.84
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [5]
     {"p":[0.04,0.04],"H":2540,"floor":true}
     {"p":[2.96,0.04],"H":2540,"floor":true}
@@ -9017,6 +9059,7 @@ exports[`15-tekstilhjorner.json > variant A > production: textile and print rows
   "foil": [],
   "production": {
     "area": 50.4906,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [
@@ -10347,6 +10390,7 @@ production:
   freeLm 0
   textileWires [0]
   cornerPosts [0]
+  cornerAt [0]
   textilePosts [0]
   area 14.448
   lm 26.2
@@ -10580,6 +10624,7 @@ exports[`16-brutto-og-fot.json > variant A > production: textile and print rows 
   "foil": [],
   "production": {
     "area": 14.448,
+    "cornerAt": [],
     "cornerPosts": [],
     "doors": [],
     "free": [],

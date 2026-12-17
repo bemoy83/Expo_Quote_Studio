@@ -7,6 +7,7 @@ import { isValidElement, type ReactNode } from 'react'
 import type { PlanState } from '../nextArea'
 import type { PlanScale } from '../planScale'
 import type { ErasingCtx } from './erasing'
+import { EPS_EXACT } from '../../../domain/geom'
 
 /** One thing a layer draws. `owner`: the textile wall it belongs to, for what follows from an edit (nextFollow.ts). */
 export interface Part {
@@ -43,7 +44,7 @@ export interface TwinNext {
 export function sameDrawing(x: unknown, y: unknown): boolean {
   if (x === y) return true
   if (typeof x === 'function' && typeof y === 'function') return true
-  if (typeof x === 'number' && typeof y === 'number') return Math.abs(x - y) < 1e-9
+  if (typeof x === 'number' && typeof y === 'number') return Math.abs(x - y) < EPS_EXACT
   if (!x || !y || typeof x !== 'object' || typeof y !== 'object') return false
   if (isValidElement(x) || isValidElement(y)) {
     if (!isValidElement(x) || !isValidElement(y)) return false

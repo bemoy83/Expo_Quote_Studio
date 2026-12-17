@@ -11,7 +11,7 @@ import { rooms } from './areas';
 import { insideOf } from './areaGrips';
 import type { Rules } from '../rules/rules';
 import { onSpan, wallModules } from './grid';
-import { onStand, samePoint } from './geom';
+import { EPS, onStand, samePoint } from './geom';
 import { onSeg } from './lines';
 import { ONTO } from './podiumSections';
 import { replaceWalls } from './replaceWalls';
@@ -19,8 +19,6 @@ import { blocked, runLength, textileStep } from './textile/free';
 import type { FreeTextile, Point, Variant, Wall } from './types';
 import { isStandWall, standWallKeys } from './walls';
 import { freeTextiles, mountedOn, standsFree, withOnFeet } from './textile/mounts';
-
-const EPS = 1e-6;
 
 /** A part that can be moved: an inner wall or a free-standing textile wall. */
 export type Part = { kind: 'wall' | 'textile'; id: string };

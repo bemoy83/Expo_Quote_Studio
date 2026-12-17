@@ -5,6 +5,7 @@
 // The outline is read from where the walls stand (areas.ts, R1).
 // Byggeregler R2, R5 (docs/byggeregler.md).
 import type { Point } from './types';
+import { EPS_EXACT } from './geom';
 
 export interface Rect {
   x: number;
@@ -99,7 +100,7 @@ export function labelRect(o: Point[]): Rect {
           const [w, d] = [xs[b] - xs[a], ys[e] - ys[c]];
           const n = w * d;
           const m = Math.min(w, d);
-          if (n < best.n - 1e-9 || (Math.abs(n - best.n) < 1e-9 && m <= best.m)) continue;
+          if (n < best.n - EPS_EXACT || (Math.abs(n - best.n) < EPS_EXACT && m <= best.m)) continue;
           let ok = true;
           for (let i = a; i < b && ok; i++) for (let j = c; j < e && ok; j++) ok = full[i][j];
           if (ok) best = { n, m, r: { x: xs[a], y: ys[c], w, d } };

@@ -28,6 +28,7 @@ import { loosenCounterTextile } from '../../domain/textile/onCounter'
 import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
 import { beamNote } from '../../calc/beams/beamLift'
 import { useGrunnlag } from '../grunnlag'
+import { EPS } from '../../domain/geom'
 
 interface Props {
   v: Variant
@@ -93,7 +94,7 @@ export function FreeTextileDrawer(p: Props) {
     to: t.to,
   }
   // Where the feet stand along the face, for the chain under it
-  const feet = f.supports.map(x).filter((t) => t > 1e-6 && t < W - 1e-6)
+  const feet = f.supports.map(x).filter((t) => t > EPS && t < W - EPS)
   const braces = f.braces.map(x)
   // As in the wall drawer: the neighbour's approval (Byggeregel N1) and the takdrager over it (T19) lead the hint
   const near = noteFor(neighbourNotes(v, rules), t.id)

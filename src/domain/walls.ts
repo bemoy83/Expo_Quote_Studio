@@ -3,7 +3,7 @@ import { openingsOf } from './doorList';
 import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
-import { dot } from './geom';
+import { dot, EPS } from './geom';
 import { takes, WALL_NEEDS } from './wallNeeds';
 import { isFence } from './wallProducts';
 import { feil, type Feil } from './result';
@@ -175,8 +175,6 @@ function meetPoints(walls: readonly Wall[]): Point[] {
   return [...out.values()];
 }
 
-const EPS = 1e-6;
-
 /** A module split at the points that lie on it between its ends (V10), in order from a. */
 export function splitAt(m: Module, points: readonly Point[]): Module[] {
   const h = m.orientation === 'h';
@@ -337,7 +335,7 @@ export function doorAllowed(v: Variant, a: Point, b: Point): boolean {
  *  whole module, its leaf is 95 cm (Byggeregel V1). */
 export function doorBlocked(v: Variant, a: Point, b: Point): Feil | null {
   if (standWallKeys(v).has(moduleKey(a, b))) return feil('dør-i-standvegg');
-  if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < 1 - 1e-6) return feil('dør-delmodul');
+  if (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) < 1 - EPS) return feil('dør-delmodul');
   // What the door needs of the module (domain/wallNeeds.ts)
   if (builtModules(v).some((m) => m.key === moduleKey(a, b) && !takes(m, 'door'))) return WALL_NEEDS.door.why;
   return null;

@@ -9,10 +9,11 @@ import { nextId } from './ids';
 import { turnedSides } from './podiumFaces';
 import type { PlaceContext } from './objects';
 import { centred, hasRoom, ONTO, podiumSides, type PodiumDraw, type PodiumSide } from './podiums';
-import { covered, edgeRuns, EPS, GRID, groups, meet, overlaps, shared, shifted, type EdgeRun, type Range } from './podiumSections';
+import { covered, edgeRuns, GRID, groups, meet, overlaps, shared, shifted, type EdgeRun, type Range } from './podiumSections';
 import { isPodium, type CounterSection, type Podium, type Point, type Variant } from './types';
 import type { ObjectId } from './ids';
 import { feil, type Feil } from './result';
+import { EPS } from './geom';
 
 /** Node lines of two counters standing against each other: face against face. */
 const APART = 2 * COUNTER_FACE;

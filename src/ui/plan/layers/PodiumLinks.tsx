@@ -7,6 +7,7 @@ import type { Podium, Point, Variant } from '../../../domain/types'
 import { INK, SURFACE } from '../../colors'
 import { sizePx, usePlanScale } from '../planScale'
 import { useLift } from './LiftFilter'
+import { EPS } from '../../../domain/geom'
 
 /** `hot`: the link under the pointer, filled with ink. */
 export function PodiumLinks({ v, o, hot }: { v: Variant; o: Podium; hot?: Point }) {
@@ -20,7 +21,7 @@ export function PodiumLinks({ v, o, hot }: { v: Variant; o: Podium; hot?: Point 
         {lift.def}
       </defs>
       {podiumLinks(v, o).map((l) => {
-        const on = !!hot && Math.hypot(l.at[0] - hot[0], l.at[1] - hot[1]) < 1e-6
+        const on = !!hot && Math.hypot(l.at[0] - hot[0], l.at[1] - hot[1]) < EPS
         const Icon = l.kind === 'joint' ? Link2 : Unlink2
         return (
           <g key={`${l.kind}${l.at}`}>

@@ -5,6 +5,7 @@
 import { FIELD_STATUSES, readStatus, type FieldNote } from './basis';
 import type { Field } from './fields';
 import { parseNumber } from './history';
+import { EPS } from '../domain/geom';
 
 const HEAD = ['Sti', 'Eier', 'Gruppe', 'Tall', 'Enhet', 'Verdi', 'Status', 'Kilde', 'Satt av', 'Dato', 'Anbefalt', 'Lenke'] as const;
 
@@ -111,7 +112,7 @@ export function readSheet(text: string, fields: readonly Field[], date: string):
     const source = at.source >= 0 ? (r[at.source] ?? '').trim() : '';
     const by = at.by >= 0 ? (r[at.by] ?? '').trim() : '';
     // The sheet holds six decimals: a value it gives back as written is the same number
-    const sameValue = Math.abs(value - f.value) <= 1e-6 * Math.max(1, Math.abs(f.value));
+    const sameValue = Math.abs(value - f.value) <= EPS * Math.max(1, Math.abs(f.value));
     if (sameValue && (!status || status === f.status) && (!source || source === f.source) && by === (f.by ?? '')) continue;
     changes.push({
       field: f,

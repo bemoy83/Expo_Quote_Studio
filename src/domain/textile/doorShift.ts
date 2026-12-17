@@ -5,12 +5,10 @@
 // back from the wall. A wall in line with the door is built that much longer; a wall at a right angle (a lager's arm)
 // is built moved across, with what ends at its other end. Read only from what is drawn and the walls, so the nodes
 // (mounts.ts) can read it. Pure.
-import { dirOf, distToSegment, dot, samePoint } from '../geom';
+import { dirOf, distToSegment, dot, EPS, samePoint } from '../geom';
 import { wallModules } from '../grid';
 import type { FreeTextile, Point, TextileDoor, Variant } from '../types';
 import type { End } from '../ends';
-
-const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
 
 /** From a wall line to the centre of a 194 with its face against the wall, m: half a post and half a 194. */

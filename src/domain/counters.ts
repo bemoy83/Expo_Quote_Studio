@@ -8,8 +8,7 @@ import { openSides } from './grid';
 import { counterRal, objectBoxes, type Box, type PlaceContext } from './objects';
 import type { PlacedObject, Point, Variant } from './types';
 import type { ObjectId } from './ids';
-
-const EPS = 1e-6;
+import { EPS } from './geom';
 
 /** The parts of every counter built on site, picked loose (K13); none when there is none. A standard counter is picked
  *  whole (K22). */

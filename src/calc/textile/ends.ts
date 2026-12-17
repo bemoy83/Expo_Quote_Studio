@@ -21,8 +21,7 @@ import type { Point, Textile, Variant, Wall } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
 import type { PlacedFrame } from './placement';
 import type { End, PerEnd } from '../../domain/ends';
-
-const EPS = 1e-6;
+import { EPS } from '../../domain/geom';
 
 /** What stands at an end of a free-standing frame. */
 export type EndKind =
@@ -87,7 +86,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
   const runs = freeTextiles(v);
   const own = ownPosts(v);
   const feet = RECIPES.textileFrame.feet;
-  const footOf = (len: number) => (len * 1000 < minLength(feet.support) - 1e-6 ? feet.smallFoot : feet.foot);
+  const footOf = (len: number) => (len * 1000 < minLength(feet.support) - EPS ? feet.smallFoot : feet.foot);
   /** Branches standing against a wall running through, to clear of its plates once its ends are known. */
   const tees: { id: string; e: End; through: string; p: Point }[] = [];
   const loose = (t: Textile, e: End, away: Point): RunEnd | null => {
@@ -165,7 +164,7 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
     const [ux, uy] = runDirection(o);
     const a = ((x.p[0] - b.from[0]) * ux + (x.p[1] - b.from[1]) * uy - oe.from.trim) * 1000;
     const mine = footOf(runLength(t)).across / 2;
-    if (at.some((s) => Math.abs(s - a) < plate.along / 2 + mine - 1e-6)) te[x.e] = { ...te[x.e], trim: Math.max(te[x.e].trim, plate.across / 2000) };
+    if (at.some((s) => Math.abs(s - a) < plate.along / 2 + mine - EPS)) te[x.e] = { ...te[x.e], trim: Math.max(te[x.e].trim, plate.across / 2000) };
   }
   return out;
 }

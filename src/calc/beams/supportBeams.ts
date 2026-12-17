@@ -6,12 +6,11 @@ import type { BuiltModule } from '../../domain/walls';
 import { onSegment, splitBeamLength, type BeamLayout, type BeamSegment } from './beamSegments';
 import { wallCrossings, wallSpans, type Ray } from './wallLines';
 import { holdsRun, hookHolds, wallRuns } from '../wallSupports';
+import { EPS } from '../../domain/geom';
 
 
 /** A støttedrager end on a beam's length hangs on a hook there (calc/beams/beamHooks.ts): no post. */
 export type SupportBeamLayout = BeamLayout;
-
-const EPS = 1e-6;
 export const NO_SUPPORT_BEAMS: SupportBeamLayout = { segments: [], posts: new Map(), lm: 0 };
 
 /**

@@ -7,8 +7,7 @@ import { layoutInnerBeams, mergeBeams, type InnerBeamLayout } from './innerBeams
 import { splitBeamLength, type BeamLayout, type BeamSegment } from './beamSegments';
 import { rayAt, wallCrossings, wallSpans, type Ray } from './wallLines';
 import { layoutSupportBeams, NO_SUPPORT_BEAMS, type SupportBeamLayout } from './supportBeams';
-
-const EPS = 1e-6;
+import { EPS } from '../../domain/geom';
 const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 export const NO_BEAMS: BeamLayout = { segments: [], posts: new Map(), lm: 0 };

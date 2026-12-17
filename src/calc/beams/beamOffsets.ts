@@ -9,6 +9,7 @@ import { nearestAcross } from '../../domain/wallOffsets';
 import { builtModules } from '../../domain/walls';
 import type { Point, Variant } from '../../domain/types';
 import type { CalcResult } from '../calc';
+import { EPS } from '../../domain/geom';
 
 export interface BeamOffset {
   beamId: string;
@@ -19,8 +20,6 @@ export interface BeamOffset {
   /** Distance, m. */
   length: number;
 }
-
-const EPS = 1e-6;
 
 /** The measures of every drawn beam off the grid, or of one (`id`). */
 export function beamOffsets(v: Variant, res: Pick<CalcResult, 'posts' | 'hooks' | 'lift'>, id?: string): BeamOffset[] {

@@ -6,6 +6,7 @@ import { MEASURES } from '../../rules/measures';
 import { CELL, cellKey } from '../grid';
 import type { FloorTile } from '../types';
 import type { Rect } from './tiles';
+import { EPS_EXACT } from '../geom';
 
 export type RollDir = 'x' | 'y';
 
@@ -87,7 +88,7 @@ export function lanesOf(tiles: readonly FloorTile[], product: string, roll: numb
   ls.sort((p, q) => across(p).start - across(q).start || along(p).start - along(q).start || (p.roll === q.roll ? 0 : p.roll === 'x' ? -1 : 1));
   return ls.map((t, k) => {
     const width = across(t).len * CELL;
-    return { n: k + 1, tile: t, length: along(t).len * CELL, width, cut: width < roll - 1e-9 };
+    return { n: k + 1, tile: t, length: along(t).len * CELL, width, cut: width < roll - EPS_EXACT };
   });
 }
 

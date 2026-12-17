@@ -9,7 +9,7 @@ import { cornerJamb, doorModule, doorOut, endOut, openingWidth, postAt, postEnds
 import { aimAt, poseOf, type DoorPose } from '../doorPose';
 import { RUN_UNIT, TEXTILE_UNIT } from '../runDraw';
 import { nextId } from '../ids';
-import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3, onStand } from '../geom';
+import { dirOf, distToSegment, dot, EPS, leftOf, lengthOf, onStand, pointOut, r3, samePoint } from '../geom';
 import { wallModules } from '../grid';
 import type { FreeTextile, Point, Textile, TextileDoor, TextileFace, Variant } from '../types';
 import { wallHeight, type Rules } from '../../rules/rules';
@@ -21,8 +21,6 @@ import { splitFramesAtTees, teeAt } from './tees';
 import { spanClear, type Seg } from '../lines';
 import type { End, PerEnd, Segment } from '../ends';
 import { feil, type Feil } from '../result';
-
-const EPS = 1e-6;
 const near = (a: Point, b: Point) => samePoint(a, b, 1e-4);
 
 export { cornerJamb, doorModule, openingWidth } from './posts';

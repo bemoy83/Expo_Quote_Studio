@@ -5,7 +5,7 @@
 // foot. Each frame ends against its face and is bolted to it (two through bolts, each in a 505), as the door's header.
 import { RECIPES, doorOpening } from '../../foga/recipes';
 import { nodeReach } from '../../foga/nodes';
-import { dirOf, leftOf, r3 } from '../geom';
+import { dirOf, EPS, EPS_EXACT, leftOf, r3 } from '../geom';
 import type { Point, Textile, Variant, Wall } from '../types';
 import { hasFabric } from './fill';
 import { builtEnds, freeTextiles, mountOf, nodeEnds, outFace } from './mounts';
@@ -49,7 +49,7 @@ const onWall = (walls: readonly Wall[], t: Pick<Textile, 'from' | 'to'>) => !!mo
 
 const perpendicular = (a: Pick<Textile, 'from' | 'to'>, b: Pick<Textile, 'from' | 'to'>) => {
   const [p, q] = [dirOf(a), dirOf(b)];
-  return Math.abs(p[0] * q[0] + p[1] * q[1]) < 1e-6;
+  return Math.abs(p[0] * q[0] + p[1] * q[1]) < EPS;
 };
 
 /** The face of run t on the outside of the corner it makes with a run leaving point p toward `far`: the face turned
@@ -96,7 +96,7 @@ const cache = new WeakMap<readonly Textile[], { walls: readonly Wall[]; objects:
 /** Where two lines cross: through a along u, and through b along w; null when parallel. */
 function crossing(a: Point, u: Point, b: Point, w: Point): Point | null {
   const det = u[0] * -w[1] + w[0] * u[1];
-  if (Math.abs(det) < 1e-9) return null;
+  if (Math.abs(det) < EPS_EXACT) return null;
   const s = ((b[0] - a[0]) * -w[1] + w[0] * (b[1] - a[1])) / det;
   return [r3(a[0] + u[0] * s), r3(a[1] + u[1] * s)];
 }

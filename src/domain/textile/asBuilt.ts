@@ -12,8 +12,7 @@ import { joinedEnds } from './corners';
 import { onGrid, wallPosts } from './fixings';
 import { MOUNT_INSET, mountOf } from './mounts';
 import { postEnds } from './posts';
-
-const EPS = 1e-6;
+import { EPS } from '../geom';
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** The variant with every frame on a wall ending where the rules put it; the same variant when they agree with the

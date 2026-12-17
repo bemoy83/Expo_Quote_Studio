@@ -3,8 +3,7 @@
 import { RECIPES } from '../foga/recipes';
 import { isPodium, type CounterSection, type Variant } from './types';
 import type { ObjectId } from './ids';
-
-export const EPS = 1e-6;
+import { EPS } from './geom';
 /** The grid sections are drawn on, mm (K10). */
 export const GRID = 250;
 

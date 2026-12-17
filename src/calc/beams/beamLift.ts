@@ -18,6 +18,7 @@ import { boxOf, overlaps, placement, type Box } from '../textile/placement';
 import { wallCrossings, type Ray } from './wallLines';
 import { freeTextiles, wallTextiles } from '../../domain/textile/mounts';
 import { textileDoorHeight } from '../../domain/textile/door';
+import { EPS } from '../../domain/geom';
 
 export interface BeamLift {
   /** The lifted lengths (the same objects as in the layout). */
@@ -68,8 +69,6 @@ export function withJoins<L extends BeamLayout & { feet?: readonly { at: Point }
     ...(layout.feet ? { feet: layout.feet.filter((f) => !gone.has(pointKey(f.at))) } : {}),
   };
 }
-
-const EPS = 1e-6;
 
 /** A frame that reaches up into the beams: its plan box, the run, and how high it goes, m. */
 export interface Footprint {

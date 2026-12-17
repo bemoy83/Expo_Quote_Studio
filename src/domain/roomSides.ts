@@ -14,7 +14,7 @@
 // the line of any wall that stays, system or textile, is that wall: a textile wall takes it in, keeping its textile.
 // Pure, plan m.
 import { outlineSide } from './outline';
-import { dirOf, dot, lengthOf as runLen, onStand, r3, samePoint } from './geom';
+import { dirOf, dot, EPS, lengthOf as runLen, onStand, r3, samePoint } from './geom';
 import { sideAlongX, insideOf, type SideMove } from './areaGrips';
 import { cover, covered, inLine, minus, ON, onSeg, wholeLine, type Seg } from './lines';
 import type { Rules } from '../rules/rules';
@@ -29,8 +29,6 @@ import { replaceWalls } from './replaceWalls';
 import { nextId } from './ids';
 import { roomById, roomProfile, rooms, type RoomAt } from './areas';
 import type { End, Segment } from './ends';
-
-const EPS = 1e-6;
 /** The grid system walls stand on (R7), m. */
 const GRID = 0.25;
 
@@ -39,7 +37,7 @@ const kept = (a: Seg, b: Seg) =>
   (Math.abs(b[0][0] - b[1][0]) < EPS || Math.abs(b[0][1] - b[1][1]) < EPS) && (a[1][0] - a[0][0]) * (b[1][0] - b[0][0]) + (a[1][1] - a[0][1]) * (b[1][1] - b[0][1]) > 0;
 
 const lengthOf = ([from, to]: Seg) => runLen({ from, to });
-const onGrid = (p: Point) => p.every((x) => Math.abs(x / GRID - Math.round(x / GRID)) < 1e-6);
+const onGrid = (p: Point) => p.every((x) => Math.abs(x / GRID - Math.round(x / GRID)) < EPS);
 
 /** The foot of p on side s when p stands on it or within `reach` across it, inside its ends. */
 function near(s: Seg, p: Point, reach: number): Point | null {
@@ -440,7 +438,7 @@ function joinFramesAt(v: Variant, points: Point[]): Variant {
       if (!w) continue;
       const end = lo.from + lo.width;
       if (!close(pointAlong(w, end), p)) continue;
-      const hi = list.find((x) => x !== lo && x.wallId === lo.wallId && (x.side ?? 0) === (lo.side ?? 0) && Math.abs(x.from - end) < 1e-6);
+      const hi = list.find((x) => x !== lo && x.wallId === lo.wallId && (x.side ?? 0) === (lo.side ?? 0) && Math.abs(x.from - end) < EPS);
       if (!hi) continue;
       const whole = { ...lo, width: Math.round((hi.from + hi.width - lo.from) * 1e6) / 1e6 };
       list = list.filter((x) => x !== hi).map((x) => (x === lo ? whole : x));

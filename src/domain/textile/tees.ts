@@ -4,7 +4,7 @@
 // stopped against the frame's face (X11): a frame against a frame blocks the frame's textile grooves, and every groove
 // should be reachable to mount and take down the textile (a soft rule: frames on frames are a poor build). The split is
 // read from what is drawn, so the order things are drawn in does not matter. Pure.
-import { dirOf, dot } from '../geom';
+import { dirOf, dot, EPS_ROUNDED } from '../geom';
 import { wallDirection } from '../grid';
 import { nextId } from '../ids';
 import type { FreeTextile, Point, Textile, TextileWall, Variant } from '../types';
@@ -13,8 +13,6 @@ import { freeTextiles, mountedOn, MOUNT_OFFSET, standsFree, wallTextiles, withOn
 import { minSpan } from './limits';
 import { contact, isEnd, same } from './corners';
 import type { End } from '../ends';
-
-const EPS = 1e-4;
 
 /** A point something is drawn to, and the way it comes in (out of the run's end, or out of the door); a run's end says
  *  which. */
@@ -48,13 +46,13 @@ function teeOn(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, view: Textile
   const rx = x.p[0] - m.wall.from[0];
   const ry = x.p[1] - m.wall.from[1];
   const across = rx * n[0] + ry * n[1];
-  if (Math.abs(across) > EPS && Math.abs(across - MOUNT_OFFSET) > EPS) return null;
-  if (Math.abs(dot(x.o, [dx, dy])) > EPS || dot(x.o, n) > -EPS) return null;
+  if (Math.abs(across) > EPS_ROUNDED && Math.abs(across - MOUNT_OFFSET) > EPS_ROUNDED) return null;
+  if (Math.abs(dot(x.o, [dx, dy])) > EPS_ROUNDED || dot(x.o, n) > -EPS_ROUNDED) return null;
   return rx * dx + ry * dy;
 }
 
 /** Is `a` (m along the wall) inside the frame's span by at least the shortest frame from each end? */
-const inside = (view: TextileWall, a: number, min: number) => a >= view.from + min - EPS && a <= view.from + view.width - min + EPS;
+const inside = (view: TextileWall, a: number, min: number) => a >= view.from + min - EPS_ROUNDED && a <= view.from + view.width - min + EPS_ROUNDED;
 
 /**
  * Every frame on a wall with a T on its middle split there: the frame's span (`TextileWall`, drawn points along the
@@ -77,7 +75,7 @@ export function splitFramesAtTees<V extends Pick<Variant, 'textiles' | 'walls' |
       if (x.run?.loose) continue;
       const a = teeOn(v, view, x);
       if (a === null || !inside(view, a, min)) continue;
-      if (!cuts.some((c) => Math.abs(c - a) < EPS)) cuts.push(a);
+      if (!cuts.some((c) => Math.abs(c - a) < EPS_ROUNDED)) cuts.push(a);
     }
     if (!cuts.length) {
       out.push(view);

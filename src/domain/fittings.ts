@@ -9,8 +9,7 @@ import type { Point, Variant, Wall } from './types';
 import { builtModules, type BuiltModule } from './walls';
 import { isFence } from './wallProducts';
 import { feil, type Feil } from './result';
-
-const EPS = 1e-6;
+import { EPS } from './geom';
 
 /** The two posts of a wall module, from the wall's start. */
 export function modulePosts(w: Wall, module: number): [Point, Point] {

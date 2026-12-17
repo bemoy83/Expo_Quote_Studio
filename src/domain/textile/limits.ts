@@ -2,7 +2,7 @@
 // build system, not the placement). Pure.
 import { wallHeight, type Rules } from '../../rules/rules';
 import { metreGap, STANDARD_CC, standardLengths } from '../../foga/recipes';
-import { r3 } from '../geom';
+import { EPS_EXACT, r3 } from '../geom';
 
 /** Byggeregel X17: the shortest span a frame on a wall is drawn in, m: the shortest frame of any textile wall plus the
  *  side deduction and air (X2), so the frame itself is as short as one on foot plates may be. */
@@ -35,7 +35,7 @@ export function standardFrames(rules: Rules): number[] {
     const lengths = standardLengths({ step: STANDARD_CC.step, max: 40 * STANDARD_CC.step }, metreGap(s), s.prof, Infinity);
     shelf = { key, lengths: lengths.map((x) => x / 1000) };
   }
-  return shelf.lengths.filter((x) => x >= rules.textile.minLength - 1e-9);
+  return shelf.lengths.filter((x) => x >= rules.textile.minLength - EPS_EXACT);
 }
 
 /**
@@ -51,8 +51,8 @@ export function textileHeightStep(rules: Rules, h: number, step: TextileStep): n
   // The full frame, as high as a wall (2540): the standard heights step from it (X14)
   const base = wallHeight();
   const d = step === 'standard' ? STANDARD_STEP : 2 * STANDARD_STEP;
-  const lo = base - Math.floor((base - min) / d + 1e-9) * d;
-  const hi = base + Math.floor((max - base) / d + 1e-9) * d;
+  const lo = base - Math.floor((base - min) / d + EPS_EXACT) * d;
+  const hi = base + Math.floor((max - base) / d + EPS_EXACT) * d;
   return r3(Math.min(hi, Math.max(lo, base + Math.round((h - base) / d) * d)));
 }
 
@@ -63,6 +63,6 @@ export const onSteps = (L: number) => Math.round(Math.max(STANDARD_STEP, Math.ro
  *  the tallest textile (3040, 3540, 4040, 4540), read from the rules. */
 export function quickHeights(rules: Rules): number[] {
   const base = wallHeight();
-  const n = Math.floor((rules.textile.maxHeight - base) / STANDARD_STEP + 1e-9);
+  const n = Math.floor((rules.textile.maxHeight - base) / STANDARD_STEP + EPS_EXACT);
   return Array.from({ length: n + 1 }, (_, i) => Math.round((base + i * STANDARD_STEP) * 1000) / 1000);
 }

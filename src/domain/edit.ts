@@ -12,6 +12,7 @@ import { alone, groupOf, moveGroupNear } from './joints';
 import { blocked, runLength } from './textile/free';
 import { isLow, type Rules } from '../rules/rules';
 import { freeTextiles, mountedOn, standsFree } from './textile/mounts';
+import { EPS } from './geom';
 
 /**
  * Draw wall modules from a to b. Edges that already have a wall are left as they are. Drawn on a closed side of the
@@ -247,7 +248,7 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
   // Plates coloured one by one go with it (plateDecor.ts carryDecor, after the edit). A textile wall it would cross,
   // or one that would get too short, stops it.
   const stands = freeTextiles(next).every(
-    (t) => runLength(t) >= rules.textile.minLength - 1e-6 && !blocked(next, rules, t, freeTextiles(next).filter((o) => o.id !== t.id)),
+    (t) => runLength(t) >= rules.textile.minLength - EPS && !blocked(next, rules, t, freeTextiles(next).filter((o) => o.id !== t.id)),
   );
   return stands ? next : v;
 }

@@ -4,7 +4,7 @@
 // meets nothing, so it moves on its own. Where something around stops it moving (a wall, another run, the stand's
 // edge), its end stays loose there instead and the frame is built shorter. Frames on two system walls cannot move off
 // their walls: theirs stay loose, and placeFrames moves the one on the shorter wall (X10).
-import { dirOf, onStand } from '../../domain/geom';
+import { dirOf, EPS, onStand } from '../../domain/geom';
 import { freeCorners, setLoose, type FreeCorner } from '../../domain/textile/cornerJoin';
 import { blocked } from '../../domain/textile/free';
 import { freeTextiles } from '../../domain/textile/mounts';
@@ -14,8 +14,6 @@ import type { Rules } from '../../rules/rules';
 import { frameInset } from '../../foga/recipes';
 import { runEnds } from './ends';
 import { placeFrames } from './placement';
-
-const EPS = 1e-6;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
 /** Corner c let go (X24): the frame that yields moved off with its length kept, else loose where it stands. */

@@ -31,7 +31,7 @@ import type { PlanSelection } from './selection'
 import { freeTextiles, mountedOn } from '../../domain/textile/mounts'
 import { textileDoors, turnFreeDoor } from '../../domain/textile/door'
 import { moveFlexDoor, moveTextileDoor } from './pointer/opening'
-import { midOf } from '../../domain/geom'
+import { EPS, EPS_EXACT, midOf } from '../../domain/geom';
 import { LINE_ENDS, type LineEnds, type LineKind } from './lineEnds'
 import type { End, Segment } from '../../domain/ends'
 import { feilTekst } from '../feilTekster'
@@ -170,7 +170,7 @@ function turnGrips(v: Variant, part: Part): PlanGrip[] {
 /** The box round a door's opening a–b and the floor its leaf swings over, either side. */
 function doorBox(a: Point, b: Point) {
   const r = current().rules.door.swing
-  const h = Math.abs(a[1] - b[1]) < 1e-6
+  const h = Math.abs(a[1] - b[1]) < EPS
   return { x0: Math.min(a[0], b[0]) - (h ? 0 : r), y0: Math.min(a[1], b[1]) - (h ? r : 0), x1: Math.max(a[0], b[0]) + (h ? 0 : r), y1: Math.max(a[1], b[1]) + (h ? r : 0) }
 }
 
@@ -194,7 +194,7 @@ function counterMiddle(v: Variant, o: Podium, grips: PlanGrip[]): Point {
   ])
   const near = [...podiumLinks(v, o).map((l) => l.at), ...grips.map((g) => g.at)]
   const room = (p: Point) => Math.min(...near.map((n) => Math.hypot(n[0] - p[0], n[1] - p[1])))
-  return local.map((p) => toPlan(o, p)).reduce((best, p) => (room(p) > room(best) + 1e-9 ? p : best))
+  return local.map((p) => toPlan(o, p)).reduce((best, p) => (room(p) > room(best) + EPS_EXACT ? p : best))
 }
 
 /** Whether a grip is shown and taken with the pen in hand: in Velg all but the move grip (there the whole thing is one:

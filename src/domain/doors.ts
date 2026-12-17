@@ -17,7 +17,7 @@ import { standardPost, type Rules } from '../rules/rules';
 import { openingSection, wallSpan } from '../foga/section';
 import { freeTextiles, wallTextiles } from './textile/mounts';
 import { doorSide, flipTextileDoor, textileDoors } from './textile/door';
-import { dirOf, dot, leftOf, samePoint } from './geom';
+import { dirOf, dot, EPS, leftOf, samePoint } from './geom';
 import { feil, type Feil } from './result';
 
 
@@ -227,7 +227,7 @@ export function moveOpeningAlong(v: Variant, id: string, at: number): Variant {
   const w = o && v.walls.find((x) => x.id === o.wallId);
   if (!o || !w) return v;
   const t = Math.round(at * 1000) / 1000;
-  if (Math.abs(t - moduleStart(w, o.module)) < 1e-6) return v;
+  if (Math.abs(t - moduleStart(w, o.module)) < EPS) return v;
   if (alongBlocked(v, w, t, o)) return v;
   const next = replaceWalls({ ...v, doors: v.doors.filter((x) => x.id !== id) }, v.walls, [{ opening: o, wallId: w.id, at: t }]);
   // Keep the door where it was in the list
@@ -240,9 +240,9 @@ export function moveOpeningAlong(v: Variant, id: string, at: number): Variant {
  * another opening, or over a shelf, print or textile wall (they keep their place). `self`: the opening being moved.
  */
 function alongBlocked(v: Variant, w: Wall, t: number, self?: Opening): boolean {
-  if (t < -1e-6 || t + 1 > wallLength(w) + 1e-6) return true;
+  if (t < -EPS || t + 1 > wallLength(w) + EPS) return true;
   if (!doorAllowed(v, pointAlong(w, t), pointAlong(w, t + 1))) return true;
-  const laps = (a: number, b: number) => a < t + 1 - 1e-6 && b > t + 1e-6;
+  const laps = (a: number, b: number) => a < t + 1 - EPS && b > t + EPS;
   const span = (m: number) => [moduleStart(w, m), moduleEnd(w, m)] as const;
   const here = (x: { wallId: string; module: number }) => x.wallId === w.id && !(self && x.module === self.module) && laps(...span(x.module));
   if (openingsOf(v).some((x) => x !== self && x.wallId === w.id && laps(moduleStart(w, x.module), moduleStart(w, x.module) + 1))) return true;
@@ -379,7 +379,7 @@ export function doorFloors(v: Variant, swings: (product: string) => boolean): Fl
 export function swingFree(v: Variant, a: Point, b: Point, s: 1 | -1, floor?: FloorBoxes): boolean {
   const { x0, y0, x1, y1 } = swingRect(a, b, s);
   const self = moduleKey(a, b);
-  const e = 1e-6;
+  const e = EPS;
   if (x0 < -e || y0 < -e || x1 > v.stand.width + e || y1 > v.stand.depth + e) return false;
   const into = (p: Point, q: Point) =>
     p[1] === q[1]

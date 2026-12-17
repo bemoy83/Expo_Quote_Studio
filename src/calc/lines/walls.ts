@@ -3,7 +3,7 @@
 // organiser's stand walls,
 // when it pays them, are a line of their own for the organiser.
 import { lowPostsIn, raisedPostsIn, wallPosts, type BuiltModule, type WallPost } from '../../domain/walls';
-import { samePoint } from '../../domain/geom';
+import { EPS, samePoint } from '../../domain/geom';
 import { spanOf } from '../../domain/wallProducts';
 import { plateWidth, raiseRails, upperFeltOf, wallSection } from '../../foga/section';
 import { ITEM } from '../../pricing/data';
@@ -36,7 +36,7 @@ type Mod = { cc: number; whole?: string };
  *  stand wall's own short module, the half metre of a stand in half metres, is sold by the metre (Bjørn 15.11.2026,
  *  Byggeregel V14); the parts of a stand wall another wall splits stay per piece (V11). */
 function shortProduct(c: CalcContext, m: Mod, ral: string, stand: boolean): string | undefined {
-  if (m.cc >= c.rules.wall.span.max - 1e-6) return undefined;
+  if (m.cc >= c.rules.wall.span.max - EPS) return undefined;
   if (stand && !m.whole) return undefined;
   const id = c.sys.shortWalls?.[Math.round(m.cc * 1000)];
   return id && c.idx.byArtnr.has(`${id}-${ral}`) ? id : undefined;

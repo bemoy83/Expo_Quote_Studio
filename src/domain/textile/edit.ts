@@ -7,11 +7,9 @@ import { resizeFreeTextile, runLength, runNormal, type FaceKey } from './free';
 import { fullTextileHeight, updateTextile } from './inFrame';
 import { mountedOn, onCounterOf, outFace, wallTextiles } from './mounts';
 import { doorAtPoint } from './door';
-import { r3 } from '../geom';
+import { EPS, EPS_EXACT, r3 } from '../geom';
 import type { End } from '../ends';
 import type { TextileId } from '../ids';
-
-const EPS = 1e-6;
 
 /** Take textile wall `id` away. At a 194 it ended on (Byggeregel X23), two runs left in line are one run again, and a run
  *  left alone there has no post. */
@@ -57,14 +55,14 @@ const unfit = (t: FreeTextile): FreeTextile => {
 const onLine = (a: FreeTextile, b: FreeTextile) => {
   const [ax, ay] = [a.to[0] - a.from[0], a.to[1] - a.from[1]];
   const cross = (p: readonly number[]) => ax * (p[1] - a.from[1]) - ay * (p[0] - a.from[0]);
-  return Math.abs(cross(b.from)) < 1e-6 && Math.abs(cross(b.to)) < 1e-6;
+  return Math.abs(cross(b.from)) < EPS && Math.abs(cross(b.to)) < EPS;
 };
 
-const same = (a: readonly number[], b: readonly number[]) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+const same = (a: readonly number[], b: readonly number[]) => Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS;
 const inLine = (a: FreeTextile, b: FreeTextile) => {
   const [ax, ay] = [a.to[0] - a.from[0], a.to[1] - a.from[1]];
   const [bx, by] = [b.to[0] - b.from[0], b.to[1] - b.from[1]];
-  return Math.abs(ax * by - ay * bx) < 1e-9;
+  return Math.abs(ax * by - ay * bx) < EPS_EXACT;
 };
 
 /** Byggeregel X18 (43TX always has two faces; where it stands decides which are seen): the faces of textile wall `id` that are

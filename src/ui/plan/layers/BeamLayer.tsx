@@ -17,6 +17,7 @@ import type { PlanSelection } from '../selection'
 import { Seg } from './Seg'
 import { GONE } from './erasing'
 import type { Segment } from '../../../domain/ends'
+import { EPS } from '../../../domain/geom'
 
 /**
  * Takdragere dashed as on hall maps (in full detail a light body with two dashed edges, compact one dashed line), the
@@ -81,7 +82,7 @@ export function BeamStroke({ a, b, body }: { a: P; b: P; body: number }) {
   const sc = usePlanScale()
   const dash = beamDash(sc)
   if (sc.detail === 'compact') return <Seg a={a} b={b} stroke={INK} strokeWidth={linePx(sc, 1)} strokeDasharray={dash} />
-  const hz = Math.abs(a[1] - b[1]) < 1e-6
+  const hz = Math.abs(a[1] - b[1]) < EPS
   const [ox, oy] = hz ? [0, body / 2] : [body / 2, 0]
   const edge = linePx(sc, 0.8)
   return (
@@ -103,7 +104,7 @@ function offsetMeasures(v: Variant, res: CalcResult, sc: PlanScale, id?: string)
   const centre: Point = [v.stand.width / 2, v.stand.depth / 2]
   const clear = beamBody(sc, current().rules.beam.thickness) / 2 + sizePx(sc, DIM_NEAR)
   return beamOffsets(v, res, id).map((o) => {
-    const hz = Math.abs(o.from[1] - o.to[1]) < 1e-6
+    const hz = Math.abs(o.from[1] - o.to[1]) < EPS
     const k = hz ? 1 : 0
     const at = o.from[k]
     const dir: 1 | -1 = centre[k] >= at ? 1 : -1

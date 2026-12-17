@@ -14,7 +14,7 @@ import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { fabricsOf } from './across';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
-import { dirOf } from '../../domain/geom';
+import { dirOf, EPS_EXACT } from '../../domain/geom';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { fullHeight, partsLm, postPieces, printFileName } from './common';
 import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
@@ -78,8 +78,10 @@ export interface Production {
   doors: TextileDoorBuild[];
   /** 92LTX corner posts, each shared by the two runs meeting there (on walls or foot plates), by length `H` (mm). */
   cornerPosts: { qty: number; H: number }[];
-  /** Byggeregel X23: the 194 posts where textile walls meet without a 92LTX, each where it stands and how tall, mm. */
-  /** Byggeregel X23: the 194 posts; `floor` where only frames on walls end at it (they stand on the floor, not on foot
+  /** Where each 92LTX stands, as built, and how tall the frames it joins are, mm: what plan and 3D draw. */
+  cornerAt: { p: Point; H: number }[];
+  /** Byggeregel X23: the 194 posts where textile walls meet without a 92LTX, each where it stands and how tall, mm;
+   *  `floor` where only frames on walls end at it (they stand on the floor, not on foot
    *  plates), so it stands flush with them. */
   textilePosts: { p: Point; H: number; floor?: true }[];
   /** Textile to produce (printed and white, not the customer's own), including bleed, m². */
@@ -122,7 +124,7 @@ function wallFixings(v: Variant, rules: Rules, r: TextileFrameRecipe, run: Texti
   const a = hold.forced.from ?? m.t0;
   const b = hold.forced.to ?? m.t1;
   const stops = { from: held.from || hold.forced.from !== undefined, to: held.to || hold.forced.to !== undefined };
-  const between = hold.fixings.map((f) => f.at).filter((x) => (hold.forced.from === undefined || x >= a - 1e-9) && (hold.forced.to === undefined || x <= b + 1e-9));
+  const between = hold.fixings.map((f) => f.at).filter((x) => (hold.forced.from === undefined || x >= a - EPS_EXACT) && (hold.forced.to === undefined || x <= b + EPS_EXACT));
   const chosen = new Set([...bestPosts(a, b, between, stops, r.wall.fixing.support), ...Object.values(hold.forced)]);
   const start = alongWall(m.wall, run.from);
   const fromRun = (u: number) => mm(Math.abs(u - start));
@@ -214,7 +216,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   }).concat(counterFrames(v, r, s, customer));
   // The 92LTX stands on an end cap and has one on top, so it is cut shorter than the frames it joins
   const heights = new Map<number, number>();
-  for (const p of cornerPosts(v, fullHeight(s))) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
+  const cornerAt = cornerPosts(v, fullHeight(s));
+  for (const p of cornerAt) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
   // Byggeregel X21, X14, S9 (Bjørn 16.12.2026): a door taller than the standard top has its header spanning free over
   // its jambs, hung in wire by the foot plate rule as a Flex door in a raised wall: a jamb coupled into a corner holds
@@ -238,6 +241,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     freeLm: free.reduce((a, f) => a + f.length, 0) / 1000,
     textileWires: wiresAt,
     cornerPosts: posts,
+    cornerAt,
     textilePosts: [...posts194, ...doors.flatMap((d) => d.own)],
     area:
       pieces.filter((p) => madeFabric(p.fill)).reduce((a, p) => a + p.area, 0) +

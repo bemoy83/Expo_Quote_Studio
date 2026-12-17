@@ -3,7 +3,7 @@
 // with Shift or «Fin». Each thing that has grips says where they stand and what it becomes when one is dragged
 // (podiumGrips.ts, roomGrips.ts); the steps and the search for the furthest step that works are here. Pure.
 
-import { r3 } from './geom';
+import { EPS, r3 } from './geom';
 import type { End } from './ends';
 
 /** Where a grip stands on its thing: a straight side, a corner of the box round it, an end of a run, its middle (moves
@@ -32,7 +32,7 @@ export const stepsOf = (d: number, step: number): number => Math.round(d / step)
 export function gridMoves(at: number, d: number, step: number): number[] {
   const first = r3(Math.round((at + d) / step) * step - at);
   const out: number[] = [];
-  for (let m = first; Math.abs(m) > 1e-6 && Math.sign(m) === Math.sign(first); m = r3(m - Math.sign(first) * step)) out.push(m);
+  for (let m = first; Math.abs(m) > EPS && Math.sign(m) === Math.sign(first); m = r3(m - Math.sign(first) * step)) out.push(m);
   return [...out, 0];
 }
 

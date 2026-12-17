@@ -8,6 +8,7 @@ import { modulePost, takes } from '../domain/wallNeeds';
 import { RECIPES, type SupportRule } from '../foga/recipes';
 import { onSegment, type BeamLayout } from './beams/beamSegments';
 import { minSupports, spreadSupports, type Ends } from '../foga/supports';
+import { EPS, EPS_EXACT } from '../domain/geom';
 
 export interface WallSupport {
   /** The post it stands under. */
@@ -56,7 +57,7 @@ export function wallRuns(mods: readonly BuiltModule[]): Run[] {
     };
     for (const e of list) {
       // A module goes on the run where the one before it ends, whatever its length
-      if (cur.length && Math.abs(e.at - cur[cur.length - 1].end) > 1e-6) flush();
+      if (cur.length && Math.abs(e.at - cur[cur.length - 1].end) > EPS) flush();
       cur.push(e);
     }
     flush();
@@ -137,7 +138,7 @@ export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout, weigh:
     const weight = (side: number) => legs.filter((l) => l.side === side).reduce((s, l) => s + l.moment, 0);
     // Tipping toward `side`: a leg on that side is a foot, or the legs on the other side weigh it down
     const stands = (side: number) =>
-      legs.some((l) => l.fixed) || legs.some((l) => l.side === side && l.len * 1000 >= weigh.arm * 1000 - 1e-6) || weight(-side) >= need - 1e-9;
+      legs.some((l) => l.fixed) || legs.some((l) => l.side === side && l.len * 1000 >= weigh.arm * 1000 - EPS) || weight(-side) >= need - EPS_EXACT;
     return stands(-1) && stands(1);
   };
 }
@@ -155,7 +156,7 @@ export function hookHolds(run: Run, beams: BeamLayout): number[] {
     for (const p of [s.from, s.to]) {
       const [along, across] = h ? [p[0], p[1]] : [p[1], p[0]];
       const t = Math.round((along - lo) * 1000) / 1000;
-      if (Math.abs(across - line) < 1e-6 && t > 1e-6 && t < len - 1e-6 && !run.at.some((x) => Math.abs(t - x) < 1e-6)) out.add(t);
+      if (Math.abs(across - line) < EPS && t > EPS && t < len - EPS && !run.at.some((x) => Math.abs(t - x) < EPS)) out.add(t);
     }
   }
   return [...out].sort((a, b) => a - b);
@@ -225,7 +226,7 @@ export function wallSupports(
     // points (or out to a free end), the plates always on posts. Everything in metres along the run: a short module
     // (V1, V10, D8) is as long as it is, not one post step of 1 m
     const hooks = hookHolds(run, beams);
-    const postAt = (t: number) => run.at.findIndex((x) => Math.abs(x - t) < 1e-6);
+    const postAt = (t: number) => run.at.findIndex((x) => Math.abs(x - t) < EPS);
     const isHeld = (t: number) => (postAt(t) >= 0 ? held[postAt(t)] : hooks.includes(t));
     const len = run.at[run.at.length - 1];
     const bounds = [...new Set([0, ...run.at.filter((_, i) => held[i]), ...hooks, len])].sort((x, y) => x - y);
@@ -235,12 +236,12 @@ export function wallSupports(
       const [ia, ib] = [postAt(a), postAt(b)];
       const onPosts = ia >= 0 && ib >= 0;
       // Posts on the stretch, metres from its start
-      const ks = run.at.flatMap((x, k) => (x > a - 1e-6 && x < b + 1e-6 ? [k] : []));
-      const metre = onPosts && ks.every((k, j) => Math.abs(run.at[k] - a - j) < 1e-6) && Math.abs(b - a - (ib - ia)) < 1e-6;
+      const ks = run.at.flatMap((x, k) => (x > a - EPS && x < b + EPS ? [k] : []));
+      const metre = onPosts && ks.every((k, j) => Math.abs(run.at[k] - a - j) < EPS) && Math.abs(b - a - (ib - ia)) < EPS;
       // On the run's line: a post, or a hook between posts (T15)
       const pointAt = (t: number): Point => (run.orientation === 'h' ? [run.points[0][0] + t, run.points[0][1]] : [run.points[0][0], run.points[0][1] + t]);
       // A module that carries no takdrager (V23) is never held at its top by the frame: the beam over it does not rest on it
-      const low = run.mods.some((m, k) => !takes(m, 'beam') && run.at[k] > a - 1e-6 && run.at[k + 1] < b + 1e-6);
+      const low = run.mods.some((m, k) => !takes(m, 'beam') && run.at[k] > a - EPS && run.at[k + 1] < b + EPS);
       const locked = framed && !low && ends.from && ends.to && joined(pointAt(a), pointAt(b));
       const posts = locked
         ? []
@@ -264,7 +265,7 @@ export function stretchPosts(len: number, ends: Ends, rule: SupportRule): number
   if (minSupports(mm, rule, ends) === 0) return [];
   const free = (i: number) => !(i === 0 && ends.from) && !(i === len && ends.to);
   const pull = (need: number, n: number) => {
-    const posts = Math.ceil(need / 1000 - 1e-9);
+    const posts = Math.ceil(need / 1000 - EPS_EXACT);
     return n === 1 ? [posts * 1000] : [Math.floor(posts / 2) * 1000, Math.ceil(posts / 2) * 1000];
   };
   for (let n = minSupports(mm, rule, ends); n <= len + 1; n++) {
@@ -278,7 +279,7 @@ export function stretchPosts(len: number, ends: Ends, rule: SupportRule): number
  *  module: the fewest of its posts (`at`, metres) that keep the rule. Returns post positions. */
 export function bestPosts(a: number, b: number, at: readonly number[], ends: Ends, rule: SupportRule): number[] {
   const len = b - a;
-  const posts = at.filter((k) => !(Math.abs(k - a) < 1e-6 && ends.from) && !(Math.abs(k - b) < 1e-6 && ends.to));
+  const posts = at.filter((k) => !(Math.abs(k - a) < EPS && ends.from) && !(Math.abs(k - b) < EPS && ends.to));
   const min = minSupports(len * 1000, rule, ends);
   if (min === 0) return [];
   const keeps = (chosen: number[]) => keepsRule(len, chosen.map((k) => k - a), ends, rule, at.map((k) => k - a));
@@ -289,7 +290,7 @@ export function bestPosts(a: number, b: number, at: readonly number[], ends: End
   // A plate at each free end, pulled in only as far as the gaps need (S3), also beside a hook (T15); then the most even
   const pull = (at: number[]) => (ends.from ? 0 : at[0] - a) + (ends.to ? 0 : b - at[at.length - 1]);
   const even = (at: number[]) => gaps(at).reduce((s, g) => s + g * g, 0);
-  const better = (x: number[], y: number[]) => pull(x) < pull(y) - 1e-6 || (Math.abs(pull(x) - pull(y)) < 1e-6 && even(x) < even(y) - 1e-9);
+  const better = (x: number[], y: number[]) => pull(x) < pull(y) - EPS || (Math.abs(pull(x) - pull(y)) < EPS && even(x) < even(y) - EPS_EXACT);
   for (let n = min; n <= posts.length; n++) {
     let best: number[] | null = null;
     const pick = (from: number, chosen: number[]) => {
@@ -313,6 +314,6 @@ function keepsRule(len: number, at: number[], ends: Ends, rule: SupportRule, pos
   if (!ends.to && (len - all[all.length - 1]) * 1000 > rule.maxEnd) return false;
   // Two whole spans of `pair` with one post between (S3: a fence's 2 × 2000) may go without a plate on that post
   const pair = (x: number, y: number) =>
-    !!rule.pair && Math.abs((y - x) * 1000 - 2 * rule.pair) < 1 && posts.filter((p) => p > x + 1e-6 && p < y - 1e-6).length === 1 && posts.some((p) => Math.abs((p - x) * 1000 - rule.pair!) < 1);
+    !!rule.pair && Math.abs((y - x) * 1000 - 2 * rule.pair) < 1 && posts.filter((p) => p > x + EPS && p < y - EPS).length === 1 && posts.some((p) => Math.abs((p - x) * 1000 - rule.pair!) < 1);
   return all.every((x, i) => i === 0 || (x - all[i - 1]) * 1000 <= rule.maxGap || pair(all[i - 1], x));
 }

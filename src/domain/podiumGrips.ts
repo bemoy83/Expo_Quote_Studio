@@ -9,9 +9,10 @@ import { keptSides, sideKey, withSide } from './podiumFaces';
 import { toLocal, toPlan } from './counterShape';
 import type { PlaceContext } from './objects';
 import { centred, hasRoom, podiumSides, type PodiumSide } from './podiums';
-import { along, bounds as box, EPS, GRID, groups, meet, overlaps, runNodes, SECTION_MAX, shared, withAlong, withAxis, type Axis } from './podiumSections';
+import { along, bounds as box, GRID, groups, meet, overlaps, runNodes, SECTION_MAX, shared, withAlong, withAxis, type Axis } from './podiumSections';
 import type { CounterSection, Podium, Point, Variant } from './types';
 import { feil, type Feil } from './result';
+import { EPS } from './geom';
 
 type Range = readonly [number, number];
 

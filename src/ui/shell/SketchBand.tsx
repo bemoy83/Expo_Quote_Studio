@@ -11,6 +11,7 @@ import { frameCount, standSize, TYPE_NAME } from '../names'
 import { KeyFigures } from './KeyFigures'
 import { VariantTabs } from './VariantTabs'
 import { useSketch, useSketchDispatch } from '../sketch'
+import { EPS_EXACT } from '../../domain/geom'
 
 /** Panel and calc can be folded away for more drawing room. */
 export interface Layout {
@@ -94,10 +95,10 @@ function wallSplit(k: CalcResult['keyFigures']) {
  *  exhibitor pays them. */
 function beamSplit(k: CalcResult['keyFigures']) {
   const ours = k.beamLm - k.organiserBeamLm
-  if (k.organiserBeamLm) return `${fmt(k.organiserBeamLm)} fra arrangør${ours > 1e-9 ? ` · ${fmt(ours)} tilvalg` : ''}`
+  if (k.organiserBeamLm) return `${fmt(k.organiserBeamLm)} fra arrangør${ours > EPS_EXACT ? ` · ${fmt(ours)} tilvalg` : ''}`
   if (!k.innerBeamLm) return undefined
   const standard = k.beamLm - k.innerBeamLm
-  return standard > 1e-9 ? `${fmt(standard)} standard · ${fmt(k.innerBeamLm)} tilvalg` : 'tilvalg'
+  return standard > EPS_EXACT ? `${fmt(standard)} standard · ${fmt(k.innerBeamLm)} tilvalg` : 'tilvalg'
 }
 
 /** Band toggle for the panel or the calc: muted fill while it is shown. Icons and labels are [shown, folded]. */

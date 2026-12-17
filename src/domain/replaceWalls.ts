@@ -5,9 +5,7 @@ import type { Door, Opening, Point, Variant, Wall } from './types';
 import { spanOn } from './doorList';
 import { defaultSwing } from './walls';
 import { mountedOn, mountOf } from './textile/mounts';
-import { dot, r3 } from './geom';
-
-const EPS = 1e-9;
+import { dot, EPS, EPS_EXACT, r3 } from './geom';
 
 /** The module of `w` that starts `t` metres along it, or the one t lies in. */
 const moduleOn = (w: Wall, t: number) => moduleFrom(w, t) ?? moduleAt(w, t + 1e-3);
@@ -39,7 +37,7 @@ function reanchor(walls: Wall[], { a, b }: Anchor): { wallId: string; from: numb
       const px = p[0] - w.from[0];
       const py = p[1] - w.from[1];
       // Must lie on the wall's line
-      if (Math.abs(px * dy - py * dx) > EPS) return null;
+      if (Math.abs(px * dy - py * dx) > EPS_EXACT) return null;
       return px * dx + py * dy;
     };
     const ta = t(a);
@@ -47,7 +45,7 @@ function reanchor(walls: Wall[], { a, b }: Anchor): { wallId: string; from: numb
     if (ta === null || tb === null) continue;
     const lo = Math.min(ta, tb);
     const hi = Math.max(ta, tb);
-    if (lo >= -EPS && hi <= L + EPS) return { wallId: w.id, from: lo, to: hi, wall: w };
+    if (lo >= -EPS_EXACT && hi <= L + EPS_EXACT) return { wallId: w.id, from: lo, to: hi, wall: w };
   }
   return null;
 }
@@ -61,7 +59,7 @@ export interface PlacedOpening {
 }
 
 /** A start off the whole metres, m (Byggeregel D8). */
-const offMetre = (t: number) => Math.abs(t - Math.round(t)) > 1e-6;
+const offMetre = (t: number) => Math.abs(t - Math.round(t)) > EPS;
 
 /**
  * Where the doors and curtains on a wall start, when one of them is off the whole metres (Byggeregel D8): the wall's

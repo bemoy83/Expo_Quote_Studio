@@ -8,6 +8,7 @@ import type { Shelf, Variant } from '../types';
 import { acrossCorner } from './corners';
 import { apart, fillHeights, fitsIn, putShelf, shelfTop, shelfBlocked, shelfFits, shelfHeight, shelvesIn, shelvesOf, shelvesOn } from './model';
 import { feil, type Feil } from '../result';
+import { EPS } from '../geom';
 
 /**
  * Put a shelf in a felt at `y` (default the start height). A felt that already has shelves keeps them: the result is the
@@ -196,7 +197,7 @@ export function spreadShelves(v: Variant, rules: Rules, ids: string[]): Variant 
     // In a corner the new heights keep the clear height to the other wall's felt too, or meet it (H9)
     const f0 = stack[0];
     const across = acrossCorner(v, f0.wallId, f0.module, sideOf(v, f0));
-    const clear = ys.every((y) => across.every((o) => Math.abs(o.y - y) < 1e-6 || apart(rules, o.y, y)));
+    const clear = ys.every((y) => across.every((o) => Math.abs(o.y - y) < EPS || apart(rules, o.y, y)));
     if (clear && ys.slice(1).every((y, i) => apart(rules, ys[i], y))) stack.forEach((f, i) => to.set(f.id, ys[i]));
   }
   if (!to.size) return null;

@@ -3,18 +3,19 @@
 import type { Point } from '../../../domain/types'
 import { EM, sizePx, textPx, type PlanScale } from '../planScale'
 import { PILL } from '../planStyle'
+import { EPS_EXACT } from '../../../domain/geom'
 
 /** Unit normal of a straight stroke a→b pointing away from the centre. A stroke through the centre goes up or left. */
 export function awayFrom(a: Point, b: Point, centre: Point): Point {
   const dx = b[0] - a[0]
   const dy = b[1] - a[1]
   const L = Math.hypot(dx, dy)
-  if (L < 1e-9) return [0, -1]
+  if (L < EPS_EXACT) return [0, -1]
   let n: Point = [-dy / L, dx / L]
   const mx = (a[0] + b[0]) / 2 - centre[0]
   const my = (a[1] + b[1]) / 2 - centre[1]
   const side = n[0] * mx + n[1] * my
-  if (side < -1e-9 || (Math.abs(side) <= 1e-9 && n[0] + n[1] > 0)) n = [-n[0], -n[1]]
+  if (side < -EPS_EXACT || (Math.abs(side) <= EPS_EXACT && n[0] + n[1] > 0)) n = [-n[0], -n[1]]
   return [n[0] + 0, n[1] + 0]
 }
 

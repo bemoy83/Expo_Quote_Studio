@@ -4,8 +4,9 @@
 // is kept on the section (`CounterSection.sides`), so it follows the part when the counter is moved, turned, stretched
 // by a grip, built on, fused or parted; a side that becomes inner loses it (`prunedSides`). Pure, mm in the counter's
 // frame.
-import { covered, EPS, GRID, lineOf, withSections, type Axis } from './podiumSections';
+import { covered, GRID, lineOf, withSections, type Axis } from './podiumSections';
 import type { CounterLight, CounterSection, SectionSide, SectionSideKey, Variant } from './types';
+import { EPS } from './geom';
 
 /** The key of a section's side facing `out` across `axis`. */
 export const sideKey = (axis: Axis, out: -1 | 1): SectionSideKey => `${axis}${out < 0 ? '-' : '+'}`;

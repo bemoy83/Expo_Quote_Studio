@@ -24,15 +24,13 @@ import { postOn, splitRun } from './tees';
 
 export { cornerEnds, type CornerEnds };
 import { minLength, RECIPES, textileFrameOf } from '../../foga/recipes';
-import { dirOf, lengthOf, r3, onStand } from '../geom';
+import { dirOf, EPS, lengthOf, onStand, r3 } from '../geom';
 import type { End } from '../ends';
 import type { TextileId } from '../ids';
 import { feil, type Feil } from '../result';
 
 /** Face A is side 1 (left normal of from → to), face B side −1. */
 export type FaceKey = 'a' | 'b';
-
-const EPS = 1e-6;
 
 export const runLength = lengthOf;
 

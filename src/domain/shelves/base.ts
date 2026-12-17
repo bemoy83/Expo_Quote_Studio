@@ -3,8 +3,6 @@
 import { sideOf, type FaceSide } from '../faces';
 import type { Shelf, Variant } from '../types';
 
-export const EPS = 1e-6;
-
 export const shelvesOf = (v: Variant): Shelf[] => v.shelves ?? [];
 
 export const shelvesOn = (v: Variant, wallId: string, s: FaceSide) => shelvesOf(v).filter((x) => x.wallId === wallId && sideOf(v, x) === s);

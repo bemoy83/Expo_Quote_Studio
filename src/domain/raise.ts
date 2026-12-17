@@ -13,7 +13,7 @@ import { isStandWall, standWallSide } from './walls';
 import { moduleCount, moduleEnd, moduleStart, pointAlong, wallDirection } from './grid';
 import { nextId } from './ids';
 import { replaceWalls } from './replaceWalls';
-import { dot, samePoint } from './geom';
+import { dot, EPS, samePoint } from './geom';
 import { openingsOf } from './doorList';
 import { isFence } from './wallProducts';
 
@@ -28,7 +28,7 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
   const was = lowFrameHeight(w);
   const now = lowFrameHeight(next.walls.find((x) => x.id === wallId));
   return wallTextiles(next)
-    .filter((t) => t.wallId === wallId && (now !== undefined || (was !== undefined && Math.abs(textileHeight(t) - was) < 1e-6)))
+    .filter((t) => t.wallId === wallId && (now !== undefined || (was !== undefined && Math.abs(textileHeight(t) - was) < EPS)))
     .reduce((x, t) => updateTextile(x, rules, t.id, { height: now ?? fullTextileHeight() }), next);
 }
 
@@ -46,7 +46,7 @@ function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rul
 /** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain it no longer
  *  takes (domain/wallNeeds.ts), or a shelf over its highest. */
 const carries = (v: Variant, rules: Rules, w: Wall) =>
-  (openingsOf(v).some((o) => o.wallId === w.id) && !takes({ low: lowPost(w) }, 'door')) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6);
+  (openingsOf(v).some((o) => o.wallId === w.id) && !takes({ low: lowPost(w) }, 'door')) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + EPS);
 
 const withTop = (w: Wall, top: number | undefined): Wall => {
   const { top: _, ...rest } = w;
@@ -128,7 +128,7 @@ function joinInLine(v: Variant, wallId: string): Variant {
       o.plate === w.plate &&
       o.product === w.product &&
       wallTop(o) === wallTop(w) &&
-      dot(wallDirection(o), d) > 1 - 1e-6 &&
+      dot(wallDirection(o), d) > 1 - EPS &&
       (same(o.to, w.from) || same(o.from, w.to)),
   );
   if (!x) return v;

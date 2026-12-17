@@ -27,6 +27,7 @@ import { postRuns } from '../../domain/textile/posts';
 import { wholeAcrossTees } from './across';
 import type { PerEnd } from '../../domain/ends';
 import type { TextileId } from '../../domain/ids';
+import { EPS } from '../../domain/geom';
 
 export { bracePoints, splitRail };
 
@@ -316,7 +317,7 @@ function laidFrames(
     const e = built.get(t.id);
     const trim = e && { from: e.from.trim, to: e.to.trim };
     const length = mm(runLength(t) - (trim ? trim.from + trim.to : 0));
-    const foot = length < minLength(f.support) - 1e-6 ? f.smallFoot : f.foot;
+    const foot = length < minLength(f.support) - EPS ? f.smallFoot : f.foot;
     const faces = (['a', 'b'] as const).map((key) => ({ key, pos: `${pos}${key.toUpperCase()}` }));
     // A foot at a free end stands flush with the frame end, not past it (Bjørn 1.11.2026)
     const mount: RunMount = { kind: 'fotplater', faces, support: f.support, supportCode: foot.code, inset: foot.along / 2, H };

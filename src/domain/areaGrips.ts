@@ -7,8 +7,7 @@
 import { furthest, stepsOf } from './grips';
 import { bounds, outlineSide, outlineSides } from './outline';
 import type { Point } from './types';
-
-const EPS = 1e-6;
+import { EPS } from './geom';
 
 /** A grip of a room: a side (its number in the outline), or a corner of the box round it (−1 the low x or y, 1 the
  *  high). */

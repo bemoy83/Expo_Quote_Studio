@@ -13,14 +13,12 @@ import type { Point, TextileFill, TextileWall, Variant, Wall } from '../types';
 import { builtModules } from '../walls';
 import { endReach, frameHold, grossPast, standardEnd } from './fixings';
 import { MOUNT_INSET, mountedOn, putOnWall, wallTextiles } from './mounts';
-import { r3 } from '../geom';
+import { EPS, r3 } from '../geom';
 import { isFence } from '../wallProducts';
 import { cornerJamb, ownPosts } from './door';
 import type { End } from '../ends';
 import type { TextileId } from '../ids';
 import { feil, type Feil } from '../result';
-
-const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
@@ -158,7 +156,7 @@ export function spanFor(spans: Span[], t: number): Span | null {
 export function addTextile(v: Variant, rules: Rules, wallId: string, s: FaceSide, at: number, near = false): { v: Variant; id: string } | null {
   const w = v.walls.find((x) => x.id === wallId);
   const spans = freeSpans(v, rules, wallId, s);
-  const sp = near ? spanFor(spans, at) : (spans.find((x) => at >= x[0] - 1e-6 && at <= x[1] + 1e-6) ?? null);
+  const sp = near ? spanFor(spans, at) : (spans.find((x) => at >= x[0] - EPS && at <= x[1] + EPS) ?? null);
   if (!sp) return null;
   const id = nextId(v.textiles.map((t) => t.id), 't');
   const t: TextileWall = { id, wallId, side: s, from: r1(sp[0]), width: r1(sp[1] - sp[0]), fit: true, ...lowFrame(w) };

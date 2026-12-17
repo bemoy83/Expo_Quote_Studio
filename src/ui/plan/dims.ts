@@ -14,8 +14,7 @@ import { sizePx, type PlanScale } from './planScale'
 import { PLAN_MARGIN } from './planStyle'
 import { freeTextiles, wallTextiles } from '../../domain/textile/mounts'
 import type { Segment } from '../../domain/ends'
-
-const EPS = 1e-6
+import { EPS } from '../../domain/geom'
 
 /** Distance of the rows from the stand edge, screen px: the placement or module row, then the total. */
 export const DIM_NEAR = 9
