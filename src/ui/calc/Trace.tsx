@@ -6,7 +6,7 @@ import type { CalcLine } from '../../calc/types'
 import type { TraceHow, TraceRow } from '../../cost/items'
 import { catalogOwn } from '../../pricing/data'
 import { fmt, kr } from '../format'
-import { showInBasis } from '../costbasis/link'
+import { showInBasis } from '../nav'
 import { useGrunnlag } from '../grunnlag'
 
 const pct = (x: number) => `${fmt(x * 100, 1)} %`

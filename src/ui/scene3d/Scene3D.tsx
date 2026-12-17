@@ -6,6 +6,7 @@
 // from Profilering is dropped on the wall face under the pointer (drop.ts). The brushes draw in the plan.
 // The grips of what is chosen are the plan's, drawn on top (grips.ts) and dragged as there.
 // What the pointer hits and where: pointer/hits.ts; what a press drags: pointer/drag.ts.
+import type { EditFns } from '../editFns'
 import { useFine } from '../fine'
 import { House, RotateCcw, RotateCw, ScanEye } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -30,7 +31,8 @@ import { pillPlace3d } from './pill'
 import { SelectionPill } from '../plan/pill/SelectionPill'
 import type { PillPlace } from '../plan/pill/pillAnchor'
 
-interface Props extends Omit<PointerProps, 'fine' | 'free'> {
+interface Props extends Omit<PointerProps, 'fine' | 'free' | keyof EditFns> {
+  edit: EditFns
   res: CalcResult
   highlight: Highlight
   selection: PlanSelection
@@ -55,7 +57,7 @@ export function Scene3D(p: Props) {
   const view = useRef<View | null>(null)
   // «Fin» (ui/fine.tsx) for the drags, as Shift
   const { fine, free } = useFine()
-  const props = useRef<PointerProps & { res: CalcResult }>({ ...p, fine, free })
+  const props = useRef<PointerProps & { res: CalcResult }>({ ...p, ...p.edit, fine, free })
   /** Draws the grips of what is chosen again (set up with the view). */
   const redrawGrips = useRef(() => {})
   /** The pill is placed again when the camera has come to rest, the scene is rebuilt or the view changes size. */
@@ -64,7 +66,7 @@ export function Scene3D(p: Props) {
   /** Something is dragged or the camera turned: no pill until it is let go (docs/pille-og-skuff.md). */
   const [busy, setBusy] = useState(false)
   useLayoutEffect(() => {
-    props.current = { ...p, fine, free }
+    props.current = { ...p, ...p.edit, fine, free }
   })
   const { width: W, depth: D } = p.v.stand
 
@@ -234,7 +236,7 @@ export function Scene3D(p: Props) {
           res={p.res}
           selection={p.selection}
           motifs={p.motifs}
-          onEdit={p.onEdit}
+          onEdit={p.edit.onEdit}
           onSelect={p.onSelect}
           onOpenDrawer={p.onOpenDrawer}
           onToast={p.onToast}

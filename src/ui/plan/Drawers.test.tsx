@@ -13,7 +13,7 @@ const draw = (id: string, selection: (v: ReturnType<ReturnType<typeof example>['
   const v = e.v()
   const onSelect = vi.fn()
   const r = render(
-    <Drawers v={v} res={calc(v, STANDARD, e.terms)} view="plan" selection={selection(v)} onSelect={onSelect} onEdit={vi.fn()} onCheckpoint={vi.fn()} onToast={vi.fn()} motifs={[]} onUpload={vi.fn()} />,
+    <Drawers v={v} res={calc(v, STANDARD, e.terms)} view="plan" selection={selection(v)} onSelect={onSelect} edit={{ onEdit: vi.fn(), onCheckpoint: vi.fn() }} onToast={vi.fn()} motifs={[]} onUpload={vi.fn()} />,
   )
   return { ...r, onSelect }
 }

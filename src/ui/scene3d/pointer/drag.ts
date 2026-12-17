@@ -3,6 +3,7 @@
 // release drops it or, without moving, selects what was pressed. Anything else orbits
 // the camera. A click is a click, a drag is never one (Bjørn 9.11.2026): letting go after a drag (or an orbit) leaves the
 // selection as it was, so the drawer does not open when something is only moved.
+import type { EditFns } from '../../editFns'
 import { moduleMovedBy } from '../../../domain/grid'
 import { moveFoilBy } from '../../../domain/decor'
 import { canMoveWall } from '../../../domain/edit'
@@ -28,14 +29,10 @@ import type { Hit, SceneHits } from './hits'
 import { freeTextiles, onCounterOf, wallTextiles } from '../../../domain/textile/mounts'
 
 /** What the 3D view hands the pointer: the model now, and how to change it. */
-export interface PointerProps {
+export interface PointerProps extends EditFns {
   v: Variant
   selection: PlanSelection
   onSelect: (s: PlanSelection) => void
-  onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void
-  onCheckpoint: () => void
-  /** A drag let go (any kind): what it walled in since its checkpoint becomes a room (App, Byggeregel R3). */
-  onDragEnd?: () => void
   onToast: (text: string) => void
   motifs: Motif[]
   /** «Fin» on (ui/fine.tsx): a room moves and stretches in 250, as with Shift. */

@@ -3,6 +3,7 @@
 // draw order never decides what can be clicked. Each product's layer is drawn in plan/layers/ (FloorLayer, WallLayer,
 // TextileLayer, BeamLayer, ObjectLayer, RoomLayer, Labels, PreviewLayer), and the pointer handling lives in plan/pointer/
 // (usePlanPointer, one file per drag kind). This file puts them together with the cursor.
+import type { EditFns } from '../editFns'
 import { useFine } from '../fine'
 import { useId, useMemo, type ReactNode } from 'react'
 import type { CalcResult } from '../../calc/calc'
@@ -75,10 +76,8 @@ interface Props {
   drawerOpen?: boolean
   /** Double click in Velg: select and open the drawer. */
   onOpenDrawer?: (s: PlanSelection) => void
-  onEdit: (fn: (v: Variant) => Variant, history?: boolean) => void
-  onCheckpoint: () => void
-  /** A drag let go (any kind): what it walled in since its checkpoint becomes a room (App, Byggeregel R3). */
-  onDragEnd?: () => void
+  /** How the plan changes the sketch; left out on the read-only plans (quote, work order). */
+  edit?: EditFns
   onToast: (text: string) => void
   /** Small overview (the 3D view's mini plan): no labels, tighter margin. */
   mini?: boolean
@@ -107,6 +106,9 @@ interface Props {
    *  Left out on the read-only plans. */
   preview?: Preview
 }
+
+/** The read-only plans change nothing. */
+const READ_ONLY: EditFns = { onEdit: () => {}, onCheckpoint: () => {} }
 
 /** Main group of each plan layer. Objects go by their own product. */
 const LAYER_GROUP: Record<Exclude<Highlight, null | 'objects'>, string> = { walls: 'vegg', beams: 'vegg', openings: 'vegg', floor: 'gulv', textile: 'prof', foil: 'prof' }
@@ -162,9 +164,7 @@ export function PlanView(p: Props) {
     standKeys,
     motifs: p.motifs,
     mini: p.mini,
-    onEdit: p.onEdit,
-    onCheckpoint: p.onCheckpoint,
-    onDragEnd: p.onDragEnd,
+    ...(p.edit ?? READ_ONLY),
     onToast: p.onToast,
     onSelect: p.onSelect,
     drawerOpen: p.drawerOpen,
@@ -363,7 +363,7 @@ export function PlanView(p: Props) {
         res={res}
         selection={selection}
         motifs={p.motifs ?? []}
-        onEdit={p.onEdit}
+        onEdit={(p.edit ?? READ_ONLY).onEdit}
         onSelect={p.onSelect}
         onOpenDrawer={p.onOpenDrawer!}
         onToast={p.onToast}

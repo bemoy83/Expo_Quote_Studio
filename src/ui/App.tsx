@@ -1,6 +1,6 @@
 import { FineContext } from './fine'
 import { Maximize2 } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { r2 } from '../calc/referenceStands'
 import { addObject } from '../domain/objects'
 import { addDefaultRoom } from '../domain/rooms'
@@ -12,7 +12,8 @@ import { customerName, fillFloor, standWallTerms } from '../domain/variant'
 import { basisLabel, basisRef, sameBasis } from '../cost/basis'
 import { newSketch, parse, serialize, type Sketch } from '../persistence/file'
 import { KEYS, loadJson, loadSketch, saveJson, saveSketch } from '../persistence/storage'
-import { initState, reduce } from '../state/history'
+import { createSketchStore } from '../state/sketchStore'
+import { SketchContext } from './sketch'
 import { CalcPanel } from './calc/CalcPanel'
 import { chosenLines } from './calc/link'
 import { positionsOf, type Positioned } from '../calc/positions'
@@ -20,7 +21,7 @@ import { calcOf } from './calcCache'
 import { editNote, editResult, guarded, ratioFor, refused } from './edits'
 import { CatalogPage } from './catalog/CatalogPage'
 import { CostBasisPage } from './costbasis/CostBasisPage'
-import { BASIS_EVENT } from './costbasis/link'
+import { setPage, useNav } from './nav'
 import { IconButton, Toast } from './controls'
 import { download } from './download'
 import { current, plateColor, productOf, useGrunnlag } from './grunnlag'
@@ -43,7 +44,7 @@ import { QuotePage } from './quote/QuotePage'
 import { SketchBand, type Layout } from './shell/SketchBand'
 import { StorageNotice } from './shell/StorageNotice'
 import { ErrorBoundary, ViewError } from './ErrorBoundary'
-import { TopNav, type Page } from './shell/TopNav'
+import { TopNav } from './shell/TopNav'
 import type { Highlight, PenTool } from './tools'
 import { useCloseRooms } from './useCloseRooms'
 import { useShortcuts } from './useShortcuts'
@@ -68,7 +69,10 @@ function exampleSketch(): Sketch {
 export default function App() {
   // The grunnlag in use: a new one (product list, assumptions, kostgrunnlag) re-renders the app and calculates anew
   const { catalog, costBasis, grunnlag, idx, pricing } = useGrunnlag()
-  const [state, dispatch] = useReducer(reduce, undefined, () => initState(loadSketch() ?? exampleSketch()))
+  // The sketch and its undo history (state/sketchStore.ts), read by the pages and the band through SketchContext
+  const [store] = useState(() => createSketchStore(loadSketch() ?? exampleSketch()))
+  const { dispatch } = store
+  const state = useSyncExternalStore(store.subscribe, store.getState)
   const { sketch, current } = state
   const v = sketch.variants[current]
   const vRef = useRef(v)
@@ -80,17 +84,8 @@ export default function App() {
   /** Who pays the stand walls and their colour: a project setting, set from the stand chip. */
   const setTerms = (patch: Partial<StandWallTerms>) => dispatch({ type: 'standWalls', patch })
   const res = calcFor(v)
-  const [page, setPage] = useState<Page>('skisse')
-  // A kostgrunnlag path from «Slik er det regnet»: the page opens on it. `n` makes the same path a new request.
-  const [basisFocus, setBasisFocus] = useState<{ path: string; n: number } | null>(null)
-  useEffect(() => {
-    const on = (e: Event) => {
-      setBasisFocus((f) => ({ path: (e as CustomEvent<string>).detail, n: (f?.n ?? 0) + 1 }))
-      setPage('kostgrunnlag')
-    }
-    window.addEventListener(BASIS_EVENT, on)
-    return () => window.removeEventListener(BASIS_EVENT, on)
-  }, [])
+  // The page open, and a kostgrunnlag path from «Slik er det regnet» it opens on (ui/nav.ts)
+  const { page, basisFocus } = useNav()
   const [view, setView] = useState<'plan' | '3d'>('plan')
   /** Why what the plan's pointer aims at cannot be stored, shown in the hint line instead of the tool's help. */
   const [planHint, setPlanHint] = useState<string | null>(null)
@@ -160,11 +155,12 @@ export default function App() {
       editDone()
       closeSince(vRef.current, apply(vRef.current))
     },
-    [ratio, showToast, editDone, closeSince],
+    [ratio, showToast, dispatch, editDone, closeSince],
   )
+  /** How the plan, 3D and the drawers change the sketch. */
+  const edit = useMemo(() => ({ onEdit, onCheckpoint, onDragEnd }), [onEdit, onCheckpoint, onDragEnd])
   /** What an edit on the sketch shown would store, and its calc: the plan shows it dimmed before the click. */
   const preview = useMemo(() => ({ result: (fn: (x: Variant) => Variant) => editResult(v, fn, motifs), calc: calcFor }), [v, motifs, calcFor])
-  const selectVariant = (index: number) => dispatch({ type: 'select', index })
 
   /** Changing panel tab always returns to Velg. */
   const setTab = (k: string) => {
@@ -292,13 +288,10 @@ export default function App() {
     />
   )
   return (
+    <SketchContext.Provider value={store}>
     <FineContext.Provider value={fineCtx}>
       <div className="app">
         <TopNav
-          page={page}
-          setPage={setPage}
-          project={sketch.project}
-          setProject={(project) => dispatch({ type: 'project', project })}
           onNew={newFile}
           onOpen={() => fileInput.current?.click()}
           onSave={saveFile}
@@ -317,17 +310,7 @@ export default function App() {
         <StorageNotice unsaved={unsaved} onSaveFile={saveFile} />
         {page === 'skisse' ? (
           <>
-            <SketchBand
-              variants={sketch.variants}
-              current={current}
-              res={res}
-              others={others}
-              layout={layout}
-              fold={fold}
-              onSelect={selectVariant}
-              onDuplicate={() => dispatch({ type: 'duplicate' })}
-              onRemove={() => dispatch({ type: 'remove', index: current })}
-            />
+            <SketchBand res={res} others={others} layout={layout} fold={fold} />
             <div className="workspace">
               <Rail
                 v={v}
@@ -367,9 +350,7 @@ export default function App() {
                         onSelect={setSelection}
                         drawerOpen={drawerOpen}
                         onOpenDrawer={openDrawer}
-                        onEdit={onEdit}
-                        onCheckpoint={onCheckpoint}
-                        onDragEnd={onDragEnd}
+                        edit={edit}
                         onToast={showToast}
                         motifs={motifs}
                         onHint={setPlanHint}
@@ -395,9 +376,7 @@ export default function App() {
                           onSelect={setSelection}
                           drawerOpen={drawerOpen}
                           onOpenDrawer={openDrawer}
-                          onEdit={onEdit}
-                          onCheckpoint={onCheckpoint}
-                          onDragEnd={onDragEnd}
+                          edit={edit}
                           onToast={showToast}
                           motifs={motifs}
                         />
@@ -433,8 +412,7 @@ export default function App() {
                       view={view}
                       selection={selection}
                       onSelect={setSelection}
-                      onEdit={onEdit}
-                      onCheckpoint={onCheckpoint}
+                      edit={edit}
                       onToast={showToast}
                       motifs={motifs}
                       onUpload={(f) => void uploadMotif(f, false)}
@@ -461,9 +439,9 @@ export default function App() {
             </div>
           </>
         ) : page === 'tilbud' ? (
-          <QuotePage project={sketch.project} variants={sketch.variants} current={current} onSelect={selectVariant} calcOf={calcFor} motifs={motifs} />
+          <QuotePage />
         ) : page === 'arbeidsordre' ? (
-          <WorkOrderPage project={sketch.project} variants={sketch.variants} current={current} onSelect={selectVariant} calcOf={calcFor} motifs={motifs} />
+          <WorkOrderPage />
         ) : page === 'kostgrunnlag' ? (
           <CostBasisPage key={basisFocus?.n ?? 0} focus={basisFocus?.path ?? null} onToast={showToast} />
         ) : (
@@ -473,6 +451,7 @@ export default function App() {
         <NameTip />
       </div>
     </FineContext.Provider>
+    </SketchContext.Provider>
   )
 }
 

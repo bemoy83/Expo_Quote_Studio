@@ -1,4 +1,5 @@
 import { ChevronDown, Download, FilePlus, FolderOpen, Monitor, Moon, Plus, Sun, X } from 'lucide-react'
+import { useSketch, useSketchDispatch } from '../sketch'
 import { useRef, useState, type RefObject } from 'react'
 import { DELIVERY_FIELDS } from '../../domain/delivery'
 import type { Delivery, Project } from '../../domain/types'
@@ -7,7 +8,7 @@ import { Button, IconButton } from '../controls'
 import { nextTheme, useTheme } from '../theme'
 import { useDismiss } from '../useDismiss'
 
-export type Page = 'skisse' | 'tilbud' | 'arbeidsordre' | 'produkter' | 'kostgrunnlag'
+import { setPage, useNav, type Page } from '../nav'
 
 const THEME = {
   system: { icon: Monitor, label: 'Tema: som systemet' },
@@ -23,23 +24,12 @@ const PAGES: { key: Page; name: string }[] = [
   { key: 'kostgrunnlag', name: 'Kostgrunnlag' },
 ]
 
-export function TopNav({
-  page,
-  setPage,
-  project,
-  setProject,
-  onNew,
-  onOpen,
-  onSave,
-}: {
-  page: Page
-  setPage: (p: Page) => void
-  project: Project
-  setProject: (p: Project) => void
-  onNew: () => void
-  onOpen: () => void
-  onSave: () => void
-}) {
+export function TopNav({ onNew, onOpen, onSave }: { onNew: () => void; onOpen: () => void; onSave: () => void }) {
+  const { page } = useNav()
+  // The project from the sketch store (ui/sketch.ts)
+  const { project } = useSketch().sketch
+  const dispatch = useSketchDispatch()
+  const setProject = (p: Project) => dispatch({ type: 'project', project: p })
   const [open, setOpen] = useState(false)
   const [theme, setTheme] = useTheme()
   const button = useRef<HTMLButtonElement>(null)

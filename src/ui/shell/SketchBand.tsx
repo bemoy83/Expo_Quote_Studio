@@ -2,15 +2,15 @@
 // the guiding sum (and how the other variants differ from it).
 import { cutPieces } from '../../calc/textile/standard'
 import { textileFrameOf } from '../../foga/recipes'
-import { current } from '../grunnlag'
+import { current as grunnlagNow } from '../grunnlag'
 import { Copy, type LucideIcon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Trash2 } from 'lucide-react'
 import type { CalcResult } from '../../calc/calc'
-import type { Variant } from '../../domain/types'
 import { Button, IconButton } from '../controls'
 import { count, fmt, kr, signed } from '../format'
 import { frameCount, standSize, TYPE_NAME } from '../names'
 import { KeyFigures } from './KeyFigures'
 import { VariantTabs } from './VariantTabs'
+import { useSketch, useSketchDispatch } from '../sketch'
 
 /** Panel and calc can be folded away for more drawing room. */
 export interface Layout {
@@ -19,19 +19,21 @@ export interface Layout {
 }
 
 interface Props {
-  variants: Variant[]
-  current: number
   res: CalcResult
   /** The other variants' sums, shown as a difference from this one. */
   others: { name: string; sum: number }[]
   layout: Layout
   fold: (k: keyof Layout, open: boolean) => void
-  onSelect: (index: number) => void
-  onDuplicate: () => void
-  onRemove: () => void
 }
 
-export function SketchBand({ variants, current, res, others, layout, fold, onSelect, onDuplicate, onRemove }: Props) {
+export function SketchBand({ res, others, layout, fold }: Props) {
+  // The variants from the sketch store (ui/sketch.ts)
+  const { sketch, current } = useSketch()
+  const { variants } = sketch
+  const dispatch = useSketchDispatch()
+  const onSelect = (index: number) => dispatch({ type: 'select', index })
+  const onDuplicate = () => dispatch({ type: 'duplicate' })
+  const onRemove = () => dispatch({ type: 'remove', index: current })
   const v = variants[current]
   const k = res.keyFigures
   return (
@@ -78,7 +80,7 @@ export function SketchBand({ variants, current, res, others, layout, fold, onSel
 /** The frames, on a wall or on foot plates alike (one product, Bjørn 7.11.2026), and how many are cut (X9). */
 function textileSub(p: CalcResult['production']) {
   const all = [...p.pieces, ...p.free]
-  const cut = all.filter((f) => cutPieces(f.parts, textileFrameOf(current().rules.textile.inFrame)).length > 0).length
+  const cut = all.filter((f) => cutPieces(f.parts, textileFrameOf(grunnlagNow().rules.textile.inFrame)).length > 0).length
   return [all.length ? frameCount(all.length) : '', cut ? `${cut} kappet` : ''].filter(Boolean).join(' · ')
 }
 
