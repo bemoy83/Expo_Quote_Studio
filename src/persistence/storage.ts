@@ -1,4 +1,6 @@
 // All localStorage access goes through here. One key per kind of data.
+// Nothing stored is lost unseen: text that cannot be read is kept under `<key>.reserve` before anything can write over
+// it (`readKept`), and the app shows it until it is downloaded or thrown away (ui/shell/StorageNotice.tsx).
 import { parseBasis, serializeBasis, type CostBasis } from '../cost/basis';
 import { parse, serialize, type Sketch } from './file';
 
@@ -12,7 +14,7 @@ export const KEYS = {
   costBasis: 'expo-quote-studio.kostgrunnlag',
   /** Saved versions of the kostgrunnlag, with the basis each replaced. Only in this browser, like the basis. */
   costHistory: 'expo-quote-studio.kostgrunnlag-historikk',
-  /** A kostgrunnlag or history this app version could not read, kept as it was so nothing is lost (17.12.2026). */
+  /** Where the app 17.12.2026 kept a kostgrunnlag or history it could not read; moved to the reserve (`adopt`). */
   costBasisUnread: 'expo-quote-studio.kostgrunnlag-ulest',
   costHistoryUnread: 'expo-quote-studio.kostgrunnlag-historikk-ulest',
 } as const;
@@ -26,6 +28,8 @@ function read(key: string): string | null {
 }
 
 function write(key: string, value: string): boolean {
+  // Text that could not be read nor kept aside is still only in this key: nothing writes over it until it is handled
+  if (held.has(key)) return false;
   try {
     localStorage.setItem(key, value);
     return true;
@@ -42,13 +46,66 @@ function remove(key: string) {
   }
 }
 
-export function loadSketch(): Sketch | null {
-  const text = read(KEYS.sketch);
-  if (!text) return null;
-  const res = parse(text);
-  return res.ok ? res.sketch : null;
+/** Stored text that could not be read: which key, why, and the text itself (in its reserve, or only here when the
+ *  browser would not keep a copy: then its key is held, nothing writes over it). */
+export interface Unread {
+  key: string;
+  error: string;
+  text: string;
 }
 
+export type Reading<T> = { ok: true; value: T } | { ok: false; error: string };
+
+const RESERVE = '.reserve';
+const reserveOf = (key: string) => key + RESERVE;
+/** Unread text this page found, by key. */
+const unread = new Map<string, Unread>();
+/** Keys whose unread text is only in the key itself: never written until the text is handled. */
+const held = new Set<string>();
+
+/**
+ * What is stored under `key`, read by `parse`; null when nothing is stored or it cannot be read. Text that cannot be
+ * read is kept under `<key>.reserve` first. A reserve already there is never written over: the key is then held, as
+ * when the browser would not keep the copy, so the text stays in the key until it is handled (`discardUnread`).
+ */
+export function readKept<T>(key: string, parse: (text: string) => Reading<T>): T | null {
+  const text = read(key);
+  if (!text) return null;
+  const res = parse(text);
+  if (res.ok) return res.value;
+  const kept = read(reserveOf(key));
+  const copied = kept === text || (kept === null && write(reserveOf(key), text));
+  if (!copied) held.add(key);
+  unread.set(key, { key, error: res.error, text });
+  return null;
+}
+
+/** Stored text that could not be read, from this page or kept from an earlier one, oldest key first. */
+export function unreadStored(): Unread[] {
+  const out = new Map(unread);
+  for (const key of Object.values(KEYS)) {
+    const text = read(reserveOf(key));
+    if (text !== null && !out.has(key)) out.set(key, { key, error: 'Kunne ikke leses', text });
+  }
+  return [...out.values()];
+}
+
+/** The unread text of `key` is handled (downloaded and thrown away): its reserve goes, and the key is written again. */
+export function discardUnread(key: string) {
+  unread.delete(key);
+  remove(reserveOf(key));
+  held.delete(key);
+}
+
+/** The sketch stored in this browser, or null when there is none or it cannot be read (then kept, see readKept). */
+export function loadSketch(): Sketch | null {
+  return readKept(KEYS.sketch, (text) => {
+    const res = parse(text);
+    return res.ok ? { ok: true, value: res.sketch } : res;
+  });
+}
+
+/** Keep the sketch in this browser. False when it was not kept: storage full or blocked, or the stored text is held. */
 export const saveSketch = (s: Sketch) => write(KEYS.sketch, serialize(s));
 
 export function loadJson<T>(key: string, fallback: T): T {
@@ -59,6 +116,20 @@ export function loadJson<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+/** JSON stored under `key` that `ok` accepts, else `fallback`; text that is not JSON or not accepted is kept (readKept). */
+export function loadJsonKept<T>(key: string, fallback: T, ok: (x: unknown) => x is T): T {
+  const value = readKept<T>(key, (text) => {
+    let x: unknown;
+    try {
+      x = JSON.parse(text);
+    } catch {
+      return { ok: false, error: 'Ikke gyldig JSON' };
+    }
+    return ok(x) ? { ok: true, value: x } : { ok: false, error: 'Ukjent format eller versjon' };
+  });
+  return value ?? fallback;
 }
 
 export const saveJson = (key: string, value: unknown) => write(key, JSON.stringify(value));
@@ -73,57 +144,41 @@ export function loadTheme(): Theme {
 
 export const saveTheme = (t: Theme) => write(KEYS.theme, t);
 
-/** What could not be read: the stored text as it was, and why. */
-export interface Unread {
-  text: string;
-  error: string;
+/** Text an app version from 17.12.2026 kept under a key of its own (`-ulest`) because it could not read it: moved once
+ *  to the reserve of the key it came from, where the banner shows it like any other. Left where it is when that reserve
+ *  already holds other text, so nothing is written over. */
+function adopt(old: string, key: string) {
+  const text = read(old);
+  if (text === null) return;
+  const kept = read(reserveOf(key));
+  if (kept === text || (kept === null && write(reserveOf(key), text))) remove(old);
 }
 
-/** Keep `text` under `key` unless the same text is already there: the first copy is never written over by a later one. */
-function keep(key: string, text: string) {
-  if (read(key) === null) write(key, text);
-}
-
-/**
- * The kostgrunnlag kept in this browser, or null for the example. A stored basis this version cannot read is not
- * dropped in silence: its text is kept under its own key (the next save would otherwise write over it) and returned
- * with the reason, so the page can say so and offer it for download.
- */
-export function loadCostBasis(): { basis: CostBasis | null; unread: Unread | null } {
-  const text = read(KEYS.costBasis);
-  if (text) {
+/** The kostgrunnlag kept in this browser, or null for the example. One that cannot be read is kept (readKept). */
+export function loadCostBasis(): CostBasis | null {
+  adopt(KEYS.costBasisUnread, KEYS.costBasis);
+  return readKept(KEYS.costBasis, (text) => {
     const r = parseBasis(text);
-    if (r.ok) return { basis: r.basis, unread: loadUnreadBasis() };
-    keep(KEYS.costBasisUnread, text);
-  }
-  return { basis: null, unread: loadUnreadBasis() };
+    return r.ok ? { ok: true, value: r.basis } : { ok: false, error: r.error };
+  });
 }
 
-/** A kostgrunnlag kept because it could not be read, with why it cannot be read now. */
-function loadUnreadBasis(): Unread | null {
-  const text = read(KEYS.costBasisUnread);
-  if (!text) return null;
-  const r = parseBasis(text);
-  return { text, error: r.ok ? 'Den kan leses nå; last den ned og inn igjen.' : r.error };
-}
-
-/** Forget a kostgrunnlag kept because it could not be read. */
-export const dropUnreadBasis = () => remove(KEYS.costBasisUnread);
-
-/** The stored kostgrunnlag history as JSON, or [] when there is none. When it is not JSON, or `valid` keeps fewer
- *  entries than it has, the text is kept under its own key before anything writes over it. */
+/** The stored kostgrunnlag history, the entries `valid` keeps; [] when there is none. When it is not JSON, or `valid`
+ *  keeps fewer entries than it has, the text is kept (readKept) before anything writes over it. */
 export function loadHistory<T>(valid: (x: unknown) => T[]): T[] {
-  const text = read(KEYS.costHistory);
-  if (!text) return [];
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    keep(KEYS.costHistoryUnread, text);
-    return [];
-  }
-  const out = valid(data);
-  if (!Array.isArray(data) || out.length < data.length) keep(KEYS.costHistoryUnread, text);
+  adopt(KEYS.costHistoryUnread, KEYS.costHistory);
+  let out: T[] = [];
+  readKept(KEYS.costHistory, (text) => {
+    let data: unknown;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return { ok: false, error: 'Ikke gyldig JSON' };
+    }
+    out = valid(data);
+    const lost = Array.isArray(data) ? data.length - out.length : 1;
+    return lost ? { ok: false, error: `${lost} av versjonene kunne ikke leses` } : { ok: true, value: out };
+  });
   return out;
 }
 

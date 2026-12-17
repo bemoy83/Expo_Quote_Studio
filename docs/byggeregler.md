@@ -483,7 +483,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   ledig hjørne og tegner bare veggene som mangler (Bjørn 11.12.2026). Skisser fra filversjon 10, der et rom var en egen
   ting med egne vegger, åpnes og gjøres om: veggene blir vanlige vegger med fargen og høyden de hadde, og rommet med dør
   blir rom igjen med navnet sitt.
-  *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/areas.ts`, `src/domain/rooms.ts`, `src/persistence/file.ts` · test `src/domain/rooms.test.ts`, `src/persistence/file.test.ts`*
+  *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/areas.ts`, `src/domain/rooms.ts`, `src/persistence/migrations/v10.ts` · test `src/domain/rooms.test.ts`, `src/persistence/file.test.ts`*
 - **R2 Form.** Et rom har ikke tak. Omrisset er rettvinklet (rektangel, L, U, T, Z) uten hull. En L kan dras til et
   rektangel; et rektangel blir L bare ved å tegne vegger. Et område som er selve standen (bare standvegger og åpne
   sider rundt), er ikke et rom.

@@ -146,3 +146,8 @@ Appen eier alle kostnader, priser og tider i dag. OMS blir en kilde appen leser 
 - Shift med trykk midt i draget omarbeides likt for alle penner.
 - Tøm i 3D.
 - Pillens hode er skjult under 820 px bredde.
+
+## Lagring
+
+- Skisser fra versjon 1–8 åpnes ikke, men råteksten tas vare på og kan lastes ned fra banneret (Bjørn 17.12.2026: ikke nødvendig nå). Et steg 8 → 9 kan legges til i `persistence/migrations/` hvis en slik fil trengs.
+- Kostgrunnlaget og historikken tas vare på av prisgjennomgangen sin egen PR, ikke av `readKept` ennå.

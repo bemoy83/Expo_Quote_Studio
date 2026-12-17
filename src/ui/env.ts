@@ -17,33 +17,27 @@ import { readHistory, withEntry, type HistoryEntry } from '../cost/history'
 import { soldAs } from '../domain/podiumStock'
 import type { PlacedObject, Point, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
-import { dropUnreadBasis, KEYS, loadCostBasis, loadHistory, loadJson, saveCostBasis, saveJson, type Unread } from '../persistence/storage'
+import { KEYS, loadCostBasis, loadHistory, loadJsonKept, saveCostBasis, saveJson } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
 import { counterTextiles } from '../domain/textile/mounts'
 
-const loadEdits = (): CatalogEdits => {
-  const e = loadJson<CatalogEdits>(KEYS.catalog, NO_EDITS)
-  return e?.version === 1 && e.variants && Array.isArray(e.added) ? e : NO_EDITS
-}
+/** The product changes kept in this browser; ones that cannot be read are kept aside, not written over (readKept). */
+const loadEdits = (): CatalogEdits =>
+  loadJsonKept<CatalogEdits>(KEYS.catalog, NO_EDITS, (e): e is CatalogEdits => {
+    const x = e as Partial<CatalogEdits> | null
+    return x?.version === 1 && !!x.variants && Array.isArray(x.added)
+  })
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const withInFrame = (p: Partial<InFrameParams>): Rules => ({ ...RULES, textile: { ...RULES.textile, inFrame: { ...RULES.textile.inFrame, ...p } } })
 
 export let edits: CatalogEdits = loadEdits()
-export let rules: Rules = withInFrame(ownInFrame(loadJson<Partial<InFrameParams>>(KEYS.inFrame, {})))
+export let rules: Rules = withInFrame(ownInFrame(loadJsonKept<Partial<InFrameParams>>(KEYS.inFrame, {}, isRecord)))
 export let catalog = applyEdits(DEFAULT_CATALOG, edits)
 export let idx = indexCatalog(catalog)
 export let place = withPosts(placeContext(rules, catalog))
-const stored = loadCostBasis()
-/** The kostgrunnlag the cost engine runs on: a file loaded in this browser, else the example. */
-export let costBasis: CostBasis = stored.basis ?? EXAMPLE_BASIS
-/** A stored kostgrunnlag this version could not read, kept so it is not lost (storage.ts); null when there is none. */
-export let costBasisUnread: Unread | null = stored.unread
-
-/** Forget the kostgrunnlag that could not be read, once the owner has it (downloaded) or does not want it. */
-export function dropCostBasisUnread() {
-  dropUnreadBasis()
-  costBasisUnread = null
-  changed()
-}
+/** The kostgrunnlag the cost engine runs on: a file loaded in this browser, else the example. One that cannot be read
+ *  is kept and shown in the banner (persistence/storage.ts, ui/shell/StorageNotice.tsx). */
+export let costBasis: CostBasis = loadCostBasis() ?? EXAMPLE_BASIS
 /** The price items, with wall and takdrager costed from the kostgrunnlag. */
 export let pricing = pricingFrom(costBasis)
 
