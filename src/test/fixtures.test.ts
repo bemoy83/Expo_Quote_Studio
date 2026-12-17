@@ -16,6 +16,7 @@ import { parse, serialize } from '../persistence/file';
 import { RULES } from '../rules/rules';
 import { cutRows } from '../ui/cutList';
 import { pickRows } from '../ui/workorder/pickRows';
+import { project } from './project';
 
 const TEXTS = import.meta.glob<string>('./fixtures/*.json', { query: '?raw', import: 'default', eager: true });
 const FILES = Object.keys(TEXTS).sort();
@@ -47,6 +48,10 @@ describe.each(FILES.map((f) => [f.replace('./fixtures/', ''), f]))('%s', (_name,
       // What is built, placed (calc/built.ts), has its own snapshot below: its modules are builtModules as laid out
       const { built: _built, ...rest } = res;
       expect(rest).toMatchSnapshot();
+    });
+    it('calculation (projected)', () => {
+      // The same result as compact text (project.ts), what is built included
+      expect(project(res)).toMatchSnapshot();
     });
     it('built: tops', () => {
       const { built } = res;
