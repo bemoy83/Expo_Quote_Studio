@@ -1,6 +1,8 @@
 // The cost engine: what a thing costs us directly, in NOK eks. mva., for the year asked for. Six kinds of direct cost,
 // one rule each (docs/kostmodell.md):
-//   1 Owned and rented out    (purchase / lifetime + purchase / 2 × interest) / uses per year + purchase × loss per use
+//   1 Owned and rented out    cost a year / uses per year + purchase × loss per use, where cost a year =
+//                             (purchase − residual) / lifetime + interest × (purchase + residual) / 2
+//                             + (upkeep + storage) × purchase
 //   2 Special cut             material in the cut length × (1 + waste) × (1 − reuse) + cutting time
 //   3 Bought for the job      purchase × (1 + waste)
 //   4 Labour                  person-minutes × hourly cost / 60, overtime surcharge on the wage part of its share
@@ -36,17 +38,33 @@ export function purchaseCost(list: SupplierList, artnr: string, year: number, p:
   return price * p.rates[list.currency] * indexFactor(p.materialIndex, yearOf(list.date), year) * (1 + p.freightShare);
 }
 
-/** 1 Owned equipment, cost of one use: wear over the lifetime, interest on the average tied up, and what is lost on
- *  the job. */
-export function ownedPerUse(purchase: number, kind: PartKind, p: CostParams): number {
-  const o = p.owned;
-  const g = o.groups[kind];
-  return (purchase / g.lifetimeYears + (purchase / 2) * o.interest) / g.usesPerYear + purchase * o.lossPerUse;
+/** 1 Owned equipment, cost of it a year: wear down to the residual value over the lifetime, interest on the average
+ *  tied up (purchase and residual), upkeep and insurance, and storage (rental pricing; selvkostforskriften for the
+ *  interest). With residual, upkeep and storage 0 it is the purchase over the lifetime and interest on half of it. */
+export function ownedPerYear(purchase: number, kind: PartKind, p: CostParams): number {
+  const g = p.owned.groups[kind];
+  const residual = purchase * g.residual;
+  return (purchase - residual) / g.lifetimeYears + ((purchase + residual) / 2) * p.owned.interest + (g.upkeep + g.storage) * purchase;
 }
 
-/** 4 Labour: the hourly cost in `year`, before overtime. */
+/** 1 Owned equipment, cost of one use: its cost a year over the times it goes out that year, and what is lost on the
+ *  job. */
+export function ownedPerUse(purchase: number, kind: PartKind, p: CostParams): number {
+  return ownedPerYear(purchase, kind, p) / p.owned.groups[kind].usesPerYear + purchase * p.owned.lossPerUse;
+}
+
+/** 4 Labour: the montør's hourly cost at `labour.baseYear`, before the billable share. Built from the wage when it is
+ *  set (holiday pay, employer tax on wage and holiday pay, pension and other costs on the wage), else `baseRate`. */
+export function loadedRate(p: CostParams): number {
+  const l = p.labour;
+  if (!(l.wage > 0)) return l.baseRate;
+  return l.wage * (1 + l.holidayPay) * (1 + l.employerTax) + l.wage * (l.pension + l.otherCosts);
+}
+
+/** 4 Labour: the hourly cost in `year`, before overtime: the loaded rate moved by the labour index, over the share of
+ *  paid hours that can be billed. */
 export function hourlyCost(year: number, p: CostParams): number {
-  return (p.labour.baseRate * indexFactor(p.labourIndex, p.labour.baseYear, year)) / p.labour.billableShare;
+  return (loadedRate(p) * indexFactor(p.labourIndex, p.labour.baseYear, year)) / p.labour.billableShare;
 }
 
 /** 4 Labour: person-minutes (2 montører × 3 min = 6), with `overtime` the share of them that falls on overtime. The
