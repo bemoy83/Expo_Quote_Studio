@@ -73,11 +73,17 @@ export function readKept<T>(key: string, parse: (text: string) => Reading<T>): T
   if (!text) return null;
   const res = parse(text);
   if (res.ok) return res.value;
+  keepAside(key, text, res.error);
+  return null;
+}
+
+/** Keep `text`, read from `key`, aside as its reserve because it cannot be used as it is (whole or in part), and show it
+ *  (unreadStored). A reserve already there is never written over: the key is then held, as when the copy fails. */
+export function keepAside(key: string, text: string, error: string) {
   const kept = read(reserveOf(key));
   const copied = kept === text || (kept === null && write(reserveOf(key), text));
   if (!copied) held.add(key);
-  unread.set(key, { key, error: res.error, text });
-  return null;
+  unread.set(key, { key, error, text });
 }
 
 /** Stored text that could not be read, from this page or kept from an earlier one, oldest key first. */

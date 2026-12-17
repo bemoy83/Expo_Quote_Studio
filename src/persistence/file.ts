@@ -5,6 +5,7 @@
 import type { Discount, Motif, Project, Variant } from '../domain/types';
 import { createProject, createVariant } from '../domain/variant';
 import { migrate, MIN_VERSION } from './migrations';
+import { isObject, ownMotifs, variantError } from './guards';
 
 export const FORMAT = 'standskisse';
 export const VERSION = 11;
@@ -32,7 +33,8 @@ export function newSketch(): Sketch {
   return { project: createProject(), variants: [createVariant('A', { ...NEW_STAND })], motifs: [] };
 }
 
-export type ParseResult = { ok: true; sketch: Sketch } | { ok: false; error: string };
+/** A sketch read, with the names of own motifs that were left out because their image could not be used. */
+export type ParseResult = { ok: true; sketch: Sketch; dropped?: string[] } | { ok: false; error: string };
 
 export function serialize(s: Sketch): string {
   const file: SketchFile = { format: FORMAT, versjon: VERSION, prosjekt: s.project, varianter: s.variants, egneMotiver: s.motifs };
@@ -57,39 +59,34 @@ export function parse(text: string): ParseResult {
   const variants = data.varianter;
   const motifs = data.egneMotiver ?? [];
   if (!isObject(project) || !Array.isArray(project.fields)) return { ok: false, error: 'Prosjektinfo mangler i filen.' };
-  if (!Array.isArray(variants) || variants.length === 0 || variants.length > 4 || !variants.every(isVariant)) {
+  if (!Array.isArray(variants) || variants.length === 0 || variants.length > 4 || !variants.every(isObject)) {
     return { ok: false, error: 'Filen har ingen gyldige varianter.' };
   }
   if (!Array.isArray(motifs)) return { ok: false, error: 'Egne motiver er ugyldige.' };
-  // Drawn takdrager and shelves are left out when there are none
-  const vs = (variants as Variant[]).map((x) => ({
-    ...migrate(x, v, VERSION),
-    innerBeams: Array.isArray(x.innerBeams) ? x.innerBeams : undefined,
-    shelves: Array.isArray(x.shelves) ? x.shelves : undefined,
-    discount: validDiscount(x.discount),
-  }));
-  return { ok: true, sketch: { project: project as unknown as Project, variants: vs, motifs: motifs as Motif[] } };
+  // Checked before the migration reads it, and again as the app will use it: a file that fails is not opened
+  const before = variants.map(variantError).find((e) => e !== null);
+  if (before) return { ok: false, error: before };
+  let vs: Variant[];
+  try {
+    // Drawn takdrager and shelves are left out when there are none
+    vs = (variants as unknown as Variant[]).map((x) => ({
+      ...migrate(x, v, VERSION),
+      innerBeams: Array.isArray(x.innerBeams) ? x.innerBeams : undefined,
+      shelves: Array.isArray(x.shelves) ? x.shelves : undefined,
+      discount: validDiscount(x.discount),
+    }));
+  } catch (e) {
+    return { ok: false, error: `Filen kunne ikke gjøres om fra versjon ${v}: ${(e as Error).message}` };
+  }
+  const error = vs.map(variantError).find((e) => e !== null);
+  if (error) return { ok: false, error };
+  const own = ownMotifs(motifs);
+  const sketch = { project: project as unknown as Project, variants: vs, motifs: own.motifs };
+  return own.dropped.length ? { ok: true, sketch, dropped: own.dropped } : { ok: true, sketch };
 }
 
 /** A discount that can be read, or none (pricing/discount.ts). */
 function validDiscount(d: unknown): Discount | undefined {
   if (!isObject(d) || (d.kind !== 'pct' && d.kind !== 'kr') || typeof d.value !== 'number' || !Number.isFinite(d.value) || d.value <= 0) return undefined;
   return { kind: d.kind, value: d.value };
-}
-
-const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-
-function isVariant(x: unknown): boolean {
-  if (!isObject(x) || !isObject(x.stand) || !isObject(x.floor)) return false;
-  const { width, depth } = x.stand;
-  const arrays = ['walls', 'rooms', 'doors', 'objects', 'textiles', 'foils', 'counted', 'loose'];
-  return (
-    typeof x.name === 'string' &&
-    typeof width === 'number' &&
-    typeof depth === 'number' &&
-    width > 0 &&
-    depth > 0 &&
-    Array.isArray(x.floor.tiles) &&
-    arrays.every((k) => Array.isArray(x[k]))
-  );
 }

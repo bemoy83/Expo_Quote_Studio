@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Eraser, PaintBucket, Paintbrush, Trash2, Upl
 import type { PointerEvent as RPointerEvent, ReactNode } from 'react'
 import type { Crop } from '../../domain/print'
 import type { Motif, TextileFill } from '../../domain/types'
+import { motifBackground } from '../../persistence/guards'
 import { FlatChoice, IconButton, ImageInput, Section } from '../controls'
 import { decorSource } from '../dnd'
 import { plateName } from '../env'
@@ -54,7 +55,7 @@ export function PlatePalette({ value, onPick, print }: { value: string; onPick: 
       ))}
       {print && (
         <Sw
-          color={m ? `center / cover no-repeat url("${m.src}")` : 'repeating-linear-gradient(45deg, #d9d6cf 0 3px, #f3f1ec 3px 6px)'}
+          color={(m && motifBackground(m)) || 'repeating-linear-gradient(45deg, #d9d6cf 0 3px, #f3f1ec 3px 6px)'}
           title={m ? `Print · ${m.name}` : 'Print · velg motiv i grafikken'}
           on={value === PRINT}
           onClick={() => onPick(PRINT)}

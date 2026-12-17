@@ -174,13 +174,14 @@ export const wallTops = (r: Rules = RULES) => [
 ];
 
 /** Only the assumptions set on Kostgrunnlag › Regler: the rest follow the app's current defaults, so a new default reaches a
- *  browser that has stored assumptions (it did not before: the whole set was stored and frozen). */
+ *  browser that has stored assumptions (it did not before: the whole set was stored and frozen). A value that is not a
+ *  finite number of 0 or more is left out, so the default holds. */
 export function ownInFrame(p: Partial<InFrameParams> | null): Partial<InFrameParams> {
   const def = RULES.textile.inFrame;
   if (!p || typeof p !== 'object') return {};
   return Object.fromEntries(
     (Object.keys(def) as (keyof InFrameParams)[])
-      .filter((k) => typeof p[k] === 'number' && p[k] !== def[k])
+      .filter((k) => typeof p[k] === 'number' && Number.isFinite(p[k]) && p[k] >= 0 && p[k] !== def[k])
       .map((k) => [k, p[k]]),
   );
 }

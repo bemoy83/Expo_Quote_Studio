@@ -201,7 +201,7 @@
       "id": "m1",
       "name": "Kundelogo",
       "ratio": 1,
-      "src": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"%23c33\"/></svg>"
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKklEQVR4nGOQNQ2nKWIYtWDUglELRi0YtWDUglELRi0YtWDUglELhooFAFQ+pB+pzCJFAAAAAElFTkSuQmCC"
     }
   ]
 }
