@@ -482,6 +482,9 @@ export interface Project {
   standWalls?: StandWallTerms;
   /** The kostgrunnlag the quote was last saved with, so it shows what its cost was calculated with. */
   costBasis?: CostBasisRef;
+  /** The code of the grunnlag the quote was last saved with (calc/grunnlag.ts): rules, product list, kostgrunnlag and the
+   *  Foga system. Missing in a file saved before 17.12.2026: not known. */
+  grunnlag?: string;
 }
 
 /** A customer motif uploaded by the user (image as data URL). */

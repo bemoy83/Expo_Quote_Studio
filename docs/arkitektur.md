@@ -134,4 +134,12 @@ grunnlagets kode (`SYSTEM_CODE`, fingeravtrykket av oppskriftene og systemmålen
 har en annen kode. Disken bygges én gang per form og holdes svakt per seksjonsliste (`counterBuildOf` i
 `domain/counterShape.ts`), med bare de siste 64 formene etter innhold, så hurtigminnet aldri vokser forbi diskene som finnes.
 
-Ikke flyttet ennå: ui-en har grunnlaget i `ui/env.ts` (PR 10a og 10b).
+**I appen** holder `ui/grunnlag.ts` grunnlaget som én lager: `current()` gir tilstanden nå (grunnlaget, delene hans, katalogoppslaget
+`idx` og plasseringsreglene `place` regnet fra det, produktendringene og kostgrunnlagets historikk), `subscribe` varsler ved
+bytte, og `useGrunnlag()` lar en komponent tegne på nytt. Katalogendringer, kostgrunnlag og forutsetningene for
+tekstilrammen lager hver et nytt grunnlag; ingenting endres på stedet. Kalkylen i appen (`ui/calcCache.ts`) holdes per
+grunnlag, standvegg-vilkår og variant i `WeakMap`-er, så et nytt grunnlag aldri får et gammelt svar. Fila husker koden til
+grunnlaget tilbudet sist ble lagret med (`Project.grunnlag`), og når den åpnes med andre regler eller en annen produktliste
+(samme kostgrunnlag), sier appen fra.
+
+Ikke flyttet ennå: mange filer leser fortsatt navnene i `ui/env.ts`, som følger lageret (PR 10b fjerner den).

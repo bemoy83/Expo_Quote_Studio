@@ -27,6 +27,15 @@ describe('sketch file', () => {
     const res = parse(serialize(s));
     expect(res).toEqual({ ok: true, sketch: s });
   });
+  it('keeps the code of the grunnlag the quote was saved with; one that is not a text is left out, an old file has none', () => {
+    const s = sketch();
+    const saved = { ...s, project: { ...s.project, grunnlag: 'ab12-cd34-ef56' } };
+    expect(parse(serialize(saved))).toEqual({ ok: true, sketch: saved });
+    const f = JSON.parse(serialize(s));
+    const odd = parse(JSON.stringify({ ...f, prosjekt: { ...f.prosjekt, grunnlag: 42 } }));
+    expect(odd.ok && odd.sketch.project).toEqual(s.project);
+    expect(odd.ok && 'grunnlag' in odd.sketch.project).toBe(false);
+  });
   it('refuses a newer version with an explanation', () => {
     const f = JSON.parse(serialize(sketch()));
     const res = parse(JSON.stringify({ ...f, versjon: VERSION + 1 }));

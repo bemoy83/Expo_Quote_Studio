@@ -82,7 +82,9 @@ export function parse(text: string): ParseResult {
   const error = vs.map((x, i) => variantError(x, i, true)).find((e) => e !== null);
   if (error) return { ok: false, error };
   const own = ownMotifs(motifs);
-  const sketch = { project: project as unknown as Project, variants: vs, motifs: own.motifs };
+  // The grunnlag's code is only said back to the user: one that is not a text is left out, as if not saved
+  const { grunnlag, ...rest } = project;
+  const sketch = { project: (typeof grunnlag === 'string' ? project : rest) as unknown as Project, variants: vs, motifs: own.motifs };
   return own.dropped.length ? { ok: true, sketch, dropped: own.dropped } : { ok: true, sketch };
 }
 
