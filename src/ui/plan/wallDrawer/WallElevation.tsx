@@ -155,7 +155,7 @@ export function WallElevation(p: Props) {
   // A raised wall (Byggeregler V18, V21) and its ceiling wires (S9)
   const { res } = p
   const wired = useMemo(() => wiredPosts(res), [res])
-  const raise = raiseDrawing(w, mods, p.parts, u, wired)
+  const raise = raiseDrawing(w, mods, p.parts, u, wired, p.res.built.sections)
   // ...and the foot plates under a wall that stands free (S2)
   const plated = useMemo(() => platedPosts(res), [res])
   const above = raise.above

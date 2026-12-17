@@ -10,10 +10,10 @@ import { profileSize } from '../../foga/profiles'
 import { ALU, ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR, SURFACE } from '../colors'
 import { NOTE_ICON, NOTE_PILL, noteAngle, textileNote, type TextileNote } from '../textileNote'
 import { standardPost, wallHeight } from '../../rules/rules'
-import { raiseRails, upperFeltOf } from '../../foga/section'
 import { EM, textPx } from './planScale'
 import { rules } from '../env'
 import { Print } from './drawerParts'
+import type { RaisedFelt } from './raiseDrawing'
 
 /** System wall posts with their feet, at each x. */
 /** One plate of the wall drawing from `at` along the wall, `cc` long: the plate between its posts and the top and bottom
@@ -33,21 +33,20 @@ export function Plate({ at, cc, fill, x, H, wall }: { at: number; cc: number; fi
  * What a raise puts over the wall (Byggeregler V18, V20), above y = 0 (the top of the old top rail, now the middle
  * rail): each raised felt's plate and its 292 top rail, and the 94 joined onto the posts. Lengths in m.
  */
-export function Raise({ felts, posts, wires = [], x }: { felts: { at: number; cc: number; len: number; fill: string }[]; posts: { x: number; len: number }[]; wires?: { x: number; len: number }[]; x: (a: number, b: number) => number }) {
+export function Raise({ felts, posts, wires = [], x }: { felts: RaisedFelt[]; posts: { x: number; len: number }[]; wires?: { x: number; len: number }[]; x: (a: number, b: number) => number }) {
   const { post } = rules.wall
   const base = standardPost(rules)
-  // Heights over the joint from the section (V20, V25): the 292 on top, or 91 over the joint and 92 on top
+  // Heights over the joint from the section the calc built (V20, V25): the 292 on top, or 91 over the joint and 92 on top
   const up = (mm: number) => -(mm - base) / 1000
   return (
     <g>
       {felts.map((f) => {
         const fe = felt(rules, f.at, f.cc)
-        const len = Math.round(f.len * 1000)
-        const u = upperFeltOf(base, len)
+        const u = f.upper
         return (
           <g key={f.at}>
             <rect x={x(fe.a, fe.b)} y={up(u.y1)} width={fe.w} height={(u.y1 - u.y0) / 1000} fill={f.fill} />
-            {raiseRails(base, len).map((r) => (
+            {f.rails.map((r) => (
               <rect key={r.y0} x={x(f.at, f.at + f.cc)} y={up(r.y1)} width={f.cc} height={(r.y1 - r.y0) / 1000} fill={ALU} />
             ))}
           </g>
