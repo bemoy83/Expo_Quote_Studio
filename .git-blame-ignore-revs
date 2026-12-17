@@ -1,0 +1,6 @@
+# Commits that only reformat. git blame skips them with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub reads this file by itself.
+
+# Prettier 3, the whole code base (fase F PR 15)
+3e1b0ee864a734a3c6181a38f659e3d64b73ad6a
