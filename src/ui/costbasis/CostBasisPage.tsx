@@ -2,10 +2,12 @@
 // it is the owner's or the app's example. A path from «Slik er det regnet» opens the page on the rows it names.
 // Rules (byggeregler) and the formulas are shown beside them so the whole calculation can be read in one place.
 // docs/kostmodell.md.
-import { ClipboardPaste } from 'lucide-react'
+import { ClipboardPaste, Download, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { basisLabel, serializeBasis } from '../../cost/basis'
-import { basisFields, fieldsAt, FIELD_TABS, withValues, type Field, type FieldTab } from '../../cost/fields'
+import { basisFields, fieldsAt, FIELD_OWNERS, FIELD_TABS, placeholders, withValues, type Field, type FieldOwner, type FieldTab } from '../../cost/fields'
+import { readSheet, toSheet } from '../../cost/sheet'
+import { download } from '../download'
 import { entryFor, nextVersion } from '../../cost/history'
 import { Button, Segmented } from '../controls'
 import { costBasis, costHistory, revertBasis, saveBasisVersion } from '../env'
@@ -44,7 +46,9 @@ export function CostBasisPage({ focus, onToast }: { focus: string | null; onToas
   const fields = basisFields(costBasis)
   const [start] = useState(() => (focus ? fieldsAt(fields, focus) : []))
   const [tab, setTab] = useState<Tab>(start[0]?.tab ?? 'innkjop')
-  const [onlyExample, setOnlyExample] = useState(false)
+  const [onlyPlaceholder, setOnlyPlaceholder] = useState(false)
+  const [owner, setOwner] = useState<FieldOwner | 'Alle'>('Alle')
+  const sheetFile = useRef<HTMLInputElement>(null)
   const [lit, setLit] = useState<Set<string>>(() => new Set(start.map((f) => f.path)))
   const [pending, setPending] = useState<Map<string, Pending>>(new Map())
   const [sheet, setSheet] = useState<{ kind: 'field'; path: string } | { kind: 'paste' } | null>(null)
@@ -53,11 +57,23 @@ export function CostBasisPage({ focus, onToast }: { focus: string | null; onToas
     scroll.current?.querySelector('.kg-row.lit')?.scrollIntoView({ block: 'center' })
   }, [])
 
-  const examples = fields.filter((f) => !f.own).length
+  const left = placeholders(fields)
   const unused = fields.filter((f) => f.unused).length
-  const shown = fields.filter((f) => f.tab === tab && (!onlyExample || !f.own))
+  const mine = (f: Field) => owner === 'Alle' || f.owner === owner
+  const shown = fields.filter((f) => f.tab === tab && mine(f) && (!onlyPlaceholder || f.status === 'plassholder'))
   const groups = [...new Set(shown.map((f) => f.group))]
-  const count = (t: Tab) => fields.filter((f) => f.tab === t && !f.own).length
+  const count = (t: Tab) => fields.filter((f) => f.tab === t && mine(f) && f.status === 'plassholder').length
+  const leftText = left.total ? `${left.total} plassholdere (${FIELD_OWNERS.filter((o) => left.byOwner[o]).map((o) => `${o} ${left.byOwner[o]}`).join(' · ')})` : 'ingen plassholdere'
+
+  // A filled-in sheet: its rows become changes waiting to be saved, as if typed in one by one
+  const readFilled = async (file: File) => {
+    const r = readSheet(await file.text(), fields, today())
+    if (r.bad.length && !r.changes.length && !r.rows) return onToast(r.bad[0])
+    put(r.changes.map((c) => ({ path: c.field.path, p: { value: c.value, note: c.note } })))
+    setLit(new Set(r.changes.map((c) => c.field.path)))
+    const skipped = [r.unknown.length ? `${r.unknown.length} ukjente stier` : '', r.bad.length ? `${r.bad.length} rader som ikke kunne leses (${r.bad.slice(0, 2).join('; ')})` : ''].filter(Boolean)
+    onToast(`${r.changes.length} ${r.changes.length === 1 ? 'endring' : 'endringer'} fra regnearket${skipped.length ? ` · hoppet over ${skipped.join(', ')}` : ''}. Lagre som ny versjon for å ta dem i bruk.`)
+  }
   const editing = sheet?.kind === 'field' ? fields.find((f) => f.path === sheet.path) : undefined
   const suppliers = [...new Set(fields.flatMap((f) => (f.list ? [f.list.supplier] : [])))]
 
@@ -96,10 +112,27 @@ export function CostBasisPage({ focus, onToast }: { focus: string | null; onToas
 
   return (
     <>
-      <PageBand title="Kostgrunnlag" meta={`${fields.length} tall · ${examples ? `${examples} eksempeltall` : 'ingen eksempeltall'}${unused ? ` · ${unused} ikke i bruk` : ''}`}>
+      <PageBand title="Kostgrunnlag" meta={`${fields.length} tall · ${leftText}${unused ? ` · ${unused} ikke i bruk` : ''}`}>
+        <Button onBand icon={Download} title="Alle tallene som regneark, med eier, status, kilde og anbefaling" onClick={() => download(toSheet(fields), 'text/csv;charset=utf-8', `kostgrunnlag-${costBasis.version.replace(/\s+/g, '-')}-skjema.csv`)}>
+          Skjema for økonomi
+        </Button>
+        <Button onBand icon={Upload} title="Les inn et utfylt skjema som endringer" onClick={() => sheetFile.current?.click()}>
+          Les inn skjema
+        </Button>
         <Button onBand icon={ClipboardPaste} onClick={() => setSheet({ kind: 'paste' })}>
           Lim inn prisliste
         </Button>
+        <input
+          ref={sheetFile}
+          type="file"
+          accept=".csv,text/csv,text/plain"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) void readFilled(f)
+          }}
+        />
       </PageBand>
       <div className="page-scroll" ref={scroll}>
         <div className="page-narrow">
@@ -107,7 +140,7 @@ export function CostBasisPage({ focus, onToast }: { focus: string | null; onToas
           <div className="kg-tabs">
             <Segmented
               label="Del av kostgrunnlaget"
-              options={TABS.map((t) => ({ value: t.value, label: t.label, title: count(t.value) ? `${count(t.value)} eksempeltall` : undefined }))}
+              options={TABS.map((t) => ({ value: t.value, label: t.label, title: count(t.value) ? `${count(t.value)} plassholdere` : undefined }))}
               value={tab}
               onChange={(t) => {
                 setTab(t)
@@ -118,10 +151,13 @@ export function CostBasisPage({ focus, onToast }: { focus: string | null; onToas
           <div className="cat-tools">
             <p className="page-intro">{INTRO[tab]}</p>
             {isFieldTab(tab) && (
-              <button type="button" className="chip-toggle" aria-pressed={onlyExample} onClick={() => setOnlyExample(!onlyExample)}>
-                <i className="ph-dot" />
-                Bare eksempeltall <span className="num">{count(tab)}</span>
-              </button>
+              <>
+                <Segmented label="Eier" options={(['Alle', ...FIELD_OWNERS] as const).map((o) => ({ value: o, label: o }))} value={owner} onChange={setOwner} />
+                <button type="button" className="chip-toggle" aria-pressed={onlyPlaceholder} onClick={() => setOnlyPlaceholder(!onlyPlaceholder)}>
+                  <i className="ph-dot" />
+                  Bare plassholdere <span className="num">{count(tab)}</span>
+                </button>
+              </>
             )}
           </div>
           {tab === 'referanser' ? (
@@ -151,7 +187,7 @@ export function CostBasisPage({ focus, onToast }: { focus: string | null; onToas
                     ))}
                 </section>
               ))}
-              {!shown.length && <div className="tbl-empty">{onlyExample ? 'Ingen eksempeltall her: alle tallene er dine egne.' : 'Ingen tall her.'}</div>}
+              {!shown.length && <div className="tbl-empty">{onlyPlaceholder ? 'Ingen plassholdere her: alle tallene er satt.' : 'Ingen tall her.'}</div>}
             </>
           )}
           {pending.size > 0 && (
@@ -190,7 +226,7 @@ export function CostBasisPage({ focus, onToast }: { focus: string | null; onToas
           fields={fields}
           suppliers={suppliers}
           onApply={(c) => {
-            put(c.map((x) => ({ path: x.field.path, p: { value: x.value, note: { status: 'Bjørn', kilde: 'Innlimt prisliste', dato: today() } } })))
+            put(c.map((x) => ({ path: x.field.path, p: { value: x.value, note: { status: 'fastsatt', kilde: 'Innlimt prisliste', dato: today() } } })))
             setSheet(null)
             setTab('innkjop')
             setLit(new Set(c.map((x) => x.field.path)))
@@ -240,9 +276,34 @@ function FieldRow({ f, lit, pending, onOpen }: { f: Field; lit: boolean; pending
       </span>
       <StatusChip f={pending?.note?.status ? { own: true, status: pending.note.status } : f} />
       <span className="kg-src">
-        {pending ? `${pending.note?.kilde ?? 'Ny verdi'} · ikke lagret` : `${f.source} · ${f.date}`}
+        {pending ? (
+          `${pending.note?.kilde ?? 'Ny verdi'} · ikke lagret`
+        ) : (
+          <>
+            <span className="kg-owner">{f.owner}</span> · <Source text={f.source} /> · {f.by ? `${f.by} · ` : ''}
+            {f.date}
+            {f.status === 'plassholder' && f.recommendation && (f.recommendation.value !== undefined || f.recommendation.url) && (
+              <span className="kg-rec-line">
+                {' '}
+                · Anbefalt{f.recommendation.value !== undefined ? ` ${valueText({ value: f.recommendation.value, unit: f.unit })}` : ''}
+                {f.recommendation.url ? ': ' : ''}
+                {f.recommendation.url && <Source text={f.recommendation.url} label="kilde" />}
+              </span>
+            )}
+          </>
+        )}
       </span>
     </div>
   )
 }
 
+
+/** A source as text, or a link when it is one; a click on it does not open the number. */
+function Source({ text, label }: { text: string; label?: string }) {
+  if (!/^https?:\/\//.test(text)) return <>{text}</>
+  return (
+    <a href={text} target="_blank" rel="noreferrer" className="kg-link" onClick={(e) => e.stopPropagation()}>
+      {label ?? new URL(text).hostname.replace(/^www\./, '')}
+    </a>
+  )
+}
