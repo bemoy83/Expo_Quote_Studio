@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { r2 } from '../calc/referenceStands';
-import { BOM_GROUP } from '../foga/engine';
+import { BOM_GROUP } from '../calc/bom/engine';
 import { RULES } from '../rules/rules';
 import { DEFAULT_CATALOG } from './defaultCatalog';
 import { FALLBACK_SUBGROUP, groupItems, isSubgroup, mainGroupOf, PRODUCT_GROUPS, subgroupByName } from './groups';

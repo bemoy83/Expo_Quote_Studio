@@ -237,7 +237,8 @@ export default function App() {
   const fillWithPen = () => {
     if (brush?.kind !== 'floor') return
     const product = brush.product
-    onEdit((x) => fillFloor(x, product, idx.byArtnr.get(product)?.product.roll, pricing.carpet))
+    const width = idx.byArtnr.get(product)?.product.roll
+    onEdit((x) => fillFloor(x, product, width ? { width, rates: pricing.carpet } : undefined))
   }
   /** Bakrom 1 × 1 m with a door in a free corner; from the wall tool's quick picks and the panel. */
   const addRoom = () => {

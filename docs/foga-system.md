@@ -471,9 +471,15 @@ src/foga/
   parts.ts      Foga-deler som data: profiler, koblinger, tilbehør (art.nr, tverrsnitt)
   recipes.ts    Oppskrifter: hvordan veggmodul, overstykke, takdrager og tekstilramme bygges av deler
   structure.ts  Nøytral beskrivelse av det som skal bygges (antall stolper, moduler, drager, rammer) i mm
+  supports.ts   Den felles støtteregelen: hvor fotplatene under en frittstående vegg eller ramme går
+
+src/calc/bom/
   fromVariant.ts  Oversetter standskissen (Variant) til en Foga-struktur
   engine.ts     bom(struktur, oppskrifter, mål) → deleliste: profiler per kappelengde, koblinger, føtter, plater
 ```
+
+Systemet selv (`foga/`) ligger nederst i lagene og vet ikke om standskissen; motoren som teller en stand, ligger i
+kalkylen ([arkitektur.md](arkitektur.md)).
 
 Motoren vet ingenting om gulv, møbler eller priser. Kalkylen bygger Foga-strukturen én gang (`structureOf`) og
 teller stolper, skinner, takdrager og plater fra den, så tilbud og plukkliste beskriver det samme. Plukklisten

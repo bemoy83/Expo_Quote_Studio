@@ -35,22 +35,6 @@ export function layerOf(file: string): number | null {
  * shrink: a new import up fails, and so does a line here that no longer happens, so it is taken out when it is fixed.
  */
 export const ALLOWED_UP = [
-  'catalog/edits.ts → persistence/csv.ts',
-  'domain/faces.ts → catalog/defaultCatalog.ts',
-  'domain/textile/asBuilt.ts → calc/textile/inFrame.ts',
-  'domain/textile/fixings.ts → calc/supports.ts',
-  'domain/textile/fixings.ts → calc/textile/common.ts',
-  'domain/variant.ts → pricing/data.ts',
-  'foga/engine.ts → catalog/groups.ts',
-  'foga/engine.ts → domain/plateRange.ts',
-  'foga/fromVariant.ts → calc/beams/beamHooks.ts',
-  'foga/fromVariant.ts → calc/beams/beamLift.ts',
-  'foga/fromVariant.ts → calc/beams/beams.ts',
-  'foga/fromVariant.ts → calc/textile/production.ts',
-  'foga/fromVariant.ts → domain/counters.ts',
-  'foga/fromVariant.ts → domain/grid.ts',
-  'foga/fromVariant.ts → domain/shelves/brackets.ts',
-  'foga/fromVariant.ts → domain/walls.ts',
   'foga/recipes.ts → rules/rules.ts',
 ];
 

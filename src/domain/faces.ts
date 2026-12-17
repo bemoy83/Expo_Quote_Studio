@@ -1,12 +1,12 @@
 // Wall faces that carry decor (textile and foil): which faces a wall has, which one new decor goes on, the wall panel
 // (felt) inside a module, and the modules decor keeps off. A wall has two faces. `side` follows the door swing
 // convention: 1 = the wall's left normal (−dy, dx), −1 = the other. Perimeter walls only have the face toward the stand.
-import { CURTAIN } from '../catalog/defaultCatalog';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import { upperFeltOf, wallSection, wallSpan } from '../foga/section';
 import { moduleCc, moduleCount, pointAlong, wallDirection, wallModules, moduleStart } from './grid';
 import type { Point, Variant, Wall } from './types';
 import { builtModules, defaultSwing, isStandWall } from './walls';
+import { CURTAIN } from './doorList';
 
 export type FaceSide = 1 | -1;
 

@@ -40,15 +40,15 @@ og flyttes inn i regelen når den bygges.
   (profilen per meter) og kappingen, plassholder 2 min per skinne; platen er en størrelse i sortimentet (V5), ikke
   kappet på jobben. Plukklisten
   viser de kappede lengdene.
-  *Bjørn 31.10.2026, 6.11.2026 og 14.11.2026 · `rules.wall.span`, `rules.wall.post`, `ITEM.rail`, `ITEM.plate`, `ITEM.railCut` · kode `src/domain/walls.ts`, `src/domain/grid.ts`, `src/domain/faces.ts`, `src/calc/lines/walls.ts`, `src/calc/context.ts`, `src/cost/itemDefs.ts`, `src/foga/engine.ts`, `src/domain/runDraw.ts`, `src/ui/plan/pointer/run.ts` · test `src/foga/engine.test.ts`, `src/domain/shortModules.test.ts`, `src/calc/shortModules.test.ts`, `src/domain/runDraw.test.ts`*
+  *Bjørn 31.10.2026, 6.11.2026 og 14.11.2026 · `rules.wall.span`, `rules.wall.post`, `ITEM.rail`, `ITEM.plate`, `ITEM.railCut` · kode `src/domain/walls.ts`, `src/domain/grid.ts`, `src/domain/faces.ts`, `src/calc/lines/walls.ts`, `src/calc/context.ts`, `src/cost/itemDefs.ts`, `src/calc/bom/engine.ts`, `src/domain/runDraw.ts`, `src/ui/plan/pointer/run.ts` · test `src/calc/bom/engine.test.ts`, `src/domain/shortModules.test.ts`, `src/calc/shortModules.test.ts`, `src/domain/runDraw.test.ts`*
 - **V2 Stolpe.** Profil 94 (40 × 40) på 2490 mm i hvert stolpepunkt: ende, rett, hjørne, T og kryss. Moduler som møtes
   deler stolpe. Stolper som bare bærer takdrager er den samme stolpen.
-  *Bjørn 31.10.2026 · `rules.wall.height`, `RECIPES.wall.post` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
+  *Bjørn 31.10.2026 · `rules.wall.height`, `RECIPES.wall.post` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **V3 Fot.** Innsats 700 og settskrue M10 × 65 i stolpens midtrør, 50 mm fra gulvet og justerbar. Systemhøyde fra
   gulv 2490 + 50 = 2540.
-  *Bjørn 31.10.2026 · `rules.wall.feet`, `RECIPES.wall.feet` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
+  *Bjørn 31.10.2026 · `rules.wall.feet`, `RECIPES.wall.feet` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **V4 Skinner.** Toppskinne 92 og bunnskinne 91 mellom stolpene, 1000 − 40 = 960 mm, med én 600 i hver ende.
-  *Bjørn 31.10.2026 · `RECIPES.wall.topRail`, `bottomRail`, `railCoupling` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
+  *Bjørn 31.10.2026 · `RECIPES.wall.topRail`, `bottomRail`, `railCoupling` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **V5 Veggplate.** Ikke Foga: lakkert HDF 3 mm, bestilt 976 × 2440 per RAL, én per modul. Lysåpningen er 960 × 2420
   (2490 − 40 − 30); platen står 8 mm inn i hver stolpe og 10 mm inn i skinnene. Én plate har samme farge på begge sider.
   Bredden er lysåpningen mellom stolpene pluss 16, som en plate vi kapper (V24): 976 ved cc 1000, like mye smalere i en
@@ -64,7 +64,7 @@ og flyttes inn i regelen når den bygges.
   Pris: hver størrelse i sortimentet har sin pris i kostgrunnlaget. Alle plater deles av en innkjøpt 976 × 2440, og
   hele platen utnyttes, så en plate koster sin andel av den etter areal, uten svinn, og håndteringen (plukk, vask,
   transport) følger arealet (plassholder). En plate utenfor sortimentet prises per m² med et tillegg per plate.
-  *Bjørn 31.10.2026, 8.12.2026 · `RECIPES.wall.plate`, `rules.wall.plate`, `ITEM.plate`, `plateSpecialM2`, `plateSpecial` · kode `src/domain/plateRange.ts`, `src/foga/engine.ts`, `src/calc/plates.ts`, `src/cost/itemDefs.ts` · test `src/domain/plateRange.test.ts`, `src/foga/engine.test.ts`, `src/calc/plates.test.ts`*
+  *Bjørn 31.10.2026, 8.12.2026 · `RECIPES.wall.plate`, `rules.wall.plate`, `ITEM.plate`, `plateSpecialM2`, `plateSpecial` · kode `src/domain/plateRange.ts`, `src/calc/bom/engine.ts`, `src/calc/plates.ts`, `src/cost/itemDefs.ts` · test `src/domain/plateRange.test.ts`, `src/calc/bom/engine.test.ts`, `src/calc/plates.test.ts`*
 - **V6 Standvegg er låst.** Veggene standtypen gir er standvegger: de kan ikke viskes, flyttes eller få dør. En vegg er
   standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts` · test `src/domain/standWalls.test.ts`*
@@ -158,7 +158,7 @@ og flyttes inn i regelen når den bygges.
   når rommet flyttes (R4). Motoren regner høyden per modul (`BuiltModule.raise`). Stolpeskjøten
   plukkes som ferdig enhet (94 med 609). Veggrisset og 3D viser det øvre feltet, 292 og stolpeskjøtene, med
   høydekjeden 2540 + stykket. Arbeidsordren sier hvor mange meter som er hevet og tegner veggriss av hver hevet vegg.
-  *Bjørn 27.11.2026 · `rules.wall.raise`, `RECIPES.wall.raise` · kode `src/domain/raise.ts`, `src/domain/walls.ts`, `src/foga/fromVariant.ts`, `src/foga/engine.ts`, `src/ui/plan/elevation.tsx`, `src/ui/scene3d/build/walls.ts`, `src/ui/scene3d/build/frame.ts`, `src/ui/names.ts` · test `src/domain/raise.test.ts`, `src/calc/raisedWall.test.ts`, `src/ui/names.test.ts`*
+  *Bjørn 27.11.2026 · `rules.wall.raise`, `RECIPES.wall.raise` · kode `src/domain/raise.ts`, `src/domain/walls.ts`, `src/calc/bom/fromVariant.ts`, `src/calc/bom/engine.ts`, `src/ui/plan/elevation.tsx`, `src/ui/scene3d/build/walls.ts`, `src/ui/scene3d/build/frame.ts`, `src/ui/names.ts` · test `src/domain/raise.test.ts`, `src/calc/raisedWall.test.ts`, `src/ui/names.test.ts`*
 - **V19 Høyder.** Toppen er 2540 pluss lagerlengden på stykket som skjøtes på: 540 → 3080, 1040 → 3580, 1540 → 4080,
   2040 → 4580 og 2490 → 5030 (salgstrinnene 3–5 m). Lengdene ligger som data. Lagerlengdene
   går i CC 250 (290, 540, 790 …), så flere kan legges til uten kode. Høyden velges i veggskuffen, eller med
@@ -216,12 +216,12 @@ og flyttes inn i regelen når den bygges.
   vanlig vegg på gulvet: toppskinnen 92 på veggen under blir der den er, en ny 91 over skjøten, 92 på toppen i stedet
   for 292, og en hel standardplate 2440 uten kapp i lysåpningen 2420. Skjøten med 609, koblingene 600 og wire over 3080
   er som ved andre hevinger. Hevingene 540–2040 har fortsatt 292 på toppen og plate kappet etter V24.
-  *Bjørn 7.12.2026 · `raiseRails` · kode `src/foga/section.ts`, `src/foga/engine.ts`, `src/calc/lines/walls.ts` · test `src/foga/section.test.ts`, `src/calc/raisedWall.test.ts`*
+  *Bjørn 7.12.2026 · `raiseRails` · kode `src/foga/section.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/walls.ts` · test `src/foga/section.test.ts`, `src/calc/raisedWall.test.ts`*
 - **V24 Plater vi kapper selv.** Platehøyden i en standard vegg kommer av standard HDF- og MDF-plater på 2440, som går
   akkurat i lysåpningen 2420 (10 inn i hver skinne) og gir færre kapp fra leverandøren. En plate vi kapper ned selv til
   byggesystemet får litt slingringsmonn: lysåpningen + 16 (8 inn i hver kanal), selv om kanalene i teorien tar 20. Det
   gjelder øvre felt (V20), overstykket (D2), lav vegg (V23) og disken (K11).
-  *Bjørn 7.12.2026 · `cutInto` · kode `src/foga/section.ts`, `src/foga/plates.ts` · test `src/foga/section.test.ts`, `src/foga/engine.test.ts`*
+  *Bjørn 7.12.2026 · `cutInto` · kode `src/foga/section.ts`, `src/foga/plates.ts` · test `src/foga/section.test.ts`, `src/calc/bom/engine.test.ts`*
 - **V26 Gjerde.** Samme bygg som lav vegg (V23): stolpe 94 på justeringsfot, 92 nede og oppe, platen lysåpningen + 16 og
   én plate per spenn. Spennet er produktets (V1): helt opptil cc 2000 og kortere i steg på 250 ned til 250
   (`rules.fence.span`); gjerdet legges i hele 2000-spenn med resten sist, skinnen i et helt spenn er 1960. Høyden følger
@@ -251,10 +251,10 @@ og flyttes inn i regelen når den bygges.
   modul (V1, V10, D8) teller med sin lengde, og en vegg delt i korte moduler er fortsatt én strekning (Bjørn 15.11.2026).
   3 m er hovedregelen. Den brytes bare der den ikke kan følges: to hele spenn på 2000 med én stolpe mellom (gjerde, V26)
   kan stå 4 m mellom platene (Bjørn 8.12.2026, `pair`); ellers gjelder 3 m, også i et gjerde med kortere spenn.
-  *Bjørn 1.11.2026 · `RECIPES.wall.support.rule` · kode `src/calc/supports.ts`, `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
+  *Bjørn 1.11.2026 · `RECIPES.wall.support.rule` · kode `src/foga/supports.ts`, `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S4 Ut fra hjørne.** Ut fra et hjørne eller en T står veggen av seg selv opptil 1 m (1 × 1 trenger ingen plate). Over
   1 m får den én plate, deretter gjelder S3.
-  *Bjørn 3.11.2026 · kode `src/calc/supports.ts` · test `src/calc/wallSupports.test.ts`*
+  *Bjørn 3.11.2026 · kode `src/foga/supports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S5 Hva som holder.** Et hjørne, en T eller et kryss med en annen systemvegg (et rom holder veggene det står
   inntil), og en stolpe under en takdrager. En takdrager over en lav vegg holder ikke dens stolper (V23).
   Et hjørne eller en T holder bare når den hindrer veggen i å tippe begge veier, like godt som fotplaten den står i
@@ -279,7 +279,7 @@ og flyttes inn i regelen når den bygges.
 - **S8 Stolpe på plate.** En stolpe over en fotplate plukkes uten justeringsfot («Stolpe 94 uten fot»), en kortere
   stolpe til lav vegg eller gjerde også («Stolpe 94, 1040 mm, uten fot»). Står platen
   under arrangørens stolpe, skrus foten ut på stedet.
-  *Bjørn 1.11.2026 · kode `src/foga/engine.ts` · test `src/calc/wallSupports.test.ts`*
+  *Bjørn 1.11.2026 · kode `src/calc/bom/engine.ts` · test `src/calc/wallSupports.test.ts`*
 - **S9 Vaier på hevet vegg.** Hver støtte holder veggen sideveis opp til en høyde: en fotplate veggens egen høyde
   (2540), et hjørne eller en T den laveste av de to veggene, en takdrager på tvers toppen av veggen, en vaier hele
   høyden. En rett vegg alene har ingen sideveis støtte. En takdrager som går videre i veggens linje fra enden holder som
@@ -299,13 +299,13 @@ og flyttes inn i regelen når den bygges.
 - **S10 Feste for vaier.** Vaieren festes i en øyebolt M5 med 503 (876 503 95) i toppskinnen 292. Plukklisten har
   «Vaieroppheng, V til taket» og «Øyebolt M5 med 503» per vaier (øyebolten er plassholder til artikkelen er kjent).
   Kalkylen har V-en og øyebolten som egne innkjøp, 503 som Foga-del, og tid for å henge opp og ta ned.
-  *Bjørn 27.11.2026 · kode `src/foga/engine.ts`, `src/foga/recipes.ts`, `src/cost/itemDefs.ts`, `src/cost/own-list.ts` · test `src/calc/wallWires.test.ts`*
+  *Bjørn 27.11.2026 · kode `src/calc/bom/engine.ts`, `src/foga/recipes.ts`, `src/cost/itemDefs.ts`, `src/cost/own-list.ts` · test `src/calc/wallWires.test.ts`*
 
 ## T · Takdrager
 
 - **T1 Profil.** 292 (80 × 20), maks 6 m i én lengde, kappet senteravstand − 40, med 2 × 600 i hver ende (en oppe og
   en nede, i ytterkamrene). Underkant 2460, topp i flukt med veggene (2540).
-  *Bjørn 31.10.2026 og 6.11.2026 · `rules.beam`, `RECIPES.beam` · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
+  *Bjørn 31.10.2026 og 6.11.2026 · `rules.beam`, `RECIPES.beam` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **T2 Deling.** En strekning deles i færrest mulige lengder på maks 6 m, så like som mulig, med skjøter i hele meter:
   7 → 4 + 3, 13 → 5 + 4 + 4. Det er stolpe i hver skjøt. En halv meter legges sist på løpet, på den siste lengden
   (7,5 → 4 + 3,5), og skjøtes på etter T18.
@@ -389,7 +389,7 @@ og flyttes inn i regelen når den bygges.
   hel lengde og en 500 (kappet 460, med 2 × 600 i hver ende som alle lengder, T1) skjøtet ende mot ende med en stående 92
   på 80 mm: de 2 × 600 i enden av hver drager går inn i 92-stykket, som i en stolpe. Det står ingen stolpe i den
   skjøten. Tilbudet har samme meterpris (lm).
-  *Bjørn 15.11.2026 · `RECIPES.beam.half` · kode `src/foga/fromVariant.ts`, `src/foga/engine.ts`, `src/calc/lines/beams.ts`, 3D `src/calc/built.ts` (`beamJoints`) · test `src/calc/beams/halfBeams.test.ts`, `src/calc/built.test.ts`*
+  *Bjørn 15.11.2026 · `RECIPES.beam.half` · kode `src/calc/bom/fromVariant.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/beams.ts`, 3D `src/calc/built.ts` (`beamJoints`) · test `src/calc/beams/halfBeams.test.ts`, `src/calc/built.test.ts`*
 - **T19 Ingen hevet drager over 3 m.** En hevet takdrager (T13) går ikke høyere enn en hel 3040-stolpe på 40 mm
   justeringsfot, topp 3080 (`rules.beam.maxTop`). Høyden løftet tar er det korteste 94-stykket som går klar av den
   høyeste rammen under en hevet drager (en tekstildør regnes som en ramme i sin høyde, X21): 80 for en ramme i veggens høyde, ellers en av hevelengdene (V19), så toppen blir
@@ -399,7 +399,7 @@ og flyttes inn i regelen når den bygges.
   Veggene drageren holdt får da støtte etter S-reglene, og kunden betaler den, også under arrangørens vegger (en
   drager følger av standveggene, og den som fjerner den betaler støtten veggene da trenger). Hintet i veggskuffen sier
   det, og pillen til tekstilen viser «uten takdrager». Grensen er utledet av regelverdien, ikke skrevet i koden.
-  *Bjørn 28.11.2026 · `rules.beam.maxTop`, `RECIPES.beam.lift`, `rules.wall.raise.lengths` · kode `src/calc/beams/beamLift.ts`, `src/calc/context.ts`, `src/foga/engine.ts`, `src/ui/scene3d/build/frame.ts` · test `src/calc/beams/tallLift.test.ts`*
+  *Bjørn 28.11.2026 · `rules.beam.maxTop`, `RECIPES.beam.lift`, `rules.wall.raise.lengths` · kode `src/calc/beams/beamLift.ts`, `src/calc/context.ts`, `src/calc/bom/engine.ts`, `src/ui/scene3d/build/frame.ts` · test `src/calc/beams/tallLift.test.ts`*
 
 ## D · Dør og forheng
 
@@ -412,7 +412,7 @@ og flyttes inn i regelen når den bygges.
   sporet (Bjørn 6.11.2026). Dør og forheng har samme overstykkeplate, 976 × 406 (Bjørn 8.12.2026): 92-en er 10 høyere
   enn 91-en, så den henger 10 lavere, og forhenget slutter 10 lavere enn døråpningen. Seksjonen `openingSection` gir
   skinner og plate; stykklisten, kalkylen og 3D leser den.
-  *Bjørn 31.10.2026, 6.11.2026 og 8.12.2026 · `RECIPES.door` · kode `src/foga/section.ts`, `src/foga/engine.ts`, `src/ui/scene3d/build/doors.ts`, `src/domain/doors.ts`, `src/ui/scene3d/build/walls.ts`, `src/ui/plan/elevation.tsx` · test `src/calc/calc.test.ts`, `src/foga/engine.test.ts`, `src/domain/doors.test.ts`*
+  *Bjørn 31.10.2026, 6.11.2026 og 8.12.2026 · `RECIPES.door` · kode `src/foga/section.ts`, `src/calc/bom/engine.ts`, `src/ui/scene3d/build/doors.ts`, `src/domain/doors.ts`, `src/ui/scene3d/build/walls.ts`, `src/ui/plan/elevation.tsx` · test `src/calc/calc.test.ts`, `src/calc/bom/engine.test.ts`, `src/domain/doors.test.ts`*
 - **D3 Hvor den kan stå.** Aldri i en standvegg. Lov i innervegg, romside, på tom gulvkant og mot åpne sider; mot gangen
   slår bladet alltid inn i standen. En åpning er aldri veggmeter, men teller som vegg for takdragerne.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts`, `src/domain/doors.ts` · test `src/domain/edit.test.ts`*
@@ -621,7 +621,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   seksjoner. Ellers jevnt fordelt, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
   En fotplate hindrer at veggen velter (lengdene til hver side gir støtte sideveis); et stag hindrer at rammens frie
   spenn kollapser innover. De to er urelatert, så en fot midt under rammen får ikke stag (Bjørn 29.11.2026).
-  *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/calc/supports.ts` · test `src/calc/freeFrames.test.ts`*
+  *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/foga/supports.ts` · test `src/calc/freeFrames.test.ts`*
 
 - **X9 Standardlengder.** Standard tekstilvegger på Flex følger Flex-systemets standarder (Bjørn 29.11.2026): 43TX er
   40 mm som 94 og 92, så hvert c/c-trinn på 500 gir tre lengder. **Inne i et spenn**: c/c − side − luft (sentrert i spennet, X2; 40 med dagens 20 + 20,
@@ -799,7 +799,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   rammes side uten duk (M7, som karm i et bakrom). En ramme som er holdt slik i begge ender, får verken fotplate eller
   vaier, uansett høyden på den den er koblet til. En ramme som bare står mot en annen (løst opp, X24) er ikke koblet og
   teller ikke. 92LTX-hjørnet har ingen egen vaier lenger (erstatter Bjørn 28.11.2026).
-  *Bjørn 28.11.2026, 29.11.2026 og 16.12.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/elevationGrips.tsx`, `src/ui/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/foga/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/bakromRaise.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/ui/plan/heightGrips.test.ts`, `src/test/examples.test.ts`*
+  *Bjørn 28.11.2026, 29.11.2026 og 16.12.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/plan/heightGrips.ts`, `src/ui/plan/elevationGrips.tsx`, `src/ui/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/calc/bom/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/bakromRaise.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/ui/plan/heightGrips.test.ts`, `src/test/examples.test.ts`*
 - **X15 Forslag om å heve veggen.** Når en ramme på vegg over veggens topp, tilbyr pillen og skuffen (ved Høyde) å heve veggen til laveste
   høyde i V19 som tar rammen inn («Hev veggen til 3080»), med hva det gjør med tilbudet. Høyeste tekstil (5040) får
   høyeste hevede vegg (5030) og står 10 over toppen (Bjørn 5.12.2026). Ett trykk hever hele veggen
@@ -1187,10 +1187,10 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
 - **H2 Knekter i rad.** Hver hylle står på én knekt i hver av sine to stolper. Står to hyller i nabofelt på samme side og
   i samme høyde, deler de én 91FF (dobbel flens) i stolpen mellom seg; alle andre knekter er 91F (én flens). En rad på
   n hyller er n plater, 2 × 91F og (n − 1) × 91FF.
-  *Bjørn 8.11.2026 · `RECIPES.shelf.end`, `twin` · kode `src/domain/shelves/brackets.ts`, `src/foga/engine.ts`, `src/calc/lines/shelves.ts` · test `src/calc/shelves.test.ts`*
+  *Bjørn 8.11.2026 · `RECIPES.shelf.end`, `twin` · kode `src/domain/shelves/brackets.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/shelves.ts` · test `src/calc/shelves.test.ts`*
 - **H3 Knekt.** 91F (873 043 22) og 91FF (873 044 22) kappes 290 mm og festes med én 600 inn i stolpens kanal. Plukkes
   som ferdig enhet, knekt med 600.
-  *Bjørn 8.11.2026 · `RECIPES.shelf.bracket`, `coupling` · kode `src/foga/engine.ts`, `src/foga/recipes.ts` · test `src/calc/shelves.test.ts`*
+  *Bjørn 8.11.2026 · `RECIPES.shelf.bracket`, `coupling` · kode `src/calc/bom/engine.ts`, `src/foga/recipes.ts` · test `src/calc/shelves.test.ts`*
 - **H4 Høyde.** Hyllens høyde er overkant plate fra gulv, i trinn på 50 mm, fra 100 til 2400 mm. Over 2100 mm er lov, men
   med advarsel: varer kan ikke settes synlig over toppen av standveggen. En ny hylle får 1300 mm, eller høyden til en
   hylle ved siden av, så raden fortsetter (H2). Hurtigvalg 500, 900, 1300, 1700 og 2100 mm (100 er laveste mulige, ikke
@@ -1234,7 +1234,7 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
   skinnens senter, med 4,5 mm klaring fra plateenden til skinnen. Skinnen skal stå minst 50 mm innenfor platens forkant,
   så hyllen ikke skyves av. I bakkant står platen på en skinne på sin egen vegg (H13). I den andre enden står en vanlig
   knekt (H2).
-  *Bjørn 10.11.2026, endret 25.11.2026 · `RECIPES.shelf.corner` (`short`, `single`, `boards.corner`) · kode `src/domain/shelves/corners.ts`, `src/domain/shelves/brackets.ts`, `src/foga/engine.ts`, `src/calc/lines/shelves.ts` · test `src/domain/shelves/corners.test.ts`*
+  *Bjørn 10.11.2026, endret 25.11.2026 · `RECIPES.shelf.corner` (`short`, `single`, `boards.corner`) · kode `src/domain/shelves/corners.ts`, `src/domain/shelves/brackets.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/shelves.ts` · test `src/domain/shelves/corners.test.ts`*
 - **H11 Hyller som møtes i hjørnet.** Veggen som er tegnet først får hjørne hylleplate 960 × 290 (H13), veggen som er tegnet
   sist 2/3 hylleplate 655 × 300 og 01-skinnen med twins. Skinnen står rett foran hjørneplatens forkant (1 mm klaring),
   med en 91FF 290 mm: én flens bærer hjørneplatens forkant, den andre enden av 2/3-platen (2 mm klaring). Hjørneplaten
@@ -1248,13 +1248,13 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
   bakkanten av hjørneplatene på veggen selv og forkanten av hjørneplatene som står alene på den andre veggen, og én
   med twins for hyller som møtes (H11). De holdes adskilt fordi en hylle alene på 91FF har ingenting som holder
   skinnen, så den svinger ut. Et hjørne trenger dermed høyst tre skinner (Bjørn 25.11.2026: færrest mulig å plukke).
-  *Bjørn 10.11.2026, endret 25.11.2026 · `RECIPES.shelf.corner` (`rail`, `hook`, `boards.corner`), `railLengths` · kode `src/domain/shelves/corners.ts`, `src/domain/shelves/brackets.ts`, `src/foga/engine.ts`, `src/cost/itemDefs.ts` · test `src/domain/shelves/corners.test.ts`, `src/calc/shelves.test.ts`*
+  *Bjørn 10.11.2026, endret 25.11.2026 · `RECIPES.shelf.corner` (`rail`, `hook`, `boards.corner`), `railLengths` · kode `src/domain/shelves/corners.ts`, `src/domain/shelves/brackets.ts`, `src/calc/bom/engine.ts`, `src/cost/itemDefs.ts` · test `src/domain/shelves/corners.test.ts`, `src/calc/shelves.test.ts`*
 - **H13 Hjørneplate sikres i bakkant.** En hylle skal alltid være sikret i bakkant. I hjørnet mangler knekten i
   hjørnestolpen, så hver hjørneplate (alene eller den som møter en 2/3-plate) står i bakkant på en kort 91 (80 mm) i en
   01-skinne på sin egen vegg, speilet av den fremre: 200 mm fra hjørnestolpen til skinnens senter. Skinnen står bak
   platen, så hjørneplaten er 10 mm grunnere enn en vanlig plate, 960 × 290: forkanten står der den alltid gjør, og skinnen har nok gi til de
   1,5 mm som mangler. Den samme skinnen bærer forkanten av en hjørnehylle alene på den andre veggen (H10, H12).
-  *Bjørn 25.11.2026 · `RECIPES.shelf.corner` (`short`, `single`, `boards.corner`), `railAlong` · kode `src/domain/shelves/corners.ts`, `src/domain/shelves/brackets.ts`, `src/foga/engine.ts`, `src/ui/workorder/ShelfElevation.tsx` · test `src/domain/shelves/corners.test.ts`, `src/calc/shelves.test.ts`*
+  *Bjørn 25.11.2026 · `RECIPES.shelf.corner` (`short`, `single`, `boards.corner`), `railAlong` · kode `src/domain/shelves/corners.ts`, `src/domain/shelves/brackets.ts`, `src/calc/bom/engine.ts`, `src/ui/workorder/ShelfElevation.tsx` · test `src/domain/shelves/corners.test.ts`, `src/calc/shelves.test.ts`*
 
 ## K · Disk
 
@@ -1315,7 +1315,7 @@ K22 standardvarene og K23 disker over en fotplate.
   halvparten per halv meter (1 + 1 + 1, 6, 4) og 6 til per hjørne (4, 2). Platene prises som veggens (V5, Bjørn
   8.12.2026) med sin egen håndtering, så den er trukket fra meteren (1,7 + 0,8 + 1,7 per hel, halvparten per halv), og en disk på 1,0 m bygget på stedet koster
   omtrent 1320 som 6560 (20–30 min på 1 m, Bjørn). Tiden er lik i alle farger. Hvordan den telles per seksjon, står i K13.
-  *Bjørn 12.11.2026 (tid forslag) · `ITEM.counterProfile`, `counterWhole`, `counterHalf`, `counterCorner` · kode `src/calc/lines/objects.ts`, `src/cost/itemDefs.ts`, `src/foga/counter.ts`, `src/foga/engine.ts`, `src/domain/counters.ts` · test `src/calc/podium.test.ts`*
+  *Bjørn 12.11.2026 (tid forslag) · `ITEM.counterProfile`, `counterWhole`, `counterHalf`, `counterCorner` · kode `src/calc/lines/objects.ts`, `src/cost/itemDefs.ts`, `src/foga/counter.ts`, `src/calc/bom/engine.ts`, `src/domain/counters.ts` · test `src/calc/podium.test.ts`*
 - **K10 Seksjoner og pennen.** En disk eller et podie er satt sammen av seksjoner (K7), med et knutepunkt i hvert hjørne
   av hver seksjon.
   **Fasong:** fri så lenge seksjonene henger sammen langs en kant på minst 250; alle fasonger går, også L, T og kors.
@@ -1474,7 +1474,7 @@ K22 standardvarene og K23 disker over en fotplate.
   på arbeidsordren. En disk som ikke står over en plate kan settes på innsats i skuffen (bryteren Innsats 700 ved
   høyden), så den blir like høy som diskene over en plate (Bjørn 16.11.2026). I 3D står disken 7 mm opp på en svart
   kloss 20 × 20 × 7 mm under hver stolpe med innsats.
-  *Bjørn 16.11.2026 · `RECIPES.counter.insert` · kode `src/domain/counters.ts`, `src/calc/context.ts`, `src/calc/textile/free.ts`, `src/calc/lines/objects.ts`, `src/foga/engine.ts`, `src/ui/scene3d/build/counter.ts`, `src/ui/plan/podiumDrawer/PodiumDrawer.tsx` · test `src/calc/counterInserts.test.ts`*
+  *Bjørn 16.11.2026 · `RECIPES.counter.insert` · kode `src/domain/counters.ts`, `src/calc/context.ts`, `src/calc/textile/free.ts`, `src/calc/lines/objects.ts`, `src/calc/bom/engine.ts`, `src/ui/scene3d/build/counter.ts`, `src/ui/plan/podiumDrawer/PodiumDrawer.tsx` · test `src/calc/counterInserts.test.ts`*
 - **K24 Tekstilvegg utenpå disk.** En disk og en vegg er samme byggesystem (Flex), så en tekstilramme monteres på en
   disk som på en vegg, mot diskens Flex-flate (X1, X13). Plassen alene skiller den ikke fra en frittstående ramme
   inntil disken (K23), så rammen husker disken sin (`Textile.counter`): den er montert bare når den har en disk og står
@@ -1527,15 +1527,15 @@ K22 standardvarene og K23 disker over en fotplate.
 - **P1 Ferdige enheter.** Det som lagres ferdig montert, plukkes som stk: stolpe 94 med fot eller uten fot, fotplate 750
   med 795, topp- og bunnskinne med 600, takdrager per lengde med 600, støttestag 90 med 600, dørblad og skjøt 94 × 80
   med 609 eller 600, og krok 01 enveis eller toveis med M5 og 503.
-  *Bjørn 31.10.2026 · kode `src/foga/engine.ts` · test `src/foga/engine.test.ts`*
+  *Bjørn 31.10.2026 · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **P2 Løse deler.** Uten ferdig enhet plukkes delene: 43TX per kappelengde, 92LTX, 617, 609, 604, 520, 740 og 730.
-  *Bjørn 31.10.2026 · kode `src/foga/engine.ts` · test `src/calc/freeFrames.test.ts`*
+  *Bjørn 31.10.2026 · kode `src/calc/bom/engine.ts` · test `src/calc/freeFrames.test.ts`*
 - **P3 Faktisk antall.** Plukklisten teller artiklene i tegningen (moduler som møtes deler stolpe), ikke det salgsproduktet
   regner med per meter.
-  *Bjørn 31.10.2026 · kode `src/foga/fromVariant.ts` · test `src/calc/calc.test.ts`*
+  *Bjørn 31.10.2026 · kode `src/calc/bom/fromVariant.ts` · test `src/calc/calc.test.ts`*
 - **P4 Arbeidsordre.** Arbeidsordren er plukklisten montøren får: uten art.nr. for Foga-deler og uten bestanddelene i
   ferdige enheter. Den egne siden Plukkliste er fjernet (Bjørn 8.11.2026).
-  *Bjørn 2.11.2026 · kode `src/ui/workorder/WorkOrderPage.tsx` · test `src/foga/engine.test.ts`*
+  *Bjørn 2.11.2026 · kode `src/ui/workorder/WorkOrderPage.tsx` · test `src/calc/bom/engine.test.ts`*
 
 ## B · Hvem bygger
 

@@ -3,7 +3,7 @@ import type { Built } from './built';
 import type { BeamHook } from './beams/beamHooks';
 import type { Unit } from '../catalog/types';
 import type { Payer, Point } from '../domain/types';
-import type { Bom } from '../foga/engine';
+import type { Bom } from './bom/engine';
 import type { CounterProfile } from '../foga/counter';
 import type { FogaStructure } from '../foga/structure';
 import type { Strategy, Use } from '../pricing/model';
@@ -28,7 +28,7 @@ export interface CalcLine {
   placeholder: boolean;
   /** Subgroup id (catalog/groups.ts), from the product. */
   group: string;
-  /** Built from Foga parts: the picking list shows the parts (foga/engine.ts) instead of this line. */
+  /** Built from Foga parts: the picking list shows the parts (calc/bom/engine.ts) instead of this line. */
   foga?: true;
   /** Internal, never on the quote. Cost of the whole line, null when not known (no cost data). */
   cost: number | null;

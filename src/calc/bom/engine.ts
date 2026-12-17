@@ -2,14 +2,14 @@
 // Pre-assembled units (post with feet, rails and beams and textile braces with their couplings) are one piece each;
 // loose profiles are counted per cut length; plates per RAL and size.
 // Byggeregler V2–V5, S8, T1, D2, P1, P2, H2, H3 (docs/byggeregler.md).
-import { resolveGroup } from '../catalog/groups';
-import { fogaPart } from './parts';
-import { modulePlate, raisePlate, swapPlate, type PlateSpec } from './plates';
-import type { Recipes } from './recipes';
-import { inRange } from '../domain/plateRange';
-import { openingSection, raiseRails, wallSection, wallSpan, type SectionRail } from './section';
-import type { FogaStructure, ModuleSpec } from './structure';
-import { endSeats } from './couplings';
+import { resolveGroup } from '../../catalog/groups';
+import { fogaPart } from '../../foga/parts';
+import { modulePlate, raisePlate, swapPlate, type PlateSpec } from '../../foga/plates';
+import type { Recipes } from '../../foga/recipes';
+import { inRange } from '../../domain/plateRange';
+import { openingSection, raiseRails, wallSection, wallSpan, type SectionRail } from '../../foga/section';
+import type { BomSizes, FogaStructure, ModuleSpec } from '../../foga/structure';
+import { endSeats } from '../../foga/couplings';
 
 export interface BomLine {
   /** Foga art.nr, or empty for a pre-assembled unit and for plates (not Foga). */
@@ -33,14 +33,6 @@ export interface BomLine {
 export interface Bom {
   /** In tree order (groups.ts), then by size inside a subgroup. */
   lines: BomLine[];
-}
-
-/** Sizes the engine needs from the rules, mm. */
-export interface BomSizes {
-  /** Post length without feet (system wall height). */
-  postLength: number;
-  /** Module centre distance. */
-  cc: number;
 }
 
 /** Subgroups (groups.ts) the Foga parts go under. */

@@ -38,16 +38,17 @@ Bare importer som virker når appen kjører, telles. `import type` forsvinner i 
 - En ny import oppover får testen til å feile.
 - En linje i listen som ikke lenger skjer, får også testen til å feile. Den tas ut i samme PR som retter bruddet.
 
-17 brudd 17.12.2026. De rettes i PR 7 (delplan C) ved å flytte koden dit den hører hjemme, ikke ved å gjøre listen
-lengre:
+17 brudd 17.12.2026. PR 7 rettet 16 av dem ved å flytte koden dit den hører hjemme:
 
-- Foga-motoren (`foga/engine.ts`, `foga/fromVariant.ts`) leser kalkylen og domenet: den hører til i kalkylen
-  (`calc/bom/`).
-- Tekstilhjelperne i domenet (`fixings.ts`, `asBuilt.ts`) henter små hjelpere fra kalkylen: hjelperne flyttes ned til
-  `foga/`.
-- `domain/variant.ts` henter standardprisen for teppe, `domain/faces.ts` dør og forheng fra katalogen, og
-  `catalog/edits.ts` CSV-tekst fra lagringen.
-- `foga/recipes.ts` leser reglene. Den blir stående til reglene blir et grunnlag som sendes inn (delplan D).
+- Foga-motoren som teller en stand (`engine.ts`, `fromVariant.ts`) leste kalkylen og domenet: den ligger nå i
+  `calc/bom/`. Det den delte med `foga/` (`BomSizes`, `moduleSpecOf`) ligger i `foga/structure.ts` og `foga/plates.ts`.
+- Støtteregelen (`foga/supports.ts`) og `frameInset` (`foga/recipes.ts`) er flyttet ned fra kalkylen, så tekstilhjelperne
+  i domenet henter dem nedenfra.
+- `DOOR` og `CURTAIN` står i `domain/doorList.ts` (katalogen viser videre til dem), produktlisten som CSV i
+  `persistence/csv.ts`, og `fillFloor` får prisene på rulleteppe som argument i stedet for å hente eksempelprisene.
+
+Ett brudd står igjen: `foga/recipes.ts` leser reglene (`RULES`). Det rettes når reglene blir et grunnlag som sendes inn
+(delplan D).
 
 ## Slik rettes et brudd
 

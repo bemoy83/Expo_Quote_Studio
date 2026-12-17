@@ -53,7 +53,7 @@ export function FloorSection({ v, res, brush, tool, pick, onEdit }: RailProps) {
             }
             action={
               <>
-                <IconButton icon={PaintBucket} label={`Fyll hele standen med ${cur.name.toLowerCase()}`} onClick={() => onEdit((x) => fillFloor(x, cur.artnr, p.roll, pricing.carpet))} />
+                <IconButton icon={PaintBucket} label={`Fyll hele standen med ${cur.name.toLowerCase()}`} onClick={() => onEdit((x) => fillFloor(x, cur.artnr, p.roll ? { width: p.roll, rates: pricing.carpet } : undefined))} />
                 <IconButton icon={Paintbrush} label={`Tegn ${p.name.toLowerCase()} i plan`} pressed={active} onClick={() => pick({ kind: 'floor', product: cur.artnr })} />
               </>
             }

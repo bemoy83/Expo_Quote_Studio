@@ -11,7 +11,7 @@ import { freeTextiles } from '../../domain/textile/mounts';
 import { textilePosts } from '../../domain/textile/posts';
 import type { Point, Textile, Variant } from '../../domain/types';
 import type { Rules } from '../../rules/rules';
-import { frameInset } from './common';
+import { frameInset } from '../../foga/recipes';
 import { runEnds } from './ends';
 import { placeFrames } from './placement';
 

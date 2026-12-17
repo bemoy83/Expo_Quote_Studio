@@ -13,7 +13,7 @@ import { counterBuildIn } from './textile/onCounter';
 import type { CounterBuild } from '../foga/counter';
 import { doorRal, doorWindows } from './doors';
 import { faces, type FaceSide } from './faces';
-import { moduleSpecOf } from '../foga/fromVariant';
+import { moduleSpecOf } from '../foga/plates';
 import { modulePlate } from '../foga/plates';
 import { RECIPES } from '../foga/recipes';
 import type { Rules } from '../rules/rules';

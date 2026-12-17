@@ -1,5 +1,5 @@
 // What is to be built, in Foga terms and mm. Neutral: no plan geometry, no prices, no loose goods.
-// fromVariant.ts derives it from the stand sketch; the engine turns it into a parts list.
+// calc/bom/fromVariant.ts derives it from the stand sketch; the engine turns it into a parts list.
 import type { CounterParts } from './counter';
 
 /** One wall module between two posts (cc 1000). */
@@ -40,7 +40,7 @@ export interface BeamSpec {
 }
 
 /**
- * What one textile frame is built of, counted once (calc/textile/common.ts): the picking list (engine.ts) and the
+ * What one textile frame is built of, counted once (calc/textile/common.ts): the picking list (calc/bom/engine.ts) and the
  * kalkyle (calc/textile/lines.ts) both read it. A corner post shared by two free-standing frames is not here
  * (calc/textile/production.ts counts them).
  */
@@ -123,4 +123,12 @@ export interface ShelfSpec {
   short?: number;
   /** 01 rails by standard length, mm. */
   rails?: Record<number, number>;
+}
+
+/** Sizes the engine needs from the rules, mm. */
+export interface BomSizes {
+  /** Post length without feet (system wall height). */
+  postLength: number;
+  /** Module centre distance. */
+  cc: number;
 }

@@ -2,7 +2,8 @@
 // from here. Built-in products take a new name, price and status; added products can be edited fully.
 import { ArrowRight, Check, Download, Plus, RotateCcw, Search, Trash2, Upload } from 'lucide-react'
 import { Fragment, useRef, useState } from 'react'
-import { addProduct, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parsePrice, parseTable, removeProduct, toCSV, UNITS, type CatalogRow } from '../../catalog/edits'
+import { addProduct, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parsePrice, parseTable, removeProduct, UNITS, type CatalogRow } from '../../catalog/edits'
+import { toCSV } from '../../persistence/csv'
 import { groupItems, PRODUCT_GROUPS, resolveGroup } from '../../catalog/groups'
 import type { Unit } from '../../catalog/types'
 import { Button, CommitInput, IconButton } from '../controls'

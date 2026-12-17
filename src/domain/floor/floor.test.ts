@@ -1,4 +1,5 @@
 // Checks Byggeregler G1, G2, G3 og G5 (docs/byggeregler.md).
+import { DEFAULT_PRICING } from '../../pricing/data';
 import { describe, expect, it } from 'vitest';
 import { applyFloor, floorAction, type FloorTouch } from './brush';
 import { cutTiles } from './edit';
@@ -96,9 +97,9 @@ describe('rolled floor in lanes', () => {
   const laid = (v: Variant): Variant => ({ ...v, floor: { ...v.floor, tiles: [{ i: 0, j: 0, w: 10, h: 4, roll: 'x', product: A }, { i: 0, j: 4, w: 10, h: 2, roll: 'x', product: A }] } });
 
   it('fill lays the cheapest way: along the longest side, the narrow rest in two halves from one piece', () => {
-    expect(lanes(fillFloor(v0, A, 2))).toEqual([[0, 0, 10, 4, 'x', A], [0, 4, 5, 2, 'x', A], [5, 4, 5, 2, 'x', A]]);
+    expect(lanes(fillFloor(v0, A, { width: 2, rates: DEFAULT_PRICING.carpet }))).toEqual([[0, 0, 10, 4, 'x', A], [0, 4, 5, 2, 'x', A], [5, 4, 5, 2, 'x', A]]);
     const deep = createVariant('A', { width: 3, depth: 5, type: 'row' });
-    expect(lanes(fillFloor(deep, A, 2))).toEqual([[0, 0, 4, 10, 'y', A], [4, 0, 2, 5, 'y', A], [4, 5, 2, 5, 'y', A]]);
+    expect(lanes(fillFloor(deep, A, { width: 2, rates: DEFAULT_PRICING.carpet }))).toEqual([[0, 0, 4, 10, 'y', A], [4, 0, 2, 5, 'y', A], [4, 5, 2, 5, 'y', A]]);
   });
 
   it('counts running metres with 10 cm at each end, and the strip cut off as waste', () => {

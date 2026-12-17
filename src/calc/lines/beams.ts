@@ -2,7 +2,7 @@
 // as of the wall (Bjørn 15.11.2026); the hooks are only picked, at no cost (Bjørn 10.11.2026).
 // The standard ones are the organiser's when they follow its stand walls: then the drawn ones are a line of their own,
 // so the customer sees what they pay for. Byggeregel B2 (docs/byggeregler.md).
-import { beamSpecs } from '../../foga/fromVariant';
+import { beamSpecs } from '../bom/fromVariant';
 import { ITEM } from '../../pricing/data';
 import { RECIPES } from '../../foga/recipes';
 import { raiseTop } from '../../rules/rules';

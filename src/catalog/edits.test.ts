@@ -3,7 +3,8 @@ import { calc } from '../calc/calc';
 import { r2 } from '../calc/referenceStands';
 import { RULES } from '../rules/rules';
 import { DEFAULT_CATALOG } from './defaultCatalog';
-import { addProduct, applyEdits, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parseTable, readEdits, removeProduct, toCSV } from './edits';
+import { addProduct, applyEdits, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parseTable, readEdits, removeProduct } from './edits';
+import { toCSV } from '../persistence/csv';
 
 const base = DEFAULT_CATALOG;
 const rowOf = (artnr: string, e = NO_EDITS) => catalogRows(applyEdits(base, e), e).find((r) => r.artnr === artnr)!;

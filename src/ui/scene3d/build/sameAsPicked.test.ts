@@ -1,11 +1,11 @@
 // 3D shows what is built, the same pieces the picking list counts (Bjørn 28.11.2026: the stand is built once, 3D only
 // reads it). For every example sketch, the Foga pieces drawn in 3D are counted against the structure of everything drawn
-// (foga/fromVariant.ts, as if the exhibitor builds it all, so the organiser's beams count too): a rule worked out again
+// (calc/bom/fromVariant.ts, as if the exhibitor builds it all, so the organiser's beams count too): a rule worked out again
 // in 3D shows up here as a difference.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { calc } from '../../../calc/calc'
-import { fromVariant } from '../../../foga/fromVariant'
+import { fromVariant } from '../../../calc/bom/fromVariant'
 import { parse } from '../../../persistence/file'
 import { standWallTerms } from '../../../domain/variant'
 import { catalog, rules } from '../../env'

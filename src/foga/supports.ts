@@ -3,7 +3,7 @@
 // Bjørn 1.11.2026: at least `min` supports from `minFrom`, at most `maxGap` apart, one at each free end, pulled in (at
 // most `maxEnd`) only as far as the gaps need, the rest evenly spread. docs/foga-system.md
 // Byggeregler S3, S4, X8 (docs/byggeregler.md).
-import { minLength, type SupportRule } from '../foga/recipes';
+import { minLength, type SupportRule } from './recipes';
 
 /** Whether each end of a run is held already: a corner, T or cross, or a takdrager. */
 export type Ends = { from: boolean; to: boolean };

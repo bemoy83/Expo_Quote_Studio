@@ -294,7 +294,7 @@ describe('floor', () => {
     expect(roll.tape).toBeCloseTo(12 + 3);
   });
   it('engangsteppe filled the cheapest way: the narrow rest in two halves from one piece, still only m² laid', () => {
-    const res = run(fillFloor(r1(), '5920', 2));
+    const res = run(fillFloor(r1(), '5920', { width: 2, rates: DEFAULT_PRICING.carpet }));
     expect(qty(res, '5920')).toBe(9);
     const roll = lines(res).find((l) => l.artnr === '5920')!.roll!;
     expect(roll.lm).toBeCloseTo(3.2 + 1.7);

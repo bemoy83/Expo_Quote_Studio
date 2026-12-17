@@ -1,20 +1,20 @@
 // Stand sketch → Foga structure. Built from the same derivations as calc (built modules, beam layout, InFrame
 // sizes); calc passes its own so the quote, the picking list and the parts list count from one structure.
 // Byggeregel P3 (docs/byggeregler.md).
-import { liftBeams, liftCount, withJoins } from '../calc/beams/beamLift';
-import { beamHooks, hookCount } from '../calc/beams/beamHooks';
-import { variantBeams } from '../calc/beams/beams';
-import type { BeamLayout } from '../calc/beams/beamSegments';
-import { production, type Production } from '../calc/textile/production';
-import { builtCounterParts } from '../domain/counters';
-import { shelfBrackets } from '../domain/shelves/brackets';
-import { pointKey } from '../domain/grid';
-import type { Point, Variant } from '../domain/types';
-import { beamWalls, builtModules, lowPostsIn, raisedPostsIn, wallPoints, wallPosts, type BuiltModule } from '../domain/walls';
-import type { Rules } from '../rules/rules';
-import type { CounterParts } from './counter';
-import type { BomSizes } from './engine';
-import type { BeamSpec, FogaStructure, ModuleSpec, ShelfSpec } from './structure';
+import { liftBeams, liftCount, withJoins } from '../beams/beamLift';
+import { beamHooks, hookCount } from '../beams/beamHooks';
+import { variantBeams } from '../beams/beams';
+import type { BeamLayout } from '../beams/beamSegments';
+import { production, type Production } from '../textile/production';
+import { builtCounterParts } from '../../domain/counters';
+import { shelfBrackets } from '../../domain/shelves/brackets';
+import { pointKey } from '../../domain/grid';
+import type { Point, Variant } from '../../domain/types';
+import { beamWalls, builtModules, lowPostsIn, raisedPostsIn, wallPoints, wallPosts, type BuiltModule } from '../../domain/walls';
+import type { Rules } from '../../rules/rules';
+import type { CounterParts } from '../../foga/counter';
+import { moduleSpecOf } from '../../foga/plates';
+import type { BeamSpec, BomSizes, FogaStructure, ShelfSpec } from '../../foga/structure';
 
 export interface Derived {
   mods: BuiltModule[];
@@ -76,17 +76,6 @@ const HALF_MM = 500;
 
 /** Byggeregel X14: the wires holding frames over their wall's top. */
 export const textileWires = (p: Production) => p.textileWires.length;
-
-/** A built module as the Foga engine counts it: its plate colour, an opening, its length when not the whole 1000 (a
- *  shorter one, V1, or a fence's longer, V26), a lav vegg's or fence's post. */
-export const moduleSpecOf = (m: BuiltModule, curtain: boolean): ModuleSpec => ({
-  plate: m.plate,
-  opening: !!m.opening,
-  ...(curtain && { curtain: true }),
-  ...(Math.abs(m.cc - 1) > 1e-6 && { cc: Math.round(m.cc * 1000) }),
-  ...(m.low !== undefined && { low: m.low }),
-  ...(m.product === 'fence' && { fence: true as const }),
-});
 
 export function structureOf(d: Derived): FogaStructure {
   const raises = raisesOf(d.all ?? d.mods, d.back);
