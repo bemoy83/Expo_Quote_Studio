@@ -7,8 +7,10 @@ import { describe, expect, it } from 'vitest';
 
 /** More 8-digit art.nr than this in one file is a price list (the real Foga list has 268; the repo's most is 3). */
 const MAX_ARTNR = 60;
-/** The header of the real price list as Foga's CSV has it, or any column of prices in SEK. */
-const LIST_HEADER = /pris_sek|bruten_forpakning/i;
+/** Two column names of the real price list as Foga's CSV has them. Joined here so this file does not carry them itself
+ *  (git tracks it too). */
+const COLUMNS = [['pris', 'sek'], ['bruten', 'forpakning']].map((w) => w.join('_'));
+const LIST_HEADER = new RegExp(COLUMNS.join('|'), 'i');
 
 /** Why `text` (the file `name`) looks like a real price list or kostgrunnlag, or null. */
 export function priceLeak(name: string, text: string): string | null {
@@ -47,7 +49,7 @@ describe('no real prices in the repo', () => {
   });
 
   it('finds a price list by its columns or its many art.nr, and a basis by its kostversjon', () => {
-    expect(priceLeak('x.csv', 'gruppe;artnr;beskrivelse;forpakning;enhet;pris_sek\n')).toMatch(/kolonnene/);
+    expect(priceLeak('x.csv', `gruppe;artnr;beskrivelse;forpakning;enhet;${COLUMNS[0]}\n`)).toMatch(/kolonnene/);
     const rows = Array.from({ length: 61 }, (_, i) => `${87300000 + i};Profil;1,0`).join('\n');
     expect(priceLeak('liste.txt', rows)).toMatch(/61 artikkelnumre/);
     expect(priceLeak('k.json', JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-11 A' }))).toMatch(/kostversjon 2026-11 A/);
