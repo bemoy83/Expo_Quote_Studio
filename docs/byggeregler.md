@@ -411,8 +411,9 @@ og flyttes inn i regelen når den bygges.
   veggmodul (91 med kanalen opp). Forheng får samme overstykke, men med **92 i bunn**: forhenget henger i en glider i
   sporet (Bjørn 6.11.2026). Dør og forheng har samme overstykkeplate, 976 × 406 (Bjørn 8.12.2026): 92-en er 10 høyere
   enn 91-en, så den henger 10 lavere, og forhenget slutter 10 lavere enn døråpningen. Seksjonen `openingSection` gir
-  skinner og plate; stykklisten, kalkylen og 3D leser den.
-  *Bjørn 31.10.2026, 6.11.2026 og 8.12.2026 · `RECIPES.door` · kode `src/foga/section.ts`, `src/calc/bom/engine.ts`, `src/ui/scene3d/build/doors.ts`, `src/domain/doors.ts`, `src/ui/scene3d/build/walls.ts`, `src/ui/plan/elevation.tsx` · test `src/calc/calc.test.ts`, `src/calc/bom/engine.test.ts`, `src/domain/doors.test.ts`*
+  skinner og plate; stykklisten og kalkylen leser den, og 3D tegner overstykket kalkylen bygde (`Built.sections`). En åpning
+  med et produkt katalogen ikke kjenner, regnes og tegnes som dør.
+  *Bjørn 31.10.2026, 6.11.2026 og 8.12.2026 · `RECIPES.door` · kode `src/foga/section.ts`, `src/calc/built.ts`, `src/calc/bom/engine.ts`, `src/ui/scene3d/build/doors.ts`, `src/domain/doors.ts`, `src/ui/scene3d/build/walls.ts`, `src/ui/plan/elevation.tsx` · test `src/calc/calc.test.ts`, `src/calc/built.test.ts`, `src/calc/bom/engine.test.ts`, `src/domain/doors.test.ts`*
 - **D3 Hvor den kan stå.** Aldri i en standvegg. Lov i innervegg, romside, på tom gulvkant og mot åpne sider; mot gangen
   slår bladet alltid inn i standen. En åpning er aldri veggmeter, men teller som vegg for takdragerne.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts`, `src/domain/doors.ts` · test `src/domain/edit.test.ts`*

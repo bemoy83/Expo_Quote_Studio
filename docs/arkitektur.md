@@ -8,6 +8,16 @@ Bjørn 28.11.2026: standen bygges én gang, av kalkylen. Plan, veggriss, 3D, til
 bygget (`CalcResult`, `calc/built.ts`) og regner aldri en byggeregel ut på nytt. Da kan ikke tegningen og kalkylen vise
 to forskjellige stander.
 
+Det betyr i koden:
+
+- Modulene leses fra `res.built.mods`, snittet til hver modul fra `res.built.sections` (vegg, overstykke, forheng) og
+  tekstilrammene fra `res.built.textiles`. Plan, skuff, veggriss, tilbud, arbeidsordre og 3D kaller ikke
+  `builtModules`, `wallSection`, `openingSection` eller `asBuilt` selv.
+- Unntak: `ui/plan/pointer/opening.ts` regner moduler for mellomtilstander mens en dør flyttes. De lagres aldri og har
+  ingen kalkyle.
+- Det appen trenger av kalkylen uten møbler (stolper, fotplater og gulv møblene skal holde seg unna) kommer fra
+  `calc/standsOn.ts`, med hurtiglager mens bare møblene flyttes.
+
 ## 2. Lagene
 
 Hver mappe i `src/` har en fast plass i en rekke. En fil kan importere fra sitt eget lag og lagene under, aldri fra et lag
