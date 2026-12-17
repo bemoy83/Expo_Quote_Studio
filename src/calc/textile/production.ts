@@ -170,7 +170,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     // plate rule along the frame (as S3, S9). Every coupling counts as a support, as a corner does (Bjørn 16.12.2026:
     // two frames coupled into a corner hold each other along their legs): a 92LTX, a 194
     const top = H;
-    const over = top > (wallTop(m.wall, rules));
+    const over = top > (wallTop(m.wall));
     const coupled = { from: x.corners.from || atPost.from, to: x.corners.to || atPost.to };
     const wireAt = over ? supportPoints(x.length, r.feet.support, coupled) : [];
     const wires = wireAt.length;
@@ -206,7 +206,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
     // Byggeregel X14, X18, S9: on foot plates over the standard wall top a wire takes each foot plate's place (Bjørn
     // 16.12.2026: the foot plate rule, as a Flex wall): every coupling (92LTX, 194, a door's jamb in a corner) counts as
     // a support, so a frame held at both ends has none
-    if (f.top <= mm(wallHeight(rules))) return f;
+    if (f.top <= mm(wallHeight())) return f;
     const run = runs.get(f.textileId)!;
     const wireAt = f.supports;
     for (const a of wireAt) wiresAt.push({ at: alongRun(run, a, f), top: f.top, dir: runDirection(run), textileId: f.textileId });
@@ -219,8 +219,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   // Byggeregel X21, X14, S9 (Bjørn 16.12.2026): a door taller than the standard top has its header spanning free over
   // its jambs, hung in wire by the foot plate rule as a Flex door in a raised wall: a jamb coupled into a corner holds
   // it, its own 194s stand on foot plates and take a wire in their place
-  const doors = doorBuilds(v, rules, r, s, customer).map((d) => {
-    if (d.top <= mm(wallHeight(rules))) return d;
+  const doors = doorBuilds(v, r, s, customer).map((d) => {
+    if (d.top <= mm(wallHeight())) return d;
     const dir = dirOf({ from: d.a, to: d.b });
     const along = (p: Point) => mm((p[0] - d.a[0]) * dir[0] + (p[1] - d.a[1]) * dir[1]);
     const wireAt = d.own.length ? d.own.map((o) => along(o.p)) : supportPoints(d.header.W, r.feet.support, d.held);

@@ -78,11 +78,11 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
   });
   it('is never laid out from the corner along the frame', () => {
     const v = lShape(1);
-    expect(textileDoorEnd(v, { x: 0.05, y: 1.5 })?.id).toBeUndefined();
-    expect(textileDoorEnd(v, { x: 1.5, y: 1 })?.id).toBe('end:ft1:to:0');
+    expect(textileDoorEnd(v, RULES, { x: 0.05, y: 1.5 })?.id).toBeUndefined();
+    expect(textileDoorEnd(v, RULES, { x: 1.5, y: 1 })?.id).toBe('end:ft1:to:0');
   });
   it('on open floor out from the middle of the frame, it is a T: the frame is split there (Bjørn 13.12.2026)', () => {
-    expect(textileDoorFloor(lShape(1), { x: 0.5, y: 2 })?.id).toBe('floor:0:2:h');
+    expect(textileDoorFloor(lShape(1), RULES, { x: 0.5, y: 2 })?.id).toBe('floor:0:2:h');
   });
 });
 
@@ -94,7 +94,7 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
     return r.v;
   }
   it('the pen finds the door out from the arm\'s end toward the back wall', () => {
-    expect(textileDoorEnd(lager(), { x: 1, y: 0.5 })?.id).toBe('end:ft1:to:-1');
+    expect(textileDoorEnd(lager(), RULES, { x: 1, y: 0.5 })?.id).toBe('end:ft1:to:-1');
   });
   it('the drawing stays at 1 m; the arm is built 40 mm out so the 194 stands with its face against the wall (X23)', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
@@ -159,7 +159,7 @@ describe('a lager in the corner: door from the arm\'s end to its own 194 against
   it('an arm much nearer the wall than a door does not give way', () => {
     const r = drawTextile(lager(), RULES, [2, 0.5], [3, 0.5], { x: 2, y: 0.5 }, 'free');
     if ('error' in r) throw new Error(r.error.kode);
-    expect(textileDoorEnd(r.v, { x: 3, y: 0.3 })?.id).not.toMatch(/^end:ft2:to:-1/);
+    expect(textileDoorEnd(r.v, RULES, { x: 3, y: 0.3 })?.id).not.toMatch(/^end:ft2:to:-1/);
   });
 });
 

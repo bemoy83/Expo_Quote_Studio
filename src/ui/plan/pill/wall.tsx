@@ -99,7 +99,7 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
     onEdit((x) => printWall(x, rules, w.id, s, m, ratioOf(p, m)))
   }
   return {
-    name: room ? `${roomName(room)} · vegg` : stand ? `${label} · standvegg` : innerWallName(w, rules),
+    name: room ? `${roomName(room)} · vegg` : stand ? `${label} · standvegg` : innerWallName(w),
     meta: withNeighbour(v, w.id, `${fmt(L, L % 1 ? 1 : 0)} m`),
     body: graphics.on ? (
       <>

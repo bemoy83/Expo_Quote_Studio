@@ -4,7 +4,7 @@
 // it keeps its own height, as every wall does (R1: the room is only read from its walls). The engine builds per module
 // (BuiltModule.raise), so a step inside a wall can come later.
 import { shelfTop } from './shelves/model';
-import { lowPost, raiseTop, RULES, standardTop, wallTop, type Rules } from '../rules/rules';
+import { lowPost, raiseTop, standardTop, wallTop, type Rules } from '../rules/rules';
 import { takes } from './wallNeeds';
 import { fullTextileHeight, lowFrameHeight, textileHeight, updateTextile } from './textile/inFrame';
 import { mountedOn, wallTextiles } from './textile/mounts';
@@ -19,34 +19,34 @@ import { isFence } from './wallProducts';
 
 /** The wall with its top at `top` mm from the floor (a raise of V19 over the standard), or back to the standard 2540
  *  without it. The standard is never stored. */
-export function setWallTop(v: Variant, wallId: string, top: number | undefined, rules: Rules = RULES): Variant {
+export function setWallTop(v: Variant, wallId: string, top: number | undefined, rules: Rules): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   const next = topOnly(v, wallId, top, rules);
   if (next === v || !w) return next;
   // A frame on a lav vegg follows the wall's height (V23): lowered with it, and back to the full frame when the wall is
   // standard again
-  const was = lowFrameHeight(w, rules);
-  const now = lowFrameHeight(next.walls.find((x) => x.id === wallId), rules);
+  const was = lowFrameHeight(w);
+  const now = lowFrameHeight(next.walls.find((x) => x.id === wallId));
   return wallTextiles(next)
-    .filter((t) => t.wallId === wallId && (now !== undefined || (was !== undefined && Math.abs(textileHeight(t, rules) - was) < 1e-6)))
-    .reduce((x, t) => updateTextile(x, rules, t.id, { height: now ?? fullTextileHeight(rules) }), next);
+    .filter((t) => t.wallId === wallId && (now !== undefined || (was !== undefined && Math.abs(textileHeight(t) - was) < 1e-6)))
+    .reduce((x, t) => updateTextile(x, rules, t.id, { height: now ?? fullTextileHeight() }), next);
 }
 
 function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rules): Variant {
   const w = v.walls.find((x) => x.id === wallId);
-  const to = top === standardTop(rules) ? undefined : top;
+  const to = top === standardTop() ? undefined : top;
   // A fence (gjerde) stands at its own height; its height choice is hidden for now (Bjørn 8.12.2026)
   if (!w || w.top === to || isFence(w)) return v;
   // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); a wall with a door or curtain, or a shelf over the
   // lower wall's highest (H4), is not lowered. Print and decals are fitted to the lower felt, frames follow (setWallTop).
-  if (to !== undefined && to < standardTop(rules) && (isStandWall(w) || carries(v, rules, { ...w, top: to }))) return v;
+  if (to !== undefined && to < standardTop() && (isStandWall(w) || carries(v, rules, { ...w, top: to }))) return v;
   return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
 }
 
 /** Whether something on the wall `w` (at its new height) keeps it from being lowered: a door or curtain it no longer
  *  takes (domain/wallNeeds.ts), or a shelf over its highest. */
 const carries = (v: Variant, rules: Rules, w: Wall) =>
-  (openingsOf(v).some((o) => o.wallId === w.id) && !takes({ low: lowPost(w, rules) }, 'door', rules)) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6);
+  (openingsOf(v).some((o) => o.wallId === w.id) && !takes({ low: lowPost(w) }, 'door')) || (v.shelves ?? []).some((s) => s.wallId === w.id && s.y > shelfTop({ walls: [w] }, rules, w.id) + 1e-6);
 
 const withTop = (w: Wall, top: number | undefined): Wall => {
   const { top: _, ...rest } = w;
@@ -62,13 +62,13 @@ export function raiseFor(v: Variant, rules: Rules, textileId: string): number | 
   const t = wallTextiles(v).find((x) => x.id === textileId);
   const m = mountedOn(v, textileId);
   if (!t || !m) return null;
-  const top = Math.round(textileHeight(t, rules) * 1000);
-  const now = wallTop(m.wall, rules);
+  const top = Math.round(textileHeight(t) * 1000);
+  const now = wallTop(m.wall);
   if (top <= now) return null;
   // The tallest textile (5040, X14) stands 10 over the highest raise (5030): it gets the highest (Bjørn 5.12.2026)
   const highest = rules.wall.raise.lengths[rules.wall.raise.lengths.length - 1];
-  const len = rules.wall.raise.lengths.find((l) => raiseTop(l, rules) >= top) ?? highest;
-  return len !== undefined && raiseTop(len, rules) > now ? raiseTop(len, rules) : null;
+  const len = rules.wall.raise.lengths.find((l) => raiseTop(l) >= top) ?? highest;
+  return len !== undefined && raiseTop(len) > now ? raiseTop(len) : null;
 }
 
 /** Byggeregel X15: raise the wall a textile frame stands on so it takes the frame in, the frame kept as it is. */
@@ -77,7 +77,7 @@ export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant
   const m = mountedOn(v, textileId);
   if (!top || !m) return v;
   const t = wallTextiles(v).find((x) => x.id === textileId)!;
-  const height = textileHeight(t, rules);
+  const height = textileHeight(t);
   const up = setWallTop(v, m.wall.id, top, rules);
   // The frame keeps its size and place: a raise changes nothing on it
   return updateTextile(up, rules, textileId, { height });
@@ -89,10 +89,10 @@ export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant
  * wall in line beside it that already has that height (and colour), so a run of felts at one height is one wall.
  * Everything on the wall keeps its place (replaceWalls).
  */
-export function setFeltTop(v: Variant, wallId: string, module: number, top: number | undefined, rules: Rules = RULES): Variant {
+export function setFeltTop(v: Variant, wallId: string, module: number, top: number | undefined, rules: Rules): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   if (!w || module < 0 || module >= moduleCount(w)) return v;
-  if (moduleCount(w) === 1) return joinInLine(setWallTop(v, wallId, top, rules), wallId, rules);
+  if (moduleCount(w) === 1) return joinInLine(setWallTop(v, wallId, top, rules), wallId);
   const ids = v.walls.map((x) => x.id);
   const prefix = isStandWall(w) ? `side-${standWallSide(w)}-` : 'w';
   const piece = (i0: number, i1: number, id: string): Wall => {
@@ -110,12 +110,12 @@ export function setFeltTop(v: Variant, wallId: string, module: number, top: numb
   const after = module + 1 < n ? [piece(module + 1, n, fresh())] : [];
   const parted = replaceWalls(v, v.walls.flatMap((x) => (x.id === wallId ? [...before, mid, ...after] : [x])));
   const raised = setWallTop(parted, mid.id, top, rules);
-  return raised === parted ? v : joinInLine(raised, mid.id, rules);
+  return raised === parted ? v : joinInLine(raised, mid.id);
 }
 
 /** The wall `wallId` joined with a wall in line touching it end to end, of the same height, colour, kind and product, both
  *  running the same way: one wall again. Repeated until none is left. */
-function joinInLine(v: Variant, wallId: string, rules: Rules): Variant {
+function joinInLine(v: Variant, wallId: string): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   if (!w) return v;
   const d = wallDirection(w);
@@ -127,12 +127,12 @@ function joinInLine(v: Variant, wallId: string, rules: Rules): Variant {
       standWallSide(o) === standWallSide(w) &&
       o.plate === w.plate &&
       o.product === w.product &&
-      wallTop(o, rules) === wallTop(w, rules) &&
+      wallTop(o) === wallTop(w) &&
       dot(wallDirection(o), d) > 1 - 1e-6 &&
       (same(o.to, w.from) || same(o.from, w.to)),
   );
   if (!x) return v;
   const joined: Wall = { ...x, from: same(x.to, w.from) ? x.from : w.from, to: same(x.to, w.from) ? w.to : x.to };
   const { breaks: _b, ...plainJoined } = joined;
-  return joinInLine(replaceWalls(v, v.walls.filter((o) => o.id !== w.id).map((o) => (o.id === x.id ? plainJoined : o))), x.id, rules);
+  return joinInLine(replaceWalls(v, v.walls.filter((o) => o.id !== w.id).map((o) => (o.id === x.id ? plainJoined : o))), x.id);
 }

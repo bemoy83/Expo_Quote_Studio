@@ -72,7 +72,7 @@ describe('frames on walls in the plan', () => {
     const r = addFreeTextile(v, RULES, [0, 1], [1, 1])
     if ('error' in r) throw new Error(r.error.kode)
     v = settle(r.v, () => 0)
-    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre')
+    const d = placeTextileDoor(v, RULES, textileDoorEnd(v, RULES, { x: 1, y: 0.4 })!.id, [1, 0.4], 'metre')
     if ('error' in d) throw new Error(d.error.kode)
     const out = settle(d.v, () => 0)
     const fs = drawn(out)

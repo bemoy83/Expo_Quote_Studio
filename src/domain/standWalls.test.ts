@@ -6,6 +6,7 @@ import { moduleKey } from './grid';
 import type { Variant } from './types';
 import { createVariant } from './variant';
 import { doorAllowed, isStandWall, wallLabel } from './walls';
+import { RULES } from '../rules/rules';
 
 // Stand walls (from the stand type) and inner walls (tilvalg) are told apart by the wall, never by where it stands.
 const inner = (v: Variant) => v.walls.filter((w) => !isStandWall(w));
@@ -17,7 +18,7 @@ describe('stand walls and inner walls', () => {
   it('an inner wall can be moved out to an open edge and stays an inner wall there', () => {
     let v = paintWalls(row(), [1, 2], [3, 2]);
     const id = inner(v)[0].id;
-    v = moveWall(v, id, 2);
+    v = moveWall(v, id, 2, 0, RULES);
     const w = v.walls.find((x) => x.id === id)!;
     expect(w.from).toEqual([1, 4]);
     expect(isStandWall(w)).toBe(false);
@@ -25,42 +26,42 @@ describe('stand walls and inner walls', () => {
     expect(wallLabel(w)).toBe('Innervegg');
     expect(faces(v, w)).toHaveLength(2);
     // ... and back in again
-    expect(moveWall(v, id, -1).walls.find((x) => x.id === id)!.from).toEqual([1, 3]);
+    expect(moveWall(v, id, -1, 0, RULES).walls.find((x) => x.id === id)!.from).toEqual([1, 3]);
   });
 
   it('a free-standing inner wall moves both ways; one joined to another only sideways', () => {
     let v = paintWalls(row(), [1, 2], [3, 2]);
     const id = inner(v)[0].id;
     const at = (x: Variant) => x.walls.find((w) => w.id === id)!;
-    expect(at(moveWall(v, id, 0, 2))).toMatchObject({ from: [3, 2], to: [5, 2] });
-    expect(at(moveWall(v, id, -1, 1))).toMatchObject({ from: [2, 1], to: [4, 1] });
+    expect(at(moveWall(v, id, 0, 2, RULES))).toMatchObject({ from: [3, 2], to: [5, 2] });
+    expect(at(moveWall(v, id, -1, 1, RULES))).toMatchObject({ from: [2, 1], to: [4, 1] });
     // Not past the stand's edge
-    expect(moveWall(v, id, 0, 4)).toBe(v);
+    expect(moveWall(v, id, 0, 4, RULES)).toBe(v);
     // A second inner wall at its end, the two standing free: they move as one corner (Byggeregel M2, Bjørn 20.11.2026)
     const free = paintWalls(v, [3, 2], [3, 3]);
     const leg = (x: Variant) => x.walls.find((w) => w.from[0] === w.to[0] && !w.id.startsWith('side'))!;
-    expect(at(moveWall(free, id, 0, 1))).toMatchObject({ from: [2, 2], to: [4, 2] });
-    expect(leg(moveWall(free, id, 0, 1))).toMatchObject({ from: [4, 2], to: [4, 3] });
-    expect(leg(moveWall(free, id, 1))).toMatchObject({ from: [3, 3], to: [3, 4] });
+    expect(at(moveWall(free, id, 0, 1, RULES))).toMatchObject({ from: [2, 2], to: [4, 2] });
+    expect(leg(moveWall(free, id, 0, 1, RULES))).toMatchObject({ from: [4, 2], to: [4, 3] });
+    expect(leg(moveWall(free, id, 1, 0, RULES))).toMatchObject({ from: [3, 3], to: [3, 4] });
     // Joined to the back stand wall (M3): along the length would pull the corner apart, sideways the leg stretches
     v = paintWalls(v, [3, 0], [3, 2]);
-    expect(moveWall(v, id, 0, 1)).toBe(v);
-    expect(at(moveWall(v, id, 1))).toMatchObject({ from: [1, 3], to: [3, 3] });
-    expect(leg(moveWall(v, id, 1))).toMatchObject({ from: [3, 0], to: [3, 3] });
+    expect(moveWall(v, id, 0, 1, RULES)).toBe(v);
+    expect(at(moveWall(v, id, 1, 0, RULES))).toMatchObject({ from: [1, 3], to: [3, 3] });
+    expect(leg(moveWall(v, id, 1, 0, RULES))).toMatchObject({ from: [3, 0], to: [3, 3] });
   });
 
   it('an inner wall can not be moved onto a stand wall', () => {
     let v = paintWalls(row(), [4, 1], [4, 3]);
     const id = inner(v)[0].id;
-    v = moveWall(v, id, 1);
+    v = moveWall(v, id, 1, 0, RULES);
     expect(v.walls.find((x) => x.id === id)!.from).toEqual([5, 1]);
-    expect(moveWall(v, id, 1)).toBe(v);
+    expect(moveWall(v, id, 1, 0, RULES)).toBe(v);
   });
 
   it('stand walls are locked: they can not be erased, moved or get a door', () => {
     const v = row();
     expect(eraseWalls(v, [moduleKey([2, 0], [3, 0])])).toBe(v);
-    expect(moveWall(v, 'side-left', 1)).toBe(v);
+    expect(moveWall(v, 'side-left', 1, 0, RULES)).toBe(v);
     expect(doorAllowed(v, [2, 0], [3, 0])).toBe(false);
     // An erase stroke over a stand wall and an inner wall takes only the inner wall
     const p = paintWalls(v, [0, 2], [2, 2]);

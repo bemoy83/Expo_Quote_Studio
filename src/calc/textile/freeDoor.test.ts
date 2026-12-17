@@ -14,7 +14,7 @@ const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' 
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
 
 function put(v: Variant, x: number, y: number, aim?: [number, number]) {
-  const t = textileDoorFloor(v, { x, y })!;
+  const t = textileDoorFloor(v, RULES, { x, y })!;
   const r = placeTextileDoor(v, RULES, t.id, [x, y], 'metre', aim);
   if ('error' in r) throw new Error(r.error.kode);
   return r;
@@ -27,12 +27,12 @@ function draw(v: Variant, a: [number, number], b: [number, number]) {
 
 describe('Byggeregel X21: tekstildør som står alene', () => {
   it('on open floor: the module on the grid line nearest the press, a 194 on a foot plate at each point', () => {
-    const t = textileDoorFloor(base, { x: 2.4, y: 2.1 })!;
+    const t = textileDoorFloor(base, RULES, { x: 2.4, y: 2.1 })!;
     expect(t.id).toBe('floor:2:2:h');
     expect(t.a).toEqual([2.02, 2]);
     expect(t.b).toEqual([2.98, 2]);
     // Nearer a line across: along it
-    expect(textileDoorFloor(base, { x: 3.05, y: 2.4 })!.id).toBe('floor:3:2:v');
+    expect(textileDoorFloor(base, RULES, { x: 3.05, y: 2.4 })!.id).toBe('floor:3:2:v');
     const r = put(base, 2.4, 2.1);
     const [d] = textileDoors(r.v);
     expect(d.jambs).toEqual([]);
@@ -44,9 +44,9 @@ describe('Byggeregel X21: tekstildør som står alene', () => {
     expect(res.bom.lines.find((l) => l.artnr === '873 074 22')).toMatchObject({ qty: 2 });
   });
   it('not off the stand, and not over a textile wall', () => {
-    expect(textileDoorFloor(base, { x: 6.2, y: 2 })).toBeUndefined();
+    expect(textileDoorFloor(base, RULES, { x: 6.2, y: 2 })).toBeUndefined();
     const v: Variant = { ...base, textiles: [{ id: 'w', from: [2.5, 1], to: [2.5, 3] }] };
-    expect(textileDoorFloor(v, { x: 2.4, y: 2.1 })).toBeUndefined();
+    expect(textileDoorFloor(v, RULES, { x: 2.4, y: 2.1 })).toBeUndefined();
   });
   it('a wall drawn to its point is its jamb from then on; the door stays a section of its own, as it was', () => {
     // Swing toward +y (left of from → to), hinge at x = 3

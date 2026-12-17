@@ -37,7 +37,7 @@ export const settle = (x: Variant, ratio: (id: string | undefined) => number) =>
 /** The walls laid round their doors (D8), then the fences round the takdrager posts standing in them (V26). */
 const laidWalls = (x: Variant) => {
   const v = fitBreaks(x)
-  return fitFencePosts(v, beamPostsOf(v, rules.beam.max))
+  return fitFencePosts(v, beamPostsOf(v, rules.beam))
 }
 
 /** `fn` on v, the textile walls mounted on walls and counters it moved taken along (Byggeregler X13, M1, K24), and the

@@ -88,7 +88,7 @@ export function counterMountDrag(v: Variant, rules: Rules, id: TextileId, dx: nu
   const r = near && mountOnCounter(v, id, run, near);
   if (!r) return null;
   const now = r.v.textiles.find((x) => x.id === id)!;
-  const size = (x: FreeTextile): RunSize => ({ length: runLength(x), height: x.height ?? fullTextileHeight(rules) });
+  const size = (x: FreeTextile): RunSize => ({ length: runLength(x), height: x.height ?? fullTextileHeight() });
   const on = (x: Variant) => x.textiles.filter((y) => y.counter === now.counter).length;
   return { ...r, was: size(t), now: size(now), more: Math.max(0, on(r.v) - on(v) - 1) };
 }
@@ -177,7 +177,7 @@ export function moveCornerGroup(v: Variant, rules: Rules, id: string, ox: number
     if (off.size) ({ from, to } = nodes.get(tid) ?? t);
     if (!m || off.has(tid)) {
       const { fit: _f, height: _h, ...free } = t;
-      rest = { ...free, ...onFeet(t, rules) };
+      rest = { ...free, ...onFeet(t) };
     }
     const shift = (p: Point): Point => [r3(p[0] + mx), r3(p[1] + my)];
     return { ...rest, from: shift(from), to: shift(to) };
@@ -206,8 +206,8 @@ export function loosenMounted(v: Variant, rules: Rules, id: string): Unmounted |
 }
 
 /** Byggeregel X18: the height a textile wall keeps on foot plates, on the floor: the frame's own, nothing at full height. */
-function onFeet(t: { height?: number }, rules: Rules): { height?: number } {
-  const full = fullTextileHeight(rules);
+function onFeet(t: { height?: number }): { height?: number } {
+  const full = fullTextileHeight();
   const h = t.height ?? full;
   return Math.abs(h - full) > EPS ? { height: h } : {};
 }
@@ -238,7 +238,7 @@ function takeOff(v: Variant, rules: Rules, id: string, ox: number, oy: number): 
   delete placed.b;
   if (hasFace(out)) placed[key] = out;
   if (hasFace(t.back)) placed[other(key)] = t.back;
-  Object.assign(placed, onFeet(t, rules));
+  Object.assign(placed, onFeet(t));
   const textiles = fresh ? v.textiles.map((x) => (x.id === id ? placed : x)) : r.v.textiles.map((x) => (x.id === r.id ? placed : x));
   return { v: { ...r.v, textiles }, id: placed.id };
 }

@@ -6,7 +6,7 @@
 // on each straight side of its outline (K24). What differs between wall and counter is held in the face's values (how
 // far out the face stands from the host's line), not in code paths of their own. Pure.
 import { COUNTER_FACE } from '../foga/counter';
-import { RULES } from '../rules/rules';
+import { MEASURES } from '../rules/measures';
 import { toPlan, turn } from './counterShape';
 import { wallDirection, wallLength } from './grid';
 import { covered, edgeRuns, type EdgeRun } from './podiumSections';
@@ -37,7 +37,7 @@ export interface FlexFace {
 
 /** Byggeregel X13: from the host's line to the centre line of a frame on face f, m: out to the face, and half a frame
  *  (the frame stands right against the face, X2). Read from the profiles, never a fixed number. */
-export const mountOffset = (f: Pick<FlexFace, 'out'>) => f.out + RULES.textile.depth / 2;
+export const mountOffset = (f: Pick<FlexFace, 'out'>) => f.out + MEASURES.textile.depth / 2;
 
 /** The two faces of system wall w (Byggeregel X2): each half a post out from its centre line. */
 export function wallFaces(w: Wall): FlexFace[] {
@@ -47,7 +47,7 @@ export function wallFaces(w: Wall): FlexFace[] {
     from: w.from,
     to: w.to,
     normal: [-dy * side, dx * side],
-    out: RULES.wall.post / 2,
+    out: MEASURES.wall.post / 2,
   }));
 }
 

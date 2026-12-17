@@ -140,7 +140,7 @@ export function setTextileSize(v: Variant, rules: Rules, id: string, patch: { he
   // On a counter it is as high as the counter (K24)
   if (onCounterOf(v, id)) return v;
   if (mountedOn(v, id)) return updateTextile(v, rules, id, patch);
-  const full = fullTextileHeight(rules);
+  const full = fullTextileHeight();
   return {
     ...v,
     textiles: v.textiles.map((t) => {

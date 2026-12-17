@@ -118,7 +118,7 @@ describe('X14, X18: quick heights and the pen in its height', () => {
     const v0 = createVariant('A', { width: 8, depth: 6, type: 'row' })
     const free = textileRun(v0, [1, 3], [3, 3], { x: 2, y: 3 }, { height: 3.54 })
     if ('error' in free) throw new Error(free.error.kode)
-    expect(textileHeight(free.v.textiles.at(-1)!, RULES)).toBe(3.54)
+    expect(textileHeight(free.v.textiles.at(-1)!)).toBe(3.54)
     const plain = textileRun(v0, [1, 3], [3, 3], { x: 2, y: 3 }, {})
     if ('error' in plain) throw new Error(plain.error.kode)
     expect(plain.v.textiles.at(-1)!.height).toBeUndefined()

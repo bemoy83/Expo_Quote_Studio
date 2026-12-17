@@ -88,7 +88,7 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
     if (!m) continue;
     const w = m.wall;
     const side = sideOf(v, t);
-    const height = textileHeight(t, rules);
+    const height = textileHeight(t);
     // Byggeregel X7, X23: an end at a 194 (an inner corner, a T) stops against its face; round an outer corner a 92LTX
     // stands outside the walls, where the frames on the outer faces do not meet
     const cut = postCuts(v, rules, t.id);

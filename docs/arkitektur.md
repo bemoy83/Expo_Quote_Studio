@@ -102,3 +102,30 @@ er poenget. Sammenlign aldri to feil med `===`: sammenlign `kode`.
 Ikke flyttet ennå: tekstene på plater som ikke tar print (`noPrint`, `noDecal` i `domain/plates.ts`) og tekstene ui-en
 lager selv. Calc og persistence (fotplater som treffer, filer og lagret tekst som ikke kan åpnes) bruker de samme kodene.
 Ikke flyttet: merknader som ikke er avvisninger, som `beamNote`.
+
+## 5. Kalkylen regner med et grunnlag
+
+Alt kalkylen regner med, kommer inn som én verdi, et grunnlag (`Grunnlag` i `calc/grunnlag.ts`): byggereglene, katalogen,
+kostgrunnlaget, prisartiklene regnet fra det, og en kode som sier hvilket grunnlag det er. `calc(v, grunnlag, standvegger)`
+og `calcContext` leser ingenting globalt. Det gjør at et tilbud kan regnes med reglene og prisene det ble laget med, og at
+en kunde eller en dato kan få sitt eget grunnlag når OMS kobles på. Beslutningen står i
+[beslutninger/regler-og-priser-som-data.md](beslutninger/regler-og-priser-som-data.md).
+
+Et grunnlag endres aldri på stedet. En endring (katalog, kostgrunnlag, forutsetningene for tekstilrammen) lager et nytt
+med `withRules`, `withCatalog` eller `withCostBasis`, og det nye får en ny kode, så noe som er lagret per grunnlag (en
+cache) aldri gir et gammelt svar. `STANDARD` er reglene, katalogen og eksempelkostgrunnlaget slik appen leveres, og det
+testene regner med.
+
+Ingen fil i `calc/` eller `domain/` importerer `RULES`; `calc/grunnlag.test.ts` feiler om en gjør det. Funksjonene som
+trenger en regel, får den som argument (tegneverktøyene i `domain/` får reglene fra ui-en).
+
+**Systemmål er ikke regler.** Målene skissen er tegnet og lagret i, står i `rules/measures.ts` (`MEASURES`): modulspennet
+for vegg og gjerde, stolpens bredde og høyde, føttene, 94-lengdene for hevet og lav vegg, gjerdets stolpe, rammens dybde,
+gulvrutenettet og kappet i hver ende av en teppelengde. De er det Foga-delene er, og en vegg uten egen høyde, eller en
+modul, betyr det samme i hver skisse. Derfor leser `domain/` dem direkte (`standardTop()`, `wallTop(w)`, `spanOf(w)`, `CELL`),
+og reglene har de samme verdiene, hentet derfra. Et grunnlag med andre systemmål avvises (`hasMeasures`): da ville kalkylen
+bygge en annen stand enn den som er tegnet. Skal et systemmål endres, endres det i `measures.ts`, og alle lagrede skisser
+med det.
+
+Ikke flyttet ennå: Foga-oppskriftene (`RECIPES`) leses fortsatt globalt (PR 9b), og ui-en har grunnlaget i `ui/env.ts`
+(PR 10a og 10b).

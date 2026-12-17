@@ -92,7 +92,7 @@ describe('an inner wall with a door off the whole metres', () => {
     const { v, id } = innerWithDoor();
     const m = moveOpeningAlong(v, id, 1.25);
     const wallId = openingsOf(m)[0].wallId;
-    const moved = moveWall(m, wallId, 1);
+    const moved = moveWall(m, wallId, 1, 0, RULES);
     const w = moved.walls.find((x) => x.id === wallId)!;
     expect(w.breaks).toEqual([1.25]);
     expect(moduleStart(w, openingsOf(moved)[0].module)).toBe(1.25);

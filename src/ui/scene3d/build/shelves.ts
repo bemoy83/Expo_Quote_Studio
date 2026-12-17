@@ -83,7 +83,7 @@ export function buildShelves(c: BuildContext) {
   }
   // Corner rails (H12): 01 on the rails' face, channel out, from the wall's top down by its length, the krok not drawn
   const co = r.corner
-  const top = wallHeight(rules)
+  const top = wallHeight()
   const back = face - rules.wall.profile.thickness / 2
   for (const rail of layout.rails) {
     const w = v.walls.find((x) => x.id === rail.felt.wallId)

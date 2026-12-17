@@ -36,19 +36,19 @@ describe('the sections the calc builds', () => {
   });
 
   it('a lav vegg on its shorter post with 92 at the bottom and the top (V23)', () => {
-    for (const s of sectionsOf(setWallTop(island, id, 1090))) {
+    for (const s of sectionsOf(setWallTop(island, id, 1090, RULES))) {
       expect(s.wall.height).toBe(1040);
       expect(profiles(s.wall.rails)).toEqual(['92', '92']);
     }
   });
 
   it('a raised wall: the 94 joined on and the 292 on top (V18, V20), or 91 over the joint and 92 on top (V25)', () => {
-    for (const s of sectionsOf(setWallTop(island, id, 3080))) {
+    for (const s of sectionsOf(setWallTop(island, id, 3080, RULES))) {
       expect(s.wall.posts).toEqual([2490, 540]);
       expect(profiles(s.wall.rails)).toEqual(['91', '92', '292']);
       expect(s.wall.felts.filter((f) => f.upper)).toHaveLength(1);
     }
-    for (const s of sectionsOf(setWallTop(island, id, 5030))) expect(profiles(s.wall.rails)).toEqual(['91', '92', '91', '92']);
+    for (const s of sectionsOf(setWallTop(island, id, 5030, RULES))) expect(profiles(s.wall.rails)).toEqual(['91', '92', '91', '92']);
   });
 
   it('a door has the header with 91 at the bottom, a curtain the 92 for its glider; a product the catalog does not know is a door, as the quote counts it (D2)', () => {

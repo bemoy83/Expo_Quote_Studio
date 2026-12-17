@@ -118,7 +118,7 @@ export function raiseLines(c: CalcContext): CalcLine[] {
     const nPosts = posts.filter((p) => p.raise === len).length;
     // Per module width (mm): what the section builds over the joint, its rails and upper plate (V18, V20, V25)
     const widths = countBy(mods.map((m) => String(Math.round(m.cc * 1000))));
-    const post = standardPost(c.rules);
+    const post = standardPost();
     const upper = { rails: raiseRails(post, len), felts: [upperFeltOf(post, len)] };
     const uses: Use[] = [
       { id: ITEM.raisePost(len), qty: nPosts },
@@ -130,7 +130,7 @@ export function raiseLines(c: CalcContext): CalcLine[] {
     for (const m of back) uses.push(...plateUses(plateWidth(Math.round(m.cc * 1000)), upper.felts[0].plate));
     if (back.length) uses.push({ id: ITEM.plateSwap, qty: back.length });
     const lm = mods.reduce((a, m) => a + m.cc, 0);
-    const top = raiseTop(len, c.rules);
+    const top = raiseTop(len);
     const meta = back.length ? `+${len} mm · ${back.length} felt rygg i rygg mot nabo` : `+${len} mm`;
     return { ...c.line(`${id}-${len}`, lm, { ...c.built, meta }, atHeight(c, uses, top)), top };
   });

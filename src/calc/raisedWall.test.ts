@@ -137,7 +137,7 @@ describe('cost rule 6: the lift', () => {
 describe('V18 a room side is raised like any other wall', () => {
   it('gets its own raise line, priced as a wall', () => {
     const room = addRoom(createVariant('B', { width: 6, depth: 6, type: 'island' }), { x: 1, y: 1, w: 3, d: 2 })!;
-    const up = setWallTop(room, room.walls.find((w) => w.from[1] === 1 && w.to[1] === 1)!.id, 3080);
+    const up = setWallTop(room, room.walls.find((w) => w.from[1] === 1 && w.to[1] === 1)!.id, 3080, RULES);
     expect(lines(up).find((l) => l.artnr === '6124-540')!.qty).toBeCloseTo(3);
   });
 });
@@ -146,7 +146,7 @@ describe('V20 a coloured upper plate toward a neighbour', () => {
   // Row 6 × 3: the back stand wall is on the neighbour's boundary (N1)
   const row = createVariant('A', { width: 6, depth: 3, type: 'row' });
   const back = (v: Variant, plate?: string) => {
-    const r = setWallTop(v, 'side-back', 3080);
+    const r = setWallTop(v, 'side-back', 3080, RULES);
     return plate ? { ...r, walls: r.walls.map((w) => (w.id === 'side-back' ? { ...w, plate } : w)) } : r;
   };
   const raiseLine = (v: Variant) => lines(v).find((l) => l.artnr === '6124-540')!;
@@ -171,7 +171,7 @@ describe('V20 a coloured upper plate toward a neighbour', () => {
   });
 
   it('an inner wall far from the boundary keeps its one coloured plate', () => {
-    const v = setWallTop({ ...paintWalls(row, [1, 2], [4, 2]) }, paintWalls(row, [1, 2], [4, 2]).walls.at(-1)!.id, 3080);
+    const v = setWallTop({ ...paintWalls(row, [1, 2], [4, 2]) }, paintWalls(row, [1, 2], [4, 2]).walls.at(-1)!.id, 3080, RULES);
     const coloured = { ...v, walls: v.walls.map((w) => (w.top ? { ...w, plate: '3020' } : w)) };
     expect(raiseLine(coloured).uses?.some((u) => u.id === ITEM.plateSwap)).toBe(false);
   });

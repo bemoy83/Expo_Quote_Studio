@@ -25,9 +25,9 @@ import { isPodium } from '../../domain/types'
 export type HeightOn = { what: 'textile'; id: string } | { what: 'textileDoor'; id: string } | { what: 'podium'; id: string; section: number } | { what: 'wall'; id: string }
 
 /** The heights a system wall takes, mm from the floor: the standard 2540, then each raise of V19 (0 = not raised). */
-const wallSteps = () => wallTops(rules)
+const wallSteps = () => wallTops()
 /** A system wall's top, m from the floor. */
-const wallTopOf = (w: Wall) => wallTop(w, rules) / 1000
+const wallTopOf = (w: Wall) => wallTop(w) / 1000
 
 /** The same thing's height grip. */
 export const sameHeightOn = (a: HeightOn, b: HeightOn) => a.what === b.what && a.id === b.id && (a.what !== 'podium' || (b.what === 'podium' && a.section === b.section))
@@ -49,9 +49,9 @@ export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
   }
   // A textile door (X21): its own height, as a side (Bjørn 16.12.2026)
   const d = s.textileDoorId ? v.textileDoors?.find((x) => x.id === s.textileDoorId) : undefined
-  if (d) return [{ on: { what: 'textileDoor', id: d.id }, at: midOf(d.from, d.to), top: textileDoorHeight(d, rules) }]
+  if (d) return [{ on: { what: 'textileDoor', id: d.id }, at: midOf(d.from, d.to), top: textileDoorHeight(d) }]
   const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined
-  if (t) return [{ on: { what: 'textile', id: t.id }, at: midOf(t.from, t.to), top: textileHeight(t, rules) }]
+  if (t) return [{ on: { what: 'textile', id: t.id }, at: midOf(t.from, t.to), top: textileHeight(t) }]
   const o = s.objectId ? v.objects.find((x) => x.id === s.objectId) : undefined
   if (!o || !isPodium(o)) return []
   return o.sections.map((sec, i) => ({
@@ -73,10 +73,10 @@ export function heightOf(v: Variant, on: HeightOn): number {
   }
   if (on.what === 'textileDoor') {
     const d = v.textileDoors?.find((x) => x.id === on.id)
-    return d ? textileDoorHeight(d, rules) : 0
+    return d ? textileDoorHeight(d) : 0
   }
   const t = v.textiles.find((x) => x.id === on.id)
-  return t ? textileHeight(t, rules) : 0
+  return t ? textileHeight(t) : 0
 }
 
 /** The height as the grip says it: a textile wall in mm from the floor, a counter's section by its height (K12). */
@@ -107,7 +107,7 @@ export function dragHeight(v0: Variant, on: HeightOn, h: number, free: boolean):
   if (on.what === 'wall') {
     // Lav vegg is never a stand wall (Bjørn 7.12.2026)
     const stand = v0.walls.some((w) => w.id === on.id && isStandWall(w))
-    const to = wallSteps().filter((x) => !stand || x.top >= standardTop(rules)).reduce((a, b) => (Math.abs(b.top - h * 1000) < Math.abs(a.top - h * 1000) ? b : a))
+    const to = wallSteps().filter((x) => !stand || x.top >= standardTop()).reduce((a, b) => (Math.abs(b.top - h * 1000) < Math.abs(a.top - h * 1000) ? b : a))
     return to.top / 1000 === heightOf(v0, on) ? v0 : setWallTop(v0, on.id, to.top, rules)
   }
   if (on.what === 'podium') {

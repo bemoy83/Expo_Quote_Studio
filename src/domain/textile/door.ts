@@ -12,7 +12,7 @@ import { nextId } from '../ids';
 import { samePoint, dirOf, distToSegment, dot, leftOf, lengthOf, pointOut, r3, onStand } from '../geom';
 import { wallModules } from '../grid';
 import type { FreeTextile, Point, Textile, TextileDoor, TextileFace, Variant } from '../types';
-import { RULES, wallHeight, type Rules } from '../../rules/rules';
+import { wallHeight, type Rules } from '../../rules/rules';
 import type { TextileStep } from './limits';
 import { contact, cornerEnds } from './corners';
 import { freeTextiles, mountedOn, standsFree } from './mounts';
@@ -264,7 +264,7 @@ const fixedRuns = (v: Pick<Variant, 'textiles' | 'walls' | 'objects'>): Textile[
 export const ownPosts = (v: DoorScene): Point[] => textileDoors(v).flatMap((d) => d.own ?? []);
 
 /** v with door from → to added, turned toward `aim` as a Flex door is (D-regler): its id and opening. */
-function withNewDoor(v: Variant, from: Point, to: Point, look: Pick<TextileDoor, 'a' | 'b' | 'height'>, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } {
+function withNewDoor(v: Variant, rules: Rules, from: Point, to: Point, look: Pick<TextileDoor, 'a' | 'b' | 'height'>, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } {
   const u = dirOf({ from, to });
   const j = cornerJamb();
   const a = pointOut(from, u, j);
@@ -274,7 +274,7 @@ function withNewDoor(v: Variant, from: Point, to: Point, look: Pick<TextileDoor,
   // A point on the middle of a free-standing textile wall is a T: the wall running through is split there, a 194 for
   // the door to hang on, as when a wall is drawn there first (Bjørn 12.12.2026: a door couples as a wall module does);
   // on the middle of a frame on a system wall the frame is split the same way (Bjørn 13.12.2026)
-  const split = splitFramesAtTees(teeAt(teeAt({ ...v, textileDoors: [...(v.textileDoors ?? []), door] }, from), to), RULES);
+  const split = splitFramesAtTees(teeAt(teeAt({ ...v, textileDoors: [...(v.textileDoors ?? []), door] }, from), to), rules);
   return { v: split, door: door.id, a, b };
 }
 
@@ -300,10 +300,10 @@ function putTextileDoor(
 ): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   if (id.startsWith(GAP)) return fillDoorGap(v, rules, id, aim);
   if (id.startsWith(END)) return doorAtEnd(v, rules, id, aim);
-  if (id.startsWith(FLOOR)) return doorOnFloor(v, id, aim);
+  if (id.startsWith(FLOOR)) return doorOnFloor(v, rules, id, aim);
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: feil('tekstildør-i-fri-vegg') };
-  const low = tooLowForDoor(t, rules);
+  const low = tooLowForDoor(t);
   if (low) return low;
   const L = lengthOf(t);
   const M = doorModule();
@@ -348,7 +348,7 @@ function putTextileDoor(
   const textiles = [...v.textiles.slice(0, i), ...runs, ...v.textiles.slice(i + 1)];
   // The door takes the run's faces: it runs the run's way
   // The door takes the run's height too (Bjørn 16.12.2026: its own from then on)
-  return withNewDoor({ ...v, textiles }, from, to, { ...facesAs(t.a, t.b), ...runHeight(t) }, aim);
+  return withNewDoor({ ...v, textiles }, rules, from, to, { ...facesAs(t.a, t.b), ...runHeight(t) }, aim);
 }
 
 /** The height a new door takes from the run it is put in or out from (none: full height). */
@@ -365,17 +365,17 @@ export function setTextileDoorHeight(v: Variant, rules: Rules, id: string, h: nu
   return withDoorList(v, (v.textileDoors ?? []).map((d) => {
     if (d.id !== id) return d;
     const { height: _h, ...rest } = d;
-    return Math.abs(to - wallHeight(rules)) < EPS ? rest : { ...rest, height: to };
+    return Math.abs(to - wallHeight()) < EPS ? rest : { ...rest, height: to };
   }));
 }
 
 /** A door's height, m from the floor: its own, else the full textile height (X14). */
-export const textileDoorHeight = (d: Pick<TextileDoor, 'height'>, rules: Rules) => d.height ?? wallHeight(rules);
+export const textileDoorHeight = (d: Pick<TextileDoor, 'height'>) => d.height ?? wallHeight();
 
 /** Byggeregel X21: the wall must be as tall as a standard door's top, so the header has room over the leaf. */
-function tooLowForDoor(t: Pick<FreeTextile, 'height'>, rules: Rules): { error: Feil } | null {
+function tooLowForDoor(t: Pick<FreeTextile, 'height'>): { error: Feil } | null {
   const top = RECIPES.textileDoor.standardTop / 1000;
-  if ((t.height ?? wallHeight(rules)) >= top - EPS) return null;
+  if ((t.height ?? wallHeight()) >= top - EPS) return null;
   return { error: feil('tekstildør-vegg-for-lav', { høyde: top }) };
 }
 
@@ -392,6 +392,7 @@ const FLOOR = 'floor:';
  */
 export function textileDoorFloor(
   v: DoorScene & Pick<Variant, 'stand'>,
+  rules: Rules,
   q: { x: number; y: number },
   step: TextileStep = 'metre',
 ): { id: string; a: Point; b: Point } | undefined {
@@ -402,7 +403,7 @@ export function textileDoorFloor(
   const start = h ? snap(q.x - M / 2) : snap(q.y - M / 2);
   const from: Point = h ? [start, snap(q.y)] : [snap(q.x), start];
   const to: Point = h ? [r3(start + M), from[1]] : [from[0], r3(start + M)];
-  if (!freeDoorFits(v, from, to)) return undefined;
+  if (!freeDoorFits(v, rules, from, to)) return undefined;
   const j = cornerJamb();
   const u: Point = h ? [1, 0] : [0, 1];
   return { id: `${FLOOR}${from[0]}:${from[1]}:${h ? 'h' : 'v'}`, a: pointOut(from, u, j), b: pointOut(to, u, -j) };
@@ -410,10 +411,10 @@ export function textileDoorFloor(
 
 /** Can a door stand alone from → to: on the stand, nothing in its module but what ends on its points, no other door's
  *  module over it, and a post to hang on at each point (a Flex post, or open floor for a 194). */
-function freeDoorFits(v0: DoorScene & Pick<Variant, 'stand'>, from: Point, to: Point): boolean {
+function freeDoorFits(v0: DoorScene & Pick<Variant, 'stand'>, rules: Rules, from: Point, to: Point): boolean {
   if (!onStand(v0.stand, from, to)) return false;
   // Drawn to the middle of a frame on a wall it is a T, as a wall drawn there: read what stands as it will be
-  const v = asWithDoor(v0 as Variant, from, to);
+  const v = asWithDoor(v0 as Variant, rules, from, to);
   const seg = { from, to };
   if (!runsClear(v, from, to)) return false;
   // Nothing of it in a frame on a system wall or a counter, not even its ends
@@ -432,12 +433,12 @@ function freeDoorFits(v0: DoorScene & Pick<Variant, 'stand'>, from: Point, to: P
 }
 
 /** Byggeregel X21: the door put on open floor at `id` (textileDoorFloor), turned toward `aim`. */
-function doorOnFloor(v: Variant, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
+function doorOnFloor(v: Variant, rules: Rules, id: string, aim: Point | null | undefined): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   const [x, y, axis] = id.slice(FLOOR.length).split(':');
   const from: Point = [Number(x), Number(y)];
   const to: Point = axis === 'h' ? [r3(from[0] + doorModule()), from[1]] : [from[0], r3(from[1] + doorModule())];
-  if (!freeDoorFits(v, from, to)) return { error: feil('tekstildør-ikke-plass') };
-  return withNewDoor(v, from, to, {}, aim);
+  if (!freeDoorFits(v, rules, from, to)) return { error: feil('tekstildør-ikke-plass') };
+  return withNewDoor(v, rules, from, to, {}, aim);
 }
 
 /**
@@ -445,7 +446,7 @@ function doorOnFloor(v: Variant, id: string, aim: Point | null | undefined): { v
  * turned `quarters` quarter turns clockwise in the plan round its middle, its points on the 250 grid. Null when it
  * cannot stand there.
  */
-export function turnFreeDoor(v: Variant, id: string, quarters: number): Variant | null {
+export function turnFreeDoor(v: Variant, rules: Rules, id: string, quarters: number): Variant | null {
   const f = v.textileDoors?.find((x) => x.id === id);
   const q = ((quarters % 4) + 4) % 4;
   if (!f) return null;
@@ -466,7 +467,7 @@ export function turnFreeDoor(v: Variant, id: string, quarters: number): Variant 
   const from: Point = [r3(from0[0] + dx), r3(from0[1] + dy)];
   const to: Point = [r3(to0[0] + dx), r3(to0[1] + dy)];
   const rest = withDoorList(v, v.textileDoors!.filter((x) => x.id !== id));
-  if (!freeDoorFits(rest, from, to)) return null;
+  if (!freeDoorFits(rest, rules, from, to)) return null;
   return withDoorList(v, v.textileDoors!.map((x) => (x.id === id ? { ...x, from, to } : x)));
 }
 
@@ -478,7 +479,7 @@ export const doorPoints = (d: Pick<DoorAt, 'door'>): [Point, Point] => [d.door.f
  * other jamb, on a foot plate. In line with the run, or turned off its end; nothing may stand in the door module or on
  * the post's point. The pen's target near q, as `end:<run>:<end>:<turn>`, and the opening.
  */
-export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within = 0.4): { id: string; a: Point; b: Point } | undefined {
+export function textileDoorEnd(v: Variant, rules: Rules, q: { x: number; y: number }, within = 0.4): { id: string; a: Point; b: Point } | undefined {
   const M = doorModule();
   for (const turn of [0, 1, -1] as const) {
     for (const t of freeTextiles(v)) {
@@ -491,7 +492,7 @@ export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within =
         const ry = q.y - p[1];
         const along = rx * o[0] + ry * o[1];
         if (along < 0 || along > M || Math.abs(rx * -o[1] + ry * o[0]) > within) continue;
-        const x = endDoor(v, t, end, turn);
+        const x = endDoor(v, rules, t, end, turn);
         if (x) return { id: `${END}${t.id}:${end}:${turn}`, a: x.a, b: x.b };
       }
     }
@@ -501,20 +502,20 @@ export function textileDoorEnd(v: Variant, q: { x: number; y: number }, within =
 
 /** v as it will stand once a door from → to is there: a frame on a system wall it is drawn to the middle of split at
  *  the point, as a wall drawn there splits it (Bjørn 13.12.2026, splitFramesAtTees). */
-function asWithDoor<V extends Variant>(v: V, from: Point, to: Point): V {
-  return { ...v, textiles: splitFramesAtTees({ ...v, textileDoors: [...(v.textileDoors ?? []), { id: '', from, to }] }, RULES).textiles };
+function asWithDoor<V extends Variant>(v: V, rules: Rules, from: Point, to: Point): V {
+  return { ...v, textiles: splitFramesAtTees({ ...v, textileDoors: [...(v.textileDoors ?? []), { id: '', from, to }] }, rules).textiles };
 }
 
 /** The door out from run t's free end `end`, turned `turn`, as it would stand: its opening. Nothing may stand in the
  *  door module but what ends at its first point; its other point may be on a system wall's line across it, where its
  *  own 194 stands against the wall and the door is built back from it (X23, doorShift.ts). */
-function endDoor(v: Variant, t: FreeTextile, end: End, turn: 0 | 1 | -1): { a: Point; b: Point } | undefined {
+function endDoor(v: Variant, rules: Rules, t: FreeTextile, end: End, turn: 0 | 1 | -1): { a: Point; b: Point } | undefined {
   const p = t[end];
   const o = doorOut(t, { end, turn });
   const c: Point = pointOut(p, o, doorModule());
   const seg = { from: p, to: c };
   // Drawn to the middle of a frame on a wall it is a T, as a wall drawn there: read what stands as it will be
-  v = asWithDoor(v, p, c);
+  v = asWithDoor(v, rules, p, c);
   const runs = freeTextiles(v);
   // A wall across its far point only: the door stands against it
   const across = wallAcross(v, c, o);
@@ -536,13 +537,13 @@ function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | und
   const [runId, end, turnText] = id.slice(END.length).split(':');
   const t0 = freeTextiles(v).find((x) => x.id === runId);
   if (!t0 || (end !== 'from' && end !== 'to')) return { error: feil('tekstildør-ved-enden') };
-  const low = tooLowForDoor(t0, rules);
+  const low = tooLowForDoor(t0);
   if (low) return low;
   const turn = turnText === '1' ? 1 : turnText === '-1' ? -1 : 0;
-  if (!endDoor(v, t0, end, turn)) return { error: feil('tekstildør-ikke-plass') };
+  if (!endDoor(v, rules, t0, end, turn)) return { error: feil('tekstildør-ikke-plass') };
   const o = doorOut(t0, { end, turn });
   const p = t0[end];
-  return withNewDoor(v, p, pointOut(p, o, doorModule()), { ...facesFrom(t0, end, o), ...runHeight(t0) }, aim);
+  return withNewDoor(v, rules, p, pointOut(p, o, doorModule()), { ...facesFrom(t0, end, o), ...runHeight(t0) }, aim);
 }
 
 /** No system wall module through `p`: a door against a wall mid-felt has no post of its own yet (ikke-bygget). */
@@ -694,7 +695,7 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
   const [runId, end, turnText, side] = id.slice(GAP.length).split(':');
   const x = doorGaps(v, rules).find((g) => g.t.id === runId && g.end === end && String(g.turn) === turnText);
   if (!x) return { error: feil('tekstildør-i-åpning') };
-  const low = tooLowForDoor(x.t, rules);
+  const low = tooLowForDoor(x.t);
   if (low) return low;
   const M = doorModule();
   const rest = x.g - M;
@@ -717,7 +718,7 @@ function fillDoorGap(v: Variant, rules: Rules, id: string, aim: Point | null | u
     // Or a new run out of the corner
     textiles = [...textiles, newRun(x.p, gapAt(x, rest))];
   }
-  return withNewDoor({ ...v, textiles }, gapAt(x, s), gapAt(x, s + M), { ...facesFrom(x.t, x.end, x.out), ...runHeight(x.t) }, aim);
+  return withNewDoor({ ...v, textiles }, rules, gapAt(x, s), gapAt(x, s + M), { ...facesFrom(x.t, x.end, x.out), ...runHeight(x.t) }, aim);
 }
 
 /** Byggeregel X21: take door `door` away. Between two textile walls the opening fills with textile again: two runs in

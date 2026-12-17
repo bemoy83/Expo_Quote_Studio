@@ -1,6 +1,7 @@
 // Byggeregler T2–T5, T12, T17 (docs/byggeregler.md).
 import { inward, pointKey, SIDES, sideEnds, sideLength, type Module } from '../../domain/grid';
 import type { Point, Side, Stand, Variant } from '../../domain/types';
+import type { Rules } from '../../rules/rules';
 import { beamWalls, builtModules, standardBeamsOn, standWallSide, type BuiltModule } from '../../domain/walls';
 import { layoutInnerBeams, mergeBeams, type InnerBeamLayout } from './innerBeams';
 import { splitBeamLength, type BeamLayout, type BeamSegment } from './beamSegments';
@@ -24,17 +25,21 @@ export function standardRuns(v: Variant, maxLength: number): BeamSegment[] {
 
 /** Every post a takdrager of `v` stands on (the frame, støttedrager and the drawn ones), laid against the walls that
  *  carry one: where a fence is laid round them (domain/fencePosts.ts, V26). */
-export function beamPostsOf(v: Variant, maxLength: number): Point[] {
+export function beamPostsOf(v: Variant, beam: BeamRules): Point[] {
   const tall = beamWalls(builtModules(v));
-  return [...variantBeams(v, tall.mods, tall.points, maxLength).all.posts.values()];
+  return [...variantBeams(v, tall.mods, tall.points, beam).all.posts.values()];
 }
+
+/** What the takdrager are laid by: the longest beam (T2) and the free span that gets a støttedrager (T7). */
+export type BeamRules = Pick<Rules['beam'], 'max' | 'supportSpan'>;
 
 export function variantBeams(
   v: Variant,
   mods: readonly BuiltModule[],
   wallPoints: ReadonlyMap<string, Point>,
-  maxLength: number,
+  beam: BeamRules,
 ): { standard: BeamLayout; inner: InnerBeamLayout; support: SupportBeamLayout; all: BeamLayout } {
+  const maxLength = beam.max;
   const frame = standardBeamsOn(v) ? layoutBeams(v.stand, mods, wallPoints, maxLength) : NO_BEAMS;
   const drawn = layoutInnerBeams(v.innerBeams ?? [], frame, mods, wallPoints, maxLength);
   const wallsById = new Map(v.walls.map((w) => [w.id, w]));
@@ -42,7 +47,7 @@ export function variantBeams(
     const w = wallsById.get(m.wallId);
     return w ? standWallSide(w) : null;
   };
-  const support = frame.segments.length ? layoutSupportBeams(v.stand, mods, wallPoints, sideOf, mergeBeams(frame, drawn), maxLength) : NO_SUPPORT_BEAMS;
+  const support = frame.segments.length ? layoutSupportBeams(v.stand, mods, wallPoints, sideOf, mergeBeams(frame, drawn), maxLength, beam.supportSpan) : NO_SUPPORT_BEAMS;
   // A støttedrager meeting a drawn beam's own post holds it, as a drawn cross beam does: no foot plate there
   const ends = new Set(support.segments.flatMap((s) => [pointKey(s.from), pointKey(s.to)]));
   const inner = { ...drawn, feet: drawn.feet.filter((f) => !ends.has(pointKey(f.at))) };

@@ -1,15 +1,12 @@
 // Støttedrager: a takdrager that holds a long stand wall from sagging, byggeregel T7 (docs/byggeregler.md). With
 // takdrager turned off there is nothing to hang it on, and the walls get foot plates (calc/wallSupports.ts).
 import { inward, pointKey } from '../../domain/grid';
-import { RULES } from '../../rules/rules';
 import type { Point, Side, Stand } from '../../domain/types';
 import type { BuiltModule } from '../../domain/walls';
 import { onSegment, splitBeamLength, type BeamLayout, type BeamSegment } from './beamSegments';
 import { wallCrossings, wallSpans, type Ray } from './wallLines';
 import { holdsRun, hookHolds, wallRuns } from '../wallSupports';
 
-/** A free span of a stand wall from this long, m, gets støttedrager. */
-export const SUPPORT_SPAN = RULES.beam.supportSpan;
 
 /** A støttedrager end on a beam's length hangs on a hook there (calc/beams/beamHooks.ts): no post. */
 export type SupportBeamLayout = BeamLayout;
@@ -19,13 +16,13 @@ export const NO_SUPPORT_BEAMS: SupportBeamLayout = { segments: [], posts: new Ma
 
 /**
  * Points along one run of a stand wall where it gets a støttedrager: in each free span of at least `span` m between two
- * held points. A stretch out to a free end is left alone. `at`: metres from the low end to each post (a short module is
+ * held points (`span`: Rules.beam.supportSpan, T7). A stretch out to a free end is left alone. `at`: metres from the low end to each post (a short module is
  * as long as it is, Byggeregel V1, V10, D8), by default whole metres; returns post indices.
  */
 export function supportBeamPoints(
   len: number,
   held: (i: number) => boolean,
-  span = SUPPORT_SPAN,
+  span: number,
   hooks: readonly number[] = [],
   at: readonly number[] = Array.from({ length: len + 1 }, (_, i) => i),
 ): number[] {
@@ -59,7 +56,7 @@ export function layoutSupportBeams(
   sideOf: (m: BuiltModule) => Side | null,
   beams: BeamLayout,
   maxLength: number,
-  span = SUPPORT_SPAN,
+  span: number,
 ): SupportBeamLayout {
   const holds = holdsRun(mods, beams);
 

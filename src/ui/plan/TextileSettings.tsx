@@ -47,7 +47,7 @@ export function TextileSettings(p: {
           <Section title="Mål">
             <div className="wd-dims">
               <Dim big label="Lengde" value={built} decimals={2} min={rules.textile.minLength} onChange={setLength} />
-              <Dim big label="Høyde" value={textileHeight(t, rules)} decimals={2} min={rules.textile.minHeight} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { height: n }))} />
+              <Dim big label="Høyde" value={textileHeight(t)} decimals={2} min={rules.textile.minHeight} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileSize(x, rules, id, { height: n }))} />
             </div>
             {raise && (
               <Button variant="ghost" icon={ArrowUpToLine} title={`${raise.title} · ${signed(raise.diff)} kr på tilbudet`} onClick={() => p.onEdit(() => raise.next)}>

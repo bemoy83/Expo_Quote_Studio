@@ -43,7 +43,7 @@ describe('X18 one set of edits', () => {
   it('the height is free on foot plates as on a wall, within the same limits; on foot plates it stands on the floor', () => {
     const { v, wall, feet } = both();
     const tall = setTextileSize(setTextileSize(v, RULES, feet, { height: 3.54 }), RULES, wall, { height: 3.54 });
-    const height = (x: typeof v, id: string) => textileHeight(x.textiles.find((t) => t.id === id)!, RULES);
+    const height = (x: typeof v, id: string) => textileHeight(x.textiles.find((t) => t.id === id)!);
     expect(height(tall, feet)).toBe(3.54);
     expect(height(tall, wall)).toBe(3.54);
     expect(height(setTextileSize(v, RULES, feet, { height: 9 }), feet)).toBe(RULES.textile.maxHeight);

@@ -169,7 +169,7 @@ export function calcContext(sketch: Variant, g: Grunnlag, standWalls: StandWallT
   const points = wallPoints(mods);
   // Takdrager are laid against the walls they can stand on: a lav vegg holds none (V23)
   const tall = beamWalls(mods);
-  const laid = variantBeams(v, tall.mods, tall.points, rules.beam.max);
+  const laid = variantBeams(v, tall.mods, tall.points, rules.beam);
   const lift = liftBeams(v, rules, laid.all, tall.points, tall.mods);
   // A lifted beam passing another level is one whole length (Byggeregel T16)
   const standard = withJoins(laid.standard, lift);

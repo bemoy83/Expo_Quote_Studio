@@ -140,6 +140,9 @@ Appen eier alle kostnader, priser og tider i dag. OMS blir en kilde appen leser 
 - Kostgrunnlaget hentet fra OMS i stedet for fra fil, og bruk per år per artikkel når historikken finnes.
 - Samlet plukkliste for et helt arrangement (P4).
 - Tegningen som oppskrift: artikler og koordinater lagret med tilbudet gjennom hele systemet.
+- Samme stand regnet med to grunnlag ved siden av hverandre (for eksempel gammelt og nytt kostgrunnlag, eller to kunders
+  prislister). Grunnlaget er en parameter til kalkylen (`calc/grunnlag.ts`), så det er en liten jobb; tas når OMS eller
+  økonomi trenger det (delplan D, Bjørn 17.12.2026).
 
 ## Verktøy og visning
 

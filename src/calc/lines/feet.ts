@@ -32,7 +32,7 @@ export function wireLines(c: CalcContext): CalcLine[] {
   if (!n || !c.sys.wallWire) return [];
   // Hung from the top of what they hold, the highest one: worked from the lift above the limit (cost rule 6)
   const posts = wallPosts(c.mods);
-  const top = Math.max(...c.wires.map((w) => raiseTop(posts.get(pointKey(w.at))?.raise ?? 0, c.rules)), ...frames.map((p) => p.top));
+  const top = Math.max(...c.wires.map((w) => raiseTop(posts.get(pointKey(w.at))?.raise ?? 0)), ...frames.map((p) => p.top));
   const uses = [
     { id: ITEM.wire, qty: nWall },
     { id: ITEM.textileWire, qty: nTextile },

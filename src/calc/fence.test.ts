@@ -28,10 +28,10 @@ const plates = (v: typeof empty) => result(v).wallSupports.map((f) => f.at[0]).s
 
 describe('V26 gjerde', () => {
   it('stands on the posts whose felt plate, 2000 across, is still cut from one plate: 540 and 1040, 1040 drawn', () => {
-    expect(fencePosts(RULES)).toEqual([540, 1040]);
+    expect(fencePosts()).toEqual([540, 1040]);
     const v = fence([1, 2], [6, 2]);
     const w = v.walls.at(-1)!;
-    expect([w.product, w.top, wallTop(w, RULES), innerWallName(w, RULES)]).toEqual(['fence', undefined, 1090, 'Gjerde']);
+    expect([w.product, w.top, wallTop(w), innerWallName(w)]).toEqual(['fence', undefined, 1090, 'Gjerde']);
   });
 
   it('is never a stand wall: drawn on a stand side it is the stand wall again', () => {
@@ -74,7 +74,7 @@ describe('V26 gjerde', () => {
     const v = paintWalls(fence([1, 2], [5, 2]), [5, 2], [7, 2]);
     expect(v.walls.slice(-2).map((w) => w.product)).toEqual(['fence', undefined]);
     const id = v.walls.find((w) => w.product === 'fence')!.id;
-    expect(setWallTop(v, id, 2540)).toBe(v);
+    expect(setWallTop(v, id, 2540, RULES)).toBe(v);
   });
 
   it('takes no shelf and no textile frame (its spans are longer than a board)', () => {
@@ -98,15 +98,15 @@ describe('V26 gjerde', () => {
   it('toward the aisle: the beam frame keeps its posts, the fence is laid round them (Bjørn 8.12.2026)', () => {
     const row = createVariant('A', { width: 8, depth: 6, type: 'row' });
     const drawn = fence([1, 6], [7, 6], row);
-    const v = fitFencePosts(drawn, beamPostsOf(drawn, RULES.beam.max));
+    const v = fitFencePosts(drawn, beamPostsOf(drawn, RULES.beam));
     const w = v.walls.find((x) => x.product === 'fence')!;
     // The frame stands on 0, 4 and 8: 2000 up to 3, 1000 beside the post at 4, then 2000 on from it and the rest last
     expect(moduleSpans(w)).toEqual([[0, 2], [2, 3], [3, 5], [5, 6]]);
-    expect(beamPostsOf(v, RULES.beam.max).map((p) => p[0]).filter((x) => [0, 4, 8].includes(x)).length).toBeGreaterThanOrEqual(3);
+    expect(beamPostsOf(v, RULES.beam).map((p) => p[0]).filter((x) => [0, 4, 8].includes(x)).length).toBeGreaterThanOrEqual(3);
     // The frame's post at 4 is whole; the fence has its own low posts at 1, 3, 6 and 7
     expect(result(v).foga.lowPosts?.reduce((a, p) => a + p.qty, 0)).toBe(4);
     // Settled again it stays as it is
-    expect(fitFencePosts(v, beamPostsOf(v, RULES.beam.max))).toBe(v);
+    expect(fitFencePosts(v, beamPostsOf(v, RULES.beam))).toBe(v);
   });
 
   it('foot plates: two whole 2000 spans may stand 4 m apart, otherwise 3 m (S3)', () => {

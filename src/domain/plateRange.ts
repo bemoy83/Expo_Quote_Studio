@@ -6,7 +6,7 @@
 // A plate has no way up, so a size is its two sides, the short first. Anything else is outside the range.
 import { RECIPES } from '../foga/recipes';
 import { openingSection, plateWidth, upperFeltOf, wallSection } from '../foga/section';
-import { lowPosts, RULES, standardPost } from '../rules/rules';
+import { lowPosts, MEASURES, standardPost } from '../rules/measures';
 import { counterBuildOf } from './counterShape';
 import { HEIGHTS } from './podiums';
 import { SHELF_HEIGHTS } from './podiumShelves';
@@ -18,13 +18,13 @@ const sized = (w: number, h: number): PlateSize => [Math.min(w, h), Math.max(w, 
 const key = ([a, b]: PlateSize) => `${a}x${b}`;
 
 function wallSizes(): PlateSize[] {
-  const { max, min, step } = RULES.wall.span;
+  const { max, min, step } = MEASURES.wall.span;
   const widths = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => plateWidth(Math.round((min + i * step) * 1000)));
-  const post = standardPost(RULES);
+  const post = standardPost();
   const heights = [
     ...wallSection(post, post).felts.map((f) => f.plate),
-    ...lowPosts(RULES).flatMap((len) => wallSection(len, post).felts.map((f) => f.plate)),
-    ...RULES.wall.raise.lengths.map((len) => upperFeltOf(post, len).plate),
+    ...lowPosts().flatMap((len) => wallSection(len, post).felts.map((f) => f.plate)),
+    ...MEASURES.wall.raise.map((len) => upperFeltOf(post, len).plate),
     ...[false, true].flatMap((curtain) => openingSection(post, curtain).felts.map((f) => f.plate)),
   ];
   return widths.flatMap((w) => heights.map((h) => sized(w, h)));
@@ -32,9 +32,9 @@ function wallSizes(): PlateSize[] {
 
 /** A fence (gjerde): every span step up to 2000 across each felt its posts build. */
 function fenceSizes(): PlateSize[] {
-  const post = standardPost(RULES);
-  const heights = fencePosts(RULES).flatMap((len) => wallSection(len, post).felts.map((f) => f.plate));
-  return spanSteps(RULES.fence.span).flatMap((cc) => heights.map((h) => sized(plateWidth(cc), h)));
+  const post = standardPost();
+  const heights = fencePosts().flatMap((len) => wallSection(len, post).felts.map((f) => f.plate));
+  return spanSteps(MEASURES.fence.span).flatMap((cc) => heights.map((h) => sized(plateWidth(cc), h)));
 }
 
 /** Every set of shelves a counter of height `h` can have (K19). */

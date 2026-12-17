@@ -194,7 +194,7 @@ describe('doorLevels (Byggeregel D2)', () => {
     expect(lv.leaf).toBeCloseTo(0.07);
     expect(lv.top).toBeCloseTo(2.07);
     expect(lv.header).toBeCloseTo(2.08);
-    expect(wallHeight(RULES) - lv.header).toBeCloseTo(0.46);
+    expect(wallHeight() - lv.header).toBeCloseTo(0.46);
   });
 });
 

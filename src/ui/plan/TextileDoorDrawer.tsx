@@ -119,7 +119,7 @@ export function TextileDoorDrawer(p: Props) {
   // over a lower jamb, Bjørn 16.12.2026)
   const jambTop = (at: End) => {
     const j = d.jambs.find((q) => q.at === at)
-    return j ? (j.run.height ?? fullTextileHeight(rules)) : H
+    return j ? (j.run.height ?? fullTextileHeight()) : H
   }
   const near = noteFor(neighbourNotes(v, rules), id)
   const beams = beamNote(v, rules, id)
@@ -166,7 +166,7 @@ export function TextileDoorDrawer(p: Props) {
         </p>
         <Section title="Mål">
           <div className="wd-dims">
-            <Dim big label="Høyde" value={textileDoorHeight(d.door, rules)} decimals={2} min={RECIPES.textileDoor.standardTop / 1000} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileDoorHeight(x, rules, id, n))} />
+            <Dim big label="Høyde" value={textileDoorHeight(d.door)} decimals={2} min={RECIPES.textileDoor.standardTop / 1000} max={rules.textile.maxHeight} onChange={(n) => p.onEdit((x) => setTextileDoorHeight(x, rules, id, n))} />
           </div>
         </Section>
         <hr className="set-rule" />

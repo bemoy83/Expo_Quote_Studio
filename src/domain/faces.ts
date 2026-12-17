@@ -58,8 +58,8 @@ export function felt(rules: Rules, module: number, cc = rules.wall.span.max, wal
   // The light opening between the two posts' faces (foga/nodes.ts), a fence's 2000 c/c as a wall's 1000
   const w = wallSpan(Math.round(cc * 1000)) / 1000;
   // Lav vegg (V23): the light opening its section gives, between the 92 at the bottom and the top
-  const low = wall && lowPost(wall, rules);
-  const lf = low !== undefined ? wallSection(low, standardPost(rules)).felts[0] : undefined;
+  const low = wall && lowPost(wall);
+  const lf = low !== undefined ? wallSection(low, standardPost()).felts[0] : undefined;
   const h = lf ? (lf.y1 - lf.y0) / 1000 : rules.wall.plate.height / 1000;
   const y0 = rules.wall.feet + (lf ? lf.y0 / 1000 : rules.wall.profile.bottom);
   return { a: module + post / 2, b: module + post / 2 + w, w, y0, y1: y0 + h, h, center: module + cc / 2 };
@@ -71,7 +71,7 @@ export function felt(rules: Rules, module: number, cc = rules.wall.span.max, wal
  */
 export function upperFelt(rules: Rules, module: number, cc: number, len: number) {
   const f = felt(rules, module, cc);
-  const u = upperFeltOf(standardPost(rules), len);
+  const u = upperFeltOf(standardPost(), len);
   // From the section: over the middle rail, or over the 91 of a whole wall on top (V25)
   const y0 = rules.wall.feet + u.y0 / 1000;
   const h = (u.y1 - u.y0) / 1000;
@@ -81,8 +81,8 @@ export function upperFelt(rules: Rules, module: number, cc: number, len: number)
 /** The upper felt of module `module` of the wall `wallId` (V20), or null when the wall is not raised. */
 export function wallUpperFelt(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string, module: number) {
   const w = v.walls.find((x) => x.id === wallId);
-  if (!w || !raiseLen(w, rules) || module >= moduleCount(w)) return null;
-  return upperFelt(rules, moduleStart(w, module), feltCc(v, rules, wallId, module), raiseLen(w, rules));
+  if (!w || !raiseLen(w) || module >= moduleCount(w)) return null;
+  return upperFelt(rules, moduleStart(w, module), feltCc(v, rules, wallId, module), raiseLen(w));
 }
 
 /** The panel of module `module` (an index) of the wall `wallId`, where the wall lays it (moduleStart, D8). */

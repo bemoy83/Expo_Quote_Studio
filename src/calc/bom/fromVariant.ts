@@ -114,7 +114,7 @@ export function fromVariant(v: Variant, rules: Rules): FogaStructure {
   const mods = builtModules(v);
   const points = wallPoints(mods);
   const tall = beamWalls(mods);
-  const { all: laid } = variantBeams(v, tall.mods, tall.points, rules.beam.max);
+  const { all: laid } = variantBeams(v, tall.mods, tall.points, rules.beam);
   const lift = liftBeams(v, rules, laid, tall.points, tall.mods);
   const beams = withJoins(laid, lift);
   const posts = new Set([...points.keys(), ...beams.posts.keys()]).size;

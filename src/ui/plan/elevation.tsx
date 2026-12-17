@@ -35,7 +35,7 @@ export function Plate({ at, cc, fill, x, H, wall }: { at: number; cc: number; fi
  */
 export function Raise({ felts, posts, wires = [], x }: { felts: RaisedFelt[]; posts: { x: number; len: number }[]; wires?: { x: number; len: number }[]; x: (a: number, b: number) => number }) {
   const { post } = rules.wall
-  const base = standardPost(rules)
+  const base = standardPost()
   // Heights over the joint from the section the calc built (V20, V25): the 292 on top, or 91 over the joint and 92 on top
   const up = (mm: number) => -(mm - base) / 1000
   return (
@@ -256,7 +256,7 @@ export function ShelfFront({
 /** The 01 rails hanging on one face (Byggeregel H12), seen from in front: 20 mm wide, from the wall's top down by their
  *  length. */
 export function FaceRails({ wallId, s, layout, x, H, u }: { wallId: string; s: 1 | -1; layout: CornerLayout; x: (t: number) => number; H: number; u: number }) {
-  const top = wallHeight(rules)
+  const top = wallHeight()
   return (
     <g pointerEvents="none">
       {railsOn(layout, wallId, s).map((r) => (

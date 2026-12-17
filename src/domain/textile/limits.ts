@@ -49,7 +49,7 @@ export function textileHeightStep(rules: Rules, h: number, step: TextileStep): n
   const max = rules.textile.maxHeight;
   if (step === 'free') return r3(Math.min(max, Math.max(min, Math.round(h * 100) / 100)));
   // The full frame, as high as a wall (2540): the standard heights step from it (X14)
-  const base = wallHeight(rules);
+  const base = wallHeight();
   const d = step === 'standard' ? STANDARD_STEP : 2 * STANDARD_STEP;
   const lo = base - Math.floor((base - min) / d + 1e-9) * d;
   const hi = base + Math.floor((max - base) / d + 1e-9) * d;
@@ -62,7 +62,7 @@ export const onSteps = (L: number) => Math.round(Math.max(STANDARD_STEP, Math.ro
 /** Byggeregler X14, X18: the quick heights on the pill, m: the full frame (2540) and each standard height over it up to
  *  the tallest textile (3040, 3540, 4040, 4540), read from the rules. */
 export function quickHeights(rules: Rules): number[] {
-  const base = wallHeight(rules);
+  const base = wallHeight();
   const n = Math.floor((rules.textile.maxHeight - base) / STANDARD_STEP + 1e-9);
   return Array.from({ length: n + 1 }, (_, i) => Math.round((base + i * STANDARD_STEP) * 1000) / 1000);
 }

@@ -35,7 +35,7 @@ describe('a textile door moved with its grip', () => {
     expect(m.pill.text).toMatch(/^flyttet 1.000$/)
   })
   it('a door on its own moves on the floor; into a wall it goes into the wall', () => {
-    const t = textileDoorFloor(base, { x: 2.5, y: 2 })!
+    const t = textileDoorFloor(base, RULES, { x: 2.5, y: 2 })!
     const r = placed(base, t.id, [2.5, 2])
     const m = dragGrip(r.v, { type: 'door', door: 'textile', id: r.door }, [2.5, 2], [3.5, 3], false)!
     if ('error' in m) throw new Error(m.error)
@@ -47,7 +47,7 @@ describe('a textile door moved with its grip', () => {
     expect(n.v.textileDoors?.[0].id).toBe(r.door)
   })
   it('turns as a wall: alone round its middle, in a wall with the wall (Bjørn 6.12.2026)', () => {
-    const t = textileDoorFloor(base, { x: 2.5, y: 2 })!
+    const t = textileDoorFloor(base, RULES, { x: 2.5, y: 2 })!
     const r = placed(base, t.id, [2.5, 2])
     const grips = gripsOf(r.v, { textileDoorId: r.door })
     const turn = grips.find((g) => g.on.type === 'turnDoor')!

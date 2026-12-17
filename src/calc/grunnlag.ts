@@ -10,6 +10,7 @@ import type { Catalog } from '../catalog/types';
 import { EXAMPLE_BASIS, type CostBasis } from '../cost/basis';
 import { fingerprint } from '../cost/fingerprint';
 import { DEFAULT_PRICING, pricingFrom, type PricingData } from '../pricing/data';
+import { MEASURES } from '../rules/measures';
 import { RULES, type Rules } from '../rules/rules';
 
 export interface Grunnlag {
@@ -31,8 +32,20 @@ export interface GrunnlagParts {
 /** The code of a grunnlag: the rules' and catalog's fingerprint, then the price items' (which covers the kostgrunnlag). */
 const codeOf = (p: GrunnlagParts, pricing: PricingData) => `${fingerprint({ rules: p.rules, catalog: p.catalog })}-${pricing.code}`;
 
-/** A grunnlag from its parts. `pricing` may be given when it is already costed from this `costBasis`. */
+/** The rule values that are system measures (rules/measures.ts), as the rules hold them. */
+const measuresIn = (r: Rules) =>
+  JSON.stringify([r.wall.span.max, r.wall.span.min, r.wall.span.step, r.wall.height, r.wall.feet, r.wall.post, r.wall.raise.lengths, r.fence.span.max, r.fence.span.min, r.fence.span.step, r.fence.post, r.textile.depth, r.floor.cell, r.floor.rollEnd]);
+const M = MEASURES;
+const MEASURED = JSON.stringify([M.wall.span.max, M.wall.span.min, M.wall.span.step, M.wall.height, M.wall.feet, M.wall.post, M.wall.raise, M.fence.span.max, M.fence.span.min, M.fence.span.step, M.fence.post, M.textile.depth, M.floor.cell, M.floor.rollEnd]);
+
+/** Whether `r` has the system measures: a sketch is drawn in them, so rules with others cannot calculate it. */
+export const hasMeasures = (r: Rules) => measuresIn(r) === MEASURED;
+
+/** A grunnlag from its parts. Rules whose system measures differ from rules/measures.ts are refused (an error): the
+ *  sketch's walls, heights and frames are drawn in those, so the calc would build another stand than the one drawn.
+ *  `pricing` may be given when it is already costed from this `costBasis`. */
 export function grunnlag(p: GrunnlagParts, pricing: PricingData = pricingFrom(p.costBasis)): Grunnlag {
+  if (!hasMeasures(p.rules)) throw new Error('Reglene har andre systemmål enn skissen er tegnet i (rules/measures.ts)');
   return { rules: p.rules, catalog: p.catalog, costBasis: p.costBasis, pricing, code: codeOf(p, pricing) };
 }
 

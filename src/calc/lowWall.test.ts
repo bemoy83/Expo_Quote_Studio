@@ -23,12 +23,12 @@ const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 // An island with one inner wall of 3 m (3 modules, 4 posts), lowered to a 1040 post
 const island = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);
 const id = island.walls.at(-1)!.id;
-const low = setWallTop(island, id, 1090);
+const low = setWallTop(island, id, 1090, RULES);
 const lines = (v: typeof island) => calc(v, STANDARD, EXHIBITOR).groups.flatMap((g) => g.lines);
 
 describe('V23 lav vegg', () => {
   it('the heights: the raise stock lengths shorter than the standard post, on their foot', () => {
-    expect(wallTops(RULES).map((x) => x.top)).toEqual([590, 1090, 1590, 2090, 2540, 3080, 3580, 4080, 4580, 5030]);
+    expect(wallTops().map((x) => x.top)).toEqual([590, 1090, 1590, 2090, 2540, 3080, 3580, 4080, 4580, 5030]);
   });
 
   it('is built on 1040 posts with 92 at the bottom and the top and the counter plate 976', () => {
@@ -51,7 +51,7 @@ describe('V23 lav vegg', () => {
 
   it('a stand wall is never lowered', () => {
     const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
-    expect(setWallTop(row, row.walls[0].id, 1090)).toBe(row);
+    expect(setWallTop(row, row.walls[0].id, 1090, RULES)).toBe(row);
   });
 
   it('takes print and decal on its own felt (light opening 1040 − 80)', () => {
@@ -74,8 +74,8 @@ describe('V23 lav vegg', () => {
   it('a wall with a shelf over the lower top is not lowered; under it, it is', () => {
     const shelved = addShelf(island, RULES, id, 0, 1, 1.3);
     if ('error' in shelved) throw new Error(shelved.error.kode);
-    expect(setWallTop(shelved.v, id, 1090)).toBe(shelved.v);
-    expect(setWallTop(shelved.v, id, 1590)).not.toBe(shelved.v);
+    expect(setWallTop(shelved.v, id, 1090, RULES)).toBe(shelved.v);
+    expect(setWallTop(shelved.v, id, 1590, RULES)).not.toBe(shelved.v);
   });
 
   it('takdrager stand only on whole posts: one passes over a lav vegg, and one ending on its post makes that a whole post', () => {
@@ -90,21 +90,21 @@ describe('V23 lav vegg', () => {
     const r = addTextile(low, RULES, id, 1, 1.5);
     if (!r) throw new Error('no frame');
     expect(wallTextiles(r.v).find((t) => t.id === r.id)!.height).toBe(1.09);
-    const up = setWallTop(r.v, id, 2540);
+    const up = setWallTop(r.v, id, 2540, RULES);
     expect(wallTextiles(up).find((t) => t.id === r.id)!.height).toBeUndefined();
-    const down = setWallTop(up, id, 590);
+    const down = setWallTop(up, id, 590, RULES);
     expect(wallTextiles(down).find((t) => t.id === r.id)!.height).toBe(0.59);
     const frame = calc(down, STANDARD, EXHIBITOR).production.pieces.find((p) => p.textileId === r.id)!;
     expect(frame.top).toBe(590);
   });
 
   it('a step in one wall: one felt lowered parts the wall in line, sharing posts; felts beside at that height join it', () => {
-    const one = setFeltTop(island, id, 2, 1090);
+    const one = setFeltTop(island, id, 2, 1090, RULES);
     const walls = one.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2);
     expect(walls.map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!)).toEqual([[1, 3, undefined], [3, 4, 1090]]);
     // The post at 3 is the standard wall's (V21): three whole posts, one low post at the end
     expect(calc(one, STANDARD, EXHIBITOR).foga.lowPosts).toEqual([{ len: 1040, qty: 1, bare: 1 }]);
-    const two = setFeltTop(one, walls.find((w) => w.to[0] === 3)!.id, 1, 1090);
+    const two = setFeltTop(one, walls.find((w) => w.to[0] === 3)!.id, 1, 1090, RULES);
     const after = two.walls.filter((w) => w.from[1] === 2 && w.to[1] === 2).map((w) => [w.from[0], w.to[0], w.top]).sort((a, b) => a[0]! - b[0]!);
     expect(after).toEqual([[1, 2, undefined], [2, 4, 1090]]);
   });

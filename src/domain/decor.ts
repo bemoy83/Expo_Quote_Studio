@@ -48,7 +48,7 @@ export function foilBlocked(v: Variant, rules: Rules, wallId: string, module: nu
   if (!at) return feil('ingen-vegg');
   // The upper felt (V20) stands over a door too, and over every textile frame (they end at 2540)
   // Byggeregel N1: none on the upper felts toward a neighbour closer than 1 m
-  if (upper) return !raiseLen(at.w, rules) ? feil('vegg-ikke-hevet') : facesNeighbour(v, rules, wallId, s) ? feil('nabo-print', { avstand: rules.neighbour.distance }) : null;
+  if (upper) return !raiseLen(at.w) ? feil('vegg-ikke-hevet') : facesNeighbour(v, rules, wallId, s) ? feil('nabo-print', { avstand: rules.neighbour.distance }) : null;
   const { blocked } = at;
   // A print over the whole plate may cover a door (leaf and header); a decal never sits on an opening
   if (blocked.openings.has(module) && !(full && blocked.doors.has(module))) return feil('folie-på-åpning');
@@ -233,7 +233,7 @@ export function fitDecor(v: Variant, rules: Rules, ratio: (motif: string | undef
         from = r1(clamp(from, sp[0], sp[1] - width));
       }
     }
-    const height = textileHeight(t, rules);
+    const height = textileHeight(t);
     const okH = height >= min - EPS && height <= full + EPS;
     let next: TextileWall = t;
     if (from !== t.from || width !== t.width || s !== s0 || t.side === undefined) next = { ...t, side: s, from, width };
@@ -314,7 +314,7 @@ export function dropMotif(
   y?: number,
 ): { v: Variant; textileId?: string; foilId?: string } | { error: Feil } {
   // Over the middle rail of a raised wall: the upper felt (V20), over every textile frame and door
-  const upper = aboveRail(v, rules, wallId, y);
+  const upper = aboveRail(v, wallId, y);
   const tx = upper ? undefined : textileAt(v, wallId, s, t);
   if (tx) return { v: updateTextile(v, rules, tx.id, { motif }), textileId: tx.id };
   const w = v.walls.find((x) => x.id === wallId);
@@ -328,6 +328,6 @@ export function dropMotif(
 }
 
 /** Whether height `y` (m from the floor) on wall `wallId` is over its middle rail, on its upper felts (V20). */
-export function aboveRail(v: Pick<Variant, 'walls'>, rules: Rules, wallId: string, y: number | undefined): boolean {
-  return y !== undefined && !!raiseLen(v.walls.find((x) => x.id === wallId) ?? {}, rules) && y >= wallHeight(rules);
+export function aboveRail(v: Pick<Variant, 'walls'>, wallId: string, y: number | undefined): boolean {
+  return y !== undefined && !!raiseLen(v.walls.find((x) => x.id === wallId) ?? {}) && y >= wallHeight();
 }

@@ -94,7 +94,7 @@ describe('X14 a tall textile on a wall', () => {
     const raised = { ...tall, walls: tall.walls.map((w) => (w.id === 'side-back' ? { ...w, top: 3080 } : w)) };
     expect(calc(raised, STANDARD, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBeUndefined();
     // Lowered again, the wires are back (Bjørn 28.11.2026)
-    expect(calc(setWallTop(raised, 'side-back', undefined), STANDARD, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBe(3);
+    expect(calc(setWallTop(raised, 'side-back', undefined, RULES), STANDARD, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBe(3);
   });
 
   it('where the wires hang: along the frame (3D) and along its wall (plan and elevation)', () => {

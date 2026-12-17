@@ -74,7 +74,7 @@ export function dropSpot(v: Variant, d: DecorDrag, h: FaceTarget): DropSpot | nu
   if (h.outside) return null
   const tx = textileAt(v, h.wallId, h.s, h.t)
   const onTextile = (error?: string): DropSpot => {
-    return { on: 'textile', from: tx!.from, to: tx!.from + tx!.width, y0: 0, y1: textileHeight(tx!, rules), error }
+    return { on: 'textile', from: tx!.from, to: tx!.from + tx!.width, y0: 0, y1: textileHeight(tx!), error }
   }
   const onFelt = (module: number, error?: string, upper = false): DropSpot => {
     const f = (upper && wallUpperFelt(v, rules, h.wallId, module)) || wallFelt(v, rules, h.wallId, module)
@@ -85,12 +85,12 @@ export function dropSpot(v: Variant, d: DecorDrag, h: FaceTarget): DropSpot | nu
   if (d.kind === 'textile') {
     if (tx) return onTextile('Det står allerede en tekstilvegg her')
     const sp = freeSpans(v, rules, h.wallId, h.s).find(([a, b]) => h.t >= a && h.t <= b)
-    return sp ? { on: 'textile', from: sp[0], to: sp[1], y0: 0, y1: fullTextileHeight(rules) } : onFelt(module, 'Ingen ledig veggflate her')
+    return sp ? { on: 'textile', from: sp[0], to: sp[1], y0: 0, y1: fullTextileHeight() } : onFelt(module, 'Ingen ledig veggflate her')
   }
   const foil = h.foilId && v.foils.find((x) => x.id === h.foilId)
   if (foil) return onFelt(foil.module, undefined, !!foil.upper)
   // Over the middle rail of a raised wall: its upper felt (V20)
-  if (aboveRail(v, rules, h.wallId, h.y)) return onFelt(module, feilTekst(foilBlocked(v, rules, h.wallId, module, h.s, false, true)) ?? undefined, true)
+  if (aboveRail(v, h.wallId, h.y)) return onFelt(module, feilTekst(foilBlocked(v, rules, h.wallId, module, h.s, false, true)) ?? undefined, true)
   if (tx) return onTextile()
   return onFelt(module, feilTekst(foilBlocked(v, rules, h.wallId, module, h.s)) ?? undefined)
 }

@@ -4,6 +4,9 @@
 import { nodeReach, spanBetween } from '../foga/nodes';
 import { profileSize, railDepth, railHeight } from '../foga/profiles';
 import { SYSTEM } from '../foga/system';
+import { MEASURES, POST_LEN } from './measures';
+
+export { isLow, lowPost, lowPosts, raiseLen, raiseTop, standardPost, standardTop, storeyTop, wallFeet, wallHeight, wallTop, wallTops } from './measures';
 
 export interface InFrameParams {
   /** Deduction for wall or beam on both sides, total mm (2 × 10). */
@@ -88,8 +91,7 @@ export interface Rules {
 /** Measures of the profiles, from the library (plan step 7b): never written down here. mm. */
 const mm = (n: number) => Math.round(n * 10) / 10;
 const POST = { profile: SYSTEM.post, turns: 0 } as const;
-const POST_LEN = 2490;
-const SPAN = 1000;
+const SPAN = MEASURES.wall.span.max * 1000;
 /** From a post's centre to its face, where a rail or a frame's side ends (94: 20). */
 const POST_REACH = mm(nodeReach(POST, [1, 0]));
 const TOP = railHeight(SYSTEM.topRail);
@@ -100,19 +102,19 @@ const FRAME = profileSize(SYSTEM.frame).w;
 export const RULES: Rules = {
   approved: '30.10.2026',
   wall: {
-    span: { max: SPAN / 1000, min: 0.25, step: 0.25 },
-    height: POST_LEN / 1000,
-    feet: 0.05,
-    post: profileSize(SYSTEM.post).w / 1000,
+    span: MEASURES.wall.span,
+    height: MEASURES.wall.height,
+    feet: MEASURES.wall.feet,
+    post: MEASURES.wall.post,
     profile: { length: LIGHT.w / 1000, top: TOP / 1000, bottom: BOTTOM / 1000, thickness: railDepth(SYSTEM.topRail) / 1000 },
     plate: { width: LIGHT.w, height: LIGHT.h },
-    raise: { lengths: [540, 1040, 1540, 2040, 2490], wireAbove: 3080 },
+    raise: { lengths: [...MEASURES.wall.raise], wireAbove: 3080 },
   },
-  fence: { span: { max: 2, min: 0.25, step: 0.25 }, post: 1040 },
+  fence: { span: MEASURES.fence.span, post: MEASURES.fence.post },
   // Bjørn 28.11.2026: a whole 3040 post on a 40 mm foot; beams are as a rule not lifted higher
   beam: { max: 6, height: railHeight(SYSTEM.beam) / 1000, thickness: railDepth(SYSTEM.beam) / 1000, supportSpan: 6, maxTop: 3.08 },
   textile: {
-    depth: FRAME / 1000,
+    depth: MEASURES.textile.depth,
     // Bjørn 28.11.2026: one shortest frame for every textile wall, from the build system, not where it stands (X17)
     minLength: 0.25,
     // Bjørn 5.12.2026: the lowest frame follows the build system, 290 as the lowest counter (X17, K24), for every textile wall
@@ -127,7 +129,7 @@ export const RULES: Rules = {
   // Bjørn 28.11.2026: the hall's rule, 1000 mm from a parallel stand boundary
   neighbour: { distance: 1 },
   door: { swing: 0.95, height: 2.0 },
-  floor: { cell: 0.5, rollEnd: 0.1 },
+  floor: { cell: MEASURES.floor.cell, rollEnd: MEASURES.floor.rollEnd },
   // Bjørn 8.11.2026: 100 to 2000 mm from the floor (the neighbour must not see goods over the wall), 100 mm clear between
   shelf: { min: 0.1, max: 2.4, high: 2.1, step: 0.05, heights: [0.5, 0.9, 1.3, 1.7, 2.1], gap: 0.1, start: 1.3, board: { thickness: 0.018, depth: 0.3, width: 0.976 } },
   quote: { validDays: 30, beforeMount: 14 },
@@ -139,39 +141,6 @@ export const RULES: Rules = {
  * opening (cc − post), so it is centred and swings clear of the post and the wall it sits in.
  */
 export const doorInset = (r: Rules) => (r.wall.span.max - r.door.swing) / 2;
-
-/** Full wall height including feet (2540 mm). */
-export const wallHeight = (r: Rules) => r.wall.height + r.wall.feet;
-/** A standard wall's post without its foot, mm: 2490. */
-export const standardPost = (r: Rules = RULES) => Math.round(r.wall.height * 1000);
-/** Top of a standard wall, mm from the floor: 2540. */
-export const standardTop = (r: Rules = RULES) => Math.round(wallHeight(r) * 1000);
-/** Top of a wall raised with a 94 of `len` mm joined on (Byggeregler V18, V19), mm from the floor: 2540 + len. */
-export const raiseTop = (len: number, r: Rules = RULES) => standardTop(r) + len;
-/** The top of a wall, mm from the floor, raised (V18) or standard: the one rule every reader goes through (one height per
- *  wall, Bjørn 7.12.2026). */
-/** A wall's top, mm from the floor: its own, else its product's (a fence on its post and foot, Bjørn 8.12.2026), else
- *  the standard. */
-export const wallTop = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => w.top ?? (w.product === 'fence' ? r.fence.post + wallFeet(r) : standardTop(r));
-/** How much of a 94 is joined onto a wall's posts (Byggeregel V18), mm: its top over the standard, 0 when not raised. */
-export const raiseLen = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => Math.max(0, wallTop(w, r) - standardTop(r));
-/** A wall's feet, mm: 50. */
-export const wallFeet = (r: Rules = RULES) => Math.round(r.wall.feet * 1000);
-/** Lav vegg (Bjørn 7.12.2026): the posts a lower wall stands on, mm, the same stock lengths of 94 as a raise, shorter than
- *  the standard post; its top is the post on its foot. */
-export const lowPosts = (r: Rules = RULES) => r.wall.raise.lengths.filter((l) => l < standardPost(r));
-/** Whether a wall is lower than the standard (lav vegg). */
-export const isLow = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => wallTop(w, r) < standardTop(r);
-/** The post a lav vegg stands on, mm (its top less the foot), or undefined for a wall of standard height or taller. */
-export const lowPost = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => (isLow(w, r) ? wallTop(w, r) - wallFeet(r) : undefined);
-/** Top of a wall's lowest storey (the felt under any raise), m from the floor: a lav vegg's top, else the standard. */
-export const storeyTop = (w: { top?: number; product?: 'fence' }, r: Rules = RULES) => Math.min(wallTop(w, r), standardTop(r)) / 1000;
-/** The heights a wall can have, lowest first: lav vegg on each of `lowPosts`, the standard, then each raise of V19. Its
- *  top, mm, and the raise that gives it (0: none). */
-export const wallTops = (r: Rules = RULES) => [
-  ...lowPosts(r).map((post) => ({ len: 0, top: post + wallFeet(r) })),
-  ...[0, ...r.wall.raise.lengths].map((len) => ({ len, top: len ? raiseTop(len, r) : standardTop(r) })),
-];
 
 /** Only the assumptions set on Kostgrunnlag › Regler: the rest follow the app's current defaults, so a new default reaches a
  *  browser that has stored assumptions (it did not before: the whole set was stored and frozen). A value that is not a

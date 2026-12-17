@@ -24,19 +24,19 @@ const EPS = 1e-6;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
-export const fullTextileHeight = (rules: Rules) => wallHeight(rules);
+export const fullTextileHeight = () => wallHeight();
 
 /** Distance from the wall centre line to the middle of a textile frame standing in front of a face. */
 export const textileOffset = (rules: Rules) => rules.wall.post / 2 + rules.textile.depth / 2;
 
 /** Height of a textile, metres: it stands on the floor, so this is also its top (X14). */
-export const textileHeight = (t: Pick<TextileWall, 'height'>, rules: Rules): number => t.height ?? fullTextileHeight(rules);
+export const textileHeight = (t: Pick<TextileWall, 'height'>): number => t.height ?? fullTextileHeight();
 
 /** A frame on a lav vegg follows its height (V23, Bjørn 7.12.2026): the wall's top, m; none on a standard or taller
  *  wall (the full frame, or taller over it, X14). */
-export const lowFrameHeight = (w: { top?: number } | undefined, rules: Rules): number | undefined => (w && isLow(w, rules) ? wallTop(w, rules) / 1000 : undefined);
-const lowFrame = (w: { top?: number } | undefined, rules: Rules) => {
-  const h = lowFrameHeight(w, rules);
+export const lowFrameHeight = (w: { top?: number } | undefined): number | undefined => (w && isLow(w) ? wallTop(w) / 1000 : undefined);
+const lowFrame = (w: { top?: number } | undefined) => {
+  const h = lowFrameHeight(w);
   return h === undefined ? {} : { height: h };
 };
 
@@ -161,7 +161,7 @@ export function addTextile(v: Variant, rules: Rules, wallId: string, s: FaceSide
   const sp = near ? spanFor(spans, at) : (spans.find((x) => at >= x[0] - 1e-6 && at <= x[1] + 1e-6) ?? null);
   if (!sp) return null;
   const id = nextId(v.textiles.map((t) => t.id), 't');
-  const t: TextileWall = { id, wallId, side: s, from: r1(sp[0]), width: r1(sp[1] - sp[0]), fit: true, ...lowFrame(w, rules) };
+  const t: TextileWall = { id, wallId, side: s, from: r1(sp[0]), width: r1(sp[1] - sp[0]), fit: true, ...lowFrame(w) };
   return { v: putOnWall(v, t), id };
 }
 
@@ -191,7 +191,7 @@ export function addTextileSpan(v: Variant, rules: Rules, wallId: string, s: Face
   const span = most(freeSpans(v, rules, wallId, s));
   const fit = !!span && Math.abs(from - span[0]) < EPS && Math.abs(from + width - span[1]) < EPS;
   const id = nextId(v.textiles.map((t) => t.id), 't');
-  const t: TextileWall = { id, wallId, side: s, from, width, ...(fit ? { fit: true } : {}), ...lowFrame(v.walls.find((x) => x.id === wallId), rules) };
+  const t: TextileWall = { id, wallId, side: s, from, width, ...(fit ? { fit: true } : {}), ...lowFrame(v.walls.find((x) => x.id === wallId)) };
   const why = faceProblem(v, rules, t, textilesOn(v, wallId, s));
   if (why) return { error: why };
   return { v: putOnWall(v, t), id };
@@ -222,11 +222,11 @@ export function updateTextile(v: Variant, rules: Rules, id: string, patch: Texti
   const width = patch.width ?? t.width;
   const placed = place(spans, from, width, minSpan(rules), mode);
   if (!placed) return v;
-  const full = fullTextileHeight(rules);
+  const full = fullTextileHeight();
   // On a lav vegg the frame is as high as the wall (V23)
-  const max = lowFrameHeight(w, rules) ?? rules.textile.maxHeight;
+  const max = lowFrameHeight(w) ?? rules.textile.maxHeight;
   const minH = Math.min(rules.textile.minHeight, max);
-  const height = r3(clamp(patch.height ?? textileHeight(t, rules), minH, max));
+  const height = r3(clamp(patch.height ?? textileHeight(t), minH, max));
   const { motif: _m, height: _h, fill: _fl, ...rest } = t;
   const motif = patch.motif === undefined ? t.motif : patch.motif ?? undefined;
   // A motif is a print: setting one makes the textile printed again

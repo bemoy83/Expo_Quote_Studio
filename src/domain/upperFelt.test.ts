@@ -22,7 +22,7 @@ import { STANDARD } from '../calc/grunnlag';
 
 const island = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);
 const wall = island.walls[island.walls.length - 1]!;
-const raised = setWallTop(island, wall.id, 3080);
+const raised = setWallTop(island, wall.id, 3080, RULES);
 const keys = wallModules(wall).map((m) => m.key);
 const upper = (v: Variant, i: number) => builtModules(v).find((m) => m.key === keys[i])!.raise?.ral;
 /** An edit as the app makes it: decor carried after it (ui/edits.ts). */
@@ -62,10 +62,10 @@ describe('V20 the upper felt as a plate of its own', () => {
 
   it('keeps its colour through a height change, and goes with the wall lowered to 2540', () => {
     const v = paintUpper(raised, wall.id, 1, 1, keys[1]!, '5015');
-    expect(upper(edit(v, (x) => setWallTop(x, wall.id, 3580)), 1)).toBe('5015');
-    const low = edit(v, (x) => setWallTop(x, wall.id, undefined));
+    expect(upper(edit(v, (x) => setWallTop(x, wall.id, 3580, RULES)), 1)).toBe('5015');
+    const low = edit(v, (x) => setWallTop(x, wall.id, undefined, RULES));
     expect(low.decor).toBeUndefined();
-    expect(upper(setWallTop(low, wall.id, 3080), 1)).toBe(raised.defaultPlate);
+    expect(upper(setWallTop(low, wall.id, 3080, RULES), 1)).toBe(raised.defaultPlate);
   });
 
   it('moves along with its wall', () => {
@@ -85,7 +85,7 @@ describe('V20 the upper felt as a plate of its own', () => {
 });
 
 describe('V20 print and decals on the upper felt', () => {
-  const high = setWallTop(island, wall.id, 3580);
+  const high = setWallTop(island, wall.id, 3580, RULES);
   const ups = (v: Variant) => v.foils.filter((f) => f.upper);
 
   it('the brush prints the upper felt on its own, the plate under it as it was', () => {
@@ -126,15 +126,15 @@ describe('V20 print and decals on the upper felt', () => {
     const d = r.v.foils[0]!;
     expect(d).toMatchObject({ upper: true, full: false });
     expect(d.y - d.height / 2).toBeGreaterThanOrEqual(2.54 - 1e-9);
-    expect(fitDecor(setWallTop(r.v, wall.id, 4580), RULES).foils).toHaveLength(1);
-    expect(fitDecor(setWallTop(r.v, wall.id, 3080), RULES).foils).toHaveLength(0);
+    expect(fitDecor(setWallTop(r.v, wall.id, 4580, RULES), RULES).foils).toHaveLength(1);
+    expect(fitDecor(setWallTop(r.v, wall.id, 3080, RULES), RULES).foils).toHaveLength(0);
   });
 
   it('a print keeps through a height change, fitted to the felt, and goes with the wall lowered to 2540', () => {
     const v = printPlate(high, RULES, wall.id, 1, 1, 'b', true);
-    const higher = fitDecor(setWallTop(v, wall.id, 4580), RULES);
+    const higher = fitDecor(setWallTop(v, wall.id, 4580, RULES), RULES);
     expect(ups(higher)[0]!.height).toBeCloseTo(1.96);
-    expect(fitDecor(setWallTop(v, wall.id, undefined), RULES).foils).toHaveLength(0);
+    expect(fitDecor(setWallTop(v, wall.id, undefined, RULES), RULES).foils).toHaveLength(0);
   });
 
   it('is priced by its area', () => {

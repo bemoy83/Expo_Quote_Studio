@@ -21,7 +21,7 @@ const variant = (stand: Stand, { textiles = [], ...x }: Draft): Variant => withT
 const lift = (v: Variant, rules: Rules = RULES) => {
   const mods = builtModules(v);
   const points = wallPoints(mods);
-  const { all: laid } = variantBeams(v, mods, points, rules.beam.max);
+  const { all: laid } = variantBeams(v, mods, points, rules.beam);
   const l = liftBeams(v, rules, laid, points, mods);
   return { laid, all: withJoins(laid, l), lift: l };
 };

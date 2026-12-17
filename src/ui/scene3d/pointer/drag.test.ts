@@ -113,19 +113,19 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
   it('shows the grips of what is chosen at the height of what they move', () => {
     const g = sceneGrips(free, calc(free, grunnlag).built, { wallId: id })
     expect(g.map((x) => [x.at, x.y])).toEqual([
-      [[3, 1], wallHeight(rules)],
-      [[3, 3], wallHeight(rules)],
+      [[3, 1], wallHeight()],
+      [[3, 3], wallHeight()],
       // The turn grip of a wall standing free (Byggeregel M6); the move grip is the wall itself
-      [[3.25, 3.25], wallHeight(rules)],
+      [[3.25, 3.25], wallHeight()],
       // Its height grip on the middle of its top (V19)
-      [[3, 2], wallHeight(rules)],
+      [[3, 2], wallHeight()],
     ])
   })
 
   it('on a raised wall the grips stand on its top as built, not at the wall height', () => {
-    const raised = setWallTop(free, id, 3040)
+    const raised = setWallTop(free, id, 3040, rules)
     const g = sceneGrips(raised, calc(raised, grunnlag).built, { wallId: id })
-    expect(g.map((x) => x.y)).toEqual([0, 0, 0, 0].map(() => wallHeight(rules) + 0.5))
+    expect(g.map((x) => x.y)).toEqual([0, 0, 0, 0].map(() => wallHeight() + 0.5))
   })
 
   it('a grip dragged stores the plan grip live, and the toast on release', () => {
@@ -184,7 +184,7 @@ describe('a textile door chosen in 3D (Byggeregel X21, Bjørn 16.12.2026)', () =
     const move = grips.find((g) => g.kind !== 'height' && g.on.type === 'door')!
     const height = grips.find((g) => g.kind === 'height')!
     // The door at the standard height: the height grip on its top, the move grip under the header
-    expect(height.y).toBe(wallHeight(rules))
+    expect(height.y).toBe(wallHeight())
     expect(move.y).toBeLessThan(height.y - 0.3)
     expect(move.at).toEqual(height.at)
   })

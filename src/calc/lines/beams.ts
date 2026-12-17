@@ -45,7 +45,7 @@ export function beamLiftLines(c: CalcContext): CalcLine[] {
   // the work is up at the beam's top (cost rule 6)
   const { length } = c.lift;
   if (length === RECIPES.beam.lift.length) return [c.line(c.sys.beamLift, n, { ...c.built, meta: parts.join(' + ') + ' skjøtet opp' }, [{ id: ITEM.beamLift, qty: n }])];
-  const top = raiseTop(length, c.rules);
+  const top = raiseTop(length);
   const meta = `${parts.join(' + ')} skjøtet opp ${length} mm`;
   return [{ ...c.line(c.sys.beamLift, n, { ...c.built, meta }, atHeight(c, [{ id: ITEM.raisePost(length), qty: n }], top)), top }];
 }

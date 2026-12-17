@@ -7,7 +7,7 @@ import { hint, type PenProduct } from './types'
 export const wall: PenProduct<{ kind: 'wall'; ral: string; top?: number; product?: 'fence' }> = {
   tool: 'wall',
   name: (b) => {
-    if (b.product === 'fence') return { name: 'Gjerde', meta: [`RAL ${b.ral}`, `spenn opptil ${Math.round(RULES.fence.span.max * 1000)}`, `${wallTop(b, RULES)}`].join(' · ') }
+    if (b.product === 'fence') return { name: 'Gjerde', meta: [`RAL ${b.ral}`, `spenn opptil ${Math.round(RULES.fence.span.max * 1000)}`, `${wallTop(b)}`].join(' · ') }
     const r = idx.wallByRal.get(b.ral)
     return { name: r ? artnrName(r.variant.artnr) : `RAL ${b.ral}`, meta: [`RAL ${b.ral}`, r && unitPrice(r.variant.artnr), b.top && `lav vegg ${b.top}`].filter(Boolean).join(' · ') }
   },

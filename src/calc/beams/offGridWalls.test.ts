@@ -14,7 +14,7 @@ const row = (width: number, depth: number) => createVariant('A', { width, depth,
 const beamsOf = (v: Variant) => {
   const mods = builtModules(v);
   const points = wallPoints(mods);
-  const laid = variantBeams(v, mods, points, RULES.beam.max);
+  const laid = variantBeams(v, mods, points, RULES.beam);
   return { ...laid, lift: liftBeams(v, RULES, laid.all, points, mods) };
 };
 const spans = (ss: readonly { from: Point; to: Point }[]) => ss.map((s) => [s.from, s.to]);
