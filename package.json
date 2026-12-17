@@ -9,6 +9,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -31,6 +33,7 @@
     "pixelmatch": "7.2.0",
     "playwright": "1.63.0",
     "pngjs": "7.0.0",
+    "prettier": "3.10.3",
     "typescript": "~7.0.2",
     "vite": "^8.4.4",
     "vitest": "^5.0.5"
