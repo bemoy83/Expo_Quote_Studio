@@ -8,7 +8,7 @@ import type { Payer, StandType, StandWallTerms, Variant } from '../../domain/typ
 import { standardBeamsOn, withStandardBeams } from '../../domain/walls'
 import { ArrowLeftRight } from 'lucide-react'
 import { Dim, FlatChoice, IconButton, Section } from '../controls'
-import { wallPlates } from '../env'
+import { wallPlates } from '../grunnlag'
 import { fmt } from '../format'
 import { beamSummary } from '../names'
 import { PlatePalette } from '../plan/drawerParts'

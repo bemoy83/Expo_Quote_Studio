@@ -16,7 +16,7 @@ import { setWallTop } from '../../domain/raise'
 import { standardTop, wallTop, wallTops } from '../../rules/rules'
 import { isStandWall } from '../../domain/walls'
 import { isFence } from '../../domain/wallProducts'
-import { rules } from '../env'
+import { current } from '../grunnlag'
 import { midOf } from '../../domain/geom'
 import { isPodium } from '../../domain/types'
 
@@ -108,15 +108,15 @@ export function dragHeight(v0: Variant, on: HeightOn, h: number, free: boolean):
     // Lav vegg is never a stand wall (Bjørn 7.12.2026)
     const stand = v0.walls.some((w) => w.id === on.id && isStandWall(w))
     const to = wallSteps().filter((x) => !stand || x.top >= standardTop()).reduce((a, b) => (Math.abs(b.top - h * 1000) < Math.abs(a.top - h * 1000) ? b : a))
-    return to.top / 1000 === heightOf(v0, on) ? v0 : setWallTop(v0, on.id, to.top, rules)
+    return to.top / 1000 === heightOf(v0, on) ? v0 : setWallTop(v0, on.id, to.top, current().rules)
   }
   if (on.what === 'podium') {
     const cc = HEIGHTS.reduce((a, b) => (Math.abs(outerHeight(b) - h * 1000) < Math.abs(outerHeight(a) - h * 1000) ? b : a))
     return outerHeight(cc) / 1000 === heightOf(v0, on) ? v0 : setSectionHeight(v0, on.id, [on.section], cc)
   }
-  const to = textileHeightStep(rules, h, free ? 'free' : 'standard')
+  const to = textileHeightStep(current().rules, h, free ? 'free' : 'standard')
   if (to === heightOf(v0, on)) return v0
   // A textile door: its own height, never lower than the standard set (X21)
-  if (on.what === 'textileDoor') return setTextileDoorHeight(v0, rules, on.id, to)
-  return cornerGroup(v0, on.id).reduce((v, id) => setTextileSize(v, rules, id, { height: to }), v0)
+  if (on.what === 'textileDoor') return setTextileDoorHeight(v0, current().rules, on.id, to)
+  return cornerGroup(v0, on.id).reduce((v, id) => setTextileSize(v, current().rules, id, { height: to }), v0)
 }

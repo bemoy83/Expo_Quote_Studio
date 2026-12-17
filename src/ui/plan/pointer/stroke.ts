@@ -5,7 +5,7 @@ import { eraseWalls } from '../../../domain/edit'
 import { modulesAlong, onMetreLine } from '../../../domain/grid'
 import { eraseInnerBeams, removeInnerBeam } from '../../../domain/innerBeams'
 import type { Point } from '../../../domain/types'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { strokeFrom } from '../../../domain/snapGrid'
 import { distToSegment, nearestEdge } from '../geometry'
 import type { DragHandlers, Drag, P, PointerCtx } from './types'
@@ -44,7 +44,7 @@ function offGridAt(c: PointerCtx, q: P): P | null {
 }
 
 const strokeTo = (c: PointerCtx, d: Extract<Drag, { kind: 'stroke' }>, q: P): [Point, Point] =>
-  d.fine ? strokeFrom(c.v.stand, d.p0, q, FINE, FINE) : strokeFrom(c.v.stand, d.p0, q, rules.wall.span.max)
+  d.fine ? strokeFrom(c.v.stand, d.p0, q, FINE, FINE) : strokeFrom(c.v.stand, d.p0, q, current().rules.wall.span.max)
 
 export const stroke: DragHandlers<'stroke'> = {
   move(c, d, q) {

@@ -1,7 +1,7 @@
 // Which sides of the counters of Disker og podier the work order draws (PodiumSides.tsx): those that are more than
 // plates (Byggeregler K16–K20), or that carry a textile frame (K24).
 import type { Motif, Variant } from '../../domain/types'
-import { counterName } from '../env'
+import { counterName } from '../grunnlag'
 import { findMotif } from '../motifs'
 import { drawerSides, sideDecor, sideElevation, elevationFrames } from '../plan/podiumDrawer/podiumView'
 import { isPodium } from '../../domain/types'

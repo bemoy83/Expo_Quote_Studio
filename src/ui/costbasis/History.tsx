@@ -1,16 +1,17 @@
 // Historikk: the versions saved in this browser, newest first, with old and new value for each number changed.
-// cost/history.ts, ui/env.ts. docs/kostmodell.md.
+// cost/history.ts, ui/grunnlag.ts. docs/kostmodell.md.
 import { readStatus } from '../../cost/basis'
 import { Download, History as HistoryIcon, RotateCcw } from 'lucide-react'
 import type { HistoryEntry } from '../../cost/history'
 import { Button } from '../controls'
 import { download } from '../download'
-import { costBasis, revertBasis } from '../env'
+import { revertBasis, useGrunnlag } from '../grunnlag'
 import type { ToastMsg } from '../useToast'
 import { today, valueText } from './text'
 
 /** The saved versions, newest first, with what changed in each; back to the one before the newest. */
 export function History({ entries, onToast }: { entries: readonly HistoryEntry[]; onToast: (t: ToastMsg | string) => void }) {
+  const { costBasis } = useGrunnlag()
   const canRevert = entries.length > 0 && entries[0].version === costBasis.version
   return (
     <>

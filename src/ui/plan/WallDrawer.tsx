@@ -32,7 +32,7 @@ import { needsLift } from '../../cost/model'
 import { wallHeld } from './raiseDrawing'
 import { INK_FAINT, LAYER_COLOR } from '../colors'
 import { Button, FlatChoice, IconButton, Section } from '../controls'
-import { pricing, productOf, rules } from '../env'
+import { productOf, useGrunnlag } from '../grunnlag'
 import { findMotif } from '../motifs'
 import { DrawerHead } from './drawerParts'
 import { clearOf, PRINT } from './paintTools'
@@ -67,6 +67,7 @@ interface Props {
 }
 
 export function WallDrawer(p: Props) {
+  const { pricing, rules } = useGrunnlag()
   const { v, selection: sel, motifs } = p
   const t = useWallTools()
   const { tool, setTool, page } = t

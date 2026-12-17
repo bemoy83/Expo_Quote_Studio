@@ -15,7 +15,7 @@ import { addTextile, textilesOn } from '../../../domain/textile/inFrame'
 import type { TextileWall, Variant, Wall } from '../../../domain/types'
 import { isStandWall, wallLabel } from '../../../domain/walls'
 import { innerWallName, isFence } from '../../../domain/wallProducts'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { fmt } from '../../format'
 import { printKept } from '../../fillKeeping'
 import { findMotif } from '../../motifs'
@@ -52,7 +52,7 @@ export function freeCornerPill(p: PillActions, c: ChosenOf<'freeCorner'>): Conte
       <QBtn
         title={loose ? 'Koble · rammene kobles i hjørnet igjen' : 'Løs opp · ingen kobling, rammen står mot den andres flate og stenger sporet der'}
         label={loose ? 'Koble' : 'Løs opp'}
-        onClick={() => p.onEdit((x) => (loose ? setLoose(x, c.corner, false) : loosenCorner(x, rules, c.corner)))}
+        onClick={() => p.onEdit((x) => (loose ? setLoose(x, c.corner, false) : loosenCorner(x, current().rules, c.corner)))}
       >
         {loose ? <Link size={15} /> : <Unlink size={15} />}
         {loose ? 'Koble' : 'Løs opp'}
@@ -66,7 +66,7 @@ export function foilPill(p: PillActions, c: ChosenOf<'foil'>, remove: () => void
   return {
     name: F.full ? 'Print' : 'Dekal',
     meta: F.full ? 'hel plate' : `${fmt(F.width, 2)} m`,
-    body: <Motifs motifs={p.motifs} value={F.motif ?? null} onPick={(m) => m && p.onEdit((x) => updateFoil(x, rules, F.id, { motif: m }, ratioOf(p, m)))} />,
+    body: <Motifs motifs={p.motifs} value={F.motif ?? null} onPick={(m) => m && p.onEdit((x) => updateFoil(x, current().rules, F.id, { motif: m }, ratioOf(p, m)))} />,
     more: true,
     remove,
   }
@@ -83,7 +83,7 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
   const tex = textilesOn(v, w.id, s)
   const ral = wallRal(v, w)
   const textile = () => {
-    const r = addTextile(v, rules, w.id, s, L / 2, true)
+    const r = addTextile(v, current().rules, w.id, s, L / 2, true)
     if (!r) return p.onToast('Ingen ledig veggflate på denne siden')
     onEdit(() => r.v)
     onSelect({ wallId: w.id, side: s, textileId: r.id })
@@ -95,8 +95,8 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
     if (x.skipped) p.onToast(printKept(x.skipped))
   }
   const print = (m: string) => {
-    if (!fillPlates(v, rules, w, s).length) return p.onToast('Ingen plate på denne siden kan ha print')
-    onEdit((x) => printWall(x, rules, w.id, s, m, ratioOf(p, m)))
+    if (!fillPlates(v, current().rules, w, s).length) return p.onToast('Ingen plate på denne siden kan ha print')
+    onEdit((x) => printWall(x, current().rules, w.id, s, m, ratioOf(p, m)))
   }
   return {
     name: room ? `${roomName(room)} · vegg` : stand ? `${label} · standvegg` : innerWallName(w),

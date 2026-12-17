@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { FURNITURE_WHITE } from '../../../catalog/defaultCatalog'
 import { conflicts, counterRal } from '../../../domain/objects'
-import { idx, place } from '../../env'
+import { current } from '../../grunnlag'
 import { CHROME, CONFLICT, NO_COLOR, SELECT, type BuildContext, type Tag } from './context'
 import { buildCounter, buildInserts, buildPodiumDecor } from './counter'
 import { counterBuildIn } from '../../../domain/textile/onCounter'
@@ -11,9 +11,9 @@ import { isPodium } from '../../../domain/types'
 export function buildObjects(c: BuildContext) {
   const { v, root, at, mat, add, sel } = c
   // Furniture: top, pole and foot from the footprint
-  const bad = conflicts(v, place)
+  const bad = conflicts(v, current().place)
   for (const o of v.objects) {
-    const r = idx.byArtnr.get(o.product)
+    const r = current().idx.byArtnr.get(o.product)
     const f = r?.product.footprint
     if (!f) continue
     const color = r.variant.color ?? NO_COLOR

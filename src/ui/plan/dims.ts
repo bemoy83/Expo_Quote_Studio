@@ -7,7 +7,7 @@ import { isStandWall, physicalEnds } from '../../domain/walls'
 import { runNormal } from '../../domain/textile/free'
 import { alongRun } from '../../calc/textile/free'
 import type { CalcResult } from '../../calc/calc'
-import { rules } from '../env'
+import { current } from '../grunnlag'
 import { chosenShelves, type PlanSelection } from './selection'
 import { shelvesOf } from '../../domain/shelves/model'
 import { sizePx, type PlanScale } from './planScale'
@@ -160,7 +160,7 @@ export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, select
   if (shelf && under && !compact) {
     // The chosen shelves' felts, post to post, from the outside of the wall's end posts, beyond the boards
     const ms = chosenShelves(v, selection).flatMap((id) => shelvesOf(v).filter((f) => f.id === id).map((f) => f.module))
-    const ends = [...physicalEnds(rules, wallLength(under)), moduleStart(under, Math.min(...ms)), moduleStart(under, Math.max(...ms)) + 1]
+    const ends = [...physicalEnds(current().rules, wallLength(under)), moduleStart(under, Math.min(...ms)), moduleStart(under, Math.max(...ms)) + 1]
     inner = beside(under, toward(under, faceNormal(under, sideOf(v, shelf))), alongWall(under, ends), 'shelf')
   }
   return { sides, inner }

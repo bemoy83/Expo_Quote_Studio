@@ -8,7 +8,7 @@ import type { SectionFelt, SectionRail } from '../../foga/section'
 import { moduleCc, moduleStart, pointAlong, pointKey } from '../../domain/grid'
 import type { Wall } from '../../domain/types'
 import { postOffsets, splitParts, type BuiltModule, type WallPart } from '../../domain/walls'
-import { plateColor } from '../env'
+import { plateColor } from '../grunnlag'
 
 /** One raised felt over its module: where it starts along the wall and its c/c, m; how far it goes over the wall's top,
  *  m; its colour; and from the module's section as the calc built it, the upper felt and the rails over the joint, mm

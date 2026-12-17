@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { calc } from '../../calc/calc'
 import { r2 } from '../../calc/referenceStands'
 import { addObject, footprintBox, objectFootprint } from '../../domain/objects'
-import { grunnlag, place } from '../env'
+import { current } from '../grunnlag'
 import { build } from './build'
 import { chosenBox } from './pill'
 
 describe('the 3D pill finds what is chosen', () => {
-  const v = addObject(r2(), place, '5276', 4, 2.7)!
-  const g = build(v, calc(v, grunnlag))
+  const v = addObject(r2(), current().place, '5276', 4, 2.7)!
+  const g = build(v, calc(v, current().grunnlag))
   const obj = v.objects[v.objects.length - 1]
 
   it('boxes a piece of furniture around where it stands', () => {
     const b = chosenBox(g, v, { objectId: obj.id })
     expect(b.isEmpty()).toBe(false)
     // World is centred on the stand: model x → x − W/2, y → z − D/2. The box's middle lies in its footprint
-    const f = footprintBox(obj, objectFootprint(place, obj)!)
+    const f = footprintBox(obj, objectFootprint(current().place, obj)!)
     const cx = (b.min.x + b.max.x) / 2 + v.stand.width / 2
     const cy = (b.min.z + b.max.z) / 2 + v.stand.depth / 2
     expect(cx).toBeGreaterThan(f.x0)

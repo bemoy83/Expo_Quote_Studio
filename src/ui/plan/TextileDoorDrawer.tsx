@@ -16,7 +16,7 @@ import type { DoorSurface, Motif, Variant } from '../../domain/types'
 import { doorOpening, RECIPES } from '../../foga/recipes'
 import { ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR } from '../colors'
 import { Button, Dim, IconButton, Section } from '../controls'
-import { floorBoxes, rules } from '../env'
+import { floorBoxes, useGrunnlag } from '../grunnlag'
 import { fmt, mm } from '../format'
 import { findMotif } from '../motifs'
 import { useElementSize } from '../useElementSize'
@@ -56,6 +56,7 @@ const SURFACE_THE: Record<DoorSurface, string> = { leaf: 'dørbladet', header: '
 const HEAD_FONT = 11.5
 
 export function TextileDoorDrawer(p: Props) {
+  const { rules } = useGrunnlag()
   const { v, door: d, built: b, motifs } = p
   const box = useRef<HTMLDivElement>(null)
   const size = useElementSize(box, true)

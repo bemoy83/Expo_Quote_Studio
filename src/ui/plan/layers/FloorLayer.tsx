@@ -4,7 +4,7 @@ import { CELL } from '../../../domain/grid'
 import type { FloorTile, Variant } from '../../../domain/types'
 import { useId } from 'react'
 import { jointColor } from '../../colors'
-import { idx } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import type { Layer } from '../../tools'
 import { across, lanesOf, type RollDir } from '../../../domain/floor/lanes'
 import { jointWidth, LANE_MARK } from '../planStyle'
@@ -29,6 +29,7 @@ export function FloorLayer({ v, dim, full }: { v: Variant; dim: (...layers: Laye
 
 /** The floor in full colour: tiles with their joints, lanes with number and roll direction. */
 function FullFloor({ v, dim }: { v: Variant; dim: (...layers: Layer[]) => number }) {
+  const { idx } = useGrunnlag()
   const sc = usePlanScale()
   // Lanes of rolled floor: numbered per product, with the roll direction
   const rollLanes = [...new Set(v.floor.tiles.filter((t) => t.roll).map((t) => t.product))].flatMap((a) => {
@@ -76,6 +77,7 @@ function FullFloor({ v, dim }: { v: Variant; dim: (...layers: Layer[]) => number
 
 /** The floor as a muted layer: each product one faint area with a thin outline, no joints or lane numbers. */
 function MutedFloor({ v, dim }: { v: Variant; dim: (...layers: Layer[]) => number }) {
+  const { idx } = useGrunnlag()
   const sc = usePlanScale()
   const { gone, hatch } = useErasing()
   const goneTile = v.floor.tiles.find((t) => gone('floor', `${t.i},${t.j},${t.w},${t.h}`))

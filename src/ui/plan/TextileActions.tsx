@@ -6,7 +6,7 @@ import { loosenMounted } from '../../domain/textile/mount'
 import { mountedOn } from '../../domain/textile/mounts'
 import type { Variant } from '../../domain/types'
 import { Button } from '../controls'
-import { rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import type { PlanSelection } from './selection'
 import { turnPart } from './turn'
 import { frameCouplings, loosenFrame } from '../../calc/textile/loosen'
@@ -20,6 +20,7 @@ export function TextileActions(p: {
   onSelect: (s: PlanSelection) => void
   onToast: (text: string) => void
 }) {
+  const { rules } = useGrunnlag()
   const { v, id } = p
   const m = mountedOn(v, id)
   if (m) {

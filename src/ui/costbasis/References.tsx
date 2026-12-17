@@ -3,7 +3,7 @@
 import { REFERENCE_CASES, referenceFigures, type ReferenceFigures } from '../../calc/referenceSet'
 import { withValues } from '../../cost/fields'
 import { withCostBasis, type Grunnlag } from '../../calc/grunnlag'
-import { costBasis, grunnlag } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import { fmt, kr } from '../format'
 import { today, type Change } from './text'
 
@@ -20,6 +20,7 @@ const delta = (f: (typeof FIGURES)[number], from: number, to: number) => `${to >
 
 /** The reference cases with the basis in use, and with the changes not saved yet when there are any. */
 export function References({ changes }: { changes: readonly Change[] }) {
+  const { costBasis, grunnlag } = useGrunnlag()
   let after: Grunnlag | null = null
   let error = ''
   if (changes.length) {

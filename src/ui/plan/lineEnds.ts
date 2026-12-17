@@ -12,7 +12,7 @@ import { freeGripEnds, stretchFreeTextile } from '../../domain/textile/free'
 import { freeTextiles } from '../../domain/textile/mounts'
 import { stretchFrame } from '../../domain/textile/inFrame'
 import type { TextileStep } from '../../domain/textile/limits'
-import { rules } from '../env'
+import { current } from '../grunnlag'
 import type { End, Segment } from '../../domain/ends'
 import { withText } from '../feilTekster'
 
@@ -41,7 +41,7 @@ const both = (): End[] => ['from', 'to']
 
 /** The beams standing whole on standard lengths, once per sketch (a drag tries many steps). */
 const standard = new WeakMap<Variant, ReturnType<typeof standardRuns>>()
-const standardOf = (v: Variant) => standard.get(v) ?? standard.set(v, standardRuns(v, rules.beam.max)).get(v)!
+const standardOf = (v: Variant) => standard.get(v) ?? standard.set(v, standardRuns(v, current().rules.beam.max)).get(v)!
 
 const result = (r: { v: Variant } | { error: string }) => ('error' in r ? r : r.v)
 
@@ -68,7 +68,7 @@ export const LINE_ENDS = {
     },
     fine: TEXTILE_UNIT,
     free: true,
-    stretch: (v, id, end, d, how) => result(withText(stretchFreeTextile(v, rules, id, end, d, how === 'standard' ? 'standard' : 'free'))),
+    stretch: (v, id, end, d, how) => result(withText(stretchFreeTextile(v, current().rules, id, end, d, how === 'standard' ? 'standard' : 'free'))),
     no: '',
     hint: `Dra for å forlenge eller korte tekstilveggen · ${TEXTILE_STEPS}`,
   },
@@ -78,7 +78,7 @@ export const LINE_ENDS = {
     ends: both,
     fine: TEXTILE_UNIT,
     free: true,
-    stretch: (v, id, end, d, how) => result(withText(stretchFrame(v, rules, id, end, d, how))),
+    stretch: (v, id, end, d, how) => result(withText(stretchFrame(v, current().rules, id, end, d, how))),
     no: '',
     hint: `Dra for å forlenge eller korte rammen · inn i hjørnet gir 92LTX · ${TEXTILE_STEPS}`,
   },

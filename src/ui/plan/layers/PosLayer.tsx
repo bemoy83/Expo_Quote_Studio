@@ -12,7 +12,7 @@ import { moduleStart, pointAlong } from '../../../domain/grid'
 import { runNormal, type FaceKey } from '../../../domain/textile/free'
 import type { Point, Variant } from '../../../domain/types'
 import { INK, SURFACE } from '../../colors'
-import { catalog, rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { Layer } from '../../tools'
 import { linePx, sizePx, usePlanScale, type PlanScale } from '../planScale'
 import { printBand, printOffset, textileOffset, textileWidth, wallWidth } from '../planStyle'
@@ -47,7 +47,7 @@ interface Chip {
  *  marked with instead of the quote number: T1, T2 … on a wall face, T3A and T3B on the two faces of a free-standing
  *  one (Bjørn 7.11.2026: the sketch shows which textile goes where). */
 function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolean): Chip[] {
-  const p = positionsOf(v, res, catalog)
+  const p = positionsOf(v, res, current().catalog)
   const frameLabel = new Map(res.production.pieces.map((x) => [x.textileId, x.pos]))
   const freeFaces = new Map(res.production.free.map((f) => [f.textileId, f.faces]))
   const px = (n: number) => sizePx(sc, n)
@@ -117,9 +117,9 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
         const side = sideOf(v, f)
         const off = printOff + band / 2 + half
         if (f.full) {
-          const [a, b] = foilSpan(v, rules, f)
+          const [a, b] = foilSpan(v, current().rules, f)
           row(f.wallId, side, a, b, i.pos, layer, off)
-        } else push(onFace(String(i.pos), f.wallId, side, foilCenter(v, rules, f), off, layer))
+        } else push(onFace(String(i.pos), f.wallId, side, foilCenter(v, current().rules, f), off, layer))
         break
       }
       case 'door': {
@@ -137,7 +137,7 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
         const f = (v.shelves ?? []).find((x) => x.id === i.id)!
         const side = sideOf(v, f)
         if (!rows.some((r) => r.wallId === f.wallId && r.side === side && r.pos === i.pos && r.from <= f.module && f.module + 1 <= r.to))
-          row(f.wallId, side, f.module, f.module + 1, i.pos, layer, rules.wall.post / 2 + rules.shelf.board.depth + half)
+          row(f.wallId, side, f.module, f.module + 1, i.pos, layer, current().rules.wall.post / 2 + current().rules.shelf.board.depth + half)
         break
       }
       case 'object': {

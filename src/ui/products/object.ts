@@ -1,5 +1,5 @@
 // Møbel: a piece of furniture (or a set) put on the floor.
-import { productOf } from '../env'
+import { productOf } from '../grunnlag'
 import { hint, type PenProduct } from './types'
 import { productName } from './parts'
 

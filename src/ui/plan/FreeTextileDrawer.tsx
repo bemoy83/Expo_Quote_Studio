@@ -27,7 +27,7 @@ import { removeTextile } from '../../domain/textile/edit'
 import { loosenCounterTextile } from '../../domain/textile/onCounter'
 import { neighbourNotes, neighbourText, noteFor } from '../../domain/neighbour'
 import { beamNote } from '../../calc/beams/beamLift'
-import { rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 
 interface Props {
   v: Variant
@@ -42,6 +42,7 @@ interface Props {
 }
 
 export function FreeTextileDrawer(p: Props) {
+  const { rules } = useGrunnlag()
   const { v, frame: f, motifs } = p
   // Measured on a box the svg fills, as in the wall drawer (WallElevation): the dimension margins are screen px
   const box = useRef<HTMLDivElement>(null)

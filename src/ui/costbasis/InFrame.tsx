@@ -4,7 +4,7 @@
 import { fullHeight } from '../../calc/textile/common'
 import type { InFrameParams } from '../../rules/rules'
 import { CommitInput } from '../controls'
-import { DEFAULT_IN_FRAME, rules, setInFrame } from '../env'
+import { DEFAULT_IN_FRAME, setInFrame, useGrunnlag } from '../grunnlag'
 import { fmt } from '../format'
 
 const FIELDS: { k: keyof InFrameParams; name: string; id: string; use: string; unit?: string }[] = [
@@ -19,6 +19,7 @@ const FIELDS: { k: keyof InFrameParams; name: string; id: string; use: string; u
 ]
 
 export function InFrameRules({ onToast }: { onToast: (t: string) => void }) {
+  const { rules } = useGrunnlag()
   const s = rules.textile.inFrame
   const changed = FIELDS.some((f) => s[f.k] !== DEFAULT_IN_FRAME[f.k])
   return (

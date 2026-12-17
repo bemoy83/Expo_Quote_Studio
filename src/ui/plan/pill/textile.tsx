@@ -18,7 +18,7 @@ import { loosenCounterTextile } from '../../../domain/textile/onCounter'
 import { wallTextiles } from '../../../domain/textile/mounts'
 import type { Variant } from '../../../domain/types'
 import { DEFAULT_STAND_WALLS } from '../../../domain/variant'
-import { grunnlag, rules } from '../../env'
+import { current, useGrunnlag } from '../../grunnlag'
 import { fmt, mm, signed } from '../../format'
 import { QBtn, Sep, TextileSteps } from '../quick/parts'
 import type { ChosenOf } from '../selection'
@@ -30,7 +30,7 @@ import { feilTekst } from '../../feilTekster'
 
 
 /** Byggeregel T19: a tall textile that takes the takdrager over it away says so in its pill (the reason is in the drawer). */
-const withBeams = (v: Variant, id: string, meta: string) => (beamGone(v, rules, id) ? `${meta} · uten takdrager` : meta)
+const withBeams = (v: Variant, id: string, meta: string) => (beamGone(v, current().rules, id) ? `${meta} · uten takdrager` : meta)
 
 export function textilePill(p: PillActions, c: ChosenOf<'textile'> | ChosenOf<'free'>, remove: () => void): Content | null {
   const { v, onEdit } = p
@@ -45,7 +45,7 @@ export function textilePill(p: PillActions, c: ChosenOf<'textile'> | ChosenOf<'f
   const face = onWall || onCounter ? seenFaces(v, id)[0] : c.face
   const W = onWall || onCounter ? f.faces[0].W : f.faces[face === 'a' ? 0 : 1].W
   const motif = t[face]?.fill ? undefined : (t[face]?.motif ?? null)
-  const meta = [f.pos, `${fmt(W, 0)} × ${fmt(f.H, 0)}`, lengthKind(f, textileFrameOf(rules.textile.inFrame)) === 'kapp' ? 'kapp' : '', onWall ? '' : onCounter ? 'på disk' : `side ${face.toUpperCase()}`].filter(Boolean).join(' · ')
+  const meta = [f.pos, `${fmt(W, 0)} × ${fmt(f.H, 0)}`, lengthKind(f, textileFrameOf(current().rules.textile.inFrame)) === 'kapp' ? 'kapp' : '', onWall ? '' : onCounter ? 'på disk' : `side ${face.toUpperCase()}`].filter(Boolean).join(' · ')
   return {
     name: 'Tekstilvegg',
     meta: withBeams(v, id, withNeighbour(v, id, meta)),
@@ -72,6 +72,7 @@ export function textilePill(p: PillActions, c: ChosenOf<'textile'> | ChosenOf<'f
 
 /** What a frame on a wall has because it hangs there: Fyll ledig vegg and the corners it is in (M5). */
 function OnWall({ p, id }: { p: PillActions; id: string }) {
+  const { rules } = useGrunnlag()
   const { v, onEdit } = p
   const view = wallTextiles(v).find((x) => x.id === id)
   const filled = fillTextile(v, rules, id)
@@ -94,6 +95,7 @@ function OnWall({ p, id }: { p: PillActions; id: string }) {
 /** Byggeregler X13, X15: a frame over its wall's top offers to raise the wall, and «Løsne» takes it off the wall as it
  *  takes walls apart (Bjørn 21.11.2026). */
 function OffWall({ p, id }: { p: PillActions; id: string }) {
+  const { rules } = useGrunnlag()
   const loosen = () => {
     const r = loosenMounted(p.v, rules, id)
     if ('error' in r) return p.onToast(feilTekst(r.error))
@@ -140,6 +142,7 @@ function OffCounter({ p, id }: { p: PillActions; id: string }) {
  * without the seller knowing our lengths.
  */
 function StandardLengths({ p, frame }: { p: PillActions; frame: BuiltFrame }) {
+  const { grunnlag, rules } = useGrunnlag()
   const { v } = p
   const choices = useMemo(() => {
     const min = rules.textile.minLength * 1000
@@ -149,7 +152,7 @@ function StandardLengths({ p, frame }: { p: PillActions; frame: BuiltFrame }) {
       const next = toLength(v, frame, L)
       return next ? [{ L, next, diff: sum(next) - now }] : []
     })
-  }, [v, frame])
+  }, [v, frame, rules, grunnlag])
   if (!choices.length) return null
   return (
     <>
@@ -169,13 +172,13 @@ function StandardLengths({ p, frame }: { p: PillActions; frame: BuiltFrame }) {
 /** The frame `L` mm long. On foot plates the free end moves, the end that stops at a frame on a wall (X11) stays. */
 function toLength(v: Variant, frame: BuiltFrame, L: number): Variant | null {
   if (frame.mount === 'vegg') {
-    const next = resizeTextile(v, rules, frame.textileId, L / 1000)
+    const next = resizeTextile(v, current().rules, frame.textileId, L / 1000)
     return next && Math.round((builtLength(next, frame.textileId) ?? 0)) === L ? next : null
   }
   const d = (L - frame.length) / 1000
   const ends = frame.stopped?.from ? (['to'] as const) : frame.stopped?.to ? (['from'] as const) : (['to', 'from'] as const)
   for (const end of ends) {
-    const r = stretchFreeTextile(v, rules, frame.textileId, end, d)
+    const r = stretchFreeTextile(v, current().rules, frame.textileId, end, d)
     if ('v' in r) return r.v
   }
   return null

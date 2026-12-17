@@ -6,7 +6,7 @@
 import { DoorClosed, Upload } from 'lucide-react'
 import { shortName } from '../../../catalog/lookup'
 import { ImageInput } from '../../controls'
-import { catalog, productOf } from '../../env'
+import { productOf, useGrunnlag } from '../../grunnlag'
 import { motifOn, profilePen, withMotif, type ProfilePen } from '../../profilePen'
 import { MotifRow, QBtn, Sep, TextileHeights, TextileSteps } from './parts'
 import type { QuickCtx, QuickPicksProps } from './types'
@@ -26,6 +26,7 @@ export function MotifPicks({ p, cur }: { p: QuickPicksProps; cur: ProfilePen | n
 }
 
 export function FabricPicks({ p, head, more }: QuickCtx) {
+  const { catalog } = useGrunnlag()
   const { brush, onPick } = p
   const wall = brush?.kind === 'textile' ? brush : null
   const doorPen = brush?.kind === 'textileDoor' ? brush : null

@@ -2,7 +2,7 @@
 // standing against each other; a counter standing against it is linked into it. A press that moves does nothing.
 import { breakJoint, fusePodiums } from '../../../domain/podiumLinks'
 import { GRIP_MOVE } from '../../../domain/grips'
-import { place } from '../../env'
+import { current } from '../../grunnlag'
 import type { Drag, DragHandlers, P, PointerCtx } from './types'
 import { goneFrom } from './moved'
 import { feilTekst } from '../../feilTekster'
@@ -20,7 +20,7 @@ export const podiumLink: DragHandlers<'podiumLink'> = {
   up(c, d) {
     if (d.moved) return
     const l = d.link
-    const r = l.kind === 'joint' ? breakJoint(c.v, place, d.id, l.joint) : fusePodiums(c.v, place, d.id, l.id)
+    const r = l.kind === 'joint' ? breakJoint(c.v, current().place, d.id, l.joint) : fusePodiums(c.v, current().place, d.id, l.id)
     if ('error' in r) return c.onToast(feilTekst(r.error))
     c.onEdit(() => r.v)
     c.onSelect({ objectId: d.id })

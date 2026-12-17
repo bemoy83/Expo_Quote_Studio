@@ -6,7 +6,7 @@ import type { CalcResult } from '../../../calc/calc'
 import type { Variant } from '../../../domain/types'
 import { INK, INK_FAINT, INK_MUTED, SURFACE } from '../../colors'
 import { fmt } from '../../format'
-import { idx, productOf, rules } from '../../env'
+import { current, productOf, useGrunnlag } from '../../grunnlag'
 import { EM, linePx, sizePx, textPx, usePlanScale } from '../planScale'
 import { beamBody, PLAN_MARGIN } from '../planStyle'
 import { DIM_NEAR, DIM_TOTAL, FRONT_NAME_DROP, sideNameOffset, totalSides } from '../dims'
@@ -43,7 +43,7 @@ function legendBlocks(v: Variant, res: CalcResult, doc: boolean): { keys: Row[];
   const k = res.keyFigures
   const keys: Row[] = []
   for (const [a, m2] of Object.entries(k.floor)) {
-    const hit = idx.byArtnr.get(a)
+    const hit = current().idx.byArtnr.get(a)
     keys.push({ kind: 'floor', colour: hit?.variant.color, text: `${productOf(a)?.name ?? a} ${hit?.variant.name.toLowerCase() ?? ''} · ${fmt(m2)} m²` })
   }
   const textiles = v.textiles.length
@@ -70,6 +70,7 @@ interface Column {
  * chains along the front. Stacked in one column when the aisle is too narrow for two.
  */
 export function Legend({ v, res, doc }: { v: Variant; res: CalcResult; doc: boolean }) {
+  const { rules } = useGrunnlag()
   const sc = usePlanScale()
   const ids = useId().replace(/:/g, '')
   const M = PLAN_MARGIN

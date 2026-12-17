@@ -3,7 +3,7 @@ import { basisFields, placeholders } from '../../cost/fields'
 import type { CalcResult } from '../../calc/calc'
 import { margins } from '../../cost/model'
 import { dgTarget, orderDrag } from '../../pricing/target'
-import { costBasis, pricing, rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import { hours, kr } from '../format'
 import { against, pct } from './figures'
 
@@ -11,6 +11,7 @@ import { against, pct } from './figures'
 export function Margin({ res }: { res: CalcResult }) {
   // The stand's DG (order cost included) as before; the target compares only the lines that have one (pricing/target.ts),
   // so the warning says their DG beside the target
+  const { pricing, rules } = useGrunnlag()
   const t = dgTarget(
     res.groups.flatMap((g) => g.lines),
     pricing.items,
@@ -33,6 +34,7 @@ export function Margin({ res }: { res: CalcResult }) {
 
 /** Everything internal, folded: kostgrunnlag, cost with the order cost, indirect cost, per m² and hours. Closed each time. */
 export function Internal({ res }: { res: CalcResult }) {
+  const { costBasis, pricing } = useGrunnlag()
   const m = margins(res.margin.cost, res.margin.sum, costBasis.params)
   const order = res.margin.order.reduce((a, o) => a + o.cost, 0)
   const t = res.keyFigures.time

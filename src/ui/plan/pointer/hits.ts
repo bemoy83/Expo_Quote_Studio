@@ -10,7 +10,7 @@ import { faceAt } from '../../../domain/faces'
 import { moduleAt as moduleOf, offsetAlong } from '../../../domain/grid'
 import type { Point, Variant } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
-import { place, rules } from '../../env'
+import { current } from '../../grunnlag'
 import { sizePx, type PlanScale } from '../planScale'
 import { wallWidth } from '../planStyle'
 import { distToSegment } from '../geometry'
@@ -77,13 +77,13 @@ export function planHits(v: Variant, mods: BuiltModule[], selection: PlanSelecti
 
   const objectAt = (q: P) =>
     // By what it covers: the open corner of an L is floor
-    [...v.objects].reverse().find((o) => objectBoxes(place, o).some((b) => q.x >= b.x0 && q.x <= b.x1 && q.y >= b.y0 && q.y <= b.y1))
+    [...v.objects].reverse().find((o) => objectBoxes(current().place, o).some((b) => q.x >= b.x0 && q.x <= b.x1 && q.y >= b.y0 && q.y <= b.y1))
 
   /** A shelf under the pointer, by its board; of shelves stacked in one felt, the lowest (the drawer has the rest). */
   const shelfAt = (q: P) =>
     shelvesOf(v)
       .filter((f) => {
-        const b = shelfBox(v, rules, f)
+        const b = shelfBox(v, current().rules, f)
         return !!b && q.x >= b.x0 && q.x <= b.x1 && q.y >= b.y0 && q.y <= b.y1
       })
       .sort((a, b) => a.y - b.y)[0]

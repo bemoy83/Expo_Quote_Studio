@@ -119,4 +119,11 @@ describe('imports', () => {
   it('has no circular imports', () => {
     expect(cycles(graph).map((c) => c.join(' → '))).toEqual([]);
   });
+
+  it('keeps no state in names another file reads: no `export let`, and the grunnlag only from the store (ui/grunnlag.ts)', () => {
+    // ui/env.ts held the rules, catalog and prices as names other files read and it changed (delplan D, PR 10b)
+    expect(files.has('ui/env.ts')).toBe(false);
+    const live = [...files].filter(([, text]) => /^export\s+let\s/m.test(text)).map(([f]) => f);
+    expect(live).toEqual([]);
+  });
 });

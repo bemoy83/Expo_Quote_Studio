@@ -6,14 +6,20 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog'
 import { applyEdits, NO_EDITS, readEdits, type CatalogEdits } from '../catalog/edits'
-import { indexCatalog, placeContext, type CatalogIndex } from '../catalog/lookup'
+import { displayName, indexCatalog, placeContext, type CatalogIndex } from '../catalog/lookup'
+import { builtProduct } from '../catalog/podium'
+import type { Product } from '../catalog/types'
 import { grunnlag as makeGrunnlag, type Grunnlag } from '../calc/grunnlag'
 import { standsOn, type StandsOn } from '../calc/standsOn'
 import { EXAMPLE_BASIS, parseBasis, serializeBasis, type CostBasis } from '../cost/basis'
 import { readHistory, withEntry, type HistoryEntry } from '../cost/history'
-import type { PlaceContext } from '../domain/objects'
+import type { Floor } from '../calc/footPlates'
+import type { PlanRect } from '../domain/counters'
+import { doorFloors, type FloorBoxes } from '../domain/doors'
+import { objectBoxes, type PlaceContext } from '../domain/objects'
+import { soldAs } from '../domain/podiumStock'
 import { feil } from '../domain/result'
-import type { Variant } from '../domain/types'
+import type { PlacedObject, Variant } from '../domain/types'
 import { keepAside, KEYS, loadCostBasis, loadHistory, loadJsonKept, readKept, saveCostBasis, saveJson, storedText } from '../persistence/storage'
 import { pricingFrom } from '../pricing/data'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
@@ -153,3 +159,45 @@ export function revertBasis(at: string): string | null {
   withParts({ costBasis: back ?? EXAMPLE_BASIS }, state.edits, history)
   return null
 }
+
+// Lookups in the grunnlag in use, read when they are called
+
+export const productOf = (artnr: string): Product | undefined => current().idx.byArtnr.get(artnr)?.product
+
+export const plateColor = (ral: string) => current().idx.wallByRal.get(ral)?.variant.color ?? '#ddd'
+export const plateName = (ral: string) => current().idx.wallByRal.get(ral)?.variant.name ?? `RAL ${ral}`
+
+/** Wall colours: the variants of the wall product (level 1). */
+export const wallPlates = () => {
+  const { catalog } = current()
+  return catalog.products.find((p) => p.id === catalog.system.wall)?.variants ?? []
+}
+
+/** Disker og podier (Byggeregel K13): the product built on site for a function (`disker`, `podier`). */
+export const builtOf = (func: string) => builtProduct(current().catalog.products, func)
+export const isCounter = (artnr: string) => current().place.isCounter(artnr)
+
+/** Furniture, counters and the doors' own free floor as boxes: none may stand in a door's free floor (Byggeregel D7). */
+export const floorBoxes: FloorBoxes = (v) => {
+  const { place } = current()
+  return [...v.objects.flatMap((o) => objectBoxes(place, o)), ...doorFloors(v, place.swings)]
+}
+
+export const openingProducts = () => current().catalog.products.filter((p) => p.opening)
+
+/** What an art.nr is called: its name in the product list, the same as the calc and the quote (`displayName`): «Bardisk»,
+ *  «Podie 50 × 50 75 cm» (Bjørn 14.11.2026: every name comes from the product list). */
+export const artnrName = (artnr: string) => {
+  const r = current().idx.byArtnr.get(artnr)
+  return r ? displayName(r) : artnr
+}
+
+/** The name of a counter of Disker og podier: the standard item it is (K22), else the product it is built as on site,
+ *  «Disk» or «Podie» (K13). */
+export const counterName = (o: Pick<PlacedObject, 'product' | 'sections'>) => artnrName(soldAs(o))
+
+/** Every foot plate of a variant (Byggeregel K23). */
+export const footPlatesOf = (v: Variant): readonly PlanRect[] => current().standsOn(v).plates
+
+/** What lies on the floor of a variant, as the calc lays it out (Byggeregel F2). */
+export const floorOfVariant = (v: Variant): Floor => current().standsOn(v).floor

@@ -6,7 +6,7 @@
 import { dragLike, drawPodium, podiumAt, rebaseDrag, startDrag, type PodiumDrag } from '../../../domain/podiums'
 import { fusedBeside } from '../../../domain/podiumLinks'
 import type { Variant } from '../../../domain/types'
-import { catalog, isCounter, place } from '../../env'
+import { current, isCounter } from '../../grunnlag'
 import { builtByShape } from '../../podiumPen'
 import type { Brush } from '../../tools'
 import { pressMove, startPress } from './draw'
@@ -27,9 +27,9 @@ export function counterUnder(c: Pick<PointerCtx, 'hits'>, q: P): string | null {
 export function podiumStart(c: Pick<PointerCtx, 'v' | 'brush' | 'hits'>, q: P, fine = false) {
   const pen = penOf(c.brush)
   if (!pen || !c.hits.onStand(q) || counterUnder(c, q)) return null
-  const r = podiumAt(c.v, place, pen, [q.x, q.y], fine)
+  const r = podiumAt(c.v, current().place, pen, [q.x, q.y], fine)
   // A standard counter clicked beside another becomes part of it (K15, K22)
-  return pen.stock ? fusedBeside(c.v, place, r) : r
+  return pen.stock ? fusedBeside(c.v, current().place, r) : r
 }
 
 /** A press at q. `fine`: Shift or Fin. */
@@ -68,11 +68,11 @@ export const podium: DragHandlers<'podium'> = {
 
 /** What is stored, built as its function's product (K13): with «Fri» a new one by what it is. */
 const shaped = (c: Pick<PointerCtx, 'v' | 'brush'>, v: Variant, id: string) =>
-  c.brush?.kind === 'podium' ? builtByShape(v, id, !c.v.objects.some((o) => o.id === id), c.brush, catalog.products) : v
+  c.brush?.kind === 'podium' ? builtByShape(v, id, !c.v.objects.some((o) => o.id === id), c.brush, current().catalog.products) : v
 
 /** What the drag draws with the pointer at q. */
 export function drawPodiumAt(c: Pick<PointerCtx, 'v' | 'brush'>, d: PodiumDrag, q: P) {
-  const r = drawPodium(c.v, place, d, [q.x, q.y])
+  const r = drawPodium(c.v, current().place, d, [q.x, q.y])
   // With a standard counter in hand, drawn beside another it becomes part of it (K15, K22)
-  return c.brush?.kind === 'podium' && c.brush.stock ? fusedBeside(c.v, place, r) : r
+  return c.brush?.kind === 'podium' && c.brush.stock ? fusedBeside(c.v, current().place, r) : r
 }

@@ -11,7 +11,7 @@ import { fillTilesOf } from '../../../domain/floor/rollFill'
 import { standCells } from '../../../domain/floor/tiles'
 import { isPodium, type Variant } from '../../../domain/types'
 import { INK } from '../../colors'
-import { idx } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 import type { Brush, Tool } from '../../tools'
 import { widthOf, type NextOutcome } from '../next'
 import { gripWith, type PlanGrip } from '../grips'
@@ -44,6 +44,7 @@ interface Props {
 }
 
 export function PreviewLayer(p: Props) {
+  const { idx } = useGrunnlag()
   const { v, tool, brush, selection, mini, next } = p
   const { hover, dragging, stroke } = p.pointer
   const sc = usePlanScale()

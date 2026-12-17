@@ -7,7 +7,7 @@
 import { paintWalls } from '../../../domain/edit'
 import { drawInnerBeam } from '../../../domain/innerBeams'
 import { BEAM_UNIT, RUN_UNIT, TEXTILE_UNIT, fromNode, rebaseRun, runTo, shownModule, startRun } from '../../../domain/runDraw'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { STANDARD_STEP, textileStepOf } from '../../../domain/textile/limits'
 import type { Point, Stand } from '../../../domain/types'
 import { pressMove, startPress } from './draw'
@@ -23,7 +23,7 @@ const pt = (q: P): Point => [q.x, q.y]
  *  grid, from its shortest frame (X17). In units of 10 mm, so the two can change during a drag. */
 const textileFine = (free: boolean) => {
   const step = free ? 1 : Math.round(STANDARD_STEP / TEXTILE_UNIT)
-  return { unit: TEXTILE_UNIT, grid: free ? RUN_UNIT : STANDARD_STEP, step, min: free ? Math.round(rules.textile.minLength / TEXTILE_UNIT) : step }
+  return { unit: TEXTILE_UNIT, grid: free ? RUN_UNIT : STANDARD_STEP, step, min: free ? Math.round(current().rules.textile.minLength / TEXTILE_UNIT) : step }
 }
 
 /** How a pen draws with Shift or Fin, the finest step its product is built in (Bjørn 28.11.2026), and the grid it shows

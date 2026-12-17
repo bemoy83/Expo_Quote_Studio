@@ -7,14 +7,14 @@ import type { Variant } from '../../domain/types';
 import { createVariant } from '../../domain/variant';
 import { builtModules } from '../../domain/walls';
 import { editResult } from '../edits';
-import { grunnlag, place, rules } from '../env';
+import { current } from '../grunnlag';
 import { withRules } from '../../calc/grunnlag';
 import type { PlanState } from './nextArea';
 import { followHint, textileFollows } from './nextFollow';
 
-const state = (v: Variant, r = rules): PlanState => ({ v, res: calc(v, withRules(grunnlag, r)), mods: builtModules(v), bad: conflicts(v, place) });
+const state = (v: Variant, r = current().rules): PlanState => ({ v, res: calc(v, withRules(current().grunnlag, r)), mods: builtModules(v), bad: conflicts(v, current().place) });
 /** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
-const AIR10 = { ...rules, textile: { ...rules.textile, inFrame: { ...rules.textile.inFrame, air: 10 } } };
+const AIR10 = { ...current().rules, textile: { ...current().rules.textile, inFrame: { ...current().rules.textile.inFrame, air: 10 } } };
 const corner = (): Variant => {
   const s = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
   return { ...s, textiles: [{ id: 't1', from: [1, 2], to: [2, 2] }, { id: 't2', from: [2, 2], to: [2, 3] }] };

@@ -11,7 +11,7 @@ import { wallOffsets } from '../../../domain/wallOffsets'
 import { stockOf } from '../../../domain/podiumStock'
 import { Chain } from '../DimChain'
 import { mainGroupOf } from '../../../catalog/groups'
-import { isCounter, place, productOf, rules } from '../../env'
+import { isCounter, productOf, useGrunnlag } from '../../grunnlag'
 import { textileOffset, textileWidth, wallWidth } from '../planStyle'
 import { isPodium } from '../../../domain/types'
 
@@ -60,6 +60,7 @@ function WallOffsets({ sc, v, mods }: { sc: PlanScale; v: Variant; mods: readonl
  *  a standard counter none (K22). */
 function CounterDims({ sc, v, selection, all, off }: { sc: PlanScale; v: Variant; selection: PlanSelection; all?: boolean; off?: (group: string) => boolean }) {
   // On a work order filtered to other groups, the dimmed counters get no measures
+  const { place } = useGrunnlag()
   const shown = v.objects.filter((o) => isCounter(o.product) && (all ? isPodium(o) && !stockOf(o.sections) && !off?.(mainGroupOf(productOf(o.product)?.group)) : o.id === selection.objectId))
   const gap = sizePx(sc, DIM_NEAR)
   return shown.map((o) => {
@@ -78,6 +79,7 @@ function CounterDims({ sc, v, selection, all, off }: { sc: PlanScale; v: Variant
 function Inner({ sc, c }: { sc: PlanScale; c: InnerChain }) {
   // How far the run's own drawing reaches out from its line: a shelf's chain stands beyond its board (half a post, then
   // the board's depth), a frame on a wall in front of the wall
+  const { rules } = useGrunnlag()
   const half = {
     shelf: rules.wall.post / 2 + rules.shelf.board.depth,
     wall: wallWidth(sc) / 2,

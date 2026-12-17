@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { CELL } from '../../../domain/grid'
 import type { FloorTile } from '../../../domain/types'
-import { idx } from '../../env'
+import { current } from '../../grunnlag'
 import { shade } from '../../colors'
 import { GROUND, GROUND_MARGIN, JOINT, NO_COLOR, STAND_FLOOR, type BuildContext } from './context'
 
@@ -25,7 +25,7 @@ export function buildFloor(c: BuildContext) {
   const tileGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
   const tmp = new THREE.Object3D()
   for (const [a, tiles] of byProduct) {
-    const hit = idx.byArtnr.get(a)
+    const hit = current().idx.byArtnr.get(a)
     const color = hit?.variant.color ?? NO_COLOR
     // Carpet tiles: each tile a hair smaller than its place, over a slightly darker bed. A finished floor, not a drawing.
     const layers: [string, number, number][] = hit?.product.tiles || hit?.product.roll ? [[shade(color, 0.18), 0, 0.002], [color, JOINT, 0.003]] : [[color, 0, 0.003]]

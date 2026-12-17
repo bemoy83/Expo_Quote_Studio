@@ -4,7 +4,7 @@
 // height of a shelf beside them, so a row goes on as one row (Byggeregel H2).
 import { addShelf, addShelfRow, penHeight } from '../../../domain/shelves/edit'
 import { mm } from '../../format'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { Drag, DragHandlers, P, PointerCtx } from './types'
 import { feilTekst } from '../../feilTekster'
 
@@ -30,15 +30,15 @@ export const shelf: DragHandlers<'shelf'> = {
   },
   up(c, d) {
     // The row goes on at the height of a shelf beside it, else the start height (Bjørn 9.11.2026)
-    const y = penHeight(c.v, rules, d.wallId, d.s, d.m0, d.m1)
+    const y = penHeight(c.v, current().rules, d.wallId, d.s, d.m0, d.m1)
     if (d.m0 === d.m1) {
-      const r = addShelf(c.v, rules, d.wallId, d.m0, d.s, y)
+      const r = addShelf(c.v, current().rules, d.wallId, d.m0, d.s, y)
       if ('error' in r) return c.onToast(feilTekst(r.error))
       if (r.existing) return c.onSelect({ wallId: d.wallId, side: d.s, shelfId: r.id })
       c.onEdit(() => r.v)
       return c.onToast(`Hylle ${mm(y)} mm fra gulvet · velg den for å endre høyden`)
     }
-    const r = addShelfRow(c.v, rules, d.wallId, d.m0, d.m1, d.s, y)
+    const r = addShelfRow(c.v, current().rules, d.wallId, d.m0, d.m1, d.s, y)
     if (!r.ids.length) return c.onToast('Ingen av feltene kan ta hylle her')
     c.onEdit(() => r.v)
     c.onToast(`${r.ids.length} ${r.ids.length === 1 ? 'hylle' : 'hyller'} ${mm(y)} mm fra gulvet`)

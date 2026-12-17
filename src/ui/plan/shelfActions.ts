@@ -4,7 +4,7 @@ import { sideOf, type FaceSide } from '../../domain/faces'
 import { addShelvesAbove, copyShelvesNear, feltShelves, moveShelves, type ShelvesMove, spreadShelves } from '../../domain/shelves/edit'
 import { highWarning, shelfRow, shelvesOf, tooHigh } from '../../domain/shelves/model'
 import type { Shelf, Variant } from '../../domain/types'
-import { rules } from '../env'
+import { current } from '../grunnlag'
 import { chosenShelves, type PlanSelection } from './selection'
 import { feilTekst } from '../feilTekster'
 
@@ -40,28 +40,28 @@ export function shelfActions(
     dir,
     /** Move, warning above the soft limit (H4). */
     move(m: ShelvesMove, why: string) {
-      const next = moveShelves(v, rules, ids, m)
+      const next = moveShelves(v, current().rules, ids, m)
       if (next === v) return onToast(why)
       onEdit(() => next)
       const y = shelvesOf(next).find((x) => x.id === H.id)!.y
-      if (tooHigh(rules, y)) onToast(highWarning(rules))
+      if (tooHigh(current().rules, y)) onToast(highWarning(current().rules))
     },
     /** One more (a row gets a row): the next quick pick above, then below (H4). */
     more() {
-      const r = addShelvesAbove(v, rules, ids)
+      const r = addShelvesAbove(v, current().rules, ids)
       if ('error' in r) return onToast(feilTekst(r.error))
       onEdit(() => r.v)
       choose(r.ids[ids.indexOf(H.id)] ?? r.ids[0], sel.shelfOnly)
     },
     /** A copy in the nearest free felts. */
-    copy: () => copied(copyShelvesNear(v, rules, ids, dir), ids, sel.shelfOnly),
+    copy: () => copied(copyShelvesNear(v, current().rules, ids, dir), ids, sel.shelfOnly),
     /** The felts with all that is stacked in them, copied. */
     copyFelt() {
       const all = feltShelves(v, ids)
-      copied(copyShelvesNear(v, rules, all, dir), all)
+      copied(copyShelvesNear(v, current().rules, all, dir), all)
     },
     spread() {
-      const next = spreadShelves(v, rules, ids)
+      const next = spreadShelves(v, current().rules, ids)
       if (!next) return onToast('Hyllene står allerede jevnt')
       onEdit(() => next)
     },

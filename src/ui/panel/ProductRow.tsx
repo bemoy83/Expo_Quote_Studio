@@ -6,7 +6,7 @@ import { INK, SURFACE } from '../colors'
 import { MENUS } from './menus'
 import type { decorSource } from '../dnd'
 import { fmt } from '../format'
-import { idx } from '../env'
+import { useGrunnlag } from '../grunnlag'
 
 export interface Chip {
   name: string
@@ -126,6 +126,7 @@ export function ObjectThumb({ product, color }: { product: Product; color?: stri
 
 /** A furniture set from above: each piece's footprint where it stands in the set (Bjørn 14.11.2026). */
 function SetThumb({ product }: { product: Product }) {
+  const { idx } = useGrunnlag()
   const pieces = (product.set ?? []).flatMap((x) => {
     const r = idx.byArtnr.get(x.artnr)
     const f = r?.product.footprint

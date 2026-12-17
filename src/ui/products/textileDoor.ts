@@ -1,12 +1,12 @@
 // Fabric: Tekstildør med overstykke (X21). Its grips: the door's (DOOR_MOVES), its own turn when alone, the turn of the
 // textile group it stands in.
-import { artnrName, catalog } from '../env'
+import { artnrName, current } from '../grunnlag'
 import { unitPrice } from './parts'
 import { hint, type PenProduct } from './types'
 
 export const textileDoor: PenProduct<{ kind: 'textileDoor' }> = {
   tool: 'fabric',
-  name: () => ({ name: artnrName(catalog.system.textileDoor.standard), meta: [unitPrice(catalog.system.textileDoor.standard), 'i frittstående tekstilvegg'].filter(Boolean).join(' · ') }),
+  name: () => ({ name: artnrName(current().catalog.system.textileDoor.standard), meta: [unitPrice(current().catalog.system.textileDoor.standard), 'i frittstående tekstilvegg'].filter(Boolean).join(' · ') }),
   hint: () =>
     hint(
       'Klikk en tekstilvegg, en åpning eller gulvet for dør · dra for slagside',

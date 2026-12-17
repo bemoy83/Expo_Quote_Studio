@@ -4,15 +4,15 @@
 import { Image, Sticker } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { shortName } from '../../../catalog/lookup'
-import { catalog, productOf } from '../../env'
+import { current, productOf } from '../../grunnlag'
 import { profileKind, profilePen, type MotifPen } from '../../profilePen'
 import { MotifPicks } from './fabric'
 import { QBtn } from './parts'
 import type { QuickCtx } from './types'
 
 const PENS: { kind: 'print' | 'decal'; artnr: () => string; title: string }[] = [
-  { kind: 'print', artnr: () => catalog.system.foilFull, title: 'hele veggfeltet i folie · klikk et veggfelt' },
-  { kind: 'decal', artnr: () => catalog.system.foil, title: 'dekal i folie på et veggfelt · klikk et veggfelt' },
+  { kind: 'print', artnr: () => current().catalog.system.foilFull, title: 'hele veggfeltet i folie · klikk et veggfelt' },
+  { kind: 'decal', artnr: () => current().catalog.system.foil, title: 'dekal i folie på et veggfelt · klikk et veggfelt' },
 ]
 
 const ICON: Record<'print' | 'decal', ReactNode> = {

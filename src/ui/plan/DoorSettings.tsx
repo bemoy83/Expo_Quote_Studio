@@ -14,7 +14,7 @@ import type { Opening, Point, Variant, Wall } from '../../domain/types'
 import { isPerimeterWall, isStandWall } from '../../domain/walls'
 import { LAYER_COLOR } from '../colors'
 import { FlatChoice, IconButton, Section } from '../controls'
-import { floorBoxes, openingProducts, plateColor, productOf, rules } from '../env'
+import { floorBoxes, openingProducts, plateColor, productOf, useGrunnlag } from '../grunnlag'
 import { fmt } from '../format'
 import { DrawerHead } from './drawerParts'
 import { toward } from './drawerText'
@@ -34,6 +34,7 @@ interface Props {
 }
 
 export function DoorSettings({ v, o, w, onEdit, onRemove, onClose, children }: Props) {
+  const { rules } = useGrunnlag()
   const product = productOf(o.product)
   const door = product?.opening === 'door'
   const room = openingRoom(v, o)

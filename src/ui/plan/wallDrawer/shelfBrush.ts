@@ -16,7 +16,7 @@ import { mm } from '../dims'
 import type { FaceSide } from '../../../domain/faces'
 import { moduleAt, moduleCount } from '../../../domain/grid'
 import type { Shelf, Variant, Wall } from '../../../domain/types'
-import { rules } from '../../env'
+import { current, useGrunnlag } from '../../grunnlag'
 import { feilTekst } from '../../feilTekster'
 
 /** Screen pixels dragged up (with Shift) for each more shelf in the felt. */
@@ -61,13 +61,13 @@ function strokeOf(v: Variant, w: Wall, s: FaceSide, a: Aim): Stroke {
   const hit = a.hit && !a.stack ? shelvesOn(v, w.id, s).find((x) => x.id === a.hit) : undefined
   if (hit) return { m0: a.m0, m1: a.m0, v: removeShelves(v, [hit.id]), ids: [], out: [], removed: hit, y: hit.y, label: 'Fjernes' }
   if (!a.stack) {
-    const y = brushHeight(v, rules, w.id, s, a.m0, a.m1, a.raw)
-    const r = paintShelves(v, rules, w.id, s, a.m0, a.m1, y)
+    const y = brushHeight(v, current().rules, w.id, s, a.m0, a.m1, a.raw)
+    const r = paintShelves(v, current().rules, w.id, s, a.m0, a.m1, y)
     return { ...base, ...r, out: r.out.map((x) => ({ ...x, why: feilTekst(x.why) })), y, label: r.ids.length > 1 ? `${r.ids.length} × ${mm(y)}` : mm(y) }
   }
   const n = Math.max(1, 1 + Math.floor(a.up / STACK_PX))
-  const st = stackFelt(v, rules, w.id, s, a.m0, n)
-  const sp = spreadFelt(st.v, rules, w.id, s, a.m0, a.m0, a.m1)
+  const st = stackFelt(v, current().rules, w.id, s, a.m0, n)
+  const sp = spreadFelt(st.v, current().rules, w.id, s, a.m0, a.m0, a.m1)
   const stack = shelvesIn(st.v, w.id, a.m0, s)
   const felts = new Set(shelvesOn(sp.v, w.id, s).filter((x) => sp.ids.includes(x.id)).map((x) => x.module)).size + 1
   const out = [...(st.ids.length ? [] : [{ module: a.m0, why: feilTekst(st.full) ?? 'Ingen plass til flere hyller i feltet' }]), ...sp.out.map((x) => ({ ...x, why: feilTekst(x.why) }))]
@@ -98,6 +98,7 @@ interface Deps {
 }
 
 export function useShelfBrush({ svg, v, w, s, L, H, on, onEdit, onDone }: Deps) {
+  const { rules } = useGrunnlag()
   const [aim, setAimState] = useState<Aim | null>(null)
   const ref = useRef<Aim | null>(null)
   const setAim = (a: Aim | null) => {

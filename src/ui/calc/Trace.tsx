@@ -7,7 +7,7 @@ import type { TraceHow, TraceRow } from '../../cost/items'
 import { catalogOwn } from '../../pricing/data'
 import { fmt, kr } from '../format'
 import { showInBasis } from '../costbasis/link'
-import { idx, pricing } from '../env'
+import { useGrunnlag } from '../grunnlag'
 
 const pct = (x: number) => `${fmt(x * 100, 1)} %`
 const k2 = (x: number) => fmt(x, 2)
@@ -51,6 +51,7 @@ function Row({ r }: { r: TraceRow }) {
 
 /** The explanation under a kalkyle line. */
 export function LineTrace({ l }: { l: CalcLine }) {
+  const { idx, pricing } = useGrunnlag()
   const uses = l.uses ?? []
   const hit = idx.byArtnr.get(l.artnr)
   const own = hit ? catalogOwn(pricing, hit.product, hit.variant) : {}

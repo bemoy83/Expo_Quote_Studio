@@ -5,7 +5,7 @@
 import { cornerLayout, railBox } from '../../../domain/shelves/corners'
 import { shelfBox, shelfStacks } from '../../../domain/shelves/model'
 import { INK, SURFACE } from '../../colors'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { Layer } from '../../tools'
 import { linePx, sizePx } from '../planScale'
 import type { PlanState } from '../nextArea'
@@ -18,15 +18,15 @@ export function shelfParts({ v }: PlanState, { gone, hatch, sc }: LayerCtx, { se
   const chosen = new Set(chosenShelves(v, selection))
   // A wall chosen on its own shows its dimension chain over the boards: their counts give way (Bjørn 9.11.2026)
   const wallChosen = selection.wallId && !selection.shelfId && !selection.textileId ? selection.wallId : null
-  const layout = cornerLayout(v, rules)
+  const layout = cornerLayout(v, current().rules)
   const rails: Part[] = layout.rails.flatMap((r) => {
-    const b = railBox(v, rules, r)
+    const b = railBox(v, current().rules, r)
     return b ? [{ key: `rail:${r.key}`, el: <rect x={b.x0} y={b.y0} width={b.x1 - b.x0} height={b.y1 - b.y0} fill={INK} /> }] : []
   })
   const stacks: Part[] = shelfStacks(v).flatMap((stack) => {
     // A stack in a corner may mix boards (narrow where a rail passes behind): the plan shows the widest
     const area = (x: ReturnType<typeof shelfBox>) => (x ? (x.x1 - x.x0) * (x.y1 - x.y0) : -1)
-    const b = stack.map((f) => shelfBox(v, rules, f, layout)).reduce((m, x) => (area(x) > area(m) ? x : m), null)
+    const b = stack.map((f) => shelfBox(v, current().rules, f, layout)).reduce((m, x) => (area(x) > area(m) ? x : m), null)
     if (!b) return []
     const sel = stack.some((f) => chosen.has(f.id))
     const g = stack.some((f) => gone('shelf', f.id))

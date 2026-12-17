@@ -20,7 +20,7 @@ import { dragHeight, heightOf, type HeightOn } from '../../plan/heightGrips'
 import { fineKeys } from '../../fineKeys'
 import { dragBeam, dragFreeTextile, dragRoom, dragWall, dropObject, dropRoom, roomDrag, wallDrag, type FreeDrag, type RoomDrag, type WallDrag } from '../../drag'
 import { standardRuns } from '../../../calc/beams/beams'
-import { place, rules } from '../../env'
+import { current } from '../../grunnlag'
 import { findMotif } from '../../motifs'
 import { chosenShelves, type PlanSelection } from '../../plan/selection'
 import { clickSelection } from '../../plan/pointer/click'
@@ -144,8 +144,8 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
     const { item, t0, h0 } = drag
     const dt = f.t - t0
     const dh = f.h - h0
-    if ('textile' in item) P.onEdit((x) => moveTextileBy(x, rules, item.textile, dt), false)
-    else P.onEdit((x) => moveFoilBy(x, rules, item.foil, dt, dh, findMotif(P.motifs, item.foil.motif)?.ratio ?? 0), false)
+    if ('textile' in item) P.onEdit((x) => moveTextileBy(x, current().rules, item.textile, dt), false)
+    else P.onEdit((x) => moveFoilBy(x, current().rules, item.foil, dt, dh, findMotif(P.motifs, item.foil.motif)?.ratio ?? 0), false)
     return
   }
   if (drag.kind === 'shelf') {
@@ -154,12 +154,12 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
     started(P, drag)
     const { shelf } = drag
     const module = moduleMovedBy(drag.w, shelf.module, f.t - drag.t0)
-    const y = shelfHeight(rules, shelf.y + f.h - drag.h0)
+    const y = shelfHeight(current().rules, shelf.y + f.h - drag.h0)
     if (!drag.copy) {
-      P.onEdit((x) => dragShelves(x, rules, shelf.id, drag.ids, module, y), false)
+      P.onEdit((x) => dragShelves(x, current().rules, shelf.id, drag.ids, module, y), false)
       return
     }
-    const r = placeShelves(drag.copy, rules, drag.ids, shelf.id, { wallId: shelf.wallId, s: drag.s, module, dy: y - shelf.y }, true)
+    const r = placeShelves(drag.copy, current().rules, drag.ids, shelf.id, { wallId: shelf.wallId, s: drag.s, module, dy: y - shelf.y }, true)
     if (!r) return
     P.onEdit(() => r.v, false)
     if (drag.follow) P.onSelect({ wallId: shelf.wallId, side: drag.s, shelfId: r.ids[drag.ids.indexOf(shelf.id)], shelfOnly: P.selection.shelfOnly })
@@ -201,7 +201,7 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
     drag.moved = true
     // Shift held (or «Fin» on in the pill): 50 mm across, half metres along (Byggeregler T8, T15)
     drag.fine = e.shiftKey || !!drag.fineLock
-    dragBeam(drag, q, standardRuns(drag.v0, rules.beam.max), P.onEdit, P.onCheckpoint)
+    dragBeam(drag, q, standardRuns(drag.v0, current().rules.beam.max), P.onEdit, P.onCheckpoint)
     return
   }
   const q = hits.onFloor(e)
@@ -212,7 +212,7 @@ export function moveDrag(P: PointerProps, hits: SceneHits, drag: Exclude<Drag, {
   } else if (drag.kind === 'object') {
     started(P, drag)
     const d = drag
-    P.onEdit((x) => moveObject(x, place, d.id, q.x - d.off.x, q.y - d.off.y), false)
+    P.onEdit((x) => moveObject(x, current().place, d.id, q.x - d.off.x, q.y - d.off.y), false)
   } else {
     drag.moved = true
     // Shift held (or «Fin» on in the pill): 250 steps (Byggeregel V7)

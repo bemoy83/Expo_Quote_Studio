@@ -2,7 +2,7 @@
 // turn and its move.
 import { stockByArtnr, stockSize } from '../../domain/podiumStock'
 import { HEIGHT } from '../../domain/podiums'
-import { artnrName } from '../env'
+import { artnrName } from '../grunnlag'
 import { kr } from '../format'
 import { hint, type PenProduct } from './types'
 

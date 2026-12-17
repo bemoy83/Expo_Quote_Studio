@@ -23,7 +23,7 @@ import { roomById, roomProfile } from '../../domain/areas'
 import { gripPodium, podiumGrips, type PodiumGrip } from '../../domain/podiumGrips'
 import { isPodium, type PlacedObject, type Podium, type Point, type Variant } from '../../domain/types'
 import { moduleEnd, moduleStart, pointAlong } from '../../domain/grid'
-import { place, rules } from '../env'
+import { current } from '../grunnlag'
 import type { Brush, Tool } from '../tools'
 import { mm } from './dims'
 import type { Box } from './nextArea'
@@ -96,7 +96,7 @@ export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
   const on: GripOn = { type: 'move', what: 'object', id: o.id }
   const u = turnBox(v, o)
   // A round piece alone looks the same whatever its turn: no turn grip
-  const turns = !!o.set || !objectFootprint(place, o)?.round
+  const turns = !!o.set || !objectFootprint(current().place, o)?.round
   const rotate: PlanGrip[] = turns ? [{ on: { type: 'rotate', id: o.id }, kind: 'rotate', at: [u.x1 + ROTATE_OUT, u.y1 + ROTATE_OUT] }] : []
   if (!isPodium(o)) return [{ on, kind: 'move', at: [o.x, o.y] }, ...rotate]
   const grips = podiumGrips(o).map(({ grip, at }): PlanGrip => ({ on: { type: 'podium', id: o.id, grip }, kind: grip.kind, at }))
@@ -169,7 +169,7 @@ function turnGrips(v: Variant, part: Part): PlanGrip[] {
 
 /** The box round a door's opening a–b and the floor its leaf swings over, either side. */
 function doorBox(a: Point, b: Point) {
-  const r = rules.door.swing
+  const r = current().rules.door.swing
   const h = Math.abs(a[1] - b[1]) < 1e-6
   return { x0: Math.min(a[0], b[0]) - (h ? 0 : r), y0: Math.min(a[1], b[1]) - (h ? r : 0), x1: Math.max(a[0], b[0]) + (h ? 0 : r), y1: Math.max(a[1], b[1]) + (h ? r : 0) }
 }
@@ -181,7 +181,7 @@ const MOVE_UNDER_NAME = 0.5
 const ROTATE_OUT = 0.25
 
 /** The box round what turns with `o`: its set, else itself. */
-const turnBox = (v: Variant, o: PlacedObject) => union(setMembers(v, o).flatMap((m) => objectBoxes(place, m)))
+const turnBox = (v: Variant, o: PlacedObject) => union(setMembers(v, o).flatMap((m) => objectBoxes(current().place, m)))
 
 /** Where a counter's move grip stands: on the counter also for an L or a T, as far as it goes from its links (which come
  *  first, K15) and its other grips; the middle of a section or of one of its 500 modules, the first of the furthest. */
@@ -231,7 +231,7 @@ export type GripDraw =
   | { v: Variant; key: string; pill: { a: Point; b: Point; text: string }; erased?: Box[]; toast?: string; select?: PlanSelection }
   | { error: string; key: string; invalid?: Box }
 
-const boxOf = (o: PlacedObject) => footprintBox(o, objectFootprint(place, o)!)
+const boxOf = (o: PlacedObject) => footprintBox(o, objectFootprint(current().place, o)!)
 
 /** `on` dragged from p0 to q (plan m), in 250 steps with `fine`. Null when what it belongs to is gone. */
 export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: boolean, free = false): GripDraw | null {
@@ -246,11 +246,11 @@ export function dragGrip(v: Variant, on: GripOn, p0: Point, q: Point, fine: bool
   if (on.type === 'turnDoor') return dragDoorTurn(v, on.id, p0, q)
   const o = v.objects.find((x) => x.id === on.id)
   if (!o || !isPodium(o)) return null
-  const r = gripPodium(v, place, o, on.grip, p0, q, fine)
+  const r = gripPodium(v, current().place, o, on.grip, p0, q, fine)
   const key = `${'error' in r ? r.error.kode : ''}:${JSON.stringify(r.o)}`
   if ('error' in r) return { error: feilTekst(r.error), key, ...(r.error.kode === 'disk-ikke-plass' && { invalid: boxOf(r.o) }) }
   const b = boxOf(r.o)
-  const erased = r.gone ? objectBoxes(place, r.gone) : undefined
+  const erased = r.gone ? objectBoxes(current().place, r.gone) : undefined
   return { v: r.v, key, pill: { a: [b.x0, b.y1], b: [b.x1, b.y1], text: `${mm(b.x1 - b.x0)} × ${mm(b.y1 - b.y0)}` }, erased }
 }
 
@@ -259,7 +259,7 @@ function dragDoorTurn(v: Variant, id: string, p0: Point, q: Point): GripDraw | n
   const f = v.textileDoors?.find((x) => x.id === id)
   if (!f) return null
   const n = stepsOf(turnOf(midOf(f.from, f.to), p0, q), 90)
-  const r = furthest(n, 0, (a) => (a ? turnFreeDoor(v, rules, id, a) : v))
+  const r = furthest(n, 0, (a) => (a ? turnFreeDoor(v, current().rules, id, a) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }
   const after = r.value.textileDoors!.find((x) => x.id === id)!
   return { v: r.value, key: `turnDoor:${r.a}`, pill: { a: after.from, b: after.to, text: `${(((r.a * 90) % 360) + 360) % 360}°` }, select: { textileDoorId: id } }
@@ -273,7 +273,7 @@ function dragTurnGrip(v: Variant, id: string, p0: Point, q: Point, fine: boolean
   const u = turnBox(v, o)
   const step = fine && !isPodium(o) ? 15 : 90
   const n = stepsOf(turnOf([(u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2], p0, q), step)
-  const r = furthest(n, 0, (a) => (a ? rotateObject(v, place, id, a * step) : v))
+  const r = furthest(n, 0, (a) => (a ? rotateObject(v, current().place, id, a * step) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }
   const after = r.value.objects.find((x) => x.id === id)!
   const b = turnBox(r.value, after)
@@ -289,7 +289,7 @@ function dragCornerGrip(v: Variant, on: Extract<GripOn, { type: 'corner' }>, p0:
   const step = fine ? CELL : 1
   const nx = stepsOf(q[0] - p0[0], step)
   const ny = stepsOf(q[1] - p0[1], step)
-  const r = furthest(nx, ny, (a, b) => (a || b ? dragCorner(v, rules, on, a * step, b * step) : v))
+  const r = furthest(nx, ny, (a, b) => (a || b ? dragCorner(v, current().rules, on, a * step, b * step) : v))
   if (!r || ((nx || ny) && !r.a && !r.b)) return { error: NO_CORNER, key: `${NO_CORNER}:${nx},${ny}` }
   const h = segOf(r.value, on.h)!
   const vt = segOf(r.value, on.v)!
@@ -305,7 +305,7 @@ function dragGroupTurn(v: Variant, part: Part, p0: Point, q: Point): GripDraw | 
   const g = groupOf(v, part)
   const b = groupBox(v, g)
   const n = stepsOf(turnOf([(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], p0, q), 90)
-  const r = furthest(n, 0, (a) => (a ? turnGroup(v, rules, g, a) : v))
+  const r = furthest(n, 0, (a) => (a ? turnGroup(v, current().rules, g, a) : v))
   if (!r || (n && !r.a)) return { error: NO_TURN, key: `${NO_TURN}:${n}` }
   const after = groupBox(r.value, groupOf(r.value, part))
   return { v: r.value, key: `turn:${r.a}`, pill: { a: [after.x0, after.y1], b: [after.x1, after.y1], text: `${(((r.a * 90) % 360) + 360) % 360}°` } }
@@ -335,8 +335,8 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
   const after = line.run(r.value, on.id)!
   const L = Math.hypot(after.to[0] - after.from[0], after.to[1] - after.from[1])
   // Byggeregel X9: a free-standing frame says whether it is a standard length or cut
-  const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(rules.textile.inFrame), rules.textile.inFrame, '', runEnds(r.value, rules, placeFrames(r.value, rules))).find((x) => x.textileId === on.id) : undefined
-  const kind = f && lengthKind(f, textileFrameOf(rules.textile.inFrame))
+  const f = on.what === 'textile' ? freeFrames(r.value, textileFrameOf(current().rules.textile.inFrame), current().rules.textile.inFrame, '', runEnds(r.value, current().rules, placeFrames(r.value, current().rules))).find((x) => x.textileId === on.id) : undefined
+  const kind = f && lengthKind(f, textileFrameOf(current().rules.textile.inFrame))
   return { v: r.value, key: `${on.id}:${after.from}:${after.to}`, pill: { a: after.from, b: after.to, text: f ? `${mm(f.length / 1000)}${kind ? ` · ${kind}` : ''}` : mm(L) } }
 }
 
@@ -421,14 +421,14 @@ export const roomGripOutline = (v: Variant, on: Extract<GripOn, { type: 'room' }
 function dragRoomGrip(v: Variant, on: Extract<GripOn, { type: 'room' }>, p0: Point, q: Point, fine: boolean, free: boolean): GripDraw | null {
   const before = roomGripOutline(v, on)
   if (!before) return null
-  const r = gripRoom(v, rules, on.id, on.grip, p0, q, fine, free)
+  const r = gripRoom(v, current().rules, on.id, on.grip, p0, q, fine, free)
   if (!r) return { error: feilTekst(feil('rom-ikke-plass')), key: 'rom-ikke-plass' }
   const after = r === 'still' ? v : r
   const outline = roomGripOutline(after, on)!
   const b = bounds(outline)
   const erased = areaGone(before, outline)
   return {
-    v: after === v ? v : settleAll(after, place),
+    v: after === v ? v : settleAll(after, current().place),
     key: JSON.stringify(outline),
     pill: { a: [b.x, b.y + b.d], b: [b.x + b.w, b.y + b.d], text: `${mm(b.w)} × ${mm(b.d)}` },
     ...(erased.length && { erased }),

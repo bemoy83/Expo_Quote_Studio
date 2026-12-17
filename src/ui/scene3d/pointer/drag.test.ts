@@ -11,12 +11,12 @@ import { calc } from '../../../calc/calc'
 import { setWallTop } from '../../../domain/raise'
 import { sceneGrips } from '../grips'
 import { createVariant } from '../../../domain/variant'
-import { grunnlag, rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { PlanSelection } from '../../plan/selection'
 import { endDrag, hoverCursor, moveDrag, startDrag, type Drag, type PointerProps } from './drag'
 import type { Hit, SceneHits } from './hits'
 
-const v = addShelfRow(createVariant('A', { width: 6, depth: 3, type: 'row' }), rules, 'side-back', 1, 2, 1).v
+const v = addShelfRow(createVariant('A', { width: 6, depth: 3, type: 'row' }), current().rules, 'side-back', 1, 2, 1).v
 const wall = v.walls.find((x) => x.id === 'side-back')!
 const props = (selection: PlanSelection = {}) => {
   const onSelect = vi.fn()
@@ -37,7 +37,7 @@ describe('release in 3D', () => {
   })
 
   it('a click on a textile wall on foot plates selects it, with the face pressed', () => {
-    const f = addFreeTextile(v, rules, [1, 2], [3, 2])
+    const f = addFreeTextile(v, current().rules, [1, 2], [3, 2])
     if ('error' in f) throw new Error(f.error.kode)
     const onSelect = vi.fn()
     const P: PointerProps = { ...props().P, v: f.v, onSelect }
@@ -88,7 +88,7 @@ describe('Disker og podier in 3D (K18)', () => {
   it('its height grip dragged up and down snaps to the grid, from the sketch at the press', () => {
     const edits: ((v: typeof pv) => typeof pv)[] = []
     const Q = { ...P, onEdit: (fn: (v: typeof pv) => typeof pv) => edits.push(fn) } as unknown as PointerProps
-    const grip = sceneGrips(pv, calc(pv, grunnlag).built, { objectId: 'p' }).find((g) => g.kind === 'height')!
+    const grip = sceneGrips(pv, calc(pv, current().grunnlag).built, { objectId: 'p' }).find((g) => g.kind === 'height')!
     let y = grip.y
     const h = { onUpright: () => y } as unknown as SceneHits
     const d = startDrag(Q, h, hit(0.52), {} as PointerEvent, grip)
@@ -111,7 +111,7 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
   const id = free.walls.find((w) => !w.id.startsWith('side'))!.id
 
   it('shows the grips of what is chosen at the height of what they move', () => {
-    const g = sceneGrips(free, calc(free, grunnlag).built, { wallId: id })
+    const g = sceneGrips(free, calc(free, current().grunnlag).built, { wallId: id })
     expect(g.map((x) => [x.at, x.y])).toEqual([
       [[3, 1], wallHeight()],
       [[3, 3], wallHeight()],
@@ -123,8 +123,8 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
   })
 
   it('on a raised wall the grips stand on its top as built, not at the wall height', () => {
-    const raised = setWallTop(free, id, 3040, rules)
-    const g = sceneGrips(raised, calc(raised, grunnlag).built, { wallId: id })
+    const raised = setWallTop(free, id, 3040, current().rules)
+    const g = sceneGrips(raised, calc(raised, current().grunnlag).built, { wallId: id })
     expect(g.map((x) => x.y)).toEqual([0, 0, 0, 0].map(() => wallHeight() + 0.5))
   })
 
@@ -132,7 +132,7 @@ describe('grips in 3D (Bjørn 15.11.2026)', () => {
     let after = free
     const P: PointerProps = { v: free, selection: { wallId: id }, onSelect: vi.fn(), onEdit: (fn) => (after = fn(after)), onCheckpoint: vi.fn(), onToast: vi.fn(), motifs: [], fine: false, free: false }
     const floor = (x: number, y: number) => ({ onFloor: () => ({ x, y }) }) as unknown as SceneHits
-    const grip = sceneGrips(free, calc(free, grunnlag).built, { wallId: id })[1]
+    const grip = sceneGrips(free, calc(free, current().grunnlag).built, { wallId: id })[1]
     const d = startDrag(P, floor(3, 3), null, {} as PointerEvent, grip)
     expect(d.kind).toBe('grip')
     moveDrag(P, floor(3, 3.9), d as Exclude<Drag, { kind: 'orbit' }>, { shiftKey: false } as PointerEvent)
@@ -159,7 +159,7 @@ describe('takdrager in 3D (Byggeregel T8)', () => {
 
 
 describe('a free-standing textile wall dragged in 3D, as in the plan (Bjørn 21.11.2026)', () => {
-  const r = addFreeTextile(createVariant('A', { width: 6, depth: 4, type: 'row' }), rules, [1, 2], [3, 2])
+  const r = addFreeTextile(createVariant('A', { width: 6, depth: 4, type: 'row' }), current().rules, [1, 2], [3, 2])
   if ('error' in r) throw new Error(r.error.kode)
   const floor = (x: number, y: number) => ({ onFloor: () => ({ x, y }), toModel: (p: THREE.Vector3) => p, faceOf: () => null }) as unknown as SceneHits
   it('moves it on the floor, 250 with Fin, and a drag selects nothing', () => {
@@ -178,9 +178,9 @@ describe('a textile door chosen in 3D (Byggeregel X21, Bjørn 16.12.2026)', () =
   it('its move grip stands at the top of the opening, under its height grip: a press on the height grip raises it', async () => {
     const { placeTextileDoor } = await import('../../../domain/textile/door')
     const island = createVariant('A', { width: 10, depth: 8, type: 'island' })
-    const r = placeTextileDoor({ ...island, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }, rules, 'f1', [2.5, 2.1], 'metre')
+    const r = placeTextileDoor({ ...island, textiles: [{ id: 'f1', from: [1, 2], to: [5, 2] }] }, current().rules, 'f1', [2.5, 2.1], 'metre')
     if ('error' in r) throw new Error(r.error.kode)
-    const grips = sceneGrips(r.v, calc(r.v, grunnlag).built, { textileDoorId: r.door, face: 'a' })
+    const grips = sceneGrips(r.v, calc(r.v, current().grunnlag).built, { textileDoorId: r.door, face: 'a' })
     const move = grips.find((g) => g.kind !== 'height' && g.on.type === 'door')!
     const height = grips.find((g) => g.kind === 'height')!
     // The door at the standard height: the height grip on its top, the move grip under the header

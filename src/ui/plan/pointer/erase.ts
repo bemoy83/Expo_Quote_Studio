@@ -15,7 +15,7 @@ import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
 import { textileAt, updateTextile } from '../../../domain/textile/inFrame'
 import { tileAt } from '../../../domain/floor/tiles'
 import type { Variant } from '../../../domain/types'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import type { PlanHits } from './hits'
 import { startStroke } from './stroke'
 import type { Drag, DragHandlers, P, PointerCtx } from './types'
@@ -59,10 +59,10 @@ export function eraseTargetAt(v: Variant, hits: PlanHits, standKeys: ReadonlySet
     const h = hits.faceHit(q, 0.3)
     if (h) {
       const tx = textileAt(v, h.w.id, h.s, h.t)
-      const f = foilAt(v, rules, h.w.id, h.s, h.t)
+      const f = foilAt(v, current().rules, h.w.id, h.s, h.t)
       if (f) return { group: 'graphic', id: f.id, erase: (x) => removeFoil(x, f.id) }
       if (tx) {
-        if (tx.motif) return { group: 'graphic', id: `${tx.id}.motif`, erase: (x) => updateTextile(x, rules, tx.id, { motif: null }) }
+        if (tx.motif) return { group: 'graphic', id: `${tx.id}.motif`, erase: (x) => updateTextile(x, current().rules, tx.id, { motif: null }) }
         return { group: 'textile', id: tx.id, erase: (x) => removeTextile(x, tx.id) }
       }
     }

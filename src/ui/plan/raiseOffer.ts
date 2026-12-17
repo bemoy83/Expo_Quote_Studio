@@ -6,7 +6,7 @@ import { calc } from '../../calc/calc'
 import { raiseFor, raiseUnder } from '../../domain/raise'
 import type { Variant } from '../../domain/types'
 import { DEFAULT_STAND_WALLS } from '../../domain/variant'
-import { grunnlag, rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import { mm } from '../format'
 
 export interface RaiseOffer {
@@ -20,11 +20,12 @@ export interface RaiseOffer {
 
 /** The raise that takes textile `id` in, or null when its wall already does (or no raise is high enough). */
 export function useRaiseOffer(v: Variant, id: string): RaiseOffer | null {
+  const { grunnlag, rules } = useGrunnlag()
   return useMemo(() => {
     const top = raiseFor(v, rules, id)
     if (!top) return null
     const sum = (x: Variant) => calc(x, grunnlag, DEFAULT_STAND_WALLS).sum
     const next = raiseUnder(v, rules, id)
     return { label: `Hev veggen til ${mm(top / 1000)}`, title: 'Hever veggen så den tar rammen, og skjuler baksiden mot naboen', next, diff: sum(next) - sum(v) }
-  }, [v, id])
+  }, [v, id, rules, grunnlag])
 }

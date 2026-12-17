@@ -5,8 +5,8 @@ import * as THREE from 'three'
 import type { CalcResult } from '../../../calc/calc'
 import type { Motif, Point, Variant } from '../../../domain/types'
 import type { BuiltModule } from '../../../domain/walls'
-import { wallHeight } from '../../../rules/rules'
-import { rules } from '../../env'
+import { wallHeight, type Rules } from '../../../rules/rules'
+import { current } from '../../grunnlag'
 import type { Layer } from '../../tools'
 
 /** What a mesh stands for. `pick` marks meshes the pointer can hit. */
@@ -65,7 +65,7 @@ export interface BuildContext {
   H: number
   post: number
   feet: number
-  prof: typeof rules.wall.profile
+  prof: Rules['wall']['profile']
   root: THREE.Group
   /** Model point → world, at height y. */
   at: (p: Point, y?: number) => THREE.Vector3
@@ -81,8 +81,8 @@ export interface BuildContext {
 export function buildContext(v: Variant, res: CalcResult, opts: BuildOptions): BuildContext {
   const { width: W, depth: D } = v.stand
   const H = wallHeight()
-  const { post, feet } = rules.wall
-  const prof = rules.wall.profile
+  const { post, feet } = current().rules.wall
+  const prof = current().rules.wall.profile
   const root = new THREE.Group()
   const at = (p: Point, y = 0) => new THREE.Vector3(p[0] - W / 2, y, p[1] - D / 2)
 

@@ -17,7 +17,7 @@ import type { Built } from '../../calc/built'
 import { postOffsets, splitParts, wallLabel, wallParts } from '../../domain/walls'
 import { doorInset, storeyTop } from '../../rules/rules'
 import { BORDER_STRONG } from '../colors'
-import { plateColor, productOf, rules } from '../env'
+import { plateColor, productOf, useGrunnlag } from '../grunnlag'
 import { FaceRails, Opening as OpeningView, Plate, Posts, Raise, ShelfFront } from '../plan/elevation'
 import { footPlatesAt, raiseDrawing } from '../plan/raiseDrawing'
 import { shelfFront } from '../plan/shelfFront'
@@ -29,6 +29,7 @@ import { frame, shelfChains } from '../plan/wallDrawer/elevationMeasure'
 const SIZE = { w: 680, h: 250 }
 
 export function ShelfElevation({ v, built: b, wallId, s, shelves, layout, wired, plated }: { v: Variant; /** What the calc built for `v` (calc/built.ts): the modules and their sections. */ built: Pick<Built, 'mods' | 'sections'>; wallId: string; s: FaceSide; shelves: Shelf[]; layout: CornerLayout; wired: ReadonlySet<string>; plated: ReadonlySet<string> }) {
+  const { rules } = useGrunnlag()
   const w = v.walls.find((x) => x.id === wallId)
   if (!w) return null
   const L = wallLength(w)
@@ -99,6 +100,7 @@ const BOARD_NAME = (k: Exclude<BoardKind, 'standard'>) => {
  * which shelves get a cut board, by height.
  */
 export function CornerNotes({ v, wallId, s, layout }: { v: Variant; wallId: string; s: FaceSide; layout: CornerLayout }) {
+  const { rules } = useGrunnlag()
   const mm = (m: number) => Math.round(m * 1000)
   const co = RECIPES.shelf.corner
   type Notes = { other: string; left: boolean; rails: string[]; boards: Map<Exclude<BoardKind, 'standard'>, number[]> }

@@ -11,7 +11,7 @@ import type { ModuleSection } from '../../../calc/built'
 import { RECIPES } from '../../../foga/recipes'
 import { cutInto } from '../../../foga/section'
 import { railDepth } from '../../../foga/profiles'
-import { plateColor, productOf, rules } from '../../env'
+import { current, plateColor, productOf } from '../../grunnlag'
 import { profile, shared, unitProfile } from './profiles'
 import { ALU, ALU_FINISH, CHROME, CURTAIN, INK, LOCK, selectGlow, type BuildContext, type Tag } from './context'
 
@@ -27,7 +27,7 @@ export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag, section:
   const o = m.opening!
   const w = v.walls.find((x) => x.id === o.wallId)
   if (!w) return
-  const lv = doorLevels(rules)
+  const lv = doorLevels(current().rules)
   // Local frame of the opening: x along the wall, z its left normal, origin on the floor at the module centre
   const [wx, wy] = wallDirection(w)
   const g = new THREE.Group()
@@ -39,7 +39,7 @@ export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag, section:
   // Door or curtain as the calc counts it (calc/built.ts): a product the catalog does not know is a door
   if (section.curtain) {
     // Curtain: a folded sheet from the glider in the header's bottom rail down to just above the floor
-    const h = rules.wall.feet + section.header!.rails[0].y0 / 1000 - CURTAIN_PLAY
+    const h = current().rules.wall.feet + section.header!.rails[0].y0 / 1000 - CURTAIN_PLAY
     // As wide as its module as built (a curtain in a shorter module is shorter)
     const geo = new THREE.PlaneGeometry(m.cc - post - CURTAIN_PLAY, h, 24, 1)
     const pos = geo.attributes.position
@@ -53,9 +53,9 @@ export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag, section:
 
   const glow = selectGlow(sel.openingId === o.id)
   const alu = mat('openings', ALU, { ...ALU_FINISH, ...glow })
-  const W = rules.door.swing
+  const W = current().rules.door.swing
   const H = lv.top - lv.leaf
-  const { leaf: win, frame: FACE } = doorWindows(rules)
+  const { leaf: win, frame: FACE } = doorWindows(current().rules)
   const piece = (len: number, x: number, y: number, upright: boolean) => {
     const mesh = new THREE.Mesh(unitProfile(profile(RECIPES.door.frame)), alu)
     mesh.scale.x = len

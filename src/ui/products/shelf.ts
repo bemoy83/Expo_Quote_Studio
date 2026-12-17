@@ -1,11 +1,11 @@
 // Hyller: hylle 6311 in a wall felt (H1–H13).
-import { artnrName, catalog } from '../env'
+import { artnrName, current } from '../grunnlag'
 import { unitPrice } from './parts'
 import { hint, type PenProduct } from './types'
 
 export const shelf: PenProduct<{ kind: 'shelf' }> = {
   tool: 'fitting',
-  name: () => ({ name: artnrName(catalog.system.shelf), meta: unitPrice(catalog.system.shelf) }),
+  name: () => ({ name: artnrName(current().catalog.system.shelf), meta: unitPrice(current().catalog.system.shelf) }),
   hint: () =>
     hint(
       'Klikk et veggfelt for hylle · dra langs veggen for flere',

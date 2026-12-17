@@ -8,7 +8,7 @@ import { turnGroup } from '../../domain/groupGrips'
 import type { Variant } from '../../domain/types'
 import { canMoveWall } from '../../domain/edit'
 import type { PlanSelection } from './selection'
-import { place, rules } from '../env'
+import { current } from '../grunnlag'
 import { feilTekst } from '../feilTekster'
 
 interface Turn {
@@ -18,7 +18,7 @@ interface Turn {
 }
 
 export function turnObject(p: Turn, id: string) {
-  const next = rotateObject(p.v, place, id)
+  const next = rotateObject(p.v, current().place, id)
   if (!next) return p.onToast('Ikke plass til å rotere møbelet her')
   p.onEdit(() => next)
 }
@@ -32,11 +32,11 @@ export function turnPart(p: Turn, part: Part, loose = false) {
   const what = part.kind === 'wall' ? 'Veggen' : 'Tekstilveggen'
   if (g.anchored) return p.onToast(`${what} er koblet til en vegg som står fast · Løsne den først`)
   if (part.kind === 'textile' && groupSize(g) < 2) {
-    const r = rotateFreeTextile(p.v, rules, part.id)
+    const r = rotateFreeTextile(p.v, current().rules, part.id)
     if ('error' in r) return p.onToast(feilTekst(r.error))
     return p.onEdit(() => r.v)
   }
-  const next = turnGroup(p.v, rules, g, 1)
+  const next = turnGroup(p.v, current().rules, g, 1)
   if (!next) return p.onToast('Ikke plass til å rotere her')
   p.onEdit(() => next)
 }
@@ -48,7 +48,7 @@ export function turnTextileDoor(p: Turn, id: string) {
   if (!d) return
   const run = d.jambs[0]?.run
   if (run) return turnPart(p, { kind: 'textile', id: run.id })
-  const next = turnFreeDoor(p.v, rules, id, 1)
+  const next = turnFreeDoor(p.v, current().rules, id, 1)
   if (!next) return p.onToast('Ikke plass til å rotere døren her')
   p.onEdit(() => next)
 }

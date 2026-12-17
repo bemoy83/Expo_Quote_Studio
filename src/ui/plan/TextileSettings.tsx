@@ -10,7 +10,7 @@ import { Button, Dim, Section } from '../controls'
 import { signed } from '../format'
 import { useRaiseOffer } from './raiseOffer'
 import { ArrowUpToLine } from 'lucide-react'
-import { rules } from '../env'
+import { useGrunnlag } from '../grunnlag'
 import { FabricSection } from './drawerParts'
 
 export function TextileSettings(p: {
@@ -26,6 +26,7 @@ export function TextileSettings(p: {
   onUpload: (f: File) => void
   onToast: (text: string) => void
 }) {
+  const { rules } = useGrunnlag()
   const { v, id, face } = p
   // Byggeregel X15: a frame over its wall's top offers to raise the wall, beside the height that put it there
   const raise = useRaiseOffer(v, id)

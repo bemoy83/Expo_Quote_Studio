@@ -5,7 +5,7 @@ import type { DoorPose } from '../../../domain/doorPose'
 import { openingPose } from '../../../domain/doors'
 import { isStandWall, type BuiltModule } from '../../../domain/walls'
 import { INK } from '../../colors'
-import { plateColor, productOf, rules } from '../../env'
+import { current, plateColor, productOf } from '../../grunnlag'
 import type { Layer } from '../../tools'
 import type { PlanSelection } from '../selection'
 import { HALO, HALO_OPACITY, haloWidth, headerCore, headerWidth, wallCore, wallWidth } from '../planStyle'
@@ -60,7 +60,7 @@ export function wallParts({ v, mods }: PlanState, { gone, hatch, sc }: LayerCtx,
             el: (
               <g>
                 <g opacity={g ? GONE : undefined}>
-                  <OpeningMark pose={openingPose(v.stand, w, m.opening!, rules)} m={m} selected={selection.wallId === m.wallId || selection.openingId === m.opening!.id} />
+                  <OpeningMark pose={openingPose(v.stand, w, m.opening!, current().rules)} m={m} selected={selection.wallId === m.wallId || selection.openingId === m.opening!.id} />
                 </g>
                 {g && <Seg a={m.a} b={m.b} stroke={hatch} strokeWidth={ww} />}
               </g>

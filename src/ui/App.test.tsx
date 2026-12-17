@@ -4,6 +4,9 @@ import { VERSION } from '../persistence/file'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { EXAMPLE_BASIS } from '../cost/basis'
+import { basisFields, withValues } from '../cost/fields'
+import { setCostBasis } from './grunnlag'
 import ROM from '../test/fixtures/03-rom.json?raw'
 
 const fileInput = (c: HTMLElement) => c.querySelector('input[type=file]') as HTMLInputElement
@@ -13,13 +16,33 @@ const open = async (c: HTMLElement, name: string, text: string) => {
   })
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  setCostBasis(null)
+})
 
 describe('App', () => {
   it('draws the sketch and the kalkyle', () => {
     render(<App />)
     expect(screen.getByText('Kalkyle')).toBeTruthy()
     expect(screen.getAllByText(/Standskisse/).length).toBeGreaterThan(0)
+  })
+
+  it('a new kostgrunnlag redraws the kalkyle with the new numbers (the store, ui/grunnlag.ts)', () => {
+    const { container } = render(<App />)
+    const dg = () => container.querySelector('.calc .dg')!.textContent
+    const before = dg()
+    const f = basisFields(EXAMPLE_BASIS).find((x) => x.path === 'parametere.labour.baseRate')!
+    const r = withValues(EXAMPLE_BASIS, [{ field: f, value: f.value * 1.5 }], { version: 'test', date: EXAMPLE_BASIS.date })
+    if (!r.ok) throw new Error(r.error)
+    act(() => {
+      setCostBasis(r.basis)
+    })
+    expect(dg()).not.toBe(before)
+    act(() => {
+      setCostBasis(null)
+    })
+    expect(dg()).toBe(before)
   })
 
   it('opens a sketch file and says so in the toast', async () => {

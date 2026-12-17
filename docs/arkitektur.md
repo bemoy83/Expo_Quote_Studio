@@ -142,4 +142,8 @@ grunnlag, standvegg-vilkår og variant i `WeakMap`-er, så et nytt grunnlag aldr
 grunnlaget tilbudet sist ble lagret med (`Project.grunnlag`), og når den åpnes med andre regler eller en annen produktliste
 (samme kostgrunnlag), sier appen fra.
 
-Ikke flyttet ennå: mange filer leser fortsatt navnene i `ui/env.ts`, som følger lageret (PR 10b fjerner den).
+En komponent leser grunnlaget med `useGrunnlag()` og har det med i avhengighetene til `useMemo` og `useCallback`, så den
+regner på nytt ved bytte. Kode som kjører på en hendelse eller i en beregning (pekere, redigeringer, oppslag som
+`productOf` og `artnrName`), leser `current()` når den kjører. `ui/env.ts`, som holdt reglene, katalogen og prisene som
+navn andre filer leste og som endret seg, er borte; `src/test/imports.test.ts` feiler om fila kommer tilbake eller en fil
+eksporterer en `let`.

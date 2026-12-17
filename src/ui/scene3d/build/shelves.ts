@@ -13,7 +13,7 @@ import type { Point } from '../../../domain/types'
 import { RECIPES } from '../../../foga/recipes'
 import { flangeTop, profileSize } from '../../../foga/profiles'
 import { wallHeight } from '../../../rules/rules'
-import { rules } from '../../env'
+import { current } from '../../grunnlag'
 import { ALU, ALU_FINISH, selectGlow, type BuildContext, type Tag } from './context'
 import { profile, unitProfile } from './profiles'
 
@@ -30,14 +30,14 @@ const GRIP = 0.1
 export function buildShelves(c: BuildContext) {
   const { v, mat, along, add, at, sel } = c
   const r = RECIPES.shelf
-  const { thickness: t, depth } = rules.shelf.board
+  const { thickness: t, depth } = current().rules.shelf.board
   const out = r.bracket / 1000
-  const face = rules.wall.post / 2
+  const face = current().rules.wall.post / 2
   // The board's inner edge on the rails' face, into the posts' inner corner (Bjørn 8.11.2026)
-  const inner = rules.wall.profile.thickness / 2
+  const inner = current().rules.wall.profile.thickness / 2
   // The chosen shelf glows with its row, or alone with shelfOnly
   const chosen = new Set(chosenShelves(v, sel))
-  const layout = cornerLayout(v, rules)
+  const layout = cornerLayout(v, current().rules)
   // The shelves as built (calc/built.ts): only those on a module their wall has
   for (const f of c.res.built.shelves) {
     const w = v.walls.find((x) => x.id === f.wallId)
@@ -45,7 +45,7 @@ export function buildShelves(c: BuildContext) {
     const s = sideOf(v, f)
     const on = chosen.has(f.id)
     const tag: Tag = { layer: 'objects', pick: { wallId: w.id, shelfId: f.id } }
-    const span = shelfSpan(v, rules, f, layout)
+    const span = shelfSpan(v, current().rules, f, layout)
     const [a, b] = [pointAlong(w, span.a), pointAlong(w, span.b)]
     const len = span.b - span.a
     // A narrow corner board keeps its front edge where every board has it (H12)
@@ -84,7 +84,7 @@ export function buildShelves(c: BuildContext) {
   // Corner rails (H12): 01 on the rails' face, channel out, from the wall's top down by its length, the krok not drawn
   const co = r.corner
   const top = wallHeight()
-  const back = face - rules.wall.profile.thickness / 2
+  const back = face - current().rules.wall.profile.thickness / 2
   for (const rail of layout.rails) {
     const w = v.walls.find((x) => x.id === rail.felt.wallId)
     if (!w) continue

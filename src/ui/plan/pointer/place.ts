@@ -7,7 +7,7 @@ import { addObject } from '../../../domain/objects'
 import { faceOfPoint, freeTextileAt } from '../../../domain/textile/free'
 import { textileAt } from '../../../domain/textile/inFrame'
 import { inSwingArea } from '../../../domain/doorPose'
-import { place, rules } from '../../env'
+import { current } from '../../grunnlag'
 import { placedBy } from '../../tools'
 import { decorClick } from './decor'
 import { objectClick } from './object'
@@ -39,7 +39,7 @@ export function placeKey(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'> & { fine?: 
   // Furniture follows the pointer while pressed: the same as long as it stays on the stand and has a spot
   if (!hits.onStand(q)) return 'off'
   const pen = placedBy(brush)
-  return pen && addObject(v, place, pen.product, q.x, q.y) ? 'spot' : 'none'
+  return pen && addObject(v, current().place, pen.product, q.x, q.y) ? 'spot' : 'none'
 }
 
 export function startPlace(c: PointerCtx, what: PlaceWhat, q: P): Drag {
@@ -53,7 +53,7 @@ export function startPlace(c: PointerCtx, what: PlaceWhat, q: P): Drag {
 function pressedTextileDoor(c: PointerCtx, q: P, fine: boolean): Extract<Drag, { kind: 'place' }>['tdoor'] {
   const run = textileDoorRun(c, q, textileStepOf(fine, c.free))
   if (!run) return undefined
-  const r = placeTextileDoor(c.v, rules, run.id, [q.x, q.y], textileStepOf(fine, c.free))
+  const r = placeTextileDoor(c.v, current().rules, run.id, [q.x, q.y], textileStepOf(fine, c.free))
   return 'error' in r ? undefined : { id: run.id, at: q, a: r.a, b: r.b }
 }
 
@@ -64,7 +64,7 @@ function pressedTextileDoor(c: PointerCtx, q: P, fine: boolean): Extract<Drag, {
 export function placeHolds(c: Pick<PointerCtx, 'v' | 'hits' | 'brush'>, d: Extract<Drag, { kind: 'place' }>, q: P): boolean {
   // A door, Flex or textile: while the pointer is where its leaf can swing (the shared door block, doorPose.ts)
   const opening = d.door && d.module ? d.module : d.tdoor
-  if (opening) return inSwingArea(opening.a, opening.b, q, rules.door.swing)
+  if (opening) return inSwingArea(opening.a, opening.b, q, current().rules.door.swing)
   return placeKey({ ...c, fine: d.fine }, d.what, q) === d.key
 }
 

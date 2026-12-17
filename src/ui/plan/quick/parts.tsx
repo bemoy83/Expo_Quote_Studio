@@ -8,7 +8,7 @@ import type { Swatch } from '../swatches'
 import { MOTIFS } from './limits'
 import { quickHeights } from '../../../domain/textile/limits'
 import { wallHeight } from '../../../rules/rules'
-import { rules } from '../../env'
+import { useGrunnlag } from '../../grunnlag'
 
 export function QName({ name, meta }: { name: string; meta?: string }) {
   return (
@@ -143,6 +143,7 @@ export function TextileSteps({ what }: { what: 'draw' | 'drag' | 'door' | 'room'
 /** Byggeregler X14, X18: the standard heights of a textile wall as quick picks on the textile pen (2540 … 4540, from
  *  the rules), the one `value` (m; none = the full frame) chosen. */
 export function TextileHeights({ value, onPick }: { value: number | undefined; onPick: (height: number | undefined) => void }) {
+  const { rules } = useGrunnlag()
   const full = wallHeight()
   const now = value ?? full
   return (

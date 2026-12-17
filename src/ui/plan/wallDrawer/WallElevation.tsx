@@ -20,7 +20,7 @@ import { postOffsets, splitParts, type BuiltModule, type WallPart } from '../../
 import { doorInset } from '../../../rules/rules'
 import { BORDER_STRONG, INK, INK_FAINT, SUNKEN } from '../../colors'
 import { applyDrop, decorDrag, dropSpot, endDecorDrag, type DropSpot, type FaceTarget } from '../../dnd'
-import { plateColor, productOf, rules } from '../../env'
+import { plateColor, productOf, useGrunnlag } from '../../grunnlag'
 import { fmt } from '../../format'
 import { findMotif } from '../../motifs'
 import { Handles, Print } from '../drawerParts'
@@ -105,6 +105,7 @@ interface Props {
 }
 
 export function WallElevation(p: Props) {
+  const { rules } = useGrunnlag()
   const { v, w, s, L, H, mods, tex, pieceOf, foils, shelves, rooms, T, F, O, motifs, label, painting, printing, tool, paintAt, doorModules, ratioOf, select, selectDoor } = p
   const svg = useRef<SVGSVGElement>(null)
   const [spot, setSpot] = useState<DropSpot | null>(null)
@@ -121,7 +122,7 @@ export function WallElevation(p: Props) {
   const postsAt = postOffsets(w, p.parts)
   const z = (h: number) => H - h
   // Corner shelves: their boards, brackets and the 01 rails on this face (Byggeregler H10–H12)
-  const layout = useMemo(() => cornerLayout(v, rules), [v])
+  const layout = useMemo(() => cornerLayout(v, rules), [v, rules])
   const drag = useDecorDrag({ svg, s, select, ratioOf, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
   const shelfDrag = useShelfDrag({ svg, s, select, onEdit: p.onEdit, onCheckpoint: p.onCheckpoint })
   const { grips, heightGrip } = useElevationGrips({ v, px: (n) => sizePx(sc, n), onEdit: p.onEdit, onToast: p.onToast })

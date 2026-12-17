@@ -11,7 +11,7 @@ import { CELL } from '../../domain/grid'
 import type { FloorTile, Variant } from '../../domain/types'
 import { jointColor } from '../colors'
 import { Button, Dim } from '../controls'
-import { idx, pricing } from '../env'
+import { current, useGrunnlag } from '../grunnlag'
 import { fmt, kr } from '../format'
 import { type PlanSelection } from './selection'
 import { DrawerHead } from './drawerParts'
@@ -26,10 +26,10 @@ interface Props {
   onClose: () => void
 }
 
-const nameOf = (a: string) => idx.byArtnr.get(a)?.variant.name.toLowerCase() ?? a
-const colorOf = (a: string) => idx.byArtnr.get(a)?.variant.color
-const rollOf = (a: string) => idx.byArtnr.get(a)?.product.roll ?? 2
-const wasteText = (m2: number) => (m2 > 0.005 ? `svinn ${fmt(m2, 1)} m² · ${kr(wasteKr(m2, pricing.carpet))} kr` : 'uten svinn')
+const nameOf = (a: string) => current().idx.byArtnr.get(a)?.variant.name.toLowerCase() ?? a
+const colorOf = (a: string) => current().idx.byArtnr.get(a)?.variant.color
+const rollOf = (a: string) => current().idx.byArtnr.get(a)?.product.roll ?? 2
+const wasteText = (m2: number) => (m2 > 0.005 ? `svinn ${fmt(m2, 1)} m² · ${kr(wasteKr(m2, current().pricing.carpet))} kr` : 'uten svinn')
 
 export function CarpetDrawer(p: Props) {
   if (p.selection.fill) return <FillDrawer {...p} fill={p.selection.fill} />
@@ -38,6 +38,7 @@ export function CarpetDrawer(p: Props) {
 }
 
 function FillDrawer({ v, fill, onEdit, onClose }: Props & { fill: string }) {
+  const { pricing } = useGrunnlag()
   const own = fillTilesOf(v, fill)
   if (!own.length) return null
   const product = own[0].product
