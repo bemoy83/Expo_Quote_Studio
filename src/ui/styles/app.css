@@ -3692,3 +3692,25 @@ select.cin {
 .wo-podium > .wd-view {
   flex: 1;
 }
+
+/* Stored data not read or not kept (ui/shell/StorageNotice.tsx): stays over the page until acted on */
+.storage-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 12px 0;
+  padding: 10px 12px;
+  border-radius: var(--r-track);
+  background: rgb(var(--surface));
+  box-shadow: var(--pop);
+  font: var(--type-label);
+}
+.storage-notice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.storage-notice-row > span {
+  flex: 1 1 240px;
+}

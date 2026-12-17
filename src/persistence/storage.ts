@@ -1,4 +1,6 @@
 // All localStorage access goes through here. One key per kind of data.
+// Nothing stored is lost unseen: text that cannot be read is kept under `<key>.reserve` before anything can write over
+// it (`readKept`), and the app shows it until it is downloaded or thrown away (ui/shell/StorageNotice.tsx).
 import { parseBasis, serializeBasis, type CostBasis } from '../cost/basis';
 import { parse, serialize, type Sketch } from './file';
 
@@ -23,6 +25,8 @@ function read(key: string): string | null {
 }
 
 function write(key: string, value: string): boolean {
+  // Text that could not be read nor kept aside is still only in this key: nothing writes over it until it is handled
+  if (held.has(key)) return false;
   try {
     localStorage.setItem(key, value);
     return true;
@@ -39,13 +43,66 @@ function remove(key: string) {
   }
 }
 
-export function loadSketch(): Sketch | null {
-  const text = read(KEYS.sketch);
-  if (!text) return null;
-  const res = parse(text);
-  return res.ok ? res.sketch : null;
+/** Stored text that could not be read: which key, why, and the text itself (in its reserve, or only here when the
+ *  browser would not keep a copy: then its key is held, nothing writes over it). */
+export interface Unread {
+  key: string;
+  error: string;
+  text: string;
 }
 
+export type Reading<T> = { ok: true; value: T } | { ok: false; error: string };
+
+const RESERVE = '.reserve';
+const reserveOf = (key: string) => key + RESERVE;
+/** Unread text this page found, by key. */
+const unread = new Map<string, Unread>();
+/** Keys whose unread text is only in the key itself: never written until the text is handled. */
+const held = new Set<string>();
+
+/**
+ * What is stored under `key`, read by `parse`; null when nothing is stored or it cannot be read. Text that cannot be
+ * read is kept under `<key>.reserve` first. A reserve already there is never written over: the key is then held, as
+ * when the browser would not keep the copy, so the text stays in the key until it is handled (`discardUnread`).
+ */
+export function readKept<T>(key: string, parse: (text: string) => Reading<T>): T | null {
+  const text = read(key);
+  if (!text) return null;
+  const res = parse(text);
+  if (res.ok) return res.value;
+  const kept = read(reserveOf(key));
+  const copied = kept === text || (kept === null && write(reserveOf(key), text));
+  if (!copied) held.add(key);
+  unread.set(key, { key, error: res.error, text });
+  return null;
+}
+
+/** Stored text that could not be read, from this page or kept from an earlier one, oldest key first. */
+export function unreadStored(): Unread[] {
+  const out = new Map(unread);
+  for (const key of Object.values(KEYS)) {
+    const text = read(reserveOf(key));
+    if (text !== null && !out.has(key)) out.set(key, { key, error: 'Kunne ikke leses', text });
+  }
+  return [...out.values()];
+}
+
+/** The unread text of `key` is handled (downloaded and thrown away): its reserve goes, and the key is written again. */
+export function discardUnread(key: string) {
+  unread.delete(key);
+  remove(reserveOf(key));
+  held.delete(key);
+}
+
+/** The sketch stored in this browser, or null when there is none or it cannot be read (then kept, see readKept). */
+export function loadSketch(): Sketch | null {
+  return readKept(KEYS.sketch, (text) => {
+    const res = parse(text);
+    return res.ok ? { ok: true, value: res.sketch } : res;
+  });
+}
+
+/** Keep the sketch in this browser. False when it was not kept: storage full or blocked, or the stored text is held. */
 export const saveSketch = (s: Sketch) => write(KEYS.sketch, serialize(s));
 
 export function loadJson<T>(key: string, fallback: T): T {
@@ -56,6 +113,20 @@ export function loadJson<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+/** JSON stored under `key` that `ok` accepts, else `fallback`; text that is not JSON or not accepted is kept (readKept). */
+export function loadJsonKept<T>(key: string, fallback: T, ok: (x: unknown) => x is T): T {
+  const value = readKept<T>(key, (text) => {
+    let x: unknown;
+    try {
+      x = JSON.parse(text);
+    } catch {
+      return { ok: false, error: 'Ikke gyldig JSON' };
+    }
+    return ok(x) ? { ok: true, value: x } : { ok: false, error: 'Ukjent format eller versjon' };
+  });
+  return value ?? fallback;
 }
 
 export const saveJson = (key: string, value: unknown) => write(key, JSON.stringify(value));

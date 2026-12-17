@@ -1,0 +1,123 @@
+// Stored data is never lost unseen (persistence/storage.ts, readKept): text that cannot be read is kept aside, an older
+// reserve is never written over, and a key whose text could not be kept is not written until it is handled.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { newSketch, serialize } from './file';
+
+/** A localStorage that keeps strings in a map, and can be told to refuse writes (full or blocked). */
+function fakeStorage() {
+  const m = new Map<string, string>();
+  const s = {
+    full: false,
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (s.full) throw new Error('QuotaExceededError');
+      m.set(k, v);
+    },
+    removeItem: (k: string) => void m.delete(k),
+    map: m,
+  };
+  return s;
+}
+
+let store: ReturnType<typeof fakeStorage>;
+/** storage.ts as a fresh page load sees it (its memory of unread keys starts empty). */
+const load = async () => {
+  vi.resetModules();
+  return import('./storage');
+};
+
+beforeEach(() => {
+  store = fakeStorage();
+  vi.stubGlobal('localStorage', store);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const SKETCH = 'expo-quote-studio.sketch';
+const CATALOG = 'expo-quote-studio.catalog';
+
+describe('stored sketch that cannot be read', () => {
+  it('a readable sketch opens and nothing is reported', async () => {
+    store.map.set(SKETCH, serialize(newSketch()));
+    const s = await load();
+    expect(s.loadSketch()).not.toBeNull();
+    expect(s.unreadStored()).toEqual([]);
+  });
+  it('broken text is kept as reserve and reported; saving afterwards does not lose it', async () => {
+    store.map.set(SKETCH, '{ ikke json');
+    const s = await load();
+    expect(s.loadSketch()).toBeNull();
+    expect(store.map.get(SKETCH + '.reserve')).toBe('{ ikke json');
+    expect(s.unreadStored()).toMatchObject([{ key: SKETCH, text: '{ ikke json' }]);
+    // The app starts on the example and saves it: the stored text may go, the reserve stays
+    expect(s.saveSketch(newSketch())).toBe(true);
+    expect(store.map.get(SKETCH + '.reserve')).toBe('{ ikke json');
+  });
+  it('a sketch from a version that no longer opens is kept with its reason', async () => {
+    store.map.set(SKETCH, JSON.stringify({ ...JSON.parse(serialize(newSketch())), versjon: 8 }));
+    const s = await load();
+    expect(s.loadSketch()).toBeNull();
+    expect(s.unreadStored()[0].error).toMatch(/eldre versjon \(8\)/);
+  });
+  it('the reserve is shown on the next page load too, until it is thrown away', async () => {
+    store.map.set(SKETCH, '{ ikke json');
+    (await load()).loadSketch();
+    store.map.set(SKETCH, serialize(newSketch()));
+    const s = await load();
+    expect(s.loadSketch()).not.toBeNull();
+    expect(s.unreadStored()).toMatchObject([{ key: SKETCH, text: '{ ikke json' }]);
+    s.discardUnread(SKETCH);
+    expect(s.unreadStored()).toEqual([]);
+    expect(store.map.has(SKETCH + '.reserve')).toBe(false);
+  });
+  it('an older reserve is never written over: the new text stays in its key, held, until handled', async () => {
+    store.map.set(SKETCH + '.reserve', 'eldre');
+    store.map.set(SKETCH, 'nyere');
+    const s = await load();
+    expect(s.loadSketch()).toBeNull();
+    expect(store.map.get(SKETCH + '.reserve')).toBe('eldre');
+    expect(s.saveSketch(newSketch())).toBe(false);
+    expect(store.map.get(SKETCH)).toBe('nyere');
+    expect(s.unreadStored()).toMatchObject([{ key: SKETCH, text: 'nyere' }]);
+    s.discardUnread(SKETCH);
+    expect(s.saveSketch(newSketch())).toBe(true);
+  });
+  it('when the browser will not keep the copy, the key is held and not written over', async () => {
+    store.map.set(SKETCH, '{ ikke json');
+    store.full = true;
+    const s = await load();
+    expect(s.loadSketch()).toBeNull();
+    store.full = false;
+    expect(s.saveSketch(newSketch())).toBe(false);
+    expect(store.map.get(SKETCH)).toBe('{ ikke json');
+    expect(s.unreadStored()).toMatchObject([{ key: SKETCH, text: '{ ikke json' }]);
+  });
+  it('a full browser makes saveSketch false (the banner offers the file)', async () => {
+    const s = await load();
+    store.full = true;
+    expect(s.saveSketch(newSketch())).toBe(false);
+  });
+});
+
+describe('other kept keys', () => {
+  const isEdits = (x: unknown): x is { version: 1 } => (x as { version?: number } | null)?.version === 1;
+  it('product changes of an unknown version are kept as reserve, and the default used', async () => {
+    store.map.set(CATALOG, JSON.stringify({ version: 2, variants: {}, added: [] }));
+    const s = await load();
+    expect(s.loadJsonKept(CATALOG, null, isEdits)).toBeNull();
+    expect(store.map.get(CATALOG + '.reserve')).toContain('"version":2');
+    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: 'Ukjent format eller versjon' });
+  });
+  it('text that is not JSON is kept as reserve', async () => {
+    store.map.set(CATALOG, 'ødelagt');
+    const s = await load();
+    expect(s.loadJsonKept(CATALOG, null, isEdits)).toBeNull();
+    expect(s.unreadStored()[0]).toMatchObject({ key: CATALOG, error: 'Ikke gyldig JSON', text: 'ødelagt' });
+  });
+  it('accepted JSON reads as before, and nothing stored is no problem', async () => {
+    store.map.set(CATALOG, JSON.stringify({ version: 1 }));
+    const s = await load();
+    expect(s.loadJsonKept(CATALOG, null, isEdits)).toEqual({ version: 1 });
+    expect(s.loadJsonKept('expo-quote-studio.inframe', {}, (x): x is object => typeof x === 'object')).toEqual({});
+    expect(s.unreadStored()).toEqual([]);
+  });
+});

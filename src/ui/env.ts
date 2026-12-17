@@ -17,18 +17,21 @@ import { readHistory, withEntry, type HistoryEntry } from '../cost/history'
 import { soldAs } from '../domain/podiumStock'
 import type { PlacedObject, Point, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
-import { KEYS, loadCostBasis, loadJson, saveCostBasis, saveJson } from '../persistence/storage'
+import { KEYS, loadCostBasis, loadJson, loadJsonKept, saveCostBasis, saveJson } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
 import { counterTextiles } from '../domain/textile/mounts'
 
-const loadEdits = (): CatalogEdits => {
-  const e = loadJson<CatalogEdits>(KEYS.catalog, NO_EDITS)
-  return e?.version === 1 && e.variants && Array.isArray(e.added) ? e : NO_EDITS
-}
+/** The product changes kept in this browser; ones that cannot be read are kept aside, not written over (readKept). */
+const loadEdits = (): CatalogEdits =>
+  loadJsonKept<CatalogEdits>(KEYS.catalog, NO_EDITS, (e): e is CatalogEdits => {
+    const x = e as Partial<CatalogEdits> | null
+    return x?.version === 1 && !!x.variants && Array.isArray(x.added)
+  })
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const withInFrame = (p: Partial<InFrameParams>): Rules => ({ ...RULES, textile: { ...RULES.textile, inFrame: { ...RULES.textile.inFrame, ...p } } })
 
 export let edits: CatalogEdits = loadEdits()
-export let rules: Rules = withInFrame(ownInFrame(loadJson<Partial<InFrameParams>>(KEYS.inFrame, {})))
+export let rules: Rules = withInFrame(ownInFrame(loadJsonKept<Partial<InFrameParams>>(KEYS.inFrame, {}, isRecord)))
 export let catalog = applyEdits(DEFAULT_CATALOG, edits)
 export let idx = indexCatalog(catalog)
 export let place = withPosts(placeContext(rules, catalog))

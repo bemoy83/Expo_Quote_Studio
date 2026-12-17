@@ -42,6 +42,7 @@ import { ToolDock } from './plan/ToolDock'
 import { usePriceChange } from './plan/usePriceChange'
 import { QuotePage } from './quote/QuotePage'
 import { SketchBand, type Layout } from './shell/SketchBand'
+import { StorageNotice } from './shell/StorageNotice'
 import { TopNav, type Page } from './shell/TopNav'
 import type { Highlight, PenTool } from './tools'
 import { useCloseRooms } from './useCloseRooms'
@@ -121,8 +122,10 @@ export default function App() {
   const [toast, showToast] = useToast()
   const fileInput = useRef<HTMLInputElement>(null)
 
+  /** The sketch was not kept in this browser at the last save: the banner offers it as a file (StorageNotice). */
+  const [unsaved, setUnsaved] = useState(false)
   useEffect(() => {
-    const t = window.setTimeout(() => saveSketch(sketch), 300)
+    const t = window.setTimeout(() => setUnsaved(!saveSketch(sketch)), 300)
     return () => window.clearTimeout(t)
   }, [sketch])
 
@@ -304,6 +307,7 @@ export default function App() {
             e.target.value = ''
           }}
         />
+        <StorageNotice unsaved={unsaved} onSaveFile={saveFile} />
         {page === 'skisse' ? (
           <>
             <SketchBand
