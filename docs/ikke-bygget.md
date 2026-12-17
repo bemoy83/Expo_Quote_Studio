@@ -95,6 +95,15 @@ Sist gått gjennom mot `main` 8.12.2026.
 
 - **T19, V18** Hevede takdragere på hevet vegg (Bjørn 27.11.2026: senere).
 - **F2** Enveis fotplater, om det trengs.
+- **Varsel over 4 m.** Hos tyske messer er alt over 4 m en spesialkonstruksjon som må godkjennes og beregnes av statiker
+  (Messe Frankfurt, Messe Stuttgart). Appen tillater tekstil opp til 5040 og hevet vegg uten å si fra (Bjørn 17.12.2026:
+  ikke blokkerende, følges opp senere).
+- **S3, S5 mot sidelast.** Støttereglene sammenligner støtter med hverandre (et hjørne holder like godt som en
+  fotplate), ikke mot en last. Tyske messer krever at alt som kan velte tåler 0,125 kN/m² sidelast opp til 4 m og
+  0,063 over (Messe Stuttgart 5.1, Messe Friedrichshafen 4.1). Med antatt 10 kg/m² holder fotplaten (arm 250 mm) bare
+  om lag en sjettedel av det. Trenger ekte vekt per m² for en Flex-modul og vekten av fotplate 750 fra Foga før reglene
+  kan regnes mot lasten. 3 m-avstanden (S3) og 1,5 m per støtte (S5) beholdes til da; de stemmer med messenes krav om
+  støttevegger fra om lag 3 m (Bjørn 17.12.2026).
 
 ## Plassholdere som venter på ekte tall
 
