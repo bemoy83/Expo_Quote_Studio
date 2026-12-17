@@ -257,7 +257,17 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 3.11.2026 · kode `src/calc/supports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S5 Hva som holder.** Et hjørne, en T eller et kryss med en annen systemvegg (et rom holder veggene det står
   inntil), og en stolpe under en takdrager. En takdrager over en lav vegg holder ikke dens stolper (V23).
-  *Bjørn 1.11.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
+  Et hjørne eller en T holder bare når den hindrer veggen i å tippe begge veier, like godt som fotplaten den står i
+  stedet for (Bjørn 17.12.2026: det handler om tyngdepunkt). Fotplaten stikker 250 mm ut på hver side av senter (halve
+  750 på tvers), og veggen den bærer tipper om den kanten. Hver vegg som går ut fra stolpen (et ben) er en fot mot sin
+  side når den er minst like lang som det. Mot den andre siden holder bare benenes vekt igjen: summen over modulene av
+  høyde × lengde × avstand fra stolpen må være minst den holdte veggens høyde × 1,5 m × 0,25 m. 1,5 m er den delen av
+  veggen én støtte ved enden bærer (halve 3 m i S3), og aldri mer enn veggen rekker ut fra stolpen. Vekten regnes som
+  høyde × lengde, lik for systemvegg, lav vegg og gjerde (et gjerde er en systemvegg i praksis). Et ben som er holdt i
+  den andre enden (hjørne, T, takdrager) holder begge veier. Mot en 2540-vegg holder et ben på 1 m i standardhøyde,
+  1 m lav vegg 2040 og 1,5 m lav vegg 1090; ben på 250 og 500 holder ikke, et kryss holder alltid. Vaierne (S9)
+  regner fortsatt hvert hjørne og hver T som støtte (Bjørn 16.12.2026).
+  *Bjørn 1.11.2026, 17.12.2026 · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S6 Fire låste sider.** Med takdrager på får en strekning som er holdt i begge ender, og der endene henger sammen
   rundt en annen vei med vegger og takdragere (en lukket firkant), ingen plater. Det gjelder også vegger og dragere
   utenfor hele meter (V9, T15): en drager henger sammen med hver stolpe og dragerende som ligger på den, og en drager

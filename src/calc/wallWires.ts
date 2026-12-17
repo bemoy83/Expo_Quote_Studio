@@ -32,7 +32,7 @@ function wiredModules(mods: readonly BuiltModule[], plated: ReadonlySet<string>,
 function wallWires(mods: readonly BuiltModule[], wired: readonly BuiltModule[]): WallSupport[] {
   if (!wired.length) return [];
   const posts = wallPoints(wired);
-  return wallSupports(mods, NO_BEAMS, RECIPES.wall.support.rule, () => false).filter((f) => posts.has(pointKey(f.at)));
+  return wallSupports(mods, NO_BEAMS, RECIPES.wall.support.rule, () => false, false, null).filter((f) => posts.has(pointKey(f.at)));
 }
 
 /**
