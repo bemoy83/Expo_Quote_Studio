@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "src/test/priceGuard.test.ts"]
+  "include": ["vite.config.ts", "src/test/priceGuard.test.ts", "src/test/kodekart.test.ts", "src/test/datedComments.test.ts"]
 }

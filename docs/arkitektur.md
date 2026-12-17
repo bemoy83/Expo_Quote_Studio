@@ -2,6 +2,9 @@
 
 To regler holder koden ryddig når den vokser. Begge er testet, så de ikke glir ut.
 
+Beslutningene bak denne oppbygningen står i [beslutninger/](beslutninger/): lagrekken, kalkylen bygger én gang, regler og
+priser som data, og filformatet.
+
 ## 1. Kalkylen bygger standen én gang
 
 Bjørn 28.11.2026: standen bygges én gang, av kalkylen. Plan, veggriss, 3D, tilbud og arbeidsordre leser det kalkylen har
