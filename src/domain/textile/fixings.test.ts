@@ -111,7 +111,7 @@ describe('X19: room is read from the walls around', () => {
 
 describe('X19: fastened where the frame reaches over a post', () => {
   const posts = [0, 1, 2];
-  it('520 where the post\'s whole channel is free of the standing 43TX, the placeholder where it is not (Bjørn 16.12.2026)', () => {
+  it("520 where the post's whole channel is free of the standing 43TX, the placeholder where it is not (Bjørn 16.12.2026)", () => {
     // Against the end posts' faces (960) or 5 mm over them (970): the uprights are on the channel
     expect(fixingPosts(posts, 0.02, 0.98, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
     expect(fixingPosts(posts, 0.015, 0.985, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);

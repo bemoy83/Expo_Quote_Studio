@@ -57,7 +57,12 @@ describe('a wall of 1 750 (V1)', () => {
   it('the picking list has the cut rails and plate', () => {
     const b = bom(res.foga, RECIPES, bomSizes(RULES));
     const names = b.lines.filter((l) => l.group === BOM_GROUP.rails).map((l) => `${l.qty} × ${l.name}`);
-    expect(names).toEqual(['1 × Toppskinne 92, 960 mm, med 600', '1 × Bunnskinne 91, 960 mm, med 600', '1 × Toppskinne 92, 710 mm, med 600', '1 × Bunnskinne 91, 710 mm, med 600']);
+    expect(names).toEqual([
+      '1 × Toppskinne 92, 960 mm, med 600',
+      '1 × Bunnskinne 91, 960 mm, med 600',
+      '1 × Toppskinne 92, 710 mm, med 600',
+      '1 × Bunnskinne 91, 710 mm, med 600',
+    ]);
     const plates = b.lines.filter((l) => l.group === BOM_GROUP.plates).map((l) => l.detail);
     expect(plates).toEqual(['976 × 2440 mm', '726 × 2440 mm']);
   });

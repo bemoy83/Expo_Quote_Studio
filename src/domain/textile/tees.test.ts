@@ -43,11 +43,17 @@ describe('a T against a frame on a stand wall splits the frame on a 194', () => 
   it('whichever is drawn first', () => {
     const v = draw(draw(corner(), [0, 1], [1, 1], { x: 0, y: 1 }), [0, 3], [0, 0], { x: 0.05, y: 3 });
     expect(v.textiles.filter((t) => t.from[0] === 0.04).map((t) => [t.from, t.to])).toEqual([
-      [[0.04, 0.015], [0.04, 0.985]],
-      [[0.04, 1.015], [0.04, 2.985]],
+      [
+        [0.04, 0.015],
+        [0.04, 0.985],
+      ],
+      [
+        [0.04, 1.015],
+        [0.04, 2.985],
+      ],
     ]);
   });
-  it('a door in the T\'s corner hangs on the 194 the frame is split on (the door wins)', () => {
+  it("a door in the T's corner hangs on the 194 the frame is split on (the door wins)", () => {
     const r = placeTextileDoor(tee(), RULES, 'ft1', [0.5, 1]);
     if ('error' in r) throw new Error(r.error.kode);
     const s = settle(r.v, () => 0);
@@ -64,7 +70,12 @@ describe('a T against a frame on a stand wall splits the frame on a 194', () => 
     const c = freeCorners(v).find((k) => k.ends.length === 3)!;
     expect(c).toMatchObject({ at: [0.04, 1], post: true, forced: 'tee', canLoose: true });
     const whole = settle(setLoose(v, c, true), () => 0);
-    expect(whole.textiles.filter((t) => t.from[0] === 0.04).map((t) => [t.from, t.to])).toEqual([[[0.04, 0.015], [0.04, 2.985]]]);
+    expect(whole.textiles.filter((t) => t.from[0] === 0.04).map((t) => [t.from, t.to])).toEqual([
+      [
+        [0.04, 0.015],
+        [0.04, 2.985],
+      ],
+    ]);
     expect(textilePosts(whole).size).toBe(0);
     expect(res(whole).production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ stopped: { from: true, to: false } });
     const l = freeCorners(whole).find((k) => k.loose)!;

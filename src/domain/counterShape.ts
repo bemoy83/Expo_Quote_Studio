@@ -17,7 +17,11 @@ const STOCK = stockSections();
 /** Sections of Disker og podier as parts (K10, K11): each its own cell with its height, open or with a sliding door
  *  where a side is (K16, K17). */
 function sectionsLayout(sections: readonly CounterSection[], bare: Bare = []): CounterLayout {
-  return { cells: sections.map((c) => ({ x: c.x, z: c.z, h: c.h, ...(c.shelves?.length && { shelves: c.shelves }) })), ...podiumLights(sections), ...(bare.length && { bare }) };
+  return {
+    cells: sections.map((c) => ({ x: c.x, z: c.z, h: c.h, ...(c.shelves?.length && { shelves: c.shelves }) })),
+    ...podiumLights(sections),
+    ...(bare.length && { bare }),
+  };
 }
 
 /** Stretches of a counter's outside, node to node in its own coordinates (mm), with their plates left off for a textile

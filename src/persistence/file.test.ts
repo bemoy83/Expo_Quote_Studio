@@ -81,16 +81,56 @@ describe('sketch file', () => {
     expect(v.walls.every((w) => !('room' in w))).toBe(true);
     // The L room's sides on the stand walls are not drawn twice: only its four inner sides
     expect(v.walls.filter((w) => !w.id.startsWith('side-')).map((w) => [w.from, w.to])).toEqual([
-      [[3, 0], [3, 1]],
-      [[3, 1], [2, 1]],
-      [[2, 1], [2, 3]],
-      [[2, 3], [0, 3]],
-      [[8, 2], [6, 2]],
-      [[6, 2], [6, 0]],
+      [
+        [3, 0],
+        [3, 1],
+      ],
+      [
+        [3, 1],
+        [2, 1],
+      ],
+      [
+        [2, 1],
+        [2, 3],
+      ],
+      [
+        [2, 3],
+        [0, 3],
+      ],
+      [
+        [8, 2],
+        [6, 2],
+      ],
+      [
+        [6, 2],
+        [6, 0],
+      ],
     ]);
     expect(rooms(v).map((r) => [r.room.id, r.room.label, r.room.door, r.area.outline])).toEqual([
-      ['L', undefined, 'o1', [[0, 0], [3, 0], [3, 1], [2, 1], [2, 3], [0, 3]]],
-      ['rom1', 'Rom', 'o2', [[6, 0], [8, 0], [8, 2], [6, 2]]],
+      [
+        'L',
+        undefined,
+        'o1',
+        [
+          [0, 0],
+          [3, 0],
+          [3, 1],
+          [2, 1],
+          [2, 3],
+          [0, 3],
+        ],
+      ],
+      [
+        'rom1',
+        'Rom',
+        'o2',
+        [
+          [6, 0],
+          [8, 0],
+          [8, 2],
+          [6, 2],
+        ],
+      ],
     ]);
   });
   it('refuses version 6, where a textile wall on a system wall had an address on it (X13)', () => {

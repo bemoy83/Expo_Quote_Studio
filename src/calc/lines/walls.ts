@@ -25,7 +25,17 @@ function wallLine(c: CalcContext, ral: string, mods: readonly Mod[], meta: strin
   const perMetre = whole.length ? [lmLine(c, ral, whole, extra, postShare)] : [];
   return [
     ...perMetre,
-    ...[...short.keys()].map((id) => c.line(`${id}-${ral}`, short.get(id)!, extra, c.wallUses(mods.filter((m) => shortOf(m) === id), postShare))),
+    ...[...short.keys()].map((id) =>
+      c.line(
+        `${id}-${ral}`,
+        short.get(id)!,
+        extra,
+        c.wallUses(
+          mods.filter((m) => shortOf(m) === id),
+          postShare,
+        ),
+      ),
+    ),
   ];
 }
 
@@ -53,7 +63,15 @@ export function wallLines(c: CalcContext): CalcLine[] {
   const ourWalled = c.ours.filter((m) => !m.opening && m.low === undefined);
   return [true, false].flatMap((stand) => {
     const mods = ourWalled.filter((m) => (c.kindOf(m) === 'stand') === stand);
-    return [...countBy(mods.map((m) => m.plate)).keys()].flatMap((ral) => wallLine(c, ral, mods.filter((m) => m.plate === ral), stand ? 'Standvegg' : 'Innervegg', stand));
+    return [...countBy(mods.map((m) => m.plate)).keys()].flatMap((ral) =>
+      wallLine(
+        c,
+        ral,
+        mods.filter((m) => m.plate === ral),
+        stand ? 'Standvegg' : 'Innervegg',
+        stand,
+      ),
+    );
   });
 }
 
@@ -76,7 +94,12 @@ export function lowLines(c: CalcContext): CalcLine[] {
   const fence = all.filter((m) => m.product === 'fence');
   const onFence = (p: WallPost) => fence.some((m) => samePoint(m.a, p.at) || samePoint(m.b, p.at));
   return [
-    ...lowLine(c, c.sys.wallLow, all.filter((m) => m.product === undefined), posts.filter((p) => !onFence(p))),
+    ...lowLine(
+      c,
+      c.sys.wallLow,
+      all.filter((m) => m.product === undefined),
+      posts.filter((p) => !onFence(p)),
+    ),
     ...lowLine(c, c.sys.fence, fence, posts.filter(onFence)),
   ];
 }

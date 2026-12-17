@@ -19,7 +19,6 @@ export interface PlateSpec {
   note?: string;
 }
 
-
 /** A built module as the Foga engine counts it: its plate colour, an opening, its length when not the whole 1000 (a
  *  shorter one, V1, or a fence's longer, V26), a lav vegg's or fence's post. */
 export const moduleSpecOf = (m: BuiltModule, curtain: boolean): ModuleSpec => ({
@@ -39,7 +38,14 @@ export function modulePlate(m: ModuleSpec, r: Recipes, z: BomSizes): PlateSpec {
   const plate = r.wall.plate;
   const cc = m.cc ?? z.cc;
   // Lav vegg: the felt's plate as the section builds it, as the counter's (Bjørn 7.12.2026)
-  if (!m.opening && m.low !== undefined) return { group: 'wall', ral: m.plate, w: plateWidth(cc, r), h: wallSection(m.low, z.postLength, r).felts[0].plate, note: m.fence ? ' · gjerde' : ' · lav vegg' };
+  if (!m.opening && m.low !== undefined)
+    return {
+      group: 'wall',
+      ral: m.plate,
+      w: plateWidth(cc, r),
+      h: wallSection(m.low, z.postLength, r).felts[0].plate,
+      note: m.fence ? ' · gjerde' : ' · lav vegg',
+    };
   if (!m.opening) return { group: 'wall', ral: m.plate, w: plateWidth(cc, r), h: plate.h };
   return { group: 'header', ral: m.plate, w: plate.w, h: openingSection(z.postLength, !!m.curtain, r).felts[0].plate, note: ' · overstykke' };
 }
@@ -54,4 +60,10 @@ export function raisePlate(m: RaiseSpec, r: Recipes, z: BomSizes): PlateSpec {
 }
 
 /** A plate swapped into a stand wall the organiser builds: the full plate in the exhibitor's colour. */
-export const swapPlate = (ral: string, r: Recipes): PlateSpec => ({ group: 'wall', ral, w: r.wall.plate.w, h: r.wall.plate.h, note: ' · platebytte i standvegg' });
+export const swapPlate = (ral: string, r: Recipes): PlateSpec => ({
+  group: 'wall',
+  ral,
+  w: r.wall.plate.w,
+  h: r.wall.plate.h,
+  note: ' · platebytte i standvegg',
+});

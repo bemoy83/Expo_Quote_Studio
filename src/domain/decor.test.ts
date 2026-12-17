@@ -24,7 +24,7 @@ const oldDoor = (v: Variant, a: Point, b: Point): Variant => {
 };
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const ctx = placeContext(RULES, DEFAULT_CATALOG);
-const ok = <T,>(r: T | null | { error: unknown }): Exclude<T, { error: unknown }> => {
+const ok = <T>(r: T | null | { error: unknown }): Exclude<T, { error: unknown }> => {
   if (!r || (typeof r === 'object' && 'error' in r)) throw new Error('expected a result');
   return r as Exclude<T, { error: unknown }>;
 };

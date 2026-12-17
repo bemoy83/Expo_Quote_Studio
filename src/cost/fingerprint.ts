@@ -9,7 +9,12 @@ function canonical(x: unknown): unknown {
   if (Array.isArray(x)) return x.map(canonical);
   if (x && typeof x === 'object') {
     const o = x as Record<string, unknown>;
-    return Object.fromEntries(Object.keys(o).sort().filter((k) => o[k] !== undefined).map((k) => [k, canonical(o[k])]));
+    return Object.fromEntries(
+      Object.keys(o)
+        .sort()
+        .filter((k) => o[k] !== undefined)
+        .map((k) => [k, canonical(o[k])]),
+    );
   }
   return x;
 }

@@ -69,7 +69,6 @@ function breaksFor(starts: number[]): number[] | undefined {
   return starts.some(offMetre) ? [...new Set(starts.map(r3))].sort((a, b) => a - b) : undefined;
 }
 
-
 /** The wall without breaks. */
 const plain = (w: Wall): Wall => {
   if (!w.breaks) return w;
@@ -101,10 +100,12 @@ export function replaceWalls(v: Variant, next: Wall[], add: PlacedOpening[] = []
     return [];
   });
   // The walls laid out round their doors (D8), then everything on them counted in that layout
-  const laid = new Map(bare.map((w) => {
-    const breaks = breaksFor(placed.filter((p) => p.wallId === w.id).map((p) => p.from));
-    return [w.id, breaks ? { ...w, breaks } : w];
-  }));
+  const laid = new Map(
+    bare.map((w) => {
+      const breaks = breaksFor(placed.filter((p) => p.wallId === w.id).map((p) => p.from));
+      return [w.id, breaks ? { ...w, breaks } : w];
+    }),
+  );
   // A door that does not fit (past the end, over another) is dropped; its break never split the wall (moduleSpans)
   const kept = placed.filter((p) => moduleFrom(laid.get(p.wallId)!, p.from) !== undefined);
   const walls = bare.map((w) => {
@@ -131,7 +132,13 @@ export function replaceWalls(v: Variant, next: Wall[], add: PlacedOpening[] = []
     const hit = at && reanchor(walls, at);
     if (!hit) return [];
     const side = faceOn(f, hit);
-    const flipped = side !== (f.side ?? defaultSwing(v.stand, old.find((w) => w.id === f.wallId)!));
+    const flipped =
+      side !==
+      (f.side ??
+        defaultSwing(
+          v.stand,
+          old.find((w) => w.id === f.wallId)!,
+        ));
     return [{ ...f, wallId: hit.wallId, module: moduleOn(hit.wall, hit.from), side, x: flipped ? -f.x : f.x }];
   });
   const shelves = v.shelves?.flatMap((f) => {
@@ -141,7 +148,6 @@ export function replaceWalls(v: Variant, next: Wall[], add: PlacedOpening[] = []
   });
   return { ...v, walls, doors, textiles, foils, ...(shelves ? { shelves } : {}) };
 }
-
 
 /**
  * The walls' `breaks` set again from the openings they carry (Byggeregel D8), after an edit that put, moved or took away

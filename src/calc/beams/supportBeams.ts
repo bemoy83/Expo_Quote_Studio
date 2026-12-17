@@ -8,7 +8,6 @@ import { wallCrossings, wallSpans, type Ray } from './wallLines';
 import { holdsRun, hookHolds, wallRuns } from '../wallSupports';
 import { EPS } from '../../domain/geom';
 
-
 /** A støttedrager end on a beam's length hangs on a hook there (calc/beams/beamHooks.ts): no post. */
 export type SupportBeamLayout = BeamLayout;
 export const NO_SUPPORT_BEAMS: SupportBeamLayout = { segments: [], posts: new Map(), lm: 0 };
@@ -68,7 +67,8 @@ export function layoutSupportBeams(
   }
   for (const [side, ms] of bySide) {
     for (const run of wallRuns(ms)) {
-      for (const i of supportBeamPoints(run.points.length - 1, (k) => holds(run, run.points[k]), span, hookHolds(run, beams), run.at)) starts.push({ at: run.points[i], side });
+      for (const i of supportBeamPoints(run.points.length - 1, (k) => holds(run, run.points[k]), span, hookHolds(run, beams), run.at))
+        starts.push({ at: run.points[i], side });
     }
   }
 

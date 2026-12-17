@@ -63,7 +63,10 @@ const coarseOf = (u: number) => Math.round(1 / u);
 export function startRun(stand: Stand, shown: Module, q: Point, fine: boolean, unit = RUN_UNIT, min = 1, step = 1): RunDrag {
   const l = lineOf(shown);
   const [u] = coords(l, q, unit);
-  const [lo, hi] = [Math.min(...(l.h ? [shown.a[0], shown.b[0]] : [shown.a[1], shown.b[1]])), Math.max(...(l.h ? [shown.a[0], shown.b[0]] : [shown.a[1], shown.b[1]]))].map((x) => Math.round(x / unit));
+  const [lo, hi] = [
+    Math.min(...(l.h ? [shown.a[0], shown.b[0]] : [shown.a[1], shown.b[1]])),
+    Math.max(...(l.h ? [shown.a[0], shown.b[0]] : [shown.a[1], shown.b[1]])),
+  ].map((x) => Math.round(x / unit));
   return { stand, unit, shown, p0: q, fine, along: { lo, hi, v0: u, g: 0 }, min, ...(step !== 1 && { step }) };
 }
 
@@ -88,7 +91,7 @@ function turnOf(d: RunDrag, q: Point): { line: RunLine; axis: DrawAxis } {
   const n = d.fine ? d.min : coarseOf(u);
   const [lo, hi] = dir > 0 ? [c0, c0 + n] : [c0 - n, c0];
   // The corner stays at the node
-  return { line, axis: { lo, hi, v0: dir > 0 ? hi : lo, g: 0, fix: (-dir) as -1 | 1 } };
+  return { line, axis: { lo, hi, v0: dir > 0 ? hi : lo, g: 0, fix: -dir as -1 | 1 } };
 }
 
 /** The run the drag gives with the pointer at q: `a` the end that stood still (whole metres are laid from it, the rest

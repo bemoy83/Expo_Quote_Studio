@@ -128,10 +128,10 @@ describe('free-standing frame', () => {
     const v = draw(island(), [1, 2], [7, 2]);
     const id = freeTextiles(v)[0].id;
     const held = (from: boolean, to: boolean) => {
-      const e = runEnds(v, RULES, [])
-      const x = e.get(id)!
-      return new Map([[id, { from: { ...x.from, held: from }, to: { ...x.to, held: to } }]])
-    }
+      const e = runEnds(v, RULES, []);
+      const x = e.get(id)!;
+      return new Map([[id, { from: { ...x.from, held: from }, to: { ...x.to, held: to } }]]);
+    };
     const [f] = freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma', held(true, true));
     expect(f.spliceCode).toBe('604');
     // Two 604 in each of the two rails

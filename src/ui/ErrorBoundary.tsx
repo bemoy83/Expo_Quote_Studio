@@ -1,36 +1,36 @@
 // What is shown when drawing the app throws, instead of a white page: the error, the stored sketch to download, and a
 // reload. A boundary of its own around the 3D view, which is loaded late: after a new deploy the old chunk can be gone.
-import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { KEYS, storedText } from '../persistence/storage'
-import { download } from './download'
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { KEYS, storedText } from '../persistence/storage';
+import { download } from './download';
 
 interface Props {
   /** What stands in place of the children once one has thrown. */
-  fallback: (error: Error) => ReactNode
-  children: ReactNode
+  fallback: (error: Error) => ReactNode;
+  children: ReactNode;
 }
 
 export class ErrorBoundary extends Component<Props, { error: Error | null }> {
-  state = { error: null as Error | null }
+  state = { error: null as Error | null };
 
   static getDerivedStateFromError(error: Error) {
-    return { error }
+    return { error };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(error, info.componentStack)
+    console.error(error, info.componentStack);
   }
 
   render() {
-    return this.state.error ? this.props.fallback(this.state.error) : this.props.children
+    return this.state.error ? this.props.fallback(this.state.error) : this.props.children;
   }
 }
 
-const reload = () => window.location.reload()
+const reload = () => window.location.reload();
 
 /** The whole app could not be drawn. The sketch kept in this browser is offered as a file before anything else. */
 export function AppError({ error }: { error: Error }) {
-  const text = storedText(KEYS.sketch)
+  const text = storedText(KEYS.sketch);
   return (
     <div className="app-error" role="alert">
       <h1>Noe gikk galt</h1>
@@ -47,7 +47,7 @@ export function AppError({ error }: { error: Error }) {
         </button>
       </div>
     </div>
-  )
+  );
 }
 
 /** The 3D view could not be loaded or drawn: the plan and the rest of the app go on. */
@@ -59,5 +59,5 @@ export function ViewError() {
         Last inn på nytt
       </button>
     </div>
-  )
+  );
 }

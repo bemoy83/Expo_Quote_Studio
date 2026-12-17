@@ -31,7 +31,11 @@ const ok = <T extends object>(r: T | { error: Feil } | null, what: string): T =>
 };
 const free = (v: Variant, a: Point, b: Point) => ok(addFreeTextile(v, RULES, a, b), `free ${a}-${b}`).v;
 const wallId = (v: Variant, a: Point, b: Point) =>
-  v.walls.find((w) => (w.from[0] === a[0] && w.from[1] === a[1] && w.to[0] === b[0] && w.to[1] === b[1]) || (w.from[0] === b[0] && w.from[1] === b[1] && w.to[0] === a[0] && w.to[1] === a[1]))?.id;
+  v.walls.find(
+    (w) =>
+      (w.from[0] === a[0] && w.from[1] === a[1] && w.to[0] === b[0] && w.to[1] === b[1]) ||
+      (w.from[0] === b[0] && w.from[1] === b[1] && w.to[0] === a[0] && w.to[1] === a[1]),
+  )?.id;
 
 /** A reference stand: its id from the calc test (17.12.2026), what it is, who pays the stand walls, and how it is built. */
 export type Example = { id: string; name: string; terms: StandWallTerms; v: () => Variant };
@@ -44,10 +48,19 @@ const add = (id: string, name: string, terms: StandWallTerms, v: () => Variant) 
 add('E1', 'Rekke 3×3, arrangør, platebytte, fliser, møbler', ORG, () => {
   let v = createVariant('A', { width: 3, depth: 3, type: 'row' });
   const back = v.walls.find((w) => w.id === 'side-back')!;
-  const keys = builtModules(v).filter((m) => m.wallId === back.id).map((m) => m.key);
+  const keys = builtModules(v)
+    .filter((m) => m.wallId === back.id)
+    .map((m) => m.key);
   v = paintPlatesAlong(v, back.id, 1, keys, '5012');
   v = fillFloor(v, '5902');
-  v = { ...v, objects: [{ kind: 'furniture' as const, id: 'o1', product: '5221', x: 1.5, y: 1.5, rot: 0 }, { kind: 'furniture' as const, id: 'o2', product: '5186', x: 0.6, y: 2.4, rot: 0 }], floor: { ...v.floor, protection: true } };
+  v = {
+    ...v,
+    objects: [
+      { kind: 'furniture' as const, id: 'o1', product: '5221', x: 1.5, y: 1.5, rot: 0 },
+      { kind: 'furniture' as const, id: 'o2', product: '5186', x: 0.6, y: 2.4, rot: 0 },
+    ],
+    floor: { ...v.floor, protection: true },
+  };
   return v;
 });
 // E1b same, exhibitor pays
@@ -70,11 +83,14 @@ add('E3', 'Øy 8×6 takdrager, tekstil-L + dør, 6560, disk m/ramme, podie', EXH
   v = free(v, [1, 1], [5, 1]);
   v = free(v, [1, 1], [1, 4]);
   v = ok(placeTextileDoor(v, RULES, v.textiles[0].id, [3.5, 1]), 'tdoor').v;
-  v = { ...v, objects: [
-    { kind: 'furniture' as const, id: 'b1', product: '6560', x: 6, y: 5, rot: 0 },
-    { kind: 'podium' as const, id: 'c1', product: '6571', x: 4, y: 4, rot: 0, sections: straightCounter(2000) },
-    { kind: 'podium' as const, id: 'p1', product: '6572', x: 6.5, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-500, 500], h: 250 }] },
-  ] };
+  v = {
+    ...v,
+    objects: [
+      { kind: 'furniture' as const, id: 'b1', product: '6560', x: 6, y: 5, rot: 0 },
+      { kind: 'podium' as const, id: 'c1', product: '6571', x: 4, y: 4, rot: 0, sections: straightCounter(2000) },
+      { kind: 'podium' as const, id: 'p1', product: '6572', x: 6.5, y: 2, rot: 0, sections: [{ x: [-500, 500], z: [-500, 500], h: 250 }] },
+    ],
+  };
   const side = counterSides(v.objects[1]).find((s) => s.axis === 'z' && s.out === 1)!;
   v = ok(addCounterTextile(v, 'c1', side), 'counter textile').v;
   return v;
@@ -112,7 +128,12 @@ add('E5c', 'Øy 6x6: 2540-vegg 3 m med lav vegg 1090 i T midt på', EXH, () => {
   const low = wallId(v, [4, 2], [4, 5])!;
   return setWallTop(v, low, 1090, RULES);
 });
-for (const [id, to, top] of [['E5d', [4, 3], 1090], ['E5e', [4, 3.5], 1090], ['E5f', [4, 2.25], 0], ['E5g', [4, 3], 2040]] as const)
+for (const [id, to, top] of [
+  ['E5d', [4, 3], 1090],
+  ['E5e', [4, 3.5], 1090],
+  ['E5f', [4, 2.25], 0],
+  ['E5g', [4, 3], 2040],
+] as const)
   add(id, `Øy 6x6: 2540-vegg 3 m + ben til ${to} ${top || 'standard'}`, EXH, () => {
     let v = createVariant('A', { width: 6, depth: 6, type: 'island' });
     v = paintWalls(v, [1, 2], [4, 2]);
@@ -167,7 +188,10 @@ add('E10', 'Hjørne 4×3 utstiller, 10 % rabatt + fri linje', EXH, () => ({
   ...createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }),
   discount: { kind: 'pct', value: 10 },
   loose: [{ id: 'l1', name: 'Catering', qty: 1, price: 2000 }],
-  counted: [{ product: '7010', qty: 2 }, { product: '7100', qty: 4 }],
+  counted: [
+    { product: '7010', qty: 2 },
+    { product: '7100', qty: 4 },
+  ],
 }));
 
 add('E11', 'Rekke 4×3 arrangør, takdrager valgt bort', ORG, () => ({ ...createVariant('A', { width: 4, depth: 3, type: 'row' }), noBeams: true }));
@@ -194,9 +218,15 @@ add('E15', 'Øy 8×6: fri tekstil 3 m + 6560 inntil på innsats', EXH, () => {
   v = free(v, [1, 2], [4, 2]);
   return { ...v, objects: [{ kind: 'furniture' as const, id: 'b1', product: '6560', x: 1.6, y: 2.3, rot: 0, inserts: true }] };
 });
-add('E3b', 'Disk 2 m uten ramme (sammenlign E3c)', EXH, () => ({ ...createVariant('A', { width: 8, depth: 6, type: 'island' }), objects: [{ kind: 'podium' as const, id: 'c1', product: '6571', x: 4, y: 4, rot: 0, sections: straightCounter(2000) }] }));
+add('E3b', 'Disk 2 m uten ramme (sammenlign E3c)', EXH, () => ({
+  ...createVariant('A', { width: 8, depth: 6, type: 'island' }),
+  objects: [{ kind: 'podium' as const, id: 'c1', product: '6571', x: 4, y: 4, rot: 0, sections: straightCounter(2000) }],
+}));
 add('E3c', 'Disk 2 m med ramme foran', EXH, () => {
-  let v: Variant = { ...createVariant('A', { width: 8, depth: 6, type: 'island' }), objects: [{ kind: 'podium' as const, id: 'c1', product: '6571', x: 4, y: 4, rot: 0, sections: straightCounter(2000) }] };
+  let v: Variant = {
+    ...createVariant('A', { width: 8, depth: 6, type: 'island' }),
+    objects: [{ kind: 'podium' as const, id: 'c1', product: '6571', x: 4, y: 4, rot: 0, sections: straightCounter(2000) }],
+  };
   const side = counterSides(v.objects[0]).find((s) => s.axis === 'z' && s.out === 1)!;
   return ok(addCounterTextile(v, 'c1', side), 'ct').v;
 });

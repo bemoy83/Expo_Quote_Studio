@@ -1,18 +1,18 @@
 // Textile walls and foil decor in the plan: free-standing frames with their foot plates and corner posts, InFrame
 // frames in front of their wall face, and a raster band on the face that carries a decal or print
 // (docs/arbeidstegning.md: orange with cross dashes for textile, green with raster dots for print).
-import { foilSpan } from '../../../domain/decor'
-import { runNormal, type FaceKey } from '../../../domain/textile/free'
-import { wallDirection } from '../../../domain/grid'
-import { alongRun } from '../../../calc/textile/free'
-import { postRuns } from '../../../domain/textile/posts'
-import type { Point } from '../../../domain/types'
-import { INK, INK_MUTED, SURFACE } from '../../colors'
-import { current } from '../../grunnlag'
-import type { Layer } from '../../tools'
-import { faceSegment, sideOf } from '../../../domain/faces'
-import type { PlanSelection } from '../selection'
-import { linePx, sizePx, type PlanScale } from '../planScale'
+import { foilSpan } from '../../../domain/decor';
+import { runNormal, type FaceKey } from '../../../domain/textile/free';
+import { wallDirection } from '../../../domain/grid';
+import { alongRun } from '../../../calc/textile/free';
+import { postRuns } from '../../../domain/textile/posts';
+import type { Point } from '../../../domain/types';
+import { INK, INK_MUTED, SURFACE } from '../../colors';
+import { current } from '../../grunnlag';
+import type { Layer } from '../../tools';
+import { faceSegment, sideOf } from '../../../domain/faces';
+import type { PlanSelection } from '../selection';
+import { linePx, sizePx, type PlanScale } from '../planScale';
 import {
   footDash,
   footStroke,
@@ -27,53 +27,57 @@ import {
   textileWidth,
   TUSJ_PRINT,
   TUSJ_TEXTILE,
-} from '../planStyle'
-import { DoorMark } from './DoorMark'
-import { Seg } from './Seg'
-import { WireMark } from './BeamLayer'
-import { GONE } from './erasing'
-import type { PlanState } from '../nextArea'
-import type { LayerCtx, Part, PartGroup } from './parts'
-import { mountedOn } from '../../../domain/textile/mounts'
-import { drawnFrames, key as pointKey } from './mountedFrames'
-import type { Segment } from '../../../domain/ends'
+} from '../planStyle';
+import { DoorMark } from './DoorMark';
+import { Seg } from './Seg';
+import { WireMark } from './BeamLayer';
+import { GONE } from './erasing';
+import type { PlanState } from '../nextArea';
+import type { LayerCtx, Part, PartGroup } from './parts';
+import { mountedOn } from '../../../domain/textile/mounts';
+import { drawnFrames, key as pointKey } from './mountedFrames';
+import type { Segment } from '../../../domain/ends';
 
 /** Frittstående tekstilvegger, textile walls on a wall face, and the print and decal bands, as parts (parts.tsx): one
  *  per frame, door, post, foot plate, wire and band. A free-standing frame's parts belong to its textile wall. */
-export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: LayerCtx, { selection, dim }: { selection: PlanSelection; dim: (...layers: Layer[]) => number }): PartGroup[] {
+export function textileParts(
+  { v, res }: PlanState,
+  { gone, hatch, sc, uid }: LayerCtx,
+  { selection, dim }: { selection: PlanSelection; dim: (...layers: Layer[]) => number },
+): PartGroup[] {
   // Tøm: a textile wall about to go is dimmed and hatched; a motif about to go only hatched, on its face
-  const tw = textileWidth(sc)
-  const raster = `raster${uid}`
+  const tw = textileWidth(sc);
+  const raster = `raster${uid}`;
   // The ends of frames on walls: a 92LTX there is drawn with the frame, at the plan's offset from the wall
-  const onWallEnds = new Set(v.textiles.filter((t) => mountedOn(v, t.id)).flatMap((t) => [`${t.from[0]},${t.from[1]}`, `${t.to[0]},${t.to[1]}`]))
+  const onWallEnds = new Set(v.textiles.filter((t) => mountedOn(v, t.id)).flatMap((t) => [`${t.from[0]},${t.from[1]}`, `${t.to[0]},${t.to[1]}`]));
   // Byggeregel X2, X19: frames on walls where the project's rules put them, as the calc built them
-  const frames = drawnFrames({ ...v, textiles: res.built.textiles }, res, textileOffset(sc), current().rules)
+  const frames = drawnFrames({ ...v, textiles: res.built.textiles }, res, textileOffset(sc), current().rules);
   // A free-standing run's end at a coupling with a frame on a wall is drawn where that frame's stroke ends (X7, X23)
-  const drawnEnd = new Map(frames.flatMap((f) => f.joined))
-  const toDrawn = (p: Point) => drawnEnd.get(pointKey(p)) ?? p
+  const drawnEnd = new Map(frames.flatMap((f) => f.joined));
+  const toDrawn = (p: Point) => drawnEnd.get(pointKey(p)) ?? p;
   const foot = (x: number, y: number, w: number, d: number) => (
     <rect x={x - w / 2} y={y - d / 2} width={w} height={d} fill="none" stroke={INK_MUTED} strokeWidth={footStroke(sc)} strokeDasharray={footDash(sc)} />
-  )
+  );
   const free: Part[] = res.production.free.flatMap((f) => {
     // On foot plates, or on a counter (Byggeregel K24: no feet)
-    const t = v.textiles.find((x) => x.id === f.textileId)
-    if (!t) return []
-    const sel = selection.textileId === t.id
-    const g = gone('textile', t.id)
-    const motif = (['a', 'b'] as const).find((k) => gone('graphic', `${t.id}.${k}`))
+    const t = v.textiles.find((x) => x.id === f.textileId);
+    if (!t) return [];
+    const sel = selection.textileId === t.id;
+    const g = gone('textile', t.id);
+    const motif = (['a', 'b'] as const).find((k) => gone('graphic', `${t.id}.${k}`));
     // The frame as it stands: an end up against a wall stops where the wall begins (Byggeregel F1)
-    const a = toDrawn(alongRun(t, 0, f))
-    const b = toDrawn(alongRun(t, f.length, f))
-    const h = t.from[1] === t.to[1]
-    const [w, d] = (h ? [f.foot.along, f.foot.across] : [f.foot.across, f.foot.along]).map((x) => x / 1000)
+    const a = toDrawn(alongRun(t, 0, f));
+    const b = toDrawn(alongRun(t, f.length, f));
+    const h = t.from[1] === t.to[1];
+    const [w, d] = (h ? [f.foot.along, f.foot.across] : [f.foot.across, f.foot.along]).map((x) => x / 1000);
     return {
       key: `free:${t.id}`,
       owner: t.id,
       el: (
         <g opacity={g ? GONE : undefined}>
           {f.supports.map((at, i) => {
-            const [x, y] = alongRun(t, at, f)
-            return <g key={i}>{foot(x, y, w, d)}</g>
+            const [x, y] = alongRun(t, at, f);
+            return <g key={i}>{foot(x, y, w, d)}</g>;
           })}
           {sel && <Seg a={a} b={b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, tw)} />}
           <TextileStroke a={a} b={b} sc={sc} />
@@ -82,11 +86,11 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
           {motif && <FaceMark t={t} face={motif} stroke={hatch} width={linePx(sc, 4)} sc={sc} />}
         </g>
       ),
-    }
-  })
+    };
+  });
   // Byggeregel X21: a door in a textile wall, the header over the opening and the leaf with its swing
   const doors: Part[] = res.production.doors.map((d) => {
-    const t = v.textiles.find((x) => x.id === d.textileId)
+    const t = v.textiles.find((x) => x.id === d.textileId);
     return {
       key: `door:${d.id}`,
       el: (
@@ -94,38 +98,40 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
           {selection.textileDoorId === d.id && <Seg a={d.a} b={d.b} stroke={HALO} strokeOpacity={HALO_OPACITY} strokeWidth={haloWidth(sc, textileWidth(sc))} />}
           <Seg a={d.a} b={d.b} stroke={INK} strokeWidth={linePx(sc, 1.6)} />
           <DoorMark pose={d.pose} />
-          {d.own.map((o) => <OwnPost key={`${o.p}`} own={o.p} a={d.a} b={d.b} sc={sc} />)}
+          {d.own.map((o) => (
+            <OwnPost key={`${o.p}`} own={o.p} a={d.a} b={d.b} sc={sc} />
+          ))}
         </g>
       ),
-    }
-  })
+    };
+  });
   // Byggeregel X19: foot plates under a frame on a wall where it goes on past the wall's end, as the calc puts them
   const pieceFeet: Part[] = res.production.pieces.flatMap((p) => {
-    const t = v.textiles.find((x) => x.id === p.textileId)
-    if (!t || !p.foot || !p.feetAt?.length) return []
-    const L = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1])
-    const h = t.from[1] === t.to[1]
-    const [w, d] = (h ? [p.foot.along, p.foot.across] : [p.foot.across, p.foot.along]).map((x) => x / 1000)
+    const t = v.textiles.find((x) => x.id === p.textileId);
+    if (!t || !p.foot || !p.feetAt?.length) return [];
+    const L = Math.hypot(t.to[0] - t.from[0], t.to[1] - t.from[1]);
+    const h = t.from[1] === t.to[1];
+    const [w, d] = (h ? [p.foot.along, p.foot.across] : [p.foot.across, p.foot.along]).map((x) => x / 1000);
     return p.feetAt.map((at) => {
-      const k = at / 1000 / L
-      return { key: `feet:${t.id}:${at}`, owner: t.id, el: foot(t.from[0] + (t.to[0] - t.from[0]) * k, t.from[1] + (t.to[1] - t.from[1]) * k, w, d) }
-    })
-  })
+      const k = at / 1000 / L;
+      return { key: `feet:${t.id}:${at}`, owner: t.id, el: foot(t.from[0] + (t.to[0] - t.from[0]) * k, t.from[1] + (t.to[1] - t.from[1]) * k, w, d) };
+    });
+  });
   // 92LTX corner posts: white squares with an ink edge, like the system wall posts; those at frames on walls are
   // drawn with them, where their strokes meet. 194 posts where textile walls meet without a 92LTX (X23): drawn as a post
   const posts: Part[] = [
-    ...res.production.cornerAt
-      .filter(({ p }) => !onWallEnds.has(`${p[0]},${p[1]}`))
-      .map(({ p }) => ({ key: `92:${p}`, el: <CornerPost p={p} sc={sc} /> })),
+    ...res.production.cornerAt.filter(({ p }) => !onWallEnds.has(`${p[0]},${p[1]}`)).map(({ p }) => ({ key: `92:${p}`, el: <CornerPost p={p} sc={sc} /> })),
     ...postRuns(v)
       .filter(({ ids }) => !ids.some((id) => mountedOn(v, id)))
       .map(({ p }) => ({ key: `194:${p}`, el: <CornerPost p={p} sc={sc} /> })),
-  ]
+  ];
   // A chosen corner between frames on walls (X7, M5): the soft halo, round the post or where it was
-  const corner: Part[] = selection.corner ? [{ key: 'corner', el: <circle cx={selection.corner[0]} cy={selection.corner[1]} r={postSize(sc) * 1.2} fill={HALO} fillOpacity={HALO_OPACITY} /> }] : []
+  const corner: Part[] = selection.corner
+    ? [{ key: 'corner', el: <circle cx={selection.corner[0]} cy={selection.corner[1]} r={postSize(sc) * 1.2} fill={HALO} fillOpacity={HALO_OPACITY} /> }]
+    : [];
   // Textile walls: drawn in front of their face
   const mounted: Part[] = frames.map(({ t, a, b, c }) => {
-    const g = gone('textile', t.id)
+    const g = gone('textile', t.id);
     return {
       key: `frame:${t.id}`,
       el: (
@@ -139,25 +145,25 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
           {c.hi && <CornerPost p={b} sc={sc} />}
         </g>
       ),
-    }
-  })
+    };
+  });
   // Ceiling wires on a tall frame, on a wall or on foot plates, and at its 92LTX corners (Byggeregel X14, X18): where the
   // calc hangs them, as the raised wall's on its posts; on a wall at the plan's offset for frames, as the frame is drawn
   const wires: Part[] = res.production.textileWires.map((x) => {
-    const m = mountedOn(v, x.textileId)
-    const [ux, uy] = m ? wallDirection(m.wall) : [0, 0]
-    const along = m ? (x.at[0] - m.wall.from[0]) * ux + (x.at[1] - m.wall.from[1]) * uy : 0
-    const at = m ? faceSegment(m.wall, m.side, along, along, textileOffset(sc))[0] : x.at
-    return { key: `wire:${x.at}`, el: <WireMark at={at} r={postSize(sc) * 0.9} /> }
-  })
+    const m = mountedOn(v, x.textileId);
+    const [ux, uy] = m ? wallDirection(m.wall) : [0, 0];
+    const along = m ? (x.at[0] - m.wall.from[0]) * ux + (x.at[1] - m.wall.from[1]) * uy : 0;
+    const at = m ? faceSegment(m.wall, m.side, along, along, textileOffset(sc))[0] : x.at;
+    return { key: `wire:${x.at}`, el: <WireMark at={at} r={postSize(sc) * 0.9} /> };
+  });
   // Print and decals: a green raster band on the printed face, as wide as the decal (the whole plate when full)
   const foils: Part[] = v.foils.flatMap((f) => {
-    const w = v.walls.find((x) => x.id === f.wallId)
-    if (!w) return []
-    const [from, to] = foilSpan(v, current().rules, f)
-    const band = printBand(sc)
-    const [a, b] = faceSegment(w, sideOf(v, f), from, to, printOffset(sc))
-    const g = gone('graphic', f.id)
+    const w = v.walls.find((x) => x.id === f.wallId);
+    if (!w) return [];
+    const [from, to] = foilSpan(v, current().rules, f);
+    const band = printBand(sc);
+    const [a, b] = faceSegment(w, sideOf(v, f), from, to, printOffset(sc));
+    const g = gone('graphic', f.id);
     return {
       key: `foil:${f.id}`,
       el: (
@@ -169,67 +175,83 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
           {g && <Seg a={a} b={b} stroke={hatch} strokeWidth={linePx(sc, 4)} />}
         </g>
       ),
-    }
-  })
+    };
+  });
   return [
-    { key: 'defs', parts: [{ key: 'raster', el: <defs><RasterPattern id={raster} sc={sc} /></defs> }] },
+    {
+      key: 'defs',
+      parts: [
+        {
+          key: 'raster',
+          el: (
+            <defs>
+              <RasterPattern id={raster} sc={sc} />
+            </defs>
+          ),
+        },
+      ],
+    },
     // Free-standing: foot plates under the frame, corner posts, the frame
     { key: 'free', opacity: dim('textile'), parts: [...free, ...doors, ...pieceFeet, ...corner, ...posts] },
     { key: 'mounted', opacity: dim('textile'), parts: [...mounted, ...wires] },
     { key: 'foils', opacity: dim('foil'), parts: foils },
-  ]
+  ];
 }
 
 /** A textile wall: ink frame, orange fill, and in full detail ink cross dashes. */
 export function TextileStroke({ a, b, sc, opacity }: { a: Point; b: Point; sc: PlanScale; opacity?: number }) {
-  const fill = textileFill(sc)
+  const fill = textileFill(sc);
   return (
     <g opacity={opacity}>
       <Seg a={a} b={b} stroke={INK} strokeWidth={textileWidth(sc)} />
       <Seg a={a} b={b} stroke={TUSJ_TEXTILE} strokeWidth={fill} />
-      {sc.detail === 'full' && (
-        <Seg a={a} b={b} stroke={INK} strokeOpacity={0.5} strokeWidth={fill} strokeDasharray={`${sizePx(sc, 0.5)} ${sizePx(sc, 4)}`} />
-      )}
+      {sc.detail === 'full' && <Seg a={a} b={b} stroke={INK} strokeOpacity={0.5} strokeWidth={fill} strokeDasharray={`${sizePx(sc, 0.5)} ${sizePx(sc, 4)}`} />}
     </g>
-  )
+  );
 }
 
 /** Green with ink raster dots, 2,4 × 2,4 px: print and decals. */
 export function RasterPattern({ id, sc }: { id: string; sc: PlanScale }) {
-  const cell = sizePx(sc, 2.4)
+  const cell = sizePx(sc, 2.4);
   return (
     <pattern id={id} patternUnits="userSpaceOnUse" width={cell} height={cell}>
       <rect width={cell} height={cell} fill={TUSJ_PRINT} />
       <circle cx={cell / 2} cy={cell / 2} r={sizePx(sc, 0.62)} fill={INK} fillOpacity={0.75} />
     </pattern>
-  )
+  );
 }
 
 /** The face shown in the drawer: a thin line on that side. */
 function FaceMark({ t, face, sc, stroke = INK, width }: { t: Segment; face: FaceKey; sc: PlanScale; stroke?: string; width?: number }) {
-  const [nx, ny] = runNormal(t, face)
-  const wd = width ?? linePx(sc, 1.5)
-  const o = textileWidth(sc) / 2 + sizePx(sc, 1.5) + wd / 2
-  return <Seg a={[t.from[0] + nx * o, t.from[1] + ny * o]} b={[t.to[0] + nx * o, t.to[1] + ny * o]} stroke={stroke} strokeWidth={wd} />
+  const [nx, ny] = runNormal(t, face);
+  const wd = width ?? linePx(sc, 1.5);
+  const o = textileWidth(sc) / 2 + sizePx(sc, 1.5) + wd / 2;
+  return <Seg a={[t.from[0] + nx * o, t.from[1] + ny * o]} b={[t.to[0] + nx * o, t.to[1] + ny * o]} stroke={stroke} strokeWidth={wd} />;
 }
 
 /** A 92LTX corner post in plan: a white square with an ink edge, like a system wall post. */
 function CornerPost({ p: [x, y], sc }: { p: Point; sc: PlanScale }) {
-  const ps = postSize(sc)
-  return <rect x={x - ps / 2} y={y - ps / 2} width={ps} height={ps} fill={SURFACE} stroke={INK} strokeWidth={linePx(sc, 1)} />
+  const ps = postSize(sc);
+  return <rect x={x - ps / 2} y={y - ps / 2} width={ps} height={ps} fill={SURFACE} stroke={INK} strokeWidth={linePx(sc, 1)} />;
 }
 
 /** Byggeregel X23: a door's own 194 at `own`, on its foot plate 750 (500 × 80) across the door line `a`–`b`, dashed like
  *  every foot plate. */
 function OwnPost({ own, a, b, sc }: { own: Point; a: Point; b: Point; sc: PlanScale }) {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-  const u: Point = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
-  const n: Point = [-u[1], u[0]]
-  const c = (s: number, t: number) => `${own[0] + u[0] * s + n[0] * t},${own[1] + u[1] * s + n[1] * t}`
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const u: Point = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  const n: Point = [-u[1], u[0]];
+  const c = (s: number, t: number) => `${own[0] + u[0] * s + n[0] * t},${own[1] + u[1] * s + n[1] * t}`;
   return (
     <g>
-      <polygon points={[c(-0.04, -0.25), c(0.04, -0.25), c(0.04, 0.25), c(-0.04, 0.25)].join(' ')} fill="none" stroke={INK_MUTED} strokeWidth={footStroke(sc)} strokeDasharray={footDash(sc)} />
+      <polygon
+        points={[c(-0.04, -0.25), c(0.04, -0.25), c(0.04, 0.25), c(-0.04, 0.25)].join(' ')}
+        fill="none"
+        stroke={INK_MUTED}
+        strokeWidth={footStroke(sc)}
+        strokeDasharray={footDash(sc)}
+      />
       <CornerPost p={own} sc={sc} />
     </g>
-  )
+  );
 }

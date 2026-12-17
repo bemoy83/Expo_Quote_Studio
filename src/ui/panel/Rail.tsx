@@ -1,51 +1,50 @@
-import { Search } from 'lucide-react'
-import { Fragment, useMemo, useState } from 'react'
-import type { CalcResult } from '../../calc/calc'
-import { mainGroupOf } from '../../catalog/groups'
-import type { Motif, Variant } from '../../domain/types'
-import { productOf } from '../grunnlag'
-import { type PlanSelection } from '../plan/selection'
-import type { Brush, PenPicks, PenTool, Tool } from '../tools'
-import { MENUS } from './menus'
-import { EquipSection, SearchResults } from './sections/EquipSection'
-import { FloorSection } from './sections/FloorSection'
-import { ProfileSection } from './sections/ProfileSection'
-import { WallSection } from './sections/WallSection'
-import type { ToastMsg } from '../useToast'
+import { Search } from 'lucide-react';
+import { Fragment, useMemo, useState } from 'react';
+import type { CalcResult } from '../../calc/calc';
+import { mainGroupOf } from '../../catalog/groups';
+import type { Motif, Variant } from '../../domain/types';
+import { productOf } from '../grunnlag';
+import { type PlanSelection } from '../plan/selection';
+import type { Brush, PenPicks, PenTool, Tool } from '../tools';
+import { MENUS } from './menus';
+import { EquipSection, SearchResults } from './sections/EquipSection';
+import { FloorSection } from './sections/FloorSection';
+import { ProfileSection } from './sections/ProfileSection';
+import { WallSection } from './sections/WallSection';
+import type { ToastMsg } from '../useToast';
 
 export interface RailProps {
-  v: Variant
-  res: CalcResult
-  tab: string
-  setTab: (k: string) => void
+  v: Variant;
+  res: CalcResult;
+  tab: string;
+  setTab: (k: string) => void;
   /** The panel beside the strip is shown; folded, only the strip stays. */
-  open: boolean
-  setOpen: (open: boolean) => void
-  tool: Tool
-  brush: Brush | null
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  tool: Tool;
+  brush: Brush | null;
   /** Choose what the brush draws, and switch to the brush (or eraser). */
-  pick: (b: Brush, tool?: Tool) => void
+  pick: (b: Brush, tool?: Tool) => void;
   /** The item behind each function of each pen (quick picks by function). */
-  picks: Partial<Record<PenTool, PenPicks>>
-  onEdit: (fn: (v: Variant) => Variant) => void
-  onToast: (t: ToastMsg | string) => void
+  picks: Partial<Record<PenTool, PenPicks>>;
+  onEdit: (fn: (v: Variant) => Variant) => void;
+  onToast: (t: ToastMsg | string) => void;
   /** Motif library: samples and the customer's own. */
-  motifs: Motif[]
+  motifs: Motif[];
   /** Add the customer's own motif to the library (same as upload on the profiling quick picks). */
-  onUpload: (f: File) => void
+  onUpload: (f: File) => void;
   /** Add a 1 × 1 m bakrom in a free corner (same as on the wall tool's quick picks). */
-  onAddRoom: () => void
+  onAddRoom: () => void;
   /** Open a textile in the wall drawer. */
-  onSelect: (s: PlanSelection) => void
-  selection?: PlanSelection
+  onSelect: (s: PlanSelection) => void;
+  selection?: PlanSelection;
 }
 
-
 export function Rail(p: RailProps) {
-  const { v, tab, setTab, open, setOpen } = p
-  const [q, setQ] = useState('')
-  const menu = MENUS.find((m) => m.key === tab) ?? MENUS[0]
-  const counts = useMemo(() => menuCounts(v), [v])
+  const { v, tab, setTab, open, setOpen } = p;
+  const [q, setQ] = useState('');
+  const menu = MENUS.find((m) => m.key === tab) ?? MENUS[0];
+  const counts = useMemo(() => menuCounts(v), [v]);
 
   return (
     <aside className="rail">
@@ -62,9 +61,9 @@ export function Rail(p: RailProps) {
                 title={open && m.key === tab ? `${m.name} · fold inn panelet` : `${m.name} · åpne i panelet`}
                 onClick={() => {
                   // Like a tab bar: another group opens the panel on it, the open group folds the panel away.
-                  if (open && m.key === tab) return setOpen(false)
-                  setTab(m.key)
-                  setOpen(true)
+                  if (open && m.key === tab) return setOpen(false);
+                  setTab(m.key);
+                  setOpen(true);
                 }}
               >
                 {counts[m.key] ? <span className="count">{counts[m.key]}</span> : null}
@@ -99,18 +98,18 @@ export function Rail(p: RailProps) {
         </div>
       )}
     </aside>
-  )
+  );
 }
 
 function menuCounts(v: Variant): Record<string, number> {
-  const out: Record<string, number> = {}
+  const out: Record<string, number> = {};
   const add = (artnr: string, n: number) => {
-    const p = productOf(artnr)
-    if (p) out[mainGroupOf(p.group)] = (out[mainGroupOf(p.group)] ?? 0) + n
-  }
-  v.objects.forEach((o) => add(o.product, 1))
-  v.counted.forEach((c) => add(c.product, c.qty))
-  delete out.vegg
-  delete out.gulv
-  return out
+    const p = productOf(artnr);
+    if (p) out[mainGroupOf(p.group)] = (out[mainGroupOf(p.group)] ?? 0) + n;
+  };
+  v.objects.forEach((o) => add(o.product, 1));
+  v.counted.forEach((c) => add(c.product, c.qty));
+  delete out.vegg;
+  delete out.gulv;
+  return out;
 }

@@ -56,7 +56,10 @@ describe('foot plates on the floor (F2)', () => {
 describe('a textile wall in a counter or furniture (F1)', () => {
   const ctx = placeContext(RULES, DEFAULT_CATALOG);
   it('is found by its frame, the textile wall standing beside it is not', () => {
-    const v: Variant = { ...free(row(), [2, 3], [5, 3]), objects: [{ kind: 'podium' as const, id: 'p', product: '6571', x: 3, y: 3, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] }] };
+    const v: Variant = {
+      ...free(row(), [2, 3], [5, 3]),
+      objects: [{ kind: 'podium' as const, id: 'p', product: '6571', x: 3, y: 3, rot: 0, sections: [{ x: [-500, 500], z: [-250, 250], h: 1000 }] }],
+    };
     expect(framesInObjects(v, ctx)).toEqual([v.textiles[0].id]);
     const beside = { ...v, objects: [{ ...v.objects[0], y: 3.3 }] };
     expect(framesInObjects(beside, ctx)).toEqual([]);

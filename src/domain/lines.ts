@@ -19,7 +19,13 @@ export type Seg = [Point, Point];
 export function onSeg([a, b]: Seg, p: Point): boolean {
   const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
   const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
-  return p[0] >= x0 - ON && p[0] <= x1 + ON && p[1] >= y0 - ON && p[1] <= y1 + ON && (Math.abs(a[0] - b[0]) < EPS ? Math.abs(p[0] - a[0]) < ON : Math.abs(p[1] - a[1]) < ON);
+  return (
+    p[0] >= x0 - ON &&
+    p[0] <= x1 + ON &&
+    p[1] >= y0 - ON &&
+    p[1] <= y1 + ON &&
+    (Math.abs(a[0] - b[0]) < EPS ? Math.abs(p[0] - a[0]) < ON : Math.abs(p[1] - a[1]) < ON)
+  );
 }
 
 /** Do the two segments lie on one line (axis-aligned)? */

@@ -23,7 +23,11 @@ describe('kostgrunnlag history', () => {
   it('reads a pasted price list by art.nr, with or without spaces, and names what it does not know', () => {
     const fields = basisFields(B);
     const foga = fields.find((f) => f.list?.supplier.startsWith('Foga'))!;
-    const r = readPastedList(`Varenr\tNavn\tPris\n${foga.list!.artnr.replace(/\s/g, '')}\tProfil\t123,50\n999 999 99\tUkjent\t10\n`, fields, foga.list!.supplier);
+    const r = readPastedList(
+      `Varenr\tNavn\tPris\n${foga.list!.artnr.replace(/\s/g, '')}\tProfil\t123,50\n999 999 99\tUkjent\t10\n`,
+      fields,
+      foga.list!.supplier,
+    );
     expect(r.lines).toBe(2);
     expect(r.changes).toEqual([{ field: foga, value: 123.5 }]);
     expect(r.unknown).toEqual(['999 999 99']);
@@ -31,13 +35,21 @@ describe('kostgrunnlag history', () => {
 
   it('an edit saved as a new version makes the number the owner’s and keeps the rest', () => {
     const f = basisFields(B).find((x) => x.path === 'parametere.owned.interest')!;
-    const r = withValues(B, [{ field: f, value: 0.07, note: { status: 'fastsatt', kilde: 'Bank', dato: '2026-11-07' } }], { version: '2026-11 A', date: '2026-11-07', source: 'Bjørn' });
+    const r = withValues(B, [{ field: f, value: 0.07, note: { status: 'fastsatt', kilde: 'Bank', dato: '2026-11-07' } }], {
+      version: '2026-11 A',
+      date: '2026-11-07',
+      source: 'Bjørn',
+    });
     if (!r.ok) throw new Error(r.error);
     expect(r.basis.params.owned.interest).toBe(0.07);
     expect(r.basis.version).toBe('2026-11 A');
     const after = basisFields(r.basis).find((x) => x.path === f.path)!;
     expect(after).toMatchObject({ own: true, status: 'fastsatt', source: 'Bank', value: 0.07 });
-    expect(basisFields(r.basis).filter((x) => x.own).map((x) => x.path)).toEqual([f.path]);
+    expect(
+      basisFields(r.basis)
+        .filter((x) => x.own)
+        .map((x) => x.path),
+    ).toEqual([f.path]);
     const e = entryFor(B, null, '2026-11 A', 'Ny rente', [{ field: f, value: 0.07 }], '2026-11-07T10:00:00Z');
     expect(e.changes).toEqual([{ path: f.path, label: f.label, unit: '%', old: f.value, new: 0.07 }]);
   });

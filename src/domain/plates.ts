@@ -61,10 +61,33 @@ export function wallPlates(v: Variant, rules: Rules, isCurtain: (product: string
       const split = m.whole ? 'Delte plater kan ikke ha print ennå' : null;
       return [{ ...base, id: m.key, local, kind: 'felt', ral: m.plate, w: spec.w, h: spec.h, noPrint: split, noDecal: split }];
     }
-    const header: Plate = { ...base, id: `${m.key}/header`, local: `${local}/header`, kind: 'header', ral: m.plate, w: spec.w, h: spec.h, noPrint: curtain ? 'Forheng har ikke print' : null, noDecal: 'Folie kan ikke ligge på en åpning' };
+    const header: Plate = {
+      ...base,
+      id: `${m.key}/header`,
+      local: `${local}/header`,
+      kind: 'header',
+      ral: m.plate,
+      w: spec.w,
+      h: spec.h,
+      noPrint: curtain ? 'Forheng har ikke print' : null,
+      noDecal: 'Folie kan ikke ligge på en åpning',
+    };
     if (curtain) return [header];
     const o = m.opening;
-    return [header, { ...base, id: `${m.key}/leaf`, local: leafLocal(o.id), kind: 'leaf', ral: doorRal(v, o), w: mm(leaf.w), h: mm(leaf.y1 - leaf.y0), noPrint: null, noDecal: 'Folie kan ikke ligge på en åpning' }];
+    return [
+      header,
+      {
+        ...base,
+        id: `${m.key}/leaf`,
+        local: leafLocal(o.id),
+        kind: 'leaf',
+        ral: doorRal(v, o),
+        w: mm(leaf.w),
+        h: mm(leaf.y1 - leaf.y0),
+        noPrint: null,
+        noDecal: 'Folie kan ikke ligge på en åpning',
+      },
+    ];
   });
 }
 
@@ -84,6 +107,13 @@ export function counterPlates(o: PlacedObject, ral: string, b: CounterBuild = co
 }
 
 /** Every plate of the stand. `isCounter`: the objects built of Foga profiles; `counterRal`: a counter's own colour. */
-export function standPlates(v: Variant, rules: Rules, ctx: { isCurtain: (product: string) => boolean; isCounter: (product: string) => boolean; counterRal: (o: PlacedObject) => string }): Plate[] {
-  return [...wallPlates(v, rules, ctx.isCurtain), ...v.objects.filter((o) => ctx.isCounter(o.product)).flatMap((o) => counterPlates(o, ctx.counterRal(o), counterBuildIn(v, o)))];
+export function standPlates(
+  v: Variant,
+  rules: Rules,
+  ctx: { isCurtain: (product: string) => boolean; isCounter: (product: string) => boolean; counterRal: (o: PlacedObject) => string },
+): Plate[] {
+  return [
+    ...wallPlates(v, rules, ctx.isCurtain),
+    ...v.objects.filter((o) => ctx.isCounter(o.product)).flatMap((o) => counterPlates(o, ctx.counterRal(o), counterBuildIn(v, o))),
+  ];
 }

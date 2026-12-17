@@ -34,9 +34,7 @@ export function layerOf(file: string): number | null {
  * Imports that go up the layers today, each to be moved away (docs/arkitektur.md, «Kjente brudd»). The list may only
  * shrink: a new import up fails, and so does a line here that no longer happens, so it is taken out when it is fixed.
  */
-export const ALLOWED_UP = [
-  'foga/recipes.ts → rules/rules.ts',
-];
+export const ALLOWED_UP = ['foga/recipes.ts → rules/rules.ts'];
 
 /** Every import from a lower layer to a higher one, as `from → to`, sorted. */
 export function upward(graph: Map<string, string[]>): string[] {
@@ -96,7 +94,15 @@ describe('imports', () => {
   });
 
   it('finds a cycle when there is one', () => {
-    expect(cycles(new Map([['a', ['b']], ['b', ['c']], ['c', ['a']]]))).toEqual([['a', 'b', 'c', 'a']]);
+    expect(
+      cycles(
+        new Map([
+          ['a', ['b']],
+          ['b', ['c']],
+          ['c', ['a']],
+        ]),
+      ),
+    ).toEqual([['a', 'b', 'c', 'a']]);
   });
 
   it('every top folder has a layer', () => {

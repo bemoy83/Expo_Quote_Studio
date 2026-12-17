@@ -27,8 +27,14 @@ describe('corner grip (M6)', () => {
     const [c] = cornerGrips(v, g);
     expect(c.at).toEqual([4, 2]);
     expect(runs(dragCorner(v, RULES, c, 1, -1)!)).toEqual([
-      [[2, 1], [5, 1]],
-      [[5, 1], [5, 4]],
+      [
+        [2, 1],
+        [5, 1],
+      ],
+      [
+        [5, 1],
+        [5, 4],
+      ],
     ]);
     // Shorter than the least size: no
     expect(dragCorner(v, RULES, c, -2, 0)).toBeNull();
@@ -42,8 +48,14 @@ describe('corner grip (M6)', () => {
     const next = dragCorner(v, RULES, c, 1, 1)!;
     expect(inner(next).map((w) => [w.from, w.to])).toEqual(
       expect.arrayContaining([
-        [[2, 3], [5, 3]],
-        [[5, 3], [5, 4]],
+        [
+          [2, 3],
+          [5, 3],
+        ],
+        [
+          [5, 3],
+          [5, 4],
+        ],
       ]),
     );
   });

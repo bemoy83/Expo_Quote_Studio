@@ -9,12 +9,37 @@ const list = new Map<string, PriceItem>([
 
 describe('price model', () => {
   it('sums cost, price and time per step of the items; rental + sale is blandet', () => {
-    expect(sumItems([{ id: 'a', qty: 3 }, { id: 'b', qty: 0.5 }], list)).toEqual({ cost: 45, price: 85, time: { plukk: 18 }, transfer: 'blandet', missing: [] });
-    expect(sumItems([{ id: 'a', qty: 1 }, { id: 'x', qty: 1 }], list).missing).toEqual(['x']);
+    expect(
+      sumItems(
+        [
+          { id: 'a', qty: 3 },
+          { id: 'b', qty: 0.5 },
+        ],
+        list,
+      ),
+    ).toEqual({ cost: 45, price: 85, time: { plukk: 18 }, transfer: 'blandet', missing: [] });
+    expect(
+      sumItems(
+        [
+          { id: 'a', qty: 1 },
+          { id: 'x', qty: 1 },
+        ],
+        list,
+      ).missing,
+    ).toEqual(['x']);
   });
   it('sum: unit price from the items, rounded to whole kroner', () => {
     // 3 × 20 + 0,5 × 50 = 85 over 2 units → 42,5 → 43
-    const p = priceLine(2, 'sum', { price: 999 }, [{ id: 'a', qty: 3 }, { id: 'b', qty: 0.5 }], list);
+    const p = priceLine(
+      2,
+      'sum',
+      { price: 999 },
+      [
+        { id: 'a', qty: 3 },
+        { id: 'b', qty: 0.5 },
+      ],
+      list,
+    );
     expect(p).toMatchObject({ price: 43, cost: 45, strategy: 'sum' });
     expect(p.dg).toBeCloseTo(dgOf(86, 45));
   });

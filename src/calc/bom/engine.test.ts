@@ -37,11 +37,18 @@ describe('row stand 3 × 3', () => {
     ]);
   });
   it('rails between posts (1000 − 40 = 960) with a 600 in each end', () => {
-    expect(line(b, 'rails', 'Toppskinne')).toMatchObject({ name: 'Toppskinne 92, 960 mm, med 600', detail: '92 × 960 mm · 2 × 600 (871 003 92)', qty: 9, preassembled: true });
+    expect(line(b, 'rails', 'Toppskinne')).toMatchObject({
+      name: 'Toppskinne 92, 960 mm, med 600',
+      detail: '92 × 960 mm · 2 × 600 (871 003 92)',
+      qty: 9,
+      preassembled: true,
+    });
     expect(line(b, 'rails', 'Bunnskinne')).toMatchObject({ name: 'Bunnskinne 91, 960 mm, med 600', qty: 9 });
   });
   it('takdrager 292 between the posts (3000 − 40) with two 600 in each end', () => {
-    expect(group(b, 'beams')).toEqual([expect.objectContaining({ name: 'Takdrager 292, 2960 mm, med 600', detail: '292 × 2960 mm · 4 × 600 (871 003 92)', qty: 1 })]);
+    expect(group(b, 'beams')).toEqual([
+      expect.objectContaining({ name: 'Takdrager 292, 2960 mm, med 600', detail: '292 × 2960 mm · 4 × 600 (871 003 92)', qty: 1 }),
+    ]);
   });
   it('plates per RAL and order size', () => {
     expect(group(b, 'plates')).toEqual([expect.objectContaining({ ral: '9010', detail: '976 × 2440 mm', qty: 9, preassembled: false })]);
@@ -92,11 +99,7 @@ describe('tekstilvegger', () => {
   });
 
   it('braces in 90 with a 600 in each end are pre-assembled and name their frames', () => {
-    const frames = [
-      onWall('T1', [2970], { qty: 2, length: 2460 }),
-      onWall('T2', [970]),
-      onWall('T3', [1970], { qty: 1, length: 2460 }),
-    ];
+    const frames = [onWall('T1', [2970], { qty: 2, length: 2460 }), onWall('T2', [970]), onWall('T3', [1970], { qty: 1, length: 2460 })];
     const b = bom({ ...empty, frames }, RECIPES, Z);
     expect(line(b, 'textile', 'Støttestag')).toEqual({
       artnr: '',
@@ -111,7 +114,13 @@ describe('tekstilvegger', () => {
 
 describe('openings', () => {
   it('a door or curtain gets a header with the same rails and a plate of 460 − 40 − 30 + 16 = 406, under Dører og forheng', () => {
-    const s = { ...empty, modules: [{ plate: '9010', opening: false }, { plate: '9010', opening: true }] };
+    const s = {
+      ...empty,
+      modules: [
+        { plate: '9010', opening: false },
+        { plate: '9010', opening: true },
+      ],
+    };
     const b = bom(s, RECIPES, Z);
     expect(group(b, 'plates')).toEqual([expect.objectContaining({ ral: '9010', detail: '976 × 2440 mm', qty: 1 })]);
     expect(line(b, 'rails', 'Toppskinne')?.qty).toBe(1);
@@ -123,8 +132,14 @@ describe('openings', () => {
     ]);
   });
 
-  it('a curtain header has 92 at the bottom for the glider, hanging 10 lower, and the door\'s plate 976 × 406 (D2, V24)', () => {
-    const s = { ...empty, modules: [{ plate: '9010', opening: true }, { plate: '9010', opening: true, curtain: true }] };
+  it("a curtain header has 92 at the bottom for the glider, hanging 10 lower, and the door's plate 976 × 406 (D2, V24)", () => {
+    const s = {
+      ...empty,
+      modules: [
+        { plate: '9010', opening: true },
+        { plate: '9010', opening: true, curtain: true },
+      ],
+    };
     const b = bom(s, RECIPES, Z);
     expect(group(b, 'header')).toEqual([
       expect.objectContaining({ detail: '976 × 406 mm · overstykke', qty: 2 }),

@@ -14,9 +14,15 @@ const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to 
 const free = (id: string, from: Point, to: Point): FreeTextile => ({ id, from, to });
 const variant = (stand: Stand, x: Partial<Variant>): Variant => ({ ...createVariant('A', stand), ...x });
 const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
-const inner = (v: Variant) => run(v).beams.segments.filter((s) => s.inner).map((s) => [s.from, s.to, s.length]);
+const inner = (v: Variant) =>
+  run(v)
+    .beams.segments.filter((s) => s.inner)
+    .map((s) => [s.from, s.to, s.length]);
 /** Hooks other than a støttedrager's at x = 3. */
-const hooks = (v: Variant) => run(v).hooks.filter((h) => h.at[0] !== 3).map((h) => [h.at, h.on, h.sides.length]);
+const hooks = (v: Variant) =>
+  run(v)
+    .hooks.filter((h) => h.at[0] !== 3)
+    .map((h) => [h.at, h.on, h.sides.length]);
 
 // Row 6 × 4: back wall y = 0, side walls x = 0 and x = 6, front open with the standard beam at y = 4. The 6 m back wall
 // gets a støttedrager at x = 3 unless something else holds it
@@ -48,12 +54,18 @@ describe('fritt plassert innvendig takdrager', () => {
     ]);
     const hs = run(v).hooks;
     expect(hs.find((h) => pointKey(h.at) === pointKey([3, 1.5]))).toMatchObject({ on: 'beam', along: 'h', sides: [1, -1] });
-    expect(hs.filter((h) => h.on === 'wall').map((h) => h.at)).toEqual([[0, 1.5], [6, 1.5]]);
+    expect(hs.filter((h) => h.on === 'wall').map((h) => h.at)).toEqual([
+      [0, 1.5],
+      [6, 1.5],
+    ]);
   });
 
   it('crossing a wall between its posts: split there and hung on a two-way hook on the rail', () => {
     // Inner wall x = 0..3 at y = 2; the beam x = 1,5 crosses it between the posts at x = 1 and x = 2
-    const v = { ...variant(ROW, { innerBeams: [beam('b1', [1.5, 0], [1.5, 4])] }), walls: [...createVariant('A', ROW).walls, { id: 'w1', from: [0, 2] as Point, to: [3, 2] as Point }] };
+    const v = {
+      ...variant(ROW, { innerBeams: [beam('b1', [1.5, 0], [1.5, 4])] }),
+      walls: [...createVariant('A', ROW).walls, { id: 'w1', from: [0, 2] as Point, to: [3, 2] as Point }],
+    };
     expect(inner(v)).toEqual([
       [[1.5, 0], [1.5, 2], 2],
       [[1.5, 2], [1.5, 4], 2],
@@ -113,7 +125,9 @@ describe('fritt plassert innvendig takdrager', () => {
       { beamId: 'b1', from: [2.35, 4], to: [0, 4], length: 2.35 },
     ]);
     // On the grid: none
-    expect(beamOffsets(variant(ROW, { innerBeams: [beam('b1', [2, 0], [2, 4])] }), run(variant(ROW, { innerBeams: [beam('b1', [2, 0], [2, 4])] })))).toEqual([]);
+    expect(beamOffsets(variant(ROW, { innerBeams: [beam('b1', [2, 0], [2, 4])] }), run(variant(ROW, { innerBeams: [beam('b1', [2, 0], [2, 4])] })))).toEqual(
+      [],
+    );
   });
 
   it('mållinje (Byggeregel T8): a free end on a half metre along the beam, to the nearest wall or stand edge', () => {

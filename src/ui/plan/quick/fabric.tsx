@@ -3,13 +3,13 @@
 // pen, named from the product list; Farge is the graphics the textile wall is printed with (the newest motifs and
 // upload); Tilpasset its height (standard heights as quick picks, the pen keeps the last: X14, X18) and «Fin» and «Fri»
 // (standard lengths as Shift, any length as Alt: X9). Tekstildør takes the same steps along the wall it goes in (X21).
-import { DoorClosed, Upload } from 'lucide-react'
-import { shortName } from '../../../catalog/lookup'
-import { ImageInput } from '../../controls'
-import { productOf, useGrunnlag } from '../../grunnlag'
-import { motifOn, profilePen, withMotif, type ProfilePen } from '../../profilePen'
-import { MotifRow, QBtn, Sep, TextileHeights, TextileSteps } from './parts'
-import type { QuickCtx, QuickPicksProps } from './types'
+import { DoorClosed, Upload } from 'lucide-react';
+import { shortName } from '../../../catalog/lookup';
+import { ImageInput } from '../../controls';
+import { productOf, useGrunnlag } from '../../grunnlag';
+import { motifOn, profilePen, withMotif, type ProfilePen } from '../../profilePen';
+import { MotifRow, QBtn, Sep, TextileHeights, TextileSteps } from './parts';
+import type { QuickCtx, QuickPicksProps } from './types';
 
 /** Farge: the graphics, on the pen in hand, and the customer's own upload. Shared by Fabric and Profilering. */
 export function MotifPicks({ p, cur }: { p: QuickPicksProps; cur: ProfilePen | null }) {
@@ -22,18 +22,18 @@ export function MotifPicks({ p, cur }: { p: QuickPicksProps; cur: ProfilePen | n
         <ImageInput onFile={p.onUpload} />
       </label>
     </>
-  )
+  );
 }
 
 export function FabricPicks({ p, head, more }: QuickCtx) {
-  const { catalog } = useGrunnlag()
-  const { brush, onPick } = p
-  const wall = brush?.kind === 'textile' ? brush : null
-  const doorPen = brush?.kind === 'textileDoor' ? brush : null
-  const last = p.picks.fabric?.motif ?? p.picks.profile?.motif
-  const lastHeight = p.picks.fabric?.height ? Number(p.picks.fabric.height) : undefined
-  const textile = shortName(productOf(catalog.system.textile) ?? { name: 'Tekstilvegg' })
-  const door = shortName(productOf(catalog.system.textileDoor.standard) ?? { name: 'Tekstildør' })
+  const { catalog } = useGrunnlag();
+  const { brush, onPick } = p;
+  const wall = brush?.kind === 'textile' ? brush : null;
+  const doorPen = brush?.kind === 'textileDoor' ? brush : null;
+  const last = p.picks.fabric?.motif ?? p.picks.profile?.motif;
+  const lastHeight = p.picks.fabric?.height ? Number(p.picks.fabric.height) : undefined;
+  const textile = shortName(productOf(catalog.system.textile) ?? { name: 'Tekstilvegg' });
+  const door = shortName(productOf(catalog.system.textileDoor.standard) ?? { name: 'Tekstildør' });
   return (
     <>
       {head}
@@ -46,7 +46,12 @@ export function FabricPicks({ p, head, more }: QuickCtx) {
         <i className="tex-thumb q-tex" />
         Tekstilvegg
       </QBtn>
-      <QBtn on={brush?.kind === 'textileDoor'} title={`${door} · klikk en frittstående tekstilvegg · døra slår mot siden du klikker`} label="Tekstildør" onClick={() => onPick(doorPen ?? { kind: 'textileDoor', ...(lastHeight !== undefined ? { height: lastHeight } : {}) })}>
+      <QBtn
+        on={brush?.kind === 'textileDoor'}
+        title={`${door} · klikk en frittstående tekstilvegg · døra slår mot siden du klikker`}
+        label="Tekstildør"
+        onClick={() => onPick(doorPen ?? { kind: 'textileDoor', ...(lastHeight !== undefined ? { height: lastHeight } : {}) })}
+      >
         <DoorClosed size={15} />
         Tekstildør
       </QBtn>
@@ -68,5 +73,5 @@ export function FabricPicks({ p, head, more }: QuickCtx) {
       <TextileSteps what={wall ? 'draw' : 'door'} />
       {more}
     </>
-  )
+  );
 }

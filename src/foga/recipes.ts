@@ -84,7 +84,10 @@ export interface TextileFrameRecipe {
    *  empty there. A bridge is `bridge.length` mm of `bridge.profile` lying back down across the two profiles, a hole
    *  `bridge.holes` mm in from each end over the 43TX's channel and the counter rail's, a `screw` into a `nut` in each.
    *  Picked whole, screws and nuts mounted. */
-  counter: { fixing: { code: string; support: SupportRule; perPoint: number }; bridge: { profile: string; length: number; holes: readonly [number, number]; screw: string; nut: string } };
+  counter: {
+    fixing: { code: string; support: SupportRule; perPoint: number };
+    bridge: { profile: string; length: number; holes: readonly [number, number]; screw: string; nut: string };
+  };
   /** Free-standing on foot plates, textile on both faces (Bjørn 31.10.2026). */
   feet: {
     /** Shared upright where two runs meet at a right angle. It replaces both runs' uprights there, and is a support
@@ -297,7 +300,8 @@ const FRAME_PROFILE = SYSTEM.frame;
  */
 export function standardLengths(cc: { step: number; max: number }, gap: number, profile: number, maxRail: number, corner?: number): number[] {
   const out = new Set<number>();
-  for (let c = cc.step; c <= cc.max; c += cc.step) for (const x of [c - gap, c + profile, ...(corner === undefined ? [] : [c - corner])]) if (x > 0 && x <= maxRail) out.add(x);
+  for (let c = cc.step; c <= cc.max; c += cc.step)
+    for (const x of [c - gap, c + profile, ...(corner === undefined ? [] : [c - corner])]) if (x > 0 && x <= maxRail) out.add(x);
   return [...out].sort((a, b) => a - b);
 }
 
@@ -348,7 +352,10 @@ export const RECIPES: Recipes = {
     // 520 needs the post's channel free: the frame's standing 43TX moved at least 25 past c/c with the post (Bjørn
     // 16.12.2026: his estimate, to be confirmed by a sketch)
     wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 }, shift: 25 }, placeholder: 'kobling-tbd' },
-    counter: { fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 }, bridge: { profile: '01', length: 60, holes: [20, 10], screw: 'M5 × 10', nut: '503' } },
+    counter: {
+      fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 },
+      bridge: { profile: '01', length: 60, holes: [20, 10], screw: 'M5 × 10', nut: '503' },
+    },
     feet: {
       cornerPost: SYSTEM.cornerPost,
       post: '194',
@@ -359,10 +366,29 @@ export const RECIPES: Recipes = {
       support: { ...SUPPORT, slack: metreGap(RULES.textile.inFrame) },
     },
   },
-  beam: { profile: SYSTEM.beam, coupling: '600', hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' }, lift: { profile: '94', length: 80, post: '609', hook: '600' }, half: { profile: '92', length: 80 } },
-  door: { leaf: 2000, floorGap: 20, topGap: 10, curtainBottomRail: '92', frame: '292', hinge: { code: '403', fromEnd: 150 }, lock: { code: '410', height: 1000 } },
+  beam: {
+    profile: SYSTEM.beam,
+    coupling: '600',
+    hook: { profile: '01', top: 20, leg: 80, screw: 'M5 maskinskrue', nut: '503' },
+    lift: { profile: '94', length: 80, post: '609', hook: '600' },
+    half: { profile: '92', length: 80 },
+  },
+  door: {
+    leaf: 2000,
+    floorGap: 20,
+    topGap: 10,
+    curtainBottomRail: '92',
+    frame: '292',
+    hinge: { code: '403', fromEnd: 150 },
+    lock: { code: '410', height: 1000 },
+  },
   // Bjørn 8.11.2026: 91F at the ends, 91FF between, 290 mm, one 600 into the post; board 18 × 300 × 976 into the post's inner corner
-  shelf: { end: '91F', twin: '91FF', bracket: 290, coupling: '600', board: { code: 'HYLLEPLATE', w: 976, d: 300, t: 18 },
+  shelf: {
+    end: '91F',
+    twin: '91FF',
+    bracket: 290,
+    coupling: '600',
+    board: { code: 'HYLLEPLATE', w: 976, d: 300, t: 18 },
     // Bjørn 10.11.2026 (STL «enkel hylle» and «hjørnehyller» in a system corner): 01 with 01-kanal-krok, 91 × 80 or
     // 91FF; boards 960 × 290 («hjørne hylleplate», Bjørn 25.11.2026: its back rail stands behind it), 655 × 300 («2/3»)
     corner: {

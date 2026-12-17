@@ -8,51 +8,92 @@
 // - shelves, always: a height chain in each felt from the floor and the lysmål between boards, and each board's height.
 // Chains are drawn as in the plan (plan/DimChain.tsx); sizes are screen px through the drawing's scale. What is
 // measured: elevationMeasure.ts.
-import type { Wall } from '../../../domain/types'
-import type { FaceSide } from '../../../domain/faces'
-import { physicalEnds } from '../../../domain/walls'
-import { moduleCount, moduleStart } from '../../../domain/grid'
-import { useGrunnlag } from '../../grunnlag'
-import { INK_MUTED } from '../../colors'
-import { Chain } from '../DimChain'
-import { EM, sizePx, textPx, type PlanScale } from '../planScale'
-import { DIM_NEAR as NEAR, DIM_TOTAL as TOTAL, mm } from '../dims'
-import { LEADER_FONT, LEADER_LINE, lysmal, row, type ElevationItem, type Leader, type ShelfChain } from './elevationMeasure'
-import { elevationHeading } from './face'
+import type { Wall } from '../../../domain/types';
+import type { FaceSide } from '../../../domain/faces';
+import { physicalEnds } from '../../../domain/walls';
+import { moduleCount, moduleStart } from '../../../domain/grid';
+import { useGrunnlag } from '../../grunnlag';
+import { INK_MUTED } from '../../colors';
+import { Chain } from '../DimChain';
+import { EM, sizePx, textPx, type PlanScale } from '../planScale';
+import { DIM_NEAR as NEAR, DIM_TOTAL as TOTAL, mm } from '../dims';
+import { LEADER_FONT, LEADER_LINE, lysmal, row, type ElevationItem, type Leader, type ShelfChain } from './elevationMeasure';
+import { elevationHeading } from './face';
 
 /** Heading size, screen px. */
-const HEAD_FONT = 11.5
+const HEAD_FONT = 11.5;
 
-export function ElevationDims({ w, s, name, L, H, posts, items, leaders, top, width, right, sc, fields, fieldCc, shelves = [], above = 0, headroom = above }: { w: Wall; s: FaceSide; name: string; L: number; H: number; /** Post centres along the wall, when another wall split a module (V10); else every module's start. */ posts?: number[]; items: ElevationItem[]; leaders: Leader[]; top: number; width: number; /** The drawing's right edge, x: a leader text that would run past it goes to the left of its line. */ right: number; sc: PlanScale; /** Print being laid on the wall: where each plate field starts, for its lysmål. */ fields?: number[]; /** Each field's module c/c, m (a whole one where none). */ fieldCc?: number[]; /** Shelves on the face, a height chain per felt. */ shelves?: ShelfChain[]; /** How far a raise goes over the wall's top, m (V18): the height chain goes on to it. */ above?: number; /** Room drawn over the wall's top, m (the raise and its wire marks): the leaders over the wall stand over it. */ headroom?: number }) {
-  const { rules } = useGrunnlag()
-  const px = (n: number) => sizePx(sc, n)
-  const head = elevationHeading(w, s, name)
+export function ElevationDims({
+  w,
+  s,
+  name,
+  L,
+  H,
+  posts,
+  items,
+  leaders,
+  top,
+  width,
+  right,
+  sc,
+  fields,
+  fieldCc,
+  shelves = [],
+  above = 0,
+  headroom = above,
+}: {
+  w: Wall;
+  s: FaceSide;
+  name: string;
+  L: number;
+  H: number;
+  /** Post centres along the wall, when another wall split a module (V10); else every module's start. */ posts?: number[];
+  items: ElevationItem[];
+  leaders: Leader[];
+  top: number;
+  width: number;
+  /** The drawing's right edge, x: a leader text that would run past it goes to the left of its line. */ right: number;
+  sc: PlanScale;
+  /** Print being laid on the wall: where each plate field starts, for its lysmål. */ fields?: number[];
+  /** Each field's module c/c, m (a whole one where none). */ fieldCc?: number[];
+  /** Shelves on the face, a height chain per felt. */ shelves?: ShelfChain[];
+  /** How far a raise goes over the wall's top, m (V18): the height chain goes on to it. */ above?: number;
+  /** Room drawn over the wall's top, m (the raise and its wire marks): the leaders over the wall stand over it. */ headroom?: number;
+}) {
+  const { rules } = useGrunnlag();
+  const px = (n: number) => sizePx(sc, n);
+  const head = elevationHeading(w, s, name);
   // Post centres, as seen from the face: each module's start (a fence's 2000, V26; a shorter last module, V1), and where
   // another wall split one (V10)
-  const modules = (posts ?? [...Array.from({ length: moduleCount(w) }, (_, i) => moduleStart(w, i)), L]).map((t) => (s === 1 ? t : L - t)).sort((a, b) => a - b)
+  const modules = (posts ?? [...Array.from({ length: moduleCount(w) }, (_, i) => moduleStart(w, i)), L])
+    .map((t) => (s === 1 ? t : L - t))
+    .sort((a, b) => a - b);
   // The post over its foot: a lav vegg's or a fence's own (V23, V26), the standard 2490 under a raise
-  const wall = H - rules.wall.feet
-  const mode = items.length > 0 ? 'item' : fields ? 'lys' : 'wall'
+  const wall = H - rules.wall.feet;
+  const mode = items.length > 0 ? 'item' : fields ? 'lys' : 'wall';
   // From the outside of the end posts, so the row over the wall adds up to the total (6 040 for a 6 000 c/c wall)
-  const outer = physicalEnds(rules, L)
-  const along = row(outer, items.flatMap((i) => [i.x0, i.x1]))
+  const outer = physicalEnds(rules, L);
+  const along = row(
+    outer,
+    items.flatMap((i) => [i.x0, i.x1]),
+  );
   // On a raised wall from its top, with the middle rail between (V20): what is left over a decal to the rail, and to the top
-  const heights = row([-above, H], [...items.flatMap((i) => [H - i.top, H - i.bottom]), ...(above ? [0] : [])])
+  const heights = row([-above, H], [...items.flatMap((i) => [H - i.top, H - i.bottom]), ...(above ? [0] : [])]);
   // 960 × 2 420 a plate, standing 80 and 2 500 over the floor
-  const lm = lysmal(rules, fields ?? [], H, fieldCc)
-  const uprights = items.find((i) => i.uprights)?.uprights
+  const lm = lysmal(rules, fields ?? [], H, fieldCc);
+  const uprights = items.find((i) => i.uprights)?.uprights;
   // Over the whole wall: over a raise and its wire marks (V20)
-  const rowY = -headroom - px(NEAR)
+  const rowY = -headroom - px(NEAR);
   // Over the chain over a measured item, or straight over the wall; in a raised wall's lower felt, in its own row just
   // under the middle rail (V20), or beside its dot when the thing reaches up to the rail
   const textY = (l: Leader) =>
     l.under
       ? Math.min(rules.wall.profile.top + px(4 + LEADER_FONT) + l.level * px(LEADER_LINE), l.y + px(3.5))
-      : (mode === 'item' ? rowY - px(NEAR + 14) : rowY) - l.level * px(LEADER_LINE)
-  const mono = { font: `500 ${px(LEADER_FONT)}px var(--font-numeric)`, fill: INK_MUTED }
+      : (mode === 'item' ? rowY - px(NEAR + 14) : rowY) - l.level * px(LEADER_LINE);
+  const mono = { font: `500 ${px(LEADER_FONT)}px var(--font-numeric)`, fill: INK_MUTED };
   // The heading as wide as the drawing allows: the ends alone on a narrow wall (the drawer's title names the wall)
-  const ends = `← ${head.left}\u00a0\u00a0\u00a0${head.right} →`
-  const full = px(textPx(`${head.title} · `, HEAD_FONT, EM.head) + textPx(ends, LEADER_FONT)) < width - px(12)
+  const ends = `← ${head.left}\u00a0\u00a0\u00a0${head.right} →`;
+  const full = px(textPx(`${head.title} · `, HEAD_FONT, EM.head) + textPx(ends, LEADER_FONT)) < width - px(12);
   return (
     <g pointerEvents="none">
       <text x={L / 2} y={top + px(14)} textAnchor="middle" style={{ font: `500 ${px(HEAD_FONT)}px var(--font-ui)`, fill: INK_MUTED }}>
@@ -103,10 +144,10 @@ export function ElevationDims({ w, s, name, L, H, posts, items, leaders, top, wi
 
       {/* Names: the textile frames, decals and prints on the wall when the wall is chosen */}
       {leaders.map((l, i) => {
-        const y = textY(l)
+        const y = textY(l);
         // To the left of its line when it would run past the drawing's right edge
-        const flip = l.x + px(6 + textPx(l.text, LEADER_FONT)) > right
-        const d = flip ? -1 : 1
+        const flip = l.x + px(6 + textPx(l.text, LEADER_FONT)) > right;
+        const d = flip ? -1 : 1;
         return (
           <g key={i} stroke={INK_MUTED} strokeWidth={px(0.6)}>
             <circle cx={l.x} cy={l.y} r={px(1.6)} fill={INK_MUTED} stroke="none" />
@@ -115,10 +156,10 @@ export function ElevationDims({ w, s, name, L, H, posts, items, leaders, top, wi
               {l.text}
             </text>
           </g>
-        )
+        );
       })}
     </g>
-  )
+  );
 }
 
 /**
@@ -126,10 +167,26 @@ export function ElevationDims({ w, s, name, L, H, posts, items, leaders, top, wi
  * the frame's uprights over it (ends, braces), where the feet stand and the whole length under it, the frame's height to
  * the left.
  */
-export function FreeElevationDims({ title, W, H, feet, braces, top, sc }: { title: string; W: number; H: number; feet: number[]; braces: number[]; top: number; sc: PlanScale }) {
-  const px = (n: number) => sizePx(sc, n)
-  const along = row([0, W], feet)
-  const uprights = row([0, W], braces)
+export function FreeElevationDims({
+  title,
+  W,
+  H,
+  feet,
+  braces,
+  top,
+  sc,
+}: {
+  title: string;
+  W: number;
+  H: number;
+  feet: number[];
+  braces: number[];
+  top: number;
+  sc: PlanScale;
+}) {
+  const px = (n: number) => sizePx(sc, n);
+  const along = row([0, W], feet);
+  const uprights = row([0, W], braces);
   return (
     <g pointerEvents="none">
       <text x={W / 2} y={top + px(14)} textAnchor="middle" style={{ font: `500 ${px(HEAD_FONT)}px var(--font-ui)`, fill: INK_MUTED }}>
@@ -140,5 +197,5 @@ export function FreeElevationDims({ title, W, H, feet, braces, top, sc }: { titl
       <Chain sc={sc} axis="x" at={H + px(TOTAL)} ts={[0, W]} dir={1} />
       <Chain sc={sc} axis="y" at={-px(NEAR)} ts={[0, H]} dir={-1} suffix="ramme" />
     </g>
-  )
+  );
 }

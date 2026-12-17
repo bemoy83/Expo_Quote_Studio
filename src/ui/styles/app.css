@@ -73,7 +73,10 @@ kbd {
   font: var(--type-control);
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
     opacity var(--dur) var(--ease);
 }
 .btn:disabled {
@@ -170,32 +173,34 @@ kbd {
 }
 /* All fade in and out alike. Zero specificity, so a component with its own list (.btn, .seg buttons) keeps it */
 :where(
-    .btn,
-    .icon-btn,
-    .navb,
-    .strip-btn,
-    .dock-btn,
-    .flat-choice > button,
-    .dock-quick .seg > button,
-    .sel-pill .seg > button,
-    .q-btn,
-    .q-motif,
-    .q-obj,
-    .cp-prop,
-    .status,
-    .chips-text button,
-    .chip-toggle,
-    .mot,
-    .gfx,
-    .trow,
-    .toast button,
-    .link,
-    .cg-arts,
-    .kpis.short,
-    .cl.tap,
-    .kg-row.tap
-  ) {
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  .btn,
+  .icon-btn,
+  .navb,
+  .strip-btn,
+  .dock-btn,
+  .flat-choice > button,
+  .dock-quick .seg > button,
+  .sel-pill .seg > button,
+  .q-btn,
+  .q-motif,
+  .q-obj,
+  .cp-prop,
+  .status,
+  .chips-text button,
+  .chip-toggle,
+  .mot,
+  .gfx,
+  .trow,
+  .toast button,
+  .link,
+  .cg-arts,
+  .kpis.short,
+  .cl.tap,
+  .kg-row.tap
+) {
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 :is(
     .btn:not(.primary),
@@ -281,7 +286,9 @@ kbd {
   font: var(--type-control);
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .seg.on-band > button {
   color: var(--b-ink);
@@ -1649,7 +1656,6 @@ kbd {
   overflow-wrap: anywhere;
 }
 
-
 .link {
   border: 0;
   background: none;
@@ -2802,7 +2808,9 @@ select.cin {
 }
 .q-sw[aria-pressed='true'] {
   /* inside the swatch, so it keeps its size and shape: an ink ring, a light gap, then the colour */
-  box-shadow: inset 0 0 0 2px rgb(var(--ink)), inset 0 0 0 4px rgb(var(--panel));
+  box-shadow:
+    inset 0 0 0 2px rgb(var(--ink)),
+    inset 0 0 0 4px rgb(var(--panel));
 }
 .q-btn {
   flex: none;
@@ -3340,7 +3348,6 @@ select.cin {
     display: none;
   }
 }
-
 
 /* «Slik er det regnet» under a kalkyle line (ui/calc/Trace.tsx) */
 .cl.tap {

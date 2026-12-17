@@ -63,16 +63,26 @@ describe('docs/byggeregler.md', () => {
   });
 
   it.each(RULES.map((r) => [r.id, r] as const))('%s is cited by the code it names', (id, r) => {
-    expect(r.code.some((f) => citedIds(files.get(f) ?? '').includes(id)), `${id} in ${r.code.join(', ')}`).toBe(true);
+    expect(
+      r.code.some((f) => citedIds(files.get(f) ?? '').includes(id)),
+      `${id} in ${r.code.join(', ')}`,
+    ).toBe(true);
   });
 
   // A test that names the rule, so a rule cannot lose its test without the register noticing (Bjørn 15.11.2026)
   it.each(RULES.map((r) => [r.id, r] as const))('%s is named by a test it lists', (id, r) => {
-    expect(r.tests.some((f) => new RegExp(`\\b${id}\\b`).test(files.get(f) ?? '')), `${id} in ${r.tests.join(', ')}`).toBe(true);
+    expect(
+      r.tests.some((f) => new RegExp(`\\b${id}\\b`).test(files.get(f) ?? '')),
+      `${id} in ${r.tests.join(', ')}`,
+    ).toBe(true);
   });
 
   it('the code cites no rule that is not in the register', () => {
-    const unknown = [...files].flatMap(([f, text]) => citedIds(text).filter((id) => !IDS.has(id)).map((id) => `${f}: ${id}`));
+    const unknown = [...files].flatMap(([f, text]) =>
+      citedIds(text)
+        .filter((id) => !IDS.has(id))
+        .map((id) => `${f}: ${id}`),
+    );
     expect(unknown).toEqual([]);
   });
 

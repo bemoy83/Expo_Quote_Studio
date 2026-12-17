@@ -98,13 +98,27 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
  * the start in the pen's own steps (whole metres, Fin's 500 grid and standard lengths, Fri's 50 mm) until the frame can,
  * so the pen keeps showing what a release lays during a drag (Bjørn 29.11.2026). Null when no part of it can.
  */
-function longestMounted(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: 'mount' }>, a: Point, b: Point, t0: number, t1: number, step: TextileStep): TextileResult | null {
+function longestMounted(
+  v: Variant,
+  rules: Rules,
+  plan: Extract<TextilePlan, { kind: 'mount' }>,
+  a: Point,
+  b: Point,
+  t0: number,
+  t1: number,
+  step: TextileStep,
+): TextileResult | null {
   const [dx, dy] = wallDirection(plan.wall);
   const along = (p: Point) => (p[0] - plan.wall.from[0]) * dx + (p[1] - plan.wall.from[1]) * dy;
   const out: 1 | -1 = along(b) >= along(a) ? 1 : -1;
   const [fixed, moving] = out > 0 ? [t0, t1] : [t1, t0];
   const back = step === 'metre' ? 1 : step === 'standard' ? STANDARD_STEP : 0.05;
-  const at = (m: number) => (step === 'standard' ? standardEnd(v, rules, plan.wall, plan.s, fixed, m, out) : step === 'metre' ? fixed + out * Math.floor((m - fixed) * out + EPS) : r3(m));
+  const at = (m: number) =>
+    step === 'standard'
+      ? standardEnd(v, rules, plan.wall, plan.s, fixed, m, out)
+      : step === 'metre'
+        ? fixed + out * Math.floor((m - fixed) * out + EPS)
+        : r3(m);
   let last = moving;
   for (let k = 1; ; k++) {
     const raw = moving - out * k * back;
@@ -151,7 +165,6 @@ function longestFree(v: Variant, rules: Rules, a: Point, b: Point, standard: boo
   }
   return null;
 }
-
 
 /** A click on a wall face: a mounted textile filling its free part. */
 export function fillFace(v: Variant, rules: Rules, wallId: string, s: FaceSide, t: number): TextileResult {

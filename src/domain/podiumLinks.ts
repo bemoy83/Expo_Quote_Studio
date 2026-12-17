@@ -26,7 +26,12 @@ export function inFrame(c: Podium, o: Podium): CounterSection[] {
     const q = toLocal(c, toPlan(o, [s.x[1], s.z[1]]));
     const sides = turnedSides(s.sides, o.rot - c.rot);
     const { sides: _, ...rest } = s;
-    return { ...rest, x: [mm(Math.min(p[0], q[0])), mm(Math.max(p[0], q[0]))], z: [mm(Math.min(p[1], q[1])), mm(Math.max(p[1], q[1]))], ...(sides && { sides }) };
+    return {
+      ...rest,
+      x: [mm(Math.min(p[0], q[0])), mm(Math.max(p[0], q[0]))],
+      z: [mm(Math.min(p[1], q[1])), mm(Math.max(p[1], q[1]))],
+      ...(sides && { sides }),
+    };
   });
 }
 
@@ -129,12 +134,23 @@ export function breakJoint(v: Variant, ctx: PlaceContext, id: ObjectId, joint: P
     const side = g.reduce((n, s) => n + Math.sign((s[joint.axis][0] + s[joint.axis][1]) / 2 - joint.at) * area([s]), 0) >= 0 ? 1 : -1;
     const shift = side * APART;
     const moved = g.map((s) => shifted(s, joint.axis, shift));
-    const nid = nextId(objects.map((x) => x.id), 'i');
+    const nid = nextId(
+      objects.map((x) => x.id),
+      'i',
+    );
     objects = [...objects, centred({ ...o, id: nid }, moved)];
     ids.push(nid);
   }
   const after = { ...v, objects };
-  for (const x of ids) if (!hasRoom(after, ctx, objects.find((y) => y.id === x)!)) return { error: feil('disk-ikke-plass') };
+  for (const x of ids)
+    if (
+      !hasRoom(
+        after,
+        ctx,
+        objects.find((y) => y.id === x)!,
+      )
+    )
+      return { error: feil('disk-ikke-plass') };
   return { v: after, ids };
 }
 

@@ -7,7 +7,7 @@ import type { Variant } from '../domain/types';
 import { createVariant } from '../domain/variant';
 import { RULES } from '../rules/rules';
 import { settle } from './edits';
-import { STANDARD } from '../calc/grunnlag'
+import { STANDARD } from '../calc/grunnlag';
 
 it('a raised bakrom side wall, in T with the frame on the stand wall and in a corner with the door, gets no 194 of its own and no wire', () => {
   const corner = createVariant('A', { width: 6, depth: 5, type: 'corner', cornerSide: 'right' });

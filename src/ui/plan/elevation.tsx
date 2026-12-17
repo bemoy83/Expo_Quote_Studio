@@ -1,51 +1,75 @@
 // Parts of the drawings in the drawers (wall, door, free-standing textile wall), the wall seen straight on.
 // In metres, y down: the top of the wall is y = 0 and the floor y = H.
-import { useId, type ReactNode, type SVGProps } from 'react'
-import { doorLevels, doorWindows } from '../../domain/doors'
-import { felt } from '../../domain/faces'
-import { RAIL_W, railsOn, railT, type CornerLayout } from '../../domain/shelves/corners'
-import type { Motif, TextileFill } from '../../domain/types'
-import { RECIPES } from '../../foga/recipes'
-import { profileSize } from '../../foga/profiles'
-import { ALU, ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR, SURFACE } from '../colors'
-import { NOTE_ICON, NOTE_PILL, noteAngle, textileNote, type TextileNote } from '../textileNote'
-import { standardPost, wallHeight } from '../../rules/rules'
-import { EM, textPx } from './planScale'
-import { current, useGrunnlag } from '../grunnlag'
-import { Print } from './drawerParts'
-import type { RaisedFelt } from './raiseDrawing'
-import { EPS } from '../../domain/geom'
+import { useId, type ReactNode, type SVGProps } from 'react';
+import { doorLevels, doorWindows } from '../../domain/doors';
+import { felt } from '../../domain/faces';
+import { RAIL_W, railsOn, railT, type CornerLayout } from '../../domain/shelves/corners';
+import type { Motif, TextileFill } from '../../domain/types';
+import { RECIPES } from '../../foga/recipes';
+import { profileSize } from '../../foga/profiles';
+import { ALU, ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR, SURFACE } from '../colors';
+import { NOTE_ICON, NOTE_PILL, noteAngle, textileNote, type TextileNote } from '../textileNote';
+import { standardPost, wallHeight } from '../../rules/rules';
+import { EM, textPx } from './planScale';
+import { current, useGrunnlag } from '../grunnlag';
+import { Print } from './drawerParts';
+import type { RaisedFelt } from './raiseDrawing';
+import { EPS } from '../../domain/geom';
 
 /** System wall posts with their feet, at each x. */
 /** One plate of the wall drawing from `at` along the wall, `cc` long: the plate between its posts and the top and bottom
  *  rails. `x(a, b)`: where the stretch a–b starts in the drawing. */
-export function Plate({ at, cc, fill, x, H, wall }: { at: number; cc: number; fill: string; x: (a: number, b: number) => number; H: number; wall?: { top?: number } }) {
-  const { rules } = useGrunnlag()
-  const f = felt(rules, at, cc, wall)
+export function Plate({
+  at,
+  cc,
+  fill,
+  x,
+  H,
+  wall,
+}: {
+  at: number;
+  cc: number;
+  fill: string;
+  x: (a: number, b: number) => number;
+  H: number;
+  wall?: { top?: number };
+}) {
+  const { rules } = useGrunnlag();
+  const f = felt(rules, at, cc, wall);
   return (
     <g>
       <rect x={x(f.a, f.b)} y={0} width={f.w} height={H - rules.wall.feet} fill={fill} />
       <rect x={x(at, at + cc)} y={0} width={cc} height={rules.wall.profile.top} fill={ALU} />
       <rect x={x(at, at + cc)} y={H - f.y0} width={cc} height={f.y0 - rules.wall.feet} fill={ALU} />
     </g>
-  )
+  );
 }
 
 /**
  * What a raise puts over the wall (Byggeregler V18, V20), above y = 0 (the top of the old top rail, now the middle
  * rail): each raised felt's plate and its 292 top rail, and the 94 joined onto the posts. Lengths in m.
  */
-export function Raise({ felts, posts, wires = [], x }: { felts: RaisedFelt[]; posts: { x: number; len: number }[]; wires?: { x: number; len: number }[]; x: (a: number, b: number) => number }) {
-  const { rules } = useGrunnlag()
-  const { post } = rules.wall
-  const base = standardPost()
+export function Raise({
+  felts,
+  posts,
+  wires = [],
+  x,
+}: {
+  felts: RaisedFelt[];
+  posts: { x: number; len: number }[];
+  wires?: { x: number; len: number }[];
+  x: (a: number, b: number) => number;
+}) {
+  const { rules } = useGrunnlag();
+  const { post } = rules.wall;
+  const base = standardPost();
   // Heights over the joint from the section the calc built (V20, V25): the 292 on top, or 91 over the joint and 92 on top
-  const up = (mm: number) => -(mm - base) / 1000
+  const up = (mm: number) => -(mm - base) / 1000;
   return (
     <g>
       {felts.map((f) => {
-        const fe = felt(rules, f.at, f.cc)
-        const u = f.upper
+        const fe = felt(rules, f.at, f.cc);
+        const u = f.upper;
         return (
           <g key={f.at}>
             <rect x={x(fe.a, fe.b)} y={up(u.y1)} width={fe.w} height={(u.y1 - u.y0) / 1000} fill={f.fill} />
@@ -53,7 +77,7 @@ export function Raise({ felts, posts, wires = [], x }: { felts: RaisedFelt[]; po
               <rect key={r.y0} x={x(f.at, f.at + f.cc)} y={up(r.y1)} width={f.cc} height={(r.y1 - r.y0) / 1000} fill={ALU} />
             ))}
           </g>
-        )
+        );
       })}
       {posts.map((p) => (
         <rect key={p.x} x={p.x - post / 2} y={-p.len} width={post} height={p.len} fill={ALU_POST} />
@@ -63,23 +87,25 @@ export function Raise({ felts, posts, wires = [], x }: { felts: RaisedFelt[]; po
       {wires.map((p) => (
         <g key={`w${p.x}`} stroke={INK} strokeWidth={0.015} fill="none">
           <circle cx={p.x} cy={-p.len - WIRE_R} r={WIRE_R} fill={SURFACE} />
-          <path d={`M${p.x - WIRE_R * 0.7} ${-p.len - WIRE_R * 1.7}L${p.x + WIRE_R * 0.7} ${-p.len - WIRE_R * 0.3}M${p.x + WIRE_R * 0.7} ${-p.len - WIRE_R * 1.7}L${p.x - WIRE_R * 0.7} ${-p.len - WIRE_R * 0.3}`} />
+          <path
+            d={`M${p.x - WIRE_R * 0.7} ${-p.len - WIRE_R * 1.7}L${p.x + WIRE_R * 0.7} ${-p.len - WIRE_R * 0.3}M${p.x + WIRE_R * 0.7} ${-p.len - WIRE_R * 1.7}L${p.x - WIRE_R * 0.7} ${-p.len - WIRE_R * 0.3}`}
+          />
         </g>
       ))}
     </g>
-  )
+  );
 }
 
 /** The wire mark's radius, m. */
-const WIRE_R = 0.1
+const WIRE_R = 0.1;
 
 /** System wall posts at each x, on an adjustable foot, or on a foot plate 750 where the wall stands free (`plated`,
  *  Byggeregel S2): the plate seen end on across the wall, the post on its 795 without a foot. */
 export function Posts({ xs, H, plated = [] }: { xs: number[]; H: number; plated?: readonly number[] }) {
-  const { rules } = useGrunnlag()
-  const { post, feet } = rules.wall
-  const plate = RECIPES.wall.support.foot
-  const on = (x: number) => plated.some((p) => Math.abs(p - x) < EPS)
+  const { rules } = useGrunnlag();
+  const { post, feet } = rules.wall;
+  const plate = RECIPES.wall.support.foot;
+  const on = (x: number) => plated.some((p) => Math.abs(p - x) < EPS);
   return (
     <>
       {xs.map((x) => (
@@ -96,11 +122,11 @@ export function Posts({ xs, H, plated = [] }: { xs: number[]; H: number; plated?
         </g>
       ))}
     </>
-  )
+  );
 }
 
 /** A foot plate's drawn thickness, m: thicker than its 5 mm, so it shows at the drawing's scale. */
-const PLATE_H = 0.03
+const PLATE_H = 0.03;
 
 /**
  * A door or curtain in the module from x to x + 1 (Byggeregler D2, D5), at the heights of D2: the header over it (a small wall,
@@ -109,15 +135,27 @@ const PLATE_H = 0.03
  * on the free stile, or the curtain dashed. `door` gives the leaf's colour and where its hinge and free edges are in the
  * drawing. `print`: foil over the door, drawn on the header and on the leaf.
  */
-export function Opening({ x, H, plate, door, print }: { x: number; H: number; plate: SVGProps<SVGRectElement>; door?: { color: string; hinge: number; free: number }; print?: { header: ReactNode; leaf: ReactNode } }) {
-  const { rules } = useGrunnlag()
-  const { post, profile } = rules.wall
-  const lv = doorLevels(rules)
-  const { leaf: win, frame } = doorWindows(rules)
-  const z = (h: number) => H - h
-  const bottom = door ? profile.bottom : profile.top
-  const left = door && Math.min(door.hinge, door.free)
-  const leafH = lv.top - lv.leaf
+export function Opening({
+  x,
+  H,
+  plate,
+  door,
+  print,
+}: {
+  x: number;
+  H: number;
+  plate: SVGProps<SVGRectElement>;
+  door?: { color: string; hinge: number; free: number };
+  print?: { header: ReactNode; leaf: ReactNode };
+}) {
+  const { rules } = useGrunnlag();
+  const { post, profile } = rules.wall;
+  const lv = doorLevels(rules);
+  const { leaf: win, frame } = doorWindows(rules);
+  const z = (h: number) => H - h;
+  const bottom = door ? profile.bottom : profile.top;
+  const left = door && Math.min(door.hinge, door.free);
+  const leafH = lv.top - lv.leaf;
   return (
     <>
       <rect x={x + post / 2} y={0} width={1 - post} height={z(lv.header)} {...plate} />
@@ -129,27 +167,56 @@ export function Opening({ x, H, plate, door, print }: { x: number; H: number; pl
           <rect x={left} y={z(lv.top)} width={rules.door.swing} height={leafH} fill={ALU} />
           <rect x={left + frame} y={z(win.y1)} width={win.w} height={win.y1 - win.y0} fill={door.color} />
           {print?.leaf}
-          <circle cx={door.free + (door.free > door.hinge ? -1 : 1) * frame / 2} cy={z(RECIPES.door.lock.height / 1000)} r={0.028} fill={LOCK} />
+          <circle cx={door.free + ((door.free > door.hinge ? -1 : 1) * frame) / 2} cy={z(RECIPES.door.lock.height / 1000)} r={0.028} fill={LOCK} />
         </>
       ) : (
-        <rect x={x + post} y={z(lv.header)} width={1 - 2 * post} height={lv.header - 0.02} fill="none" stroke={BORDER_STRONG} strokeWidth={0.012} strokeDasharray=".05 .04" />
+        <rect
+          x={x + post}
+          y={z(lv.header)}
+          width={1 - 2 * post}
+          height={lv.header - 0.02}
+          fill="none"
+          stroke={BORDER_STRONG}
+          strokeWidth={0.012}
+          strokeDasharray=".05 .04"
+        />
       )}
     </>
-  )
+  );
 }
 
 /** Lock 410's black rosette. */
-const LOCK = '#1d1e20'
+const LOCK = '#1d1e20';
 
 /**
  * A textile in its aluminium frame (43TX, 40 mm): the print cropped inside the frame, or the note when its picture is
  * not settled (no motif yet, or the customer's own textile). `braces`: x of the upright braces behind the textile,
  * dashed; `splices`: x where the rails are spliced, marked across them. `u`: metres per screen pixel, for the note.
  */
-export function TextileFace({ x, y, w, h, m, fill, u, braces = [], splices = [] }: { x: number; y: number; w: number; h: number; m?: Motif; fill: TextileFill; u: number; braces?: number[]; splices?: number[] }) {
-  const { rules } = useGrunnlag()
-  const fr = rules.textile.depth
-  const note = textileNote(fill, !!m)
+export function TextileFace({
+  x,
+  y,
+  w,
+  h,
+  m,
+  fill,
+  u,
+  braces = [],
+  splices = [],
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  m?: Motif;
+  fill: TextileFill;
+  u: number;
+  braces?: number[];
+  splices?: number[];
+}) {
+  const { rules } = useGrunnlag();
+  const fr = rules.textile.depth;
+  const note = textileNote(fill, !!m);
   return (
     <>
       {/* The textile in the plan's orange (Bjørn 8.11.2026), so the drawing and the plan read as the same thing */}
@@ -158,7 +225,17 @@ export function TextileFace({ x, y, w, h, m, fill, u, braces = [], splices = [] 
       {m && <Print m={m} x={x + fr} y={y + fr} width={Math.max(0, w - 2 * fr)} height={Math.max(0, h - 2 * fr)} />}
       {note && <NoteMark x={x + fr} y={y + fr} w={w - 2 * fr} h={h - 2 * fr} note={note} u={u} />}
       {braces.map((bx) => (
-        <line key={`b${bx}`} x1={bx} y1={y + fr} x2={bx} y2={y + h - fr} stroke={ALU_POST} strokeOpacity={0.75} strokeWidth={0.02} strokeDasharray={`${6 * u} ${4 * u}`} />
+        <line
+          key={`b${bx}`}
+          x1={bx}
+          y1={y + fr}
+          x2={bx}
+          y2={y + h - fr}
+          stroke={ALU_POST}
+          strokeOpacity={0.75}
+          strokeWidth={0.02}
+          strokeDasharray={`${6 * u} ${4 * u}`}
+        />
       ))}
       <rect x={x + fr / 2} y={y + fr / 2} width={w - fr} height={h - fr} fill="none" stroke={ALU} strokeWidth={fr} />
       {splices.map((sx) => (
@@ -168,20 +245,20 @@ export function TextileFace({ x, y, w, h, m, fill, u, braces = [], splices = [] 
         </g>
       ))}
     </>
-  )
+  );
 }
 
 /** The pill's height, screen px. */
-const NOTE_H = 19
+const NOTE_H = 19;
 
 /** The note on a textile: a faint cross from corner to corner, and the pill along the rising diagonal (textileNote.ts). */
 function NoteMark({ x, y, w, h, note, u }: { x: number; y: number; w: number; h: number; note: TextileNote; u: number }) {
-  const clip = useId()
-  if (w <= 0 || h <= 0) return null
-  const ph = NOTE_H * u
-  const k = { pad: NOTE_PILL.pad * ph, icon: NOTE_PILL.icon * ph, gap: NOTE_PILL.gap * ph, font: NOTE_PILL.font * ph }
-  const pw = 2 * k.pad + k.icon + k.gap + textPx(note.text, NOTE_PILL.font * NOTE_H, EM.ui) * u
-  const cross = { stroke: INK_MUTED, strokeOpacity: 0.3, strokeWidth: u }
+  const clip = useId();
+  if (w <= 0 || h <= 0) return null;
+  const ph = NOTE_H * u;
+  const k = { pad: NOTE_PILL.pad * ph, icon: NOTE_PILL.icon * ph, gap: NOTE_PILL.gap * ph, font: NOTE_PILL.font * ph };
+  const pw = 2 * k.pad + k.icon + k.gap + textPx(note.text, NOTE_PILL.font * NOTE_H, EM.ui) * u;
+  const cross = { stroke: INK_MUTED, strokeOpacity: 0.3, strokeWidth: u };
   return (
     <g pointerEvents="none">
       <clipPath id={clip}>
@@ -192,7 +269,14 @@ function NoteMark({ x, y, w, h, note, u }: { x: number; y: number; w: number; h:
         <line x1={x} y1={y + h} x2={x + w} y2={y} {...cross} />
         <g transform={`translate(${x + w / 2} ${y + h / 2}) rotate(${noteAngle(w, h)})`}>
           <rect x={-pw / 2} y={-ph / 2} width={pw} height={ph} rx={ph / 2} fill={SURFACE} fillOpacity={0.9} />
-          <g transform={`translate(${-pw / 2 + k.pad} ${-k.icon / 2}) scale(${k.icon / 24})`} fill="none" stroke={INK_MUTED} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <g
+            transform={`translate(${-pw / 2 + k.pad} ${-k.icon / 2}) scale(${k.icon / 24})`}
+            fill="none"
+            stroke={INK_MUTED}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             {NOTE_ICON[note.icon].map((d) => (
               <path key={d} d={d} />
             ))}
@@ -203,7 +287,7 @@ function NoteMark({ x, y, w, h, note, u }: { x: number; y: number; w: number; h:
         </g>
       </g>
     </g>
-  )
+  );
 }
 
 /**
@@ -226,28 +310,28 @@ export function ShelfFront({
   brackets,
   ...rest
 }: {
-  x: number
-  y: number
-  H: number
-  u: number
-  on?: boolean
-  grip?: [number, number]
+  x: number;
+  y: number;
+  H: number;
+  u: number;
+  on?: boolean;
+  grip?: [number, number];
   /** The board's width, m: a corner board is cut to fit (Byggeregler H10, H11). */
-  width?: number
+  width?: number;
   /** The brackets under it as spans in drawing x, m; by default one in each post. */
-  brackets?: [number, number][]
+  brackets?: [number, number][];
 } & SVGProps<SVGGElement>) {
-  const { rules } = useGrunnlag()
-  const { thickness } = rules.shelf.board
-  const t = Math.max(thickness, 3 * u)
-  const z = H - y
-  const inset = (rules.wall.span.max - rules.shelf.board.width) / 2
+  const { rules } = useGrunnlag();
+  const { thickness } = rules.shelf.board;
+  const t = Math.max(thickness, 3 * u);
+  const z = H - y;
+  const inset = (rules.wall.span.max - rules.shelf.board.width) / 2;
   // The bracket's body seen from in front (91F, from the profile library)
-  const bracket = profileSize(RECIPES.shelf.end).h / 1000
-  const half = rules.wall.post / 2
-  const spans = brackets ?? [x - inset, x + width + inset].map((px): [number, number] => [px - half, px + half])
-  const g0 = Math.min(x, ...spans.map((b) => b[0]))
-  const g1 = Math.max(x + width, ...spans.map((b) => b[1]))
+  const bracket = profileSize(RECIPES.shelf.end).h / 1000;
+  const half = rules.wall.post / 2;
+  const spans = brackets ?? [x - inset, x + width + inset].map((px): [number, number] => [px - half, px + half]);
+  const g0 = Math.min(x, ...spans.map((b) => b[0]));
+  const g1 = Math.max(x + width, ...spans.map((b) => b[1]));
   return (
     <g {...rest}>
       {grip && <rect x={g0} y={H - grip[1]} width={g1 - g0} height={grip[1] - grip[0]} fill="transparent" />}
@@ -257,18 +341,27 @@ export function ShelfFront({
       <rect x={x} y={z} width={width} height={t} fill={SURFACE} stroke={INK} strokeWidth={(on ? 1.8 : 0.8) * u} />
       {on && <rect x={x - 0.012} y={z - 0.012} width={width + 0.024} height={t + 0.024} fill="none" stroke={INK} strokeWidth={0.014} />}
     </g>
-  )
+  );
 }
 
 /** The 01 rails hanging on one face (Byggeregel H12), seen from in front: 20 mm wide, from the wall's top down by their
  *  length. */
 export function FaceRails({ wallId, s, layout, x, H, u }: { wallId: string; s: 1 | -1; layout: CornerLayout; x: (t: number) => number; H: number; u: number }) {
-  const top = wallHeight()
+  const top = wallHeight();
   return (
     <g pointerEvents="none">
       {railsOn(layout, wallId, s).map((r) => (
-        <rect key={r.key} x={x(railT(r)) - RAIL_W / 2} y={H - top} width={RAIL_W} height={r.length / 1000} fill={ALU} stroke={INK_MUTED} strokeWidth={0.6 * u} />
+        <rect
+          key={r.key}
+          x={x(railT(r)) - RAIL_W / 2}
+          y={H - top}
+          width={RAIL_W}
+          height={r.length / 1000}
+          fill={ALU}
+          stroke={INK_MUTED}
+          strokeWidth={0.6 * u}
+        />
       ))}
     </g>
-  )
+  );
 }

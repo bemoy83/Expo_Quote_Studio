@@ -117,7 +117,8 @@ export function setLoose(
   };
   // The two that run on through the point, if it is a T
   let pair: [Meet, Meet] | undefined;
-  for (let i = 0; i < ends.length && !pair; i++) for (let j = i + 1; j < ends.length && !pair; j++) if (dot(way(ends[i]), way(ends[j])) < -0.5) pair = [ends[i], ends[j]];
+  for (let i = 0; i < ends.length && !pair; i++)
+    for (let j = i + 1; j < ends.length && !pair; j++) if (dot(way(ends[i]), way(ends[j])) < -0.5) pair = [ends[i], ends[j]];
   const all = pair ? ends.filter((x) => !pair!.includes(x)) : ends;
   const branches = yielder && !pair && all.some((x) => x.id === yielder) ? all.filter((x) => x.id === yielder) : all;
   if (pair && !branches.length) return v;
@@ -132,7 +133,10 @@ export function setLoose(
       const g = run(gone);
       const far = gone.e === 'from' ? 'to' : 'from';
       // Its flags at the far ends: its own there, and the other's at the end it now reaches
-      const endsOf = (mine: Textile['posts'], theirs: Textile['posts']) => [...(mine ?? []).filter((e) => e !== keep.e), ...(theirs?.includes(far) ? [keep.e] : [])];
+      const endsOf = (mine: Textile['posts'], theirs: Textile['posts']) => [
+        ...(mine ?? []).filter((e) => e !== keep.e),
+        ...(theirs?.includes(far) ? [keep.e] : []),
+      ];
       const posts = endsOf(k.posts, g.posts);
       const loose = endsOf(k.loose, g.loose);
       const { posts: _p, loose: _l, ...base } = k;
@@ -145,7 +149,10 @@ export function setLoose(
       if (!a || !b) return v;
       const [lo, hi] = a.from <= b.from ? [a, b] : [b, a];
       const whole = { ...lo, width: Math.round((hi.from + hi.width - lo.from) * 1e6) / 1e6 };
-      next = withOnWall(v, list.filter((t) => t !== hi).map((t) => (t === lo ? whole : t)));
+      next = withOnWall(
+        v,
+        list.filter((t) => t !== hi).map((t) => (t === lo ? whole : t)),
+      );
     }
   }
   return { ...next, textiles: next.textiles.map((t) => branches.filter((x) => x.id === t.id).reduce((r, x) => flag(r, x.e), t)) };

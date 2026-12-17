@@ -15,14 +15,15 @@ import { feil, type Feil } from '../result';
 export { shelfBlocked };
 export { EPS, shelvesIn, shelvesOf, shelvesOn };
 
-
 /** A new shelf in felt `module` on face `s` at `y` (snapped and kept within H4), with the next free id. No checks: the
  *  callers have made sure it may stand there (shelfFits). */
 export function putShelf(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, y: number): { v: Variant; id: string } {
-  const id = nextId(shelvesOf(v).map((x) => x.id), 'h');
+  const id = nextId(
+    shelvesOf(v).map((x) => x.id),
+    'h',
+  );
   return { v: { ...v, shelves: [...shelvesOf(v), { id, wallId, module, side: s, y: shelfHeight(rules, y) }] }, id };
 }
-
 
 /** Shelves by felt (wall, face, module), each lowest first. */
 export function shelfStacks(v: Variant): Shelf[][] {
@@ -54,8 +55,7 @@ export function shelfHeight(rules: Rules, y: number): number {
 /** Above the soft limit (H4): goods on the shelf show over the top of the stand wall. Allowed, with this warning. */
 export const tooHigh = (rules: Rules, y: number) => y > rules.shelf.high + EPS;
 
-export const highWarning = (rules: Rules) =>
-  `Over ${Math.round(rules.shelf.high * 1000)} mm: varer kan ikke settes synlig over toppen av standveggen`;
+export const highWarning = (rules: Rules) => `Over ${Math.round(rules.shelf.high * 1000)} mm: varer kan ikke settes synlig over toppen av standveggen`;
 
 /** Clear height from the top of the lower board to the underside of the upper one, m (H5). */
 export const clearBetween = (rules: Rules, lower: number, upper: number) => r3(upper - rules.shelf.board.thickness - lower);
@@ -66,7 +66,6 @@ export const gapMm = (rules: Rules) => Math.round(rules.shelf.gap * 1000);
 
 /** Whether two shelves in one felt keep the clear height between them (H5). */
 export const apart = (rules: Rules, a: number, b: number) => clearBetween(rules, Math.min(a, b), Math.max(a, b)) >= rules.shelf.gap - EPS;
-
 
 /**
  * The one order shelves are added in (Byggeregel H4, Bjørn 9.11.2026), for a felt («Hylle til i feltet», Rad til, Shift
@@ -82,11 +81,7 @@ export function fillHeights(rules: Rules, from: number, there: number[]): number
     .slice(1)
     .map((y, i) => ({ mid: (y + ys[i]) / 2, size: y - ys[i] }))
     .sort((a, b) => b.size - a.size);
-  return [
-    ...ladder.filter((h) => h > from + EPS),
-    ...ladder.filter((h) => h < from - EPS).reverse(),
-    ...gaps.map((g) => shelfHeight(rules, g.mid)),
-  ];
+  return [...ladder.filter((h) => h > from + EPS), ...ladder.filter((h) => h < from - EPS).reverse(), ...gaps.map((g) => shelfHeight(rules, g.mid))];
 }
 
 /** Whether a shelf fits in the felt at height `y` beside the shelves already there (H5), and in a corner beside those
@@ -162,8 +157,10 @@ export function shelfBox(v: Variant, rules: Rules, f: Shelf, layout?: CornerLayo
  *  drawn, each with its shelves (the work order's «Veggriss med hyller», H8). */
 export function shelfFaces(v: Variant, rules?: Rules): { wallId: string; s: FaceSide; shelves: Shelf[] }[] {
   const layout = rules ? cornerLayout(v, rules) : { rails: [] };
-  return v.walls.flatMap((w) => ([1, -1] as const).flatMap((s) => {
-    const on = shelvesOn(v, w.id, s);
-    return on.length || railsOn(layout, w.id, s).length ? [{ wallId: w.id, s, shelves: on }] : [];
-  }));
+  return v.walls.flatMap((w) =>
+    ([1, -1] as const).flatMap((s) => {
+      const on = shelvesOn(v, w.id, s);
+      return on.length || railsOn(layout, w.id, s).length ? [{ wallId: w.id, s, shelves: on }] : [];
+    }),
+  );
 }

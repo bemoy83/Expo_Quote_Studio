@@ -46,7 +46,10 @@ export function withShelf(s: CounterSection, y: number): CounterSection {
   const t = withLights(s, (l) => {
     if (k < l.length) l.splice(k, 0, l[k]);
   });
-  return withShelves(t, [...shelves, y].sort((a, b) => a - b));
+  return withShelves(
+    t,
+    [...shelves, y].sort((a, b) => a - b),
+  );
 }
 
 /** The section without its shelf at `y`: the two light openings round it become the lower one. */

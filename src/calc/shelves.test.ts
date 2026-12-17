@@ -22,7 +22,12 @@ describe('shelf line (Byggeregel H7)', () => {
   });
 
   it('costs the brackets as counted, the boards, the work per shelf and the picking once', () => {
-    const cost = 2 * item(ITEM.shelfEnd).cost + 2 * item(ITEM.shelfTwin).cost + 3 * item(ITEM.shelfBoard).cost + 3 * item(ITEM.shelfMount).cost + item(ITEM.shelfPick).cost;
+    const cost =
+      2 * item(ITEM.shelfEnd).cost +
+      2 * item(ITEM.shelfTwin).cost +
+      3 * item(ITEM.shelfBoard).cost +
+      3 * item(ITEM.shelfMount).cost +
+      item(ITEM.shelfPick).cost;
     expect(line.cost).toBeCloseTo(cost, 6);
     expect(line.time.montering).toBe(4.5);
     expect(line.time.demontering).toBe(3);
@@ -46,7 +51,11 @@ describe('shelf line (Byggeregel H7)', () => {
   });
 
   it('no shelves, no line', () => {
-    expect(calc(row(), STANDARD, EXHIBITOR).groups.flatMap((g) => g.lines).some((l) => l.artnr === '6311')).toBe(false);
+    expect(
+      calc(row(), STANDARD, EXHIBITOR)
+        .groups.flatMap((g) => g.lines)
+        .some((l) => l.artnr === '6311'),
+    ).toBe(false);
   });
 });
 
@@ -54,7 +63,12 @@ describe('shelves in a corner on the picking list (Byggeregler H10–H13)', () =
   // Back wall's corner felt: one alone at 500, one meeting the side wall's at 1300
   const v = (() => {
     let x = row();
-    for (const [wallId, y] of [['side-back', 0.5], ['side-back', 1.3], ['side-left', 1.3]] as const) x = putShelf(x, RULES, wallId, 0, wallId === 'side-back' ? 1 : -1, y).v;
+    for (const [wallId, y] of [
+      ['side-back', 0.5],
+      ['side-back', 1.3],
+      ['side-left', 1.3],
+    ] as const)
+      x = putShelf(x, RULES, wallId, 0, wallId === 'side-back' ? 1 : -1, y).v;
     return x;
   })();
   const res = calc(v, STANDARD, EXHIBITOR);
@@ -79,8 +93,15 @@ describe('shelves in a corner on the picking list (Byggeregler H10–H13)', () =
   it('costs the rails and the corner boards', () => {
     const line = res.groups.flatMap((g) => g.lines).find((l) => l.artnr === '6311')!;
     const cost =
-      3 * item(ITEM.shelfEnd).cost + item(ITEM.shelfTwin).cost + 3 * item(ITEM.shelfShort).cost + 2 * item(ITEM.shelfRail(2090)).cost + item(ITEM.shelfRail(1290)).cost +
-      2 * item(ITEM.shelfBoardNarrow).cost + item(ITEM.shelfBoardTwoThirds).cost + 3 * item(ITEM.shelfMount).cost + item(ITEM.shelfPick).cost;
+      3 * item(ITEM.shelfEnd).cost +
+      item(ITEM.shelfTwin).cost +
+      3 * item(ITEM.shelfShort).cost +
+      2 * item(ITEM.shelfRail(2090)).cost +
+      item(ITEM.shelfRail(1290)).cost +
+      2 * item(ITEM.shelfBoardNarrow).cost +
+      item(ITEM.shelfBoardTwoThirds).cost +
+      3 * item(ITEM.shelfMount).cost +
+      item(ITEM.shelfPick).cost;
     expect(line.cost).toBeCloseTo(cost, 6);
     expect(item(ITEM.shelfRail(1290)).cost).toBeGreaterThan(0);
   });

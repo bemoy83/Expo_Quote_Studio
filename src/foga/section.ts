@@ -46,7 +46,6 @@ export const plateWidth = (cc: number, r: Recipes = RECIPES) => wallSpan(cc, r) 
 /** A wall's rail between two posts `cc` mm apart: the span between the faces of the two 94 (foga/nodes.ts), mm. */
 export const wallSpan = (cc: number, r: Recipes = RECIPES) => spanBetween(cc, { profile: r.wall.post, turns: 0 });
 
-
 /**
  * The section of a wall module `height` mm tall from the post's foot, on posts of `post` mm (the standard wall's,
  * 2490): the standard section, or raised by a 94 of `height − post` joined on (V18).
@@ -90,7 +89,11 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
   return {
     height,
     posts: [post, len],
-    rails: [...rails, { profile: r.wall.topRail, role: 'middle', y0: post - top, y1: post }, { profile: r.wall.raise.topRail, role: 'top', y0: height - up, y1: height }],
+    rails: [
+      ...rails,
+      { profile: r.wall.topRail, role: 'middle', y0: post - top, y1: post },
+      { profile: r.wall.raise.topRail, role: 'top', y0: height - up, y1: height },
+    ],
     felts: [...felts, { y0: post, y1: height - up, plate: len - up + cutInto(r), upper: true }],
   };
 }

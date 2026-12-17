@@ -2,16 +2,36 @@
 // plate; the bucket one picture over the side, the brush the whole motif on one plate (as on a wall, Bjørn 18.11.2026);
 // a decal kept on its part; priced by the m² as on a wall.
 import { describe, expect, it } from 'vitest';
-import { addPodiumDecal, partWindows, podiumDecals, podiumDecorAreas, podiumPrints, printAt, printCounterPlate, printCounterSide, unprintCounter, updatePodiumDecal } from './podiumDecor';
+import {
+  addPodiumDecal,
+  partWindows,
+  podiumDecals,
+  podiumDecorAreas,
+  podiumPrints,
+  printAt,
+  printCounterPlate,
+  printCounterSide,
+  unprintCounter,
+  updatePodiumDecal,
+} from './podiumDecor';
 import { withShelf } from './podiumShelves';
 import { partKey, podiumParts, ralsOf, setLight, setPlateRal } from './podiumFaces';
 import { withSections } from './podiumSections';
 import type { CounterSection, Variant } from './types';
 import { createVariant } from './variant';
 
-const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000, shelves?: number[]): CounterSection => ({ x: [x0, x1], z: [z0, z1], h, ...(shelves && { shelves }) });
+const sec = (x0: number, x1: number, z0: number, z1: number, h = 1000, shelves?: number[]): CounterSection => ({
+  x: [x0, x1],
+  z: [z0, z1],
+  h,
+  ...(shelves && { shelves }),
+});
 const two = [sec(-500, 500, -250, 250), sec(500, 1000, -250, 250)];
-const vOf = (sections: CounterSection[]): Variant => ({ ...createVariant('A', { width: 6, depth: 5, type: 'row' }), walls: [], objects: [{ kind: 'podium', id: 'a', product: 'P', x: 3, y: 2.5, rot: 0, sections }] });
+const vOf = (sections: CounterSection[]): Variant => ({
+  ...createVariant('A', { width: 6, depth: 5, type: 'row' }),
+  walls: [],
+  objects: [{ kind: 'podium', id: 'a', product: 'P', x: 3, y: 2.5, rot: 0, sections }],
+});
 const front = (s: CounterSection[]) => podiumParts(s).filter((p) => p.axis === 'z' && p.out === 1);
 const sectionsOf = (v: Variant) => v.objects[0].sections!;
 
@@ -52,7 +72,7 @@ describe('print (K20)', () => {
   });
 });
 
-describe('print the wall\'s way (K20, Bjørn 18.11.2026)', () => {
+describe("print the wall's way (K20, Bjørn 18.11.2026)", () => {
   const keys = front(two).map(partKey);
   it('the brush lays the whole motif on each plate it prints, not one picture over neighbours', () => {
     let v = printCounterPlate(vOf(two), 'a', keys[0], 0, 'm1');

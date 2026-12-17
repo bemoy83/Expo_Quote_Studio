@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { CalcGroup, CalcLine } from '../../calc/types';
 import { arrange, compare, compareKey, quoteRows, VIEWS } from './view';
 
-const line = (name: string, sum: number, more: Partial<CalcLine> = {}) => ({ name, artnr: name, sum, qty: 1, unit: 'stk', placeholder: false, cost: 1, ...more }) as CalcLine;
+const line = (name: string, sum: number, more: Partial<CalcLine> = {}) =>
+  ({ name, artnr: name, sum, qty: 1, unit: 'stk', placeholder: false, cost: 1, ...more }) as CalcLine;
 const groups = [
   { id: 'vegg', name: 'Vegger', sum: 60, cost: 0, lines: [line('Vegg', 40), line('Dør', 20, { placeholder: true })] },
   { id: 'gulv', name: 'Gulv', sum: 40, cost: 0, lines: [line('Teppe', 40, { cost: null })] },
@@ -11,7 +12,10 @@ const groups = [
 describe('kalkyle panel: order and filter', () => {
   it('by group keeps the groups and their order, with shares of the whole sum', () => {
     const r = arrange(groups, 'gruppe');
-    expect(r.kind === 'groups' && r.groups.map((g) => [g.name, g.share])).toEqual([['Vegger', 0.6], ['Gulv', 0.4]]);
+    expect(r.kind === 'groups' && r.groups.map((g) => [g.name, g.share])).toEqual([
+      ['Vegger', 0.6],
+      ['Gulv', 0.4],
+    ]);
   });
   it('by price: largest first, ties by name; by name: alphabetical (Norwegian)', () => {
     const p = arrange(groups, 'pris');
@@ -35,7 +39,10 @@ describe('kalkyle panel: order and filter', () => {
     ] as CalcGroup[];
     const c = compare(groups, 100, { name: 'B', groups: other, sum: 100 });
     expect(c.sum).toBe(0);
-    expect([...c.groups]).toEqual([['vegg', -10], ['gulv', 40]]);
+    expect([...c.groups]).toEqual([
+      ['vegg', -10],
+      ['gulv', 40],
+    ]);
     expect(c.lines.get(compareKey(line('Vegg', 0)))).toBe(-10);
     expect(c.lines.get(compareKey(line('Dør', 0)))).toBe(20);
     expect(c.missingGroups).toEqual([{ id: 'tekstil', name: 'Profilering', sum: 30 }]);

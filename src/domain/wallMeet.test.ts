@@ -12,17 +12,40 @@ import { builtModules, splitAt, wallParts, wallPoints } from './walls';
 import { STANDARD } from '../calc/grunnlag';
 
 const row = () => createVariant('A', { width: 6, depth: 4, type: 'row' });
-const ccOf = (v: Variant, id: string) => builtModules(v).filter((m) => m.wallId === id).map((m) => m.cc);
-const feet = (v: Variant) => calc(v, STANDARD).groups.flatMap((g) => g.lines).find((l) => l.name.startsWith('Støtteplate'))?.qty ?? 0;
+const ccOf = (v: Variant, id: string) =>
+  builtModules(v)
+    .filter((m) => m.wallId === id)
+    .map((m) => m.cc);
+const feet = (v: Variant) =>
+  calc(v, STANDARD)
+    .groups.flatMap((g) => g.lines)
+    .find((l) => l.name.startsWith('Støtteplate'))?.qty ?? 0;
 
 describe('walls meeting between posts (V10)', () => {
   it('splits a module at the points on it', () => {
-    expect(splitAt(makeModule([2, 1], [3, 1]), [[2.5, 1], [2.5, 2]]).map((m) => [m.a, m.b])).toEqual([
-      [[2, 1], [2.5, 1]],
-      [[2.5, 1], [3, 1]],
+    expect(
+      splitAt(makeModule([2, 1], [3, 1]), [
+        [2.5, 1],
+        [2.5, 2],
+      ]).map((m) => [m.a, m.b]),
+    ).toEqual([
+      [
+        [2, 1],
+        [2.5, 1],
+      ],
+      [
+        [2.5, 1],
+        [3, 1],
+      ],
     ]);
     // Ends and points off the line change nothing
-    expect(splitAt(makeModule([3, 1], [2, 1]), [[2, 1], [3, 1], [2.5, 1.25]])).toHaveLength(1);
+    expect(
+      splitAt(makeModule([3, 1], [2, 1]), [
+        [2, 1],
+        [3, 1],
+        [2.5, 1.25],
+      ]),
+    ).toHaveLength(1);
   });
 
   it('a T into a wall between its posts splits that module only, and they share the post', () => {
@@ -55,7 +78,11 @@ describe('walls meeting between posts (V10)', () => {
     const parts = builtModules(v).filter((m) => m.whole === whole);
     expect(parts.map((m) => m.plate)).toEqual(['3002', '3002']);
     v = colourPlates(v, [parts[0].key], '5012', () => '3002');
-    expect(builtModules(v).filter((m) => m.whole === whole).map((m) => m.plate)).toEqual(['5012', '3002']);
+    expect(
+      builtModules(v)
+        .filter((m) => m.whole === whole)
+        .map((m) => m.plate),
+    ).toEqual(['5012', '3002']);
   });
 });
 
@@ -88,7 +115,7 @@ describe('split modules on the quote (V1, V10)', () => {
 });
 
 describe('the wall drawing and Tøm on split modules (V10)', () => {
-  it('a wall\'s plates as built: a split module is its parts, in order along the wall', () => {
+  it("a wall's plates as built: a split module is its parts, in order along the wall", () => {
     let v = paintWalls(createVariant('A', { width: 6, depth: 4, type: 'island' }), [4, 2], [1, 2]);
     v = paintWalls(v, [2.5, 2], [2.5, 3.5]);
     const w = v.walls.find((x) => x.from[1] === 2 && x.to[1] === 2)!;
@@ -105,6 +132,10 @@ describe('the wall drawing and Tøm on split modules (V10)', () => {
     v = paintWalls(v, [2.5, 2], [2.5, 3.5]);
     const part = builtModules(v).find((m) => m.whole)!;
     const after = eraseWalls(v, [part.whole!]);
-    expect(builtModules(after).filter((m) => m.a[1] === 2 && m.b[1] === 2).map((m) => m.cc)).toEqual([1, 1]);
+    expect(
+      builtModules(after)
+        .filter((m) => m.a[1] === 2 && m.b[1] === 2)
+        .map((m) => m.cc),
+    ).toEqual([1, 1]);
   });
 });

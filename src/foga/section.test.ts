@@ -17,14 +17,23 @@ describe('wallSection (motor 2): one module at a height, from the post foot up',
   it('raised (V18, V20): the 94 joined on, the old top rail the middle rail, 292 at the top and an upper felt', () => {
     const s = wallSection(2490 + 540, 2490);
     expect(s.posts).toEqual([2490, 540]);
-    expect(s.rails.map((r) => [r.profile, r.role])).toEqual([['91', 'bottom'], ['92', 'middle'], ['292', 'top']]);
+    expect(s.rails.map((r) => [r.profile, r.role])).toEqual([
+      ['91', 'bottom'],
+      ['92', 'middle'],
+      ['292', 'top'],
+    ]);
     expect(s.felts[1]).toEqual({ y0: 2490, y1: 2950, plate: 476, upper: true });
     expect(upperFeltOf(2490, 540)).toEqual(s.felts[1]);
   });
 });
 
 describe('lav vegg: a shorter post, 92 top and bottom, the counter plate', () => {
-  it.each([[540, 476], [1040, 976], [1540, 1476], [2040, 1976]])('post %i: plate %i', (post, plate) => {
+  it.each([
+    [540, 476],
+    [1040, 976],
+    [1540, 1476],
+    [2040, 1976],
+  ])('post %i: plate %i', (post, plate) => {
     const s = wallSection(post, 2490);
     expect(s.posts).toEqual([post]);
     expect(s.rails.map((r) => r.profile)).toEqual(['92', '92']);

@@ -11,7 +11,7 @@ export interface Ray {
 
 const along = (r: Ray, p: Point) => (p[0] - r.o[0]) * r.d[0] + (p[1] - r.o[1]) * r.d[1];
 const off = (r: Ray, p: Point) => Math.abs((p[0] - r.o[0]) * r.d[1] - (p[1] - r.o[1]) * r.d[0]);
-const parallel = (r: Ray, m: Module) => (m.orientation === 'h') === (Math.abs(r.d[1]) < EPS);
+const parallel = (r: Ray, m: Module) => (m.orientation === 'h') === Math.abs(r.d[1]) < EPS;
 
 export const rayAt = (r: Ray, t: number): Point => [r.o[0] + r.d[0] * t, r.o[1] + r.d[1] * t];
 

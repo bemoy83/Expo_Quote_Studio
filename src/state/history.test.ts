@@ -59,4 +59,3 @@ describe('stand-wall terms', () => {
     expect(s.sketch.variants[0].defaultPlate).toBe('9010');
   });
 });
-

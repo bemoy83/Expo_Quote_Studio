@@ -23,8 +23,14 @@ describe('takdrager and walls off the metre lines', () => {
   it('a wall ending on the front beam off the metre lines splits it at its post (T4)', () => {
     const b = beamsOf(paintWalls(row(6, 4), [2.5, 2], [2.5, 4]));
     expect(spans(b.standard.segments.filter((s) => s.from[1] === 4 && s.to[1] === 4))).toEqual([
-      [[0, 4], [2.5, 4]],
-      [[2.5, 4], [6, 4]],
+      [
+        [0, 4],
+        [2.5, 4],
+      ],
+      [
+        [2.5, 4],
+        [6, 4],
+      ],
     ]);
     expect(b.standard.posts.has(pointKey([2.5, 4]))).toBe(true);
     expect(b.lift.segments.size).toBe(0);
@@ -42,8 +48,14 @@ describe('takdrager and walls off the metre lines', () => {
     const b = beamsOf(paintWalls(row(8, 5), [3, 2.5], [5, 2.5]));
     const cross = b.standard.segments.filter((s) => s.cross && s.from[0] === 4);
     expect(spans(cross)).toEqual([
-      [[4, 5], [4, 2.5]],
-      [[4, 2.5], [4, 0]],
+      [
+        [4, 5],
+        [4, 2.5],
+      ],
+      [
+        [4, 2.5],
+        [4, 0],
+      ],
     ]);
     expect(b.lift.segments.size).toBe(0);
   });
@@ -52,8 +64,14 @@ describe('takdrager and walls off the metre lines', () => {
     const b = beamsOf(paintWalls(row(6, 4), [0.5, 4], [2.5, 4]));
     const front = b.standard.segments.filter((s) => s.from[1] === 4 && s.to[1] === 4);
     expect(spans(front)).toEqual([
-      [[0, 4], [0.5, 4]],
-      [[2.5, 4], [6, 4]],
+      [
+        [0, 4],
+        [0.5, 4],
+      ],
+      [
+        [2.5, 4],
+        [6, 4],
+      ],
     ]);
   });
 });

@@ -5,4 +5,4 @@
 export const fineKeys = (e: { shiftKey: boolean; altKey: boolean }, fine: boolean, free: boolean) => ({
   fine: e.shiftKey || (fine && !e.altKey),
   free: e.altKey || (!e.shiftKey && free),
-})
+});

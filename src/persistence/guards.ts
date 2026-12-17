@@ -29,7 +29,8 @@ export function variantError(x: unknown, i: number, current = false): Feil | nul
   if (!isObject(x)) return feil('variant-ugyldig', { nr: i + 1 });
   const variant = typeof x.name === 'string' ? x.name : String(i + 1);
   if (typeof x.name !== 'string') return feil('variant-mangler-navn', { variant });
-  if (!isObject(x.stand) || !isNum(x.stand.width) || !isNum(x.stand.depth) || x.stand.width <= 0 || x.stand.depth <= 0) return feil('variant-standstørrelse', { variant });
+  if (!isObject(x.stand) || !isNum(x.stand.width) || !isNum(x.stand.depth) || x.stand.width <= 0 || x.stand.depth <= 0)
+    return feil('variant-standstørrelse', { variant });
   if (!isObject(x.floor) || !Array.isArray(x.floor.tiles)) return feil('variant-gulv', { variant });
   for (const l of LISTS) {
     const list = x[l.key];
@@ -44,7 +45,8 @@ export function variantError(x: unknown, i: number, current = false): Feil | nul
       if (l.at && !(isNum(e.x) && isNum(e.y))) return feil('variant-ting-plassering', { variant, ting });
       if (current && l.key === 'objects') {
         if (e.kind !== 'furniture' && e.kind !== 'podium') return feil('variant-ting-ukjent-type', { variant, ting });
-        if (e.kind === 'podium' ? !(Array.isArray(e.sections) && e.sections.length) : e.sections !== undefined) return feil('variant-ting-seksjoner', { variant, ting });
+        if (e.kind === 'podium' ? !(Array.isArray(e.sections) && e.sections.length) : e.sections !== undefined)
+          return feil('variant-ting-seksjoner', { variant, ting });
       }
     }
   }
@@ -64,7 +66,16 @@ export const safeMotifSrc = (src: unknown): src is string => typeof src === 'str
 
 /** A customer's own motif from a file: an id and name, a ratio over 0, and a png or jpeg image (never svg or a link). */
 export function isOwnMotif(m: unknown): m is Motif {
-  return isObject(m) && typeof m.id === 'string' && !!m.id && typeof m.name === 'string' && isNum(m.ratio) && m.ratio > 0 && typeof m.src === 'string' && SAFE_SRC.test(m.src);
+  return (
+    isObject(m) &&
+    typeof m.id === 'string' &&
+    !!m.id &&
+    typeof m.name === 'string' &&
+    isNum(m.ratio) &&
+    m.ratio > 0 &&
+    typeof m.src === 'string' &&
+    SAFE_SRC.test(m.src)
+  );
 }
 
 /** The own motifs of a file that can be used, and the names of the ones left out. */

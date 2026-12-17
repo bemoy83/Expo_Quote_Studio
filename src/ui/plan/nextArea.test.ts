@@ -32,7 +32,12 @@ const sketch = (name: string): Variant => {
   if (!r.ok) throw new Error(r.error.kode);
   return r.sketch.variants[0];
 };
-const state = (v: Variant, r = current().rules): PlanState => ({ v, res: calc(v, withRules(current().grunnlag, r)), mods: builtModules(v), bad: conflicts(v, current().place) });
+const state = (v: Variant, r = current().rules): PlanState => ({
+  v,
+  res: calc(v, withRules(current().grunnlag, r)),
+  mods: builtModules(v),
+  bad: conflicts(v, current().place),
+});
 /** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
 const AIR10 = { ...current().rules, textile: { ...current().rules.textile, inFrame: { ...current().rules.textile.inFrame, air: 10 } } };
 const ctx: LayerCtx = { gone: () => false, hatch: 'none', sc: { u: 0.01, lw: 1, detail: 'full' }, uid: 't' };
@@ -70,7 +75,9 @@ describe('what the preview dims', () => {
     const c = changed(v, next);
     expect(c.some((x) => x.startsWith('0:walls/'))).toBe(true);
     expect(c.some((x) => x.startsWith('3:frame/p'))).toBe(true);
-    expect(c.filter((x) => x.startsWith('0:walls/')).every((x) => builtModules(next).some((m) => x.endsWith(`/${m.key}`) && m.a[0] === 5 && m.b[0] === 5))).toBe(true);
+    expect(
+      c.filter((x) => x.startsWith('0:walls/')).every((x) => builtModules(next).some((m) => x.endsWith(`/${m.key}`) && m.a[0] === 5 && m.b[0] === 5)),
+    ).toBe(true);
     expect(c.some((x) => x.startsWith('4:'))).toBe(false);
     expect(floorDiff(v, next).clip).toEqual([]);
   });
@@ -107,7 +114,13 @@ describe('what the preview dims', () => {
 
   it('a wall that shortens one arm of a free-standing corner: that arm follows, the other arm stays as it is', () => {
     const s = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
-    const v: Variant = { ...s, textiles: [{ id: 't1', from: [1, 2], to: [2, 2] }, { id: 't2', from: [2, 2], to: [2, 3] }] };
+    const v: Variant = {
+      ...s,
+      textiles: [
+        { id: 't1', from: [1, 2], to: [2, 2] },
+        { id: 't2', from: [2, 2], to: [2, 3] },
+      ],
+    };
     const next = editResult(v, (x) => paintWalls(x, [1, 2], [1, 3]), undefined);
     // With today's rules the arm's free end and its stop at the wall both stand 20 mm in: nothing follows
     expect(has(changed(v, next), 'free:t1')).toBe(false);

@@ -28,6 +28,8 @@ jobs:
       # Stops on a known critical hole in any dependency (vite 8.3 had one in its dev server)
       - run: npm audit --audit-level=critical
       - run: npm run lint
+      # One way of writing (.prettierrc.json); run npm run format before pushing
+      - run: npm run format:check
       - run: npm test
       - run: npm run build
         env:

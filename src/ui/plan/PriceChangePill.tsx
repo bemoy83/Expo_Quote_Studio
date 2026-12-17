@@ -1,5 +1,5 @@
-import { signed } from '../format'
-import type { PriceChange } from './usePriceChange'
+import { signed } from '../format';
+import type { PriceChange } from './usePriceChange';
 
 /** What the last stroke changed in the exhibitor's sum, inverted like a toast. It never stands still: the label rises
  *  as it fades in and slows to a drift, then the pill speeds up and fades out (.leaving). By the pointer when the change
@@ -14,5 +14,5 @@ export function PriceChangePill({ change: { amount, at, leaving } }: { change: P
     >
       <span>{signed(amount)} kr</span>
     </div>
-  )
+  );
 }

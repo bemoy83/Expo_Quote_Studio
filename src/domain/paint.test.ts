@@ -10,7 +10,20 @@ import { moduleKey, wallModules } from './grid';
 import { counterParts } from '../foga/counter';
 import { counterBuildOf } from './counterShape';
 import { counterRal } from './objects';
-import { clearSurface, hasOwnDecor, paintAllCounters, paintAllDoors, paintAllWalls, paintCounter, paintCounterPlates, paintCounterSide, paintLeaf, paintPlate, paintWallFace, printedCount } from './paint';
+import {
+  clearSurface,
+  hasOwnDecor,
+  paintAllCounters,
+  paintAllDoors,
+  paintAllWalls,
+  paintCounter,
+  paintCounterPlates,
+  paintCounterSide,
+  paintLeaf,
+  paintPlate,
+  paintWallFace,
+  printedCount,
+} from './paint';
 import { printCounterSide, printOf, takesDecor } from './podiumDecor';
 import { partKey, podiumParts, ralsOf, setPodiumLight } from './podiumFaces';
 import { stockSections } from './podiumStock';
@@ -21,7 +34,7 @@ import type { PlacedObject, Variant } from './types';
 import { createVariant } from './variant';
 import { builtModules } from './walls';
 
-const ok = <T,>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
+const ok = <T>(r: T | { error: unknown }): Exclude<T, { error: unknown }> => {
   if (typeof r === 'object' && r && 'error' in r) throw new Error(JSON.stringify(r.error));
   return r as Exclude<T, { error: unknown }>;
 };
@@ -115,10 +128,16 @@ describe('a colour on what is pointed at: the last stroke wins (V15)', () => {
     expect(v.foils.map((f) => f.door)).toEqual(['header']);
     expect(printDoorPart(v, RULES, w.id, 0, 1, 'logo', 'header')).toBe(v);
     v = printDoorPart(v, RULES, w.id, 0, 1, 'banner', 'leaf');
-    expect(v.foils.map((f) => [f.door, f.motif])).toEqual([['header', 'logo'], ['leaf', 'banner']]);
+    expect(v.foils.map((f) => [f.door, f.motif])).toEqual([
+      ['header', 'logo'],
+      ['leaf', 'banner'],
+    ]);
     // Over a picture over both: that picture stays on the other surface
     const both = printDoorPart(printPlate(door(inner()), RULES, w.id, 0, 1, 'logo'), RULES, w.id, 0, 1, 'banner', 'leaf');
-    expect(both.foils.map((f) => [f.door, f.motif])).toEqual([['header', 'logo'], ['leaf', 'banner']]);
+    expect(both.foils.map((f) => [f.door, f.motif])).toEqual([
+      ['header', 'logo'],
+      ['leaf', 'banner'],
+    ]);
   });
 });
 
@@ -130,7 +149,13 @@ describe('Fyll on the whole stand', () => {
     v = setWallPlate(v, v.walls.find((w) => w.from[0] === 1 && w.from[1] === 2 && w.to[1] === 2)!.id, '3002');
     v = colourPlates(v, [moduleKey([0, 0], [1, 0])], '9005', () => v.defaultPlate);
     const foil = { wallId: 'side-back', module: 1, side: 1 as const, width: 0.96, height: 2.42, x: 0, y: 1.29, motif: 'logo' };
-    return { ...v, foils: [{ ...foil, id: 'p', full: true }, { ...foil, id: 'd', module: 3, full: false, width: 0.5, height: 0.5 }] };
+    return {
+      ...v,
+      foils: [
+        { ...foil, id: 'p', full: true },
+        { ...foil, id: 'd', module: 3, full: false, width: 0.5, height: 0.5 },
+      ],
+    };
   };
 
   it('gives every wall one colour, own colours off, and leaves printed plates as they are', () => {
@@ -152,7 +177,10 @@ describe('Fyll on the whole stand', () => {
   it('with a door in hand colours every door leaf, not curtains; a printed door stays unless asked', () => {
     let v = placeOpening(placeOpening(inner(), [3, 1], [3, 2], DOOR, true, null), [3, 2], [3, 3], CURTAIN, false, null);
     const isDoor = (p: string) => p === DOOR;
-    expect(((x) => openingsOf(x).map((o) => [o.product, leafRal(x, o.id)]))(paintAllDoors(v, '7012', isDoor).v)).toEqual([[DOOR, '7012'], [CURTAIN, undefined]]);
+    expect(((x) => openingsOf(x).map((o) => [o.product, leafRal(x, o.id)]))(paintAllDoors(v, '7012', isDoor).v)).toEqual([
+      [DOOR, '7012'],
+      [CURTAIN, undefined],
+    ]);
     v = printPlate(v, RULES, innerWall(v).id, 0, 1, 'logo');
     const kept = paintAllDoors(v, '7012', isDoor);
     expect([kept.skipped, leafRal(kept.v, openingsOf(v)[0].id), kept.v.foils.length]).toEqual([1, undefined, 1]);
@@ -163,7 +191,10 @@ describe('Fyll on the whole stand', () => {
 
 describe('a counter of Disker og podier: a colour per plate (Byggeregel K6, Bjørn 18.11.2026)', () => {
   const counter: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
-  const v0 = (): Variant => ({ ...createVariant('A', { width: 4, depth: 3, type: 'row' }), objects: [counter, { kind: 'furniture' as const, id: 'i2', product: '5276', x: 3, y: 1, rot: 0 }] });
+  const v0 = (): Variant => ({
+    ...createVariant('A', { width: 4, depth: 3, type: 'row' }),
+    objects: [counter, { kind: 'furniture' as const, id: 'i2', product: '5276', x: 3, y: 1, rot: 0 }],
+  });
   const keys = (v: Variant) => podiumParts(v.objects[0].sections!).map(partKey);
   const rals = (v: Variant) => counterBuildOf(v.objects[0]).plates.map((p) => p.ral ?? counterRal(v.objects[0]));
   const front = (v: Variant) => podiumParts(v.objects[0].sections!).filter((p) => takesDecor(v.objects[0].sections!, p))[0];
@@ -211,7 +242,7 @@ describe('a counter of Disker og podier: a colour per plate (Byggeregel K6, Bjø
 });
 
 describe('«Fjern farge og print»: one way back to plain on every surface (Bjørn 19.11.2026)', () => {
-  it('a door leaf back to the stand\'s colour, its print off; the header keeps its share', () => {
+  it("a door leaf back to the stand's colour, its print off; the header keeps its share", () => {
     let v = door(inner());
     const w = innerWall(v);
     v = printPlate(paintLeaf(v, openingsOf(v)[0].id, 1, '3020'), RULES, w.id, 0, 1, 'logo');
@@ -227,7 +258,7 @@ describe('«Fjern farge og print»: one way back to plain on every surface (Bjø
     expect(y.decor).toBeUndefined();
   });
 
-  it('a counter\'s light opening or the side shown back to the counter\'s colour, print off', () => {
+  it("a counter's light opening or the side shown back to the counter's colour, print off", () => {
     const counter: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
     const v0: Variant = { ...createVariant('A', { width: 4, depth: 3, type: 'row' }), objects: [counter] };
     const all = podiumParts(counter.sections!).map(partKey);

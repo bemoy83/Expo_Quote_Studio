@@ -36,11 +36,17 @@ describe('Byggeregel X21: tekstildør som står alene', () => {
     const r = put(base, 2.4, 2.1);
     const [d] = textileDoors(r.v);
     expect(d.jambs).toEqual([]);
-    expect(d.own).toEqual([[2, 2], [3, 2]]);
+    expect(d.own).toEqual([
+      [2, 2],
+      [3, 2],
+    ]);
     const res = run(r.v);
     expect(res.production.doors).toHaveLength(1);
     expect(res.production.doors[0]).toMatchObject({ pos: 'TD1', top: 2540 });
-    expect(res.production.textilePosts).toEqual([{ p: [2, 2], H: 2540 }, { p: [3, 2], H: 2540 }]);
+    expect(res.production.textilePosts).toEqual([
+      { p: [2, 2], H: 2540 },
+      { p: [3, 2], H: 2540 },
+    ]);
     expect(res.bom.lines.find((l) => l.artnr === '873 074 22')).toMatchObject({ qty: 2 });
   });
   it('not off the stand, and not over a textile wall', () => {
@@ -75,7 +81,10 @@ describe('Byggeregel X21: tekstildør som står alene', () => {
     expect(v2.textiles).toHaveLength(0);
     expect(v2.textileDoors).toHaveLength(1);
     const [d] = textileDoors(v2);
-    expect([d.a, d.b].sort()).toEqual([[2.02, 2], [2.98, 2]]);
+    expect([d.a, d.b].sort()).toEqual([
+      [2.02, 2],
+      [2.98, 2],
+    ]);
     expect(flipTextileHinge(v2, d.id).textileDoors?.[0].hinge).not.toBe(v2.textileDoors?.[0].hinge);
     expect(removeTextileDoor(v2, d.id).textileDoors).toBeUndefined();
   });

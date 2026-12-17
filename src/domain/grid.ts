@@ -5,7 +5,6 @@ import { spanOf } from './wallProducts';
 
 export const pointKey = ([x, y]: Point): string => `${r3(x)},${r3(y)}`;
 
-
 /**
  * One wall module: the edge between two neighbouring grid points.
  * `key` is canonical, so two walls covering the same edge yield the same key.
@@ -179,7 +178,6 @@ export function wallModules(w: Wall): Module[] {
   return moduleSpans(w).map(([a, b]) => makeModule(pointAlong(w, a), pointAlong(w, b)));
 }
 
-
 /** An axis-aligned run as its line (h or v, the fixed coordinate) and its interval along it, low to high. */
 function lineOf(a: Point, b: Point): { h: boolean; c: number; lo: number; hi: number } {
   const h = Math.abs(a[1] - b[1]) < EPS;
@@ -214,11 +212,10 @@ export function uncoveredRuns(mods: readonly Pick<Module, 'a' | 'b'>[], a: Point
   }
   if (s.hi - at > EPS) free.push([at, s.hi]);
   const pt = (t: number): Point => (s.h ? [r3(t), s.c] : [s.c, r3(t)]);
-  const forward = (b[s.h ? 0 : 1] - a[s.h ? 0 : 1]) > 0;
+  const forward = b[s.h ? 0 : 1] - a[s.h ? 0 : 1] > 0;
   const parts = free.map(([lo, hi]): [Point, Point] => (forward ? [pt(lo), pt(hi)] : [pt(hi), pt(lo)]));
   return forward ? parts : parts.reverse();
 }
-
 
 /** The grid edge (module) closest to p, clamped to the stand: on the metre grid, or with `step` 0.25 on the 250 grid
  *  (Byggeregel V9). The grid starts in the back left corner; on a stand in half metres the last module toward the right
@@ -259,13 +256,25 @@ export function sideEnds(stand: Stand, side: Side): [Point, Point] {
   const { width: W, depth: D } = stand;
   switch (side) {
     case 'back':
-      return [[0, 0], [W, 0]];
+      return [
+        [0, 0],
+        [W, 0],
+      ];
     case 'front':
-      return [[0, D], [W, D]];
+      return [
+        [0, D],
+        [W, D],
+      ];
     case 'left':
-      return [[0, 0], [0, D]];
+      return [
+        [0, 0],
+        [0, D],
+      ];
     case 'right':
-      return [[W, 0], [W, D]];
+      return [
+        [W, 0],
+        [W, D],
+      ];
   }
 }
 
@@ -322,7 +331,10 @@ export const cellsUpTo = (size: number, step = 1): [number, number][] =>
 
 /** The whole metres inside a stand side of `size` m, its ends left out: 1, 2, 3 on 3,5 and on 4 (the stand is in whole and
  *  half metres, Byggeregel V14). The plan's metre grid. */
-export const metreLines = (size: number): number[] => cellsUpTo(size).slice(0, -1).map(([, e]) => e);
+export const metreLines = (size: number): number[] =>
+  cellsUpTo(size)
+    .slice(0, -1)
+    .map(([, e]) => e);
 
 /** Floor cell size in metres. */
 export const CELL = MEASURES.floor.cell;

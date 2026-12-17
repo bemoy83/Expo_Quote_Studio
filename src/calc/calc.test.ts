@@ -19,7 +19,10 @@ import { STANDARD } from './grunnlag';
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const run = (v: Variant) => calc(v, STANDARD, EXHIBITOR);
 const lines = (res: CalcResult) => res.groups.flatMap((g) => g.lines);
-const qty = (res: CalcResult, artnr: string) => lines(res).filter((l) => l.artnr === artnr).reduce((a, l) => a + l.qty, 0);
+const qty = (res: CalcResult, artnr: string) =>
+  lines(res)
+    .filter((l) => l.artnr === artnr)
+    .reduce((a, l) => a + l.qty, 0);
 const S = DEFAULT_CATALOG.system;
 /** An item of the default price list (costed from the example kostgrunnlag for wall and takdrager). */
 const item = (id: string) => DEFAULT_PRICING.items.get(id)!;
@@ -114,11 +117,21 @@ describe('R2 · corner stand 6 × 4, backroom 2 × 2, textile wall 4 m', () => {
   const EDGE = (2 * (3960 + 2540)) / 1000;
   it('textile wall: frame rented per piece and textile bought per m², two lines here and one on the quote', () => {
     const frame = lines(res).find((x) => x.artnr === S.textile)!;
-    expect(frame).toMatchObject({ name: 'Tekstilramme, leie, 3960 × 2540 mm, på vegg', qty: 1, unit: 'stk', price: Math.round(sumOf(FRAME, 'price')), strategy: 'sum', transfer: 'leie' });
+    expect(frame).toMatchObject({
+      name: 'Tekstilramme, leie, 3960 × 2540 mm, på vegg',
+      qty: 1,
+      unit: 'stk',
+      price: Math.round(sumOf(FRAME, 'price')),
+      strategy: 'sum',
+      transfer: 'leie',
+    });
     expect(frame.cost).toBeCloseTo(sumOf(FRAME, 'cost'));
     // Textile: visible 3,960 × 2,540 = 10,0584 → 10,1 m². Print incl. bleed 4,000 × 2,580 = 10,32 m², pressed in
     // along 2 × (3,96 + 2,54) = 13,00 m
-    const textile: [string, number][] = [[ITEM.print, 4.0 * 2.58], [ITEM.textileEdge, EDGE]];
+    const textile: [string, number][] = [
+      [ITEM.print, 4.0 * 2.58],
+      [ITEM.textileEdge, EDGE],
+    ];
     const print = lines(res).find((x) => x.artnr === S.textileFill.print)!;
     expect(print).toMatchObject({ qty: 10.1, unit: 'm²', price: Math.round(sumOf(textile, 'price') / 10.1), strategy: 'sum' });
     const [q] = quoteLines(res.groups.find((g) => g.id === 'prof')!.lines);
@@ -126,9 +139,17 @@ describe('R2 · corner stand 6 × 4, backroom 2 × 2, textile wall 4 m', () => {
   });
   it("the customer's own textile is only mounted", () => {
     const v = r2();
-    const res2 = run(withOnWall(v, wallTextiles(v).map((t) => ({ ...t, fill: 'reuse' as const }))));
+    const res2 = run(
+      withOnWall(
+        v,
+        wallTextiles(v).map((t) => ({ ...t, fill: 'reuse' as const })),
+      ),
+    );
     expect(qty(res2, S.textileFill.print)).toBe(0);
-    expect(lines(res2).find((x) => x.artnr === S.textileFill.reuse)).toMatchObject({ qty: 10.1, price: Math.round(sumOf([[ITEM.textileEdge, EDGE]], 'price') / 10.1) });
+    expect(lines(res2).find((x) => x.artnr === S.textileFill.reuse)).toMatchObject({
+      qty: 10.1,
+      price: Math.round(sumOf([[ITEM.textileEdge, EDGE]], 'price') / 10.1),
+    });
     expect(res2.production.pieces[0]).toMatchObject({ fill: 'reuse', fileName: null });
   });
 });
@@ -151,7 +172,10 @@ describe('R3 · island 8 × 6, beams only', () => {
 describe('openings', () => {
   const withMods = (...mods: number[]) => {
     const v = createVariant('A', { width: 4, depth: 3, type: 'row' });
-    return withOpenings(v, mods.map((m, i) => ({ id: `o${i}`, wallId: 'side-back', module: m, product: i % 2 ? CURTAIN : DOOR })));
+    return withOpenings(
+      v,
+      mods.map((m, i) => ({ id: `o${i}`, wallId: 'side-back', module: m, product: i % 2 ? CURTAIN : DOOR })),
+    );
   };
   it('several openings on one wall: each replaces a metre of wall', () => {
     // Walls: back 4 + left 3 + right 3 = 10 modules
@@ -164,11 +188,14 @@ describe('openings', () => {
   });
   it('an opening on a perimeter wall still counts as wall for beams', () => {
     const v = createVariant('A', { width: 3, depth: 3, type: 'island' });
-    const walled: Variant = withOpenings({
-      ...v,
-      noBeams: false,
-      walls: [{ id: 'f', from: [0, 3], to: [3, 3] }],
-    }, [{ id: 'o', wallId: 'f', module: 1, product: DOOR }]);
+    const walled: Variant = withOpenings(
+      {
+        ...v,
+        noBeams: false,
+        walls: [{ id: 'f', from: [0, 3], to: [3, 3] }],
+      },
+      [{ id: 'o', wallId: 'f', module: 1, product: DOOR }],
+    );
     // Back 3 + left 3 + right 3 = 9 m beams, none over the front wall.
     expect(run(walled).keyFigures.beamLm).toBe(9);
   });
@@ -275,7 +302,11 @@ describe('floor', () => {
     const res = run({ ...v, floor: { protection: false, tiles } });
     expect(res.keyFigures.floor).toEqual({ '5901': 2.25, '5902': 1, '5930': 0.25 });
     const of = (a: string) => lines(res).find((l) => l.artnr === a)!.tiles;
-    expect(of('5901')).toEqual([{ size: '100 × 100', qty: 1 }, { size: '100 × 50', qty: 2 }, { size: '50 × 50', qty: 1 }]);
+    expect(of('5901')).toEqual([
+      { size: '100 × 100', qty: 1 },
+      { size: '100 × 50', qty: 2 },
+      { size: '50 × 50', qty: 1 },
+    ]);
     expect(of('5902')).toEqual([{ size: '100 × 100', qty: 1 }]);
     expect(of('5930')).toBeUndefined();
     expect(qty(res, S.floorProtection)).toBe(0);
@@ -283,11 +314,17 @@ describe('floor', () => {
   it('engangsteppe: m² laid on the quote, running metres of 2 m roll with 10 cm at each end, the cut strip as waste', () => {
     // 3 × 3 m: a 2 m lane and one cut to 1 m
     const v = r1();
-    const tiles: FloorTile[] = [{ i: 0, j: 0, w: 6, h: 4, roll: 'x', product: '5920' }, { i: 0, j: 4, w: 6, h: 2, roll: 'x', product: '5920' }];
+    const tiles: FloorTile[] = [
+      { i: 0, j: 0, w: 6, h: 4, roll: 'x', product: '5920' },
+      { i: 0, j: 4, w: 6, h: 2, roll: 'x', product: '5920' },
+    ];
     const res = run({ ...v, floor: { ...v.floor, tiles } });
     expect(qty(res, '5920')).toBe(9);
     const roll = lines(res).find((l) => l.artnr === '5920')!.roll!;
-    expect(roll.lanes).toEqual([{ length: 3, width: 2, cut: false, qty: 1 }, { length: 3, width: 1, cut: true, qty: 1 }]);
+    expect(roll.lanes).toEqual([
+      { length: 3, width: 2, cut: false, qty: 1 },
+      { length: 3, width: 1, cut: true, qty: 1 },
+    ]);
     expect(roll.lm).toBeCloseTo(6.4);
     expect(roll.waste).toBeCloseTo(6.4 * 2 - 9);
     // Taped all round and along the one seam
@@ -298,7 +335,10 @@ describe('floor', () => {
     expect(qty(res, '5920')).toBe(9);
     const roll = lines(res).find((l) => l.artnr === '5920')!.roll!;
     expect(roll.lm).toBeCloseTo(3.2 + 1.7);
-    expect(roll.pieces).toEqual([{ length: 3.2, parts: [2], endToEnd: false, qty: 1 }, { length: 1.7, parts: [1, 1], endToEnd: true, qty: 1 }]);
+    expect(roll.pieces).toEqual([
+      { length: 3.2, parts: [2], endToEnd: false, qty: 1 },
+      { length: 1.7, parts: [1, 1], endToEnd: true, qty: 1 },
+    ]);
   });
 });
 
@@ -339,7 +379,13 @@ describe('catalog price, cost from what is built (pricing/data.ts, cost engine)'
     expect(l.cost).toBeCloseTo(sumOf(beam, 'cost'));
   });
   it('a fast product uses its own price and cost; one without cost has no margin', () => {
-    const r = run({ ...r1(), counted: [{ product: '5280', qty: 2 }, { product: '7010', qty: 1 }] });
+    const r = run({
+      ...r1(),
+      counted: [
+        { product: '5280', qty: 2 },
+        { product: '7010', qty: 1 },
+      ],
+    });
     // Example cost 55 % of 690 = 380 (rounded)
     expect(lines(r).find((x) => x.artnr === '5280')).toMatchObject({ price: 690, cost: 760, strategy: 'fast' });
     expect(lines(r).find((x) => x.artnr === '7010')).toMatchObject({ price: 1250, cost: null, dg: null });
@@ -362,7 +408,7 @@ describe('catalog price, cost from what is built (pricing/data.ts, cost engine)'
     }
     expect(qty(res, '9900')).toBe(0);
   });
-  it('Arbeidstimer (customer\'s own equipment) counted in the panel goes under Andre tjenester', () => {
+  it("Arbeidstimer (customer's own equipment) counted in the panel goes under Andre tjenester", () => {
     const r = run({ ...r1(), counted: [{ product: '9900', qty: 6 }] });
     const g = r.groups.find((x) => x.id === 'tjen')!;
     expect(g.lines).toEqual([expect.objectContaining({ artnr: '9900', qty: 6, unit: 't', sum: 6 * 750, group: 'tjen.montering' })]);
@@ -378,11 +424,17 @@ describe('objects, counted items and sums', () => {
         { kind: 'furniture' as const, id: 'a', product: '5276', x: 1, y: 2, rot: 0 },
         { kind: 'furniture' as const, id: 'b', product: '5276', x: 2, y: 2, rot: 0 },
       ],
-      counted: [{ product: '5190-1', qty: 4 }, { product: '7010', qty: 1 }],
+      counted: [
+        { product: '5190-1', qty: 4 },
+        { product: '7010', qty: 1 },
+      ],
     });
     const mob = res.groups.find((g) => g.id === 'mob')!;
     // Bord before Sittemøbler
-    expect(mob.lines.map((l) => [l.artnr, l.qty])).toEqual([['5276', 2], ['5190-1', 4]]);
+    expect(mob.lines.map((l) => [l.artnr, l.qty])).toEqual([
+      ['5276', 2],
+      ['5190-1', 4],
+    ]);
     expect(mob.sum).toBe(2 * 500 + 4 * 220);
     expect(res.groups.find((g) => g.id === 'lys')!.sum).toBe(1250);
     expect(res.groups.map((g) => g.id)).toEqual(['vegg', 'mob', 'lys']);
@@ -437,7 +489,7 @@ describe('stand walls the organiser pays (docs/vegger.md)', () => {
     expect(picked(res, '9010')).toBe(0);
   });
 
-  it('an inner wall against a stand wall: the post on the stand wall is the organiser\'s', () => {
+  it("an inner wall against a stand wall: the post on the stand wall is the organiser's", () => {
     const v = { ...r1(), walls: [...r1().walls, { id: 'w1', from: [1, 0] as [number, number], to: [1, 2] as [number, number] }] };
     const res = org(v);
     expect(res.foga.posts).toBe(2);
@@ -465,7 +517,11 @@ describe('stand walls the organiser pays (docs/vegger.md)', () => {
     expect(org(v).organiser.lines).toEqual([]);
   });
   it('island (open area, no stand walls): the exhibitor pays the takdrager in full when chosen', () => {
-    const v = { ...createVariant('A', { width: 8, depth: 3, type: 'island' }), noBeams: false, walls: [{ id: 'w1', from: [3, 0] as [number, number], to: [3, 3] as [number, number] }] };
+    const v = {
+      ...createVariant('A', { width: 8, depth: 3, type: 'island' }),
+      noBeams: false,
+      walls: [{ id: 'w1', from: [3, 0] as [number, number], to: [3, 3] as [number, number] }],
+    };
     const res = org(v);
     expect(res.organiser.lines).toEqual([]);
     expect(qty(res, S.beam)).toBeGreaterThan(0);
@@ -474,7 +530,11 @@ describe('stand walls the organiser pays (docs/vegger.md)', () => {
 
   it('the exhibitor pays: stand walls are their own line, the organiser gets nothing', () => {
     const res = run(r2());
-    expect(lines(res).filter((l) => l.artnr === '6120-9010').map((l) => [l.meta, l.qty])).toEqual([
+    expect(
+      lines(res)
+        .filter((l) => l.artnr === '6120-9010')
+        .map((l) => [l.meta, l.qty]),
+    ).toEqual([
       ['Standvegg · RAL 9010', 10],
       ['Innervegg · RAL 9010', 3],
     ]);
@@ -529,7 +589,8 @@ describe('frittstående tekstilvegg', () => {
     expect(tx.find((l) => l.artnr === '871 045 92')).toMatchObject({ qty: 4 });
     expect(tx.find((l) => l.artnr === '871 037 92')).toMatchObject({ qty: 2 });
     expect(tx.find((l) => l.artnr === '876 740 92')).toMatchObject({ qty: 3 });
-  });  it('X20: a face without textile has no textile line, no print file and no row to fit; the frame stays', () => {
+  });
+  it('X20: a face without textile has no textile line, no print file and no row to fit; the frame stays', () => {
     const one = run({ ...v, textiles: [{ id: 'f1', from: [1, 2], to: [7, 2], b: { fill: 'none' } }] });
     expect(qty(one, S.textile)).toBe(1);
     expect(qty(one, S.textileFill.print)).toBeCloseTo(15.1);

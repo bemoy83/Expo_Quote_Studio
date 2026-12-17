@@ -14,7 +14,10 @@ import { STANDARD } from './grunnlag';
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const raise = (v: Variant, ids: string[], len: number): Variant => ({ ...v, walls: v.walls.map((w) => (ids.includes(w.id) ? { ...w, top: 2540 + len } : w)) });
 const run = (v: Variant) => calc(v, STANDARD, EXHIBITOR);
-const wireLine = (v: Variant) => run(v).groups.flatMap((g) => g.lines).find((l) => l.artnr === '4300');
+const wireLine = (v: Variant) =>
+  run(v)
+    .groups.flatMap((g) => g.lines)
+    .find((l) => l.artnr === '4300');
 
 // An island without takdrager, an inner wall of 3 m
 const island = paintWalls(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 2], [4, 2]);

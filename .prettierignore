@@ -1,0 +1,19 @@
+# Built and installed
+dist/
+node_modules/
+coverage/
+# Saved sketch files and snapshots: the tests compare them byte for byte
+src/test/fixtures/
+**/__snapshots__/
+# Prose and data: formatted by hand (tables, Norwegian text)
+*.md
+*.json
+!package.json
+!.prettierrc.json
+!.oxlintrc.json
+!tsconfig*.json
+# Design handoff (never committed) and generated files
+design_docs/
+public/
+package-lock.json
+shots/

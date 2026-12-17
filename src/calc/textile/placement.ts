@@ -123,9 +123,7 @@ export function placeFrames(sketch: Variant, rules: Rules): PlacedFrame[] {
       const by = sign > 0 ? a1 - b0 : b1 - a0;
       move(b, sign * by);
       // The frames after it on the same face move with it while they would clash
-      const row = frames
-        .filter((f) => f !== b && f.w === b.w && f.side === b.side && !f.shift && !f.corner)
-        .sort((p, q) => sign * (p.lo - q.lo));
+      const row = frames.filter((f) => f !== b && f.w === b.w && f.side === b.side && !f.shift && !f.corner).sort((p, q) => sign * (p.lo - q.lo));
       let prev = b;
       for (const f of row) {
         if (sign > 0 ? f.lo < prev.lo : f.hi > prev.hi) continue;

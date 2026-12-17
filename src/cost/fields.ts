@@ -5,7 +5,17 @@
 import { FOGA_PARTS, type PartKind } from '../foga/parts';
 import { ITEM_DEFS } from './itemDefs';
 import { HANDLING_STEPS, type HandlingStep } from './time';
-import { EXAMPLE_BASIS, listRowPath, parseBasis, serializeBasis, supplierList, type BasisResult, type CostBasis, type FieldNote, type FieldStatus } from './basis';
+import {
+  EXAMPLE_BASIS,
+  listRowPath,
+  parseBasis,
+  serializeBasis,
+  supplierList,
+  type BasisResult,
+  type CostBasis,
+  type FieldNote,
+  type FieldStatus,
+} from './basis';
 import { EXAMPLE_LIST } from './example-list';
 import { EXAMPLE_OWN_LIST, OWN_SUPPLIER } from './own-list';
 import type { CostParams } from './params';
@@ -98,7 +108,8 @@ export interface Recommendation {
   value?: number;
 }
 
-const SELVKOST = 'https://www.regjeringen.no/contentassets/6833f61fe994424f84ce295bc99359e7/veileder-til-selvkostforskriften-versjon-til-publisering-host-25.pdf';
+const SELVKOST =
+  'https://www.regjeringen.no/contentassets/6833f61fe994424f84ce295bc99359e7/veileder-til-selvkostforskriften-versjon-til-publisering-host-25.pdf';
 const URL_AGA = 'https://www.skatteetaten.no/satser/arbeidsgiveravgift/?year=2026';
 const URL_FERIE = 'https://www.virke.no/arbeidsgiverstotte/ferie/feriepenger/';
 const URL_OTP = 'https://www.skatteetaten.no/en/business-and-organisation/employer/otp---mandatory-occupational-pension-scheme/?pageid=276656';
@@ -113,21 +124,43 @@ const RECOMMENDATIONS: Readonly<Record<string, Recommendation>> = {
   'parametere.labour.holidayPay': { text: 'Ferieloven: 10,2 % ved 4 uker og 1 dag, 12 % ved 5 ukers ferie', url: URL_FERIE, value: 0.12 },
   'parametere.labour.employerTax': { text: 'Skatteetaten 2026: 14,1 % i sone 1, også på feriepenger', url: URL_AGA, value: 0.141 },
   'parametere.labour.pension': { text: 'OTP: minst 2 % av lønn. Bedriftens avtale kan være høyere', url: URL_OTP, value: 0.02 },
-  'parametere.labour.billableShare': { text: 'Montører og serviceteknikere ligger på 70–85 %. Måles som timer på ordre delt på betalte timer', url: 'https://fieldedge.com/blog/technician-utilization-benchmarks/', value: 0.8 },
+  'parametere.labour.billableShare': {
+    text: 'Montører og serviceteknikere ligger på 70–85 %. Måles som timer på ordre delt på betalte timer',
+    url: 'https://fieldedge.com/blog/technician-utilization-benchmarks/',
+    value: 0.8,
+  },
   'parametere.labour.overtimeSurcharge': { text: 'Tariffavtalen bedriften følger' },
   'parametere.labourIndex': { text: 'Tariffoppgjøret, eller SSBs lønnsindeks' },
-  'parametere.materialIndex': { text: 'SSB produsentprisindeks, metallindustri (Statbank-tabell 12462). Erstattes når en ny prisliste lastes inn', url: 'https://www.ssb.no/ppi' },
+  'parametere.materialIndex': {
+    text: 'SSB produsentprisindeks, metallindustri (Statbank-tabell 12462). Erstattes når en ny prisliste lastes inn',
+    url: 'https://www.ssb.no/ppi',
+  },
   'parametere.rates': { text: 'Norges Banks kurs på kostgrunnlagets dato' },
   'parametere.freightShare': { text: 'Fakturaer fra Foga: frakt og toll delt på varebeløp' },
-  'parametere.indirect': { text: 'Faste kostnader delt på direkte kost i fjorårets regnskap. Selvkostforskriften fordeler etter nøkler som speiler bruk', url: SELVKOST },
-  'parametere.dg': { text: 'Et forretningsvalg. Til sammenligning ganger eventutleie break-even med ca. 2,5 (DG 60 %)', url: 'https://booqable.com/blog/calculate-equipment-rental-rates/' },
+  'parametere.indirect': {
+    text: 'Faste kostnader delt på direkte kost i fjorårets regnskap. Selvkostforskriften fordeler etter nøkler som speiler bruk',
+    url: SELVKOST,
+  },
+  'parametere.dg': {
+    text: 'Et forretningsvalg. Til sammenligning ganger eventutleie break-even med ca. 2,5 (DG 60 %)',
+    url: 'https://booqable.com/blog/calculate-equipment-rental-rates/',
+  },
 };
 
 const OWNED_RECOMMENDATIONS: Readonly<Record<string, Recommendation>> = {
-  lifetimeYears: { text: 'Avskrivningstiden i regnskapet, som selvkostveilederen godtar. Eller lageret delt på erstatningskjøp per år (ikke kjøp som øker lageret)', url: SELVKOST },
-  usesPerYear: { text: 'Meter (stk) ute per år delt på meter (stk) på lager, fra ordrehistorikken. Bransjen kaller det tidsutnyttelse', url: 'https://en.wikipedia.org/wiki/Rental_utilization' },
+  lifetimeYears: {
+    text: 'Avskrivningstiden i regnskapet, som selvkostveilederen godtar. Eller lageret delt på erstatningskjøp per år (ikke kjøp som øker lageret)',
+    url: SELVKOST,
+  },
+  usesPerYear: {
+    text: 'Meter (stk) ute per år delt på meter (stk) på lager, fra ordrehistorikken. Bransjen kaller det tidsutnyttelse',
+    url: 'https://en.wikipedia.org/wiki/Rental_utilization',
+  },
   residual: { text: 'Skrapverdi eller salgsverdi ved utrangering, i prosent av innkjøp' },
-  upkeep: { text: 'Regnskapet: vedlikehold og forsikring av utleieutstyr delt på innkjøpsverdien', url: 'https://rentman.io/blog/how-to-calculate-rental-price' },
+  upkeep: {
+    text: 'Regnskapet: vedlikehold og forsikring av utleieutstyr delt på innkjøpsverdien',
+    url: 'https://rentman.io/blog/how-to-calculate-rental-price',
+  },
   storage: { text: 'Husleie for lageret fordelt etter plassen gruppen tar, delt på gruppens innkjøpsverdi' },
 };
 
@@ -171,7 +204,26 @@ const EXAMPLE_NOTES: Readonly<Record<string, Required<Pick<FieldNote, 'status' |
 };
 
 /** Wall and takdrager items: their times are calibrated against three stands (7.11.2026); textile frame work too. */
-const CALIBRATED_TIMES = new Set(['stolpe-94-2490', 'skinne-92-960', 'skinne-91-960', 'veggplate-976x2440', 'veggplate-406x976', 'dor', 'forheng', 'montering-modul', 'montering-stotteplate', 'platebytte', 'fotplate-750', 'montering-takdrager', 'montering-takdragerstolpe', 'skjot-takdrager', 'handtering-ramme', 'montering-ramme-kobling', 'montering-tekstil-omkrets', 'stag-90-stk'])
+const CALIBRATED_TIMES = new Set([
+  'stolpe-94-2490',
+  'skinne-92-960',
+  'skinne-91-960',
+  'veggplate-976x2440',
+  'veggplate-406x976',
+  'dor',
+  'forheng',
+  'montering-modul',
+  'montering-stotteplate',
+  'platebytte',
+  'fotplate-750',
+  'montering-takdrager',
+  'montering-takdragerstolpe',
+  'skjot-takdrager',
+  'handtering-ramme',
+  'montering-ramme-kobling',
+  'montering-tekstil-omkrets',
+  'stag-90-stk',
+]);
 
 function exampleNote(path: string): Required<Pick<FieldNote, 'status' | 'kilde'>> {
   if (path.startsWith('tider.') && CALIBRATED_TIMES.has(path.split('.')[1])) return { status: 'kalibrert', kilde: 'Kalibrert mot tre stander 7.11.2026' };
@@ -274,7 +326,7 @@ export function basisFields(b: CostBasis): Field[] {
   };
   const p = b.params;
   const param = (key: string, value: number, d: ParamDef) =>
-    add(`parametere.${key}`, { ...d, value, put: (file, v) => setAt(((file.parametere ??= {}) as Obj), key.split('.'), v) });
+    add(`parametere.${key}`, { ...d, value, put: (file, v) => setAt((file.parametere ??= {}) as Obj, key.split('.'), v) });
 
   // Innkjøp: the lists in use, then currency, freight and the material index
   for (const list of usedLists(b)) {
@@ -305,16 +357,28 @@ export function basisFields(b: CostBasis): Field[] {
       value: v,
       unit: '%',
       rule: 1,
-      put: (file, x) => setAt(((file.parametere ??= {}) as Obj), ['materialIndex'], { ...p.materialIndex, [y]: x }),
+      put: (file, x) => setAt((file.parametere ??= {}) as Obj, ['materialIndex'], { ...p.materialIndex, [y]: x }),
     });
 
   // Avskrivning: lifetime and uses per group, interest and loss, special cut, bought for the job
   for (const [kind, g] of Object.entries(p.owned.groups) as [PartKind, CostParams['owned']['groups'][PartKind]][]) {
     const group = `${KIND_NAME[kind]}`;
     param(`owned.groups.${kind}.lifetimeYears`, g.lifetimeYears, { label: `${KIND_NAME[kind]}: levetid`, unit: 'år', group, tab: 'avskrivning', rule: 1 });
-    param(`owned.groups.${kind}.usesPerYear`, g.usesPerYear, { label: `${KIND_NAME[kind]}: bruk i året`, unit: 'bruk i året', group, tab: 'avskrivning', rule: 1 });
+    param(`owned.groups.${kind}.usesPerYear`, g.usesPerYear, {
+      label: `${KIND_NAME[kind]}: bruk i året`,
+      unit: 'bruk i året',
+      group,
+      tab: 'avskrivning',
+      rule: 1,
+    });
     param(`owned.groups.${kind}.residual`, g.residual, { label: `${KIND_NAME[kind]}: restverdi`, unit: '%', group, tab: 'avskrivning', rule: 1 });
-    param(`owned.groups.${kind}.upkeep`, g.upkeep, { label: `${KIND_NAME[kind]}: vedlikehold og forsikring per år`, unit: '%', group, tab: 'avskrivning', rule: 1 });
+    param(`owned.groups.${kind}.upkeep`, g.upkeep, {
+      label: `${KIND_NAME[kind]}: vedlikehold og forsikring per år`,
+      unit: '%',
+      group,
+      tab: 'avskrivning',
+      rule: 1,
+    });
     param(`owned.groups.${kind}.storage`, g.storage, { label: `${KIND_NAME[kind]}: lager per år`, unit: '%', group, tab: 'avskrivning', rule: 1 });
   }
   for (const [key, d] of Object.entries(PARAMS)) if (d.tab === 'avskrivning') param(key, valueAt(p, key), d);
@@ -329,21 +393,25 @@ export function basisFields(b: CostBasis): Field[] {
       value: v,
       unit: '%',
       rule: 4,
-      put: (file, x) => setAt(((file.parametere ??= {}) as Obj), ['labourIndex'], { ...p.labourIndex, [y]: x }),
+      put: (file, x) => setAt((file.parametere ??= {}) as Obj, ['labourIndex'], { ...p.labourIndex, [y]: x }),
     });
   for (const d of ITEM_DEFS) {
     const t = b.times[d.id] ?? {};
     for (const s of HANDLING_STEPS) {
       if (t[s] === undefined) continue;
-      add(`tider.${d.id}.${s}`, {
-        tab: 'arbeid',
-        group: 'Minutter per prisartikkel og steg (personminutter per enhet)',
-        label: `${d.name}: ${STEP_NAME[s]}`,
-        value: t[s]!,
-        unit: `personmin/${d.unit}`,
-        rule: 4,
-        put: (file, v) => setAt(((file.tider ??= {}) as Obj), [d.id], { ...t, ...((file.tider as Obj)[d.id] as Obj | undefined), [s]: v }),
-      }, !fromExample(b, `tider.${d.id}`));
+      add(
+        `tider.${d.id}.${s}`,
+        {
+          tab: 'arbeid',
+          group: 'Minutter per prisartikkel og steg (personminutter per enhet)',
+          label: `${d.name}: ${STEP_NAME[s]}`,
+          value: t[s]!,
+          unit: `personmin/${d.unit}`,
+          rule: 4,
+          put: (file, v) => setAt((file.tider ??= {}) as Obj, [d.id], { ...t, ...((file.tider as Obj)[d.id] as Obj | undefined), [s]: v }),
+        },
+        !fromExample(b, `tider.${d.id}`),
+      );
     }
   }
 
@@ -354,9 +422,25 @@ export function basisFields(b: CostBasis): Field[] {
     };
     const group = 'Per tilbud, én gang';
     if (o.cost !== undefined)
-      add(`ordrekost.${o.id}.cost`, { tab: 'ordrekost', group, label: `${o.name}${o.when === 'trykk' ? ' (bare med trykt tekstil)' : ''}${o.baseYear ? `, ${o.baseYear}-kroner` : ''}`, value: o.cost, unit: 'kr', rule: 5, put: put('cost') }, !fromExample(b, 'ordrekost'));
+      add(
+        `ordrekost.${o.id}.cost`,
+        {
+          tab: 'ordrekost',
+          group,
+          label: `${o.name}${o.when === 'trykk' ? ' (bare med trykt tekstil)' : ''}${o.baseYear ? `, ${o.baseYear}-kroner` : ''}`,
+          value: o.cost,
+          unit: 'kr',
+          rule: 5,
+          put: put('cost'),
+        },
+        !fromExample(b, 'ordrekost'),
+      );
     if (o.personMinutes !== undefined)
-      add(`ordrekost.${o.id}.personMinutes`, { tab: 'ordrekost', group, label: o.name, value: o.personMinutes, unit: 'personmin', rule: 5, put: put('personMinutes') }, !fromExample(b, 'ordrekost'));
+      add(
+        `ordrekost.${o.id}.personMinutes`,
+        { tab: 'ordrekost', group, label: o.name, value: o.personMinutes, unit: 'personmin', rule: 5, put: put('personMinutes') },
+        !fromExample(b, 'ordrekost'),
+      );
   });
 
   // Påslag og DG
@@ -364,25 +448,33 @@ export function basisFields(b: CostBasis): Field[] {
 
   // Katalog: products without a recipe
   for (const [prefix, share] of Object.entries(b.catalog.cost))
-    add(`katalog.kost.${prefix}`, {
-      tab: 'katalog',
-      group: 'Kost som andel av salgsprisen, per gruppe',
-      label: prefix,
-      value: share,
-      unit: '%',
-      put: (file, v) => setAt(((file.katalog ??= {}) as Obj), ['kost'], { ...b.catalog.cost, [prefix]: v }),
-    }, !fromExample(b, 'katalog.kost'));
+    add(
+      `katalog.kost.${prefix}`,
+      {
+        tab: 'katalog',
+        group: 'Kost som andel av salgsprisen, per gruppe',
+        label: prefix,
+        value: share,
+        unit: '%',
+        put: (file, v) => setAt((file.katalog ??= {}) as Obj, ['kost'], { ...b.catalog.cost, [prefix]: v }),
+      },
+      !fromExample(b, 'katalog.kost'),
+    );
   for (const [prefix, t] of Object.entries(b.catalog.time))
     for (const s of HANDLING_STEPS) {
       if (t[s] === undefined) continue;
-      add(`katalog.tider.${prefix}.${s}`, {
-        tab: 'katalog',
-        group: 'Minutter per enhet og steg, per gruppe',
-        label: `${prefix} ${STEP_NAME[s]}`,
-        value: t[s]!,
-        unit: 'personmin',
-        put: (file, v) => setAt(((file.katalog ??= {}) as Obj), ['tider'], { ...b.catalog.time, [prefix]: { ...t, [s]: v } }),
-      }, !fromExample(b, 'katalog.tider'));
+      add(
+        `katalog.tider.${prefix}.${s}`,
+        {
+          tab: 'katalog',
+          group: 'Minutter per enhet og steg, per gruppe',
+          label: `${prefix} ${STEP_NAME[s]}`,
+          value: t[s]!,
+          unit: 'personmin',
+          put: (file, v) => setAt((file.katalog ??= {}) as Obj, ['tider'], { ...b.catalog.time, [prefix]: { ...t, [s]: v } }),
+        },
+        !fromExample(b, 'katalog.tider'),
+      );
     }
 
   // Oppskrifter: the quantity of each part in each price item
@@ -392,7 +484,7 @@ export function basisFields(b: CostBasis): Field[] {
     const own = !fromExample(b, `oppskrifter.${d.id}`);
     const put = (key: 'parts' | 'own' | 'bought' | 'cut', i: number) => (file: Obj, v: number) => {
       const rows = (r[key] ?? []).map((row, j) => (j === i ? [row[0], v, ...row.slice(2)] : [...row]));
-      setAt(((file.oppskrifter ??= {}) as Obj), [d.id], { ...r, [key]: rows });
+      setAt((file.oppskrifter ??= {}) as Obj, [d.id], { ...r, [key]: rows });
     };
     const group = `${d.name} (DG-gruppe ${r.dg})`;
     for (const key of ['parts', 'own', 'bought', 'cut'] as const)

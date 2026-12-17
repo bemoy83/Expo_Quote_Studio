@@ -17,10 +17,7 @@ const key = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 export type DoorProfile = 'flex' | 'textile';
 
 /** What a line of the plan is: a textile wall, a door, or a stretch of system wall (a stand wall's or a drawn one's). */
-type Source =
-  | { kind: 'run'; id: string }
-  | { kind: 'door'; id: string; dir: Point; profile: DoorProfile }
-  | { kind: 'wall'; wallId?: string; stand: boolean };
+type Source = { kind: 'run'; id: string } | { kind: 'door'; id: string; dir: Point; profile: DoorProfile } | { kind: 'wall'; wallId?: string; stand: boolean };
 interface Line {
   a: Point;
   b: Point;
@@ -164,7 +161,10 @@ function findAreas(v: Variant): Area[] {
   const ring = new Map<string, string[]>();
   for (const [k, ns] of next) {
     const p = at.get(k)!;
-    ring.set(k, [...ns].sort((x, y) => angle(p, at.get(x)!) - angle(p, at.get(y)!)));
+    ring.set(
+      k,
+      [...ns].sort((x, y) => angle(p, at.get(x)!) - angle(p, at.get(y)!)),
+    );
   }
   const runs = new Map(freeTextiles(v).map((t) => [t.id, t]));
   const { width: W, depth: D } = v.stand;
@@ -265,8 +265,6 @@ export const onRim = (at: RoomAt, a: Point, b: Point) =>
     const [p, q] = outlineSide(at.area.outline, i);
     return onSpan(p, q, a) && onSpan(p, q, b);
   });
-
-
 
 /** The side of the line a → b the room is on: 1 left of it (the left normal, as a door's swing), −1 the other. */
 export function roomSideOf(at: RoomAt, a: Point, b: Point): 1 | -1 {

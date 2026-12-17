@@ -323,7 +323,8 @@ function readRecipe(x: unknown, at: string): ItemRecipe {
   const rows = (key: string, n: number): unknown[][] => {
     const v = x[key];
     if (v === undefined) return [];
-    if (!Array.isArray(v) || !v.every((r) => Array.isArray(r) && r.length === n)) return fail(`${at}.${key} må være en liste med [${n === 3 ? 'art.nr, mengde, gruppe' : 'kode, mengde'}].`);
+    if (!Array.isArray(v) || !v.every((r) => Array.isArray(r) && r.length === n))
+      return fail(`${at}.${key} må være en liste med [${n === 3 ? 'art.nr, mengde, gruppe' : 'kode, mengde'}].`);
     return v as unknown[][];
   };
   const parts = rows('parts', 2).map(([code, qty]): readonly [string, number] => {
@@ -347,12 +348,25 @@ function readRecipe(x: unknown, at: string): ItemRecipe {
   });
   if (x.cuts !== undefined && !isQty(x.cuts)) return fail(`${at}.cuts må være et tall.`);
   const cuts = x.cuts as number | undefined;
-  return { ...(parts.length ? { parts } : {}), ...(own.length ? { own } : {}), ...(bought.length ? { bought } : {}), ...(cut.length ? { cut } : {}), ...(cuts ? { cuts } : {}), dg: x.dg as DgGroup };
+  return {
+    ...(parts.length ? { parts } : {}),
+    ...(own.length ? { own } : {}),
+    ...(bought.length ? { bought } : {}),
+    ...(cut.length ? { cut } : {}),
+    ...(cuts ? { cuts } : {}),
+    dg: x.dg as DgGroup,
+  };
 }
 
 /** Per price item: the file's entry where it has one, else the example's, noted. A file without the part at all takes
  *  the example's whole. An id that is not a price item is refused, so a typo does not go unnoticed. */
-function byItem<T>(x: unknown, key: string, example: Readonly<Record<string, T>>, read: (v: unknown, at: string) => T, fromExample: string[]): Readonly<Record<string, T>> {
+function byItem<T>(
+  x: unknown,
+  key: string,
+  example: Readonly<Record<string, T>>,
+  read: (v: unknown, at: string) => T,
+  fromExample: string[],
+): Readonly<Record<string, T>> {
   if (x === undefined) {
     fromExample.push(key);
     return example;
@@ -402,7 +416,8 @@ function readNotes(x: unknown): Record<string, FieldNote> {
       if (!isObj(n)) return fail(`merknader.${path} må være et objekt.`);
       const status = readStatus(n.status);
       if (n.status !== undefined && !status) return fail(`merknader.${path}: status må være ${FIELD_STATUSES.join(', ')}.`);
-      if (n.dato !== undefined && (typeof n.dato !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(n.dato))) return fail(`merknader.${path}: dato må være ÅÅÅÅ-MM-DD.`);
+      if (n.dato !== undefined && (typeof n.dato !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(n.dato)))
+        return fail(`merknader.${path}: dato må være ÅÅÅÅ-MM-DD.`);
       const note: FieldNote = {
         ...(status ? { status } : {}),
         ...(isStr(n.kilde) ? { kilde: n.kilde } : {}),

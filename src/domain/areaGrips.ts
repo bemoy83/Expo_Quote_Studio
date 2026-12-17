@@ -64,7 +64,10 @@ export function gripArea<T>(
   const o = outline as Point[];
   const moves = (a: number, b: number): SideMove[] => {
     if (grip.kind === 'side') return [{ side: grip.side, k: (sideAlongX(outlineSide(o, grip.side)) ? b : a) * step }];
-    return [...(a ? boxSides(o, 'x', grip.x).map((side) => ({ side, k: a * step })) : []), ...(b ? boxSides(o, 'y', grip.y).map((side) => ({ side, k: b * step })) : [])];
+    return [
+      ...(a ? boxSides(o, 'x', grip.x).map((side) => ({ side, k: a * step })) : []),
+      ...(b ? boxSides(o, 'y', grip.y).map((side) => ({ side, k: b * step })) : []),
+    ];
   };
   const along = grip.kind === 'side' && sideAlongX(outlineSide(o, grip.side));
   const [na, nb] = grip.kind === 'corner' ? [nx, ny] : along ? [0, ny] : [nx, 0];

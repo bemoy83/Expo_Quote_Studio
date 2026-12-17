@@ -61,7 +61,17 @@ export interface CostedItem {
 /** How one row of an item's cost came about, with the numbers that were used. */
 export type TraceHow =
   /** Owned and rented out (rule 1): purchase today, lifetime, uses a year, interest, loss per use. */
-  | { kind: 'owned'; buy: number; lifetimeYears: number; usesPerYear: number; interest: number; lossPerUse: number; residual: number; upkeep: number; storage: number }
+  | {
+      kind: 'owned';
+      buy: number;
+      lifetimeYears: number;
+      usesPerYear: number;
+      interest: number;
+      lossPerUse: number;
+      residual: number;
+      upkeep: number;
+      storage: number;
+    }
   /** Bought for the job (rule 3): purchase today and waste. */
   | { kind: 'bought'; buy: number; waste: number }
   /** Special cut (rule 2): purchase today, waste and the share used again. */
@@ -109,9 +119,24 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
   const recipe = `oppskrifter.${base.id}`;
   const owned = (buy: number, kind: PartKind): TraceHow => {
     const g = p.owned.groups[kind];
-    return { kind: 'owned', buy, lifetimeYears: g.lifetimeYears, usesPerYear: g.usesPerYear, interest: p.owned.interest, lossPerUse: p.owned.lossPerUse, residual: g.residual, upkeep: g.upkeep, storage: g.storage };
+    return {
+      kind: 'owned',
+      buy,
+      lifetimeYears: g.lifetimeYears,
+      usesPerYear: g.usesPerYear,
+      interest: p.owned.interest,
+      lossPerUse: p.owned.lossPerUse,
+      residual: g.residual,
+      upkeep: g.upkeep,
+      storage: g.storage,
+    };
   };
-  const ownedFrom = (kind: PartKind) => [`parametere.owned.groups.${kind}`, 'parametere.owned.interest', 'parametere.owned.lossPerUse', 'parametere.materialIndex'];
+  const ownedFrom = (kind: PartKind) => [
+    `parametere.owned.groups.${kind}`,
+    'parametere.owned.interest',
+    'parametere.owned.lossPerUse',
+    'parametere.materialIndex',
+  ];
   const fogaList = supplierList(b, 'Foga');
   const ownList = supplierList(b, OWN_SUPPLIER);
   for (const [code, qty] of r.parts ?? []) {
@@ -122,7 +147,15 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
       continue;
     }
     const each = ownedPerUse(buy, part.kind, p);
-    rows.push({ label: `${part.name} (${code})`, qty, unit: part.kind === 'profile' || part.kind === 'frame' ? 'm' : 'stk', each, sum: each * qty, how: owned(buy, part.kind), from: [recipe, `prisliste ${fogaList.supplier} ${part.artnr}`, ...ownedFrom(part.kind)] });
+    rows.push({
+      label: `${part.name} (${code})`,
+      qty,
+      unit: part.kind === 'profile' || part.kind === 'frame' ? 'm' : 'stk',
+      each,
+      sum: each * qty,
+      how: owned(buy, part.kind),
+      from: [recipe, `prisliste ${fogaList.supplier} ${part.artnr}`, ...ownedFrom(part.kind)],
+    });
   }
   for (const [artnr, qty, kind] of r.own ?? []) {
     const buy = purchaseCost(ownList, artnr, year, p);
@@ -131,7 +164,15 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
       continue;
     }
     const each = ownedPerUse(buy, kind, p);
-    rows.push({ label: supplierItem(ownList, artnr)?.name || artnr, qty, unit: 'stk', each, sum: each * qty, how: owned(buy, kind), from: [recipe, `prisliste ${ownList.supplier} ${artnr}`, ...ownedFrom(kind)] });
+    rows.push({
+      label: supplierItem(ownList, artnr)?.name || artnr,
+      qty,
+      unit: 'stk',
+      each,
+      sum: each * qty,
+      how: owned(buy, kind),
+      from: [recipe, `prisliste ${ownList.supplier} ${artnr}`, ...ownedFrom(kind)],
+    });
   }
   for (const [artnr, qty] of r.bought ?? []) {
     const buy = purchaseCost(ownList, artnr, year, p);
@@ -140,7 +181,15 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
       continue;
     }
     const each = boughtCost(buy, p);
-    rows.push({ label: supplierItem(ownList, artnr)?.name || artnr, qty, unit: base.unit, each, sum: each * qty, how: { kind: 'bought', buy, waste: p.boughtWaste }, from: [recipe, `prisliste ${ownList.supplier} ${artnr}`, 'parametere.boughtWaste', 'parametere.materialIndex'] });
+    rows.push({
+      label: supplierItem(ownList, artnr)?.name || artnr,
+      qty,
+      unit: base.unit,
+      each,
+      sum: each * qty,
+      how: { kind: 'bought', buy, waste: p.boughtWaste },
+      from: [recipe, `prisliste ${ownList.supplier} ${artnr}`, 'parametere.boughtWaste', 'parametere.materialIndex'],
+    });
   }
   for (const [code, qty] of r.cut ?? []) {
     const part = FOGA_PARTS.find((x) => x.code === code);
@@ -150,16 +199,50 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
       continue;
     }
     const each = cutMaterial(buy, p);
-    rows.push({ label: `${part.name} (${code}), kappet`, qty, unit: 'm', each, sum: each * qty, how: { kind: 'cut', buy, waste: p.cut.waste, reuse: p.cut.reuse }, from: [recipe, `prisliste ${fogaList.supplier} ${part.artnr}`, 'parametere.cut.waste', 'parametere.cut.reuse', 'parametere.materialIndex'] });
+    rows.push({
+      label: `${part.name} (${code}), kappet`,
+      qty,
+      unit: 'm',
+      each,
+      sum: each * qty,
+      how: { kind: 'cut', buy, waste: p.cut.waste, reuse: p.cut.reuse },
+      from: [recipe, `prisliste ${fogaList.supplier} ${part.artnr}`, 'parametere.cut.waste', 'parametere.cut.reuse', 'parametere.materialIndex'],
+    });
   }
   const material = rows.reduce((a, x) => a + x.sum, 0);
   const hourly = labourCost(60, year, p);
-  const labourHow: TraceHow = { kind: 'labour', hourly, baseRate: loadedRate(p), baseYear: p.labour.baseYear, year, billableShare: p.labour.billableShare, fromWage: p.labour.wage > 0 };
+  const labourHow: TraceHow = {
+    kind: 'labour',
+    hourly,
+    baseRate: loadedRate(p),
+    baseYear: p.labour.baseYear,
+    year,
+    billableShare: p.labour.billableShare,
+    fromWage: p.labour.wage > 0,
+  };
   const minutes = HANDLING_STEPS.reduce((a, s) => a + (base.time?.[s] ?? 0), 0);
   const cutMinutes = (r.cuts ?? 0) * p.cut.minutes;
   const labour = labourCost(minutes + cutMinutes, year, p);
-  if (minutes > 0) rows.push({ label: 'Arbeid', qty: minutes, unit: 'personmin', each: hourly / 60, sum: labourCost(minutes, year, p), how: labourHow, from: [`tider.${base.id}`, 'parametere.labour', 'parametere.labourIndex'] });
-  if (cutMinutes > 0) rows.push({ label: 'Kapp', qty: cutMinutes, unit: 'personmin', each: hourly / 60, sum: labourCost(cutMinutes, year, p), how: labourHow, from: ['parametere.cut.minutes', 'parametere.labour', 'parametere.labourIndex'] });
+  if (minutes > 0)
+    rows.push({
+      label: 'Arbeid',
+      qty: minutes,
+      unit: 'personmin',
+      each: hourly / 60,
+      sum: labourCost(minutes, year, p),
+      how: labourHow,
+      from: [`tider.${base.id}`, 'parametere.labour', 'parametere.labourIndex'],
+    });
+  if (cutMinutes > 0)
+    rows.push({
+      label: 'Kapp',
+      qty: cutMinutes,
+      unit: 'personmin',
+      each: hourly / 60,
+      sum: labourCost(cutMinutes, year, p),
+      how: labourHow,
+      from: ['parametere.cut.minutes', 'parametere.labour', 'parametere.labourIndex'],
+    });
   if (missing.length) return { item: base, material, labour, missing };
   const cost = material + labour;
   // The price carries the indirect cost on top (admin, premises, vans; Bjørn 7.11.2026: catalog = calculator + 10 %

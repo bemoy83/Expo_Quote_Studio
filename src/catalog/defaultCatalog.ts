@@ -7,15 +7,15 @@ import { lowPosts, raiseTop, RULES } from '../rules/rules';
 import type { Catalog, Product, ProductKind, Unit } from './types';
 import { fencePosts } from '../domain/wallProducts';
 
-const one = (
-  id: string,
-  name: string,
-  kind: ProductKind,
-  unit: Unit,
-  group: string,
-  price: number,
-  extra: Partial<Product> = {},
-): Product => ({ id, name, kind, unit, group, variants: [{ artnr: id, name, price, placeholder: true }], ...extra });
+const one = (id: string, name: string, kind: ProductKind, unit: Unit, group: string, price: number, extra: Partial<Product> = {}): Product => ({
+  id,
+  name,
+  kind,
+  unit,
+  group,
+  variants: [{ artnr: id, name, price, placeholder: true }],
+  ...extra,
+});
 
 /** Counter built of Foga profiles, the size in stock (Byggeregler K1–K5), placed and colliding like furniture. Price
  *  from Bjørn (11.11.2026). */
@@ -72,13 +72,7 @@ const furnitureSet = (id: string, name: string, short: string, set: Product['set
 });
 
 /** Counted product with optional named variants ("Sort;Hvit"). Art.nr gets a suffix per variant. */
-const counted = (
-  id: string,
-  name: string,
-  group: string,
-  price: number,
-  variants: string[] = [],
-): Product => ({
+const counted = (id: string, name: string, group: string, price: number, variants: string[] = []): Product => ({
   id,
   name,
   kind: 'counted',
@@ -196,14 +190,22 @@ const products: Product[] = [
   one('6110', 'Takdrager 80 × 20 mm', 'system', 'lm', 'vegg.takdrager', 121, { pricing: 'fast' }),
   // A takdrager lifted over a textile wall: the post (or hook point) extended with 94 (Bjørn 6.11.2026). Own line: a beam
   // can be lifted higher later and cost more. Art.nr 6111 is a placeholder.
-  one('6111', 'Skjøt takdrager over tekstilvegg', 'system', 'stk', 'vegg.takdrager', 90, { dim: '94 × 80 mm på stolpe eller oppå tverrgående takdrager, montert', pricing: 'fast' }),
+  one('6111', 'Skjøt takdrager over tekstilvegg', 'system', 'stk', 'vegg.takdrager', 90, {
+    dim: '94 × 80 mm på stolpe eller oppå tverrgående takdrager, montert',
+    pricing: 'fast',
+  }),
   one('6130', 'Dør med overstykke', 'object', 'stk', 'vegg.dorer', 2620, { opening: 'door', pricing: 'fast', short: 'Dør' }),
-  one('6131', 'Forheng med overstykke', 'object', 'stk', 'vegg.dorer', 870, { dim: 'i åpning 960 mm', opening: 'curtain', pricing: 'fast', short: 'Forheng',
+  one('6131', 'Forheng med overstykke', 'object', 'stk', 'vegg.dorer', 870, {
+    dim: 'i åpning 960 mm',
+    opening: 'curtain',
+    pricing: 'fast',
+    short: 'Forheng',
     fabrics: [
       { key: 'sort', name: 'Sort', color: '#26272B' },
       { key: 'gra', name: 'Grå', color: '#7C7F84' },
       { key: 'bla', name: 'Blå', color: '#33507A' },
-    ] }),
+    ],
+  }),
   // Vegger: level 2 articles. No price: an article is never sold on its own, and the kalkyle takes its cost from the
   // cost engine (pricing/data.ts), and the names are the same as there and on the picking list. The product list shows them as «Artikkel · plukkes, selges ikke» (Bjørn 7.11.2026).
   {
@@ -223,14 +225,28 @@ const products: Product[] = [
   // in the kalkyle and one on the quote (Bjørn 31.10.2026). One frame whatever it is mounted on, on a wall with 520
   // or on foot plates (Bjørn 7.11.2026), per piece by size (price per m² of B × H); textile per m² of visible face.
   // Per frame by size B × H, priced by the cost engine from what it is built of, never per m² (Bjørn 27.11.2026)
-  one('8000', 'Tekstilramme, leie', 'system', 'stk', 'prof.tekstil', 0, { dim: 'per ramme, B × H, på vegg eller fotplater', pricing: 'sum', engine: true, short: 'Tekstil' }),
+  one('8000', 'Tekstilramme, leie', 'system', 'stk', 'prof.tekstil', 0, {
+    dim: 'per ramme, B × H, på vegg eller fotplater',
+    pricing: 'sum',
+    engine: true,
+    short: 'Tekstil',
+  }),
   one('8040', 'Tekstil med trykk', 'system', 'm²', 'prof.tekstil', 650, { dim: 'silikonkant, montert', pricing: 'sum' }),
   one('8041', 'Tekstil hvit', 'system', 'm²', 'prof.tekstil', 420, { dim: 'uten grafikk, montert', pricing: 'sum' }),
   one('8042', 'Montering av kundens tekstil', 'system', 'm²', 'prof.tekstil', 170, { dim: 'duk i samme størrelse', pricing: 'sum' }),
   // Byggeregel X21 (Bjørn 6.12.2026): a door in a textile wall, leaf and header in 43TX with hinges and bolts. Sold as a
   // standard set up to 2540; a taller header is not standard and is priced by the cost engine from what it is built of
-  one('8050', 'Tekstildør med overstykke', 'system', 'stk', 'prof.tekstil', 3200, { dim: 'dørblad 950 × 2090, til 2540', pricing: 'fast', short: 'Tekstildør' }),
-  one('8051', 'Tekstildør med høyt overstykke', 'system', 'stk', 'prof.tekstil', 0, { dim: 'over 2540, etter mål', pricing: 'sum', engine: true, short: 'Tekstildør' }),
+  one('8050', 'Tekstildør med overstykke', 'system', 'stk', 'prof.tekstil', 3200, {
+    dim: 'dørblad 950 × 2090, til 2540',
+    pricing: 'fast',
+    short: 'Tekstildør',
+  }),
+  one('8051', 'Tekstildør med høyt overstykke', 'system', 'stk', 'prof.tekstil', 0, {
+    dim: 'over 2540, etter mål',
+    pricing: 'sum',
+    engine: true,
+    short: 'Tekstildør',
+  }),
   // Shelf in a wall module, drawn with its own tool (Bjørn 8.11.2026): same price alone or in a row, like a wall.
   // Brackets and board are on the picking list (Byggeregler H1–H3)
   {
@@ -288,27 +304,41 @@ const products: Product[] = [
   one('5911', 'Monteringsbeskyttelse 0,1 mm', 'system', 'm²', 'gulv.beskyttelse', 30),
   // Placed furniture
   one('5276', 'Ståbord sort, rund', 'object', 'stk', 'mob.bord', 500, {
-    dim: 'ø 70 · h 111', footprint: { w: 0.7, d: 0.7, h: 1.11, round: true },
+    dim: 'ø 70 · h 111',
+    footprint: { w: 0.7, d: 0.7, h: 1.11, round: true },
   }),
   one('5275', 'Ståbord hvit, rund', 'object', 'stk', 'mob.bord', 500, {
-    dim: 'ø 70 · h 111', footprint: { w: 0.7, d: 0.7, h: 1.11, round: true },
+    dim: 'ø 70 · h 111',
+    footprint: { w: 0.7, d: 0.7, h: 1.11, round: true },
   }),
   one('5296', 'Ståbord sort, 70 × 70', 'object', 'stk', 'mob.bord', 550, {
-    dim: '70 × 70 · h 111', footprint: { w: 0.7, d: 0.7, h: 1.11 },
+    dim: '70 × 70 · h 111',
+    footprint: { w: 0.7, d: 0.7, h: 1.11 },
   }),
   one('5186', 'Barkrakk sort', 'object', 'stk', 'mob.sitte', 350, {
-    dim: 'sittehøyde 80', footprint: { w: 0.4, d: 0.4, h: 0.8, round: true },
+    dim: 'sittehøyde 80',
+    footprint: { w: 0.4, d: 0.4, h: 0.8, round: true },
   }),
   one('5196', 'Barstol sort/krom', 'object', 'stk', 'mob.sitte', 350, {
-    dim: 'justerbar 58–78', footprint: { w: 0.42, d: 0.42, h: 0.78, round: true },
+    dim: 'justerbar 58–78',
+    footprint: { w: 0.42, d: 0.42, h: 0.78, round: true },
   }),
   one('5195', 'Barstol hvit/krom', 'object', 'stk', 'mob.sitte', 350, {
-    dim: 'justerbar 58–78', footprint: { w: 0.42, d: 0.42, h: 0.78, round: true },
+    dim: 'justerbar 58–78',
+    footprint: { w: 0.42, d: 0.42, h: 0.78, round: true },
   }),
   // Bjørn 14.11.2026: the table of Møtesett, price from him
-  { ...one('5221', 'Bord, sort plate/krom, 120 × 60', 'object', 'stk', 'mob.bord', 606, { dim: '120 × 60 · h 73', footprint: { w: 1.2, d: 0.6, h: 0.73 } }), variants: [{ artnr: '5221', name: 'Bord, sort plate/krom, 120 × 60', price: 606 }] },
+  {
+    ...one('5221', 'Bord, sort plate/krom, 120 × 60', 'object', 'stk', 'mob.bord', 606, { dim: '120 × 60 · h 73', footprint: { w: 1.2, d: 0.6, h: 0.73 } }),
+    variants: [{ artnr: '5221', name: 'Bord, sort plate/krom, 120 × 60', price: 606 }],
+  },
   // Drawn since the furniture sets (Bjørn 14.11.2026); sizes are estimates until measured
-  { ...counted('5190', 'Konferansestol', 'mob.sitte', 220, ['Sort', 'Hvit', 'Grå']), kind: 'object', dim: '50 × 52 · anslag', footprint: { w: 0.5, d: 0.52, h: 0.82 } },
+  {
+    ...counted('5190', 'Konferansestol', 'mob.sitte', 220, ['Sort', 'Hvit', 'Grå']),
+    kind: 'object',
+    dim: '50 × 52 · anslag',
+    footprint: { w: 0.5, d: 0.52, h: 0.82 },
+  },
   { ...counted('5210', 'Sofa 2-seter', 'mob.sitte', 1450, ['Grå', 'Sort']), kind: 'object', dim: '150 × 80 · anslag', footprint: { w: 1.5, d: 0.8, h: 0.8 } },
   // Counted (placed later)
   counted('5280', 'Møtebord 120 × 80', 'mob.bord', 690),
@@ -368,8 +398,20 @@ const products: Product[] = [
 const BLACK = '#2B2C2E';
 export const FURNITURE_WHITE = '#F3F2EE';
 // Per art.nr, or per product for all its variants; standard counters and podier are white plates (K6)
-const OBJECT_COLORS: Record<string, string> = { '6560': FURNITURE_WHITE, '5450': FURNITURE_WHITE, '6571': FURNITURE_WHITE, '6572': FURNITURE_WHITE, '5276': BLACK, '5275': FURNITURE_WHITE, '5296': BLACK, '5186': BLACK, '5196': BLACK, '5195': FURNITURE_WHITE };
-for (const p of products) for (const v of p.variants) if (OBJECT_COLORS[v.artnr] ?? OBJECT_COLORS[p.id]) v.color = OBJECT_COLORS[v.artnr] ?? OBJECT_COLORS[p.id];
+const OBJECT_COLORS: Record<string, string> = {
+  '6560': FURNITURE_WHITE,
+  '5450': FURNITURE_WHITE,
+  '6571': FURNITURE_WHITE,
+  '6572': FURNITURE_WHITE,
+  '5276': BLACK,
+  '5275': FURNITURE_WHITE,
+  '5296': BLACK,
+  '5186': BLACK,
+  '5196': BLACK,
+  '5195': FURNITURE_WHITE,
+};
+for (const p of products)
+  for (const v of p.variants) if (OBJECT_COLORS[v.artnr] ?? OBJECT_COLORS[p.id]) v.color = OBJECT_COLORS[v.artnr] ?? OBJECT_COLORS[p.id];
 
 // A set's price: the sum of its pieces
 for (const p of products) {

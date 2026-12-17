@@ -76,7 +76,9 @@ export function eraseWalls(v: Variant, keys: Iterable<string>): Variant {
  *  11.12.2026). The default plate clears the override. */
 export function setWallPlate(v: Variant, wallId: string, ral: string): Variant {
   // The whole wall gets one colour: its plates coloured one by one take it too (not a plate another wall owns)
-  const keys = builtModules(v).filter((m) => m.wallId === wallId).map((m) => m.key);
+  const keys = builtModules(v)
+    .filter((m) => m.wallId === wallId)
+    .map((m) => m.key);
   // The upper felts of a raised wall too (V20)
   const plain = uncolourUpper(uncolourPlates(v, keys), keys);
   return {
@@ -91,8 +93,7 @@ export function setWallPlate(v: Variant, wallId: string, ral: string): Variant {
 
 /** Change size or type. Stand walls follow the new type; inner walls that still fit are kept. */
 export function setStand(v: Variant, stand: Stand): Variant {
-  const fits = (w: Wall) =>
-    [w.from, w.to].every(([x, y]) => x >= 0 && y >= 0 && x <= stand.width && y <= stand.depth);
+  const fits = (w: Wall) => [w.from, w.to].every(([x, y]) => x >= 0 && y >= 0 && x <= stand.width && y <= stand.depth);
   const perimeter = standardWalls(stand);
   const standKeys = moduleKeys(perimeter);
   // Inner walls that still fit are kept, also on the edge, minus any part that now lies on a stand wall.
@@ -119,7 +120,10 @@ export function setCounted(v: Variant, product: string, qty: number): Variant {
 /** True when an end of one wall lies on the other (corner, T or end to end). */
 function touches(a: Wall, b: Wall): boolean {
   const on = (p: Point, w: Wall) =>
-    p[0] >= Math.min(w.from[0], w.to[0]) && p[0] <= Math.max(w.from[0], w.to[0]) && p[1] >= Math.min(w.from[1], w.to[1]) && p[1] <= Math.max(w.from[1], w.to[1]);
+    p[0] >= Math.min(w.from[0], w.to[0]) &&
+    p[0] <= Math.max(w.from[0], w.to[0]) &&
+    p[1] >= Math.min(w.from[1], w.to[1]) &&
+    p[1] <= Math.max(w.from[1], w.to[1]);
   return on(a.from, b) || on(a.to, b) || on(b.from, a) || on(b.to, a);
 }
 
@@ -131,12 +135,13 @@ function doorSections(v: Variant, w: Wall): Wall[] {
   const held = new Map<string, number>();
   for (const o of openingsOf(v)) held.set(o.wallId, (held.get(o.wallId) ?? 0) + 1);
   const isSection = (x: Wall) => !isStandWall(x) && held.get(x.id) === moduleCount(x);
-  const inLine = (x: Wall) => (x.from[1] === x.to[1]) === (w.from[1] === w.to[1]) && (w.from[1] === w.to[1] ? x.from[1] === w.from[1] : x.from[0] === w.from[0]);
+  const inLine = (x: Wall) =>
+    (x.from[1] === x.to[1]) === (w.from[1] === w.to[1]) && (w.from[1] === w.to[1] ? x.from[1] === w.from[1] : x.from[0] === w.from[0]);
   const ends = (x: Wall) => [x.from, x.to];
   const meet = (a: Wall, b: Wall) => ends(a).some((p) => ends(b).some((q) => p[0] === q[0] && p[1] === q[1]));
   const out: Wall[] = [];
   const reached = [w];
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const x of v.walls) {
       if (x.id === w.id || out.includes(x) || !isSection(x) || !inLine(x) || !reached.some((r) => meet(r, x))) continue;
@@ -248,7 +253,14 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
   // Plates coloured one by one go with it (plateDecor.ts carryDecor, after the edit). A textile wall it would cross,
   // or one that would get too short, stops it.
   const stands = freeTextiles(next).every(
-    (t) => runLength(t) >= rules.textile.minLength - EPS && !blocked(next, rules, t, freeTextiles(next).filter((o) => o.id !== t.id)),
+    (t) =>
+      runLength(t) >= rules.textile.minLength - EPS &&
+      !blocked(
+        next,
+        rules,
+        t,
+        freeTextiles(next).filter((o) => o.id !== t.id),
+      ),
   );
   return stands ? next : v;
 }

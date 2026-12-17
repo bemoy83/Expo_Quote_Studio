@@ -1,24 +1,24 @@
 // The pill on a shelf or its row: Ned/Opp, Høyde with the quick picks, Hylle til, Kopier, Bare denne
 // (docs/pille-og-skuff.md, Byggeregler H1–H12).
-import { ArrowDown, ArrowUp, Copy, Layers, MoveVertical, Plus } from 'lucide-react'
-import { offRow, shelvesIn } from '../../../domain/shelves/model'
-import { Segmented } from '../../controls'
-import { current } from '../../grunnlag'
-import { mm } from '../../format'
-import { QBtn, Sep } from '../quick/parts'
-import type { Chosen } from '../selection'
-import { shelfActions } from '../shelfActions'
-import type { Content, PillActions, SecondFace } from './parts'
+import { ArrowDown, ArrowUp, Copy, Layers, MoveVertical, Plus } from 'lucide-react';
+import { offRow, shelvesIn } from '../../../domain/shelves/model';
+import { Segmented } from '../../controls';
+import { current } from '../../grunnlag';
+import { mm } from '../../format';
+import { QBtn, Sep } from '../quick/parts';
+import type { Chosen } from '../selection';
+import { shelfActions } from '../shelfActions';
+import type { Content, PillActions, SecondFace } from './parts';
 
 export function shelfPill(p: PillActions, c: Extract<Chosen, { kind: 'shelf' }>, heights: SecondFace, remove: () => void): Content {
-  const { v, selection: sel, onSelect } = p
-  const { shelf: H, wall: w, side: s } = c
+  const { v, selection: sel, onSelect } = p;
+  const { shelf: H, wall: w, side: s } = c;
   // The row moves as one; «Bare denne» takes the one shelf out of it (Bjørn 9.11.2026)
-  const a = shelfActions(v, sel, H, p.onEdit, p.onToast, (shelfId, shelfOnly) => onSelect({ wallId: w.id, side: s, shelfId, shelfOnly }))
-  const { n, row, what } = a
-  const go = a.move
-  const stack = shelvesIn(v, H.wallId, H.module, s)
-  const step = current().rules.shelf.step
+  const a = shelfActions(v, sel, H, p.onEdit, p.onToast, (shelfId, shelfOnly) => onSelect({ wallId: w.id, side: s, shelfId, shelfOnly }));
+  const { n, row, what } = a;
+  const go = a.move;
+  const stack = shelvesIn(v, H.wallId, H.module, s);
+  const step = current().rules.shelf.step;
   return {
     name: n > 1 ? 'Hyllerad' : 'Hylle',
     meta: [
@@ -35,8 +35,8 @@ export function shelfPill(p: PillActions, c: Extract<Chosen, { kind: 'shelf' }>,
           label="Høyde fra gulvet"
           value={H.y}
           onChange={(y) => {
-            go({ y }, `${what} kan ikke stå på ${mm(y)} her`)
-            heights.set(false)
+            go({ y }, `${what} kan ikke stå på ${mm(y)} her`);
+            heights.set(false);
           }}
           options={current().rules.shelf.heights.map((h) => ({ value: h, title: `${mm(h)} mm fra gulvet`, label: <span className="num">{mm(h)}</span> }))}
         />
@@ -59,12 +59,18 @@ export function shelfPill(p: PillActions, c: Extract<Chosen, { kind: 'shelf' }>,
           Høyde
         </QBtn>
         <Sep />
-        <QBtn title={n > 1 ? 'Legg til en rad til over (eller under)' : 'Legg til en hylle til i samme felt'} label={n > 1 ? 'Rad til' : 'Hylle til'} onClick={a.more}>
+        <QBtn
+          title={n > 1 ? 'Legg til en rad til over (eller under)' : 'Legg til en hylle til i samme felt'}
+          label={n > 1 ? 'Rad til' : 'Hylle til'}
+          onClick={a.more}
+        >
           <Plus size={15} />
           {n > 1 ? 'Rad til' : 'Hylle til'}
         </QBtn>
         <QBtn
-          title={n > 1 ? 'Kopier raden til nærmeste ledige felt · på desktop også Alt + dra' : 'Kopier hyllen til nærmeste ledige felt · på desktop også Alt + dra'}
+          title={
+            n > 1 ? 'Kopier raden til nærmeste ledige felt · på desktop også Alt + dra' : 'Kopier hyllen til nærmeste ledige felt · på desktop også Alt + dra'
+          }
           label="Kopier"
           onClick={a.copy}
         >
@@ -85,5 +91,5 @@ export function shelfPill(p: PillActions, c: Extract<Chosen, { kind: 'shelf' }>,
     ),
     more: true,
     remove,
-  }
+  };
 }

@@ -29,7 +29,14 @@ export function textileDoorsOf(x: V9): V10 {
       // Stored on the run's start in line, its side was counted along the run, against the door's way
       const side = ((d.swing ?? 1) * (d.turn || d.end === 'to' ? 1 : -1)) as 1 | -1;
       ids.set(`${t.id}:${d.end}`, `td${doors.length + 1}`);
-      doors.push({ id: `td${doors.length + 1}`, from, to: pointOut(from, o, doorModule()), swing: side, ...(d.hinge === -1 ? { hinge: -1 } : {}), ...facesFrom(t, d.end, o) });
+      doors.push({
+        id: `td${doors.length + 1}`,
+        from,
+        to: pointOut(from, o, doorModule()),
+        swing: side,
+        ...(d.hinge === -1 ? { hinge: -1 } : {}),
+        ...facesFrom(t, d.end, o),
+      });
     }
     return run;
   });

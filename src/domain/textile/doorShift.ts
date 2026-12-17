@@ -28,7 +28,10 @@ function flexPostAt(v: Pick<Variant, 'walls'>, p: Point, out: Point): boolean {
   let post = false;
   for (const w of v.walls) {
     for (const m of wallModules(w)) {
-      for (const [a, b] of [[m.a, m.b], [m.b, m.a]] as const) {
+      for (const [a, b] of [
+        [m.a, m.b],
+        [m.b, m.a],
+      ] as const) {
         if (!near(a, p)) continue;
         post = true;
         const u: Point = [b[0] - a[0], b[1] - a[1]];
@@ -48,7 +51,8 @@ function faceTaken(v: Partial<Pick<Variant, 'textiles'>>, p: Point, out: Point):
 
 /** Is there a Flex post at p a door coming along `out` hangs on (Bjørn 6.12.2026: any Flex post): one whose face toward
  *  the door is free. */
-export const flexJambAt = (v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles'>>, p: Point, out: Point) => flexPostAt(v, p, out) && !faceTaken(v, p, out);
+export const flexJambAt = (v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles'>>, p: Point, out: Point) =>
+  flexPostAt(v, p, out) && !faceTaken(v, p, out);
 
 /** Does p lie on a system wall's line, across a door coming along `out`: between its posts, or on a post whose face
  *  toward the door a frame on the wall takes (Bjørn 8.12.2026, lager in the corner)? */
@@ -71,7 +75,11 @@ const endOut = (t: FreeTextile, e: End): Point => {
  * a meeting of several walls, or a wall at the other end of the jamb that is not at a right angle to the move).
  * `runs`: the free-standing textile walls as drawn.
  */
-export function doorShift(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles'>>, runs: readonly FreeTextile[], d: Pick<TextileDoor, 'from' | 'to'>): DoorShift | null | undefined {
+export function doorShift(
+  v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles'>>,
+  runs: readonly FreeTextile[],
+  d: Pick<TextileDoor, 'from' | 'to'>,
+): DoorShift | null | undefined {
   const u = dirOf(d);
   const at = (p: Point) => runs.flatMap((t) => ENDS.filter((e) => near(t[e], p)).map((e) => ({ t, e })));
   const points: [Point, Point, Point][] = [
@@ -99,7 +107,10 @@ export function doorShift(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'tex
 }
 
 /** Every door's shift, by door id: the doors drawn to a wall line that can be built so. */
-export function doorShifts(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles' | 'textileDoors'>>, runs: readonly FreeTextile[]): Map<string, DoorShift> {
+export function doorShifts(
+  v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles' | 'textileDoors'>>,
+  runs: readonly FreeTextile[],
+): Map<string, DoorShift> {
   const out = new Map<string, DoorShift>();
   for (const d of v.textileDoors ?? []) {
     const x = doorShift(v, runs, d);

@@ -28,7 +28,13 @@ describe('a door off the whole metres (Byggeregel D8)', () => {
     const m = moveOpeningAlong(v, id, 1.25);
     const w = m.walls.find((x) => x.id === openingsOf(v)[0].wallId)!;
     expect(w.breaks).toEqual([1.25]);
-    expect(moduleSpans(w)).toEqual([[0, 1], [1, 1.25], [1.25, 2.25], [2.25, 3.25], [3.25, 4]]);
+    expect(moduleSpans(w)).toEqual([
+      [0, 1],
+      [1, 1.25],
+      [1.25, 2.25],
+      [2.25, 3.25],
+      [3.25, 4],
+    ]);
     const o = openingsOf(m)[0];
     expect(moduleStart(w, o.module)).toBe(1.25);
     expect(moduleCc(w, o.module)).toBe(1);

@@ -90,7 +90,6 @@ function asWall(walls: readonly Wall[], t: Textile, m: MountedOn): TextileWall {
   const lo = cornerLine(walls, m.wall, onLine(m.wall, m.side, m.t0)) ?? m.t0 - MOUNT_INSET;
   const hi = cornerLine(walls, m.wall, onLine(m.wall, m.side, m.t1)) ?? m.t1 + MOUNT_INSET;
   return {
-    
     id: t.id,
     wallId: m.wall.id,
     side: m.side,
@@ -346,7 +345,10 @@ function coupleCorners(
         const near = (x: number | null, at: number) => x !== null && Math.abs(x - at) < EPS;
         if (!near(cornerLine([f.w], e.w, p), e.at) || !near(cornerLine([e.w], f.w, p), f.at)) continue;
         if (!free) {
-          loose?.(p, [{ id: runs[e.i].id, e: e.key }, { id: runs[f.i].id, e: f.key }]);
+          loose?.(p, [
+            { id: runs[e.i].id, e: e.key },
+            { id: runs[f.i].id, e: f.key },
+          ]);
           continue;
         }
         runs[e.i] = { ...runs[e.i], [e.key]: p };

@@ -146,7 +146,10 @@ describe('01 rails in a corner (Byggeregel H12)', () => {
 
   it('at most two rails on a felt: the short 91s (backs of its own, fronts of the other wall’s lone ones) and the twins', () => {
     const one = cornerLayout(corner([0.5, 0.9, 1.3], []), RULES).rails;
-    expect(one.map((r) => [r.felt.wallId, r.kind, r.carries.length])).toEqual([['side-left', 'short', 3], ['side-back', 'short', 3]]);
+    expect(one.map((r) => [r.felt.wallId, r.kind, r.carries.length])).toEqual([
+      ['side-left', 'short', 3],
+      ['side-back', 'short', 3],
+    ]);
     const mixed = cornerLayout(corner([0.5, 1.3], [1.3, 2.1]), RULES).rails;
     expect(mixed.map((r) => [r.felt.wallId, r.kind, r.carries.length]).sort()).toEqual([
       ['side-back', 'short', 3],
@@ -156,7 +159,17 @@ describe('01 rails in a corner (Byggeregel H12)', () => {
   });
 
   it('at most three rails in a corner, however the shelves are mixed (Bjørn 25.11.2026: fewest to pick)', () => {
-    for (const [a, b] of [[[1.3], [1.3]], [[1.3, 0.5], [1.3]], [[1.3], [1.3, 0.5]], [[1.3, 0.5], [1.3, 2.1]], [[0.5], [1.3]], [[0.5, 0.9], []]] as const) {
+    for (const [a, b] of [
+      [[1.3], [1.3]],
+      [[1.3, 0.5], [1.3]],
+      [[1.3], [1.3, 0.5]],
+      [
+        [1.3, 0.5],
+        [1.3, 2.1],
+      ],
+      [[0.5], [1.3]],
+      [[0.5, 0.9], []],
+    ] as const) {
       expect(cornerLayout(corner([...a], [...b]), RULES).rails.length).toBeLessThanOrEqual(3);
     }
     expect(cornerLayout(corner([0.5], [1.3]), RULES).rails).toHaveLength(2);
@@ -193,7 +206,10 @@ describe('a corner board held at the back (Byggeregel H13)', () => {
 describe('the work order’s wall faces (Byggeregel H8, H12)', () => {
   it('a face with only a rail for the other wall’s corner shelf gets its drawing too', () => {
     const v = corner([], [1.3]);
-    expect(shelfFaces(v, RULES).map((f) => [f.wallId, f.shelves.length])).toEqual([['side-back', 0], ['side-left', 1]]);
+    expect(shelfFaces(v, RULES).map((f) => [f.wallId, f.shelves.length])).toEqual([
+      ['side-back', 0],
+      ['side-left', 1],
+    ]);
     expect(shelfFaces(v).map((f) => f.wallId)).toEqual(['side-left']);
   });
 });

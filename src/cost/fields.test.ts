@@ -14,7 +14,11 @@ describe('kostgrunnlag fields', () => {
   it('every parameter the engine has is a field: no number off the page', () => {
     for (const p of leaves(DEFAULT_COST_PARAMS, 'parametere')) expect(paths, p).toContain(p);
     for (const [id, t] of Object.entries(B.times)) for (const s of Object.keys(t)) expect(paths, id).toContain(`tider.${id}.${s}`);
-    for (const o of B.orderCosts) expect(fields.some((f) => f.path.startsWith(`ordrekost.${o.id}.`)), o.id).toBe(true);
+    for (const o of B.orderCosts)
+      expect(
+        fields.some((f) => f.path.startsWith(`ordrekost.${o.id}.`)),
+        o.id,
+      ).toBe(true);
     expect(fields.some((f) => f.path.startsWith('katalog.kost.'))).toBe(true);
   });
 
@@ -36,14 +40,17 @@ describe('kostgrunnlag fields', () => {
     expect(fields.find((f) => f.path === 'tider.stolpe-94-2490.plukk')).toMatchObject({ status: 'kalibrert', value: 0.34 });
   });
 
-  it('a row filled into an older own list is example numbers until given a price, then the owner\'s', () => {
+  it("a row filled into an older own list is example numbers until given a price, then the owner's", () => {
     const own = { supplier: 'Egne innkjøp', name: 'Egne', date: '2026-11', currency: 'NOK', items: [{ artnr: 'FORHENG', unit: 'stk', price: 1000 }] };
     const r = parseBasis(JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-11 A', dato: '2026-11-07', prislister: [own] }));
     if (!r.ok) throw new Error(r.error);
     const at = (b: typeof B, path: string) => basisFields(b).find((f) => f.path === path)!;
     expect(at(r.basis, 'prisliste Egne innkjøp FORHENG').own).toBe(true);
     expect(at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290')).toMatchObject({ own: false, value: 120 });
-    const next = withValues(r.basis, [{ field: at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290'), value: 150 }], { version: '2026-11 B', date: '2026-11-10' });
+    const next = withValues(r.basis, [{ field: at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290'), value: 150 }], {
+      version: '2026-11 B',
+      date: '2026-11-10',
+    });
     if (!next.ok) throw new Error(next.error);
     expect(at(next.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290')).toMatchObject({ own: true, value: 150 });
     expect(at(next.basis, 'prisliste Egne innkjøp HYLLEPLATE-655x300').own).toBe(false);

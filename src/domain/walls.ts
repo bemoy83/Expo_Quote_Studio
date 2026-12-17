@@ -1,6 +1,22 @@
 // Byggeregler V1, V6, V10, T6, D3, R6 (docs/byggeregler.md).
 import { openingsOf } from './doorList';
-import { makeModule, moduleKey, plateLocal, upperLocal, moduleSpans, onSpan, openSides, pointAlong, pointKey, SIDES, sideEnds, wallDirection, wallLength, wallModules, type Module } from './grid';
+import {
+  makeModule,
+  moduleKey,
+  plateLocal,
+  upperLocal,
+  moduleSpans,
+  onSpan,
+  openSides,
+  pointAlong,
+  pointKey,
+  SIDES,
+  sideEnds,
+  wallDirection,
+  wallLength,
+  wallModules,
+  type Module,
+} from './grid';
 import { lowPost, raiseLen, standardPost, type Rules } from '../rules/rules';
 import type { Opening, Point, Side, Stand, Variant, Wall } from './types';
 import { dot, EPS } from './geom';
@@ -77,7 +93,18 @@ export function builtModules(v: Variant): BuiltModule[] {
           // A part keeps the colour of the module it was cut from, and is its own plate for colour and graphics
           const local = plateLocal(w, piece.a, piece.b);
           const plate = v.decor?.[local]?.ral ?? v.decor?.[plateLocal(w, m.a, m.b)]?.ral ?? own;
-          byKey.set(piece.key, { ...piece, wallId: w.id, index, local, plate, opening: piece === part ? opening : null, ...(piece.key !== m.key && { whole: m.key }), ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }), ...(lowPost(w) !== undefined && { low: lowPost(w) }), ...(w.product && { product: w.product }) });
+          byKey.set(piece.key, {
+            ...piece,
+            wallId: w.id,
+            index,
+            local,
+            plate,
+            opening: piece === part ? opening : null,
+            ...(piece.key !== m.key && { whole: m.key }),
+            ...(raiseLen(w) > 0 && { raise: { len: raiseLen(w), ral: v.decor?.[upperLocal(local)]?.ral ?? own } }),
+            ...(lowPost(w) !== undefined && { low: lowPost(w) }),
+            ...(w.product && { product: w.product }),
+          });
           built.add(piece);
         }
       }
@@ -235,7 +262,8 @@ export function wallPosts(mods: readonly BuiltModule[], beamPosts: Iterable<Poin
 /** The posts in `posts` shorter than a whole one: lav vegg's own (V23). */
 export const lowPostsIn = (posts: ReadonlyMap<string, WallPost>, standard = standardPost()) => [...posts.values()].filter((p) => p.post < standard);
 /** The posts in `posts` with a 94 joined on: a raised wall's (V18). */
-export const raisedPostsIn = (posts: ReadonlyMap<string, WallPost>) => [...posts.values()].filter((p): p is WallPost & { raise: number } => p.raise !== undefined);
+export const raisedPostsIn = (posts: ReadonlyMap<string, WallPost>) =>
+  [...posts.values()].filter((p): p is WallPost & { raise: number } => p.raise !== undefined);
 
 /**
  * True for a wall the stand type itself brings (standvegg, see standardWalls), or a piece of one. These follow the
@@ -291,7 +319,6 @@ export function standardWalls(stand: Stand): Wall[] {
   });
 }
 
-
 /** The module keys these walls cover. */
 export const moduleKeys = (walls: Wall[]) => new Set(walls.flatMap((w) => wallModules(w).map((m) => m.key)));
 
@@ -303,10 +330,7 @@ export const standWallKeys = (v: Variant): Set<string> => moduleKeys(v.walls.fil
  * a wall is a stand wall or an inner wall is told by isStandWall, never by where it stands.
  */
 export function isPerimeterWall(stand: Stand, w: Wall): boolean {
-  return (
-    (w.from[1] === w.to[1] && (w.from[1] === 0 || w.from[1] === stand.depth)) ||
-    (w.from[0] === w.to[0] && (w.from[0] === 0 || w.from[0] === stand.width))
-  );
+  return (w.from[1] === w.to[1] && (w.from[1] === 0 || w.from[1] === stand.depth)) || (w.from[0] === w.to[0] && (w.from[0] === 0 || w.from[0] === stand.width));
 }
 
 /** Into the stand on a perimeter wall, else to the wall's left. A room's door is set to swing out of it when the room
@@ -340,4 +364,3 @@ export function doorBlocked(v: Variant, a: Point, b: Point): Feil | null {
   if (builtModules(v).some((m) => m.key === moduleKey(a, b) && !takes(m, 'door'))) return WALL_NEEDS.door.why;
   return null;
 }
-

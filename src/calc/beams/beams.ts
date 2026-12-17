@@ -46,7 +46,9 @@ export function variantBeams(
     const w = wallsById.get(m.wallId);
     return w ? standWallSide(w) : null;
   };
-  const support = frame.segments.length ? layoutSupportBeams(v.stand, mods, wallPoints, sideOf, mergeBeams(frame, drawn), maxLength, beam.supportSpan) : NO_SUPPORT_BEAMS;
+  const support = frame.segments.length
+    ? layoutSupportBeams(v.stand, mods, wallPoints, sideOf, mergeBeams(frame, drawn), maxLength, beam.supportSpan)
+    : NO_SUPPORT_BEAMS;
   // A støttedrager meeting a drawn beam's own post holds it, as a drawn cross beam does: no foot plate there
   const ends = new Set(support.segments.flatMap((s) => [pointKey(s.from), pointKey(s.to)]));
   const inner = { ...drawn, feet: drawn.feet.filter((f) => !ends.has(pointKey(f.at))) };

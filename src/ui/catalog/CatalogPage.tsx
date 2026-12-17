@@ -1,71 +1,83 @@
 // Produktliste: every product and variant with art.nr, name, unit and price (level 2 articles have none). The calc takes prices and names
 // from here. Built-in products take a new name, price and status; added products can be edited fully.
-import { ArrowRight, Check, Download, Plus, RotateCcw, Search, Trash2, Upload } from 'lucide-react'
-import { Fragment, useRef, useState } from 'react'
-import { addProduct, artnrFree, catalogRows, editRow, importTable, NO_EDITS, parsePrice, parseTable, removeProduct, UNITS, type CatalogRow } from '../../catalog/edits'
-import { toCSV } from '../../persistence/csv'
-import { groupItems, PRODUCT_GROUPS, resolveGroup } from '../../catalog/groups'
-import type { Unit } from '../../catalog/types'
-import { Button, CommitInput, IconButton } from '../controls'
-import type { ToastMsg } from '../useToast'
-import { download } from '../download'
-import { basisLabel } from '../../cost/basis'
-import { setCatalogEdits, useGrunnlag } from '../grunnlag'
-import { fmt } from '../format'
-import { PageBand } from '../shell/PageBand'
+import { ArrowRight, Check, Download, Plus, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
+import { Fragment, useRef, useState } from 'react';
+import {
+  addProduct,
+  artnrFree,
+  catalogRows,
+  editRow,
+  importTable,
+  NO_EDITS,
+  parsePrice,
+  parseTable,
+  removeProduct,
+  UNITS,
+  type CatalogRow,
+} from '../../catalog/edits';
+import { toCSV } from '../../persistence/csv';
+import { groupItems, PRODUCT_GROUPS, resolveGroup } from '../../catalog/groups';
+import type { Unit } from '../../catalog/types';
+import { Button, CommitInput, IconButton } from '../controls';
+import type { ToastMsg } from '../useToast';
+import { download } from '../download';
+import { basisLabel } from '../../cost/basis';
+import { setCatalogEdits, useGrunnlag } from '../grunnlag';
+import { fmt } from '../format';
+import { PageBand } from '../shell/PageBand';
 
-type Toast = (t: ToastMsg | string) => void
+type Toast = (t: ToastMsg | string) => void;
 
-const priceText = (n: number) => fmt(n, 2)
+const priceText = (n: number) => fmt(n, 2);
 const groupText = (id: string) => {
-  const g = resolveGroup(id)
-  return `${g.group.name} ${g.subgroup.name}`
-}
+  const g = resolveGroup(id);
+  return `${g.group.name} ${g.subgroup.name}`;
+};
 
 export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () => void }) {
-  const { catalog, costBasis, edits, pricing } = useGrunnlag()
-  const [q, setQ] = useState('')
-  const [only, setOnly] = useState(false)
-  const file = useRef<HTMLInputElement>(null)
-  const rows = catalogRows(catalog, edits)
-  const placeholders = rows.filter((r) => r.placeholder).length
+  const { catalog, costBasis, edits, pricing } = useGrunnlag();
+  const [q, setQ] = useState('');
+  const [only, setOnly] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const rows = catalogRows(catalog, edits);
+  const placeholders = rows.filter((r) => r.placeholder).length;
   const shown = rows.filter((r) => {
-    const s = q.trim().toLowerCase()
-    return (!only || r.placeholder) && (!s || `${r.artnr} ${r.product} ${r.variant ?? ''} ${r.short} ${groupText(r.group)}`.toLowerCase().includes(s))
-  })
-  const groups = groupItems(shown, (r) => r.group)
+    const s = q.trim().toLowerCase();
+    return (!only || r.placeholder) && (!s || `${r.artnr} ${r.product} ${r.variant ?? ''} ${r.short} ${groupText(r.group)}`.toLowerCase().includes(s));
+  });
+  const groups = groupItems(shown, (r) => r.group);
 
-  const update = (r: CatalogRow, patch: Parameters<typeof editRow>[2]) => setCatalogEdits(editRow(edits, r, patch))
+  const update = (r: CatalogRow, patch: Parameters<typeof editRow>[2]) => setCatalogEdits(editRow(edits, r, patch));
   /** Apply new edits and offer Angre in the toast. */
   const withUndo = (next: typeof edits, text: string) => {
-    const before = edits
-    setCatalogEdits(next)
-    onToast({ text, action: 'Angre', onAction: () => setCatalogEdits(before) })
-  }
+    const before = edits;
+    setCatalogEdits(next);
+    onToast({ text, action: 'Angre', onAction: () => setCatalogEdits(before) });
+  };
 
   const add = () => {
-    const { edits: e, artnr } = addProduct(catalog, edits)
-    setCatalogEdits(e)
-    setQ('')
-    setOnly(false)
+    const { edits: e, artnr } = addProduct(catalog, edits);
+    setCatalogEdits(e);
+    setQ('');
+    setOnly(false);
     window.setTimeout(() => {
-      const el = document.querySelector<HTMLInputElement>(`[data-row="${artnr}"] input[aria-label="Navn"]`)
-      el?.focus()
-      el?.select()
-    }, 30)
-  }
+      const el = document.querySelector<HTMLInputElement>(`[data-row="${artnr}"] input[aria-label="Navn"]`);
+      el?.focus();
+      el?.select();
+    }, 30);
+  };
 
-  const exportCsv = () => download(toCSV(rows), 'text/csv;charset=utf-8', 'produktliste.csv')
+  const exportCsv = () => download(toCSV(rows), 'text/csv;charset=utf-8', 'produktliste.csv');
 
   const importFile = async (f: File) => {
-    if (/\.xlsx?$/i.test(f.name)) return onToast('Lagre arket som CSV først (Fil → Lagre som → CSV)')
-    const r = importTable(catalog, edits, parseTable(await f.text()))
-    if ('error' in r) return onToast(r.error)
-    const parts = [`${r.updated} oppdatert`, `${r.added} nye`, r.skipped ? `${r.skipped} hoppet over` : ''].filter(Boolean)
-    withUndo(r.edits, `${f.name} · ${parts.join(' · ')}`)
-  }
+    if (/\.xlsx?$/i.test(f.name)) return onToast('Lagre arket som CSV først (Fil → Lagre som → CSV)');
+    const r = importTable(catalog, edits, parseTable(await f.text()));
+    if ('error' in r) return onToast(r.error);
+    const parts = [`${r.updated} oppdatert`, `${r.added} nye`, r.skipped ? `${r.skipped} hoppet over` : ''].filter(Boolean);
+    withUndo(r.edits, `${f.name} · ${parts.join(' · ')}`);
+  };
 
-  const reset = () => withUndo(NO_EDITS, 'Produktlisten er tilbakestilt til eksempelprisene')
+  const reset = () => withUndo(NO_EDITS, 'Produktlisten er tilbakestilt til eksempelprisene');
 
   return (
     <>
@@ -87,9 +99,9 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
           accept=".csv,.tsv,.txt,.xlsx,.xls"
           hidden
           onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) void importFile(f)
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void importFile(f);
           }}
         />
       </PageBand>
@@ -112,7 +124,8 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
           </section>
           <div className="cat-tools">
             <p className="page-intro">
-              Kalkylen henter pris og navn herfra. Import leser CSV med kolonnene varenr og pris; navn, enhet og gruppe er valgfrie. Kjente varenr får ny pris, nye varenr legges til.
+              Kalkylen henter pris og navn herfra. Import leser CSV med kolonnene varenr og pris; navn, enhet og gruppe er valgfrie. Kjente varenr får ny pris,
+              nye varenr legges til.
             </p>
             <button type="button" className="chip-toggle" aria-pressed={only} onClick={() => setOnly(!only)}>
               <i className="ph-dot" />
@@ -149,11 +162,11 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
                           value={r.artnr}
                           aria-label="Varenr"
                           onCommit={(text) => {
-                            const x = text.trim()
-                            if (x === r.artnr) return
-                            if (artnrFree(catalog, x, r.artnr)) return update(r, { artnr: x })
-                            onToast(x ? `Varenr ${x} finnes allerede` : 'Varenr kan ikke være tomt')
-                            return false
+                            const x = text.trim();
+                            if (x === r.artnr) return;
+                            if (artnrFree(catalog, x, r.artnr)) return update(r, { artnr: x });
+                            onToast(x ? `Varenr ${x} finnes allerede` : 'Varenr kan ikke være tomt');
+                            return false;
                           }}
                         />
                       ) : (
@@ -167,9 +180,9 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
                             value={r.variant ?? r.product}
                             aria-label="Navn"
                             onCommit={(text) => {
-                              const x = text.trim()
-                              if (!x) return false
-                              if (x !== (r.variant ?? r.product)) update(r, r.variant !== null ? { variant: x } : { product: x })
+                              const x = text.trim();
+                              if (!x) return false;
+                              if (x !== (r.variant ?? r.product)) update(r, r.variant !== null ? { variant: x } : { product: x });
                             }}
                           />
                         </span>
@@ -200,9 +213,9 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
                         placeholder={r.product}
                         aria-label="Kortnavn"
                         onCommit={(text) => {
-                          const x = text.trim()
-                          if (x === r.short) return false
-                          update(r, { short: x })
+                          const x = text.trim();
+                          if (x === r.short) return false;
+                          update(r, { short: x });
                         }}
                       />
                       {r.added ? (
@@ -233,9 +246,9 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
                               aria-label="Pris"
                               selectOnFocus
                               onCommit={(text) => {
-                                const x = parsePrice(text)
-                                if (x === null || x === r.price) return false
-                                update(r, { price: x, placeholder: false })
+                                const x = parsePrice(text);
+                                if (x === null || x === r.price) return false;
+                                update(r, { price: x, placeholder: false });
                               }}
                             />
                             <span className="faint num">kr</span>
@@ -270,5 +283,5 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
         </div>
       </div>
     </>
-  )
+  );
 }

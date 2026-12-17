@@ -91,7 +91,10 @@ export interface TextilePost {
 }
 
 type V = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
-const cache = new WeakMap<readonly Textile[], { walls: readonly Wall[]; objects: Variant['objects']; doors: Variant['textileDoors']; out: Map<string, Post> }>();
+const cache = new WeakMap<
+  readonly Textile[],
+  { walls: readonly Wall[]; objects: Variant['objects']; doors: Variant['textileDoors']; out: Map<string, Post> }
+>();
 
 /** Where two lines cross: through a along u, and through b along w; null when parallel. */
 function crossing(a: Point, u: Point, b: Point, w: Point): Point | null {
@@ -124,7 +127,8 @@ function posts(v: V): Map<string, Post> {
   const end = (t: Textile, e: End) => drawn.get(t.id)?.[e] ?? t[e];
   const at = new Map<string, { t: Textile; e: End }[]>();
   // Byggeregel X24: a loose end couples to nothing, and no post stands for it
-  for (const t of runs) for (const e of ['from', 'to'] as const) if (!t.loose?.includes(e)) at.set(keyOf(end(t, e)), [...(at.get(keyOf(end(t, e))) ?? []), { t, e }]);
+  for (const t of runs)
+    for (const e of ['from', 'to'] as const) if (!t.loose?.includes(e)) at.set(keyOf(end(t, e)), [...(at.get(keyOf(end(t, e))) ?? []), { t, e }]);
   const want = new Map<string, PostReason | null>();
   for (const t of runs) for (const e of (t.posts ?? []).filter((x) => !t.loose?.includes(x))) want.set(keyOf(end(t, e)), null);
   for (const [k, here] of at) {
@@ -153,7 +157,10 @@ function posts(v: V): Map<string, Post> {
   // In line the door couples to the end channel, which never carries textile: the run's end is the jamb
   const corners = new Set<string>();
   for (const d of v.textileDoors ?? []) {
-    for (const [p, far] of [[d.from, d.to], [d.to, d.from]]) {
+    for (const [p, far] of [
+      [d.from, d.to],
+      [d.to, d.from],
+    ]) {
       const q = doorNodes.get(keyOf(p));
       const k = q ? keyOf(q) : keyOf(p);
       const here = at.get(k) ?? [];
@@ -175,7 +182,8 @@ function posts(v: V): Map<string, Post> {
     const mounted = here.filter((x) => onWall(v.walls, x.t));
     // The run meeting it at an angle (the other piece of a frame split by a T lies in line with it)
     const other = (mounted.length ? here.find((x) => x !== mounted[0] && perpendicular(x.t, mounted[0].t)) : undefined) ?? here.find((x) => x !== mounted[0]);
-    const node = mounted.length && other ? crossing(mounted[0].t[mounted[0].e], dirOf(mounted[0].t), (built.get(other.t.id) ?? other.t)[other.e], dirOf(other.t)) : null;
+    const node =
+      mounted.length && other ? crossing(mounted[0].t[mounted[0].e], dirOf(mounted[0].t), (built.get(other.t.id) ?? other.t)[other.e], dirOf(other.t)) : null;
     const p = node ?? door ?? (mounted.length ? mounted[0].t[mounted[0].e] : end(here[0].t, here[0].e));
     out.set(k, { p, ends: here.length, ids: here.map((x) => x.t.id), meets: here.map((x) => ({ id: x.t.id, e: x.e })), ...(forced ? { forced } : {}) });
   }
@@ -192,7 +200,10 @@ function doorPostNodes(v: V): Map<string, Point> {
   for (const d of v.textileDoors) {
     const u = dirOf(d);
     const shift = doorShift(v, runs, d);
-    for (const [p, o] of [[d.from, [-u[0], -u[1]]], [d.to, u]] as [Point, Point][]) {
+    for (const [p, o] of [
+      [d.from, [-u[0], -u[1]]],
+      [d.to, u],
+    ] as [Point, Point][]) {
       // The other point is built moved back with the door, where its 194 then stands
       const q = shift && wallAcross(v, p, o) ? shift.post : p;
       const at: Point = shift && q === p ? [p[0] + shift.s[0], p[1] + shift.s[1]] : q;
@@ -223,7 +234,6 @@ export function postNode(v: V, t: Pick<Textile, 'id' | 'from' | 'to'>, e: End): 
 
 /** The runs ending at each 194, by id (X23). */
 export const postRuns = (v: V): { p: Point; ids: string[] }[] => [...posts(v).values()].map(({ p, ids }) => ({ p, ids }));
-
 
 /** Every 194 with its drawn point's key and the run ends at it, which end of each (X23). */
 export const postMeets = (v: V): { key: string; meets: { id: string; e: End }[] }[] => [...posts(v)].map(([key, x]) => ({ key, meets: x.meets }));

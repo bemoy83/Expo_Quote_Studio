@@ -8,7 +8,11 @@ import { feilTekst } from '../../ui/feilTekster';
 describe('migration chain', () => {
   it('has one step for every version from MIN_VERSION to the current one', () => {
     for (let n = MIN_VERSION; n < VERSION; n++) expect(STEPS[n], `steg fra versjon ${n}`).toBeTypeOf('function');
-    expect(Object.keys(STEPS).map(Number).sort((a, b) => a - b)).toEqual(Array.from({ length: VERSION - MIN_VERSION }, (_, i) => MIN_VERSION + i));
+    expect(
+      Object.keys(STEPS)
+        .map(Number)
+        .sort((a, b) => a - b),
+    ).toEqual(Array.from({ length: VERSION - MIN_VERSION }, (_, i) => MIN_VERSION + i));
   });
   it('a current variant passes through unchanged', () => {
     const v = r2();
@@ -68,7 +72,10 @@ describe('version 11 to 12: each object says what it is', () => {
     const f = JSON.parse(serialize({ ...newSketch(), variants: [r2()] }));
     const bad = (o: object) => parse(JSON.stringify({ ...f, varianter: [{ ...f.varianter[0], objects: [o] }] }));
     expect(bad({ id: 'm', product: '5276', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: { kode: 'variant-ting-ukjent-type', ting: 'objekt 1' } });
-    expect(bad({ kind: 'podium', id: 'p', product: '6571', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: false, error: { kode: 'variant-ting-seksjoner', ting: 'objekt 1' } });
+    expect(bad({ kind: 'podium', id: 'p', product: '6571', x: 1, y: 1, rot: 0 })).toMatchObject({
+      ok: false,
+      error: { kode: 'variant-ting-seksjoner', ting: 'objekt 1' },
+    });
     expect(bad({ kind: 'furniture', id: 'm', product: '5276', x: 1, y: 1, rot: 0 })).toMatchObject({ ok: true });
   });
 });

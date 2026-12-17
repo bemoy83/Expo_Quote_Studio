@@ -51,7 +51,7 @@ export function layLanes(cells: Iterable<[number, number]>, product: string, dir
     for (const a of positions) {
       const cs = rows.get(a)!.sort((x, y) => x - y);
       const next = new Map<string, { a: Span; c: Span }>();
-      for (let n = 0; n < cs.length; ) {
+      for (let n = 0; n < cs.length;) {
         let m = n;
         while (m + 1 < cs.length && cs[m + 1] === cs[m] + 1) m++;
         const c = { start: cs[n], len: m - n + 1 };
@@ -130,7 +130,6 @@ export function rollUsage(tiles: readonly FloorTile[], product: string, roll: nu
   const laid = lanes.reduce((a, l) => a + l.length * l.width, 0);
   return { lanes, pieces, lm, laid, waste: lm * roll - laid };
 }
-
 
 /** A lane given another colour leaves its fill and the piece it shared: it is cut from another roll. */
 /** A lane on its own: out of its fill and of the roll piece it shared. */

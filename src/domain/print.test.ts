@@ -18,14 +18,18 @@ import { faces } from './faces';
 import { wallTextiles } from './textile/mounts';
 import { STANDARD } from '../calc/grunnlag';
 
-const ok = <T,>(r: T | { error: unknown } | null): Exclude<T, { error: unknown }> => {
+const ok = <T>(r: T | { error: unknown } | null): Exclude<T, { error: unknown }> => {
   if (!r || (typeof r === 'object' && 'error' in r)) throw new Error('expected a result');
   return r as Exclude<T, { error: unknown }>;
 };
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 const back = (v: Variant) => v.walls.find((w) => w.id === 'side-back')!;
-const opening = (v: Variant, module: number, product: string): Variant => withOpenings(v, [...openingsOf(v), { id: `o${openingsOf(v).length + 1}`, wallId: 'side-back', module, product }]);
-const qty = (v: Variant, artnr: string) => calc(v, STANDARD).groups.flatMap((g) => g.lines).find((l) => l.artnr === artnr)?.qty ?? 0;
+const opening = (v: Variant, module: number, product: string): Variant =>
+  withOpenings(v, [...openingsOf(v), { id: `o${openingsOf(v).length + 1}`, wallId: 'side-back', module, product }]);
+const qty = (v: Variant, artnr: string) =>
+  calc(v, STANDARD)
+    .groups.flatMap((g) => g.lines)
+    .find((l) => l.artnr === artnr)?.qty ?? 0;
 
 describe('print on whole plates', () => {
   it('the paint bucket stretches one motif over every plate of the face, cut per plate', () => {
@@ -149,7 +153,14 @@ describe('bucket and reset', () => {
     let v = ok(addFoil(row(), RULES, 'side-back', 0, 1, 'small', 1)).v;
     v = printPlate(v, RULES, 'side-back', 3, 1, 'logo');
     v = ok(addTextile(v, RULES, 'side-back', 1, 5.5)).v;
-    v = colourPlates(v, wallModules(back(v)).slice(0, 2).map((m) => m.key), '9005', () => v.defaultPlate);
+    v = colourPlates(
+      v,
+      wallModules(back(v))
+        .slice(0, 2)
+        .map((m) => m.key),
+      '9005',
+      () => v.defaultPlate,
+    );
     const r = clearSurface(v, { kind: 'wall', wallId: 'side-back', side: 1 });
     expect(r.foils.map((f) => f.full)).toEqual([false]);
     expect(r.decor).toBeUndefined();
@@ -157,7 +168,7 @@ describe('bucket and reset', () => {
     expect(hasOwnDecor(r, { kind: 'wall', wallId: 'side-back', side: 1 })).toBe(false);
   });
 
-  it('«Fjern farge og print» on the whole wall takes its own colour back to the stand\'s', () => {
+  it("«Fjern farge og print» on the whole wall takes its own colour back to the stand's", () => {
     const v = setWallPlate(row(), 'side-back', '5010');
     const r = clearSurface(v, { kind: 'wall', wallId: 'side-back', side: 1 });
     expect(back(r).plate).toBeUndefined();
@@ -165,7 +176,7 @@ describe('bucket and reset', () => {
 });
 
 describe('«Fjern farge og print» on one felt (Bjørn 9.11.2026, 19.11.2026)', () => {
-  it('takes the plate\'s own colour and this face\'s print off, decals and the neighbours stay', () => {
+  it("takes the plate's own colour and this face's print off, decals and the neighbours stay", () => {
     const keys = wallModules(back(row())).map((m) => m.key);
     let v = colourPlates(row(), keys.slice(1, 3), '3020', () => row().defaultPlate);
     v = printPlate(v, RULES, 'side-back', 1, 1, 'logo');
@@ -199,7 +210,7 @@ describe('the last stroke wins between colour and print (V15, Bjørn 3.11.2026)'
     expect(v.foils.map((f) => f.module)).not.toContain(0);
   });
 
-  it('the bucket print over a coloured stand wall: the wall\'s colour goes, so no plate swap', () => {
+  it("the bucket print over a coloured stand wall: the wall's colour goes, so no plate swap", () => {
     let v = setWallPlate(row(), 'side-back', '3020');
     expect(qty(v, '6125-3020')).toBeCloseTo(6 * RULES.wall.span.max, 3);
     v = printPlate(v, RULES, 'side-back', 0, 1, 'logo');
@@ -211,7 +222,7 @@ describe('the last stroke wins between colour and print (V15, Bjørn 3.11.2026)'
     expect(qty(v, '8021')).toBeCloseTo(6 * 0.96 * 2.42, 1);
   });
 
-  it('the stand colour under a print is the organiser\'s plate: no swap', () => {
+  it("the stand colour under a print is the organiser's plate: no swap", () => {
     const v = printWall({ ...row(), defaultPlate: '9005' }, RULES, 'side-back', 1, 'logo', 2);
     expect(qty(v, '6125-9005')).toBeCloseTo(6 * RULES.wall.span.max, 3);
   });

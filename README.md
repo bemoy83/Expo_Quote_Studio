@@ -18,7 +18,11 @@ npm test                 # logikktester (node) og komponenttester (jsdom)
 npm run lint             # oxlint; en advarsel stopper bygget
 npm run build
 node scripts/smoke.mjs   # det bygde appen i Chromium med hver eksempelskisse (CI kjører den før utrulling)
+npm run format           # Prettier; CI sjekker med npm run format:check
 ```
+
+Koden er formatert med Prettier i én commit. Kjør `git config blame.ignoreRevsFile .git-blame-ignore-revs` én gang,
+så viser `git blame` hvem som skrev linjen, ikke formateringen.
 
 Skjermbilder og pekerbevis for refaktorering står i [docs/kodekart.md](docs/kodekart.md) under «Sikkerhetsnett».
 

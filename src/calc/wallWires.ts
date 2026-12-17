@@ -39,7 +39,13 @@ function wallWires(mods: readonly BuiltModule[], wired: readonly BuiltModule[]):
  * The free walls' foot plates and the raised walls' wires of a sketch, from its beams: the plates are laid out as if
  * no wall were raised (S2–S7), and a wired post keeps no plate (S9). The drawings read them from the calc.
  */
-export function wallHolds(v: Variant, mods: readonly BuiltModule[], all: BeamLayout, standard: BeamLayout, rules: Rules): { feet: WallSupport[]; wires: WallSupport[] } {
+export function wallHolds(
+  v: Variant,
+  mods: readonly BuiltModule[],
+  all: BeamLayout,
+  standard: BeamLayout,
+  rules: Rules,
+): { feet: WallSupport[]; wires: WallSupport[] } {
   const walls = new Map(v.walls.map((w) => [w.id, w]));
   const kindOf = (m: BuiltModule) => {
     const w = walls.get(m.wallId);

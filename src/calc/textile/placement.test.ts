@@ -44,7 +44,9 @@ describe('rammer i et innvendig hjørne (X10)', () => {
   });
 
   it('the frames after it on the same face move with it, as far as they would clash', () => {
-    const v = variant(CORNER, { textiles: [frame('t1', 'side-back', 0, 2), frame('t2', 'side-left', 0, 1), frame('t3', 'side-left', 1, 1), frame('t4', 'side-left', 3, 1)] });
+    const v = variant(CORNER, {
+      textiles: [frame('t1', 'side-back', 0, 2), frame('t2', 'side-left', 0, 1), frame('t3', 'side-left', 1, 1), frame('t4', 'side-left', 3, 1)],
+    });
     // With today's sizes the move (40) is the gap between two frames on a face (2 × 20): the next one is only touched
     expect(shifts(v)).toEqual({ t1: 0, t2: 40, t3: 0, t4: 0 });
     // A deeper frame moves further and takes the next one with it, where they would clash

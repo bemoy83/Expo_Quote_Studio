@@ -58,7 +58,11 @@ function nextLetters(s: string): string {
 
 /** A number as typed: decimal comma or point, spaces as thousands, "kr" or "%" after it. Null when it is not one. */
 export function parseNumber(s: string): number | null {
-  const t = s.replace(/[\s  ]/g, '').replace(/(kr|%)$/i, '').replace(',', '.').replace('−', '-');
+  const t = s
+    .replace(/[\s  ]/g, '')
+    .replace(/(kr|%)$/i, '')
+    .replace(',', '.')
+    .replace('−', '-');
   if (!t) return null;
   const v = Number(t);
   return Number.isFinite(v) ? v : null;
@@ -67,7 +71,11 @@ export function parseNumber(s: string): number | null {
 /** A price list pasted from a spreadsheet or a PDF: one article per line, its art.nr and the price last on the line
  *  ("873 062 22<TAB>Profil 94<TAB>104,50"). Matched by art.nr against the prices of the list from `supplier`; what does
  *  not match is named. A line whose last cell is not a number (a heading) is skipped. */
-export function readPastedList(text: string, fields: readonly Field[], supplier: string): { changes: { field: Field; value: number }[]; unknown: string[]; lines: number } {
+export function readPastedList(
+  text: string,
+  fields: readonly Field[],
+  supplier: string,
+): { changes: { field: Field; value: number }[]; unknown: string[]; lines: number } {
   const byArtnr = new Map<string, Field>();
   for (const f of fields) if (f.list?.supplier === supplier) byArtnr.set(squash(f.list.artnr), f);
   const changes: { field: Field; value: number }[] = [];
@@ -76,7 +84,10 @@ export function readPastedList(text: string, fields: readonly Field[], supplier:
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const cells = line.split(/\t|;|\s{2,}/).map((c) => c.trim()).filter(Boolean);
+    const cells = line
+      .split(/\t|;|\s{2,}/)
+      .map((c) => c.trim())
+      .filter(Boolean);
     if (cells.length < 2) continue;
     const price = parseNumber(cells[cells.length - 1]);
     if (price === null || price < 0) continue;
@@ -95,14 +106,28 @@ const squash = (s: string) => s.replace(/\s+/g, '').toUpperCase();
 export const withEntry = (h: readonly HistoryEntry[], e: HistoryEntry): HistoryEntry[] => [e, ...h].slice(0, HISTORY_MAX);
 
 /** The history entry for saving `changes` on `b` as `version`. */
-export function entryFor(b: CostBasis, before: string | null, version: string, comment: string, changes: readonly { field: Field; value: number; note?: FieldNote }[], at: string): HistoryEntry {
+export function entryFor(
+  b: CostBasis,
+  before: string | null,
+  version: string,
+  comment: string,
+  changes: readonly { field: Field; value: number; note?: FieldNote }[],
+  at: string,
+): HistoryEntry {
   return {
     at,
     version,
     from: b.version,
     comment,
     before,
-    changes: changes.map((c) => ({ path: c.field.path, label: c.field.label, unit: c.field.unit, old: c.field.value, new: c.value, ...(c.note ? { note: c.note } : {}) })),
+    changes: changes.map((c) => ({
+      path: c.field.path,
+      label: c.field.label,
+      unit: c.field.unit,
+      old: c.field.value,
+      new: c.value,
+      ...(c.note ? { note: c.note } : {}),
+    })),
   };
 }
 
@@ -111,6 +136,11 @@ export function readHistory(x: unknown): HistoryEntry[] {
   if (!Array.isArray(x)) return [];
   return x.filter(
     (e): e is HistoryEntry =>
-      typeof e === 'object' && e !== null && typeof e.at === 'string' && typeof e.version === 'string' && Array.isArray(e.changes) && (e.before === null || typeof e.before === 'string'),
+      typeof e === 'object' &&
+      e !== null &&
+      typeof e.at === 'string' &&
+      typeof e.version === 'string' &&
+      Array.isArray(e.changes) &&
+      (e.before === null || typeof e.before === 'string'),
   );
 }

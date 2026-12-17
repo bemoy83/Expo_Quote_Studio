@@ -1,12 +1,15 @@
 // Fabric: Tekstilvegg (X1–X23), on a system wall or free on foot plates. Its grips: a free one's move and group (M6),
 // its ends and a frame's (X12), and a textile room's (X22, R8).
-import { artnrName, current } from '../grunnlag'
-import { findMotif } from '../motifs'
-import { hint, type PenProduct } from './types'
+import { artnrName, current } from '../grunnlag';
+import { findMotif } from '../motifs';
+import { hint, type PenProduct } from './types';
 
 export const textile: PenProduct<{ kind: 'textile'; motif?: string; height?: number }> = {
   tool: 'fabric',
-  name: (b, motifs) => ({ name: artnrName(current().catalog.system.textileFill.print), meta: (b.motif ? (findMotif(motifs, b.motif)?.name ?? 'Motiv') : undefined) ?? 'uten motiv · vegg eller fritt' }),
+  name: (b, motifs) => ({
+    name: artnrName(current().catalog.system.textileFill.print),
+    meta: (b.motif ? (findMotif(motifs, b.motif)?.name ?? 'Motiv') : undefined) ?? 'uten motiv · vegg eller fritt',
+  }),
   hint: () =>
     hint(
       'Klikk for en modul, dra for lengre · ved en vegg fylles den',
@@ -18,4 +21,4 @@ export const textile: PenProduct<{ kind: 'textile'; motif?: string; height?: num
     (on.type === 'end' && (on.what === 'textile' || on.what === 'frame')) ||
     (on.type === 'corner' && (on.h.kind === 'textile' || on.v.kind === 'textile')) ||
     (on.type === 'turn' && on.part.kind === 'textile'),
-}
+};

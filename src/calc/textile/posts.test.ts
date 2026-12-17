@@ -15,7 +15,13 @@ import { STANDARD, withRules } from '../grunnlag';
 const run = (v: Variant) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
 const base = createVariant('A', { width: 6, depth: 5, type: 'island' });
 // An L: front along y = 2 to the corner (4, 2), side going back
-const ell: Variant = { ...base, textiles: [{ id: 'f', from: [1, 2], to: [4, 2] }, { id: 's', from: [4, 2], to: [4, 4] }] };
+const ell: Variant = {
+  ...base,
+  textiles: [
+    { id: 'f', from: [1, 2], to: [4, 2] },
+    { id: 's', from: [4, 2], to: [4, 4] },
+  ],
+};
 
 describe('Byggeregel X23: stolpe 194', () => {
   it('in a corner seen only from inside: no 92LTX, the frames end against the post, bolted to it, held by it as by a corner', () => {
@@ -29,7 +35,12 @@ describe('Byggeregel X23: stolpe 194', () => {
     // 3 m drawn: 20 in at the free end, 20 short of the post's centre
     expect(f).toMatchObject({ length: 3000 - 20 - 20, postShare: 0.5 });
     expect(s).toMatchObject({ length: 2000 - 20 - 20, postShare: 0.5 });
-    expect(f.parts.loose).toEqual(expect.arrayContaining([['bolt-m8-tbd', 2], ['505', 2]]));
+    expect(f.parts.loose).toEqual(
+      expect.arrayContaining([
+        ['bolt-m8-tbd', 2],
+        ['505', 2],
+      ]),
+    );
     // The post holds the end as a corner would: 3 m needs two supports, the post one of them
     expect(f.supports).toHaveLength(1);
     expect(res.bom.lines.find((l) => l.artnr === '873 074 22')).toMatchObject({ qty: 1, name: 'Stolpe 194' });
@@ -68,7 +79,11 @@ describe('Byggeregel X23: stolpe 194', () => {
     expect([d.a, d.b].map((p) => p[0]).sort()).toEqual([1.02, 1.98]);
     // The jamb's 194, the T of the back walls at (2, 1), always on a 194 (three ends, Bjørn 9.12.2026), and the door's
     // other jamb in the corner with the left wall's end (Bjørn 15.12.2026)
-    expect([...textilePosts(g.v).values()].map((x) => x.p)).toEqual([[2, 1], [2, 2], [1, 2]]);
+    expect([...textilePosts(g.v).values()].map((x) => x.p)).toEqual([
+      [2, 1],
+      [2, 2],
+      [1, 2],
+    ]);
     expect(freeCorners(g.v).find((c) => c.at[0] === 2 && c.at[1] === 2)).toMatchObject({ post: true, forced: 'door' });
     expect(run(g.v).production.doors).toHaveLength(1);
   });
@@ -133,11 +148,16 @@ describe('Byggeregel X23: T tatt bort', () => {
     expect(textileDoorEnd(v, RULES, { x: 3.1, y: 2.5 })?.id).toBe('end:w:to:1');
   });
   it('no door at a free end when something stands in the module', () => {
-    const v: Variant = { ...base, textiles: [{ id: 'w', from: [1, 2], to: [3, 2] }, { id: 'x', from: [3.5, 1], to: [3.5, 3] }] };
+    const v: Variant = {
+      ...base,
+      textiles: [
+        { id: 'w', from: [1, 2], to: [3, 2] },
+        { id: 'x', from: [3.5, 1], to: [3.5, 3] },
+      ],
+    };
     expect(textileDoorEnd(v, RULES, { x: 3.5, y: 2 })).toBeUndefined();
   });
 });
-
 
 describe('Byggeregel X7, X23: 92LTX der hjørnet sees utenfra (Bjørn 12.12.2026)', () => {
   it('two free-standing walls with textile on both faces, the same height: a seamless 92LTX, 194 to choose', () => {
@@ -148,7 +168,13 @@ describe('Byggeregel X7, X23: 92LTX der hjørnet sees utenfra (Bjørn 12.12.2026
   });
   it('no textile on the inside of the corner (a lager’s inside): the outside is still seen, a 92LTX (Bjørn 12.12.2026)', () => {
     // f runs along x, s leaves the corner toward +y: the inside is face A of both
-    const v: Variant = { ...ell, textiles: [{ ...ell.textiles[0], a: { fill: 'none' } }, { ...ell.textiles[1], a: { fill: 'none' } }] };
+    const v: Variant = {
+      ...ell,
+      textiles: [
+        { ...ell.textiles[0], a: { fill: 'none' } },
+        { ...ell.textiles[1], a: { fill: 'none' } },
+      ],
+    };
     expect(textilePosts(v).size).toBe(0);
     expect(run(v).production.cornerPosts).toHaveLength(1);
   });

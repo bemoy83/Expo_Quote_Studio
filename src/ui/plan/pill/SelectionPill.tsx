@@ -4,39 +4,46 @@
 // decides; in 3D Scene3D, placed by scene3d/pill.ts). Where it stands: pillAnchor.ts. What it holds per kind of
 // selection: ../selected.ts, built by floor.tsx (engangsteppe), objects.tsx (room, takdrager, furniture, frittstående tekstilvegg), door.tsx,
 // wall.tsx (wall, frame, decal), shelf.tsx.
-import { PanelBottomOpen, Trash2 } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { QBtn, QName, Sep } from '../quick/parts'
-import { pillContent } from '../selected'
-import type { PillActions } from './parts'
-import { placePill, type PillPlace } from './pillAnchor'
+import { PanelBottomOpen, Trash2 } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { QBtn, QName, Sep } from '../quick/parts';
+import { pillContent } from '../selected';
+import type { PillActions } from './parts';
+import { placePill, type PillPlace } from './pillAnchor';
 
 export function SelectionPill(p: PillActions & { place: PillPlace }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [dims, setDims] = useState({ w: 0, h: 0 })
+  const ref = useRef<HTMLDivElement>(null);
+  const [dims, setDims] = useState({ w: 0, h: 0 });
   /** The pill's second face: «Grafikk» on a wall, «Høyde» on a shelf. Back to the first when the selection changes. */
-  const [second, setSecond] = useState(false)
-  const key = JSON.stringify(p.selection)
-  const [secondFor, setSecondFor] = useState(key)
+  const [second, setSecond] = useState(false);
+  const key = JSON.stringify(p.selection);
+  const [secondFor, setSecondFor] = useState(key);
   if (secondFor !== key) {
-    setSecondFor(key)
-    setSecond(false)
+    setSecondFor(key);
+    setSecond(false);
   }
   // Its own size, to keep it inside the plan; it changes with what it shows
   useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const measure = () => setDims({ w: el.offsetWidth, h: el.offsetHeight })
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const c = pillContent(p, { on: second, set: setSecond })
-  if (!c) return null
-  const at = placePill(p.place, dims)
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setDims({ w: el.offsetWidth, h: el.offsetHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const c = pillContent(p, { on: second, set: setSecond });
+  if (!c) return null;
+  const at = placePill(p.place, dims);
   return (
-    <div ref={ref} className="sel-pill" style={{ left: at.left, top: at.top, visibility: dims.w ? 'visible' : 'hidden' }} role="toolbar" aria-label={`Valgt: ${c.name}`} onPointerDown={(e) => e.stopPropagation()}>
+    <div
+      ref={ref}
+      className="sel-pill"
+      style={{ left: at.left, top: at.top, visibility: dims.w ? 'visible' : 'hidden' }}
+      role="toolbar"
+      aria-label={`Valgt: ${c.name}`}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
       <QName name={c.name} meta={c.meta} />
       {c.body && (
         <>
@@ -57,5 +64,5 @@ export function SelectionPill(p: PillActions & { place: PillPlace }) {
         </QBtn>
       )}
     </div>
-  )
+  );
 }

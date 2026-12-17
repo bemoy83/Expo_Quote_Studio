@@ -41,9 +41,39 @@ const codeOf = (p: GrunnlagParts, pricing: PricingData) => `${fingerprint({ rule
 
 /** The rule values that are system measures (rules/measures.ts), as the rules hold them. */
 const measuresIn = (r: Rules) =>
-  JSON.stringify([r.wall.span.max, r.wall.span.min, r.wall.span.step, r.wall.height, r.wall.feet, r.wall.post, r.wall.raise.lengths, r.fence.span.max, r.fence.span.min, r.fence.span.step, r.fence.post, r.textile.depth, r.floor.cell, r.floor.rollEnd]);
+  JSON.stringify([
+    r.wall.span.max,
+    r.wall.span.min,
+    r.wall.span.step,
+    r.wall.height,
+    r.wall.feet,
+    r.wall.post,
+    r.wall.raise.lengths,
+    r.fence.span.max,
+    r.fence.span.min,
+    r.fence.span.step,
+    r.fence.post,
+    r.textile.depth,
+    r.floor.cell,
+    r.floor.rollEnd,
+  ]);
 const M = MEASURES;
-const MEASURED = JSON.stringify([M.wall.span.max, M.wall.span.min, M.wall.span.step, M.wall.height, M.wall.feet, M.wall.post, M.wall.raise, M.fence.span.max, M.fence.span.min, M.fence.span.step, M.fence.post, M.textile.depth, M.floor.cell, M.floor.rollEnd]);
+const MEASURED = JSON.stringify([
+  M.wall.span.max,
+  M.wall.span.min,
+  M.wall.span.step,
+  M.wall.height,
+  M.wall.feet,
+  M.wall.post,
+  M.wall.raise,
+  M.fence.span.max,
+  M.fence.span.min,
+  M.fence.span.step,
+  M.fence.post,
+  M.textile.depth,
+  M.floor.cell,
+  M.floor.rollEnd,
+]);
 
 /** Whether `r` has the system measures: a sketch is drawn in them, so rules with others cannot calculate it. */
 export const hasMeasures = (r: Rules) => measuresIn(r) === MEASURED;

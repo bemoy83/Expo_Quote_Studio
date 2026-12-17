@@ -28,7 +28,10 @@ const row = (width: number, depth: number): Variant => createVariant('A', { widt
 const beam = (id: string, from: Point, to: Point): InnerBeam => ({ id, from, to });
 
 describe('free spans on one stand wall', () => {
-  const ends = (...at: number[]) => (i: number) => at.includes(i);
+  const ends =
+    (...at: number[]) =>
+    (i: number) =>
+      at.includes(i);
   it('one in the middle from 6 m, nothing under', () => {
     expect(supportBeamPoints(5, ends(0, 5), SPAN)).toEqual([]);
     expect(supportBeamPoints(6, ends(0, 6), SPAN)).toEqual([3]);
@@ -46,7 +49,12 @@ describe('free spans on one stand wall', () => {
 describe('støttedrager', () => {
   it('a 6 m back wall: 3 m from the corner, straight in to the front beam, hooked on it', () => {
     const res = run(row(6, 3));
-    expect(res.beams.segments.filter((s) => s.support).map((s) => [s.from, s.to])).toEqual([[[3, 0], [3, 3]]]);
+    expect(res.beams.segments.filter((s) => s.support).map((s) => [s.from, s.to])).toEqual([
+      [
+        [3, 0],
+        [3, 3],
+      ],
+    ]);
     expect(res.keyFigures.beamHooks).toBe(1);
   });
   it('a 7 m wall is held by the beam layout already (4 + 3, cross beam at 4): none', () => {
@@ -98,7 +106,12 @@ describe('four locked sides', () => {
   });
   it('held at both ends by walls that stand free themselves: plates as before', () => {
     // An H of inner walls in an island: the cross bar's ends are T's, but nothing closes a ring
-    const v = withWall(withWall(withWall(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 1], [1, 5], 'a'), [5, 1], [5, 5], 'b'), [1, 3], [5, 3], 'c');
+    const v = withWall(
+      withWall(withWall(createVariant('A', { width: 6, depth: 6, type: 'island' }), [1, 1], [1, 5], 'a'), [5, 1], [5, 5], 'b'),
+      [1, 3],
+      [5, 3],
+      'c',
+    );
     expect(feet(v)).toContain('3,3');
   });
   it('takdrager turned off: plates as before', () => {

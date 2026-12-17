@@ -107,7 +107,8 @@ export const ITEM = {
   counter: (length: number, depth: number, h: number = RECIPES.counter.top) => `disk-${length}x${depth}${h === RECIPES.counter.top ? '' : `-h${h}`}`,
   /** One of its plates swapped for a plate in another wall colour (Byggeregel K6), and back after the fair: per plate,
    *  as each plate may have its own colour (Bjørn 18.11.2026). */
-  counterPlates: (length: number, depth: number, h: number = RECIPES.counter.top) => `disk-platebytte-plate-${length}x${depth}${h === RECIPES.counter.top ? '' : `-h${h}`}`,
+  counterPlates: (length: number, depth: number, h: number = RECIPES.counter.top) =>
+    `disk-platebytte-plate-${length}x${depth}${h === RECIPES.counter.top ? '' : `-h${h}`}`,
   /** A counter drawn and built on site (Byggeregler K7–K9): its profiles by the metre, the 600, the plates as the wall's
    *  (`plate`, by size), the boards by size, and the work per whole and half metre and per corner. */
   counterProfile: (code: string) => `disk-profil-${code}`,
@@ -127,7 +128,6 @@ export type ItemDef = Pick<PriceItem, 'id' | 'name' | 'unit' | 'transfer'>;
 
 const def = (id: string, name: string, unit: PriceItem['unit'], transfer: PriceItem['transfer'] = 'leie'): ItemDef => ({ id, name, unit, transfer });
 
-
 /** The standard counters and podier (K22), each ready built: its outer size and build. */
 const READY = STOCK_COUNTERS.map((s) => {
   const z = stockSize(s);
@@ -144,7 +144,9 @@ const SECTION_CC = [250, 500, 750, 1000];
 const COUNTER_BOARDS = [
   ...new Map(
     [
-      ...SECTION_CC.flatMap((a) => SECTION_CC.filter((b) => b <= a).flatMap((b) => layoutBuild(C, { cells: [{ x: [0, a], z: [0, b], h: C.top }], open: [] }).boards)),
+      ...SECTION_CC.flatMap((a) =>
+        SECTION_CC.filter((b) => b <= a).flatMap((b) => layoutBuild(C, { cells: [{ x: [0, a], z: [0, b], h: C.top }], open: [] }).boards),
+      ),
     ].map((b) => {
       const size = [Math.max(b.w, b.d), Math.min(b.w, b.d)] as const;
       return [size.join('x'), size] as const;
@@ -264,9 +266,11 @@ export const ITEM_DEFS: readonly ItemDef[] = [
 const pvt = (plukk: number, vask: number, transport: number): Time => ({ plukk, vask, transport });
 const onSite = (montering: number, demontering: number): Time => ({ montering, demontering });
 /** A plate's handling: a whole one's (0,34 + 1,02 + 0,34 min, calibrated) times its share of the area. */
-const plateTime = (share: number): Time => pvt(Math.round(0.34 * share * 100) / 100, Math.round(1.02 * share * 100) / 100, Math.round(0.34 * share * 100) / 100);
+const plateTime = (share: number): Time =>
+  pvt(Math.round(0.34 * share * 100) / 100, Math.round(1.02 * share * 100) / 100, Math.round(0.34 * share * 100) / 100);
 /** The time of a counter's whole set of plates, per plate. */
-const perPlate = (b: CounterBuild, t: Time): Time => Object.fromEntries(Object.entries(t).map(([k, n]) => [k, Math.round(((n as number) / b.plates.length) * 100) / 100])) as Time;
+const perPlate = (b: CounterBuild, t: Time): Time =>
+  Object.fromEntries(Object.entries(t).map(([k, n]) => [k, Math.round(((n as number) / b.plates.length) * 100) / 100])) as Time;
 
 /**
  * Person-minutes per unit and handling step. Wall and takdrager items are calibrated against three stands Bjørn priced
@@ -344,7 +348,6 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   [ITEM.counterInsert]: onSite(0.25, 0.25),
 };
 
-
 /** A rail of one module: profile cut to cc − post width, with a 600 in each end; priced by its metres of profile, so a
  *  shorter one costs its share of the whole (Bjørn 14.11.2026). */
 /** A profile cut to `mm` with its end couplings mounted, as many as its ends take (foga/couplings.ts). */
@@ -357,30 +360,84 @@ const work: ItemRecipe = { dg: 'arbeid' };
 /** What each price item is made of, per unit. Foga parts by code in the list's unit (m or stk), own purchases by
  *  art.nr (src/cost/own-list.ts). Every item has one: an item without a recipe has no cost and shows as missing. */
 export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
-  ...Object.fromEntries(POSTS.map((len): [string, ItemRecipe] => [ITEM.post(len), { parts: [[W.post, len / 1000], ['700', 1], ['M10x65', 1]], dg: 'utleie' }])),
-  ...Object.fromEntries(RAIL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))]))),
+  ...Object.fromEntries(
+    POSTS.map((len): [string, ItemRecipe] => [
+      ITEM.post(len),
+      {
+        parts: [
+          [W.post, len / 1000],
+          ['700', 1],
+          ['M10x65', 1],
+        ],
+        dg: 'utleie',
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    RAIL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))])),
+  ),
   // Every plate is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026): each size of the range, and one
   // outside it per m² with the surcharge as work
-  ...Object.fromEntries(PLATE_RANGE.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', shareOf(w, h), 'plate']], dg: 'utleie' }])),
+  ...Object.fromEntries(
+    PLATE_RANGE.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', shareOf(w, h), 'plate']], dg: 'utleie' }]),
+  ),
   [ITEM.plateSpecialM2]: { own: [['HDF-976x2440', Math.round((1e6 / WALL_PLATE_AREA) * 1000) / 1000, 'plate']], dg: 'utleie' },
   [ITEM.plateSpecial]: work,
   [ITEM.railCut]: work,
   // Raised wall (V18): the 94 piece by its metres and its 609; the 292 rail with two 600 in each end (its upper plate is a
   // size of the range, above)
-  ...Object.fromEntries(RAISE.map((len): [string, ItemRecipe] => [ITEM.raisePost(len), { parts: [[W.post, len / 1000], [W.raise.joint, 1]], dg: 'utleie' }])),
+  ...Object.fromEntries(
+    RAISE.map((len): [string, ItemRecipe] => [
+      ITEM.raisePost(len),
+      {
+        parts: [
+          [W.post, len / 1000],
+          [W.raise.joint, 1],
+        ],
+        dg: 'utleie',
+      },
+    ]),
+  ),
   ...Object.fromEntries(WALL_CC.map((cc): [string, ItemRecipe] => [ITEM.rail(RAISE_RAIL, railMm(cc)), rail(RAISE_RAIL, railMm(cc))])),
   [ITEM.raiseModule]: work,
   // The V of wire and the eyebolt are own purchases (placeholders), the 503 Foga's
-  [ITEM.wire]: { own: [['VAIER-V', 1, 'accessory'], ['OYEBOLT-M5', 1, 'accessory']], parts: [['503', 1]], dg: 'utleie' },
-  [ITEM.textileWire]: { own: [['VAIER-V', 1, 'accessory'], ['OYEBOLT-GJENNOM', 1, 'accessory']], dg: 'utleie' },
+  [ITEM.wire]: {
+    own: [
+      ['VAIER-V', 1, 'accessory'],
+      ['OYEBOLT-M5', 1, 'accessory'],
+    ],
+    parts: [['503', 1]],
+    dg: 'utleie',
+  },
+  [ITEM.textileWire]: {
+    own: [
+      ['VAIER-V', 1, 'accessory'],
+      ['OYEBOLT-GJENNOM', 1, 'accessory'],
+    ],
+    dg: 'utleie',
+  },
   [ITEM.wireMount]: work,
   [ITEM.heightMontering]: work,
   [ITEM.heightDemontering]: work,
   [ITEM.door]: { own: [['DOR-292-410', 1, 'accessory']], dg: 'utleie' },
   [ITEM.curtain]: { own: [['FORHENG', 1, 'accessory']], dg: 'utleie' },
-  ...Object.fromEntries(BEAM_M.map((m): [string, ItemRecipe] => [ITEM.beam(beamLen(m)), { parts: [[RECIPES.beam.profile, m - 0.04], ends(RECIPES.beam.profile)], dg: 'utleie' }])),
-  [ITEM.foot('750')]: { parts: [['750', 1], ['795', 1]], dg: 'utleie' },
-  [ITEM.beamLift]: { parts: [[RECIPES.beam.lift.profile, RECIPES.beam.lift.length / 1000], [RECIPES.beam.lift.post, 1]], dg: 'utleie' },
+  ...Object.fromEntries(
+    BEAM_M.map((m): [string, ItemRecipe] => [ITEM.beam(beamLen(m)), { parts: [[RECIPES.beam.profile, m - 0.04], ends(RECIPES.beam.profile)], dg: 'utleie' }]),
+  ),
+  [ITEM.foot('750')]: {
+    parts: [
+      ['750', 1],
+      ['795', 1],
+    ],
+    dg: 'utleie',
+  },
+  [ITEM.beamLift]: {
+    parts: [
+      [RECIPES.beam.lift.profile, RECIPES.beam.lift.length / 1000],
+      [RECIPES.beam.lift.post, 1],
+    ],
+    dg: 'utleie',
+  },
   [ITEM.beamHalf]: { parts: [[RECIPES.beam.half.profile, RECIPES.beam.half.length / 1000]], dg: 'utleie' },
   // Textile walls (kostmotor, tekstil): the frame parts rented out, the textile bought for the job, the work
   [ITEM.frameProfileM]: { parts: [[RECIPES.textileFrame.profile, 1]], dg: 'utleie' },
@@ -393,9 +450,21 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.corner]: { parts: [['617', 1]], dg: 'utleie' },
   [ITEM.splice]: { parts: [['609', 1]], dg: 'utleie' },
   [ITEM.spliceSlide]: { parts: [['604', 1]], dg: 'utleie' },
-  [ITEM.wallFixing]: { parts: [['520', 1], ['503', 1]], dg: 'utleie' },
+  [ITEM.wallFixing]: {
+    parts: [
+      ['520', 1],
+      ['503', 1],
+    ],
+    dg: 'utleie',
+  },
   [ITEM.wallFixingTbd]: { dg: 'utleie' },
-  [ITEM.counterBridge]: { parts: [[BRIDGE.profile, BRIDGE.length / 1000], [BRIDGE.nut, 2]], dg: 'utleie' },
+  [ITEM.counterBridge]: {
+    parts: [
+      [BRIDGE.profile, BRIDGE.length / 1000],
+      [BRIDGE.nut, 2],
+    ],
+    dg: 'utleie',
+  },
   [ITEM.doorHinge]: { parts: [['400', 1]], dg: 'utleie' },
   [ITEM.doorBolt]: { own: [['BOLT-M8-GJENNOM', 1, 'accessory']], parts: [['505', 1]], dg: 'utleie' },
   [ITEM.braceM]: { parts: [['90', 1]], dg: 'utleie' },
@@ -424,13 +493,18 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(
     READY.flatMap(({ z, b }): [string, ItemRecipe][] => [
       [ITEM.counter(z.length, z.depth, z.h), counterRecipe(b)],
-      [ITEM.counterPlates(z.length, z.depth, z.h), { own: [['HDF-976x2440', Math.round((plateShare(b) / b.plates.length) * 1000) / 1000, 'plate']], dg: 'utleie' }],
+      [
+        ITEM.counterPlates(z.length, z.depth, z.h),
+        { own: [['HDF-976x2440', Math.round((plateShare(b) / b.plates.length) * 1000) / 1000, 'plate']], dg: 'utleie' },
+      ],
     ]),
   ),
   ...Object.fromEntries(COUNTER_PROFILES.map((code): [string, ItemRecipe] => [ITEM.counterProfile(code), { parts: [[code, 1]], dg: 'utleie' }])),
   [ITEM.counterCoupling]: { parts: [['600', 1]], dg: 'utleie' },
   [ITEM.counterInsert]: { parts: [['700', 1]], dg: 'utleie' },
-  ...Object.fromEntries(COUNTER_BOARDS.map(([w, d]): [string, ItemRecipe] => [ITEM.counterBoard(w, d), { own: [[`FIBRAPLAST6-${w}x${d}`, 1, 'plate']], dg: 'utleie' }])),
+  ...Object.fromEntries(
+    COUNTER_BOARDS.map(([w, d]): [string, ItemRecipe] => [ITEM.counterBoard(w, d), { own: [[`FIBRAPLAST6-${w}x${d}`, 1, 'plate']], dg: 'utleie' }]),
+  ),
   [ITEM.counterWhole]: work,
   [ITEM.counterHalf]: work,
   [ITEM.counterCorner]: work,

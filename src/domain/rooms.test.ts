@@ -33,7 +33,12 @@ describe('Byggeregel R1, X22: rom av tekstilvegger', () => {
     expect(roomAreas(box(1, 1, 2, 2))).toEqual([]);
     const v = door(box(1, 1, 2, 2), 'fr', [2, 3]);
     const [a] = roomAreas(v);
-    expect(a.outline).toEqual([[1, 1], [3, 1], [3, 3], [1, 3]]);
+    expect(a.outline).toEqual([
+      [1, 1],
+      [3, 1],
+      [3, 3],
+      [1, 3],
+    ]);
     expect(a.doors).toHaveLength(1);
     expect(a.doors[0].profile).toBe('textile');
     expect(a.walls).toEqual([]);
@@ -64,18 +69,38 @@ describe('Byggeregel R1, X22: rom av tekstilvegger', () => {
   });
   it('a 1 × 1 lager against the stand walls has them on its rim', () => {
     const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
-    const v: Variant = { ...corner, textiles: [{ id: 'r', from: [2, 0], to: [2, 2] }, { id: 'f', from: [2, 2], to: [0, 2] }] };
+    const v: Variant = {
+      ...corner,
+      textiles: [
+        { id: 'r', from: [2, 0], to: [2, 2] },
+        { id: 'f', from: [2, 2], to: [0, 2] },
+      ],
+    };
     const [a] = roomAreas(door(v, 'f', [1, 2]));
     expect(a.walls.every((w) => w.stand)).toBe(true);
     expect(a.walls.length).toBeGreaterThan(0);
-    expect(a.outline).toEqual([[0, 0], [2, 0], [2, 2], [0, 2]]);
+    expect(a.outline).toEqual([
+      [0, 0],
+      [2, 0],
+      [2, 2],
+      [0, 2],
+    ]);
   });
   it('a drag of one of its walls moves the room with what stands in it', () => {
     const before = box(1, 1, 2, 2);
     const made = closeRooms(before, door(before, 'fr', [2, 3]))!.v;
-    const v: Variant = { ...made, objects: [{ kind: 'furniture' as const, id: 'o1', product: 'x', x: 2, y: 2, rot: 0 }, { kind: 'furniture' as const, id: 'o2', product: 'x', x: 6, y: 6, rot: 0 }] };
+    const v: Variant = {
+      ...made,
+      objects: [
+        { kind: 'furniture' as const, id: 'o1', product: 'x', x: 2, y: 2, rot: 0 },
+        { kind: 'furniture' as const, id: 'o2', product: 'x', x: 6, y: 6, rot: 0 },
+      ],
+    };
     const moved = moveTextileGroup(v, RULES, 'bk', 1, 0)!;
-    expect(moved.objects.map((o) => [o.x, o.y])).toEqual([[3, 2], [6, 6]]);
+    expect(moved.objects.map((o) => [o.x, o.y])).toEqual([
+      [3, 2],
+      [6, 6],
+    ]);
     expect(rooms(moved)[0].area.outline[0]).toEqual([2, 1]);
   });
 });
@@ -93,7 +118,12 @@ describe('Byggeregel R1–R4: rom av systemvegger', () => {
     const withDoor: Variant = { ...walled, doors: [{ id: 'o1', from: [4, 3], to: [3, 3], product: DOOR }] };
     const made = closeRooms(walled, withDoor)!;
     const [r] = rooms(made.v);
-    expect(r.area.outline).toEqual([[1, 1], [4, 1], [4, 3], [1, 3]]);
+    expect(r.area.outline).toEqual([
+      [1, 1],
+      [4, 1],
+      [4, 3],
+      [1, 3],
+    ]);
     expect(roomProfile(r)).toBe('flex');
     expect(roomName(r.room)).toBe('Bakrom');
     // Out of the room: the room lies on side r.room.side of the door, the leaf on the other
@@ -104,7 +134,12 @@ describe('Byggeregel R1–R4: rom av systemvegger', () => {
     const v = addDefaultRoom(corner, DOOR)!;
     expect(v.walls.filter((w) => !w.id.startsWith('side-'))).toHaveLength(2);
     expect(openingsOf(v)).toHaveLength(1);
-    expect(rooms(v)[0].area.outline).toEqual([[0, 0], [1, 0], [1, 1], [0, 1]]);
+    expect(rooms(v)[0].area.outline).toEqual([
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ]);
   });
   it('Delete takes the walls only the room has and its door; a shared wall and the stand walls stay (R4)', () => {
     const a = addRoom(island, { x: 1, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.front, product: DOOR })!;
@@ -112,7 +147,12 @@ describe('Byggeregel R1–R4: rom av systemvegger', () => {
     const gone = removeRoom(two, two.rooms[0].id);
     expect(gone.rooms.map((r) => r.id)).toEqual([two.rooms[1].id]);
     expect(gone.doors).toHaveLength(1);
-    expect(rooms(gone)[0].area.outline).toEqual([[4, 1], [6, 1], [6, 3], [4, 3]]);
+    expect(rooms(gone)[0].area.outline).toEqual([
+      [4, 1],
+      [6, 1],
+      [6, 3],
+      [4, 3],
+    ]);
     expect(gone.walls.some((w) => w.from[0] === 1 || w.to[0] === 1)).toBe(false);
     const corner = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
     const b = addDefaultRoom(corner, DOOR)!;
@@ -123,14 +163,24 @@ describe('Byggeregel R1–R4: rom av systemvegger', () => {
 describe('Byggeregel R6: vegg langs en vegg', () => {
   it('a wall along another with other module lines builds only the stretch missing', () => {
     const island = createVariant('A', { width: 8, depth: 6, type: 'island' });
-    const v: Variant = { ...island, walls: [{ id: 'w1', from: [0, 1], to: [2, 1] }, { id: 'w2', from: [1.5, 1], to: [3.5, 1] }] };
+    const v: Variant = {
+      ...island,
+      walls: [
+        { id: 'w1', from: [0, 1], to: [2, 1] },
+        { id: 'w2', from: [1.5, 1], to: [3.5, 1] },
+      ],
+    };
     const of = (id: string) => builtModules(v).filter((m) => m.wallId === id);
     expect(of('w1').reduce((s, m) => s + Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]), 0)).toBeCloseTo(2);
     expect(of('w2').reduce((s, m) => s + Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]), 0)).toBeCloseTo(1.5);
   });
   it('a closed area that is the whole stand is no room (R2)', () => {
     const row = createVariant('A', { width: 3, depth: 3, type: 'row' });
-    const v: Variant = { ...row, walls: [...row.walls, { id: 'w1', from: [0, 3], to: [3, 3] }], doors: [{ id: 'o1', from: [1, 3], to: [2, 3], product: DOOR }] };
+    const v: Variant = {
+      ...row,
+      walls: [...row.walls, { id: 'w1', from: [0, 3], to: [3, 3] }],
+      doors: [{ id: 'o1', from: [1, 3], to: [2, 3], product: DOOR }],
+    };
     expect(roomAreas(v)).toEqual([]);
   });
 });

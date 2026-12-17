@@ -67,15 +67,16 @@ export function paintWallFace(v: Variant, wallId: string, s: FaceSide, ral: stri
   const printed = new Set(printsOn(v, w.id, s).map((f) => f.module));
   const kept = builtModules(v).filter((m) => m.wallId === w.id && printed.has(m.index));
   let x = setWallPlate(v, w.id, ral);
-  x = openingsOf(v).filter((o) => walls.has(o.wallId)).reduce((y, o) => setDoorRal(y, o.id, ral), x);
+  x = openingsOf(v)
+    .filter((o) => walls.has(o.wallId))
+    .reduce((y, o) => setDoorRal(y, o.id, ral), x);
   // A colour no one sees is neither priced nor picked: plates the print hides keep none of their own (print.ts)
   const out = uncolourHidden(keepPrinted(v, x, kept), w.id);
   return { v: sameWalls(out, v) ? v : out, skipped: kept.length };
 }
 
 /** Nothing changed that a stroke could: the walls, plates and doors are as they were. */
-const sameWalls = (a: Variant, b: Variant) =>
-  JSON.stringify([a.walls, a.decor, openingsOf(a)]) === JSON.stringify([b.walls, b.decor, openingsOf(b)]);
+const sameWalls = (a: Variant, b: Variant) => JSON.stringify([a.walls, a.decor, openingsOf(a)]) === JSON.stringify([b.walls, b.decor, openingsOf(b)]);
 
 /** A colour on one plate of a face (the brush, a felt's palette, the wall pen): the last stroke wins, so its print on
  *  this face comes off. Decals stay. `ral` back to the wall's own colour drops the plate's own. */
@@ -109,7 +110,13 @@ export function paintPlatesAlong(v: Variant, wallId: string, s: FaceSide, keys: 
   const set = new Set(keys);
   const mods = builtModules(v).filter((m) => set.has(m.key));
   const x = colourPlates(v, keys, ral, plateBase(v));
-  return clearPrint(x, wallId, s, mods.filter((m) => m.wallId === wallId).map((m) => m.index), false);
+  return clearPrint(
+    x,
+    wallId,
+    s,
+    mods.filter((m) => m.wallId === wallId).map((m) => m.index),
+    false,
+  );
 }
 
 /** What Fyll does with the plates and doors that have print: leaves them as they are (the default), or colours them too
@@ -275,7 +282,9 @@ export function clearSurface(v: Variant, at: ClearAt): Variant {
   // The whole wall in the stand's colour, its doors too (the door is part of the wall), the print off the face shown
   const walls = new Set([w.id]);
   let x = setWallPlate(v, w.id, v.defaultPlate);
-  x = openingsOf(v).filter((o) => walls.has(o.wallId)).reduce((y, o) => setDoorRal(y, o.id, null), x);
+  x = openingsOf(v)
+    .filter((o) => walls.has(o.wallId))
+    .reduce((y, o) => setDoorRal(y, o.id, null), x);
   return same(clearPrint(x, w.id, at.side), v);
 }
 
@@ -283,4 +292,5 @@ export function clearSurface(v: Variant, at: ClearAt): Variant {
 export const hasOwnDecor = (v: Variant, at: ClearAt): boolean => clearSurface(v, at) !== v;
 
 /** `x`, or `v` itself when nothing a stroke can change did. */
-const same = (x: Variant, v: Variant) => (x === v || (sameWalls(x, v) && JSON.stringify([x.foils, x.objects]) === JSON.stringify([v.foils, v.objects])) ? v : x);
+const same = (x: Variant, v: Variant) =>
+  x === v || (sameWalls(x, v) && JSON.stringify([x.foils, x.objects]) === JSON.stringify([v.foils, v.objects])) ? v : x;

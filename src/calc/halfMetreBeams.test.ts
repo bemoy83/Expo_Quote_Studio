@@ -41,6 +41,11 @@ describe('Byggeregel V14 with the takdrager rules', () => {
 
   it('V14 S2 gives free-standing stand walls of 6,5 their foot plates', () => {
     const r = run({ width: 6.5, depth: 3, type: 'row' }, { noBeams: true });
-    expect(r.wallSupports.map((s) => s.at)).toEqual([[2, 0], [4, 0], [0, 3], [6.5, 3]]);
+    expect(r.wallSupports.map((s) => s.at)).toEqual([
+      [2, 0],
+      [4, 0],
+      [0, 3],
+      [6.5, 3],
+    ]);
   });
 });

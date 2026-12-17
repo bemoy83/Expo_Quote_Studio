@@ -13,7 +13,17 @@ const year = basisYear(B);
 
 describe('price items from the cost engine', () => {
   it('cost = parts per use + person-minutes, price from the DG target of the group', () => {
-    const c = costItem(base, { parts: [['94', 2.49], ['700', 1]], dg: 'utleie' }, B);
+    const c = costItem(
+      base,
+      {
+        parts: [
+          ['94', 2.49],
+          ['700', 1],
+        ],
+        dg: 'utleie',
+      },
+      B,
+    );
     const material = fogaPartPerUse('94', year, P, EXAMPLE_LIST)! * 2.49 + fogaPartPerUse('700', year, P, EXAMPLE_LIST)!;
     expect(c.missing).toEqual([]);
     expect(c.material).toBeCloseTo(material);
@@ -50,10 +60,18 @@ describe('price items from the cost engine', () => {
       expect(rows, it.id).toBeCloseTo(it.cost, 2);
       for (const r of t.rows) expect(r.qty * r.each, `${it.id} ${r.label}`).toBeCloseTo(r.sum, 6);
       expect((t.direct * (1 + t.indirect)) / (1 - t.dg), it.id).toBeCloseTo(it.price, 2);
-      expect(t.rows.every((r) => r.from.length > 0), it.id).toBe(true);
+      expect(
+        t.rows.every((r) => r.from.length > 0),
+        it.id,
+      ).toBe(true);
     }
     const post = DEFAULT_PRICING.items.get(ITEM.post())!.trace!;
-    expect(post.rows.map((r) => r.label)).toEqual(['Stolpe eller skinne, fire kanaler (94)', 'Innsats for 90-serien, M10 (700)', 'Settskrue M10 × 65, sort (M10x65)', 'Arbeid']);
+    expect(post.rows.map((r) => r.label)).toEqual([
+      'Stolpe eller skinne, fire kanaler (94)',
+      'Innsats for 90-serien, M10 (700)',
+      'Settskrue M10 × 65, sort (M10x65)',
+      'Arbeid',
+    ]);
     expect(post.rows[0].from).toContain('oppskrifter.stolpe-94-2490');
     expect(post.rows[3].from).toContain('tider.stolpe-94-2490');
   });

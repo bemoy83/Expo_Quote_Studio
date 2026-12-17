@@ -22,7 +22,7 @@ const a: Podium = { kind: 'podium' as const, id: 'a', product: 'P', x: 2, y: 2.5
 const b: Podium = { kind: 'podium' as const, id: 'b', product: 'P', x: 3, y: 2.6, rot: 0, ral: '7012', sections: [sec(-250, 250, -250, 250)] };
 
 describe('fusion (K15)', () => {
-  it('a counter dragged within 300 mm lies face against face, its nodes in the other one\'s grid', () => {
+  it("a counter dragged within 300 mm lies face against face, its nodes in the other one's grid", () => {
     const s = snapBeside(vOf(a, b), ctx, b)!;
     expect(s.onto).toBe('a');
     expect([s.o.x, s.o.y]).toEqual([2.77, 2.5]);
@@ -47,7 +47,7 @@ describe('fusion (K15)', () => {
     expect(counterBuildOf(o).plates.filter((p) => p.level === 'step')).toHaveLength(1);
   });
 
-  it('a turned counter joins in the other one\'s grid', () => {
+  it("a turned counter joins in the other one's grid", () => {
     const turned = { ...b, rot: 90, sections: [sec(-500, 500, -250, 250)] };
     const s = snapBeside(vOf(a, turned), ctx, turned)!;
     const r = ok(fusePodiums(vOf(a, s.o), ctx, 'a', 'b'));
@@ -61,12 +61,20 @@ describe('joints and links (K15)', () => {
   it('a joint is a straight line where sections meet, across the whole counter', () => {
     expect(podiumJoints(bar.sections!)).toEqual([{ axis: 'x', at: 250, a: -250, b: 250 }]);
     const grid = [sec(-500, 0, -500, 0), sec(0, 500, -500, 0), sec(-500, 0, 0, 500), sec(0, 500, 0, 500)];
-    expect(podiumJoints(grid)).toEqual(expect.arrayContaining([{ axis: 'x', at: 0, a: -500, b: 500 }, { axis: 'z', at: 0, a: -500, b: 500 }]));
+    expect(podiumJoints(grid)).toEqual(
+      expect.arrayContaining([
+        { axis: 'x', at: 0, a: -500, b: 500 },
+        { axis: 'z', at: 0, a: -500, b: 500 },
+      ]),
+    );
   });
 
   it('broken, the counter becomes two standing face against face; linked again, one', () => {
     const r = ok(breakJoint(vOf(bar), ctx, 'a', podiumJoints(bar.sections!)[0]));
-    expect(r.v.objects.map(outer)).toEqual([[1020, 520], [520, 520]]);
+    expect(r.v.objects.map(outer)).toEqual([
+      [1020, 520],
+      [520, 520],
+    ]);
     const [keep, part] = r.v.objects;
     expect(keep.id).toBe('a');
     expect(part.ral).toBe('3002');
@@ -79,7 +87,10 @@ describe('joints and links (K15)', () => {
   });
 
   it('a joint met from either side parts the counter (a square against the leg of an L)', () => {
-    const ell: PlacedObject = { ...a, sections: [sec(-250, 250, -750, -250), sec(250, 1250, -750, -250), sec(-250, 250, -250, 750), sec(-1250, -250, -500, 500)] };
+    const ell: PlacedObject = {
+      ...a,
+      sections: [sec(-250, 250, -750, -250), sec(250, 1250, -750, -250), sec(-250, 250, -250, 750), sec(-1250, -250, -500, 500)],
+    };
     const j = podiumJoints(ell.sections!).find((x) => x.axis === 'x' && x.at === -250)!;
     expect(ok(breakJoint(vOf(ell), ctx, 'a', j)).v.objects).toHaveLength(2);
     // The short leg's joint has the square on both sides of it: not alone
@@ -99,7 +110,8 @@ describe('joints and links (K15)', () => {
 });
 
 describe('a Disk drawn beside a counter becomes part of it (K15, K22, Bjørn 16.11.2026)', () => {
-  const stand = (x: number) => ({ kind: 'podium' as const, id: 'a', product: 'P', x, y: 2.5, rot: 0, sections: [{ ...sec(-500, 500, -250, 250), shelves: [750] }] }) as PlacedObject;
+  const stand = (x: number) =>
+    ({ kind: 'podium' as const, id: 'a', product: 'P', x, y: 2.5, rot: 0, sections: [{ ...sec(-500, 500, -250, 250), shelves: [750] }] }) as PlacedObject;
   const v = vOf(stand(1.5));
   const got = (r: PodiumDraw) => {
     if ('error' in r) throw new Error(r.error.kode);

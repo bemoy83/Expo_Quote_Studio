@@ -115,10 +115,21 @@ function kit(r: Recipes, z: BomSizes) {
     const stock = inRange(p.w, p.h) ? '' : ' · utenfor sortimentet';
     if (p.group === 'counter') {
       const k = `${p.ral}|${p.w}×${p.h}`;
-      return put(BOM_GROUP.counters, `plate|${k}`, { artnr: '', name: `Diskplate, ${fogaPart(r.counter.plate).name}`, detail: `${p.w} × ${p.h} mm${stock}`, preassembled: false, ral: p.ral }, 1);
+      return put(
+        BOM_GROUP.counters,
+        `plate|${k}`,
+        { artnr: '', name: `Diskplate, ${fogaPart(r.counter.plate).name}`, detail: `${p.w} × ${p.h} mm${stock}`, preassembled: false, ral: p.ral },
+        1,
+      );
     }
     const note = `${p.note ?? ''}${stock}`;
-    put(p.group === 'header' ? BOM_GROUP.header : BOM_GROUP.plates, `${p.ral}|${p.w}|${p.h}|${note}`, { artnr: '', name: fogaPart(r.wall.plate.code).name, detail: `${p.w} × ${p.h} mm${note}`, preassembled: false, ral: p.ral }, 1, p.h);
+    put(
+      p.group === 'header' ? BOM_GROUP.header : BOM_GROUP.plates,
+      `${p.ral}|${p.w}|${p.h}|${note}`,
+      { artnr: '', name: fogaPart(r.wall.plate.code).name, detail: `${p.w} × ${p.h} mm${note}`, preassembled: false, ral: p.ral },
+      1,
+      p.h,
+    );
   };
   /** A module's c/c, mm: a shorter one is cut (Byggeregel V1), its rails c/c − 40 and its plate that much narrower. */
   const ccOf = (m: ModuleSpec) => m.cc ?? z.cc;
@@ -132,7 +143,8 @@ function kit(r: Recipes, z: BomSizes) {
       const k = `${x.rail.profile}|${x.rail.role}|${x.cc}`;
       byKey.set(k, { ...x, n: (byKey.get(k)?.n ?? 0) + 1 });
     }
-    for (const { cc, rail, note, n } of [...byKey.values()].sort((a, b) => b.cc - a.cc)) unit(BOM_GROUP.rails, railName(rail), rail.profile, between(cc), r.wall.railCoupling, n, note);
+    for (const { cc, rail, note, n } of [...byKey.values()].sort((a, b) => b.cc - a.cc))
+      unit(BOM_GROUP.rails, railName(rail), rail.profile, between(cc), r.wall.railCoupling, n, note);
   };
   return { r, z, lines, put, part, unit, putPlate, between, rail, ccOf, railName, sectionRails };
 }
@@ -160,13 +172,42 @@ function postLines(s: FogaStructure, k: Kit): void {
     put(
       BOM_GROUP.posts,
       `post|${len}`,
-      { artnr: '', name: `Stolpe ${r.wall.post}, ${len} mm, med justeringsfot`, detail: [`${r.wall.post} × ${len} mm`, ...r.wall.feet.map((f) => `${f.qty} × ${f.code} (${fogaPart(f.code).artnr})`)].join(' · '), note: 'lav vegg', preassembled: true },
+      {
+        artnr: '',
+        name: `Stolpe ${r.wall.post}, ${len} mm, med justeringsfot`,
+        detail: [`${r.wall.post} × ${len} mm`, ...r.wall.feet.map((f) => `${f.qty} × ${f.code} (${fogaPart(f.code).artnr})`)].join(' · '),
+        note: 'lav vegg',
+        preassembled: true,
+      },
       qty - onPlate,
       len,
     );
-    put(BOM_GROUP.posts, `post-bare|${len}`, { artnr: '', name: `Stolpe ${r.wall.post}, ${len} mm, uten fot`, detail: `${r.wall.post} × ${len} mm · til fotplate`, note: 'til fotplate', preassembled: true }, onPlate, len);
+    put(
+      BOM_GROUP.posts,
+      `post-bare|${len}`,
+      {
+        artnr: '',
+        name: `Stolpe ${r.wall.post}, ${len} mm, uten fot`,
+        detail: `${r.wall.post} × ${len} mm · til fotplate`,
+        note: 'til fotplate',
+        preassembled: true,
+      },
+      onPlate,
+      len,
+    );
   }
-  put(BOM_GROUP.posts, 'post-bare', { artnr: '', name: `Stolpe ${r.wall.post} uten fot`, detail: `${r.wall.post} × ${z.postLength} mm · til fotplate`, note: 'til fotplate', preassembled: true }, bare);
+  put(
+    BOM_GROUP.posts,
+    'post-bare',
+    {
+      artnr: '',
+      name: `Stolpe ${r.wall.post} uten fot`,
+      detail: `${r.wall.post} × ${z.postLength} mm · til fotplate`,
+      note: 'til fotplate',
+      preassembled: true,
+    },
+    bare,
+  );
 
   // Støtteplater under the posts of walls that stand free: the plate with its pin (M8) mounted, one piece, threaded
   // into the post's centre channel on site
@@ -174,7 +215,12 @@ function postLines(s: FogaStructure, k: Kit): void {
   put(
     BOM_GROUP.posts,
     'stotteplate',
-    { artnr: '', name: `Fotplate ${sp.foot.code} med ${sp.pin}`, detail: [sp.foot.code, sp.pin].map((c) => `1 × ${c} (${fogaPart(c).artnr})`).join(' · '), preassembled: true },
+    {
+      artnr: '',
+      name: `Fotplate ${sp.foot.code} med ${sp.pin}`,
+      detail: [sp.foot.code, sp.pin].map((c) => `1 × ${c} (${fogaPart(c).artnr})`).join(' · '),
+      preassembled: true,
+    },
     s.wallFeet ?? 0,
   );
 }
@@ -190,11 +236,16 @@ function railAndPlateLines(s: FogaStructure, k: Kit): void {
   sectionRails(
     s.modules
       .filter((m) => !m.opening)
-      .flatMap((m) => wallSection(m.low ?? z.postLength, z.postLength, r).rails.toReversed().map((rail) => ({ cc: ccOf(m), rail, note: m.low !== undefined && rail.role === 'bottom' ? (m.fence ? 'gjerde' : 'lav vegg') : '' }))),
+      .flatMap((m) =>
+        wallSection(m.low ?? z.postLength, z.postLength, r)
+          .rails.toReversed()
+          .map((rail) => ({ cc: ccOf(m), rail, note: m.low !== undefined && rail.role === 'bottom' ? (m.fence ? 'gjerde' : 'lav vegg') : '' })),
+      ),
   );
   const headers = s.modules.filter((m) => m.opening);
   for (const m of headers)
-    for (const x of openingSection(z.postLength, !!m.curtain, r).rails.toReversed()) unit(BOM_GROUP.header, railName(x), x.profile, rail, r.wall.railCoupling, 1, 'overstykke');
+    for (const x of openingSection(z.postLength, !!m.curtain, r).rails.toReversed())
+      unit(BOM_GROUP.header, railName(x), x.profile, rail, r.wall.railCoupling, 1, 'overstykke');
   for (const m of s.modules.filter((x) => !x.opening)) putPlate(modulePlate(m, r, z));
   for (const ral of s.swaps ?? []) putPlate(swapPlate(ral, r));
   for (const m of headers) putPlate(modulePlate(m, r, z));
@@ -210,7 +261,13 @@ function raisedLines(s: FogaStructure, k: Kit): void {
     put(
       BOM_GROUP.posts,
       `raise|${len}`,
-      { artnr: '', name: `Stolpeskjøt ${r.wall.post}, ${len} mm, med ${rz.joint}`, detail: `${r.wall.post} × ${len} mm · 1 × ${rz.joint} (${fogaPart(rz.joint).artnr}) · skjøtes oppå stolpen`, note: 'hevet vegg', preassembled: true },
+      {
+        artnr: '',
+        name: `Stolpeskjøt ${r.wall.post}, ${len} mm, med ${rz.joint}`,
+        detail: `${r.wall.post} × ${len} mm · 1 × ${rz.joint} (${fogaPart(rz.joint).artnr}) · skjøtes oppå stolpen`,
+        note: 'hevet vegg',
+        preassembled: true,
+      },
       qty,
       len,
     );
@@ -224,18 +281,57 @@ function raisedLines(s: FogaStructure, k: Kit): void {
   // Byggeregel S10: a ceiling wire (V-oppheng 4300) on a raised wall, fixed in the top rail's channel with an eyebolt
   // M5 in a 503; the eyebolt has no art.nr yet (placeholder)
   const wire = rz.wire;
-  put(BOM_GROUP.posts, 'wire', { artnr: '', name: 'Vaieroppheng, V til taket', detail: 'to punkter i taket på tvers av veggen, ett i toppskinnen', note: 'støttevaier for vegg', preassembled: true }, s.wires ?? 0);
+  put(
+    BOM_GROUP.posts,
+    'wire',
+    {
+      artnr: '',
+      name: 'Vaieroppheng, V til taket',
+      detail: 'to punkter i taket på tvers av veggen, ett i toppskinnen',
+      note: 'støttevaier for vegg',
+      preassembled: true,
+    },
+    s.wires ?? 0,
+  );
   put(
     BOM_GROUP.posts,
     'wire-eyebolt',
-    { artnr: '', name: `${wire.eyebolt} med ${wire.nut}`, detail: `${wire.eyebolt} (plassholder, uten art.nr) · 1 × ${wire.nut} (${fogaPart(wire.nut).artnr}) · i toppskinnens kanal`, note: 'feste for vaier', preassembled: true },
+    {
+      artnr: '',
+      name: `${wire.eyebolt} med ${wire.nut}`,
+      detail: `${wire.eyebolt} (plassholder, uten art.nr) · 1 × ${wire.nut} (${fogaPart(wire.nut).artnr}) · i toppskinnens kanal`,
+      note: 'feste for vaier',
+      preassembled: true,
+    },
     s.wires ?? 0,
   );
   // Byggeregel X14: a textile frame over its wall's top hangs from the same V, fixed with a through-eyebolt in the
   // frame's top rail (placeholder, no art.nr)
   const tw = r.textileFrame.wire;
-  put(BOM_GROUP.posts, 'wire-textile', { artnr: '', name: 'Vaieroppheng, V til taket', detail: 'to punkter i taket på tvers av rammen, ett i rammens toppskinne', note: 'støttevaier for høy tekstil', preassembled: true }, s.textileWires ?? 0);
-  put(BOM_GROUP.posts, 'wire-textile-eyebolt', { artnr: '', name: tw.eyebolt, detail: `${tw.eyebolt} (plassholder, uten art.nr) · gjennom rammens toppskinne`, note: 'feste for vaier', preassembled: true }, s.textileWires ?? 0);
+  put(
+    BOM_GROUP.posts,
+    'wire-textile',
+    {
+      artnr: '',
+      name: 'Vaieroppheng, V til taket',
+      detail: 'to punkter i taket på tvers av rammen, ett i rammens toppskinne',
+      note: 'støttevaier for høy tekstil',
+      preassembled: true,
+    },
+    s.textileWires ?? 0,
+  );
+  put(
+    BOM_GROUP.posts,
+    'wire-textile-eyebolt',
+    {
+      artnr: '',
+      name: tw.eyebolt,
+      detail: `${tw.eyebolt} (plassholder, uten art.nr) · gjennom rammens toppskinne`,
+      note: 'feste for vaier',
+      preassembled: true,
+    },
+    s.textileWires ?? 0,
+  );
 }
 
 /** Takdrager with their half-metre joints, hooks and lifts (T15, T18, T19). */
@@ -283,7 +379,13 @@ function beamLines(s: FogaStructure, k: Kit): void {
     put(
       BOM_GROUP.beams,
       key,
-      { artnr: '', name: `Skjøt ${lift.profile}, ${lift.length} mm, med ${coupling}`, detail: `${lift.profile} × ${lift.length} mm · 1 × ${coupling} (${fogaPart(coupling).artnr}) · ${note}`, note, preassembled: true },
+      {
+        artnr: '',
+        name: `Skjøt ${lift.profile}, ${lift.length} mm, med ${coupling}`,
+        detail: `${lift.profile} × ${lift.length} mm · 1 × ${coupling} (${fogaPart(coupling).artnr}) · ${note}`,
+        note,
+        preassembled: true,
+      },
       qty,
     );
   // Byggeregel T19: the piece is as long as the lift, one key per length
@@ -336,7 +438,12 @@ function textileLines(s: FogaStructure, k: Kit): void {
     const p = fogaPart(tf.feet.post);
     const qty = s.textilePosts.reduce((a, x) => a + x.qty, 0);
     const detail = s.textilePosts.map((x) => `${x.qty} × ${x.H} mm`).join(', ');
-    put(BOM_GROUP.textile, `${p.code}-stolpe`, { artnr: p.artnr, name: `Stolpe ${p.code}`, detail, note: 'koblingspunkt for tekstilvegger', preassembled: true }, qty);
+    put(
+      BOM_GROUP.textile,
+      `${p.code}-stolpe`,
+      { artnr: p.artnr, name: `Stolpe ${p.code}`, detail, note: 'koblingspunkt for tekstilvegger', preassembled: true },
+      qty,
+    );
   }
   for (const [len, b] of braces) unit(BOM_GROUP.textile, 'Støttestag', tf.brace, len, tf.braceCoupling, b.qty, `til ${b.frames.join(', ')}`);
   // Loose parts in a fixed order (connectors, splices, brackets), then the foot plates as they come
@@ -415,7 +522,12 @@ function counterLines(s: FogaStructure, k: Kit): void {
   // Posts by profile, then longest first: a podium's posts are as high as its parts (K12)
   for (const [k, qty] of of(cp?.posts).sort(([a], [b]) => split(a)[0].localeCompare(split(b)[0]) || +split(b)[1] - +split(a)[1])) {
     const [code, len] = split(k);
-    put(BOM_GROUP.counters, `post|${k}`, { artnr: '', name: `Diskstolpe ${code}, ${len} mm`, detail: `${code} (${fogaPart(code).artnr}) × ${len} mm`, preassembled: false }, qty);
+    put(
+      BOM_GROUP.counters,
+      `post|${k}`,
+      { artnr: '', name: `Diskstolpe ${code}, ${len} mm`, detail: `${code} (${fogaPart(code).artnr}) × ${len} mm`, preassembled: false },
+      qty,
+    );
   }
   for (const [k, qty] of of(cp?.rails).sort(([a], [b]) => split(a)[0].localeCompare(split(b)[0]) || +split(b)[1] - +split(a)[1])) {
     const [code, len] = split(k);
@@ -428,10 +540,25 @@ function counterLines(s: FogaStructure, k: Kit): void {
     for (let i = 0; i < qty; i++) putPlate({ group: 'counter', ral, w, h });
   }
   for (const [size, qty] of of(cp?.boards).sort(([a], [b]) => larger(a, b)))
-    put(BOM_GROUP.counters, `board|${size}`, { artnr: '', name: `Topp- og hylleplate, ${fogaPart(dk.board.code).name}`, detail: `${size.replace('×', ' × ')} mm`, preassembled: false }, qty);
+    put(
+      BOM_GROUP.counters,
+      `board|${size}`,
+      { artnr: '', name: `Topp- og hylleplate, ${fogaPart(dk.board.code).name}`, detail: `${size.replace('×', ' × ')} mm`, preassembled: false },
+      qty,
+    );
   // K23: under a counter over a foot plate, standard counters too, an insert 700 without set screw in each upright
   const ins = fogaPart(dk.insert.code);
-  put(BOM_GROUP.counters, 'insert', { artnr: ins.artnr, name: `${ins.code} · ${ins.name}`, detail: 'Under disk over fotplate, uten settskrue: i stolpene på gulvet, ikke på platen', preassembled: false }, s.counterInserts ?? 0);
+  put(
+    BOM_GROUP.counters,
+    'insert',
+    {
+      artnr: ins.artnr,
+      name: `${ins.code} · ${ins.name}`,
+      detail: 'Under disk over fotplate, uten settskrue: i stolpene på gulvet, ikke på platen',
+      preassembled: false,
+    },
+    s.counterInserts ?? 0,
+  );
 }
 
 export function bom(s: FogaStructure, r: Recipes, z: BomSizes): Bom {

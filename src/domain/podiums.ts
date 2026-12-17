@@ -14,7 +14,19 @@ import { lowered } from './podiumShelves';
 import { frontRot } from './counters';
 import { stockByArtnr, stockSections } from './podiumStock';
 import { nextId } from './ids';
-import { addAt, anywhere, counterSpot, gapOf, blockers, COUNTER_STOCK_RAL, footprintBox, hitsAny, objectBoxes, objectFootprint, type PlaceContext } from './objects';
+import {
+  addAt,
+  anywhere,
+  counterSpot,
+  gapOf,
+  blockers,
+  COUNTER_STOCK_RAL,
+  footprintBox,
+  hitsAny,
+  objectBoxes,
+  objectFootprint,
+  type PlaceContext,
+} from './objects';
 import { bounds, covered, edgeRuns, GRID, ONTO, overlaps, runNodes, withSections, type EdgeRun, type Range } from './podiumSections';
 import { isPodium, type CounterSection, type PlacedObject, type Podium, type Point, type Variant } from './types';
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
@@ -69,7 +81,7 @@ export function startDrag(o: Podium, q: Point, fine: boolean, onto?: PodiumOnto,
   const s = o.sections[0];
   if (like) fine = false;
   const [u, w] = unitsOf(o, q);
-  const fix = (a: 'x' | 'z') => (onto?.side.axis === a ? { fix: (-onto.side.out) as -1 | 1 } : {});
+  const fix = (a: 'x' | 'z') => (onto?.side.axis === a ? { fix: -onto.side.out as -1 | 1 } : {});
   const x: DrawAxis = { lo: s.x[0] / GRID, hi: s.x[1] / GRID, v0: u, g: 0, ...fix('x') };
   const z: DrawAxis = { lo: s.z[0] / GRID, hi: s.z[1] / GRID, v0: w, g: 0, ...fix('z') };
   return { o, fine, x, z, ...(onto && { onto }), ...(like && { like }) };
@@ -238,7 +250,13 @@ function addOnto(v: Variant, ctx: PlaceContext, c: Podium, added: CounterSection
 
 /** What the pen shows and a click at q stores: one section of START × START (250 × 250 with Shift or Fin) round q, kept inside the stand and moved in
  *  against a wall, counter or the stand edge within 10 cm (K10). Refused where it has no room. */
-export function podiumAt(v: Variant, ctx: PlaceContext, pen: { product: string; ral?: string; h?: number; stock?: string; turn?: number }, q: Point, fine = false): PodiumDraw {
+export function podiumAt(
+  v: Variant,
+  ctx: PlaceContext,
+  pen: { product: string; ral?: string; h?: number; stock?: string; turn?: number },
+  q: Point,
+  fine = false,
+): PodiumDraw {
   // A standard counter (K22) stands free; «Fri» builds on a counter it points by
   const size = fine ? GRID : START;
   const by = pen.stock ? null : ontoAt(v, q, size);
@@ -246,13 +264,25 @@ export function podiumAt(v: Variant, ctx: PlaceContext, pen: { product: string; 
     const { c, side, cell } = by;
     return addOnto(v, ctx, c, [cell], cellOf(c, cell), { id: c.id, side });
   }
-  const id = nextId(v.objects.map((o) => o.id), 'i');
+  const id = nextId(
+    v.objects.map((o) => o.id),
+    'i',
+  );
   const colour = pen.ral && pen.ral !== COUNTER_STOCK_RAL ? { ral: pen.ral } : {};
   const half = size / 2;
   // A standard counter as it is in stock, a disk with its front toward the aisle, a podie straight (K22); else one section
   const stock = pen.stock ? stockByArtnr(pen.stock) : undefined;
   const sections = stock ? stockSections(stock.artnr) : [{ x: [-half, half] as [number, number], z: [-half, half] as [number, number], h: pen.h ?? HEIGHT }];
-  const o: Podium = { kind: 'podium', id, product: pen.product, x: q[0], y: q[1], rot: ((stock?.func === 'disker' ? frontRot(v, q, true) : 0) + (stock ? (pen.turn ?? 0) : 0)) % 360, ...colour, sections };
+  const o: Podium = {
+    kind: 'podium',
+    id,
+    product: pen.product,
+    x: q[0],
+    y: q[1],
+    rot: ((stock?.func === 'disker' ? frontRot(v, q, true) : 0) + (stock ? (pen.turn ?? 0) : 0)) % 360,
+    ...colour,
+    sections,
+  };
   const f = objectFootprint(ctx, o);
   if (!f) return { error: feil('disk-ukjent'), o, cell: o };
   // Kept inside the stand
@@ -268,7 +298,19 @@ export function podiumAt(v: Variant, ctx: PlaceContext, pen: { product: string; 
  *  free spot; null where the stand has none. `product`: the product of Disker og podier. */
 export function addStockAnywhere(v: Variant, ctx: PlaceContext, product: string, artnr: string, ral?: string): Variant | null {
   const colour = ral && ral !== COUNTER_STOCK_RAL ? { ral } : {};
-  const o: Podium = { kind: 'podium', id: nextId(v.objects.map((x) => x.id), 'i'), product, x: 0, y: 0, rot: 0, ...colour, sections: stockSections(artnr) };
+  const o: Podium = {
+    kind: 'podium',
+    id: nextId(
+      v.objects.map((x) => x.id),
+      'i',
+    ),
+    product,
+    x: 0,
+    y: 0,
+    rot: 0,
+    ...colour,
+    sections: stockSections(artnr),
+  };
   const f = objectFootprint(ctx, o);
   if (!f) return null;
   const [x, y] = anywhere(v, f.d);
@@ -299,7 +341,6 @@ export function drawPodium(v: Variant, ctx: PlaceContext, d: PodiumDrag, q: Poin
   return addOnto(v, ctx, c, added, cell, d.onto);
 }
 
-
 /** The outer heights of a counter of Disker og podier, mm, low to high (K12: CC + 40). */
 /** What the user reads for a height (K12): the step's name for a choice, «50 cm» for CC 500. CC stays inside the model
  *  and the rules; every measure shows `outerHeight`. */
@@ -308,7 +349,8 @@ export const heightName = (cc: number) => `${cc / 10} cm`;
  *  is hard to measure on site, so neither the drawer nor the work order shows it (Bjørn 15.11.2026). */
 export const outerHeight = (cc: number) => cc + railHeight(R.rail);
 
-export const podiumHeights = (o: Pick<PlacedObject, 'sections'>): number[] => [...new Set((o.sections ?? []).map((s) => outerHeight(s.h)))].sort((a, b) => a - b);
+export const podiumHeights = (o: Pick<PlacedObject, 'sections'>): number[] =>
+  [...new Set((o.sections ?? []).map((s) => outerHeight(s.h)))].sort((a, b) => a - b);
 
 /** Outer size of a counter of Disker og podier, mm: length × depth × height (K10, K12). */
 export function podiumSize(o: Pick<PlacedObject, 'sections'>): { length: number; depth: number; height: number } {

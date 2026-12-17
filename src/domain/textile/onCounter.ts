@@ -19,7 +19,21 @@ import { railHeight } from '../../foga/profiles';
 import { MEASURES } from '../../rules/measures';
 import { counterBuildOf, toLocal, toPlan, turn, type Bare } from '../counterShape';
 import type { CounterBuild } from '../../foga/counter';
-import { byFace, counterFaces, counterSides, faceLength, faceToward, hasFace, mountOffset, nearestFace, onFace, sidePoint, type ByFace, type CounterSide, type FlexFace } from '../flexFaces';
+import {
+  byFace,
+  counterFaces,
+  counterSides,
+  faceLength,
+  faceToward,
+  hasFace,
+  mountOffset,
+  nearestFace,
+  onFace,
+  sidePoint,
+  type ByFace,
+  type CounterSide,
+  type FlexFace,
+} from '../flexFaces';
 import { nextId } from '../ids';
 import { lightsOf, onSide, partKey, partsOn, podiumParts, type PodiumPart } from '../podiumFaces';
 import { covered, GRID, lineOf, ONTO } from '../podiumSections';
@@ -52,7 +66,8 @@ export function counterMountOf(objects: readonly PlacedObject[], t: Pick<Textile
   let best: OnCounter | null = null;
   for (const f of counterFaces(c)) {
     const on = onFace(f, t);
-    if (on && f.host.kind === 'counter' && (!best || on.t1 - on.t0 > best.t1 - best.t0)) best = { counter: c, face: f, side: f.host.side, t0: on.t0, t1: on.t1 };
+    if (on && f.host.kind === 'counter' && (!best || on.t1 - on.t0 > best.t1 - best.t0))
+      best = { counter: c, face: f, side: f.host.side, t0: on.t0, t1: on.t1 };
   }
   return best;
 }
@@ -81,7 +96,9 @@ const closed = (sections: Parameters<typeof lightsOf>[0], p: PodiumPart) => ligh
  *  that is open or has a sliding door, and where the height changes. Ends not yet set. */
 function stretchesOf(c: Podium, side: CounterSide): Stretch[] {
   const sections = c.sections;
-  const parts = podiumParts(sections).filter(onSide(side)).sort((p, q) => p.a - q.a);
+  const parts = podiumParts(sections)
+    .filter(onSide(side))
+    .sort((p, q) => p.a - q.a);
   const out: Stretch[] = [];
   let cur: Stretch | null = null;
   for (const p of parts) {
@@ -158,7 +175,12 @@ export function settleCounterTextiles<T extends V>(v: T): T {
     const c = v.objects.filter(isPodium).find((o) => o.id === cid)!;
     const sides = counterSides(c);
     // Which stretches carry textile: those a frame standing there overlaps
-    const all = sides.flatMap((side) => stretchesOf(c, side).map((s) => ({ s, by: runs.filter((r) => sameSide(r.m.side, side) && covers(r.m.t0 * 1000 + side.a, r.m.t1 * 1000 + side.a, s.n0, s.n1)) })));
+    const all = sides.flatMap((side) =>
+      stretchesOf(c, side).map((s) => ({
+        s,
+        by: runs.filter((r) => sameSide(r.m.side, side) && covers(r.m.t0 * 1000 + side.a, r.m.t1 * 1000 + side.a, s.n0, s.n1)),
+      })),
+    );
     const kept = all.filter((x) => x.by.length);
     const hasAt = (side: CounterSide, n: number) => kept.some((x) => sameSide(x.s.side, side) && (Math.abs(x.s.n0 - n) < EPS || Math.abs(x.s.n1 - n) < EPS));
     const used = new Set<string>();
@@ -368,7 +390,10 @@ export function addCounterTextile<T extends V>(v: T, counterId: string, side: Co
   const face = counterFaces(c).find((f) => f.host.kind === 'counter' && sameSide(f.host.side, side))!;
   const on = (x: V) => x.textiles.filter((t) => t.counter === c.id && onFace(face, t));
   const had = on(v);
-  const id = nextId(v.textiles.map((t) => t.id), 't');
+  const id = nextId(
+    v.textiles.map((t) => t.id),
+    't',
+  );
   const [from, to] = runOf(c, side, side.a, side.b);
   // The frames already there keep their ids and faces: the new run only covers what they leave
   const next = settleCounterTextiles({ ...v, textiles: [...v.textiles, { id, from, to, counter: c.id }] });

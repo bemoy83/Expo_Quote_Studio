@@ -40,7 +40,10 @@ export function wallOffsets(stand: Stand, walls: readonly Wall[], mods: readonly
   const add = (p: Point, k: 0 | 1) => {
     const q = nearestAcross(stand, mods, p, k);
     if (!q) return;
-    const key = [p, q].map((x) => x.join(',')).sort().join('|');
+    const key = [p, q]
+      .map((x) => x.join(','))
+      .sort()
+      .join('|');
     out.set(key, { from: p, to: q, length: Math.round(Math.abs(q[k] - p[k]) * 1000) / 1000 });
   };
   // On another wall: a module not on this wall's own line that p lies on

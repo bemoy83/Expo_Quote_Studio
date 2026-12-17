@@ -15,11 +15,7 @@ import type { CalcLine } from '../types';
 function beamLine(c: CalcContext, b: BeamLayout, posts: number, hooks: number, what?: string): CalcLine {
   const specs = beamSpecs(b);
   const lm = c.lmOf(b);
-  const meta = [
-    ...(what ? [what] : []),
-    count(b.segments.length, 'lengde', 'lengder'),
-    ...(hooks ? [count(hooks, 'krok', 'kroker')] : []),
-  ];
+  const meta = [...(what ? [what] : []), count(b.segments.length, 'lengde', 'lengder'), ...(hooks ? [count(hooks, 'krok', 'kroker')] : [])];
   const uses: Use[] = [
     ...specs.map((x) => ({ id: ITEM.beam(x.lengthMm - 40), qty: 1 })),
     // Byggeregel T18: the joint of each half metre
@@ -44,7 +40,8 @@ export function beamLiftLines(c: CalcContext): CalcLine[] {
   // Byggeregel T19: lifted higher than 80, each piece is a 94 in a raise length with its 609, as on a raised wall, and
   // the work is up at the beam's top (cost rule 6)
   const { length } = c.lift;
-  if (length === RECIPES.beam.lift.length) return [c.line(c.sys.beamLift, n, { ...c.built, meta: parts.join(' + ') + ' skjøtet opp' }, [{ id: ITEM.beamLift, qty: n }])];
+  if (length === RECIPES.beam.lift.length)
+    return [c.line(c.sys.beamLift, n, { ...c.built, meta: parts.join(' + ') + ' skjøtet opp' }, [{ id: ITEM.beamLift, qty: n }])];
   const top = raiseTop(length);
   const meta = `${parts.join(' + ')} skjøtet opp ${length} mm`;
   return [{ ...c.line(c.sys.beamLift, n, { ...c.built, meta }, atHeight(c, [{ id: ITEM.raisePost(length), qty: n }], top)), top }];
@@ -54,6 +51,10 @@ export function beamLiftLines(c: CalcContext): CalcLine[] {
 export function beamLines(c: CalcContext): { lines: CalcLine[]; organiser: CalcLine[] } {
   const { standard, inner, all, hooks } = c.beams;
   const drawn = hooks.filter((h) => h.inner).length;
-  if (c.organiserBeams) return { lines: [beamLine(c, inner, c.innerPosts, drawn, 'innvendig')], organiser: [toOrganiser(beamLine(c, standard, c.standardPosts, hooks.length - drawn))] };
+  if (c.organiserBeams)
+    return {
+      lines: [beamLine(c, inner, c.innerPosts, drawn, 'innvendig')],
+      organiser: [toOrganiser(beamLine(c, standard, c.standardPosts, hooks.length - drawn))],
+    };
   return { lines: [beamLine(c, all, c.beamPosts, hooks.length)], organiser: [] };
 }

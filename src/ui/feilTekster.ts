@@ -1,13 +1,13 @@
 // The text the user reads for each refusal the domain gives (domain/result.ts): one place for every such text, so a
 // rule says only what went wrong. The texts are the ones the rules used to write themselves, word for word.
-import type { Feil, FeilData, FeilKode, Result } from '../domain/result'
+import type { Feil, FeilData, FeilKode, Result } from '../domain/result';
 
 /** A length in metres as the texts show it: decimal comma. */
-const m = (x: number) => `${String(x).replace('.', ',')} m`
-const tooShort = (min: number) => `Tekstilveggen må være minst ${m(min)}`
-const gap = (mm: number) => `minst ${mm} mm lysmål`
+const m = (x: number) => `${String(x).replace('.', ',')} m`;
+const tooShort = (min: number) => `Tekstilveggen må være minst ${m(min)}`;
+const gap = (mm: number) => `minst ${mm} mm lysmål`;
 
-type Texts = { [K in FeilKode]: (d: FeilData[K]) => string }
+type Texts = { [K in FeilKode]: (d: FeilData[K]) => string };
 
 export const FEIL_TEKSTER: Texts = {
   'ingen-vegg': () => 'Ingen vegg her',
@@ -115,14 +115,14 @@ export const FEIL_TEKSTER: Texts = {
   'kostgrunnlag-ulest': (d) => d.grunn,
   'historikk-versjoner-ulest': (d) => `${d.antall} av versjonene kunne ikke leses`,
   'katalog-endringer-ubrukelige': (d) => `${d.antall} ${d.antall === 1 ? 'endring' : 'endringer'} kunne ikke brukes`,
-}
+};
 
 /** The text for refusal `f`; none for none. */
-export function feilTekst(f: Feil): string
-export function feilTekst(f: Feil | null | undefined): string | null
+export function feilTekst(f: Feil): string;
+export function feilTekst(f: Feil | null | undefined): string | null;
 export function feilTekst(f: Feil | null | undefined): string | null {
-  return f ? (FEIL_TEKSTER[f.kode] as (d: Feil) => string)(f) : null
+  return f ? (FEIL_TEKSTER[f.kode] as (d: Feil) => string)(f) : null;
 }
 
 /** A domain result as the ui passes it on: its refusal said in words. */
-export const withText = <T extends object>(r: Result<T>): T | { error: string } => ('error' in r ? { error: feilTekst(r.error) } : r)
+export const withText = <T extends object>(r: Result<T>): T | { error: string } => ('error' in r ? { error: feilTekst(r.error) } : r);

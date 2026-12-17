@@ -10,11 +10,7 @@ import { overlaps, sameRect, standCells, TILE_FULL, TILE_SIZES, tileAt, type Rec
 export type FloorBrushSize = TileSize | 'auto';
 
 /** What a brush touch does. `anchor` is the first tile of a stroke; the rest of the stroke lines up with it. */
-export type FloorAction =
-  | { kind: 'place'; rect: Rect }
-  | { kind: 'recolor'; rect: Rect }
-  | { kind: 'erase'; rect: Rect }
-  | { kind: 'none' };
+export type FloorAction = { kind: 'place'; rect: Rect } | { kind: 'recolor'; rect: Rect } | { kind: 'erase'; rect: Rect } | { kind: 'none' };
 
 export interface FloorTouch {
   /** Pointer in cell units (metres / CELL). */
@@ -75,10 +71,12 @@ export function floorAction(v: Variant, t: FloorTouch): FloorAction {
   }
 
   // Fixed size: a free spot around the pointer if there is one, else centred on it, over what lies there
-  const rect = t.anchor ? slot(t.anchor, ci, cj, t.size, s) : (() => {
-    const all = around(t.x, t.y, ci, cj, t.size, s);
-    return all.find((r) => isFree(tiles, s, r)) ?? all[0] ?? slot({ i: ci, j: cj }, ci, cj, t.size, s);
-  })();
+  const rect = t.anchor
+    ? slot(t.anchor, ci, cj, t.size, s)
+    : (() => {
+        const all = around(t.x, t.y, ci, cj, t.size, s);
+        return all.find((r) => isFree(tiles, s, r)) ?? all[0] ?? slot({ i: ci, j: cj }, ci, cj, t.size, s);
+      })();
   if (!rect) return { kind: 'none' };
   if (t.erase) return tiles.some((x) => overlaps(x, rect)) ? { kind: 'erase', rect } : { kind: 'none' };
   if (tiles.some((x) => sameRect(x, rect) && x.product === t.product)) return { kind: 'none' };
@@ -93,9 +91,6 @@ export function applyFloor(v: Variant, a: FloorAction, product: string): Variant
   const tiles =
     a.kind === 'recolor'
       ? v.floor.tiles.map((t) => (sameRect(t, a.rect) ? recolored(t, product) : t))
-      : [
-          ...cutTiles(v.floor.tiles, a.rect),
-          ...(a.kind === 'place' ? [{ ...a.rect, product }] : []),
-        ];
+      : [...cutTiles(v.floor.tiles, a.rect), ...(a.kind === 'place' ? [{ ...a.rect, product }] : [])];
   return { ...v, floor: { ...v.floor, tiles } };
 }

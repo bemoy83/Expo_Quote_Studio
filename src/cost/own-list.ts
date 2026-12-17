@@ -23,7 +23,13 @@ const ROWS: Row[] = [
   ...[976, 726, 476, 226].flatMap((w) =>
     [976, 726, 476, 226]
       .filter((d) => d <= w && !(w === 976 && d === 476) && !(w === 476 && d === 476))
-      .map((d): Row => [`FIBRAPLAST6-${w}x${d}`, `MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 × ${d} × ${w} mm`, 'Plater', 'stk', Math.max(10, Math.round((130 * w * d) / 1e6 / 10) * 10)]),
+      .map((d): Row => [
+        `FIBRAPLAST6-${w}x${d}`,
+        `MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 × ${d} × ${w} mm`,
+        'Plater',
+        'stk',
+        Math.max(10, Math.round((130 * w * d) / 1e6 / 10) * 10),
+      ]),
   ),
   // Ceiling wire on a raised wall (Byggeregler S9, S10, Bjørn 27.11.2026): placeholders until the real price is in the
   // kostgrunnlag

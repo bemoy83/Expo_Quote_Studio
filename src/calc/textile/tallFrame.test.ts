@@ -42,7 +42,12 @@ describe('X14 a tall textile on a wall', () => {
   it('an upright over the longest piece is spliced with 609 inside, nothing more', () => {
     const p = framePiece(3000, S, 5030);
     // The longest standard that leaves the splice piece long enough: 4540 + 490
-    expect(p.parts.cuts).toEqual(expect.arrayContaining([[4540, 2], [490, 2]]));
+    expect(p.parts.cuts).toEqual(
+      expect.arrayContaining([
+        [4540, 2],
+        [490, 2],
+      ]),
+    );
     expect(p.parts.loose).toEqual(expect.arrayContaining([['609', 2]]));
     // Under the longest piece nothing is spliced
     expect(framePiece(3000, S, 4540).parts.loose.some(([c]) => c === '609')).toBe(false);
@@ -58,7 +63,10 @@ describe('X14 a tall textile on a wall', () => {
   it('cost rule 6: a frame reaching over the height limit takes the lift and the extra time up there', () => {
     const v0 = onWall();
     const tall = updateTextile(v0.v, RULES, 't1', { height: 3.54 });
-    const line = (v: typeof tall) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' }).groups.flatMap((g) => g.lines).find((l) => l.name.includes('mm, på vegg'))!;
+    const line = (v: typeof tall) =>
+      calc(v, STANDARD, { payer: 'utstiller', ral: '9010' })
+        .groups.flatMap((g) => g.lines)
+        .find((l) => l.name.includes('mm, på vegg'))!;
     expect(line(tall).top).toBe(3540);
     expect(line(v0.v).top).toBeUndefined();
   });
@@ -67,7 +75,10 @@ describe('X14 a tall textile on a wall', () => {
     const v0 = onWall();
     const tall = updateTextile(v0.v, RULES, 't1', { height: 3.54 });
     const res = (v: typeof tall) => calc(v, STANDARD, { payer: 'utstiller', ral: '9010' });
-    const fabric = (v: typeof tall) => res(v).groups.flatMap((g) => g.lines).find((l) => l.artnr === DEFAULT_CATALOG.system.textileFill.print)!;
+    const fabric = (v: typeof tall) =>
+      res(v)
+        .groups.flatMap((g) => g.lines)
+        .find((l) => l.artnr === DEFAULT_CATALOG.system.textileFill.print)!;
     expect(fabric(tall).top).toBe(3540);
     expect(fabric(v0.v).top).toBeUndefined();
     // × 1,25 up there: the extra minutes are price items on the line
@@ -75,7 +86,10 @@ describe('X14 a tall textile on a wall', () => {
     expect(extra(tall)).toBeGreaterThan(0);
     expect(extra(v0.v)).toBe(0);
     // The lift is rented for the textile's minutes as well as the frame's
-    const minutes = res(tall).groups.flatMap((g) => g.lines).filter((l) => l.top).reduce((a, l) => a + (l.time.montering ?? 0) + (l.time.demontering ?? 0), 0);
+    const minutes = res(tall)
+      .groups.flatMap((g) => g.lines)
+      .filter((l) => l.top)
+      .reduce((a, l) => a + (l.time.montering ?? 0) + (l.time.demontering ?? 0), 0);
     expect(res(tall).margin.order.find((o) => o.id === 'lift')!.name).toBe(`Sakselift ${Math.ceil(minutes / 60)} t`);
     expect(minutes).toBeGreaterThan(fabric(tall).time.montering!);
   });
@@ -127,7 +141,12 @@ describe('X18 a tall textile wall on foot plates', () => {
     expect(f).toMatchObject({ H: 5030, top: 5030, wires: 3 });
     expect(f.wireAt).toEqual(f.supports);
     // Uprights over 5000 are spliced with 609 inside (X14)
-    expect(f.parts.cuts).toEqual(expect.arrayContaining([[4540, 2], [490, 2]]));
+    expect(f.parts.cuts).toEqual(
+      expect.arrayContaining([
+        [4540, 2],
+        [490, 2],
+      ]),
+    );
     expect(res.production.textileWires).toHaveLength(3);
     // The textile is printed at its own height, on both faces
     expect(f.faces.map((x) => x.H)).toEqual([5030, 5030]);

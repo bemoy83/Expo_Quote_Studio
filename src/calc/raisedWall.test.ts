@@ -19,7 +19,10 @@ import { STANDARD } from './grunnlag';
 const EXHIBITOR = { payer: 'utstiller', ral: '9010' } as const;
 const ORGANISER = { payer: 'arrangør', ral: '9010' } as const;
 const item = (id: string) => DEFAULT_PRICING.items.get(id)!;
-const raise = (v: Variant, id: (w: Variant['walls'][number]) => boolean, len: number): Variant => ({ ...v, walls: v.walls.map((w) => (id(w) ? { ...w, top: raiseTop(len) } : w)) });
+const raise = (v: Variant, id: (w: Variant['walls'][number]) => boolean, len: number): Variant => ({
+  ...v,
+  walls: v.walls.map((w) => (id(w) ? { ...w, top: raiseTop(len) } : w)),
+});
 const lines = (v: Variant, terms: StandWallTerms = EXHIBITOR) => calc(v, STANDARD, terms).groups.flatMap((g) => g.lines);
 
 // An island with one inner wall of 3 m (3 modules, 4 posts), raised 540
@@ -40,7 +43,15 @@ describe('V18 the parts of a raised wall', () => {
   });
 
   it('V25: a 2490 raise is a whole wall on top, 91 over the joint and 92 on top, no 292', () => {
-    const full = bom(calc(raise(island, () => true, 2490), STANDARD, EXHIBITOR).foga, RECIPES, bomSizes(RULES));
+    const full = bom(
+      calc(
+        raise(island, () => true, 2490),
+        STANDARD,
+        EXHIBITOR,
+      ).foga,
+      RECIPES,
+      bomSizes(RULES),
+    );
     const n = (s: string) => full.lines.filter((l) => l.name.startsWith(s)).reduce((a, l) => a + l.qty, 0);
     expect(n('Toppskinne 92, 960 mm')).toBe(6);
     expect(n('Bunnskinne 91, 960 mm')).toBe(6);
@@ -71,7 +82,8 @@ describe('V22 the raise on the quote', () => {
     const line = lines(raised).find((l) => l.artnr === '6124-540')!;
     expect(line).toMatchObject({ qty: 3, unit: 'lm', strategy: 'sum', payer: 'utstiller' });
     const plate = raisePlate({ plate: '', len: 540 }, RECIPES, bomSizes(RULES));
-    const cost = item(ITEM.raisePost(540)).cost * 4 + (item(ITEM.rail('292', 960)).cost + item(ITEM.plate(plate.w, plate.h)).cost + item(ITEM.raiseModule).cost) * 3;
+    const cost =
+      item(ITEM.raisePost(540)).cost * 4 + (item(ITEM.rail('292', 960)).cost + item(ITEM.plate(plate.w, plate.h)).cost + item(ITEM.raiseModule).cost) * 3;
     expect(line.cost!).toBeCloseTo(cost);
     // The wall line below is as before
     expect(lines(raised).find((l) => l.artnr === '6120-9010')!.sum).toBe(lines(island).find((l) => l.artnr === '6120-9010')!.sum);
@@ -99,7 +111,11 @@ describe('V21 a step between two heights', () => {
   it('the post between them is joined with the higher', () => {
     const two = paintWalls(paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [1, 2], [4, 2]), [4, 2], [6, 2]);
     const [a, b] = two.walls.map((w) => w.id);
-    const stepped = raise(raise(two, (w) => w.id === a, 540), (w) => w.id === b, 1040);
+    const stepped = raise(
+      raise(two, (w) => w.id === a, 540),
+      (w) => w.id === b,
+      1040,
+    );
     expect(calc(stepped, STANDARD, EXHIBITOR).foga.raises!.posts).toEqual([
       { len: 1040, qty: 3 },
       { len: 540, qty: 3 },
@@ -109,7 +125,11 @@ describe('V21 a step between two heights', () => {
 
 describe('cost rule 6: the lift', () => {
   it('a raised wall rents a sakselift by the hour, in the cost and never on the quote', () => {
-    const res = calc(raise(island, () => true, 1040), STANDARD, EXHIBITOR);
+    const res = calc(
+      raise(island, () => true, 1040),
+      STANDARD,
+      EXHIBITOR,
+    );
     const high = res.groups.flatMap((g) => g.lines).filter((l) => (l.top ?? 0) > DEFAULT_PRICING.height.limit);
     const minutes = high.reduce((a, l) => a + (l.time.montering ?? 0) + (l.time.demontering ?? 0), 0);
     const hours = Math.ceil(minutes / 60);

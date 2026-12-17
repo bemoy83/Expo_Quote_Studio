@@ -42,7 +42,7 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
     expect(production(s.v, RULES, '').free.map((f) => f.length)).toEqual([1460]);
   });
 
-  it('on a wall that starts on 250: the ends on the stand\'s 500 grid the pen shows, a step in from the wall\'s end', () => {
+  it("on a wall that starts on 250: the ends on the stand's 500 grid the pen shows, a step in from the wall's end", () => {
     // An inner wall (2.25, 2)–(5.25, 2): the frame lies where the dots are, not 250 off them (Bjørn 29.11.2026)
     const v = paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2.25, 2], [5.25, 2]);
     const r = drawTextile(v, RULES, [3, 2], [4.5, 2], { x: 3.1, y: 2.1 }, 'standard');

@@ -12,7 +12,17 @@ const cell = (x: Pt, z: Pt): CounterCell => ({ x, z, h: r.top, shelves: [r.middl
 /** A straight counter `cc` long between its end nodes, centred, whole metres from the left, open at the back (K7). */
 const straight = (cc: number, open = true): CounterLayout => {
   const xs = cc > 1000 ? [-cc / 2, 1000 - cc / 2, cc / 2] : [-cc / 2, cc / 2];
-  return { cells: xs.slice(1).map((x, i) => cell([xs[i], x], [-250, 250])), open: open ? [[[-cc / 2, -250], [cc / 2, -250]]] : [] };
+  return {
+    cells: xs.slice(1).map((x, i) => cell([xs[i], x], [-250, 250])),
+    open: open
+      ? [
+          [
+            [-cc / 2, -250],
+            [cc / 2, -250],
+          ],
+        ]
+      : [],
+  };
 };
 const b = layoutBuild(r, straight(1000));
 const span = (x: readonly [number, number]) => x[1] - x[0];
@@ -35,7 +45,12 @@ describe('counter 6560 (K1–K5)', () => {
     expect(rails.filter((x) => x.len === 460)).toHaveLength(4);
     expect(new Set(rails.map((x) => x.box.y[0]))).toEqual(new Set([750, 1000]));
     const bottom = b.profiles.filter((x) => x.role === 'bottomRail');
-    expect(bottom.map((x) => [x.code, x.len, x.out])).toEqual([['92', 960, [0, 1]], ['92', 960, [0, -1]], ['92', 460, [-1, 0]], ['92', 460, [1, 0]]]);
+    expect(bottom.map((x) => [x.code, x.len, x.out])).toEqual([
+      ['92', 960, [0, 1]],
+      ['92', 960, [0, -1]],
+      ['92', 460, [-1, 0]],
+      ['92', 460, [1, 0]],
+    ]);
     // Flush with the outer face, 20 deep
     expect(bottom[0].box.z).toEqual([240, 260]);
     // The back's bottom rail is on the floor behind the open back too (Bjørn 26.11.2026)
@@ -46,7 +61,12 @@ describe('counter 6560 (K1–K5)', () => {
 
   it('has the wall plate in the channels of the front and both ends, split at the middle rail (K4)', () => {
     expect(sorted(b.plates.map((p) => `${sideOf(p.out)} ${p.w} × ${p.h}`))).toEqual([
-      'front 976 × 226', 'front 976 × 726', 'left 476 × 226', 'left 476 × 726', 'right 476 × 226', 'right 476 × 726',
+      'front 976 × 226',
+      'front 976 × 726',
+      'left 476 × 226',
+      'left 476 × 726',
+      'right 476 × 226',
+      'right 476 × 726',
     ]);
     const front = b.plates.filter((p) => sideOf(p.out) === 'front').sort((p, q) => p.box.y[0] - q.box.y[0]);
     expect(front[0].box.z).toEqual([248.5, 251.5]);
@@ -77,7 +97,10 @@ describe('counter 6560 (K1–K5)', () => {
 
 describe('drawn counters: nodes 500 or 1000 apart, the profile in a node by the directions it joins (K7, K8)', () => {
   const posts = (x: ReturnType<typeof layoutBuild>) => x.profiles.filter((p) => p.role === 'post');
-  const codes = (x: ReturnType<typeof layoutBuild>) => posts(x).map((p) => p.code).sort();
+  const codes = (x: ReturnType<typeof layoutBuild>) =>
+    posts(x)
+      .map((p) => p.code)
+      .sort();
 
   it('joins 1,5 m with a 93 front and back: whole metre first, then a half, rails 960 and 460', () => {
     const x = layoutBuild(r, straight(1500));
@@ -85,26 +108,49 @@ describe('drawn counters: nodes 500 or 1000 apart, the profile in a node by the 
     expect(codes(x)).toEqual(['92L', '92L', '92L', '92L', '93', '93']);
     // The 93 in the front: 40 along, 30 deep, flush with the 92L
     const tee = posts(x).find((p) => p.code === '93' && p.box.z[1] === 260)!;
-    expect([tee.box.x, tee.box.z]).toEqual([[230, 270], [230, 260]]);
-    const outer = x.profiles.filter((p) => p.role === 'rail' && p.code === '93').map((p) => p.len).sort((a, b) => a - b);
+    expect([tee.box.x, tee.box.z]).toEqual([
+      [230, 270],
+      [230, 260],
+    ]);
+    const outer = x.profiles
+      .filter((p) => p.role === 'rail' && p.code === '93')
+      .map((p) => p.len)
+      .sort((a, b) => a - b);
     expect(outer).toEqual([460, 460, 460, 460, 460, 460, 460, 460, 960, 960, 960, 960]);
     // Inside, between the two parts: a rail that carries a top and a shelf on both sides
     expect(x.profiles.filter((p) => p.code === r.innerRail && p.role === 'rail').map((p) => p.len)).toEqual([460, 460]);
-    expect(sorted(x.plates.map((p) => `${sideOf(p.out)} ${p.w}`))).toEqual(['front 476', 'front 476', 'front 976', 'front 976', 'left 476', 'left 476', 'right 476', 'right 476']);
+    expect(sorted(x.plates.map((p) => `${sideOf(p.out)} ${p.w}`))).toEqual([
+      'front 476',
+      'front 476',
+      'front 976',
+      'front 976',
+      'left 476',
+      'left 476',
+      'right 476',
+      'right 476',
+    ]);
     expect(sorted(x.boards.map((b) => `${b.role} ${b.w} × ${b.d}`))).toEqual(['shelf 476 × 476', 'shelf 976 × 476', 'top 476 × 476', 'top 976 × 476']);
-    expect(x.profiles.filter((p) => p.role === 'bottomRail').map((p) => p.len).sort((a, b) => a - b)).toEqual([460, 460, 460, 460, 960, 960]);
+    expect(
+      x.profiles
+        .filter((p) => p.role === 'bottomRail')
+        .map((p) => p.len)
+        .sort((a, b) => a - b),
+    ).toEqual([460, 460, 460, 460, 960, 960]);
   });
 
   it('makes an L of two 6560: the end of one against the back of the other, a 93 where three directions meet', () => {
     // Bjørn 12.11.2026: one counter's short side joined to the other's long side
     const l = layoutBuild(r, {
-      cells: [
-        cell([-500, 500], [-250, 250]),
-        cell([-500, 0], [-1250, -250]),
-      ],
+      cells: [cell([-500, 500], [-250, 250]), cell([-500, 0], [-1250, -250])],
       open: [
-        [[0, -250], [500, -250]],
-        [[0, -1250], [0, -250]],
+        [
+          [0, -250],
+          [500, -250],
+        ],
+        [
+          [0, -1250],
+          [0, -250],
+        ],
       ],
     });
     expect([l.length, l.depth]).toEqual([1020, 1520]);
@@ -115,7 +161,12 @@ describe('drawn counters: nodes 500 or 1000 apart, the profile in a node by the 
     // Every rail 460 or 960 whatever stands in the node
     expect(new Set(l.profiles.filter((p) => p.role !== 'post').map((p) => p.len))).toEqual(new Set([460, 960]));
     // Closed: the front, both ends of the first, the outer side and the end of the second
-    expect(l.plates.filter((p) => p.box.y[0] < r.middle).map((p) => `${sideOf(p.out)} ${p.w}`).sort()).toEqual(['back 476', 'front 976', 'left 476', 'left 976', 'right 476']);
+    expect(
+      l.plates
+        .filter((p) => p.box.y[0] < r.middle)
+        .map((p) => `${sideOf(p.out)} ${p.w}`)
+        .sort(),
+    ).toEqual(['back 476', 'front 976', 'left 476', 'left 976', 'right 476']);
     expect(l.boards).toHaveLength(4);
   });
 });
@@ -142,7 +193,16 @@ describe('the counter on the profile library (plan step 7)', () => {
         const run = x.axis === 'x' ? x.box.x : x.box.z;
         const across = x.axis === 'x' ? x.box.z : x.box.x;
         if (across[0] > node[1 - k] + 20 || across[1] < node[1 - k] - 20) continue;
-        const way: NodeDir | null = Math.abs(run[0] - COUNTER_JOINT - node[k]) < 1e-6 ? (k ? [0, 1] : [1, 0]) : Math.abs(run[1] + COUNTER_JOINT - node[k]) < 1e-6 ? (k ? [0, -1] : [-1, 0]) : null;
+        const way: NodeDir | null =
+          Math.abs(run[0] - COUNTER_JOINT - node[k]) < 1e-6
+            ? k
+              ? [0, 1]
+              : [1, 0]
+            : Math.abs(run[1] + COUNTER_JOINT - node[k]) < 1e-6
+              ? k
+                ? [0, -1]
+                : [-1, 0]
+              : null;
         if (!way) continue;
         expect([p.code, node, ways]).toEqual([p.code, node, expect.arrayContaining([way])]);
         checked++;
@@ -157,15 +217,15 @@ describe('the counter on the profile library (plan step 7)', () => {
       [-1, 0],
       [0, 1],
       [0, -1],
-    ]
+    ];
     for (let m = 1; m < 16; m++) {
-      const dirs = all.filter((_, i) => m & (1 << i))
-      const fit = nodeFor(dirs, r.nodes)
-      for (const d of dirs) expect(nodeReach(fit, d)).toBe(COUNTER_JOINT)
+      const dirs = all.filter((_, i) => m & (1 << i));
+      const fit = nodeFor(dirs, r.nodes);
+      for (const d of dirs) expect(nodeReach(fit, d)).toBe(COUNTER_JOINT);
       // A corner (two ways at a right angle) and a T: the ways they do not join are the counter's outer faces
       const corner = dirs.length === 2 && dirs[0][0] !== -dirs[1][0];
-      if (corner || dirs.length === 3) for (const d of all.filter((x) => !dirs.includes(x))) expect(nodeReach(fit, d)).toBe(COUNTER_FACE)
+      if (corner || dirs.length === 3) for (const d of all.filter((x) => !dirs.includes(x))) expect(nodeReach(fit, d)).toBe(COUNTER_FACE);
     }
-    expect([COUNTER_JOINT, COUNTER_FACE]).toEqual([20, 10])
-  })
-})
+    expect([COUNTER_JOINT, COUNTER_FACE]).toEqual([20, 10]);
+  });
+});

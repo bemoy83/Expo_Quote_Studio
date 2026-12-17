@@ -146,7 +146,6 @@ function supportParts(mount: RunMount, n: number): [string, number][] {
   return [...by];
 }
 
-
 /** What one run's frame is, mounted on a wall or on foot plates: the parts common to both (Bjørn 7.11.2026: one product). */
 export interface RunFrame {
   textileId: string;
@@ -270,10 +269,7 @@ export function runFrame(
     railCuts,
     { qty: freeEnds, cuts: uprightCuts },
     { qty: braces.length, length: braces.length ? braceLength : 0 },
-    [
-      ...loose,
-      ...supportParts(mount, supports.length),
-    ],
+    [...loose, ...supportParts(mount, supports.length)],
     buttEnds(railCuts, corner),
   );
   return {

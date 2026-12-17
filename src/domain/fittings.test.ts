@@ -9,7 +9,7 @@ import { feilTekst } from '../ui/feilTekster';
 
 const row = (): Variant => createVariant('A', { width: 6, depth: 3, type: 'row' });
 
-describe('wall fittings in the posts\' face channels (Byggeregel H1, H6)', () => {
+describe("wall fittings in the posts' face channels (Byggeregel H1, H6)", () => {
   it('a corner post holds no fitting on the inside, the felts between do', () => {
     const v = row();
     expect(feilTekst(fittingBlocked(v, 'side-back', 0, 1))).toMatch(/kanal/);

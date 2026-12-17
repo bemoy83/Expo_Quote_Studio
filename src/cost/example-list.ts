@@ -41,5 +41,13 @@ export const EXAMPLE_LIST: SupplierList = {
   name: 'Eksempelliste, oppdiktede priser',
   date: '2022-06',
   currency: 'SEK',
-  items: ROWS.map(([artnr, name, group, pack, unit, price]): SupplierItem => ({ artnr, name, group, pack, unit, price, broken: Math.round(price * 1.3 * 100) / 100 })),
+  items: ROWS.map(([artnr, name, group, pack, unit, price]): SupplierItem => ({
+    artnr,
+    name,
+    group,
+    pack,
+    unit,
+    price,
+    broken: Math.round(price * 1.3 * 100) / 100,
+  })),
 };

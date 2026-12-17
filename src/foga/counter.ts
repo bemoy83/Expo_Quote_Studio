@@ -140,21 +140,44 @@ function edgesOf(l: CounterLayout): { nodes: Map<string, Pt>; edges: Edge[] } {
   const seen = new Map<string, Edge & { n: number }>();
   // An edge lies on a stretch when both its ends lie on the stretch's line, between its ends
   const onStretch = (a: Pt, b: Pt, p: Pt, q: Pt) => {
-    const within = (v: Pt) => Math.abs((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0])) < EPS && v[0] >= Math.min(p[0], q[0]) - EPS && v[0] <= Math.max(p[0], q[0]) + EPS && v[1] >= Math.min(p[1], q[1]) - EPS && v[1] <= Math.max(p[1], q[1]) + EPS;
+    const within = (v: Pt) =>
+      Math.abs((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0])) < EPS &&
+      v[0] >= Math.min(p[0], q[0]) - EPS &&
+      v[0] <= Math.max(p[0], q[0]) + EPS &&
+      v[1] >= Math.min(p[1], q[1]) - EPS &&
+      v[1] <= Math.max(p[1], q[1]) + EPS;
     return within(a) && within(b);
   };
   const onOpen = (a: Pt, b: Pt) => l.open.some(([p, q]) => onStretch(a, b, p, q));
   const onBare = (a: Pt, b: Pt) => (l.bare ?? []).some(([p, q]) => onStretch(a, b, p, q));
   for (const c of l.cells) {
     const sides: [Pt, Pt, Dir][] = [
-      [[c.x[0], c.z[1]], [c.x[1], c.z[1]], [0, 1]],
-      [[c.x[0], c.z[0]], [c.x[1], c.z[0]], [0, -1]],
-      [[c.x[0], c.z[0]], [c.x[0], c.z[1]], [-1, 0]],
-      [[c.x[1], c.z[0]], [c.x[1], c.z[1]], [1, 0]],
+      [
+        [c.x[0], c.z[1]],
+        [c.x[1], c.z[1]],
+        [0, 1],
+      ],
+      [
+        [c.x[0], c.z[0]],
+        [c.x[1], c.z[0]],
+        [0, -1],
+      ],
+      [
+        [c.x[0], c.z[0]],
+        [c.x[0], c.z[1]],
+        [-1, 0],
+      ],
+      [
+        [c.x[1], c.z[0]],
+        [c.x[1], c.z[1]],
+        [1, 0],
+      ],
     ];
     for (const [a, b, out] of sides) {
       const i = a[0] === b[0] ? 1 : 0;
-      const cuts = [a[i], b[i], ...pts.filter((p) => Math.abs(p[1 - i] - a[1 - i]) < EPS && p[i] > a[i] + EPS && p[i] < b[i] - EPS).map((p) => p[i])].sort((u, v) => u - v);
+      const cuts = [a[i], b[i], ...pts.filter((p) => Math.abs(p[1 - i] - a[1 - i]) < EPS && p[i] > a[i] + EPS && p[i] < b[i] - EPS).map((p) => p[i])].sort(
+        (u, v) => u - v,
+      );
       for (let k = 1; k < cuts.length; k++) {
         const p: Pt = i ? [a[0], cuts[k - 1]] : [cuts[k - 1], a[1]];
         const q: Pt = i ? [a[0], cuts[k]] : [cuts[k], a[1]];
@@ -169,11 +192,18 @@ function edgesOf(l: CounterLayout): { nodes: Map<string, Pt>; edges: Edge[] } {
     if (n > 1) return { a, b, closed: false };
     const closed = !onOpen(a, b);
     const lit = closed ? l.lights?.find((x) => onStretch(a, b, x.a, x.b)) : undefined;
-    return { a, b, out, closed, ...(closed && onBare(a, b) && { bare: true }), ...(lit?.kinds.some((k) => k) && { kinds: lit.kinds }), ...(lit?.rals?.some((r) => r) && { rals: lit.rals }) };
+    return {
+      a,
+      b,
+      out,
+      closed,
+      ...(closed && onBare(a, b) && { bare: true }),
+      ...(lit?.kinds.some((k) => k) && { kinds: lit.kinds }),
+      ...(lit?.rals?.some((r) => r) && { rals: lit.rals }),
+    };
   });
   return { nodes, edges };
 }
-
 
 /** Every piece of a counter made of these parts (K2–K5, K7, K8, K10–K12): each part as high as its own `h`, a shelf
  *  where it has one (K19), one plate in each light opening (K16). 6560 is one such part (K22). */
@@ -212,7 +242,8 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     const dir = Math.sign((across[0] + across[1]) / 2 - (alongX ? e.a[1] : e.a[0]));
     return { lo: cellTop(low), out: alongX ? [0, dir] : [dir, 0] };
   };
-  const nodeTop = (p: Pt) => Math.max(...l.cells.filter((c) => p[0] > c.x[0] - EPS && p[0] < c.x[1] + EPS && p[1] > c.z[0] - EPS && p[1] < c.z[1] + EPS).map(cellTop));
+  const nodeTop = (p: Pt) =>
+    Math.max(...l.cells.filter((c) => p[0] > c.x[0] - EPS && p[0] < c.x[1] + EPS && p[1] > c.z[0] - EPS && p[1] < c.z[1] + EPS).map(cellTop));
 
   // K2, K8: a post in each node, full height, the profile the library gives for the ways it joins, reaching from the
   // node point to its faces as its outline does (foga/nodes.ts)
@@ -268,7 +299,8 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
   // K3, K11: a top rail on every side of every part, a 94 between two parts carrying the top on both sides (K8), and a
   // bottom rail on every outer side (below). A step (K12): the high part's top rail as on an outer side, facing the
   // low part, and a 94 under the low top
-  const railsAt = (e: Edge, y0: number) => (e.out ? rail(r.rail, 'rail', e, railDepth(r.rail), [y0, y0 + rh]) : rail(r.innerRail, 'rail', e, railDepth(r.innerRail), [y0, y0 + rh]));
+  const railsAt = (e: Edge, y0: number) =>
+    e.out ? rail(r.rail, 'rail', e, railDepth(r.rail), [y0, y0 + rh]) : rail(r.innerRail, 'rail', e, railDepth(r.innerRail), [y0, y0 + rh]);
   const topRails = (e: Edge) => {
     const s = stepOf(e);
     if (!s) return [railsAt(e, edgeTop(e))];
@@ -328,12 +360,20 @@ export function layoutBuild(r: CounterRecipe, l: CounterLayout): CounterBuild {
     const across = alongX ? whole.box.z : whole.box.x;
     const o = e.out![alongX ? 1 : 0];
     const inner: Range = [across[0] - o * r.plateThickness, across[1] - o * r.plateThickness];
-    const leaf = (along: Range, at: Range): CounterPlate => ({ ...whole, w, box: alongX ? { x: along, y: whole.box.y, z: at } : { x: at, y: whole.box.y, z: along } });
+    const leaf = (along: Range, at: Range): CounterPlate => ({
+      ...whole,
+      w,
+      box: alongX ? { x: along, y: whole.box.y, z: at } : { x: at, y: whole.box.y, z: along },
+    });
     return [leaf([run[0], run[0] + w], across), leaf([run[1] - w, run[1]], inner)];
   };
   const plates = [
     // K24: none where a textile frame is fastened in the empty channels
-    ...edges.filter((e) => e.closed && !e.bare).flatMap((e) => plateLevels(e).flatMap(({ y, kind, ral }) => (kind === 'open' ? [] : kind === 'door' ? doorLeaves(e, y, ral) : [plateOf(e, 'full', y, ral)]))),
+    ...edges
+      .filter((e) => e.closed && !e.bare)
+      .flatMap((e) =>
+        plateLevels(e).flatMap(({ y, kind, ral }) => (kind === 'open' ? [] : kind === 'door' ? doorLeaves(e, y, ral) : [plateOf(e, 'full', y, ral)])),
+      ),
     ...steps,
   ];
 

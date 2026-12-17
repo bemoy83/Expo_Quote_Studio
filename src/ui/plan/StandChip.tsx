@@ -1,34 +1,34 @@
 // The stand on the drawing surface, top left: one floating pill like the dock. The stand switch names its type and size
 // and opens its settings (StandSettings) in a popover; after a thin line, Plan and 3D choose the view. Open = ink fill,
 // the chosen view = muted fill. After it (under it when narrow), a short line on what a click or drag does now (hints.ts).
-import { ChevronDown, Ruler, X } from 'lucide-react'
-import { FlatChoice, IconButton } from '../controls'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { useDismiss } from '../useDismiss'
-import { fmt } from '../format'
-import { standSize, TYPE_NAME } from '../names'
-import { StandSettings, type StandSettingsProps } from '../panel/StandSettings'
-import type { Hint } from '../products/types'
+import { ChevronDown, Ruler, X } from 'lucide-react';
+import { FlatChoice, IconButton } from '../controls';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useDismiss } from '../useDismiss';
+import { fmt } from '../format';
+import { standSize, TYPE_NAME } from '../names';
+import { StandSettings, type StandSettingsProps } from '../panel/StandSettings';
+import type { Hint } from '../products/types';
 
-type View = 'plan' | '3d'
+type View = 'plan' | '3d';
 const VIEWS: { value: View; label: string }[] = [
   { value: 'plan', label: 'Plan' },
   { value: '3d', label: '3D' },
-]
+];
 
 export function StandChip({ view, onView, hint, ...p }: StandSettingsProps & { view: View; onView: (v: View) => void; hint: Hint }) {
-  const [open, setOpen] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
-  const pop = useRef<HTMLDivElement>(null)
-  const close = () => setOpen(false)
-  useDismiss(pop, button, close)
-  const chip = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const close = () => setOpen(false);
+  useDismiss(pop, button, close);
+  const chip = useRef<HTMLDivElement>(null);
   // The popover is as wide as the chip over it, which grows and shrinks with the size it names
   useLayoutEffect(() => {
-    if (pop.current && chip.current) pop.current.style.width = `${chip.current.offsetWidth}px`
-  })
-  const s = p.v.stand
-  const k = p.res.keyFigures
+    if (pop.current && chip.current) pop.current.style.width = `${chip.current.offsetWidth}px`;
+  });
+  const s = p.v.stand;
+  const k = p.res.keyFigures;
   return (
     <>
       <div className="stand-top">
@@ -44,9 +44,7 @@ export function StandChip({ view, onView, hint, ...p }: StandSettingsProps & { v
           >
             <Ruler size={15} />
             <span className="type">{TYPE_NAME[s.type]}</span>
-            <span className="size">
-              {standSize(s)}
-            </span>
+            <span className="size">{standSize(s)}</span>
             <ChevronDown size={14} />
           </button>
           <span className="q-sep" />
@@ -75,5 +73,5 @@ export function StandChip({ view, onView, hint, ...p }: StandSettingsProps & { v
         </div>
       )}
     </>
-  )
+  );
 }
