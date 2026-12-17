@@ -35,7 +35,6 @@ import { GONE } from './erasing'
 import type { PlanState } from '../nextArea'
 import type { LayerCtx, Part, PartGroup } from './parts'
 import { mountedOn } from '../../../domain/textile/mounts'
-import { asBuilt } from '../../../domain/textile/asBuilt'
 import { drawnFrames, key as pointKey } from './mountedFrames'
 
 /** Frittstående tekstilvegger, textile walls on a wall face, and the print and decal bands, as parts (parts.tsx): one
@@ -46,8 +45,8 @@ export function textileParts({ v, res }: PlanState, { gone, hatch, sc, uid }: La
   const raster = `raster${uid}`
   // The ends of frames on walls: a 92LTX there is drawn with the frame, at the plan's offset from the wall
   const onWallEnds = new Set(v.textiles.filter((t) => mountedOn(v, t.id)).flatMap((t) => [`${t.from[0]},${t.from[1]}`, `${t.to[0]},${t.to[1]}`]))
-  // Byggeregel X2, X19: frames on walls where the project's rules put them, as the calc has them
-  const frames = drawnFrames(asBuilt(v, rules), res, textileOffset(sc), rules)
+  // Byggeregel X2, X19: frames on walls where the project's rules put them, as the calc built them
+  const frames = drawnFrames({ ...v, textiles: res.built.textiles }, res, textileOffset(sc), rules)
   // A free-standing run's end at a coupling with a frame on a wall is drawn where that frame's stroke ends (X7, X23)
   const drawnEnd = new Map(frames.flatMap((f) => f.joined))
   const toDrawn = (p: Point) => drawnEnd.get(pointKey(p)) ?? p

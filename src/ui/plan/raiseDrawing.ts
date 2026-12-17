@@ -2,14 +2,28 @@
 // onto its posts (a post between two heights with the higher) and the ceiling wires on the posts that have one; and the
 // foot plates under a wall that stands free (S2, Bjørn 28.11.2026). Shared by the wall drawer and the work order, so
 // both draw the same, read from what the calc built (Bjørn 28.11.2026), never worked out again.
+import type { ModuleSection } from '../../calc/built'
 import type { CalcResult } from '../../calc/calc'
+import type { SectionFelt, SectionRail } from '../../foga/section'
 import { moduleCc, moduleStart, pointAlong, pointKey } from '../../domain/grid'
 import type { Wall } from '../../domain/types'
 import { postOffsets, splitParts, type BuiltModule, type WallPart } from '../../domain/walls'
 import { plateColor } from '../env'
 
+/** One raised felt over its module: where it starts along the wall and its c/c, m; how far it goes over the wall's top,
+ *  m; its colour; and from the module's section as the calc built it, the upper felt and the rails over the joint, mm
+ *  from the post's foot. */
+export interface RaisedFelt {
+  at: number
+  cc: number
+  len: number
+  fill: string
+  upper: SectionFelt
+  rails: SectionRail[]
+}
+
 export interface RaiseDrawing {
-  felts: { at: number; cc: number; len: number; fill: string }[]
+  felts: RaisedFelt[]
   posts: { x: number; len: number }[]
   wires: { x: number; len: number }[]
   /** How far the raise goes over the wall's top, m (0 when not raised). */
@@ -38,12 +52,18 @@ export const footPlatesAt = (w: Wall, parts: readonly WallPart[], u: (t: number)
 /** Room for the wire mark over the top, m (elevation.tsx draws its circle there). */
 export const WIRE_ROOM = 0.22
 
-export function raiseDrawing(w: Wall, mods: readonly (BuiltModule | undefined)[], parts: readonly WallPart[], u: (t: number) => number, wired: ReadonlySet<string>): RaiseDrawing {
+export function raiseDrawing(w: Wall, mods: readonly (BuiltModule | undefined)[], parts: readonly WallPart[], u: (t: number) => number, wired: ReadonlySet<string>, sections: ReadonlyMap<string, ModuleSection>): RaiseDrawing {
   const raised = mods.flatMap((m, i) => {
     const split = !m ? splitParts(parts, i) : []
-    return split.length ? split.filter((q) => q.mod.raise).map((q) => ({ at: q.at, cc: q.cc, r: q.mod.raise! })) : m?.raise ? [{ at: moduleStart(w, i), cc: moduleCc(w, i), r: m.raise }] : []
+    return split.length ? split.filter((q) => q.mod.raise).map((q) => ({ at: q.at, cc: q.cc, m: q.mod })) : m?.raise ? [{ at: moduleStart(w, i), cc: moduleCc(w, i), m }] : []
   })
-  const felts = raised.map((f) => ({ at: f.at, cc: f.cc, len: f.r.len / 1000, fill: plateColor(f.r.ral) }))
+  const felts = raised.flatMap((f): RaisedFelt[] => {
+    const s = sections.get(f.m.key)?.wall
+    const upper = s?.felts.find((x) => x.upper)
+    if (!s || !upper) return []
+    const post = s.posts[0]
+    return [{ at: f.at, cc: f.cc, len: f.m.raise!.len / 1000, fill: plateColor(f.m.raise!.ral), upper, rails: s.rails.filter((x) => x.y0 >= post) }]
+  })
   const key = (x: number) => Math.round(x * 1000) / 1000
   const tops = new Map<number, number>()
   for (const f of felts) for (const t of [f.at, f.at + f.cc]) tops.set(key(u(t)), Math.max(tops.get(key(u(t))) ?? 0, f.len))

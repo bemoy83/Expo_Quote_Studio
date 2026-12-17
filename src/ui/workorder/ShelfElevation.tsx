@@ -13,7 +13,8 @@ import { wallRal } from '../../domain/plateDecor'
 import { railsOn, type CornerLayout } from '../../domain/shelves/corners'
 import { shelfStacks, shelvesOf } from '../../domain/shelves/model'
 import type { Shelf, Variant } from '../../domain/types'
-import { builtModules, postOffsets, splitParts, wallLabel, wallParts } from '../../domain/walls'
+import type { Built } from '../../calc/built'
+import { postOffsets, splitParts, wallLabel, wallParts } from '../../domain/walls'
 import { doorInset, storeyTop } from '../../rules/rules'
 import { BORDER_STRONG } from '../colors'
 import { plateColor, productOf, rules } from '../env'
@@ -27,19 +28,19 @@ import { frame, shelfChains } from '../plan/wallDrawer/elevationMeasure'
 /** The drawing's box on the page, px: wide as the work order's column, low enough for two on a page. */
 const SIZE = { w: 680, h: 250 }
 
-export function ShelfElevation({ v, wallId, s, shelves, layout, wired, plated }: { v: Variant; wallId: string; s: FaceSide; shelves: Shelf[]; layout: CornerLayout; wired: ReadonlySet<string>; plated: ReadonlySet<string> }) {
+export function ShelfElevation({ v, built: b, wallId, s, shelves, layout, wired, plated }: { v: Variant; /** What the calc built for `v` (calc/built.ts): the modules and their sections. */ built: Pick<Built, 'mods' | 'sections'>; wallId: string; s: FaceSide; shelves: Shelf[]; layout: CornerLayout; wired: ReadonlySet<string>; plated: ReadonlySet<string> }) {
   const w = v.walls.find((x) => x.id === wallId)
   if (!w) return null
   const L = wallLength(w)
   const H = storeyTop(w, rules)
   const u = (t: number) => (s === 1 ? t : L - t)
   const spanX = (a: number, b: number) => Math.min(u(a), u(b))
-  const all = builtModules(v)
+  const all = b.mods
   const built = new Map(all.map((m) => [m.key, m]))
   const mods = wallModules(w).map((m) => built.get(m.key))
   const parts = wallParts(w, all)
   const posts = postOffsets(w, parts)
-  const raise = raiseDrawing(w, mods, parts, u, wired)
+  const raise = raiseDrawing(w, mods, parts, u, wired, b.sections)
   const fr = frame(SIZE, L, H, [], { above: raise.headroom })
   const sc = planScale(1 / fr.u, { doc: true })
   const name = wallLabel(w)

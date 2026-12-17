@@ -4,8 +4,9 @@ import { rooms } from '../domain/areas';
 import { onSpan, pointKey } from '../domain/grid';
 import { placedBrackets, type PlacedBracket } from '../domain/shelves/brackets';
 import { wallPoints, wallPosts, type BuiltModule, type WallPost } from '../domain/walls';
-import type { Point, Shelf, Variant } from '../domain/types';
-import { wallHeight, type Rules } from '../rules/rules';
+import type { Point, Shelf, Textile, Variant } from '../domain/types';
+import { openingSection, wallSection, type WallSection } from '../foga/section';
+import { standardPost, wallHeight, type Rules } from '../rules/rules';
 import type { BeamLift } from './beams/beamLift';
 import type { BeamLayout, BeamSegment } from './beams/beamSegments';
 import type { Production } from './textile/production';
@@ -33,6 +34,33 @@ export interface Built {
   /** The shelves that are built (on a module their wall has), and the brackets in their posts, placed (H2, H3). */
   shelves: Shelf[];
   brackets: PlacedBracket[];
+  /** Each module's section as it is built, by module key (`BuiltModule.key`): plan, wall drawer and 3D draw the rails
+   *  and plates from it and never work it out again (Bjørn 28.11.2026). */
+  sections: ReadonlyMap<string, ModuleSection>;
+  /** The standard module's section, on the standard post (V5). */
+  standard: WallSection;
+  /** The textile walls as built: a frame on a wall ends where the project's rules put it (X2, X19, `asBuilt`). The plan
+   *  draws them from here. */
+  textiles: Textile[];
+}
+
+/** How a module is built across: the wall from the post's foot (lav vegg, standard or raised, V18, V23, V25), and over a
+ *  door or curtain the header (overstykke, D2). */
+export interface ModuleSection {
+  wall: WallSection;
+  header?: WallSection;
+  /** The opening is a curtain: its header has the 92 for the glider. A product the catalog does not know is a door, as
+   *  the quote and the picking list count it. */
+  curtain?: boolean;
+}
+
+/** The section of module `m` as it is built (foga/section.ts). `curtain`: whether an opening's product is a curtain. */
+export function moduleSection(m: BuiltModule, rules: Rules, curtain: (product: string) => boolean): ModuleSection {
+  const post = standardPost(rules);
+  const wall = wallSection(m.low ?? post + (m.raise?.len ?? 0), post);
+  if (!m.opening) return { wall };
+  const c = curtain(m.opening.product);
+  return { wall, header: openingSection(post, c), ...(c && { curtain: true }) };
 }
 
 /** One 292 of a takdrager: centre to centre `from` → `to`, plan m; `cut` the piece's length, m; `top` its top, m. */
@@ -53,7 +81,8 @@ export interface BuiltJoint {
   drawn?: string;
 }
 
-export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Production, lift: BeamLift, laid: Pick<BeamLayout, 'segments' | 'posts'>): Built {
+/** What is built, from `v` the stand as built (calc/context.ts: `asBuilt`), its modules, production and beams. */
+export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Production, lift: BeamLift, laid: Pick<BeamLayout, 'segments' | 'posts'>, curtain: (product: string) => boolean): Built {
   const { segments } = laid;
   const H = wallHeight(rules);
   const wallTop = new Map<string, number>();
@@ -72,7 +101,7 @@ export function builtOf(v: Variant, rules: Rules, mods: BuiltModule[], prod: Pro
   const lifted = lift.segments.size ? H + lift.length / 1000 : H;
   const top = Math.max(H, lifted, ...wallTop.values(), ...textileTop.values());
   const pieces = beamPieces(v, rules, segments, lift);
-  return { mods, wallPosts: wallPosts(mods, laid.posts.values()), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules) };
+  return { mods, wallPosts: wallPosts(mods, laid.posts.values()), wallTop, textileTop, roomTop, top, ...pieces, liftPieces: liftPieces(rules, mods, segments, lift), ...placedBrackets(v, rules), sections: new Map(mods.map((m) => [m.key, moduleSection(m, rules, curtain)])), standard: wallSection(standardPost(rules), standardPost(rules)), textiles: v.textiles };
 }
 
 /** Half a metre of takdrager, centres, m (Byggeregel T18). */

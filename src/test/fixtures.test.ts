@@ -46,7 +46,16 @@ describe.each(FILES.map((f) => [f.replace('./fixtures/', ''), f]))('%s', (_name,
 
     it('calculation (projected)', () => {
       // The whole result as compact, lossless text (project.ts), what is built included
-      expect(project(res)).toMatchSnapshot();
+      // The sections and frames as built have their own entry below
+      const { sections: _s, standard: _st, textiles: _t, ...built } = res.built;
+      expect(project({ ...res, built })).toMatchSnapshot();
+    });
+    it('built: sections', () => {
+      // Each kind of module section once, with how many modules are built so (calc/built.ts), and the frames as built
+      const { sections, standard, textiles } = res.built;
+      const kinds = new Map<string, number>();
+      for (const x of sections.values()) kinds.set(JSON.stringify(x), (kinds.get(JSON.stringify(x)) ?? 0) + 1);
+      expect(project({ modules: sections.size, standard, sections: [...kinds].map(([k, n]) => `${n} × ${k}`).sort(), textiles })).toMatchSnapshot();
     });
     it('built: tops', () => {
       const { built } = res;

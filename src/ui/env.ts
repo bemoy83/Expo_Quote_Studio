@@ -1,25 +1,22 @@
 // Rules and catalog the UI works with. The product list and the production assumptions can be edited, so these
 // are live bindings: setCatalogEdits and setInFrame replace them, save them and notify subscribers (App re-renders).
-import { openingsOf } from '../domain/doorList';
 import { DEFAULT_CATALOG } from '../catalog/defaultCatalog'
 import { builtProduct } from '../catalog/podium'
 import { applyEdits, NO_EDITS, readEdits, type CatalogEdits } from '../catalog/edits'
 import { displayName, indexCatalog, placeContext } from '../catalog/lookup'
 import { doorFloors, type FloorBoxes } from '../domain/doors'
 import { objectBoxes, type PlaceContext } from '../domain/objects'
-import { calcContext } from '../calc/context'
 import type { Floor } from '../calc/footPlates'
+import { standsOn } from '../calc/standsOn'
 import type { PlanRect } from '../domain/counters'
-import { DEFAULT_STAND_WALLS } from '../domain/variant'
 import type { Product } from '../catalog/types'
 import { EXAMPLE_BASIS, parseBasis, serializeBasis, type CostBasis } from '../cost/basis'
 import { readHistory, withEntry, type HistoryEntry } from '../cost/history'
 import { soldAs } from '../domain/podiumStock'
-import type { PlacedObject, Point, Variant } from '../domain/types'
+import type { PlacedObject, Variant } from '../domain/types'
 import { pricingFrom } from '../pricing/data'
 import { keepAside, KEYS, loadCostBasis, loadHistory, loadJsonKept, readKept, saveCostBasis, saveJson, storedText } from '../persistence/storage'
 import { ownInFrame, RULES, type InFrameParams, type Rules } from '../rules/rules'
-import { counterTextiles } from '../domain/textile/mounts'
 
 /** The product changes kept in this browser, checked (readEdits). Changes that cannot be read, whole or in part, are kept
  *  aside as they were stored, not written over (persistence/storage.ts), and the rest is used. */
@@ -148,32 +145,19 @@ export const artnrName = (artnr: string) => {
  *  «Disk» or «Podie» (K13). */
 export const counterName = (o: Pick<PlacedObject, 'product' | 'sections'>) => artnrName(soldAs(o))
 
-/** What the counters of a variant stand among (calc): every post of its walls and takdrager, and every foot plate
- *  (Byggeregel K10, K23). Kept while that is unchanged: a drag moves only objects, so the walls, beams, textiles and stand
- *  stay the same arrays and nothing is counted again. */
-type Built = { posts: readonly Point[]; plates: readonly PlanRect[]; floor: Floor }
-const builtCache = new WeakMap<Variant['walls'], { keys: unknown[]; built: Built }>()
-function standsOn(v: Variant): Built {
-  // A frame on a counter (Byggeregel K24) stands on nothing of its own: left out, as the counters are
-  const onCounter = counterTextiles(v)
-  const keys = [v.stand, v.innerBeams, v.noBeams, v.textiles, onCounter.map((t) => t.id).join(), openingsOf(v), rules, catalog, pricing]
-  const hit = builtCache.get(v.walls)
-  if (hit && hit.keys.every((k, i) => k === keys[i])) return hit.built
-  const off = new Set(onCounter.map((t) => t.id))
-  const c = calcContext({ ...v, objects: [], textiles: v.textiles.filter((t) => !off.has(t.id)) }, rules, catalog, DEFAULT_STAND_WALLS, pricing)
-  const built = { posts: [...c.allPosts.values()], plates: c.plates, floor: c.floor }
-  builtCache.set(v.walls, { keys, built })
-  return built
+/** What the counters of a variant stand among, with the app's rules, product list and prices (calc/standsOn.ts). */
+function standsOnHere(v: Variant) {
+  return standsOn(v, rules, catalog, pricing)
 }
 
 /** Every foot plate of a variant (Byggeregel K23). */
-export const footPlatesOf = (v: Variant): readonly PlanRect[] => standsOn(v).plates
+export const footPlatesOf = (v: Variant): readonly PlanRect[] => standsOnHere(v).plates
 
 /** What lies on the floor of a variant, as the calc lays it out (Byggeregel F2). */
-export const floorOfVariant = (v: Variant): Floor => standsOn(v).floor
+export const floorOfVariant = (v: Variant): Floor => standsOnHere(v).floor
 
 /** The place context of the app: with the posts of takdrager standing free (Byggeregel K10, Bjørn 16.11.2026) and the
  *  foot plates furniture keeps off (F2). */
 function withPosts(c: PlaceContext): PlaceContext {
-  return { ...c, posts: (v) => standsOn(v).posts, plates: (v) => standsOn(v).plates }
+  return { ...c, posts: (v) => standsOnHere(v).posts, plates: (v) => standsOnHere(v).plates }
 }

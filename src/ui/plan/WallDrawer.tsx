@@ -24,7 +24,7 @@ import { moveShelves, removeShelves } from '../../domain/shelves/edit'
 import { shelvesOn } from '../../domain/shelves/model'
 import { wallLength, wallModules } from '../../domain/grid'
 import type { DoorSurface, Motif, Variant } from '../../domain/types'
-import { builtModules, isStandWall, wallLabel, wallParts } from '../../domain/walls'
+import { isStandWall, wallLabel, wallParts } from '../../domain/walls'
 import { isFence } from '../../domain/wallProducts'
 import { setFeltTop, setWallTop } from '../../domain/raise'
 import { raiseLen, standardTop, storeyTop, wallFeet, wallTop, wallTops } from '../../rules/rules'
@@ -90,7 +90,7 @@ export function WallDrawer(p: Props) {
   const F = c.kind === 'foil' ? c.foil : undefined
   const shelves = shelvesOn(v, w.id, s)
   const S = c.kind === 'shelf' ? c.shelf : undefined
-  const builtList = builtModules(v)
+  const builtList = p.res.built.mods
   const built = new Map(builtList.map((m) => [m.key, m]))
   const mods = wallModules(w).map((m) => built.get(m.key))
   // The plates as built: a module another wall split (V10) is its parts
@@ -242,7 +242,7 @@ export function WallDrawer(p: Props) {
           />
         ) : ui.panel === 'door' && O ? (
           <DoorPanel v={v} O={O} w={w} flip={flip} select={select} selectDoor={selectDoor} onEdit={p.onEdit} onClose={p.onClose}>
-            <DoorMap v={v} openingId={O.id} onEdit={p.onEdit} />
+            <DoorMap v={v} mods={builtList} openingId={O.id} onEdit={p.onEdit} />
           </DoorPanel>
         ) : (
           <>

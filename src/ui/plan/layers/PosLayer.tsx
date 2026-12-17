@@ -11,7 +11,6 @@ import { defaultFace, faceNormal, sideOf } from '../../../domain/faces'
 import { moduleStart, pointAlong } from '../../../domain/grid'
 import { runNormal, type FaceKey } from '../../../domain/textile/free'
 import type { Point, Variant } from '../../../domain/types'
-import { builtModules } from '../../../domain/walls'
 import { INK, SURFACE } from '../../colors'
 import { catalog, rules } from '../../env'
 import type { Layer } from '../../tools'
@@ -55,7 +54,7 @@ function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolea
   const [ww, tw, band, printOff, textOff] = [wallWidth(sc), textileWidth(sc), printBand(sc), printOffset(sc), textileOffset(sc)]
   const half = px(CHIP) / 2 + px(GAP)
   const wallOf = (id: string) => v.walls.find((w) => w.id === id)
-  const mods = new Map(builtModules(v).map((m) => [m.key, m]))
+  const mods = new Map(res.built.mods.map((m) => [m.key, m]))
   const out: Chip[] = []
   // Plates in a row on one wall with the same number: one chip at the middle of the row
   const rows: { wallId: string; side: 1 | -1; from: number; to: number; pos: number; layer: Layer; off: number }[] = []

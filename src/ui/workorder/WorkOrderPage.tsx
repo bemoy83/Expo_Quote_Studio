@@ -216,7 +216,7 @@ export function WorkOrderPage({ project, variants, current, onSelect, calcOf, mo
               <div className="eyebrow">{raisedWalls.length ? (shelfFacesShown.length ? 'Veggriss med hyller og hevede vegger' : 'Veggriss, hevede vegger') : 'Veggriss med hyller'}</div>
               {shelfWalls.map((f) => (
                 <div key={`${f.wallId}${f.s}`} className="wo-elev-box">
-                  <ShelfElevation v={v} wallId={f.wallId} s={f.s} shelves={f.shelves} layout={shelfLayout} wired={wired} plated={plated} />
+                  <ShelfElevation v={v} built={res.built} wallId={f.wallId} s={f.s} shelves={f.shelves} layout={shelfLayout} wired={wired} plated={plated} />
                   <CornerNotes v={v} wallId={f.wallId} s={f.s} layout={shelfLayout} />
                 </div>
               ))}

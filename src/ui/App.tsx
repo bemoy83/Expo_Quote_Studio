@@ -15,7 +15,6 @@ import { KEYS, loadJson, loadSketch, saveJson, saveSketch } from '../persistence
 import { initState, reduce } from '../state/history'
 import { CalcPanel } from './calc/CalcPanel'
 import { chosenLines } from './calc/link'
-import { builtModules } from '../domain/walls'
 import { positionsOf, type Positioned } from '../calc/positions'
 import { calcOf } from './calcCache'
 import { editNote, editResult, guarded, ratioFor, refused } from './edits'
@@ -194,7 +193,7 @@ export default function App() {
   const change = usePriceChange(res.sum, `${loads}:${current}`)
   // The plan and the kalkyle point at each other through the position numbers (ui/calc/link.ts)
   const pos = useMemo(() => positionsOf(v, res, catalog), [v, res])
-  const chosen = useMemo(() => chosenLines(selection, pos, builtModules(v), res.groups, catalog), [selection, pos, v, res])
+  const chosen = useMemo(() => chosenLines(selection, pos, res.built.mods, res.groups, catalog), [selection, pos, res])
   const others = sketch.variants
     .filter((_, i) => i !== current)
     .map((x) => {

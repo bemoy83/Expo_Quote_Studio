@@ -1,13 +1,13 @@
 // Dimension chains in the plan, in millimetres (docs/arbeidstegning.md, «Mål»). What is measured comes from
 // plan/dims.ts; the chains are drawn by plan/DimChain.tsx, shared with the wall drawing.
 import type { Variant } from '../../../domain/types'
+import type { BuiltModule } from '../../../domain/walls'
 import type { CalcResult } from '../../../calc/calc'
 import type { PlanSelection } from '../selection'
 import { sizePx, usePlanScale, type PlanScale } from '../planScale'
 import { chainPoints, counterChains, counterDimSides, DIM_NEAR, DIM_TOTAL, horizontal, planDims, sideLine, type InnerChain } from '../dims'
 import { objectBoxes } from '../../../domain/objects'
 import { wallOffsets } from '../../../domain/wallOffsets'
-import { builtModules } from '../../../domain/walls'
 import { stockOf } from '../../../domain/podiumStock'
 import { Chain } from '../DimChain'
 import { mainGroupOf } from '../../../catalog/groups'
@@ -32,7 +32,7 @@ export function DimLayer({ v, res, selection, counters, walls, off }: { v: Varia
       })}
       {dims.inner && <Inner sc={sc} c={dims.inner} />}
       <CounterDims sc={sc} v={v} selection={selection} all={counters} off={off} />
-      {walls && !off?.('vegg') && <WallOffsets sc={sc} v={v} />}
+      {walls && !off?.('vegg') && <WallOffsets sc={sc} v={v} mods={res.built.mods} />}
     </g>
   )
 }
@@ -40,11 +40,11 @@ export function DimLayer({ v, res, selection, counters, walls, off }: { v: Varia
 /** Byggeregel V12: a wall off the metre lines measured out from the nearest wall or stand edge, only what is not a whole
  *  metre, on the work order, since the montør reads it there (Bjørn 14.11.2026). Each chain just off the line it
  *  measures, toward the stand's middle. */
-function WallOffsets({ sc, v }: { sc: PlanScale; v: Variant }) {
+function WallOffsets({ sc, v, mods }: { sc: PlanScale; v: Variant; mods: readonly BuiltModule[] }) {
   const centre = [v.stand.width / 2, v.stand.depth / 2]
   // Just off the line, so a measure along a wall is not drawn on it
   const clear = sizePx(sc, DIM_NEAR)
-  return wallOffsets(v.stand, v.walls, builtModules(v)).map((o) => {
+  return wallOffsets(v.stand, v.walls, mods).map((o) => {
     // Across the line: y for a line along x
     const k = horizontal(o) ? 1 : 0
     const at = o.from[k]
