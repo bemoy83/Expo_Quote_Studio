@@ -28,6 +28,22 @@ const csp = (): Plugin => ({
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react(), csp()],
+  build: {
+    // three.js alone is 600 kB and loads only with 3D; warn when a chunk grows past it
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      output: {
+        // Named chunks that change at their own pace, so a browser keeps what did not change: three.js (only with 3D),
+        // the calc with the rules, the Foga engine and the cost model (the stand logic), and the rest of the app.
+        codeSplitting: {
+          groups: [
+            { name: 'three', test: /node_modules[\\/]three[\\/]/ },
+            { name: 'calc', test: /src[\\/](calc|cost|domain|foga|pricing|rules|catalog)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     projects: [
       // Calc, domain, file format, 3D logic: plain node

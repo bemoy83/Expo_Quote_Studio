@@ -28,10 +28,6 @@ export const JOINT = 0.006
 export const FOOT_PLATE = '#3d4045'
 /** A foot plate's thickness, m: 750 is 5 mm (the textile walls' 740 and 730 are drawn the same). */
 export const PLATE = 0.005
-export const SELECT = '#6aaecb'
-/** The blue glow of a chosen part, mixed into its material. */
-export const selectGlow = (on: boolean): THREE.MeshStandardMaterialParameters => (on ? { emissive: SELECT, emissiveIntensity: 0.35 } : {})
-export const CONFLICT = '#d24b3f'
 export const GROUND = '#ebe9e3'
 /** Floor shown around the stand on every side, m: just enough to anchor it, not to suggest aisles. */
 export const GROUND_MARGIN = 1

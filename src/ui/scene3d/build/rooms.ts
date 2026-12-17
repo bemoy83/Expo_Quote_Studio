@@ -1,7 +1,8 @@
 // Rooms: a see-through roof on top of the room's walls, the handle that moves the room.
 import * as THREE from 'three'
 import { insetOutline, outlineSides } from '../../../domain/outline'
-import { SELECT, type BuildContext } from './context'
+import type { BuildContext } from './context'
+import { SELECT } from '../look'
 import { rooms } from '../../../domain/areas'
 
 export function buildRooms(c: BuildContext) {

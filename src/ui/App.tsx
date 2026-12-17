@@ -32,6 +32,7 @@ import { Rail } from './panel/Rail'
 import { DrawerHandle } from './plan/DrawerHandle'
 import { Drawers } from './plan/Drawers'
 import { PlanPreview } from './plan/PlanPreview'
+import { useAfterFirstPaint } from './afterFirstPaint'
 import { PlanView } from './plan/PlanView'
 import { PriceChangePill } from './plan/PriceChangePill'
 import { QuickPicks } from './plan/quick/QuickPicks'
@@ -87,6 +88,7 @@ export default function App() {
   // The page open, and a kostgrunnlag path from «Slik er det regnet» it opens on (ui/nav.ts)
   const { page, basisFocus } = useNav()
   const [view, setView] = useState<'plan' | '3d'>('plan')
+  const painted = useAfterFirstPaint()
   /** Why what the plan's pointer aims at cannot be stored, shown in the hint line instead of the tool's help. */
   const [planHint, setPlanHint] = useState<string | null>(null)
   const [tab, setTabRaw] = useState('vegg')
@@ -358,9 +360,11 @@ export default function App() {
                       />
                       <div className="minimap">
                         <ErrorBoundary fallback={() => null}>
-                          <Suspense fallback={null}>
-                            <Scene3DPreview v={v} res={res} motifs={motifs} />
-                          </Suspense>
+                          {painted && (
+                            <Suspense fallback={null}>
+                              <Scene3DPreview v={v} res={res} motifs={motifs} />
+                            </Suspense>
+                          )}
                         </ErrorBoundary>
                         <IconButton icon={Maximize2} label="Vis 3D" size={14} className="minimap-open" onClick={() => showView('3d')} />
                       </div>

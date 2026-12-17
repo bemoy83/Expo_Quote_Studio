@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import { FURNITURE_WHITE } from '../../../catalog/defaultCatalog'
 import { conflicts, counterRal } from '../../../domain/objects'
 import { current } from '../../grunnlag'
-import { CHROME, CONFLICT, NO_COLOR, SELECT, type BuildContext, type Tag } from './context'
+import { CHROME, NO_COLOR, type BuildContext, type Tag } from './context'
+import { applyLook } from '../look'
 import { buildCounter, buildInserts, buildPodiumDecor } from './counter'
 import { counterBuildIn } from '../../../domain/textile/onCounter'
 import { isPodium } from '../../../domain/types'
@@ -18,7 +19,7 @@ export function buildObjects(c: BuildContext) {
     if (!f) continue
     const color = r.variant.color ?? NO_COLOR
     const tag: Tag = { layer: 'objects', pick: { objectId: o.id } }
-    const warn = bad.has(o.id) ? { emissive: CONFLICT, emissiveIntensity: 0.6 } : sel.objectId === o.id ? { emissive: SELECT, emissiveIntensity: 0.5 } : {}
+    const warn = applyLook(bad.has(o.id) ? 'conflict' : sel.objectId === o.id ? 'chosenSolid' : 'plain')
     const g = new THREE.Group()
     g.position.copy(at([o.x, o.y]))
     g.rotation.y = (-o.rot * Math.PI) / 180

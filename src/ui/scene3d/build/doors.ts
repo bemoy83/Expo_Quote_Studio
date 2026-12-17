@@ -13,7 +13,8 @@ import { cutInto } from '../../../foga/section'
 import { railDepth } from '../../../foga/profiles'
 import { current, plateColor, productOf } from '../../grunnlag'
 import { profile, shared, unitProfile } from './profiles'
-import { ALU, ALU_FINISH, CHROME, CURTAIN, INK, LOCK, selectGlow, type BuildContext, type Tag } from './context'
+import { ALU, ALU_FINISH, CHROME, CURTAIN, INK, LOCK, type BuildContext, type Tag } from './context'
+import { chosenLook } from '../look'
 
 /** The frame profile's depth across the leaf, m (its 80 face is `doorWindows().frame`). */
 const DEPTH = railDepth(RECIPES.door.frame) / 1000
@@ -51,7 +52,7 @@ export function buildOpening(c: BuildContext, m: BuiltModule, tag: Tag, section:
     return
   }
 
-  const glow = selectGlow(sel.openingId === o.id)
+  const glow = chosenLook(sel.openingId === o.id)
   const alu = mat('openings', ALU, { ...ALU_FINISH, ...glow })
   const W = current().rules.door.swing
   const H = lv.top - lv.leaf
