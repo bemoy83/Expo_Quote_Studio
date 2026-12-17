@@ -29,6 +29,11 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react(), csp()],
   test: {
-    include: ['src/**/*.test.ts'],
+    projects: [
+      // Calc, domain, file format, 3D logic: plain node
+      { extends: true, test: { name: 'logic', include: ['src/**/*.test.ts'], environment: 'node' } },
+      // Components, in a DOM without layout (jsdom): what they show and what a press does, never where it stands
+      { extends: true, test: { name: 'ui', include: ['src/**/*.test.tsx'], environment: 'jsdom', setupFiles: ['src/test/setupDom.ts'] } },
+    ],
   },
 })

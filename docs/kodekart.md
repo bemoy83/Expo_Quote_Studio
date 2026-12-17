@@ -421,6 +421,14 @@ og kalkyle med 6560, som er et ferdig oppsett i det (K22).
   En endret påstand er en regelendring som PR-en skal si fra om.
   En refaktorering skal ikke endre noen snapshot. Kjør aldri `vitest -u` i en refaktorering: et avvik er en feil til
   det er forklart.
+- **Komponenttester:** `*.test.tsx` kjøres i jsdom (testprosjektet «ui» i `vite.config.ts`, oppsett i
+  `src/test/setupDom.ts` med `ResizeObserver` og `matchMedia`): App (tegner, åpner og lagrer fil, banneret for lagring),
+  valgpillen, skuffene, kalkylepanelet, DG-linjen og tilbudet, på referansestandene. jsdom har ingen layout, så testene
+  sjekker innhold og handlinger, aldri plassering. three.js holdes utenfor (3D-bildet på tilbudet byttes med `vi.mock`);
+  ren 3D-logikk testes i node.
+- **Røyktest:** `scripts/smoke.mjs` serverer det bygde appen under samme sti som GitHub Pages (`scripts/lib/serve.mjs`),
+  åpner hver eksempelskisse gjennom filvelgeren og viser plan, 3D, Tilbud og Arbeidsordre for hver variant. En sidefeil
+  eller feil i konsollen stopper utrullingen i CI; skjermbilder av feilen lastes opp.
 - **Skjermbilder:** `scripts/shots.mjs` tar bilder av plan, 3D, skuffer, Tilbud og
   Arbeidsordre for hver skisse, og sammenligner to bygg piksel for piksel. Kjøres for hånd på hver refaktorerings-PR:
 
