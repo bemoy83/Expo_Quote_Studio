@@ -370,17 +370,40 @@ export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParam
 /** Byggeregel X7: the 92LTX corner posts, one per corner, shared by the two runs meeting there (on walls or foot
  *  plates), with the height of the frames they join, mm. `full`: a frame's full height by the project's rules
  *  (`fullHeight`), never the default rules: a post the default height beside frames built lower would be wrong. */
-export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full: number): { p: Point; H: number }[] {
-  const out = new Map<string, { p: Point; H: number }>();
+/** A 92LTX as built (Byggeregel X7): where it stands, how tall the frames it joins are (mm), the two ways its legs run in
+ *  the plan (turned so they follow the two runs, never mirrored), and the frame it is counted with (the first run that
+ *  ends at it): plan and 3D draw it from this, never from the runs. */
+export interface CornerPost {
+  p: Point;
+  H: number;
+  legs: [Point, Point];
+  textileId: string;
+}
+
+/** Byggeregel X7: the 92LTX posts, one per corner, where the runs end as built (a door built back from a wall moves a
+ *  run and its corner, X23). */
+export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full: number): CornerPost[] {
+  const out = new Map<string, CornerPost>();
   const corners = cornerEnds(v);
   const line = builtEnds(v);
   for (const drawn of v.textiles) {
     const t = { ...drawn, ...line.get(drawn.id) };
     const e = corners.get(t.id);
+    if (!e) continue;
     // A frame on a wall may be taller than the wall (Byggeregel X14): the post goes its height
     const H = t.height !== undefined ? mm(t.height) : full;
-    if (e?.from) out.set(`${t.from[0]},${t.from[1]}`, { p: t.from, H });
-    if (e?.to) out.set(`${t.to[0]},${t.to[1]}`, { p: t.to, H });
+    const [dx, dy] = runDirection(t);
+    const ends: [Point, Point, Point | undefined][] = [
+      [t.from, [dx, dy], e.from],
+      [t.to, [-dx, -dy], e.to],
+    ];
+    for (const [p, a, b] of ends) {
+      const key = `${p[0]},${p[1]}`;
+      if (!b || out.has(key)) continue;
+      // The outline's legs run along +x and −y; the pair is ordered so it is turned, never mirrored
+      const legs: [Point, Point] = a[0] * b[1] - a[1] * b[0] < 0 ? [a, b] : [b, a];
+      out.set(key, { p, H, legs, textileId: t.id });
+    }
   }
   return [...out.values()];
 }

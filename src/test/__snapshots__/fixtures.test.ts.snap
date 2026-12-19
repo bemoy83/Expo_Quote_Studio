@@ -4107,7 +4107,7 @@ production:
   cornerPosts [1]
     {"qty":1,"H":2526}
   cornerAt [1]
-    {"p":[3,3],"H":2540}
+    {"p":[3,3],"H":2540,"legs":[[0,1],[1,0]],"textileId":"ft1"}
   textilePosts [0]
   area 32.3532
   lm 39.837999999999994
@@ -4361,10 +4361,21 @@ exports[`08-tekstil.json > variant A > production: textile and print rows 1`] = 
     "cornerAt": [
       {
         "H": 2540,
+        "legs": [
+          [
+            0,
+            1,
+          ],
+          [
+            1,
+            0,
+          ],
+        ],
         "p": [
           3,
           3,
         ],
+        "textileId": "ft1",
       },
     ],
     "cornerPosts": [

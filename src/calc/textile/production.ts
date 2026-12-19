@@ -13,7 +13,18 @@ import { postEnds, postRuns } from '../../domain/textile/posts';
 import { asBuilt } from '../../domain/textile/asBuilt';
 import { onWallMount, wallPiece, type FramePiece } from './inFrame';
 import { fabricsOf } from './across';
-import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
+import {
+  alongRun,
+  cornerPosts,
+  textilePostsBuilt,
+  type CornerPost,
+  counterFrames,
+  freeFrames,
+  runFrame,
+  supportPoints,
+  textilePos,
+  type FreeFrame,
+} from './free';
 import { dirOf, EPS_EXACT } from '../../domain/geom';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
 import { forCustomer, fullHeight, partsLm, postPieces, printFileName } from './common';
@@ -78,8 +89,8 @@ export interface Production {
   doors: TextileDoorBuild[];
   /** 92LTX corner posts, each shared by the two runs meeting there (on walls or foot plates), by length `H` (mm). */
   cornerPosts: { qty: number; H: number }[];
-  /** Where each 92LTX stands, as built, and how tall the frames it joins are, mm: what plan and 3D draw. */
-  cornerAt: { p: Point; H: number }[];
+  /** Each 92LTX as built: where it stands, how tall (mm), its legs and its frame. What plan and 3D draw. */
+  cornerAt: CornerPost[];
   /** Byggeregel X23: the 194 posts where textile walls meet without a 92LTX, each where it stands and how tall, mm;
    *  `floor` where only frames on walls end at it (they stand on the floor, not on foot
    *  plates), so it stands flush with them. */

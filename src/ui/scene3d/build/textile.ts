@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { alongRun, type FreeFrame } from '../../../calc/textile/free';
 import { fabricsOf } from '../../../calc/textile/across';
-import { cornerEnds, runDirection, runLength } from '../../../domain/textile/free';
+import { runDirection, runLength } from '../../../domain/textile/free';
 import type { Point, TextileFill } from '../../../domain/types';
 import { wallDirection } from '../../../domain/grid';
 import { current } from '../../grunnlag';
@@ -24,7 +24,7 @@ import { RECIPES } from '../../../foga/recipes';
 /** The textile corner post, and its node point (where the two runs' centre lines meet), from the profile library. */
 const CORNER_POST = RECIPES.textileFrame.feet.cornerPost;
 const corner = nodePoint(CORNER_POST);
-import { builtEnds, mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts';
+import { mountedOn, outFace, wallTextiles } from '../../../domain/textile/mounts';
 import type { PerEnd } from '../../../domain/ends';
 
 export function buildTextile(c: BuildContext) {
@@ -230,50 +230,33 @@ export function buildTextile(c: BuildContext) {
 }
 
 /** 92LTX where two runs meet, on walls or on foot plates (X7), on an end cap with one on top (the post is cut 14 mm
- *  shorter), as tall as the frames it joins. */
+ *  shorter), as tall as the frames it joins: each where the calc builds it (`Production.cornerAt`), its legs turned as
+ *  the calc says, standing where its frame stands. */
 function cornerPosts(c: BuildContext) {
   const { v, res, at, mat, add, root } = c;
-  const corners = cornerEnds(v);
-  const done = new Set<string>();
-  // How each run's frame stands: its height and how far up it starts
-  const stands = new Map<string, { h: number; y0: number; pick: Tag['pick'] }>();
+  // How far up each run's frame starts, m, and what a click on it picks: on a wall, or on foot plates or a counter
+  const stands = new Map<string, { y0: number; pick: Tag['pick'] }>();
   for (const p of res.production.pieces) {
     const view = wallTextiles(v).find((x) => x.id === p.textileId);
-    if (view) stands.set(p.textileId, { h: p.H / 1000, y0: (p.top - p.H) / 1000, pick: { wallId: view.wallId, textileId: view.id } });
+    if (view) stands.set(p.textileId, { y0: (p.top - p.H) / 1000, pick: { wallId: view.wallId, textileId: view.id } });
   }
-  for (const f of res.production.free) stands.set(f.textileId, { h: f.H / 1000, y0: frameBottom(res, f), pick: { textileId: f.textileId } });
-  // Where the runs are built, as the calc reads them (a door built back from a wall moves a run and its corner, X23):
-  // never where they were drawn (Bjørn 16.12.2026: the plan had the corner, 3D two of them)
-  const built = builtEnds(v);
-  for (const drawn of v.textiles) {
-    const t = { ...drawn, ...built.get(drawn.id) };
-    const ends = corners.get(t.id);
-    const st = stands.get(t.id);
-    if (!ends || !st) continue;
-    const [dx, dy] = runDirection(t);
-    const at0: [Point, Point, Point | undefined][] = [
-      [t.from, [dx, dy], ends.from],
-      [t.to, [-dx, -dy], ends.to],
-    ];
-    for (const [p, a0, b0] of at0) {
-      const key = `${p[0]},${p[1]}`;
-      if (!b0 || done.has(key)) continue;
-      done.add(key);
-      // The legs run along +x and −y of the outline; turn it so they follow the two runs, never mirrored
-      const [a, b] = a0[0] * b0[1] - a0[1] * b0[0] < 0 ? [a0, b0] : [b0, a0];
-      const chosen = c.sel.textileId === t.id;
-      const m = mat('textile', ALU, { ...ALU_FINISH, ...chosenLook(chosen) });
-      const upright = (part: 'post' | 'cap', y: number, len: number) => {
-        const mesh = new THREE.Mesh(cornerGeometry(part, a, b), m);
-        mesh.scale.y = len;
-        mesh.position.copy(at(p, y));
-        add(mesh, { layer: 'textile', pick: st.pick }, root);
-      };
-      // Cap on the floor, the post on it, and a cap on top
-      upright('cap', st.y0, CAP_THICKNESS);
-      upright('post', st.y0 + CAP_THICKNESS, st.h - 2 * CAP_THICKNESS);
-      upright('cap', st.y0 + st.h - CAP_THICKNESS, CAP_THICKNESS);
-    }
+  for (const f of res.production.free) stands.set(f.textileId, { y0: frameBottom(res, f), pick: { textileId: f.textileId } });
+  for (const k of res.production.cornerAt) {
+    const st = stands.get(k.textileId);
+    if (!st) continue;
+    const [a, b] = k.legs;
+    const h = k.H / 1000;
+    const m = mat('textile', ALU, { ...ALU_FINISH, ...chosenLook(c.sel.textileId === k.textileId) });
+    const upright = (part: 'post' | 'cap', y: number, len: number) => {
+      const mesh = new THREE.Mesh(cornerGeometry(part, a, b), m);
+      mesh.scale.y = len;
+      mesh.position.copy(at(k.p, y));
+      add(mesh, { layer: 'textile', pick: st.pick }, root);
+    };
+    // Cap on the floor, the post on it, and a cap on top
+    upright('cap', st.y0, CAP_THICKNESS);
+    upright('post', st.y0 + CAP_THICKNESS, h - 2 * CAP_THICKNESS);
+    upright('cap', st.y0 + h - CAP_THICKNESS, CAP_THICKNESS);
   }
 }
 

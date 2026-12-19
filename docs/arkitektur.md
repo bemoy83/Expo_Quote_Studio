@@ -16,6 +16,8 @@ Det betyr i koden:
 - Modulene leses fra `res.built.mods`, snittet til hver modul fra `res.built.sections` (vegg, overstykke, forheng) og
   tekstilrammene fra `res.built.textiles`. Plan, skuff, veggriss, tilbud, arbeidsordre og 3D kaller ikke
   `builtModules`, `wallSection`, `openingSection` eller `asBuilt` selv.
+- 92LTX-hjørnestolpene leses fra `res.production.cornerAt` (`CornerPost`: punktet, høyden, beina og rammen), både i
+  planen og i 3D.
 - Tekstilene som skal produseres, leses fra `res.production`. Kalkylen kjenner ikke kunden, så tilbudet, trykklisten og
   arbeidsordren gir trykkfilene kundens navn når de viser dem (`textileRows(res.production, kunde)`), likt alle tre.
 - Unntak: `ui/plan/pointer/opening.ts` regner moduler for mellomtilstander mens en dør flyttes. De lagres aldri og har
