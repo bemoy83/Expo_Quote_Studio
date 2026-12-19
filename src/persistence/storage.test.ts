@@ -93,6 +93,36 @@ describe('stored sketch that cannot be read', () => {
     expect(store.map.get(SKETCH)).toBe('{ ikke json');
     expect(s.unreadStored()).toMatchObject([{ key: SKETCH, text: '{ ikke json' }]);
   });
+  it('a sketch that opens without an own motif is kept aside whole before the next save', async () => {
+    const svgLogo = { id: 'm1', name: 'Logo', ratio: 1, src: 'data:image/svg+xml;utf8,<svg/>' };
+    const text = JSON.stringify({ ...JSON.parse(serialize(newSketch())), egneMotiver: [svgLogo] });
+    store.map.set(SKETCH, text);
+    const s = await load();
+    expect(s.loadSketch()?.motifs).toEqual([]);
+    expect(store.map.get(SKETCH + '.reserve')).toBe(text);
+    expect(feilTekst(s.unreadStored()[0].error)).toMatch(/Logo/);
+    expect(s.saveSketch(newSketch())).toBe(true);
+    expect(store.map.get(SKETCH + '.reserve')).toBe(text);
+  });
+  it('starting over puts the stored sketch aside first', async () => {
+    store.map.set(SKETCH, 'krasjer');
+    const s = await load();
+    expect(s.startOver(newSketch())).toBe(true);
+    expect(store.map.get(SKETCH + '.reserve')).toBe('krasjer');
+    expect(store.map.get(SKETCH)).toBe(serialize(newSketch()));
+  });
+  it('starting over changes nothing when an older reserve is in the way', async () => {
+    store.map.set(SKETCH + '.reserve', 'eldre');
+    store.map.set(SKETCH, 'krasjer');
+    const s = await load();
+    expect(s.startOver(newSketch())).toBe(false);
+    expect(store.map.get(SKETCH)).toBe('krasjer');
+    expect(store.map.get(SKETCH + '.reserve')).toBe('eldre');
+    // Once the sketch is downloaded it may go; the older reserve stays
+    expect(s.startOver(newSketch(), true)).toBe(true);
+    expect(store.map.get(SKETCH)).toBe(serialize(newSketch()));
+    expect(store.map.get(SKETCH + '.reserve')).toBe('eldre');
+  });
   it('a full browser makes saveSketch false (the banner offers the file)', async () => {
     const s = await load();
     store.full = true;

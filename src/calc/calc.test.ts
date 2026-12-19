@@ -597,6 +597,9 @@ describe('frittstående tekstilvegg', () => {
     expect(qty(one, S.textileFill.white)).toBe(0);
     expect(one.production.area).toBeCloseTo(res.production.area / 2, 1);
     expect(textileRows(one.production).map((r) => r.pos)).toEqual(['T1A']);
+    // The calculation names the print file without a customer; the quote and work order name it for theirs, alike
+    expect(textileRows(one.production)[0].fileName).toMatch(/^Firma_T1A_/);
+    expect(textileRows(one.production, 'Ås & Co')[0].fileName).toMatch(/^ÅsCo_T1A_\d+x\d+mm\.pdf$/);
     // Both faces without: the frame alone («kun ramme»)
     const bare = run({ ...v, textiles: [{ id: 'f1', from: [1, 2], to: [7, 2], a: { fill: 'none' }, b: { fill: 'none' } }] });
     expect(qty(bare, S.textile)).toBe(1);

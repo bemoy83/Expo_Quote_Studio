@@ -107,16 +107,35 @@ export function discardUnread(key: string) {
 /** The text stored under `key` as it is, unread: what the error page offers for download. */
 export const storedText = (key: string): string | null => read(key);
 
-/** The sketch stored in this browser, or null when there is none or it cannot be read (then kept, see readKept). */
+/** The sketch stored in this browser, or null when there is none or it cannot be read (then kept, see readKept). One
+ *  that opens without some of its own motifs (their image cannot be used) is kept aside whole as well, since the next
+ *  save writes it without them. */
 export function loadSketch(): Sketch | null {
   return readKept(KEYS.sketch, (text) => {
     const res = parse(text);
-    return res.ok ? { ok: true, value: res.sketch } : res;
+    if (!res.ok) return res;
+    if (res.dropped?.length) keepAside(KEYS.sketch, text, feil('skisse-motiver-utelatt', { motiver: res.dropped.join(', ') }));
+    return { ok: true, value: res.sketch };
   });
 }
 
 /** Keep the sketch in this browser. False when it was not kept: storage full or blocked, or the stored text is held. */
 export const saveSketch = (s: Sketch) => write(KEYS.sketch, serialize(s));
+
+/** Put the stored sketch aside (its reserve, shown by the banner) and store `next` in its place: the way out when the app
+ *  cannot be drawn with the stored sketch. False, and nothing changed, when it could not be put aside (an older reserve
+ *  is there), unless `downloaded`: the person has the sketch as a file, so it may go. */
+export function startOver(next: Sketch, downloaded = false): boolean {
+  const text = read(KEYS.sketch);
+  if (text) {
+    keepAside(KEYS.sketch, text, feil('skisse-satt-til-side'));
+    if (held.has(KEYS.sketch)) {
+      if (!downloaded) return false;
+      held.delete(KEYS.sketch);
+    }
+  }
+  return write(KEYS.sketch, serialize(next));
+}
 
 export function loadJson<T>(key: string, fallback: T): T {
   const text = read(key);

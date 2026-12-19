@@ -115,6 +115,8 @@ export const FEIL_TEKSTER: Texts = {
   'kostgrunnlag-ulest': (d) => d.grunn,
   'historikk-versjoner-ulest': (d) => `${d.antall} av versjonene kunne ikke leses`,
   'katalog-endringer-ubrukelige': (d) => `${d.antall} ${d.antall === 1 ? 'endring' : 'endringer'} kunne ikke brukes`,
+  'skisse-motiver-utelatt': (d) => `Motiv som ikke kunne brukes og er utelatt: ${d.motiver}`,
+  'skisse-satt-til-side': () => 'Satt til side da appen ikke kunne vises',
 };
 
 /** The text for refusal `f`; none for none. */

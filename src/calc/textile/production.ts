@@ -16,7 +16,7 @@ import { fabricsOf } from './across';
 import { alongRun, cornerPosts, textilePostsBuilt, counterFrames, freeFrames, runFrame, supportPoints, textilePos, type FreeFrame } from './free';
 import { dirOf, EPS_EXACT } from '../../domain/geom';
 import { cornerEnds, runDirection } from '../../domain/textile/free';
-import { fullHeight, partsLm, postPieces, printFileName } from './common';
+import { forCustomer, fullHeight, partsLm, postPieces, printFileName } from './common';
 import { mountedOn, onLine, outFace, wallTextiles, type MountedOn } from '../../domain/textile/mounts';
 import { frameHold, type Fixing } from '../../domain/textile/fixings';
 import { bestPosts } from '../wallSupports';
@@ -333,13 +333,13 @@ export function foilRows(v: Variant, plate: { width: number; height: number }, c
 }
 
 /** The rows with a print file the customer delivers (printed textiles), for the quote. */
-export const printFiles = (P: Production): TextileRow[] => textileRows(P).filter((r) => r.fileName);
+export const printFiles = (P: Production, customer: string): TextileRow[] => textileRows(P, customer).filter((r) => r.fileName);
 
 export const FILL_NAME: Record<FabricFill, string> = { print: 'Trykt tekstil', white: 'Hvit tekstil', reuse: 'Kundens tekstil' };
 
 /** In position order, T1, T2 …, on a wall and on foot plates alike (X16). A face without textile (X20) has nothing to
- *  fit and no row. */
-export function textileRows(P: Production): TextileRow[] {
+ *  fit and no row. Print files are named for `customer` (the calculation makes them without one). */
+export function textileRows(P: Production, customer = ''): TextileRow[] {
   const n = (pos: string) => parseInt(pos.slice(1), 10);
   const rows: (Omit<TextileRow, 'fill'> & { fill: TextileFill })[] = [
     ...P.pieces.map((p) => ({ pos: p.pos, where: p.wall, W: p.W, H: p.H, pw: p.pw, ph: p.ph, fw: p.fw, fh: p.fh, fill: p.fill, fileName: p.fileName })),
@@ -375,7 +375,9 @@ export function textileRows(P: Production): TextileRow[] {
       })),
     ),
   ];
-  return rows.flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill }] : [])).sort((a, b) => n(a.pos) - n(b.pos));
+  return rows
+    .flatMap((r) => (hasFabric(r.fill) ? [{ ...r, fill: r.fill, fileName: r.fileName && forCustomer(r.fileName, customer) }] : []))
+    .sort((a, b) => n(a.pos) - n(b.pos));
 }
 
 /** Run t with its ends moved in along it by `cut` (m), as the frame stands. */

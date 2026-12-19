@@ -89,7 +89,7 @@ export function reduce(s: SketchState, a: SketchAction): SketchState {
     case 'redo': {
       const next = s.future[0];
       if (!next) return s;
-      return { ...next, past: [...s.past, snap(s)], future: s.future.slice(1) };
+      return { ...next, past: [...s.past, snap(s)].slice(-LIMIT), future: s.future.slice(1) };
     }
     case 'load':
       return commit(s, { sketch: a.sketch, current: 0 });

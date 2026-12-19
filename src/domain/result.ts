@@ -115,6 +115,8 @@ export interface FeilData {
   'lager-ikke-json': object;
   'lager-ukjent-format': object;
   'katalog-endringer-ubrukelige': { antall: number };
+  'skisse-motiver-utelatt': { motiver: string };
+  'skisse-satt-til-side': object;
   'kostgrunnlag-ulest': { grunn: string };
   'historikk-versjoner-ulest': { antall: number };
 }
