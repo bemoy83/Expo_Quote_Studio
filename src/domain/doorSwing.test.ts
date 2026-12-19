@@ -1,4 +1,4 @@
-// Byggeregel D7 (Bjørn 15.11.2026): a door needs 1 m² free floor on the side it swings to.
+// Byggeregel D7: a door needs 1 m² free floor on the side it swings to.
 import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DOOR } from '../catalog/defaultCatalog';

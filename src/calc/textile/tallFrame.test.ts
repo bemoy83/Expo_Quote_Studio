@@ -120,7 +120,7 @@ describe('X14 a tall textile on a wall', () => {
   });
 });
 
-// Byggeregel X18 (Bjørn 28.11.2026): one product, so free height on a wall is free height on foot plates too, with no
+// Byggeregel X18: one product, so free height on a wall is free height on foot plates too, with no
 // code of its own; only the support differs. Over 2540 on foot plates it always hangs in wire, and a 92LTX corner has a
 // wire of its own, on a wall too (X14).
 describe('X18 a tall textile wall on foot plates', () => {
@@ -137,7 +137,7 @@ describe('X18 a tall textile wall on foot plates', () => {
     const v = setTextileSize(r.v, RULES, r.id, { height: 5.03 });
     const res = run(v);
     const [f] = res.production.free;
-    // A wire in each foot plate's place (S9, Bjørn 16.12.2026)
+    // A wire in each foot plate's place (S9)
     expect(f).toMatchObject({ H: 5030, top: 5030, wires: 3 });
     expect(f.wireAt).toEqual(f.supports);
     // Uprights over 5000 are spliced with 609 inside (X14)
@@ -159,7 +159,7 @@ describe('X18 a tall textile wall on foot plates', () => {
     expect(run(r.v).production.textileWires).toEqual([]);
   });
 
-  it('a coupled corner holds as a support: a wire only where a foot plate stands (S9, Bjørn 16.12.2026)', () => {
+  it('a coupled corner holds as a support: a wire only where a foot plate stands (S9)', () => {
     let v = draw(island(), [1, 2], [4, 2]).v;
     v = draw(v, [4, 2], [4, 5]).v;
     for (const t of v.textiles) v = setTextileSize(v, RULES, t.id, { height: 3.04 });

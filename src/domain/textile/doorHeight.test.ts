@@ -48,7 +48,7 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
     expect(P.textileWires.filter((w) => w.textileId === 'td1')).toHaveLength(2);
     expect(built(door()).doors[0].wireAt).toBeUndefined();
   });
-  it('in a corner its jamb is a coupling and holds it: no wire (S9, Bjørn 16.12.2026)', () => {
+  it('in a corner its jamb is a coupling and holds it: no wire (S9)', () => {
     // A 1 × 1 lager, the door in its front between the two side walls: both jambs in a corner
     const lager: Variant = {
       ...base,

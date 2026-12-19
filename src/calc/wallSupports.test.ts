@@ -138,7 +138,7 @@ describe('short modules (Byggeregler S3, S4 with V1, V10, D8)', () => {
   });
 });
 
-describe('what a corner or T must weigh to hold (Byggeregel S5, Bjørn 17.12.2026)', () => {
+describe('what a corner or T must weigh to hold (Byggeregel S5)', () => {
   // As much as the foot plate it stands in for: the legs' height × length × distance from the post, against the held
   // wall's height × 1,5 m × 250 mm (half the plate 750 across the wall)
   const island = { ...createVariant('A', { width: 8, depth: 6, type: 'island' }), noBeams: true };

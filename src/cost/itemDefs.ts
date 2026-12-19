@@ -85,7 +85,7 @@ export const ITEM = {
   beamPost: 'montering-takdragerstolpe',
   /** A post or hook point extended with 94 × 80 so a takdrager passes over a textile wall (Bjørn 6.11.2026). */
   beamLift: 'skjot-takdrager',
-  /** A half metre joined onto a whole takdrager length with a standing 92 × 80 (Byggeregel T18, Bjørn 15.11.2026). */
+  /** A half metre joined onto a whole takdrager length with a standing 92 × 80 (Byggeregel T18). */
   beamHalf: 'skjot-halvmeter-takdrager',
   frame: 'handtering-ramme',
   /** Free-standing frame, up and down, per coupling (Bjørn 31.10.2026). */

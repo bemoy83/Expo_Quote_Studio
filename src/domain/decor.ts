@@ -275,7 +275,7 @@ export function fitDecor(v: Variant, rules: Rules, ratio: (motif: string | undef
       changed = true;
       continue;
     }
-    // A decal on an upper felt made lower than it is goes (V20, Bjørn 27.11.2026): a print is fitted to the felt again
+    // A decal on an upper felt made lower than it is goes (V20): a print is fitted to the felt again
     if (f.upper && !f.full && f.height > foilFelt(withTex, rules, f).h + EPS) {
       changed = true;
       continue;

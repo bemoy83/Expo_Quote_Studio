@@ -1,4 +1,4 @@
-// The products drawn as a system wall (Byggeregel V26, Bjørn 8.12.2026): the wall and the fence (gjerde) are the same build, posts, rails
+// The products drawn as a system wall (Byggeregel V26): the wall and the fence (gjerde) are the same build, posts, rails
 // and plates (foga/section.ts); a product only says how far its spans reach and what it stands on. Stored on the wall
 // (`Wall.product`), so a fence gets the wall's pen, grips, joints and shared posts as they are.
 import { RECIPES } from '../foga/recipes';

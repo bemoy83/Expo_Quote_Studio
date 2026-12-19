@@ -1,4 +1,4 @@
-// Byggeregel V14 (Bjørn 15.11.2026): on a stand in half metres the metre grid starts in the back left corner and the
+// Byggeregel V14: on a stand in half metres the metre grid starts in the back left corner and the
 // pens end at the stand's edge: in the half metre toward the right and the front a click lays a 500 module out to the
 // edge, and a drag in whole metres gets the half metre last.
 import { describe, expect, it } from 'vitest';

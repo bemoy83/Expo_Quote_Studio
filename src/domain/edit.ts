@@ -159,7 +159,7 @@ export const canMoveWall = (w: Wall) => !isStandWall(w);
 /**
  * Move an inner wall sideways by `delta` m (along its normal axis: y for horizontal walls, x for vertical), and `along`
  * m in its own direction: whole metres, or 250 with Shift or «Fin» (Byggeregel V7, V9). Joined to other inner walls
- * that stand free of stand walls and rooms, the whole group moves as one (Byggeregel M2, Bjørn 20.11.2026),
+ * that stand free of stand walls and rooms, the whole group moves as one (Byggeregel M2),
  * snapping onto a part near it (M4); `loose` («Løsne», M5) moves it alone.
  * Joined to a wall that stands still (M3), perpendicular inner walls ending on it (a corner or a T)
  * stretch or shrink with it sideways, so walls drawn around an area resize like a room. It moves along its length only

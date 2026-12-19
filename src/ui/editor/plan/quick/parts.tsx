@@ -122,7 +122,7 @@ export function FriBtn({ title }: { title: { on: string; off: string } }) {
   );
 }
 
-/** How a textile wall is drawn or stretched (Byggeregel X9, Bjørn 29.11.2026): whole metres, «Fin» on the standard
+/** How a textile wall is drawn or stretched (Byggeregel X9): whole metres, «Fin» on the standard
  *  lengths, «Fri» any length as a cut. `what`: the pen draws, or the chosen one's ends are dragged. */
 export function TextileSteps({ what }: { what: 'draw' | 'drag' | 'door' | 'room' }) {
   // A room of textile walls (X22, R8): its sides and corners in 250 or 10 mm

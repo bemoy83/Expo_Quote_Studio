@@ -1,4 +1,4 @@
-// The dividing lines of a counter in the plan (K8, Bjørn 12.11.2026): a thin line across it where two parts meet, over
+// The dividing lines of a counter in the plan (K8): a thin line across it where two parts meet, over
 // the rail between them. Its outline, closed and open sides, is ObjectLayer's CounterShape. In the counter's own
 // coordinates, placed and turned like the object it is (front toward +y unturned).
 import { COUNTER_FACE, COUNTER_JOINT } from '../../../../foga/counter';

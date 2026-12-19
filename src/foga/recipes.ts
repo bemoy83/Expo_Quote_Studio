@@ -26,7 +26,7 @@ export interface WallRecipe {
    *  the free-standing textile wall (Bjørn 1.11.2026). calc/wallSupports.ts. `pin` is mounted on the plate (M8) and
    *  threads into the post's centre channel: stored mounted, plate + pin is one piece. */
   support: { foot: FootPlate; pin: string; rule: SupportRule };
-  /** A raised wall (Byggeregel V18, Bjørn 27.11.2026): a piece of `post` in stock length joined onto each post with
+  /** A raised wall (Byggeregel V18): a piece of `post` in stock length joined onto each post with
    *  `joint` inside, the old top rail stays as the middle rail, and a new `topRail` (292, 80 high) with `coupling` at
    *  each end tops the upper felt. Stored mounted: the piece with its 609, and the rail with its couplings. `wire`: a
    *  ceiling wire is fixed in the top rail's channel with an eyebolt in a bevel nut 503 (Byggeregel S10). */
@@ -79,7 +79,7 @@ export interface TextileFrameRecipe {
   /** On a wall: 520 to the posts, by the foot plate rule; `placeholder` where a standing 43TX covers the post (X19). */
   /** `shift`: how far, mm, a standing 43TX must stand past the post, from c/c with it, for 520 to reach its channel. */
   wall: { fixing: { code: string; support: SupportRule; shift: number }; placeholder: string };
-  /** On a counter of Disker og podier (Byggeregel K24, Bjørn 6.12.2026): at each point of the foot plate rule `perPoint`
+  /** On a counter of Disker og podier (Byggeregel K24): at each point of the foot plate rule `perPoint`
    *  bridges, one across the bottom rails and one across the top rails, in the channels the counter's plates leave
    *  empty there. A bridge is `bridge.length` mm of `bridge.profile` lying back down across the two profiles, a hole
    *  `bridge.holes` mm in from each end over the 43TX's channel and the counter rail's, a `screw` into a `nut` in each.
@@ -117,7 +117,7 @@ export interface SupportRule {
   /** Byggeregel X8: a run free at both ends this much shorter than `minFrom` still counts as `minFrom` for `min` (a
    *  standard 1 m frame is 960), mm. Out from a corner (S4) `minFrom` stands as it is. */
   slack?: number;
-  /** Byggeregel S3 (Bjørn 8.12.2026): two whole spans this long in a row (a fence's 2000) may stand without a plate on
+  /** Byggeregel S3: two whole spans this long in a row (a fence's 2000) may stand without a plate on
    *  the post between, though more than `maxGap` apart: no post lies where the gap rule wants one. mm. */
   pair?: number;
 }
@@ -140,7 +140,7 @@ export interface BeamRecipe {
    *  every post the lifted beam rests on, with `post` down into the post, and at a hook point between a lifted beam and
    *  one that is not, the same piece with `hook` into the other beam. */
   lift: { profile: string; length: number; post: string; hook: string };
-  /** The joint a half metre (a 500 length, cut 460) is put onto a whole length with (Bjørn 15.11.2026, Byggeregel T18):
+  /** The joint a half metre (a 500 length, cut 460) is put onto a whole length with (Byggeregel T18):
    *  a piece of `profile` `length` mm standing between the two, taking the couplings in both beams' ends as a post does;
    *  no post there. */
   half: { profile: string; length: number };
@@ -306,7 +306,7 @@ export function standardLengths(cc: { step: number; max: number }, gap: number, 
 }
 
 /**
- * Byggeregel X9, X23 (Bjørn 16.12.2026): what a frame on a wall running into an inner corner stands short of a whole
+ * Byggeregel X9, X23: what a frame on a wall running into an inner corner stands short of a whole
  * c/c, mm: at its far end half the gap (as any frame end at a post), at the corner the other frame's centre line (half
  * a post and half a frame out from the wall, X2) and the 194's reach from it (X23). With today's rules 20 + 40 + 20 = 80.
  */
@@ -348,7 +348,7 @@ export const RECIPES: Recipes = {
     spliceBrace: 150,
     wire: { eyebolt: 'Gjennomgående øyebolt' },
     braceCoupling: '600',
-    // Byggeregel X19 (Bjørn 29.11.2026): 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
+    // Byggeregel X19: 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
     // 520 needs the post's channel free: the frame's standing 43TX moved at least 25 past c/c with the post (Bjørn
     // 16.12.2026: his estimate, to be confirmed by a sketch)
     wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 }, shift: 25 }, placeholder: 'kobling-tbd' },
@@ -362,7 +362,7 @@ export const RECIPES: Recipes = {
       cornerPostCap: 7,
       foot: { code: '740', along: 400, across: 400 },
       smallFoot: { code: '730', along: 250, across: 300 },
-      // Byggeregel X8 (Bjørn 29.11.2026): «1 m» is the standard 1 m frame, 960 (1000 − 40 in the building system)
+      // Byggeregel X8: «1 m» is the standard 1 m frame, 960 (1000 − 40 in the building system)
       support: { ...SUPPORT, slack: metreGap(RULES.textile.inFrame) },
     },
   },

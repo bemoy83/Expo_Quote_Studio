@@ -65,7 +65,7 @@ export interface PodiumDrag {
   z: DrawAxis;
   fine: boolean;
   onto?: PodiumOnto;
-  /** With «Disk» in hand (K22, Bjørn 16.11.2026): the standard counter's section a drag repeats, its depth kept. */
+  /** With «Disk» in hand (K22): the standard counter's section a drag repeats, its depth kept. */
   like?: CounterSection;
 }
 
@@ -87,7 +87,7 @@ export function startDrag(o: Podium, q: Point, fine: boolean, onto?: PodiumOnto,
   return { o, fine, x, z, ...(onto && { onto }), ...(like && { like }) };
 }
 
-/** What a drag with this standard counter in hand repeats (K22, Bjørn 16.11.2026): a disk's one section, so the drag
+/** What a drag with this standard counter in hand repeats (K22): a disk's one section, so the drag
  *  draws a disk built as the disk in stock, in its depth and in half metres; a podie draws freely in its height. */
 export function dragLike(artnr: string | undefined): CounterSection | undefined {
   const s = artnr ? stockByArtnr(artnr) : undefined;

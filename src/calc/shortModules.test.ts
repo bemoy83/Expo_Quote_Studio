@@ -1,4 +1,4 @@
-// Byggeregel V1 (Bjørn 14.11.2026): a shorter module is the same parts, cut. The quote sells it as its own product per
+// Byggeregel V1: a shorter module is the same parts, cut. The quote sells it as its own product per
 // piece, priced as a whole metre; the cost is the cut rails and plate as their share of the whole ones, and the cutting.
 import { describe, expect, it } from 'vitest';
 import { paintWalls } from '../domain/edit';

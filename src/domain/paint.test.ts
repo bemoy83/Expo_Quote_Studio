@@ -45,7 +45,7 @@ const innerWall = (v: Variant) => v.walls.find((w) => w.from[0] === 3 && w.to[0]
 const plate = (v: Variant, key: string) => builtModules(v).find((m) => m.key === key)!.plate;
 const door = (v: Variant) => placeOpening(v, [3, 1], [3, 2], DOOR, true, null);
 
-describe('the paint bucket on a face: print is a choice made on purpose (V16, Bjørn 18.11.2026)', () => {
+describe('the paint bucket on a face: print is a choice made on purpose (V16)', () => {
   it('colours the whole wall but leaves a printed plate as it was, print and colour', () => {
     let v = inner();
     const w = innerWall(v);
@@ -189,7 +189,7 @@ describe('Fyll on the whole stand', () => {
   });
 });
 
-describe('a counter of Disker og podier: a colour per plate (Byggeregel K6, Bjørn 18.11.2026)', () => {
+describe('a counter of Disker og podier: a colour per plate (Byggeregel K6)', () => {
   const counter: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
   const v0 = (): Variant => ({
     ...createVariant('A', { width: 4, depth: 3, type: 'row' }),

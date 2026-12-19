@@ -68,7 +68,7 @@ export const gapMm = (rules: Rules) => Math.round(rules.shelf.gap * 1000);
 export const apart = (rules: Rules, a: number, b: number) => clearBetween(rules, Math.min(a, b), Math.max(a, b)) >= rules.shelf.gap - EPS;
 
 /**
- * The one order shelves are added in (Byggeregel H4, Bjørn 9.11.2026), for a felt («Hylle til i feltet», Rad til, Shift
+ * The one order shelves are added in (Byggeregel H4), for a felt («Hylle til i feltet», Rad til, Shift
  * on the brush) and for a whole face (+ Hylle, + Hyllerad): from height `from` the quick picks above it, then those
  * below, then the lowest (100), so the felt keeps an even ~400 mm; only then the middle of each gap left between
  * `there` (the heights taken) and the ends of the usable height, widest first.

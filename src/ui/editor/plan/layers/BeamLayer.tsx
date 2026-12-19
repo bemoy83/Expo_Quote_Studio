@@ -134,7 +134,7 @@ function offsetMeasures(v: Variant, res: CalcResult, sc: PlanScale, id?: string)
   });
 }
 
-/** A ceiling wire's mark (Byggeregel S9, Bjørn 27.11.2026): a circle with a cross, the hanefot's gathering point. */
+/** A ceiling wire's mark (Byggeregel S9): a circle with a cross, the hanefot's gathering point. */
 export function WireMark({ at: [x, y], r }: { at: P; r: number }) {
   const sc = usePlanScale();
   const k = r * Math.SQRT1_2;

@@ -49,7 +49,7 @@ const podium = (id: string, name: string, group: string, pricePerM2: number): Pr
   });
 };
 
-/** Podie 50 × 50 (Byggeregel K22, Bjørn 14.11.2026): a standard podie of Disker og podier, one tight section
+/** Podie 50 × 50 (Byggeregel K22): a standard podie of Disker og podier, one tight section
  *  500 × 500, each height its own variant and price (domain/podiumStock.ts builds them). Listed by height; 25 cm came
  *  last and has the last art.nr, so 5450-1, -2 and -3 keep meaning 50, 75 and 100 cm. Placeholder prices. */
 const podie = (id: string, name: string, heights: [suffix: number, cm: number, price: number][]): Product => {
@@ -143,7 +143,7 @@ const products: Product[] = [
     pricing: 'fast',
     variants: PLATES.map(([ral, name, color]) => ({ artnr: `6125-${ral}`, name, ral, color, price: 400, placeholder: true })),
   },
-  // Raised system wall (Byggeregler V18, V22, Bjørn 27.11.2026): per metre, one variant per 94 length joined onto the posts,
+  // Raised system wall (Byggeregler V18, V22): per metre, one variant per 94 length joined onto the posts,
   // priced by the cost engine; always the exhibitor's, also over the organiser's stand walls. Art.nr 6124 is a
   // placeholder, the price used only when the cost basis lacks one.
   {
@@ -180,7 +180,7 @@ const products: Product[] = [
     pricing: 'sum',
     variants: fencePosts().map((post) => ({ artnr: `6127-${post}`, name: `${post + Math.round(RULES.wall.feet * 1000)} mm`, price: 1100, placeholder: true })),
   },
-  // Ceiling wire on a raised wall (Byggeregler S9, S10, Bjørn 27.11.2026): a V from the top rail to two points in the
+  // Ceiling wire on a raised wall (Byggeregler S9, S10): a V from the top rail to two points in the
   // ceiling, per piece, always the exhibitor's
   one('4300', 'Vaieroppheng', 'system', 'stk', 'vegg.vegger', 1570, { dim: 'støttevaier for vegg', pricing: 'fast' }),
   // Foot plate under a post of a system wall that stands free (no takdrager): always the exhibitor's (Bjørn 1.11.2026).
@@ -234,7 +234,7 @@ const products: Product[] = [
   one('8040', 'Tekstil med trykk', 'system', 'm²', 'prof.tekstil', 650, { dim: 'silikonkant, montert', pricing: 'sum' }),
   one('8041', 'Tekstil hvit', 'system', 'm²', 'prof.tekstil', 420, { dim: 'uten grafikk, montert', pricing: 'sum' }),
   one('8042', 'Montering av kundens tekstil', 'system', 'm²', 'prof.tekstil', 170, { dim: 'duk i samme størrelse', pricing: 'sum' }),
-  // Byggeregel X21 (Bjørn 6.12.2026): a door in a textile wall, leaf and header in 43TX with hinges and bolts. Sold as a
+  // Byggeregel X21: a door in a textile wall, leaf and header in 43TX with hinges and bolts. Sold as a
   // standard set up to 2540; a taller header is not standard and is priced by the cost engine from what it is built of
   one('8050', 'Tekstildør med overstykke', 'system', 'stk', 'prof.tekstil', 3200, {
     dim: 'dørblad 950 × 2090, til 2540',
@@ -255,7 +255,7 @@ const products: Product[] = [
   },
   one('8020', 'Foliedekor, dekal', 'system', 'm²', 'prof.folie', 520, { short: 'Dekal' }),
   one('8021', 'Foliedekor, helt veggfelt 960 × 2420 mm', 'system', 'm²', 'prof.folie', 520, { short: 'Print' }),
-  // Print on a counter of Disker og podier: its own article, the sizes cut on the line (Bjørn 13.11.2026, K20)
+  // Print on a counter of Disker og podier: its own article, the sizes cut on the line (K20)
   one('8023', 'Foliedekor, diskfelt', 'system', 'm²', 'prof.folie', 520, { dim: 'helt felt på disk, kuttet per plate og dør' }),
   one('8022', 'Tilpasning av trykkfil over flere plater', 'system', 'stk', 'prof.folie', 450, { dim: 'ett motiv, delt per plate' }),
   // Floor

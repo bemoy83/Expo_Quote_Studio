@@ -185,8 +185,10 @@ og flyttes inn i regelen når den bygges.
   «mot nabo» (Bjørn 28.11.2026). Print på øvre felt prises etter flaten (lysmålet), og printfila har det øvre feltets mål.
   *Bjørn 27.11.2026 og 28.11.2026 · `RECIPES.wall.raise.topRail`, `raisePlate`, `ITEM.plateSwap`, `Foil.upper` · kode `src/foga/plates.ts`, `src/cost/itemDefs.ts`, `src/domain/plateDecor.ts`, `src/domain/print.ts`, `src/domain/neighbour.ts`, `src/calc/lines/walls.ts` · test `src/calc/raisedWall.test.ts`, `src/domain/upperFelt.test.ts`, `src/domain/neighbour.test.ts`*
 - **V21 Trinn.** Der høyden skifter, står den høye delens stolpe skjøtt i stolpen under som ellers: en stolpe mellom to
-  høyder får stykket til den høyeste, og det trengs ikke noe ekstra.
-  *Bjørn 27.11.2026 · kode `src/domain/walls.ts` (`wallPosts`) · test `src/calc/raisedWall.test.ts`*
+  høyder får stykket til den høyeste, og det trengs ikke noe ekstra. Ett felt kan få sin egen høyde (Bjørn 7.12.2026):
+  veggen deles da i vegger på linje rundt feltet som deler stolpene, og feltet går sammen med en vegg ved siden av som
+  har samme høyde og farge, så felt i samme høyde er én vegg.
+  *Bjørn 27.11.2026 og 7.12.2026 · kode `src/domain/walls.ts` (`wallPosts`) · test `src/calc/raisedWall.test.ts`*
 - **V22 Forhøyning i tilbudet.** Egen linje per høyde, per løpemeter hevet vegg (6124, plassholder), priset av motoren
   av det som bygges: stolpeskjøtene (en stolpe mellom to høyder med den høyeste), toppskinne 292 og platen per øvre
   felt, montering per felt og kapp av skinne i en kort modul. Linjen er alltid utstillerens, også over arrangørens
@@ -1041,7 +1043,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   med Fin og 10 mm med Fri. Den beholder slagsiden og hengselenden og følger D7; kan den ikke stå der, stopper den på
   siste plass bakover langs draget. Den er den samme seksjonen etterpå, med sin egen dekor. Planen viser resultatet før slipp, og døren er fortsatt valgt etterpå. Roter gjør
   det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
-  *Bjørn 6.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/editor/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/editor/edits.ts`, `src/ui/editor/plan/pointer/opening.ts`, `src/ui/editor/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/editor/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`, `src/test/examples.test.ts`*
+  *Bjørn 6.12.2026, 8.12.2026, 12.12.2026 og 16.12.2026 (ramme på vegg inn i et innvendig hjørne står kort med 194-ens rekkevidde) · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/editor/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/editor/edits.ts`, `src/ui/editor/plan/pointer/opening.ts`, `src/ui/editor/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/editor/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`, `src/test/examples.test.ts`*
 
 - **X24 Løs opp.** Hvert koblingspunkt mellom tekstilvegger har én bryter, «Løs opp», i hjørnepillen (Bjørn 9.12.2026):
   et hjørne eller en T, frittstående, på systemvegg eller mellom dem. Koblet er standard, og motoren velger 92LTX eller
@@ -1188,7 +1190,7 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
 - **H2 Knekter i rad.** Hver hylle står på én knekt i hver av sine to stolper. Står to hyller i nabofelt på samme side og
   i samme høyde, deler de én 91FF (dobbel flens) i stolpen mellom seg; alle andre knekter er 91F (én flens). En rad på
   n hyller er n plater, 2 × 91F og (n − 1) × 91FF.
-  *Bjørn 8.11.2026 · `RECIPES.shelf.end`, `twin` · kode `src/domain/shelves/brackets.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/shelves.ts` · test `src/calc/shelves.test.ts`*
+  *Bjørn 8.11.2026 og 9.11.2026 · `RECIPES.shelf.end`, `twin` · kode `src/domain/shelves/brackets.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/shelves.ts` · test `src/calc/shelves.test.ts`*
 - **H3 Knekt.** 91F (873 043 22) og 91FF (873 044 22) kappes 290 mm og festes med én 600 inn i stolpens kanal. Plukkes
   som ferdig enhet, knekt med 600.
   *Bjørn 8.11.2026 · `RECIPES.shelf.bracket`, `coupling` · kode `src/calc/bom/engine.ts`, `src/foga/recipes.ts` · test `src/calc/shelves.test.ts`*

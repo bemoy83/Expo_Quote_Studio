@@ -1,4 +1,4 @@
-// Byggeregler S9, S10 (Bjørn 27.11.2026): ceiling wires on raised walls, by the foot plates' rule, instead of plates.
+// Byggeregler S9, S10: ceiling wires on raised walls, by the foot plates' rule, instead of plates.
 import { describe, expect, it } from 'vitest';
 import { paintWalls } from '../domain/edit';
 import { addRoom } from '../domain/rooms';
@@ -76,7 +76,7 @@ describe('S9 where the wires go', () => {
     expect(run(raise(tee, [id], 540)).foga.wallFeet ?? 0).toBe(0);
   });
 
-  it('every corner holds, raised or not (Bjørn 16.12.2026, as textile, X14); takdrager never do over 3 m', () => {
+  it('every corner holds, raised or not (as textile, X14); takdrager never do over 3 m', () => {
     // Back and left raised over 3 m: the corner holds each, a wire at each free end
     expect(wireLine(raise(corner, [back, left], 1040))!.qty).toBe(2);
     expect(run(raise(corner, [back, left], 1040)).foga.wires).toBe(2);

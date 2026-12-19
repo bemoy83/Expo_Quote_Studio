@@ -38,7 +38,7 @@ export function WallPicks({ p, head, more }: QuickCtx) {
         <BrickWall size={15} />
         Vegg
       </QBtn>
-      {/* Gjerde (V26, Bjørn 8.12.2026): its own button, as the longer spans only stand low */}
+      {/* Gjerde (V26): its own button, as the longer spans only stand low */}
       <QBtn
         on={fence}
         title="Gjerde · lavt systemgjerde med spenn opptil 2 m · dra langs linjene"

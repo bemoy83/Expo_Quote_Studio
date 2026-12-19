@@ -220,7 +220,7 @@ describe("the work order's wall drawings (Byggeregel H8)", () => {
   });
 });
 
-describe('rows (Byggeregel H2, Bjørn 9.11.2026)', () => {
+describe('rows (Byggeregel H2)', () => {
   // A row of three at 1300 in felts 1–3, and one at 900 in felt 4
   const rowOf = () => {
     let v = addShelfRow(row(), RULES, 'side-back', 1, 3, 1, 1.3).v;

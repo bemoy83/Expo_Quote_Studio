@@ -106,7 +106,7 @@ describe('the pen places a standard counter (K22)', () => {
   });
 });
 
-describe('Podie 50 × 50, a standard podie per height (K22, Bjørn 14.11.2026)', () => {
+describe('Podie 50 × 50, a standard podie per height (K22)', () => {
   const ctx = { rules: RULES, footprint: () => ({ w: 0.52, d: 0.52, h: 1.04 }), swings: () => false, isCounter: () => true };
   const base: Variant = { ...createVariant('A', { width: 5, depth: 3, type: 'row' }), walls: [] };
   const lineOf = (v: Variant) => linesOf(v).find((l) => l.group === 'disk.podier' || l.artnr === '6571');

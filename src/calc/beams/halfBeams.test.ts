@@ -1,4 +1,4 @@
-// Takdrager i hele og halve meter (Bjørn 15.11.2026, Byggeregel T18): never cut to 1460; a whole length and a 500 (cut
+// Takdrager i hele og halve meter (Byggeregel T18): never cut to 1460; a whole length and a 500 (cut
 // 460) joined with a standing 92 × 80, no post in that joint; the half metre last on the run (T2). Same lm price.
 import { describe, expect, it } from 'vitest';
 import type { InnerBeam, Point, Stand, Variant } from '../../domain/types';

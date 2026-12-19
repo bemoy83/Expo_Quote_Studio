@@ -1,4 +1,4 @@
-// Byggeregel N1 (Bjørn 28.11.2026): anything higher than the standard wall (a raised wall, a tall textile wall) closer
+// Byggeregel N1: anything higher than the standard wall (a raised wall, a tall textile wall) closer
 // than `rules.neighbour.distance` to a stand boundary shared with a neighbour, and parallel to it, needs the neighbour's
 // approval and a neutral side toward them. The approval is always needed, a neutral side does not take it away. Only
 // what the neighbour sees has to be neutral: white textile, a system wall or a plain painted plate in the organiser's
@@ -99,7 +99,7 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
   };
   // Byggeregel X18: a tall textile wall on foot plates the same way (one product)
   for (const t of freeTextiles(v)) twoFaced('textile', t.id, t.from, t.to, Math.round((t.height ?? wallHeight()) * 1000), (f) => t[f]?.fill === 'white');
-  // Byggeregel X21 (Bjørn 16.12.2026): a tall textile door too, its leaf and header both seen
+  // Byggeregel X21: a tall textile door too, its leaf and header both seen
   for (const t of v.textileDoors ?? []) {
     const white = (f: FaceKey) => (['leaf', 'header'] as const).every((p) => doorFaceOf(t, f, p)?.fill === 'white');
     twoFaced('textileDoor', t.id, t.from, t.to, Math.round(textileDoorHeight(t) * 1000), white);
@@ -108,7 +108,7 @@ export function neighbourNotes(v: Variant, rules: Rules): NeighbourNote[] {
 }
 
 /**
- * Byggeregel N1 (Bjørn 28.11.2026): face `s` of raised wall `wallId` looks toward a neighbour closer than the neighbour
+ * Byggeregel N1: face `s` of raised wall `wallId` looks toward a neighbour closer than the neighbour
  * distance. Print and decals are kept off its upper felts there; the wall must stand at least that far in to take them.
  */
 export function facesNeighbour(v: Variant, rules: Rules, wallId: string, s: 1 | -1): boolean {
@@ -121,7 +121,7 @@ export function facesNeighbour(v: Variant, rules: Rules, wallId: string, s: 1 | 
 }
 
 /**
- * Byggeregel N1 (Bjørn 28.11.2026): print never faces a neighbour closer than the neighbour distance. Every textile face
+ * Byggeregel N1: print never faces a neighbour closer than the neighbour distance. Every textile face
  * the neighbour sees there turns white, its motif kept for when it moves away; the upper felts' print and decals are
  * kept off by `foilBlocked` (decor.ts). With the faces turned white, or v itself when none was. A face with no textile
  * («ingen duk», X20) is left as it is (Bjørn 16.12.2026): white there would add textile, and with it a 194 at a door

@@ -246,7 +246,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   const cornerAt = cornerPosts(v, fullHeight(s));
   for (const p of cornerAt) for (const H of postPieces(p.H)) heights.set(H, (heights.get(H) ?? 0) + 1);
   const posts = [...heights].map(([H, qty]) => ({ qty, H }));
-  // Byggeregel X21, X14, S9 (Bjørn 16.12.2026): a door taller than the standard top has its header spanning free over
+  // Byggeregel X21, X14, S9: a door taller than the standard top has its header spanning free over
   // its jambs, hung in wire by the foot plate rule as a Flex door in a raised wall: a jamb coupled into a corner holds
   // it, its own 194s stand on foot plates and take a wire in their place
   const doors = doorBuilds(v, r, s, customer).map((d) => {

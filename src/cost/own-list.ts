@@ -31,13 +31,13 @@ const ROWS: Row[] = [
         Math.max(10, Math.round((130 * w * d) / 1e6 / 10) * 10),
       ]),
   ),
-  // Ceiling wire on a raised wall (Byggeregler S9, S10, Bjørn 27.11.2026): placeholders until the real price is in the
+  // Ceiling wire on a raised wall (Byggeregler S9, S10): placeholders until the real price is in the
   // kostgrunnlag
   ['VAIER-V', 'Vaieroppheng, V med to takpunkter', 'Beslag', 'stk', 300],
   ['OYEBOLT-M5', 'Øyebolt M5', 'Beslag', 'stk', 10],
-  // A tall textile frame's wire (Byggeregel X14, Bjørn 28.11.2026): placeholder
+  // A tall textile frame's wire (Byggeregel X14): placeholder
   ['OYEBOLT-GJENNOM', 'Gjennomgående øyebolt for 43TX', 'Beslag', 'stk', 15],
-  // The bolt through the textile door's header into its jamb (Byggeregel X21, Bjørn 6.12.2026): placeholder
+  // The bolt through the textile door's header into its jamb (Byggeregel X21): placeholder
   ['BOLT-M8-GJENNOM', 'Gjennomgående bolt M8', 'Beslag', 'stk', 5],
   // Textile with silicone edge, per m² incl. bleed. Blackback is the default for print (Bjørn 7.11.2026); Samba goes in
   // front of LED, which the app does not draw yet

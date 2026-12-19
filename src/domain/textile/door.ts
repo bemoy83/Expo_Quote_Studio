@@ -393,7 +393,7 @@ function putTextileDoor(
 const runHeight = (t: Pick<FreeTextile, 'height'>): Pick<TextileDoor, 'height'> => (t.height !== undefined ? { height: t.height } : {});
 
 /**
- * Byggeregel X21 (Bjørn 16.12.2026): the door section's own height, as any side: raised independently of the walls
+ * Byggeregel X21: the door section's own height, as any side: raised independently of the walls
  * beside it, never lower than the standard set (2540), at most the tallest textile (X14). Over the jambs' top the
  * header spans free and hangs in wire (X14), as a Flex door's header in a raised wall.
  */
@@ -533,7 +533,7 @@ export function turnFreeDoor(v: Variant, rules: Rules, id: string, quarters: num
 export const doorPoints = (d: Pick<DoorAt, 'door'>): [Point, Point] => [d.door.from, d.door.to];
 
 /**
- * Byggeregel X23 (Bjørn 6.12.2026): a door out from a free end of a textile wall into open floor, on its own 194 as the
+ * Byggeregel X23: a door out from a free end of a textile wall into open floor, on its own 194 as the
  * other jamb, on a foot plate. In line with the run, or turned off its end; nothing may stand in the door module or on
  * the post's point. The pen's target near q, as `end:<run>:<end>:<turn>`, and the opening.
  */
@@ -720,7 +720,7 @@ function doorGaps(v: DoorScene, rules: Pick<Rules, 'textile'>): Gap[] {
 const gapAt = (x: Gap, d: number): Point => pointOut(x.p, x.out, d);
 
 /**
- * Byggeregel X21 (Bjørn 6.12.2026): an open gap between two textile wall ends near q (within `within` of its line,
+ * Byggeregel X21: an open gap between two textile wall ends near q (within `within` of its line,
  * as a Flex door finds its module), in line or in a corner, so a door closes three walls drawn round a 1 × 1. The door
  * module is 1000 c/c between the drawn points; a gap longer than one module takes the door at the end nearest q and
  * fills the rest with textile wall. The pen's target, as `gap:<run>:<end>:<turn>:<side>`, and the opening; a run in

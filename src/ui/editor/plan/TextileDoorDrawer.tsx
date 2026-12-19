@@ -1,4 +1,4 @@
-// Drawer for a textile door (Byggeregel X21, Bjørn 16.12.2026): one drawer for the door and its header, laid out like
+// Drawer for a textile door (Byggeregel X21): one drawer for the door and its header, laid out like
 // the textile wall's (settings · the door seen straight on). Settings: the swing as on a Flex door (DoorSettings), the
 // textile on the side shown (the same Duk section as a textile wall), the side switch and Roter. The drawing shows the
 // jambs, the leaf on its hinges, the header and the door's own 194s on their foot plates; a click on the leaf or the

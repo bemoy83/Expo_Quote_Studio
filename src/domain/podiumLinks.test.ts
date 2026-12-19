@@ -109,7 +109,7 @@ describe('joints and links (K15)', () => {
   });
 });
 
-describe('a Disk drawn beside a counter becomes part of it (K15, K22, Bjørn 16.11.2026)', () => {
+describe('a Disk drawn beside a counter becomes part of it (K15, K22)', () => {
   const stand = (x: number) =>
     ({ kind: 'podium' as const, id: 'a', product: 'P', x, y: 2.5, rot: 0, sections: [{ ...sec(-500, 500, -250, 250), shelves: [750] }] }) as PlacedObject;
   const v = vOf(stand(1.5));

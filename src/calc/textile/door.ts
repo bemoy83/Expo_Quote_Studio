@@ -55,7 +55,7 @@ export interface TextileDoorBuild {
   /** Byggeregel X23: the door's own 194s as its jambs, where nothing is there to couple to: as tall as the wall, each on
    *  a foot plate 750 with its 795 in the centre channel (Bjørn 6.12.2026), mm. */
   own: { p: Point; H: number }[];
-  /** Byggeregel S9, X14 (Bjørn 16.12.2026): the jambs that hold the door sideways, as a support in the foot plate rule:
+  /** Byggeregel S9, X14: the jambs that hold the door sideways, as a support in the foot plate rule:
    *  a coupling into a corner (a textile wall's end at a right angle, or the 194 they share) or a Flex post. A jamb in
    *  line holds nothing sideways. `a` is the jamb at the door's `from`. */
   held: PerEnd<boolean>;

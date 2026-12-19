@@ -34,7 +34,7 @@ export interface Here {
   pricing: Grunnlag['pricing'];
   /** The catalog looked up by art.nr and wall colour. */
   idx: CatalogIndex;
-  /** Where furniture may stand: with the posts of takdrager standing free (Byggeregel K10, Bjørn 16.11.2026) and the foot
+  /** Where furniture may stand: with the posts of takdrager standing free (Byggeregel K10) and the foot
    *  plates furniture keeps off (F2), as the calc builds them with this grunnlag. */
   place: PlaceContext;
   /** What a variant's counters stand among with this grunnlag (calc/standsOn.ts). */

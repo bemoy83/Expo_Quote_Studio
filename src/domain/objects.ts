@@ -187,7 +187,7 @@ export function hits(box: Omit<Box, 'kind'>, others: Box[], gap = GAP): Box | nu
   return others.find((r) => a.x0 < r.x1 && a.x1 > r.x0 && a.y0 < r.y1 && a.y1 > r.y0) ?? null;
 }
 
-/** The grid a counter of Disker og podier stands on (Byggeregel K10, Bjørn 16.11.2026): its node lines on whole 5 cm. */
+/** The grid a counter of Disker og podier stands on (Byggeregel K10): its node lines on whole 5 cm. */
 export const NODE_GRID = 0.05;
 const r6n = (n: number) => Math.round(n * 1e6) / 1e6;
 
@@ -195,7 +195,7 @@ const r6n = (n: number) => Math.round(n * 1e6) / 1e6;
 export const COUNTER_SNAP = 0.1;
 
 /**
- * Where `o`, a counter of Disker og podier, stands near where it is (Byggeregel K10, Bjørn 16.11.2026): on each axis
+ * Where `o`, a counter of Disker og podier, stands near where it is (Byggeregel K10): on each axis
  * against the nearest wall, counter or stand edge within COUNTER_SNAP where it has room there, else with its node lines
  * on whole NODE_GRID (the outer face COUNTER_FACE out from the node line). Kept inside the stand. Other objects
  * as they are. Without `ctx`, the grid alone.

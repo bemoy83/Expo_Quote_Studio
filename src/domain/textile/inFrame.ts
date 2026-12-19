@@ -30,7 +30,7 @@ export const textileOffset = (rules: Rules) => rules.wall.post / 2 + rules.texti
 /** Height of a textile, metres: it stands on the floor, so this is also its top (X14). */
 export const textileHeight = (t: Pick<TextileWall, 'height'>): number => t.height ?? fullTextileHeight();
 
-/** A frame on a lav vegg follows its height (V23, Bjørn 7.12.2026): the wall's top, m; none on a standard or taller
+/** A frame on a lav vegg follows its height (V23): the wall's top, m; none on a standard or taller
  *  wall (the full frame, or taller over it, X14). */
 export const lowFrameHeight = (w: { top?: number } | undefined): number | undefined => (w && isLow(w) ? wallTop(w) / 1000 : undefined);
 const lowFrame = (w: { top?: number } | undefined) => {

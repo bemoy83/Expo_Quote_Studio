@@ -1,4 +1,4 @@
-// Byggeregel X2, X8, X9, X19 (Bjørn 29.11.2026): the rules never say two things. A changed side deduction or air on
+// Byggeregel X2, X8, X9, X19: the rules never say two things. A changed side deduction or air on
 // Kostgrunnlag › Regler changes every frame size downstream: frames at a post, the standard lengths, the 1 m foot rule.
 import { describe, expect, it } from 'vitest';
 import { production } from '../../calc/textile/production';

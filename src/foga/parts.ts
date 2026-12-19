@@ -90,13 +90,13 @@ export const FOGA_PARTS: readonly FogaPart[] = [
   part('CK80', '876 778 22', 'Koblingssett 80, skrue 90 mm og 505', 'accessory', 'fabric'),
   part('520', '876 520 22', 'Universalbrakett / hyllebrakett', 'accessory', 'fabric'),
   part('503', '876 503 95', 'Bevel nut M5', 'accessory'),
-  // Byggeregel X21 (Bjørn 6.12.2026): the textile door's hinges, and the bolts holding its header to the jambs
+  // Byggeregel X21: the textile door's hinges, and the bolts holding its header to the jambs
   part('400', '876 400 22', 'Hengsel for 40 mm profil, med skruer og bevel nuts', 'accessory', 'fabric'),
   part('505', '876 505 22', 'Mutter M8 for standard kanal, med fjærkule', 'accessory'),
   part('bolt-m8-tbd', '', 'Gjennomgående bolt M8 (art.nr avklares)', 'accessory', 'fabric'),
   // Byggeregel X19: where a standing 43TX lies over a 94 (gross frame) 520 cannot go on; no part chosen yet (Bjørn 29.11.2026)
   part('kobling-tbd', '', 'Kobling ramme mot stolpe (ikke bestemt)', 'accessory', 'fabric'),
-  // Byggeregel K24 (Bjørn 6.12.2026): 01 cut to 60 mm, holes Ø6 over the 43TX's channel and the counter rail's, a
+  // Byggeregel K24: 01 cut to 60 mm, holes Ø6 over the 43TX's channel and the counter rail's, a
   // screw M5 × 10 (no art.nr.) and a 503 in each, the 01 and the 503s in its cost; picked whole (RECIPES.textileFrame.counter.bridge)
   part('bru-disk', '', 'Bru 01, 60 mm, med 2 × skrue M5 × 10 og 2 × 503', 'accessory', 'fabric'),
   // Feet: threaded insert in the post + set screw as adjustable foot
@@ -109,7 +109,7 @@ export const FOGA_PARTS: readonly FogaPart[] = [
   // Wall plates: not Foga. Lacquered HDF, ordered per RAL
   { artnr: '', code: 'HDF', name: 'Lakkert HDF-plate 3 mm', kind: 'plate', system: 'other' },
   // Shelf board: not Foga, bought elsewhere (Bjørn 8.11.2026)
-  // Counter top and shelf: not Foga (Bjørn 11.11.2026, Byggeregel K5)
+  // Counter top and shelf: not Foga (Byggeregel K5)
   { artnr: '', code: 'FIBRAPLAST6', name: 'MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 mm', kind: 'plate', system: 'other' },
   { artnr: '', code: 'HYLLEPLATE', name: 'Hobbyplate melamin hvit 18 mm', kind: 'plate', system: 'other' },
 ];

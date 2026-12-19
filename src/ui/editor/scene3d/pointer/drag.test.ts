@@ -226,7 +226,7 @@ describe('a free-standing textile wall dragged in 3D, as in the plan (Bjørn 21.
   });
 });
 
-describe('a textile door chosen in 3D (Byggeregel X21, Bjørn 16.12.2026)', () => {
+describe('a textile door chosen in 3D (Byggeregel X21)', () => {
   it('its move grip stands at the top of the opening, under its height grip: a press on the height grip raises it', async () => {
     const { placeTextileDoor } = await import('../../../../domain/textile/door');
     const island = createVariant('A', { width: 10, depth: 8, type: 'island' });

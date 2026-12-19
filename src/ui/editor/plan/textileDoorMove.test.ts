@@ -1,4 +1,4 @@
-// Byggeregel X21 (Bjørn 6.12.2026): a textile door is moved with its grip, put where it is dragged as the pen puts it.
+// Byggeregel X21: a textile door is moved with its grip, put where it is dragged as the pen puts it.
 import { openingsOf } from '../../../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../../rules/rules';

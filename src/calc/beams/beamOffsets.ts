@@ -1,6 +1,6 @@
-// Mållinjer for fritt plasserte innvendige takdragere (Byggeregel T15, Bjørn 10.11.2026): from each end of a drawn beam
+// Mållinjer for fritt plasserte innvendige takdragere (Byggeregel T15): from each end of a drawn beam
 // off the 1 m grid, along the wall or beam it hangs on, to the nearest fixed point there (a post, or another hook), so the
-// montør can measure it out. A free end on a half metre along the beam (Byggeregel T8, Bjørn 15.11.2026) is measured
+// montør can measure it out. A free end on a half metre along the beam (Byggeregel T8) is measured
 // along the beam to the nearest wall or stand edge across it, as V12. The plan shows them on the beam being moved or
 // selected, the work order for every one.
 import { offGrid } from '../../domain/innerBeams';

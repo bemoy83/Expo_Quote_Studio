@@ -1,4 +1,4 @@
-// The pill on a textile wall, one for every textile wall whatever it stands on (Byggeregel X18, Bjørn 28.11.2026): its
+// The pill on a textile wall, one for every textile wall whatever it stands on (Byggeregel X18): its
 // position and visible size, the motif on the face seen, the standard lengths of a cut frame and how its ends are
 // dragged, «Fin» on standard lengths or «Fri» any length (X9). Only what the
 // mounting needs is added: on a wall the switch to the wall, Fyll ledig vegg, its corners, Hev veggen and Løsne from

@@ -1,4 +1,4 @@
-// Byggeregel V26 (Bjørn 8.12.2026): a fence never moves a takdrager's post. Where one stands in a fence's line (the beam
+// Byggeregel V26: a fence never moves a takdrager's post. Where one stands in a fence's line (the beam
 // frame along an open side runs over the fence on its own posts, 4 m apart), the fence's spans meet it: whole 2000
 // spans up to it with the rest last beside it, then whole spans on again from it. The beams are laid without the fence
 // (it carries none, domain/wallNeeds.ts), so the posts are known before the fence is laid.

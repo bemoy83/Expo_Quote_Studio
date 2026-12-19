@@ -1,4 +1,4 @@
-// Colour and print on the surfaces of a wall, in one place (Byggeregler V15 og V16, Bjørn 18.11.2026): every way of colouring goes through here,
+// Colour and print on the surfaces of a wall, in one place (Byggeregler V15 og V16): every way of colouring goes through here,
 // the drawer, the pill, the wall pen in the plan and Fyll, so they follow the same rules.
 //
 // - A surface is a plate (a felt), a door's header and its leaf (each with its own colour and print), a counter's plate (each light opening of a part, its sliding door one
@@ -166,7 +166,7 @@ export function paintAllDoors(v: Variant, ral: string, isDoor: (product: string)
   return { v: x, skipped: skip.size };
 }
 
-// ---- Counters of Disker og podier (Byggeregel K6, Bjørn 18.11.2026): the same rules on a counter's plates. The counter
+// ---- Counters of Disker og podier (Byggeregel K6): the same rules on a counter's plates. The counter
 // has a colour (`PlacedObject.ral`), and each light opening of a part may have its own (`SectionSide.ral`) and its own
 // print (`SectionSide.print`, K20), so each plate is a surface on its own, as on a wall.
 

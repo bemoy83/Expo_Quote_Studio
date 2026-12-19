@@ -116,7 +116,7 @@ export function Raise({
       {posts.map((p) => (
         <rect key={p.x} x={p.x - post / 2} y={-p.len} width={post} height={p.len} fill={ALU_POST} />
       ))}
-      {/* A ceiling wire (Byggeregel S9, Bjørn 27.11.2026): a circle with a cross, the hanefot's gathering point over the
+      {/* A ceiling wire (Byggeregel S9): a circle with a cross, the hanefot's gathering point over the
           eyebolt in the top rail */}
       {wires.map((p) => (
         <g key={`w${p.x}`} stroke={INK} strokeWidth={0.015} fill="none">

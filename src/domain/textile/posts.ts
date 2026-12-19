@@ -67,7 +67,7 @@ function seen(walls: readonly Wall[], t: Textile, f: 'a' | 'b'): boolean {
 }
 
 /**
- * Byggeregel X7, X23 (Bjørn 12.12.2026): two runs ending in a right angle share a seamless 92LTX where the outside of
+ * Byggeregel X7, X23: two runs ending in a right angle share a seamless 92LTX where the outside of
  * the corner is seen: each run has textile on its face turned away from the other, and that face is not against a
  * wall. A corner seen only from inside (frames in a system walls' inner corner, a frame running out from a frame on a
  * wall, faces without textile outside) gets a 194, and so do unequal heights (as tall as the lower one: it only links

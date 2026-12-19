@@ -1,7 +1,7 @@
 // A side of a counter of Disker og podier seen from outside (trinn 2): its posts, rails and parts, each split by the
 // shelves of its section into light openings (Byggeregler K16, K19), each a plate in the counter's colour, open to the
 // inside or a sliding door (K17), what is chosen toned; under it the parts' outer lengths and the whole, to the left the
-// shelves and their heights from the floor to the top of the rail, and the outer height (K12; never CC, Bjørn 15.11). A click on a part chooses the light opening under
+// shelves and their heights from the floor to the top of the rail, and the outer height (K12; never CC). A click on a part chooses the light opening under
 // the pointer (the part when it has no shelves), a click on what is chosen goes back to the whole side. On top of each
 // section a grip «75 cm» sets its height (K18), on each shelf rail a grip «Hylle 50 cm» moves the shelf (K19): both
 // snap to the 250 grid, show live and are set on release. Print (K20) shows its share of the motif in each window of

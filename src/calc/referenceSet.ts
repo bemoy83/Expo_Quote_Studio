@@ -36,7 +36,7 @@ export const REFERENCE_CASES: readonly ReferenceCase[] = [
     target: '10 230 kr, 3,03 t',
     variant: () => createVariant('A', { width: 7, depth: 4, type: 'corner', cornerSide: 'right' }),
   },
-  // Byggeregel X9 (Bjørn 27.11.2026): 3000 is no standard frame size; the catalog's 3 to 6 m on standard lengths, a
+  // Byggeregel X9: 3000 is no standard frame size; the catalog's 3 to 6 m on standard lengths, a
   // 6 m frame spliced (on two standard lengths, X9 16.12.2026), and 3000 to show what a cut frame costs
   ...[2.96, 3.96, 4.96].map((w) => textile(w)),
   textile(5.96, ' (skjøtt)'),

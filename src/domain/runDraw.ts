@@ -19,7 +19,7 @@ export const RUN_UNIT = 0.25;
 /** The fine step of the takdrager pen, m: inner takdragere are built in whole and half metres (Byggeregel T8). */
 export const BEAM_UNIT = 0.5;
 /** The fine step of the textile pen, m: with Fri a frame is cut to the length wanted, with Fin it snaps to a standard
- *  length (Byggeregel X9, Bjørn 29.11.2026). */
+ *  length (Byggeregel X9). */
 export const TEXTILE_UNIT = 0.01;
 
 /** The module a pen shows at q, and what a click there stores: the 1 m edge nearest, inside the stand; with Shift or

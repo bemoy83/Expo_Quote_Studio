@@ -89,7 +89,7 @@ export function organiserWallLines(c: CalcContext): CalcLine[] {
 export function lowLines(c: CalcContext): CalcLine[] {
   const posts = lowPostsIn(wallPosts(c.mods, c.beams.all.posts.values()));
   const all = c.mods.filter((m) => m.low !== undefined && !m.opening);
-  // Gjerde (V26, Bjørn 8.12.2026) is its own product, built as lav vegg: a line per height of each. A post they share is the
+  // Gjerde (V26) is its own product, built as lav vegg: a line per height of each. A post they share is the
   // fence's
   const fence = all.filter((m) => m.product === 'fence');
   const onFence = (p: WallPost) => fence.some((m) => samePoint(m.a, p.at) || samePoint(m.b, p.at));
@@ -125,7 +125,7 @@ function lowLine(c: CalcContext, id: string | undefined, low: readonly BuiltModu
 }
 
 /**
- * Raised walls (Byggeregler V18, V22, Bjørn 27.11.2026): one line per height, per metre of raised wall, priced by the cost
+ * Raised walls (Byggeregler V18, V22): one line per height, per metre of raised wall, priced by the cost
  * engine from what is built: the 94 joined onto the posts (a post between two heights counts with the higher), the 292
  * top rail and the plate of each upper felt, and putting the felt up and down. Always the exhibitor's, also over the
  * organiser's stand walls (B2).

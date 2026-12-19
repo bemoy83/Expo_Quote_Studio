@@ -148,7 +148,7 @@ export const row = (ends: [number, number], edges: number[]): number[] => chainP
  * The leader texts, left to right: one per item, from the middle of its top. A text that would run into the one
  * before it goes one line up (`u` metres per px, for the text widths).
  *
- * On a `raised` wall (Byggeregel V20, Bjørn 27.11.2026) each storey names its own: what reaches over the middle rail
+ * On a `raised` wall (Byggeregel V20) each storey names its own: what reaches over the middle rail
  * is named over the wall as before, what stays under it in a row of its own just under the rail, so no leader goes
  * across the middle rail into the other felt. That row stacks downward.
  */

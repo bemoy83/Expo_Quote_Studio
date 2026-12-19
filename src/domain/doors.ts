@@ -328,7 +328,7 @@ export function openingPose(stand: Stand, w: Wall, o: Opening, r: Rules): DoorPo
 }
 
 /** How deep the floor in front of a door must be free on the side it swings to, m: with the module's 1 m, 1 m²
- *  (Byggeregel D7, Bjørn 15.11.2026). */
+ *  (Byggeregel D7). */
 export const SWING_CLEAR = 1;
 
 /** A box on the floor, m. `door`: the module key of the door whose free floor it is, so that door skips its own. */

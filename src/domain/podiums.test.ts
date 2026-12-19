@@ -372,7 +372,7 @@ describe('påbygg (PR 3)', () => {
   });
 });
 
-describe('Disk in hand draws a disk built as 6560 (K22, Bjørn 16.11.2026)', () => {
+describe('Disk in hand draws a disk built as 6560 (K22)', () => {
   const disk = { product: 'P', stock: '6560' };
   const start = (turn = 0) => {
     const r = podiumAt(base, ctx, { ...disk, turn }, [3, 2]);
@@ -412,7 +412,7 @@ describe('Disk in hand draws a disk built as 6560 (K22, Bjørn 16.11.2026)', () 
   });
 });
 
-describe('node lines on whole 5 cm (K10, Bjørn 16.11.2026)', () => {
+describe('node lines on whole 5 cm (K10)', () => {
   const nodes = (o: PlacedObject) => {
     const b = objectBoxes(ctx, o);
     return [Math.min(...b.map((x) => x.x0)) + 0.01, Math.min(...b.map((x) => x.y0)) + 0.01].map((n) => Math.round(n * 1000));

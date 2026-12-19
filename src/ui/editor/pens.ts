@@ -22,7 +22,7 @@ export function rememberPick(picks: ToolPicks, b: Brush, products: readonly Prod
     const type = productWith(products, b.product)?.id;
     return type ? { ...picks, floor: { ...picks.floor, [type]: b.product } } : picks;
   }
-  // Fabric: the graphics and the textile pen's height (X14, X18: the pen remembers the last height, Bjørn 29.11.2026)
+  // Fabric: the graphics and the textile pen's height (X14, X18: the pen remembers the last height)
   // The Tekstildør pen shares the height (a door alone stands as high, X21); without one it leaves Fabric as it was
   if (b.kind === 'textileDoor') return b.height === undefined ? picks : { ...picks, fabric: { ...picks.fabric, height: String(b.height) } };
   if (b.kind === 'textile') {

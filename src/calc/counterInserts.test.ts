@@ -1,4 +1,4 @@
-// A counter over a foot plate stands on inserts 700 without set screw (Byggeregel K23, Bjørn 16.11.2026).
+// A counter over a foot plate stands on inserts 700 without set screw (Byggeregel K23).
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../domain/variant';
 import type { PlacedObject } from '../domain/types';

@@ -1,4 +1,4 @@
-// Kroker i 01 (Bjørn 10.11.2026, Byggeregel T9): enveis where beams hang from one side, toveis from both; picked whole,
+// Kroker i 01 (Byggeregel T9): enveis where beams hang from one side, toveis from both; picked whole,
 // no cost of their own.
 import { describe, expect, it } from 'vitest';
 import type { InnerBeam, Point, Stand, Variant } from '../../domain/types';

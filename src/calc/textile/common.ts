@@ -41,7 +41,7 @@ export function frameParts(
 
 /** Rail pieces with butt ends, two rails (top and bottom) each: every end at a 92LTX corner post is cut straight; the
  *  frame's own corners are mitred (Bjørn 8.11.2026), and so is every splice, so a standard length can be used in a
- *  spliced rail (Byggeregel X9, Bjørn 27.11.2026). */
+ *  spliced rail (Byggeregel X9). */
 export function buttEnds(railCuts: readonly number[], corner: PerEnd<boolean> = { from: false, to: false }): NonNullable<FrameParts['butt']> {
   const last = railCuts.length - 1;
   return railCuts.flatMap((len, j) => {

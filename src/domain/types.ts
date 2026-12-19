@@ -56,7 +56,7 @@ export interface InnerBeam {
 }
 
 /**
- * Bakrom, lager, møterom (Byggeregel R1, Bjørn 11.12.2026): walls of any profile (system walls, textile walls, stand
+ * Bakrom, lager, møterom (Byggeregel R1): walls of any profile (system walls, textile walls, stand
  * walls) round an area with a door or a curtain in one of them. The room is read from where the walls and the door
  * stand, every time (domain/areas.ts); stored is only that the area is a room and its name, found again by its door
  * (`door`: a Flex door's or a textile door's id) and the side of the door the room is on (`side`: 1 left of the door's
@@ -155,7 +155,7 @@ interface ObjectBase {
   /** A counter's plates (Byggeregel K6): a wall colour, RAL. Omitted = the counter as in stock, white 9010. */
   ral?: string;
   /** A counter on inserts 700 also where no foot plate is under it, so it stands as high as one over a plate
-   *  (Byggeregel K23, Bjørn 16.11.2026). */
+   *  (Byggeregel K23). */
   inserts?: true;
   /** A furniture set it was placed with (Møte, Lounge, Mingle; Bjørn 14.11.2026): the objects sharing this id move,
    *  turn and settle as one, and stay apart from each other's collisions (a chair may tuck under its table). Loosened
@@ -202,7 +202,7 @@ export type CounterLight = 'open' | 'door';
  *  is outside the counter; a side that becomes inner loses it (domain/podiumFaces.ts). */
 export interface SectionSide {
   lights?: (CounterLight | null)[];
-  /** A colour of its own on each light opening, from the floor (Byggeregel K6, Bjørn 18.11.2026): the plate, or both
+  /** A colour of its own on each light opening, from the floor (Byggeregel K6): the plate, or both
    *  leaves of the sliding door there. null or none: the counter's colour. */
   ral?: (string | null)[];
   /** Print on each light opening, from the floor (Byggeregel K20, Bjørn 18.11.2026: as on a wall): the motif, as a decal

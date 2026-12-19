@@ -27,7 +27,7 @@ export function buildFrame(c: BuildContext) {
     mesh.position.copy(at(p, H + len / 2000));
     add(mesh, { layer: 'walls' });
   }
-  // Ceiling wires (Byggeregel S9, Bjørn 27.11.2026): a V from the eyebolt on the post's top to two points in the ceiling,
+  // Ceiling wires (Byggeregel S9): a V from the eyebolt on the post's top to two points in the ceiling,
   // one on each side of the wall (the ceiling's height is not known: drawn 1.5 m up, 1 m out)
   for (const f of res.wires ?? []) {
     const top = H + (res.built.wallPosts.get(pointKey(f.at))?.raise ?? 0) / 1000;

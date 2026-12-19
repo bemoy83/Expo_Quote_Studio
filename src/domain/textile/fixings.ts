@@ -173,7 +173,7 @@ export interface FrameHold {
 }
 
 /**
- * Byggeregel X19, X8 (Bjørn 29.11.2026): one support rule along the whole frame, whatever it stands on. Each support is
+ * Byggeregel X19, X8: one support rule along the whole frame, whatever it stands on. Each support is
  * what is there: a post the frame reaches over (520, or the placeholder), a 92LTX corner, else a foot plate. A foot plate
  * goes only past the wall's end, clear of the end post's adjustable foot (F2): against the wall it would stand on it. A
  * part past the end stands as a free end out from its outermost post does (S4, X8: up to 1 m by itself, then feet by
@@ -224,7 +224,7 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
 }
 
 /** Byggeregler X8, X19: the supports a frame `len` m long needs, on a wall as on foot plates (one support rule): one
- *  guard against toppling under a metre (960 counts as one, X9; Bjørn 29.11.2026), else `min`. */
+ *  guard against toppling under a metre (960 counts as one, X9), else `min`. */
 export function supportsNeeded(rules: Rules, len: number): number {
   const f = textileFrameOf(rules.textile.inFrame).feet.support;
   return len * 1000 < minLength(f) - EPS ? 1 : RECIPES.textileFrame.wall.fixing.support.min;

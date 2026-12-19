@@ -1,4 +1,4 @@
-// Raised wall (Byggeregler V18, V19, Bjørn 27.11.2026): a wall is raised by joining a 94 in stock length onto each of its
+// Raised wall (Byggeregler V18, V19): a wall is raised by joining a 94 in stock length onto each of its
 // posts, the old top rail 92 becoming the middle rail and a 292 the new top rail. The height is chosen per wall; the walls
 // against a raised one keep their own. A room's side is a wall like any other (Bjørn 28.11.2026: «en vegg er en vegg»):
 // it keeps its own height, as every wall does (R1: the room is only read from its walls). The engine builds per module
@@ -84,7 +84,7 @@ export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant
 }
 
 /**
- * A step in one wall (Byggeregel V21, V23, Bjørn 7.12.2026): felt `module` of the wall at its own height. The wall is
+ * A step in one wall (Byggeregel V21, V23): felt `module` of the wall at its own height. The wall is
  * parted into walls in line round the felt, sharing their posts (the higher wall's post wins, V21); the felt then joins a
  * wall in line beside it that already has that height (and colour), so a run of felts at one height is one wall.
  * Everything on the wall keeps its place (replaceWalls).

@@ -107,7 +107,7 @@ describe('Byggeregel R1, X22: rom av tekstilvegger', () => {
 
 describe('Byggeregel R1–R4: rom av systemvegger', () => {
   const island = createVariant('A', { width: 8, depth: 6, type: 'island' });
-  it('closed walls without a door are only walls (R1, Bjørn 11.12.2026)', () => {
+  it('closed walls without a door are only walls (R1)', () => {
     const v = addRoom(island, { x: 1, y: 1, w: 3, d: 2 })!;
     expect(v.walls).toHaveLength(4);
     expect(v.rooms).toEqual([]);

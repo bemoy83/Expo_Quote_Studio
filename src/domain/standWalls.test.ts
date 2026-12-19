@@ -37,7 +37,7 @@ describe('stand walls and inner walls', () => {
     expect(at(moveWall(v, id, -1, 1, RULES))).toMatchObject({ from: [2, 1], to: [4, 1] });
     // Not past the stand's edge
     expect(moveWall(v, id, 0, 4, RULES)).toBe(v);
-    // A second inner wall at its end, the two standing free: they move as one corner (Byggeregel M2, Bjørn 20.11.2026)
+    // A second inner wall at its end, the two standing free: they move as one corner (Byggeregel M2)
     const free = paintWalls(v, [3, 2], [3, 3]);
     const leg = (x: Variant) => x.walls.find((w) => w.from[0] === w.to[0] && !w.id.startsWith('side'))!;
     expect(at(moveWall(free, id, 0, 1, RULES))).toMatchObject({ from: [2, 2], to: [4, 2] });

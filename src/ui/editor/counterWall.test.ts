@@ -1,4 +1,4 @@
-// A counter of Disker og podier against a stand wall (Byggeregel K10, Bjørn 16.11.2026): it lies flush against the
+// A counter of Disker og podier against a stand wall (Byggeregel K10): it lies flush against the
 // wall, never into it.
 import { describe, expect, it } from 'vitest';
 import { blockers, conflicts, moveObject, objectBoxes } from '../../domain/objects';

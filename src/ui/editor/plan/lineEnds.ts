@@ -34,7 +34,7 @@ export interface LineEnds {
   hint: string;
 }
 
-/** How a textile wall's end steps (Byggeregel X9, Bjørn 29.11.2026). */
+/** How a textile wall's end steps (Byggeregel X9). */
 const TEXTILE_STEPS = 'hele meter, Shift eller Fin standardlengder, Alt eller Fri fri lengde';
 
 const both = (): End[] => ['from', 'to'];

@@ -1,4 +1,4 @@
-// Ceiling wires on raised walls (Byggeregler S9, S10, Bjørn 27.11.2026, 28.11.2026). A raised wall is held at the top
+// Ceiling wires on raised walls (Byggeregler S9, S10, 28.11.2026). A raised wall is held at the top
 // by a V of wire from its top rail to two points in the hall's ceiling, across the wall. Every support holds a wall
 // sideways up to a height: a foot plate the wall's own height, a corner or T the lower of the two walls, a takdrager
 // across it the top of the wall. A raise up to `rules.wall.raise.wireAbove` (3080: 3040 and 3080 count as 3 m) stands

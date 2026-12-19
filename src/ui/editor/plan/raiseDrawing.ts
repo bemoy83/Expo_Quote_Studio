@@ -1,6 +1,6 @@
 // A raised wall seen straight on (Byggeregler V18, V21, S9): each raised felt and part over its module, the 94 joined
 // onto its posts (a post between two heights with the higher) and the ceiling wires on the posts that have one; and the
-// foot plates under a wall that stands free (S2, Bjørn 28.11.2026). Shared by the wall drawer and the work order, so
+// foot plates under a wall that stands free (S2). Shared by the wall drawer and the work order, so
 // both draw the same, read from what the calc built (Bjørn 28.11.2026), never worked out again.
 import type { ModuleSection } from '../../../calc/built';
 import type { CalcResult } from '../../../calc/calc';

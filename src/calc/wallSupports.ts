@@ -69,7 +69,7 @@ export function wallRuns(mods: readonly BuiltModule[]): Run[] {
 const underBeam = (beams: BeamLayout) => (p: Point) => beams.posts.has(pointKey(p)) || beams.segments.some((s) => onSegment(s, p));
 
 /**
- * How much a corner or T must weigh to hold a wall (Byggeregel S5, Bjørn 17.12.2026): as much as the foot plate it
+ * How much a corner or T must weigh to hold a wall (Byggeregel S5): as much as the foot plate it
  * stands in for. The plate reaches `arm` (m, half its length across the wall) out on each side of the wall's centre,
  * and the wall it carries tips about that edge: its weight × `arm`. `share`: the metres of wall one support carries, at
  * an end of the stretch half the longest gap between plates (S3). Wall weight is taken as height × length, the same
@@ -90,11 +90,11 @@ const heightOf = (m: BuiltModule) => modulePost(m) + (m.raise?.len ?? 0);
  * What holds a wall run at each of its posts: another system wall meeting it there (corner, T or cross), or a takdrager
  * resting on it. Shared by the foot plates and the støttedrager (calc/beams/supportBeams.ts).
  *
- * A wall meeting it holds it only if it keeps it from tipping both ways (Byggeregel S5, Bjørn 17.12.2026). Each wall
+ * A wall meeting it holds it only if it keeps it from tipping both ways (Byggeregel S5). Each wall
  * going out from the post (a leg) is a foot toward its own side, as long as the foot plate's `arm`. Toward the other
  * side only the legs' weight holds it back: the sum over their modules of height × length × distance from the post
  * must be at least the held wall's height × `share` × `arm` (`share` no longer than the held wall reaches out from the post). A leg whose far end is held by another wall or a takdrager
- * holds both ways. `weigh` null: every corner and T holds (the ceiling wires, S9, Bjørn 16.12.2026).
+ * holds both ways. `weigh` null: every corner and T holds (the ceiling wires, S9).
  */
 export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout, weigh: Counterweight | null = WALL_COUNTERWEIGHT): (run: Run, p: Point) => boolean {
   const runs = wallRuns(mods);

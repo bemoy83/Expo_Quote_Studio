@@ -1,4 +1,4 @@
-// Mål til vegger utenfor hele meter (Byggeregel V12, Bjørn 14.11.2026): a wall off the metre lines (V9) is measured out on
+// Mål til vegger utenfor hele meter (Byggeregel V12): a wall off the metre lines (V9) is measured out on
 // the work order from the nearest wall or stand edge parallel to what is measured, only where it is not a whole metre:
 // the wall's line once, and each end that is off the metre.
 import { onMetreLine, onSpan, type Module } from './grid';

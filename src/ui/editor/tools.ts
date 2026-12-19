@@ -45,7 +45,7 @@ export type Brush =
  * Openings and inner beams belong to Flex (`wall`), textile walls and textile doors to Fabric, print and decals to
  * Profilering (Bjørn 6.12.2026: Fabric its own tool, without print and decal). Shelves have their own tool, Hyller (Bjørn 9.11.2026:
  * not under Møbel), where later wall fittings (heng) join them. Counters and podiums have theirs, Disker og podier,
- * after Hyller (Bjørn 13.11.2026; it took over Disker, the standard counters are its presets, K22). */
+ * after Hyller (it took over Disker, the standard counters are its presets, K22). */
 export type PenTool = 'wall' | 'floor' | 'fabric' | 'profile' | 'fitting' | 'podium' | 'object';
 export type DockTool = 'select' | PenTool | 'erase';
 

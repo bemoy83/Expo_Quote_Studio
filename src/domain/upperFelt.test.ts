@@ -1,4 +1,4 @@
-// Byggeregel V20 (Bjørn 27.11.2026): a raised plate's upper felt is a plate of its own in the decor register
+// Byggeregel V20: a raised plate's upper felt is a plate of its own in the decor register
 // (`wallId@a-b/upper`). Without its own colour it has the wall's, also when the felt below has its own; the bucket and Fyll
 // colour it with the wall; lowering the wall to 2540 drops it, raising again does not bring it back (undo does).
 import { describe, expect, it } from 'vitest';

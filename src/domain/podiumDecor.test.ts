@@ -72,7 +72,7 @@ describe('print (K20)', () => {
   });
 });
 
-describe("print the wall's way (K20, Bjørn 18.11.2026)", () => {
+describe("print the wall's way (K20)", () => {
   const keys = front(two).map(partKey);
   it('the brush lays the whole motif on each plate it prints, not one picture over neighbours', () => {
     let v = printCounterPlate(vOf(two), 'a', keys[0], 0, 'm1');
