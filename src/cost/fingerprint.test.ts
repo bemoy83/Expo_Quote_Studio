@@ -1,3 +1,4 @@
+import { RULES } from '../rules/rules';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_BASIS, parseBasis } from './basis';
 import { fingerprint } from './fingerprint';
@@ -27,15 +28,15 @@ describe('fingerprint', () => {
   });
 
   it('the calc code changes with any number the calc runs on, own or example', () => {
-    expect(pricingFrom(EXAMPLE_BASIS).code).toBe(DEFAULT_PRICING.code);
+    expect(pricingFrom(EXAMPLE_BASIS, RULES).code).toBe(DEFAULT_PRICING.code);
     const file = (parametere: unknown) => JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-11 A', dato: '2026-11-07', parametere });
     const a = parseBasis(file({ indirect: P.indirect }));
     const b = parseBasis(file({ indirect: 0.2 }));
     if (!a.ok || !b.ok) throw new Error('parse');
     // Same name, other numbers: other code
-    expect(pricingFrom(a.basis).code).not.toBe(pricingFrom(b.basis).code);
+    expect(pricingFrom(a.basis, RULES).code).not.toBe(pricingFrom(b.basis, RULES).code);
     // An example number changed in the app (here a param the file leaves out) changes it too
     const moved = { ...a.basis, params: { ...a.basis.params, boughtWaste: 0.07 } };
-    expect(pricingFrom(moved).code).not.toBe(pricingFrom(a.basis).code);
+    expect(pricingFrom(moved, RULES).code).not.toBe(pricingFrom(a.basis, RULES).code);
   });
 });

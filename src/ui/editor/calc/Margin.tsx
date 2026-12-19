@@ -39,12 +39,12 @@ export function Margin({ res }: { res: CalcResult }) {
 
 /** Everything internal, folded: kostgrunnlag, cost with the order cost, indirect cost, per m² and hours. Closed each time. */
 export function Internal({ res }: { res: CalcResult }) {
-  const { costBasis, pricing } = useGrunnlag();
+  const { costBasis, pricing, rules } = useGrunnlag();
   const m = margins(res.margin.cost, res.margin.sum, costBasis.params);
   const order = res.margin.order.reduce((a, o) => a + o.cost, 0);
   const t = res.keyFigures.time;
   const example = costBasis.version === 'eksempel';
-  const left = placeholders(basisFields(costBasis)).total;
+  const left = placeholders(basisFields(costBasis, rules)).total;
   return (
     <details className="calc-internal">
       <summary>Internt</summary>

@@ -1,4 +1,5 @@
 // The grunnlag store (ui/grunnlag.ts) and the calc cache kept per grunnlag (ui/calcCache.ts).
+import { RULES } from '../rules/rules';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EXAMPLE_BASIS } from '../cost/basis';
 import { basisFields, withValues } from '../cost/fields';
@@ -7,7 +8,7 @@ import { calcOf } from './calcCache';
 import { DEFAULT_IN_FRAME, current, setCostBasis, setInFrame, subscribe } from './grunnlag';
 
 const RAISED = (() => {
-  const f = basisFields(EXAMPLE_BASIS).find((x) => x.path === 'parametere.labour.baseRate')!;
+  const f = basisFields(EXAMPLE_BASIS, RULES).find((x) => x.path === 'parametere.labour.baseRate')!;
   const r = withValues(EXAMPLE_BASIS, [{ field: f, value: f.value * 1.2 }], { version: 'test', date: EXAMPLE_BASIS.date });
   if (!r.ok) throw new Error(r.error);
   return r.basis;

@@ -1,5 +1,6 @@
 // The app in a DOM (vitest project «ui»): it draws, opens a sketch file, saves one, and warns when what is stored in
 // this browser cannot be read (PR 1).
+import { RULES } from '../rules/rules';
 import { VERSION } from '../persistence/file';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -32,7 +33,7 @@ describe('App', () => {
     const { container } = render(<App />);
     const dg = () => container.querySelector('.calc .dg')!.textContent;
     const before = dg();
-    const f = basisFields(EXAMPLE_BASIS).find((x) => x.path === 'parametere.labour.baseRate')!;
+    const f = basisFields(EXAMPLE_BASIS, RULES).find((x) => x.path === 'parametere.labour.baseRate')!;
     const r = withValues(EXAMPLE_BASIS, [{ field: f, value: f.value * 1.5 }], { version: 'test', date: EXAMPLE_BASIS.date });
     if (!r.ok) throw new Error(r.error);
     act(() => {

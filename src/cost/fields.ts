@@ -3,10 +3,12 @@
 // go through `put`, then the file is read again, so an edit takes the same road as a loaded file. A test checks that
 // every parameter the engine has is listed here: a number that is not on the page does not exist. docs/kostmodell.md.
 import { FOGA_PARTS, type PartKind } from '../foga/parts';
-import { ITEM_DEFS } from './itemDefs';
+import { itemDefs } from './itemDefs';
+import type { Rules } from '../rules/rules';
 import { HANDLING_STEPS, type HandlingStep } from './time';
 import {
   EXAMPLE_BASIS,
+  forItems,
   listRowPath,
   parseBasis,
   serializeBasis,
@@ -305,8 +307,11 @@ const PARAMS: Readonly<Record<string, ParamDef>> = {
 
 const isExampleList = (l: SupplierList) => l === EXAMPLE_LIST || l === EXAMPLE_OWN_LIST;
 
-/** Every number in the kostgrunnlag, in the order the page shows them. */
-export function basisFields(b: CostBasis): Field[] {
+/** Every number in the kostgrunnlag, in the order the page shows them, for the price items of the rules `rules`: a recipe
+ *  the kostgrunnlag lacks for one of them shows as the example (`forItems`). */
+export function basisFields(basis: CostBasis, rules: Rules): Field[] {
+  const defs = itemDefs(rules);
+  const b = forItems(basis, defs);
   const out: Field[] = [];
   const add = (path: string, f: Omit<Field, 'path' | 'own' | 'status' | 'source' | 'date' | 'owner'>, own = !fromExample(b, path)) => {
     const ex = exampleNote(path);
@@ -395,7 +400,7 @@ export function basisFields(b: CostBasis): Field[] {
       rule: 4,
       put: (file, x) => setAt((file.parametere ??= {}) as Obj, ['labourIndex'], { ...p.labourIndex, [y]: x }),
     });
-  for (const d of ITEM_DEFS) {
+  for (const d of defs) {
     const t = b.times[d.id] ?? {};
     for (const s of HANDLING_STEPS) {
       if (t[s] === undefined) continue;
@@ -478,7 +483,7 @@ export function basisFields(b: CostBasis): Field[] {
     }
 
   // Oppskrifter: the quantity of each part in each price item
-  for (const d of ITEM_DEFS) {
+  for (const d of defs) {
     const r = b.recipes[d.id];
     if (!r) continue;
     const own = !fromExample(b, `oppskrifter.${d.id}`);
