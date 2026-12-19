@@ -446,7 +446,9 @@ og kalkyle med 6560, som er et ferdig oppsett i det (K22).
   takdrager, rom, møbel, fliser, engangsteppe, tekstilpensel, motiv og dra inn fra Profilering, og trykk, hold og
   slipp eller Esc for dør, dekal og møbel med hjelpesteget `hold`) og sammenligner skissen som lagres, skuffen som
   åpnes, hva som er valgt (`data-selection` på planen), markøren, pennen i docken og hvor det siste møbelet står etter hvert steg. Kjøres for hånd når pekerhåndteringen i
-  `plan/pointer/` endres:
+  `plan/pointer/` endres. Steg som skal endre skissen (`CHANGES`) og steg som ikke skal (`SAME`), sjekkes i hver kjøring:
+  gjør et steg ikke lenger det navnet sier (et verktøy har fått nytt navn eller er flyttet), feiler `run`. CI kjører
+  `run` på hvert push (jobben `replay`, uten å holde igjen publiseringen), så skriptet ikke kan bli stående i stykker:
 
   ```sh
   node scripts/pointer-replay.mjs run ../eqs-main/dist shots/ptr-main.json
