@@ -76,7 +76,7 @@ export function mitredProfile(name: ProfileName, len: number, mitre: PerEnd<bool
 }
 
 /** End cap 876 900 92 under (and, turned over, on top of) a 92LTX, in the same coordinates as OUTLINES['92LTX'], mm:
- *  one 7 mm plate over the post's footprint (Bjørn 6.11.2026: the layers in the STL are only how it was drawn). */
+ *  one 7 mm plate over the post's footprint (docs/foga-system.md: the layers in the STL are only how it was drawn). */
 export const CAP_92LTX = [
   [0, 0],
   [39.8, 0],

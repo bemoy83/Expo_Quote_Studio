@@ -1,4 +1,4 @@
-// Byggeregler S9, S10 (Bjørn 27.11.2026): ceiling wires on raised walls, by the foot plates' rule, instead of plates.
+// Byggeregler S9, S10: ceiling wires on raised walls, by the foot plates' rule, instead of plates.
 import { describe, expect, it } from 'vitest';
 import { paintWalls } from '../domain/edit';
 import { addRoom } from '../domain/rooms';
@@ -38,7 +38,7 @@ describe('S9 where the wires go', () => {
 
   it('with takdrager only a wall over 3 m, 3080 counting as 3 m', () => {
     expect(wireLine(raise(corner, [back], 540))).toBeUndefined();
-    // Over 3 m the corner with the left wall holds it, raised or not (Bjørn 16.12.2026): a wire where the foot plate
+    // Over 3 m the corner with the left wall holds it, raised or not (S9): a wire where the foot plate
     // rule puts a plate, at the free end
     expect(wireLine(raise(corner, [back], 1040))!.qty).toBe(1);
   });
@@ -59,7 +59,7 @@ describe('S9 where the wires go', () => {
     const right = room.walls.find((w) => w.from[0] === 2 && w.to[0] === 2)!.id;
     const up = (len: number) => raise(room, [right], len);
     expect(wireLine(up(540))).toBeUndefined();
-    // Over 3 m too: held by the T and the corner, raised or not (Bjørn 16.12.2026), it needs no plate, so no wire
+    // Over 3 m too: held by the T and the corner, raised or not (S9), it needs no plate, so no wire
     expect(wireLine(up(1040))).toBeUndefined();
     // A row stand: the takdrager hold the side walls, the side walls hold the back wall in the corners
     const row = createVariant('A', { width: 6, depth: 4, type: 'row' });
@@ -76,7 +76,7 @@ describe('S9 where the wires go', () => {
     expect(run(raise(tee, [id], 540)).foga.wallFeet ?? 0).toBe(0);
   });
 
-  it('every corner holds, raised or not (Bjørn 16.12.2026, as textile, X14); takdrager never do over 3 m', () => {
+  it('every corner holds, raised or not (as textile, X14); takdrager never do over 3 m', () => {
     // Back and left raised over 3 m: the corner holds each, a wire at each free end
     expect(wireLine(raise(corner, [back, left], 1040))!.qty).toBe(2);
     expect(run(raise(corner, [back, left], 1040)).foga.wires).toBe(2);

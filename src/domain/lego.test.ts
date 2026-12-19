@@ -139,7 +139,7 @@ describe('Eksempel 2: rommets sider dras med grepene, ikke bare dørsiden', () =
     ).toEqual([[0, 3]]);
     noOverlaps(n);
   });
-  it('grown, it shortens again: the wall beside the door shrinks, and goes when the side is back at the door (Bjørn 12.12.2026)', () => {
+  it('grown, it shortens again: the wall beside the door shrinks, and goes when the side is back at the door (R5)', () => {
     const grown = moveRoomSides(room, RULES, 'r1', [{ side: side('2,1|0,1'), k: 1 }])!;
     expect(outline(grown)).toEqual([
       [0, 0],
@@ -173,7 +173,7 @@ describe('Eksempel 2: rommets sider dras med grepene, ikke bare dørsiden', () =
     ).toEqual([[0, 3]]);
     noOverlaps(back);
   });
-  it('grown, the corner grip of the walls takes it back too: the wall beside the door goes (Bjørn 12.12.2026)', () => {
+  it('grown, the corner grip of the walls takes it back too: the wall beside the door goes (R5)', () => {
     const grown = moveRoomSides(room, RULES, 'r1', [{ side: side('2,1|0,1'), k: 1 }])!;
     const bottom = freeTextiles(grown).find((t) => t.from[1] === 2 && t.to[1] === 2)!;
     const c = cornerGrips(grown, groupOf(grown, { kind: 'textile', id: bottom.id })).find((g) => String(g.at) === '2,2')!;
@@ -323,7 +323,7 @@ describe('Eksempel 3: rom flyttet ut av hjørnet og tilbake', () => {
       noOverlaps(back);
     });
   }
-  it('moved out with the 194 marks of the T it stood in: its corners are the engine’s again, a 92LTX outside (Bjørn 13.12.2026)', () => {
+  it('moved out with the 194 marks of the T it stood in: its corners are the engine’s again, a 92LTX outside (X7, X23)', () => {
     // The left wall split by the room's side in a T, as the pen leaves it: each piece marked for the 194 there
     const marked: Variant = {
       ...corner,
@@ -373,7 +373,7 @@ describe('Eksempel 3: rom flyttet ut av hjørnet og tilbake', () => {
   });
 });
 
-describe('Flex likt: det samme rommet av systemvegger med en Flex-dør gjør det samme (Bjørn 12.12.2026)', () => {
+describe('Flex likt: det samme rommet av systemvegger med en Flex-dør gjør det samme (R5)', () => {
   // The 2 × 1 room of Eksempel 2, its walls system walls, the back and left walls running on past it
   const base: Variant = { ...island, walls: [...island.walls, { id: 'top', from: [0, 0], to: [4, 0] }, { id: 'lft', from: [0, 0], to: [0, 3] }] };
   const room = addRoom(base, { x: 0, y: 0, w: 2, d: 1 }, { side: RECT_SIDE.right, product: DOOR })!;
@@ -431,7 +431,7 @@ describe('Flex likt: det samme rommet av systemvegger med en Flex-dør gjør det
   });
 });
 
-describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 13.12.2026)', () => {
+describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (X21, X23)', () => {
   // Corner stand 4 × 3 with frames along both stand walls, and a textile wall out from the left wall at 1 m
   const start = (): Variant => {
     const v = withOnWall(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), [
@@ -475,7 +475,7 @@ describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 
     expect([...textilePosts(out).values()].find((p) => p.forced === 'door' && p.ends === 2)?.p).toEqual([1.5, 0.04]);
     // On a Flex post the frame covers, in whole metres, the same
     expect(textileDoorFloor(v, RULES, { x: 1.05, y: 0.45 })?.id).toBe('floor:1:0:v');
-    // Without a frame on the wall the door stands its own 194 against the wall, 40 mm out (Bjørn 13.12.2026)
+    // Without a frame on the wall the door stands its own 194 against the wall, 40 mm out (X23)
     const bare = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
     const own = placeTextileDoor(bare, RULES, textileDoorFloor(bare, RULES, { x: 1.5, y: 0.45 }, 'standard')!.id, [1.5, 0.45], 'standard');
     if ('error' in own) throw new Error(own.error.kode);
@@ -485,7 +485,7 @@ describe('Dør mot midten av en ramme på systemvegg: en T, som en vegg (Bjørn 
   });
 });
 
-describe('Bakrom flyttet ut langs bakveggen (Bjørn 15.12.2026)', () => {
+describe('Bakrom flyttet ut langs bakveggen (R4, R8)', () => {
   it('the door built 40 mm back from the wall takes the corner at the arm’s far end with it: one post there, not two', () => {
     let v = withOnWall(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), [
       { id: 'b', wallId: 'side-back', from: 0, width: 4 },

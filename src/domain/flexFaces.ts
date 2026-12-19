@@ -1,5 +1,5 @@
 // A Flex face: a straight stretch of the outside of something built in Flex, that a 43TX frame can be mounted on
-// (Byggeregler X1, X13, X19; Bjørn 5.12.2026: a wall and a counter are the same building system, so the rules for a
+// (Byggeregler X1, X13, X19, K24: a wall and a counter are the same building system, so the rules for a
 // frame on them are the same, apart from where they really differ). A system wall gives one on each side; what is
 // mounted on a wall's face is read from where the frame's run stands, never stored; on a counter's, the frame also
 // holds the counter (K24, Textile.counter). A counter of Disker og podier gives one

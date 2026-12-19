@@ -1,4 +1,4 @@
-// The release in 3D (Bjørn 9.11.2026): a click selects what was pressed, a drag never counts as a click, so moving a
+// The release in 3D (docs/pille-og-skuff.md, Klikkregler): a click selects what was pressed, a drag never counts as a click, so moving a
 // shelf, a frame or a decal leaves the selection (and the drawer) as it was.
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
@@ -113,7 +113,7 @@ describe('Disker og podier in 3D (K18)', () => {
     fine: false,
     free: false,
   } as unknown as PointerProps;
-  it('pressed on its top it moves, as anywhere on it (Bjørn 29.11.2026: grips only on what is chosen)', () => {
+  it('pressed on its top it moves, as anywhere on it (grips only on what is chosen)', () => {
     const h = { onFloor: () => ({ x: 3, y: 1.5 }) } as unknown as SceneHits;
     expect(startDrag(P, h, hit(0.52), {} as PointerEvent).kind).toBe('object');
     expect(hoverCursor(pv, hit(0.52))).toBe('move');
@@ -138,7 +138,7 @@ describe('Disker og podier in 3D (K18)', () => {
   });
 });
 
-describe('grips in 3D (Bjørn 15.11.2026)', () => {
+describe('grips in 3D', () => {
   // A free inner wall chosen: its end grips at the top of the wall; dragging one stores what the plan's grip stores
   const free = paintWalls(createVariant('A', { width: 6, depth: 4, type: 'row' }), [3, 1], [3, 3]);
   const id = free.walls.find((w) => !w.id.startsWith('side'))!.id;
@@ -200,7 +200,7 @@ describe('takdrager in 3D (Byggeregel T8)', () => {
   });
 });
 
-describe('a free-standing textile wall dragged in 3D, as in the plan (Bjørn 21.11.2026)', () => {
+describe('a free-standing textile wall dragged in 3D, as in the plan (M2)', () => {
   const r = addFreeTextile(createVariant('A', { width: 6, depth: 4, type: 'row' }), current().rules, [1, 2], [3, 2]);
   if ('error' in r) throw new Error(r.error.kode);
   const floor = (x: number, y: number) => ({ onFloor: () => ({ x, y }), toModel: (p: THREE.Vector3) => p, faceOf: () => null }) as unknown as SceneHits;
@@ -226,7 +226,7 @@ describe('a free-standing textile wall dragged in 3D, as in the plan (Bjørn 21.
   });
 });
 
-describe('a textile door chosen in 3D (Byggeregel X21, Bjørn 16.12.2026)', () => {
+describe('a textile door chosen in 3D (Byggeregel X21)', () => {
   it('its move grip stands at the top of the opening, under its height grip: a press on the height grip raises it', async () => {
     const { placeTextileDoor } = await import('../../../../domain/textile/door');
     const island = createVariant('A', { width: 10, depth: 8, type: 'island' });

@@ -340,7 +340,7 @@ await drag(5.5, 3, 5.5, 3.6);
 await page.keyboard.up('Shift');
 await record('grep romside Shift 250');
 await close();
-// The chosen room keeps its grips with the Flex pen (R8, Bjørn 15.11.2026: as on a counter), its move grip under its name
+// The chosen room keeps its grips with the Flex pen (R8: as on a counter), its move grip under its name
 await open('03-rom');
 await tool('Velg');
 await press(7, 1);
@@ -768,7 +768,7 @@ await drag(5.5, 3, 4.4, 3);
 await record('endegrep tekstil inn');
 await close();
 
-// The turn grip out from the bottom right corner (Bjørn 15.11.2026): 90° a step, 15° with Shift; a counter by quarters
+// The turn grip out from the bottom right corner (K14): 90° a step, 15° with Shift; a counter by quarters
 await open('10-mobler-utstyr');
 await tool('Velg');
 await press(3, 2.2);
@@ -801,7 +801,7 @@ await page.keyboard.down('Shift');
 await drag(3.24, 1.25, 2.9, 1.25);
 await page.keyboard.up('Shift');
 await record('grep Shift 250');
-// The move grip in the middle of the first section, also with the pen of Disker og podier (Bjørn 15.11.2026)
+// The move grip in the middle of the first section, also with the pen of Disker og podier (K14)
 await tool('Disker og podier');
 await press(6.5, 3);
 await record('pensel velger disk');

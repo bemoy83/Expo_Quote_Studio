@@ -1,5 +1,5 @@
 // Wall fittings (veggtilbehør): what hangs in the face channel of the 94 posts of a wall module, locked in each of its two
-// posts (Bjørn 9.11.2026: shelves and heng are fastened to the wall exactly alike; only the Foga profile and the shape
+// posts (H1, H3: shelves and heng are fastened to the wall exactly alike; only the Foga profile and the shape
 // differ). Where such a fitting may sit (H1, H6) and the felts of a face in the order fittings fill them. Shelves are
 // the first fitting (domain/shelves/); heng follow the same rules. Byggeregler H1, H6 (docs/byggeregler.md).
 import { faceNormal, faces, feltWall, type FaceSide } from './faces';

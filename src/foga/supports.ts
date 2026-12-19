@@ -1,6 +1,6 @@
 // Where the supports (foot plates) under a free-standing wall go: the rule shared by the free-standing textile wall
 // (textile/free.ts, feet anywhere) and a system wall that stands free (wallSupports.ts, plates only under posts).
-// Bjørn 1.11.2026: at least `min` supports from `minFrom`, at most `maxGap` apart, one at each free end, pulled in (at
+// S3: at least `min` supports from `minFrom`, at most `maxGap` apart, one at each free end, pulled in (at
 // most `maxEnd`) only as far as the gaps need, the rest evenly spread. docs/foga-system.md
 // Byggeregler S3, S4, X8 (docs/byggeregler.md).
 import { minLength, type SupportRule } from './recipes';
@@ -12,7 +12,7 @@ export type Ends = { from: boolean; to: boolean };
 /** The fewest supports a run of `len` mm needs, its held ends (corner, T, beam) not counted. */
 export function minSupports(len: number, s: SupportRule, corners: Ends): number {
   const nCorners = (corners.from ? 1 : 0) + (corners.to ? 1 : 0);
-  // Bjørn 3.11.2026: out from a corner or T it stands by itself up to `minFrom` (a 1 × 1 corner needs nothing); the
+  // S4: out from a corner or T it stands by itself up to `minFrom` (a 1 × 1 corner needs nothing); the
   // `min` supports are for a straight run free at both ends
   if (nCorners === 1 && len <= s.minFrom + 1e-6) return 0;
   const total = len >= minLength(s) - 1e-6 ? s.min : 1;

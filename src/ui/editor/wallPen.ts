@@ -1,4 +1,4 @@
-// The pen of Vegg by function (Bjørn 14.11.2026), as Disker og podier: Pensel is Vegg, Dør and Takdrager; the Dør
+// The pen of Vegg by function (docs/pille-og-skuff.md, Flex), as Disker og podier: Pensel is Vegg, Dør and Takdrager; the Dør
 // button stands for the opening last put in hand (dør or forheng, picked under Tilpasset) and is named after it.
 // Farge is the colour of the item in hand: the wall's plate, the door's leaf (RAL), the curtain's fabric (sort, grå,
 // blå). A colour never puts the wall in hand.

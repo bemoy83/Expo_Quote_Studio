@@ -1,4 +1,4 @@
-// Byggeregler N1, X20, S9, X14 (Bjørn 16.12.2026): a bakrom's side wall raised beside its textile door, as drawn.
+// Byggeregler N1, X20, S9, X14: a bakrom's side wall raised beside its textile door, as drawn.
 import { expect, it } from 'vitest';
 import { calc } from '../../calc/calc';
 import { placeTextileDoor } from '../../domain/textile/door';

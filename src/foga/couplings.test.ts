@@ -1,4 +1,4 @@
-// The coupling library (Bjørn 8.12.2026): every coupling a recipe builds with is in it, and every joint the recipes
+// The coupling library (docs/foga-system.md): every coupling a recipe builds with is in it, and every joint the recipes
 // make fits the profiles' seats: a coupling that locks in a channel meets a profile with one.
 import { describe, expect, it } from 'vitest';
 import { COUPLINGS, endSeats } from './couplings';

@@ -14,7 +14,7 @@ import { SPAN_REACH, wallTextiles, withOnWall } from './textile/mounts';
 import { facesNeighbour } from './neighbour';
 import { EPS, r3 } from './geom';
 import { feil, type Feil } from './result';
-// To the millimetre: a span may end at a 194's face (Bjørn 8.12.2026: lengths from the free span)
+// To the millimetre: a span may end at a 194's face (X23: lengths from the free span)
 const r1 = (n: number) => r3(n);
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
@@ -275,7 +275,7 @@ export function fitDecor(v: Variant, rules: Rules, ratio: (motif: string | undef
       changed = true;
       continue;
     }
-    // A decal on an upper felt made lower than it is goes (V20, Bjørn 27.11.2026): a print is fitted to the felt again
+    // A decal on an upper felt made lower than it is goes (V20): a print is fitted to the felt again
     if (f.upper && !f.full && f.height > foilFelt(withTex, rules, f).h + EPS) {
       changed = true;
       continue;

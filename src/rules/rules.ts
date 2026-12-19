@@ -23,14 +23,14 @@ export interface InFrameParams {
   scale: number;
   /** Frame profile width, subtracted from brace length, mm. */
   prof: number;
-  /** Max distance between upright braces, mm. Bjørn 7.11.2026: 2000, the textile pulls most in the middle (X2). */
+  /** Max free span between uprights (frame end, 92LTX, brace), mm: 3000 (X8). */
   stag: number;
 }
 
 export interface Rules {
   approved: string;
   wall: {
-    /** The wall product's span between two posts (plan step 5, Bjørn 8.12.2026), m: a module is at most `max` c/c (the
+    /** The wall product's span between two posts (plan step 5, V1), m: a module is at most `max` c/c (the
      *  whole module, V1), and a shorter one comes in `step`s down to `min`. Another product of the same profiles (a
      *  fence) has its own. */
     span: { max: number; min: number; step: number };
@@ -41,11 +41,11 @@ export interface Rules {
     /** Wall plate size, mm. */
     plate: { width: number; height: number };
     /** Raised wall (Byggeregel V18): the stock lengths of 94 the drawer offers to join onto the posts, mm. The top is
-     *  then 2540 + the length. Bjørn 27.11.2026: the sales steps 3–5 m, not confirmed before building. `wireAbove`: with
+     *  then 2540 + the length: the sales steps 3–5 m (V19). `wireAbove`: with
      *  takdrager, a raised wall whose top is higher than this (mm) gets ceiling wires (Byggeregel S9). */
     raise: { lengths: number[]; wireAbove: number };
   };
-  /** Gjerde (Bjørn 8.12.2026): the same system wall as lav vegg, with spans up to `span.max` c/c (one plate across, so
+  /** Gjerde (V26): the same system wall as lav vegg, with spans up to `span.max` c/c (one plate across, so
    *  only as tall as a plate of that width can be cut: one side at most a whole plate's 976), on posts of `post` mm.
    *  Drawn with its own pen. */
   fence: { span: { max: number; min: number; step: number }; post: number };
@@ -110,26 +110,26 @@ export const RULES: Rules = {
     raise: { lengths: [...MEASURES.wall.raise], wireAbove: 3080 },
   },
   fence: { span: MEASURES.fence.span, post: MEASURES.fence.post },
-  // Bjørn 28.11.2026: a whole 3040 post on a 40 mm foot; beams are as a rule not lifted higher
+  // T19: a whole 3040 post on a 40 mm foot; beams are as a rule not lifted higher
   beam: { max: 6, height: railHeight(SYSTEM.beam) / 1000, thickness: railDepth(SYSTEM.beam) / 1000, supportSpan: 6, maxTop: 3.08 },
   textile: {
     depth: MEASURES.textile.depth,
-    // Bjørn 28.11.2026: one shortest frame for every textile wall, from the build system, not where it stands (X17)
+    // X17: one shortest frame for every textile wall, from the build system, not where it stands
     minLength: 0.25,
-    // Bjørn 5.12.2026: the lowest frame follows the build system, 290 as the lowest counter (X17, K24), for every textile wall
+    // X17, K24: the lowest frame follows the build system, 290 as the lowest counter, for every textile wall
     minHeight: 0.29,
     grid: 0.25,
-    // Bjørn 5.12.2026: 5040, the next standard height over 4540 (5000 c/c + 40), so Fin's 500 steps reach it (X14)
+    // X14: 5040, the next standard height over 4540 (5000 c/c + 40), so Fin's 500 steps reach it
     maxHeight: 5.04,
-    // Bjørn 16.12.2026: air 20, so side + air is 40 and a frame end at a post or free stands in 20, as at a 194: one
+    // X9: air 20, so side + air is 40 and a frame end at a post or free stands in 20, as at a 194: one
     // family of standard lengths, c/c − 40 like Flex (X9), less cut and waste
     inFrame: { side: POST_REACH, air: 20, wallH: POST_LEN, feet: 50, bleed: 20, scale: 10, prof: FRAME, stag: 3000 },
   },
-  // Bjørn 28.11.2026: the hall's rule, 1000 mm from a parallel stand boundary
+  // N1: the hall's rule, 1000 mm from a parallel stand boundary
   neighbour: { distance: 1 },
   door: { swing: 0.95, height: 2.0 },
   floor: { cell: MEASURES.floor.cell, rollEnd: MEASURES.floor.rollEnd },
-  // Bjørn 8.11.2026: 100 to 2000 mm from the floor (the neighbour must not see goods over the wall), 100 mm clear between
+  // H4: 100 to 2400 mm from the floor, over 2100 with a warning (goods must not show over the wall), 100 mm clear between
   shelf: {
     min: 0.1,
     max: 2.4,

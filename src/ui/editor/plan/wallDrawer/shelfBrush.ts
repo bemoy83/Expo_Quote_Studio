@@ -1,10 +1,10 @@
-// The shelf brush in the wall drawer's drawing (Bjørn 9.11.2026): the pointer over a felt shows, dimmed, the shelf a
+// The shelf brush in the wall drawer's drawing (H4, H8): the pointer over a felt shows, dimmed, the shelf a
 // click lays there and at what height (domain/shelves/brush.ts), a press and drag sideways a row, up and down its height;
 // the release stores it. Felts that cannot take it are hatched, with why in the hint line. A finger has no hover, so on
-// iPad the dimmed shelf shows from the press. With Shift (Bjørn 9.11.2026) the brush stacks: a click is «Hylle til i
+// iPad the dimmed shelf shows from the press. With Shift (H4) the brush stacks: a click is «Hylle til i
 // feltet», dragged up one more shelf per STACK_PX and down back again (never fewer than the click's one, so a stroke
 // never takes away shelves laid before), sideways the felt is copied to the felts dragged over. A click on a shelf
-// already there takes it off, as the paint brush does a colour (Bjørn 9.11.2026): shown hatched, as Tøm shows what goes;
+// already there takes it off, as the paint brush does a colour (H8): shown hatched, as Tøm shows what goes;
 // a drag begun on it takes off only it. Esc: while pressed drops
 // the stroke, else puts the brush away. What is shown is the same edit the release stores (strokeOf). Drawn by
 // BrushPreview.tsx.

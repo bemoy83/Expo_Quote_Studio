@@ -1,4 +1,4 @@
-// The Foga profiles a stand is built of, by what each is for (plan step 7b, Bjørn 8.12.2026). One list: the recipes
+// The Foga profiles a stand is built of, by what each is for (plan step 7b). One list: the recipes
 // (foga/recipes.ts) name their parts from it, and the drawing rules (rules/rules.ts) take their measures from the
 // profile library (foga/profiles.ts, foga/nodes.ts) through it, so no measure of a profile is written down twice.
 import type { ProfileName } from './profiles';

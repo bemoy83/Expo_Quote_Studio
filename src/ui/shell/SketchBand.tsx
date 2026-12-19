@@ -88,7 +88,7 @@ export function SketchBand({ res, others, layout, fold }: Props) {
   );
 }
 
-/** The frames, on a wall or on foot plates alike (one product, Bjørn 7.11.2026), and how many are cut (X9). */
+/** The frames, on a wall or on foot plates alike (one product, X1), and how many are cut (X9). */
 function textileSub(p: CalcResult['production']) {
   const all = [...p.pieces, ...p.free];
   const cut = all.filter((f) => cutPieces(f.parts, textileFrameOf(grunnlagNow().rules.textile.inFrame)).length > 0).length;

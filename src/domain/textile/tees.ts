@@ -1,4 +1,4 @@
-// Byggeregel X23, T mot ramme på vegg (Bjørn 9.12.2026): a T always splits the wall that runs through it, a frame on a
+// Byggeregel X23, T mot ramme på vegg: a T always splits the wall that runs through it, a frame on a
 // system wall too. Where a free-standing textile wall or a textile door is drawn to the middle of a frame on a wall,
 // the frame is split there, and its two pieces and what meets them are coupled on a 194 (posts.ts). Before, the run
 // stopped against the frame's face (X11): a frame against a frame blocks the frame's textile grooves, and every groove

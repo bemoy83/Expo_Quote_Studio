@@ -1,4 +1,4 @@
-// Byggeregler R1, R2, R3, R4, R6, X22: a room is read from walls and a door, of either profile (Bjørn 11.12.2026:
+// Byggeregler R1, R2, R3, R4, R6, X22: a room is read from walls and a door, of either profile (R1:
 // «messe-LEGO»).
 import { describe, expect, it } from 'vitest';
 import { createVariant } from './variant';
@@ -107,7 +107,7 @@ describe('Byggeregel R1, X22: rom av tekstilvegger', () => {
 
 describe('Byggeregel R1–R4: rom av systemvegger', () => {
   const island = createVariant('A', { width: 8, depth: 6, type: 'island' });
-  it('closed walls without a door are only walls (R1, Bjørn 11.12.2026)', () => {
+  it('closed walls without a door are only walls (R1)', () => {
     const v = addRoom(island, { x: 1, y: 1, w: 3, d: 2 })!;
     expect(v.walls).toHaveLength(4);
     expect(v.rooms).toEqual([]);
@@ -129,7 +129,7 @@ describe('Byggeregel R1–R4: rom av systemvegger', () => {
     // Out of the room: the room lies on side r.room.side of the door, the leaf on the other
     expect(made.v.doors[0].swing).toBe(r.room.side === 1 ? -1 : 1);
   });
-  it('the Bakrom button draws only the walls a corner does not have (Bjørn 11.12.2026)', () => {
+  it('the Bakrom button draws only the walls a corner does not have (R3)', () => {
     const corner = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
     const v = addDefaultRoom(corner, DOOR)!;
     expect(v.walls.filter((w) => !w.id.startsWith('side-'))).toHaveLength(2);

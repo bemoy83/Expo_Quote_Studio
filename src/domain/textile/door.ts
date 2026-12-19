@@ -1,4 +1,4 @@
-// Byggeregel X21: a textile door (Bjørn 6.12.2026), a section of its own between two drawn points (Bjørn 8.12.2026:
+// Byggeregel X21: a textile door, a section of its own between two drawn points (
 // own decor on leaf and header, plan «Tekstilmotoren fra grunnen», step 5). Its points are one door module apart (1000
 // c/c, as a Flex door between post centres), and each is the centre of a jamb, read from what stands there as every
 // coupling is: a textile wall ending at it in line or in a corner (its end upright is the jamb), a 194, a Flex post, or
@@ -45,7 +45,7 @@ export interface DoorAt {
   dir: Point;
   /** The textile walls that are its jambs, at most one at each point. */
   jambs: Jamb[];
-  /** The 194s and Flex posts it hangs on (Byggeregel X23; Bjørn 6.12.2026: any Flex post, a wall's end, in a T or in
+  /** The 194s and Flex posts it hangs on (Byggeregel X23: any Flex post, a wall's end, in a T or in
    *  line, all channels of Flex and Fabric are alike). */
   posts: Point[];
   /** Its own 194s, on a foot plate with the pin in the centre channel, where nothing else is there to hang on (X23). */
@@ -162,14 +162,14 @@ export const textileDoorPose = (x: Pick<DoorAt, 'a' | 'b' | 'door'>, leaf = RECI
   poseOf(x.a, x.b, x.door.hinge ?? 1, doorSide(x), leaf);
 
 /** A run's ends that are a door's jamb; `corner`: in a corner, held there by the door's header as by a 92LTX
- *  (Bjørn 6.12.2026: it counts as a corner for the foot plate rule; a jamb in line follows the rule as a free end). */
+ *  (X8: it counts as a corner for the foot plate rule; a jamb in line follows the rule as a free end). */
 export interface DoorEnds extends PerEnd<boolean> {
   trim: PerEnd<number>;
   corner: PerEnd<boolean>;
 }
 
 /** The run ends that are a jamb of a built door, by run. The wall there is the jamb itself, its end upright, hinge
- *  side or not (Bjørn 6.12.2026: a door gets a post of its own only where it cannot couple straight onto the textile
+ *  side or not (M7: a door gets a post of its own only where it cannot couple straight onto the textile
  *  wall facing it); the upright is centred on the drawn point, so the frame reaches half a profile past it (`trim`
  *  negative), in line as in a corner, and its end is flush with the leaf and header. */
 export function doorEnds(v: DoorScene): Map<string, DoorEnds> {
@@ -232,7 +232,7 @@ const stepOf = (step: TextileStep) => (step === 'free' ? TEXTILE_UNIT : step ===
  * `step`). The run is split in two at the door's points: the part before keeps its id, the part after is a new run, and
  * the door between them takes the run's faces. Each side must be at least the shortest textile wall (X17), and the wall
  * as tall as a standard frame, so the header has room over the leaf. At an end of the run that is a corner, a door
- * pressed less than half a door from it goes into the corner (Bjørn 6.12.2026): the wall at a right angle is its jamb
+ * pressed less than half a door from it goes into the corner (X21): the wall at a right angle is its jamb
  * there, and the run's piece between goes; a run exactly one door module between two corners becomes the door. `aim`:
  * the pointer dragged out from the press, as with a Flex door (D-regler, doorAim): the leaf swings to its side and
  * hangs on the jamb of its half of the opening; under DOOR_AIM_MIN from the line, or none, the defaults (side A, the
@@ -248,7 +248,7 @@ export function placeTextileDoor(
 ): { v: Variant; door: string; a: Point; b: Point } | { error: Feil } {
   const r = putTextileDoor(v, rules, id, q, step, aim);
   if ('error' in r) return r;
-  // Never a door without a jamb at each side (Bjørn 8.12.2026: a door into the corner of a frame on a system wall
+  // Never a door without a jamb at each side (X21: a door into the corner of a frame on a system wall
   // put its own 194 on that frame)
   const d = textileDoors(r.v).find((x) => x.id === r.door);
   if (!d || !doorBuilt(d)) return { error: feil('tekstildør-ingen-karm') };
@@ -289,8 +289,8 @@ function withNewDoor(
     ...look,
   };
   // A point on the middle of a free-standing textile wall is a T: the wall running through is split there, a 194 for
-  // the door to hang on, as when a wall is drawn there first (Bjørn 12.12.2026: a door couples as a wall module does);
-  // on the middle of a frame on a system wall the frame is split the same way (Bjørn 13.12.2026)
+  // the door to hang on, as when a wall is drawn there first (X21: a door couples as a wall module does);
+  // on the middle of a frame on a system wall the frame is split the same way (X23)
   const split = splitFramesAtTees(teeAt(teeAt({ ...v, textileDoors: [...(v.textileDoors ?? []), door] }, from), to), rules);
   return { v: split, door: door.id, a, b };
 }
@@ -333,7 +333,7 @@ function putTextileDoor(
   const posts = postEnds(v, t);
   const k = cornerEnds(v).get(t.id) ?? {};
   // A corner with a 92LTX or a 194 (Byggeregel X23), or an end drawn to a system wall's line, where the door hangs on a
-  // Flex post or stands its own 194 against the wall (Bjørn 9.12.2026: in a lager in the stand's corner the door wins,
+  // Flex post or stands its own 194 against the wall (X21: in a lager in the stand's corner the door wins,
   // the walls coupled to it give way): less than half a door from it, the door goes into it
   const toWall = (e: End) => flexJambAt(v, t[e], endOut(t, e)) || wallAcross(v, t[e], endOut(t, e));
   const corner = { from: !!k.from || posts.from > 0 || toWall('from'), to: !!k.to || posts.to > 0 || toWall('to') };
@@ -385,7 +385,7 @@ function putTextileDoor(
     );
   const textiles = [...v.textiles.slice(0, i), ...runs, ...v.textiles.slice(i + 1)];
   // The door takes the run's faces: it runs the run's way
-  // The door takes the run's height too (Bjørn 16.12.2026: its own from then on)
+  // The door takes the run's height too (X21: its own from then on)
   return withNewDoor({ ...v, textiles }, rules, from, to, { ...facesAs(t.a, t.b), ...runHeight(t) }, aim);
 }
 
@@ -393,7 +393,7 @@ function putTextileDoor(
 const runHeight = (t: Pick<FreeTextile, 'height'>): Pick<TextileDoor, 'height'> => (t.height !== undefined ? { height: t.height } : {});
 
 /**
- * Byggeregel X21 (Bjørn 16.12.2026): the door section's own height, as any side: raised independently of the walls
+ * Byggeregel X21: the door section's own height, as any side: raised independently of the walls
  * beside it, never lower than the standard set (2540), at most the tallest textile (X14). Over the jambs' top the
  * header spans free and hangs in wire (X14), as a Flex door's header in a raised wall.
  */
@@ -425,7 +425,7 @@ const END = 'end:';
 const FLOOR = 'floor:';
 
 /**
- * Byggeregel X21/X23 (Bjørn 6.12.2026: draw in any order): a door on open floor near q, before any textile wall reaches
+ * Byggeregel X21/X23 (draw in any order): a door on open floor near q, before any textile wall reaches
  * it, as a Flex door on an empty stand edge. Its line is the grid line nearest q, across or along, and the module is
  * centred on q, its drawn points on `step` (whole metres, 250 with Fin, 10 mm with Fri). Its jambs are posts: a Flex post
  * or a 194 of its own at each point. Nothing may stand in it, and it must stand on the stand. The pen's target, as
@@ -461,7 +461,7 @@ function freeDoorFits(v0: DoorScene & Pick<Variant, 'stand'>, rules: Rules, from
   // Nothing of it in a frame on a system wall or a counter, not even its ends
   if (!fixedRuns(v).every((r) => contact(r, seg).kind === 'none')) return false;
   // Nor in a system wall, but with a point on a wall's line across it: there the door's own 194 stands against the wall,
-  // 40 mm out, or is the coupling of a frame on the wall that ends there (X23, Bjørn 13.12.2026: a door has its own
+  // 40 mm out, or is the coupling of a frame on the wall that ends there (X23: a door has its own
   // 194s and only uses a coupling point that is there already)
   const u = dirOf(seg);
   const ends: [Point, Point][] = [
@@ -494,7 +494,7 @@ function doorOnFloor(v: Variant, rules: Rules, id: string, aim: Point | null | u
 }
 
 /**
- * Byggeregel M6 for a door no textile wall holds (Bjørn 6.12.2026: a door turns as a wall does, the door section as one):
+ * Byggeregel M6 for a door no textile wall holds (a door turns as a wall does, the door section as one):
  * turned `quarters` quarter turns clockwise in the plan round its middle, its points on the 250 grid. Null when it
  * cannot stand there.
  */
@@ -533,7 +533,7 @@ export function turnFreeDoor(v: Variant, rules: Rules, id: string, quarters: num
 export const doorPoints = (d: Pick<DoorAt, 'door'>): [Point, Point] => [d.door.from, d.door.to];
 
 /**
- * Byggeregel X23 (Bjørn 6.12.2026): a door out from a free end of a textile wall into open floor, on its own 194 as the
+ * Byggeregel X23: a door out from a free end of a textile wall into open floor, on its own 194 as the
  * other jamb, on a foot plate. In line with the run, or turned off its end; nothing may stand in the door module or on
  * the post's point. The pen's target near q, as `end:<run>:<end>:<turn>`, and the opening.
  */
@@ -559,7 +559,7 @@ export function textileDoorEnd(v: Variant, rules: Rules, q: { x: number; y: numb
 }
 
 /** v as it will stand once a door from → to is there: a frame on a system wall it is drawn to the middle of split at
- *  the point, as a wall drawn there splits it (Bjørn 13.12.2026, splitFramesAtTees). */
+ *  the point, as a wall drawn there splits it (X23, splitFramesAtTees). */
 function asWithDoor<V extends Variant>(v: V, rules: Rules, from: Point, to: Point): V {
   return { ...v, textiles: splitFramesAtTees({ ...v, textileDoors: [...(v.textileDoors ?? []), { id: '', from, to }] }, rules).textiles };
 }
@@ -608,7 +608,7 @@ function doorAtEnd(v: Variant, rules: Rules, id: string, aim: Point | null | und
 /** No system wall module through `p`: a door against a wall mid-felt has no post of its own yet (ikke-bygget). */
 function clearOfWalls(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles' | 'objects'>>, p: Point): boolean {
   // Nor in a frame on a system wall or a counter. Only the end of a frame on the wall it stands against may reach into
-  // it: the frame is then as long as its free span up to the 194's face (Bjørn 8.12.2026, inFrame.ts spansOn)
+  // it: the frame is then as long as its free span up to the 194's face (X23, inFrame.ts spansOn)
   if (v.textiles && v.objects) {
     const scene = { textiles: v.textiles, walls: v.walls, objects: v.objects };
     const h = cornerJamb();
@@ -674,7 +674,7 @@ function doorGaps(v: DoorScene, rules: Pick<Rules, 'textile'>): Gap[] {
           }
         }
         // A textile wall running across the line, the door against its middle: a T, split there when the door is put
-        // (Bjørn 12.12.2026: the wall running through is a jamb as any wall end is)
+        // (X21: the wall running through is a jamb as any wall end is)
         for (const r of runs) {
           if (r.id === t.id || Math.abs(dot(dirOf(r), o)) > EPS) continue;
           const rd = dirOf(r);
@@ -686,7 +686,7 @@ function doorGaps(v: DoorScene, rules: Pick<Rules, 'textile'>): Gap[] {
           if (g === null || (best && best.g <= g)) continue;
           best = { g, far: { post: e } };
         }
-        // A Flex post on the line (Bjørn 6.12.2026)
+        // A Flex post on the line (X21)
         for (const w of v.walls) {
           for (const m of wallModules(w)) {
             for (const e of [m.a, m.b]) {
@@ -720,7 +720,7 @@ function doorGaps(v: DoorScene, rules: Pick<Rules, 'textile'>): Gap[] {
 const gapAt = (x: Gap, d: number): Point => pointOut(x.p, x.out, d);
 
 /**
- * Byggeregel X21 (Bjørn 6.12.2026): an open gap between two textile wall ends near q (within `within` of its line,
+ * Byggeregel X21: an open gap between two textile wall ends near q (within `within` of its line,
  * as a Flex door finds its module), in line or in a corner, so a door closes three walls drawn round a 1 × 1. The door
  * module is 1000 c/c between the drawn points; a gap longer than one module takes the door at the end nearest q and
  * fills the rest with textile wall. The pen's target, as `gap:<run>:<end>:<turn>:<side>`, and the opening; a run in

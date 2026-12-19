@@ -9,7 +9,7 @@ describe('grips', () => {
     expect(turnOf([0, 0], [-1, 0.01], [-1, -0.01])).toBeCloseTo(1.15, 1);
   });
 
-  it('moves onto the grid of the step: from off it the nearest line first, back toward where it stands (Bjørn 13.12.2026)', () => {
+  it('moves onto the grid of the step: from off it the nearest line first, back toward where it stands (R5)', () => {
     expect(gridMoves(0.25, -0.3, 1)).toEqual([-0.25, 0]);
     expect(gridMoves(0.25, 0.8, 1)).toEqual([0.75, 0]);
     expect(gridMoves(0.25, 2.1, 1)).toEqual([1.75, 0.75, 0]);

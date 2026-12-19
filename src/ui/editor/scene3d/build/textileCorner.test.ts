@@ -1,5 +1,5 @@
 // 3D stands the 92LTX where the calc builds it (Byggeregel X7, X23): a door built 40 mm back from a wall moves its
-// arm and the corner at the arm's far end, and 3D reads that, never the drawn points (Bjørn 16.12.2026).
+// arm and the corner at the arm's far end, and 3D reads that, never the drawn points (docs/beslutninger/kalkylen-bygger-en-gang.md).
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { calc } from '../../../../calc/calc';

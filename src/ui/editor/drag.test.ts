@@ -56,7 +56,7 @@ describe('dragging a room', () => {
     textileDoors: [{ id: 'td1', from: [1, 0], to: [1, 1] }],
   };
   const corner = [1, -1].map((side): Variant => ({ ...base, rooms: [{ id: 'r1', door: 'td1', side: side as 1 | -1 }] })).find((v) => rooms(v).length)!;
-  it('moved off the metres with Fin, it lands on them again without: up against the back wall (Bjørn 13.12.2026)', () => {
+  it('moved off the metres with Fin, it lands on them again without: up against the back wall (R5)', () => {
     const off = moveRoom(corner, RULES, 'r1', 1, 0.25)!;
     expect(rooms(off)[0].area.outline[0]).toEqual([1, 0.25]);
     let v = off;

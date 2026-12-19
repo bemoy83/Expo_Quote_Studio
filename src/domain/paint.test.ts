@@ -45,7 +45,7 @@ const innerWall = (v: Variant) => v.walls.find((w) => w.from[0] === 3 && w.to[0]
 const plate = (v: Variant, key: string) => builtModules(v).find((m) => m.key === key)!.plate;
 const door = (v: Variant) => placeOpening(v, [3, 1], [3, 2], DOOR, true, null);
 
-describe('the paint bucket on a face: print is a choice made on purpose (V16, Bjørn 18.11.2026)', () => {
+describe('the paint bucket on a face: print is a choice made on purpose (V16)', () => {
   it('colours the whole wall but leaves a printed plate as it was, print and colour', () => {
     let v = inner();
     const w = innerWall(v);
@@ -82,7 +82,7 @@ describe('the paint bucket on a face: print is a choice made on purpose (V16, Bj
     expect(doorRal(painted, openingsOf(painted)[0])).toBe('5010');
     // Back to the stand colour: stored as nothing, so the door follows the stand again
     expect(leafRal(paintWallFace(painted, o.wallId, 1, v.defaultPlate).v, o.id)).toBeUndefined();
-    // Colour follows the plates, not the room (Bjørn 11.12.2026)
+    // Colour follows the plates, not the room (R1, V17)
     const other = v.walls.find((w) => !w.id.startsWith('side-') && w.id !== o.wallId)!;
     const y = paintWallFace(v, other.id, 1, '3020').v;
     expect(doorRal(y, openingsOf(y)[0])).toBe(v.defaultPlate);
@@ -121,7 +121,7 @@ describe('a colour on what is pointed at: the last stroke wins (V15)', () => {
     expect(paintPlate(x, w.id, 1, 0, builtModules(x).find((m) => m.opening)!.key, '3020').foils).toHaveLength(0);
   });
 
-  it('the brush prints the header and the leaf each by itself; the same motif again does nothing (Bjørn 18.11.2026)', () => {
+  it('the brush prints the header and the leaf each by itself; the same motif again does nothing (V16)', () => {
     let v = door(inner());
     const w = innerWall(v);
     v = printDoorPart(v, RULES, w.id, 0, 1, 'logo', 'header');
@@ -189,7 +189,7 @@ describe('Fyll on the whole stand', () => {
   });
 });
 
-describe('a counter of Disker og podier: a colour per plate (Byggeregel K6, Bjørn 18.11.2026)', () => {
+describe('a counter of Disker og podier: a colour per plate (Byggeregel K6)', () => {
   const counter: PlacedObject = { kind: 'podium' as const, id: 'c1', product: '6571', x: 2, y: 1.5, rot: 0, sections: stockSections() };
   const v0 = (): Variant => ({
     ...createVariant('A', { width: 4, depth: 3, type: 'row' }),
@@ -241,7 +241,7 @@ describe('a counter of Disker og podier: a colour per plate (Byggeregel K6, Bjø
   });
 });
 
-describe('«Fjern farge og print»: one way back to plain on every surface (Bjørn 19.11.2026)', () => {
+describe('«Fjern farge og print»: one way back to plain on every surface (V15)', () => {
   it("a door leaf back to the stand's colour, its print off; the header keeps its share", () => {
     let v = door(inner());
     const w = innerWall(v);

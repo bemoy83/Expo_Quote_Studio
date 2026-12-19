@@ -1,4 +1,4 @@
-// The pen of Disker og podier by function (Bjørn 14.11.2026): «Fri» draws its own shape, and one choice per subgroup of
+// The pen of Disker og podier by function (K22): «Fri» draws its own shape, and one choice per subgroup of
 // Disker og podier that has a standard counter (K22): «Disk», «Podie». Behind each function stands one item, the one
 // last fetched from the catalog for it, at the start the catalog's first. The pen holds the item in hand as `stock`
 // (its art.nr says function, product and height); `h` is Fri's own height, kept while a function is in hand. Pure, so
@@ -24,7 +24,7 @@ export interface PenFunc {
 }
 
 /** The functions of Disker og podier, in catalog order: its subgroups with a product built on site and a standard item.
- *  Names come from the product list only (Bjørn 14.11.2026). */
+ *  Names come from the product list only (K13). */
 export const penFuncs = (products: readonly Product[]): PenFunc[] =>
   (PRODUCT_GROUPS.find((g) => g.id === 'disk')?.subgroups ?? []).flatMap((s) => {
     const func = s.id.slice('disk.'.length);
@@ -76,7 +76,7 @@ export function withHeight(b: PodiumBrush, h: number): PodiumBrush {
   return t ? { ...b, stock: t.artnr } : b;
 }
 
-/** «Roter» (Bjørn 16.11.2026): the item in hand turns 90° per press, on top of the turn it gets toward the aisle (K22).
+/** «Roter» (K22): the item in hand turns 90° per press, on top of the turn it gets toward the aisle (K22).
  *  Only an item that is not square has anything to turn; «Fri» and Podie 50 × 50 have not. */
 export function turnApplies(b: PodiumBrush): boolean {
   const s = b.stock ? stockByArtnr(b.stock) : undefined;

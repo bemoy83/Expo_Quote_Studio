@@ -11,7 +11,7 @@
 // Indirect cost (admin, premises, storage, vans) is one share of direct cost, its own line, never inside the rules.
 // Price for what the engine prices: direct cost × (1 + indirect) / (1 − DG target) (src/cost/items.ts). Cost and price
 // follow the same index, so DG holds when a discount is given. The app owns this engine; the OMS only hands over fixed
-// per-piece prices (Bjørn 7.11.2026). Rule 2 is here and tested, not yet used by the calc.
+// per-piece prices (docs/prismodell.md §4). Rule 2 is here and tested, not yet used by the calc.
 import { FOGA_PARTS, type PartKind } from '../foga/parts';
 import type { CostParams, IndexSeries } from './params';
 import { supplierItem, type SupplierList } from './prices';
@@ -111,11 +111,11 @@ export function orderCost(items: readonly OrderCost[], year: number, p: CostPara
 /** 6 Height: a lift is needed when anything reaches above the limit. */
 export const needsLift = (topMm: number, h: CostParams['height']) => topMm > h.limit;
 
-/** 6 Height: montering and demontering above the limit take `factor` times as long (Bjørn 7.11 and 27.11.2026). */
+/** 6 Height: montering and demontering above the limit take `factor` times as long (docs/kostmodell.md, rule 6). */
 export const heightExtra = (minutes: number, h: CostParams['height']) => minutes * (h.factor - 1);
 
 /** 6 Height: the lift's hours for an order: the minutes of the work above the limit, already slowed by the factor (the
- *  lift stands as long as the montør works from it), rounded up to whole hours once per order (Bjørn 27.11.2026). */
+ *  lift stands as long as the montør works from it), rounded up to whole hours once per order (docs/kostmodell.md, rule 6). */
 export const liftHours = (minutes: number) => (minutes > 0 ? Math.ceil(minutes / 60 - EPS_EXACT) : 0);
 
 /** Indirect cost on top of a direct cost: its own line in the kalkyle. */

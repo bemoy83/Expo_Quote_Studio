@@ -57,7 +57,7 @@ export { PRINT } from './paintTools';
  * in Profilering and picks `PRINT` (the wall drawer's paint bucket and brush lay it on whole plates).
  */
 export function PlatePalette({ value, onPick, print }: { value: string; onPick: (ral: string) => void; print?: { motif?: Motif } }) {
-  // Square swatches as in the stand settings and the dock, no track (flat drawer, Bjørn 8.11.2026): the same row as the
+  // Square swatches as in the stand settings and the dock, no track (flat drawer, docs/pille-og-skuff.md, Skuffen): the same row as the
   // pills' and the dock's (ralSwatches), every colour
   const m = print?.motif;
   return (
@@ -81,7 +81,7 @@ export function PlatePalette({ value, onPick, print }: { value: string; onPick: 
 const bucketLabel = (what: string) => `Malerspann: klikk ${what} for å farge hele siden`;
 const BRUSH_LABEL = 'Malerkost: klikk én og én plate, eller dra over dem';
 /**
- * «Farge og profilering» in every drawer that colours plates (Bjørn 18.11.2026: the wall drawer is the template): one
+ * «Farge og profilering» in every drawer that colours plates (docs/pille-og-skuff.md, Skuffen: the wall drawer is the template): one
  * section, its title what is chosen («Hele veggen», «Felt 3», «Del 2 av 3»), the value inside it (the colour, «print ·
  * motif», «blandet»), in its title row the way to the plate beside (`nav`) and then the paint bucket, the brush and
  * «Fjern farge og print», and under it the palette with «Print» last. `value`: the RAL, PRINT, or none when what is chosen differs.
@@ -153,7 +153,7 @@ const FILLS: { value: TextileFill; label: string }[] = [
 const FILL_ASIDE: Record<TextileFill, string> = { print: 'trykk', white: 'hvit', reuse: 'bare montering', none: 'uten duk' };
 
 /**
- * A textile's fabric and its motif in one section (Bjørn 8.11.2026): the title names the motif («DUK · HOVEDMOTIV»,
+ * A textile's fabric and its motif in one section (docs/pille-og-skuff.md, Skuffen): the title names the motif («DUK · HOVEDMOTIV»,
  * «DUK · MOTIV IKKE VALGT»), upload sits fixed in the title row, then print, white or the customer's own, then the
  * motifs, only for print. No line under the choice, so the column stands still: what «Kundens» means is in the hint.
  */
@@ -187,7 +187,7 @@ function UploadButton({ onUpload }: { onUpload: (f: File) => void }) {
 
 /**
  * The motif library as small tiles: click to put one on what is selected, or drag onto the wall drawing (or the plan and
- * 3D). Print files only: no «Uten motiv» tile, as no motif is not a print (Bjørn 8.11.2026); «Kun ramme» may come later
+ * 3D). Print files only: no «Uten motiv» tile, as no motif is not a print (X3); «Kun ramme» may come later
  * as its own switch. An empty library offers one wide upload button, as it is empty while the seller draws.
  */
 function MotifGrid({
@@ -307,7 +307,7 @@ export function Handles({
 }
 
 /**
- * A grip in a drawer's drawing (Bjørn 29.11.2026: one grip for all, Disker og podier as the model): with `label` a pill
+ * A grip in a drawer's drawing (K14, R8: one grip for all, Disker og podier as the model): with `label` a pill
  * saying what it sets («75 cm», «3040»), dragged up and down; without, a round grip, dragged along. Ink while it is
  * dragged (`live`). The pointer is captured on the press, so the drag follows it out of the grip. `px`: screen px in
  * drawing units.

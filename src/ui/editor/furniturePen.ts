@@ -1,4 +1,4 @@
-// The pen of Møbel by use (Bjørn 14.11.2026), as Disker og podier and Vegg: one button per furniture set in the
+// The pen of Møbel by use (docs/pille-og-skuff.md, Møbel), as Disker og podier and Vegg: one button per furniture set in the
 // catalog (Møte, Lounge, Mingle; their kortnavn), and «Enkelt» for one piece, the piece last in hand behind it. Pure.
 import { mainGroupOf } from '../../catalog/groups';
 import { productWith } from '../../catalog/lookup';

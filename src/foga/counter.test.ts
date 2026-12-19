@@ -53,7 +53,7 @@ describe('counter 6560 (K1–K5)', () => {
     ]);
     // Flush with the outer face, 20 deep
     expect(bottom[0].box.z).toEqual([240, 260]);
-    // The back's bottom rail is on the floor behind the open back too (Bjørn 26.11.2026)
+    // The back's bottom rail is on the floor behind the open back too (K3)
     expect(bottom[1].box.z).toEqual([-260, -240]);
     expect(b.couplings).toBe(24);
     expect(profileMetres(b)).toEqual({ '92L': 4.16, '93': 5.68, '92': 2.84 });
@@ -139,7 +139,7 @@ describe('drawn counters: nodes 500 or 1000 apart, the profile in a node by the 
   });
 
   it('makes an L of two 6560: the end of one against the back of the other, a 93 where three directions meet', () => {
-    // Bjørn 12.11.2026: one counter's short side joined to the other's long side
+    // K8: one counter's short side joined to the other's long side
     const l = layoutBuild(r, {
       cells: [cell([-500, 500], [-250, 250]), cell([-500, 0], [-1250, -250])],
       open: [

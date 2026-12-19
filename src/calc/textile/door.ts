@@ -1,4 +1,4 @@
-// Byggeregel X21: what a textile door is built of (Bjørn 6.12.2026). The runs on each side are ordinary textile walls
+// Byggeregel X21: what a textile door is built of. The runs on each side are ordinary textile walls
 // (calc/textile/free.ts), their ends at the door the jambs. Between them the leaf, a 43TX frame of fixed size on two
 // hinges 400 on one jamb, and over it the header, a 43TX frame from the leaf's top (plus air) to the wall's top, bolted
 // at each end through the jamb into a 505 in its opposite channel. The textile on leaf and header follows the wall's
@@ -38,7 +38,7 @@ export interface DoorFrame {
 
 export interface TextileDoorBuild {
   id: string;
-  /** The door's own id and position (TD1): a section of its own (Bjørn 8.12.2026). */
+  /** The door's own id and position (TD1): a section of its own. */
   textileId: string;
   pos: string;
   /** The opening in plan: from the stored run's end (`a`) to the other jamb (`b`), m. */
@@ -53,9 +53,9 @@ export interface TextileDoorBuild {
   header: DoorFrame;
   faces: DoorFace[];
   /** Byggeregel X23: the door's own 194s as its jambs, where nothing is there to couple to: as tall as the wall, each on
-   *  a foot plate 750 with its 795 in the centre channel (Bjørn 6.12.2026), mm. */
+   *  a foot plate 750 with its 795 in the centre channel, mm. */
   own: { p: Point; H: number }[];
-  /** Byggeregel S9, X14 (Bjørn 16.12.2026): the jambs that hold the door sideways, as a support in the foot plate rule:
+  /** Byggeregel S9, X14: the jambs that hold the door sideways, as a support in the foot plate rule:
    *  a coupling into a corner (a textile wall's end at a right angle, or the 194 they share) or a Flex post. A jamb in
    *  line holds nothing sideways. `a` is the jamb at the door's `from`. */
   held: PerEnd<boolean>;
@@ -80,7 +80,7 @@ export function doorBuilds(
 ): TextileDoorBuild[] {
   return textileDoors(v).flatMap((x) => {
     if (!doorBuilt(x)) return [];
-    // A section of its own (Bjørn 8.12.2026), numbered TD1, TD2 …, with its own height (Bjørn 16.12.2026)
+    // A section of its own (X21), numbered TD1, TD2 …, with its own height
     const pos = `TD${(v.textileDoors ?? []).findIndex((f) => f.id === x.id) + 1}`;
     const top = mm(textileDoorHeight(x.door));
     const hb = headerBottom(d);

@@ -109,7 +109,7 @@ describe('joints and links (K15)', () => {
   });
 });
 
-describe('a Disk drawn beside a counter becomes part of it (K15, K22, Bjørn 16.11.2026)', () => {
+describe('a Disk drawn beside a counter becomes part of it (K15, K22)', () => {
   const stand = (x: number) =>
     ({ kind: 'podium' as const, id: 'a', product: 'P', x, y: 2.5, rot: 0, sections: [{ ...sec(-500, 500, -250, 250), shelves: [750] }] }) as PlacedObject;
   const v = vOf(stand(1.5));
@@ -144,7 +144,7 @@ describe('a Disk drawn beside a counter becomes part of it (K15, K22, Bjørn 16.
 });
 
 describe('fusion keeps what each counter is built with', () => {
-  it('two 6560 joined keep their shelves and open backs, also the one turned round (Bjørn 16.11.2026)', () => {
+  it('two 6560 joined keep their shelves and open backs, also the one turned round (K15)', () => {
     const s = (): CounterSection => ({ ...sec(-500, 500, -250, 250), shelves: [750], sides: { 'z-': { lights: ['open', 'open'] } } });
     const p: Podium = { kind: 'podium' as const, id: 'p', product: 'P', x: 1.5, y: 2.5, rot: 0, sections: [s()] };
     for (const rot of [0, 180]) {

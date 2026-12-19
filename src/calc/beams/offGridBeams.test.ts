@@ -1,4 +1,4 @@
-// Fritt plasserte innvendige takdragere (Bjørn 10.11.2026, Byggeregel T15): a drawn beam moved off the 1 m grid across
+// Fritt plasserte innvendige takdragere (Byggeregel T15): a drawn beam moved off the 1 m grid across
 // its direction hangs on a hook on the top rail 92 where it meets a wall between its posts, and on a hook where it meets a
 // beam; crossings between whole metres are found; a lifted one on a wall gets the 94 × 80 with 600 on top of the wall.
 import { describe, expect, it } from 'vitest';

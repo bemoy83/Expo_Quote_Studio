@@ -1,4 +1,4 @@
-// The veggriss reads the foot plates and ceiling wires from what the calc built (Byggeregler S2, S9, Bjørn 28.11.2026).
+// The veggriss reads the foot plates and ceiling wires from what the calc built (Byggeregler S2, S9).
 import { describe, expect, it } from 'vitest';
 import { calc } from '../../../calc/calc';
 import { createVariant } from '../../../domain/variant';

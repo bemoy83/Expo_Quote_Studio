@@ -41,7 +41,7 @@ describe('turning furniture', () => {
     expect(conflicts(t, ctx).size).toBe(0);
   });
 
-  it('turns 15° at a time with the turn grip, its box the one round the turned footprint (Bjørn 15.11.2026)', () => {
+  it('turns 15° at a time with the turn grip, its box the one round the turned footprint (K14)', () => {
     const v = rotateObject(withBench(createVariant('A', { width: 6, depth: 4, type: 'row' }), 3, 2), ctx, 'i1', 45)!;
     expect(v.objects[0].rot).toBe(45);
     const b = footprintBox(v.objects[0], BENCH);

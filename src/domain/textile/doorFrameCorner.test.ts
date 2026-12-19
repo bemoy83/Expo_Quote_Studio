@@ -1,4 +1,4 @@
-// Byggeregel X21, X23 (Bjørn 8.12.2026, 9.12.2026): a textile wall drawn off a frame on a stand wall. A door in the
+// Byggeregel X21, X23: a textile wall drawn off a frame on a stand wall. A door in the
 // corner wins: it stands its own 194 against the wall where the frame ended, and the frame on the wall ends at the
 // 194's face, as does the textile wall in line with the door. The pen never turns the wall back on itself and never lays
 // a door along the frame; a door to the middle of a frame on the wall splits it there, as a wall does (13.12.2026).
@@ -47,7 +47,7 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     // Stored as drawn; built from the 194's face (1020) to 20 mm in from the front (2980)
     expect(piece(s, 't1')).toMatchObject({ W: 1960, trim: { from: 5, to: 0 } });
   });
-  it('goes into the corner of a longer arm: the rest of the arm stays, built on from the door (Bjørn 9.12.2026)', () => {
+  it('goes into the corner of a longer arm: the rest of the arm stays, built on from the door (X21)', () => {
     const r = placeTextileDoor(lShape(3), RULES, 'ft1', [0.5, 1]);
     if ('error' in r) throw new Error(r.error.kode);
     const s = settle(r.v, () => 0);
@@ -63,7 +63,7 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     const res = calc(s, STANDARD, { payer: 'utstiller', ral: '9010' });
     expect(res.production.free.find((f) => f.textileId === 'ft1')).toMatchObject({ origin: [1.04, 1], start: -20, length: 1960 });
   });
-  it('where the frame on the wall runs on past the corner, the T splits it on a 194 the door hangs on (Bjørn 9.12.2026)', () => {
+  it('where the frame on the wall runs on past the corner, the T splits it on a 194 the door hangs on (X23)', () => {
     const r = placeTextileDoor(
       settle(lShape(1, 0), () => 0),
       RULES,
@@ -99,12 +99,12 @@ describe('a textile door in the corner of a frame on a stand wall', () => {
     expect(textileDoorEnd(v, RULES, { x: 0.05, y: 1.5 })?.id).toBeUndefined();
     expect(textileDoorEnd(v, RULES, { x: 1.5, y: 1 })?.id).toBe('end:ft1:to:0');
   });
-  it('on open floor out from the middle of the frame, it is a T: the frame is split there (Bjørn 13.12.2026)', () => {
+  it('on open floor out from the middle of the frame, it is a T: the frame is split there (X23)', () => {
     expect(textileDoorFloor(lShape(1), RULES, { x: 0.5, y: 2 })?.id).toBe('floor:0:2:h');
   });
 });
 
-describe("a lager in the corner: door from the arm's end to its own 194 against the back wall (Bjørn 8.12.2026)", () => {
+describe("a lager in the corner: door from the arm's end to its own 194 against the back wall (X23)", () => {
   /** The L above with a frame on the back stand wall from 1 m to the right, as in Bjørn's sketch. */
   function lager(): Variant {
     const r = drawTextile(lShape(1), RULES, [1, 0], [4, 0], { x: 1, y: 0.05 }, 'metre');
@@ -134,7 +134,7 @@ describe("a lager in the corner: door from the arm's end to its own 194 against 
     expect(nodeEnds(r.v).get('t1')).toEqual({ from: [0.04, 1.04], to: [0.04, 3] });
     expect(nodeEnds(r.v).get('ft1')!.from).toEqual([0.04, 1.04]);
     const d = textileDoors(r.v)[0];
-    // Against the wall the 194 there; at the arm's end, in a corner, the 194 the door shares with it (Bjørn 15.12.2026)
+    // Against the wall the 194 there; at the arm's end, in a corner, the 194 the door shares with it (M7)
     expect(d.posts).toEqual([
       [1, 1.04],
       [1, 0.04],
@@ -146,7 +146,7 @@ describe("a lager in the corner: door from the arm's end to its own 194 against 
     ]);
     expect([r.a, r.b]).toEqual([d.a, d.b]);
     // The calc builds the arm on the moved line: from the 194's face at the left wall to the face of the 194 it shares
-    // with the door (Bjørn 15.12.2026)
+    // with the door (M7)
     const res = calc(r.v, STANDARD, { payer: 'utstiller', ral: '9010' });
     const arm = res.production.free.find((f) => f.textileId === 'ft1')!;
     expect(arm).toMatchObject({ origin: [0, 1.04], start: 60, length: 1000 - 60 - 20 });
@@ -161,7 +161,7 @@ describe("a lager in the corner: door from the arm's end to its own 194 against 
     // From the 194's face (1020) to 20 mm in from the stand's end (3980)
     expect(piece(s, 't2')).toMatchObject({ W: 2960, trim: { from: 5, to: 0 } });
   });
-  it('the 194 is a coupled corner of door and frame: on the floor, no foot plate (Bjørn 9.12.2026)', () => {
+  it('the 194 is a coupled corner of door and frame: on the floor, no foot plate (X23)', () => {
     const r = placeTextileDoor(lager(), RULES, 'end:ft1:to:-1', [1, 0.5]);
     if ('error' in r) throw new Error(r.error.kode);
     const s = settle(r.v, () => 0);
@@ -170,7 +170,7 @@ describe("a lager in the corner: door from the arm's end to its own 194 against 
     expect(res.production.textilePosts.filter((x) => x.p[0] === 1 && x.p[1] === 0.04)).toEqual([{ p: [1, 0.04], H: 2540, floor: true }]);
     expect(res.bom.lines.find((l) => l.artnr === '876 750 93')).toBeUndefined();
   });
-  it('a door to the middle of a frame on the wall is a T: the frame is split there, both pieces on the door’s 194 (Bjørn 13.12.2026)', () => {
+  it('a door to the middle of a frame on the wall is a T: the frame is split there, both pieces on the door’s 194 (X23)', () => {
     const r = drawTextile(lager(), RULES, [2.5, 2], [2.5, 1.04], { x: 2.5, y: 2 }, 'free');
     if ('error' in r) throw new Error(r.error.kode);
     const id = 'free' in r ? r.free.id : '';
@@ -202,7 +202,7 @@ describe("a lager in the corner: door from the arm's end to its own 194 against 
   });
 });
 
-describe("a 1 × 1 lager in the stand's corner with textile on both stand walls (Bjørn 9.12.2026: the door wins)", () => {
+describe("a 1 × 1 lager in the stand's corner with textile on both stand walls (X21: the door wins)", () => {
   function lager(): Variant {
     let v = createVariant('A', { width: 4, depth: 3, type: 'corner' });
     for (const [a, b, at] of [

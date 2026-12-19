@@ -1,4 +1,4 @@
-// Takdrager mot høy tekstil (Bjørn 28.11.2026): a lifted beam goes no higher than a whole 3040 post on its 40 mm foot,
+// Takdrager mot høy tekstil (T19): a lifted beam goes no higher than a whole 3040 post on its 40 mm foot,
 // top 3080 (`rules.beam.maxTop`). A frame up to 3000 lifts the beam on 94 × 540; a taller one takes the beam away, with
 // what hangs on it, and the walls get their support by the S rules. Checks Byggeregel T19 (docs/byggeregler.md).
 import { describe, expect, it } from 'vitest';

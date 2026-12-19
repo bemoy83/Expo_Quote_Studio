@@ -25,7 +25,7 @@ export interface ElevationItem {
 }
 
 /**
- * Lysmål (Bjørn 6.11.2026): what shows of each plate, between the posts' lips and the rails, for plate fields starting
+ * Lysmål (V5, H5): what shows of each plate, between the posts' lips and the rails, for plate fields starting
  * at `fields` (x, m). `along`: the edges of each field (960 apart, 40 between); `heights`: the visible top, the
  * visible bottom and the floor, y down in a drawing H high.
  */
@@ -148,7 +148,7 @@ export const row = (ends: [number, number], edges: number[]): number[] => chainP
  * The leader texts, left to right: one per item, from the middle of its top. A text that would run into the one
  * before it goes one line up (`u` metres per px, for the text widths).
  *
- * On a `raised` wall (Byggeregel V20, Bjørn 27.11.2026) each storey names its own: what reaches over the middle rail
+ * On a `raised` wall (Byggeregel V20) each storey names its own: what reaches over the middle rail
  * is named over the wall as before, what stays under it in a row of its own just under the rail, so no leader goes
  * across the middle rail into the other felt. That row stacks downward.
  */
@@ -188,7 +188,7 @@ export function margins(items: ElevationItem[], levels: number, opts: FrameOpts 
 
 /**
  * `chainOver`: a chain stands over the drawing (the braces of a free-standing frame). `labels`: what gets a leader with
- * its name. Not what the drawer is open for, whose title names it (Bjørn 8.11.2026), but the textile frames on a wall
+ * its name. Not what the drawer is open for, whose title names it (docs/arbeidstegning.md, Veggrisset), but the textile frames on a wall
  * when the wall is chosen.
  */
 export interface FrameOpts {
@@ -197,20 +197,20 @@ export interface FrameOpts {
   /**
    * Everything on the wall, one list per face (each in its own face's x): the margins are made room for all of it, as
    * if any of it were measured or named, so the wall keeps one scale whatever is chosen on it, with a paint tool out
-   * and on either face (Bjørn 17.11.2026, as the counter drawer's one scale per counter).
+   * and on either face (docs/pille-og-skuff.md, Skuffen, as the counter drawer's one scale per counter).
    */
   steady?: ElevationItem[][];
   /** How far a raised wall goes over the standard top, m (Byggeregel V18): drawn above y = 0, so the frame takes it in. */
   above?: number;
   /**
-   * The least height shown, m from the floor (the drawer's own limit on the zoom, Bjørn 5.12.2026): a lower thing stands
+   * The least height shown, m from the floor (the drawer's own limit on the zoom, docs/pille-og-skuff.md, Slik er det i dag): a lower thing stands
    * on the floor of a drawing this high, so it does not fill the drawer. The wall and textile drawers show 2 540
    * (`MIN_VIEW.wall`), Disker og podier 1 040 (`MIN_VIEW.podium`); the work order none.
    */
   minView?: number;
 }
 
-/** The least height each drawer shows, m (FrameOpts `minView`, Bjørn 5.12.2026). */
+/** The least height each drawer shows, m (FrameOpts `minView`, docs/pille-og-skuff.md, Slik er det i dag). */
 export const MIN_VIEW = { wall: 2.54, podium: 1.04 } as const;
 
 type Margins = ReturnType<typeof margins>;
@@ -227,7 +227,7 @@ const widest = (ms: Margins[]): Margins => ({
  * The drawing's view box and scale for an svg of `size` px: the wall L × H m with the margins round it. The leader
  * lines decide the top margin and depend on the scale, so it is worked out twice.
  *
- * The drawers' one zoom rule (Bjørn 5.12.2026): what is shown fills the drawing's height, unless its width sets the
+ * The drawers' one zoom rule (docs/pille-og-skuff.md, Slik er det i dag): what is shown fills the drawing's height, unless its width sets the
  * limit, and the floor always stands at the same place, the bottom margin. So a height dragged up or down zooms the
  * drawing out and in with it, live, the floor still, and nothing jumps on release. `minView` is each drawer's own limit
  * on top of the rule: never less height shown than that.

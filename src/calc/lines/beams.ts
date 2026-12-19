@@ -1,5 +1,5 @@
 // Takdrager per metre, its own posts included in the price and never named in the text: the posts are part of the beam,
-// as of the wall (Bjørn 15.11.2026); the hooks are only picked, at no cost (Bjørn 10.11.2026).
+// as of the wall (T18); the hooks are only picked, at no cost (T9).
 // The standard ones are the organiser's when they follow its stand walls: then the drawn ones are a line of their own,
 // so the customer sees what they pay for. Byggeregel B2 (docs/byggeregler.md).
 import { beamSpecs } from '../bom/fromVariant';

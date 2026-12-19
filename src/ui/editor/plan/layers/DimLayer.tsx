@@ -53,7 +53,7 @@ export function DimLayer({
 }
 
 /** Byggeregel V12: a wall off the metre lines measured out from the nearest wall or stand edge, only what is not a whole
- *  metre, on the work order, since the montør reads it there (Bjørn 14.11.2026). Each chain just off the line it
+ *  metre, on the work order, since the montør reads it there (docs/arbeidstegning.md, Mål). Each chain just off the line it
  *  measures, toward the stand's middle. */
 function WallOffsets({ sc, v, mods }: { sc: PlanScale; v: Variant; mods: readonly BuiltModule[] }) {
   const centre = [v.stand.width / 2, v.stand.depth / 2];
@@ -70,7 +70,7 @@ function WallOffsets({ sc, v, mods }: { sc: PlanScale; v: Variant; mods: readonl
 }
 
 /** A counter's whole outer width and depth (K8), each on the side toward the stand's middle: the chosen one in the
- *  plan, and on the work order (`all`) every one built on site, since the montør reads them there (Bjørn 12.11.2026);
+ *  plan, and on the work order (`all`) every one built on site, since the montør reads them there (K7);
  *  a standard counter none (K22). */
 function CounterDims({ sc, v, selection, all, off }: { sc: PlanScale; v: Variant; selection: PlanSelection; all?: boolean; off?: (group: string) => boolean }) {
   // On a work order filtered to other groups, the dimmed counters get no measures

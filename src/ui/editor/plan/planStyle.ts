@@ -34,7 +34,7 @@ export const printOffset = (s: PlanScale) => wallWidth(s) / 2 + printBand(s) / 2
 
 /** A takdrager in full detail: a body at least 3,6 px wide with two dashed edges. */
 export const beamBody = (s: PlanScale, thickness: number) => Math.max(thickness, linePx(s, 3.6));
-/** Grey fill of a takdrager body (Bjørn 5.11.2026: 20 % ink, was 9 %). */
+/** Grey fill of a takdrager body (docs/arbeidstegning.md, Takdrager: 20 % ink, was 9 %). */
 export const BEAM_FILL = 0.2;
 /** Dashes of takdragere, as on hall maps: 6 px line, 3 px gap. */
 export const beamDash = (s: PlanScale) => `${sizePx(s, 6)} ${sizePx(s, 3)}`;
@@ -43,16 +43,16 @@ export const beamDash = (s: PlanScale) => `${sizePx(s, 6)} ${sizePx(s, 3)}`;
 export const footStroke = (s: PlanScale) => linePx(s, 0.75);
 export const footDash = (s: PlanScale) => `${sizePx(s, 2.5)} ${sizePx(s, 1.5)}`;
 
-/** Chosen in the plan: a soft ink halo (Bjørn 12.11.2026: 5 px; the band's green was tried, ink kept for now). */
+/** Chosen in the plan: a soft ink halo (docs/arbeidstegning.md, Linjer og felles stil: 5 px; the band's green was tried, ink kept for now). */
 export const HALO = INK;
 export const HALO_OPACITY = 0.22;
 /** A selected line: the halo 5 px wider than the line. */
 export const haloWidth = (s: PlanScale, w: number) => w + linePx(s, 5);
 /** The same halo round a shape (shelf, furniture, counter): its outline stroked this wide, half of it outside. The
- *  thing itself keeps its thin edge; chosen is the halo alone, everywhere in the plan (Bjørn 12.11.2026). */
+ *  thing itself keeps its thin edge; chosen is the halo alone, everywhere in the plan (docs/arbeidstegning.md, Linjer og felles stil). */
 export const outlineHalo = (s: PlanScale) => linePx(s, 5);
 
-/** A counter's outline (K8), px: solid along closed sides, a faint hairline along open ones (Bjørn 13.11.2026: dashes
+/** A counter's outline (K8), px: solid along closed sides, a faint hairline along open ones (K16: dashes
  *  in the plan belong to the aisle and the beams; no line at all would lose a white counter on a white floor). */
 export const COUNTER_EDGE = { closed: 1.2, open: 0.5, openOpacity: 0.4 } as const;
 

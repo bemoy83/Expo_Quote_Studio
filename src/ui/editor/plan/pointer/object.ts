@@ -1,6 +1,6 @@
 // Furniture: the object pen places one, Velg drags it (it settles on release) and selects it. A counter of Disker og
 // podier dragged within 300 mm of another lies against it and becomes part of it on release (Byggeregel K15). A loose
-// piece of furniture dropped within 300 mm of a set joins it (Bjørn 14.11.2026); a piece of a set drags its set.
+// piece of furniture dropped within 300 mm of a set joins it (docs/pille-og-skuff.md, Møbel); a piece of a set drags its set.
 import { addObject, joinSet, moveObject, nearSet, placeSet, settleObject } from '../../../../domain/objects';
 import { fusePodiums, snapBeside } from '../../../../domain/podiumLinks';
 import { current, productOf } from '../../../grunnlag';

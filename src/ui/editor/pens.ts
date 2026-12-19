@@ -1,4 +1,4 @@
-// What each drawing tool remembers behind its Pensel buttons (Bjørn 14.11.2026): the item last in hand per function
+// What each drawing tool remembers behind its Pensel buttons (docs/pille-og-skuff.md, Hurtigvalget etter funksjon): the item last in hand per function
 // (Disker og podier), the opening and its colours (Flex), the colour per floor type (Gulv), the single piece (Møbel),
 // the graphics and the textile height (Fabric) and the graphics (Profilering). One function, so a new pen (heng on
 // Hyller) adds one line here. Pure.
@@ -22,7 +22,7 @@ export function rememberPick(picks: ToolPicks, b: Brush, products: readonly Prod
     const type = productWith(products, b.product)?.id;
     return type ? { ...picks, floor: { ...picks.floor, [type]: b.product } } : picks;
   }
-  // Fabric: the graphics and the textile pen's height (X14, X18: the pen remembers the last height, Bjørn 29.11.2026)
+  // Fabric: the graphics and the textile pen's height (X14, X18: the pen remembers the last height)
   // The Tekstildør pen shares the height (a door alone stands as high, X21); without one it leaves Fabric as it was
   if (b.kind === 'textileDoor') return b.height === undefined ? picks : { ...picks, fabric: { ...picks.fabric, height: String(b.height) } };
   if (b.kind === 'textile') {

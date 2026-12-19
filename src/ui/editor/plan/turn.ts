@@ -24,7 +24,7 @@ export function turnObject(p: Turn, id: string) {
 }
 
 /**
- * An inner wall or a free-standing textile wall turned 90° round the middle, the same way for both (Bjørn 21.11.2026).
+ * An inner wall or a free-standing textile wall turned 90° round the middle, the same way for both (M6).
  * Joined to other parts it turns with them, as the turn grip does (Byggeregel M6); «Løsne» (`loose`) turns it alone.
  */
 export function turnPart(p: Turn, part: Part, loose = false) {

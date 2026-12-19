@@ -1,8 +1,8 @@
 // Position numbers in the small plan on the quote and the work order (docs/arbeidstegning.md, «Posisjonsnummer»;
-// Bjørn 04.11.2026: never on the drawing surface). One chip per drawn thing, the number of the quote line it is priced
+// docs/arbeidstegning.md, Posisjonsnummer: never on the drawing surface). One chip per drawn thing, the number of the quote line it is priced
 // on (calc/positions.ts): beside its wall face, in front of a door or a shelf, on a piece of furniture. Plates in a row
 // that share an article (a plate swap, full-plate print) get one chip for the row, and so do shelves. The chips on one
-// wall face stand in one row (Bjørn 1.12.2026, `lanes`).
+// wall face stand in one row (docs/arbeidstegning.md, Posisjonsnummer, `lanes`).
 import { openingsOf } from '../../../../domain/doorList';
 import type { CalcResult } from '../../../../calc/calc';
 import { positionsOf, type Positioned } from '../../../../calc/positions';
@@ -37,7 +37,7 @@ interface Chip {
   label: string;
   at: Point;
   layer: Layer;
-  /** Along what it marks (the wall or run), unit: a chip that would cover another moves this way (Bjørn 27.11.2026). */
+  /** Along what it marks (the wall or run), unit: a chip that would cover another moves this way (docs/arbeidstegning.md, Posisjonsnummer). */
   along?: Point;
   /** The wall face it stands beside: the face (`key`), the point on the wall line, the face's normal and the distance
    *  it would like from the wall. All chips on one face share one distance (`lanes`). */
@@ -46,7 +46,7 @@ interface Chip {
 
 /** Where each number stands. With `textileLabels` (the work order) textile walls show the labels their textiles are
  *  marked with instead of the quote number: T1, T2 … on a wall face, T3A and T3B on the two faces of a free-standing
- *  one (Bjørn 7.11.2026: the sketch shows which textile goes where). */
+ *  one (X16: the sketch shows which textile goes where). */
 function chips(v: Variant, res: CalcResult, sc: PlanScale, textileLabels: boolean): Chip[] {
   const p = positionsOf(v, res, current().catalog);
   const frameLabel = new Map(res.production.pieces.map((x) => [x.textileId, x.pos]));
@@ -165,7 +165,7 @@ const chipWidth = (c: Chip, sc: PlanScale) => sizePx(sc, CHIP) + sizePx(sc, 5.5)
 const reading = ([x, y]: Point): Point => ((Math.abs(x) >= Math.abs(y) ? x : y) < 0 ? [-x, -y] : [x, y]);
 
 /**
- * One row per wall face (Bjørn 1.12.2026: a plate swap, a decal and shelves on one felt stood as a slanted stair).
+ * One row per wall face (docs/arbeidstegning.md, Posisjonsnummer: a plate swap, a decal and shelves on one felt stood as a slanted stair).
  * Every chip beside a face stands at one distance from it, the farthest any of them wants (past the shelves, say), and
  * chips that would touch on that row stand side by side in number order, centred where they would have stood.
  */
@@ -216,7 +216,7 @@ export function lanes(chips: readonly Chip[], sc: PlanScale): Chip[] {
 }
 
 /**
- * No chip covers another (Bjørn 27.11.2026: a plate swap and a decal on the same wall): in order, a chip that would
+ * No chip covers another (docs/arbeidstegning.md, Posisjonsnummer: a plate swap and a decal on the same wall): in order, a chip that would
  * cover one already placed slides along what it marks, a chip's width and a gap at a time, first one way then the
  * other, to the nearest free place. It keeps its distance from the wall, so it still reads as that wall's.
  */

@@ -1,13 +1,13 @@
-// Frittstående tekstilvegg: what each run is built of and the textile on its faces, in mm. Rules from Bjørn 31.10.2026
+// Frittstående tekstilvegg: what each run is built of and the textile on its faces, in mm. Rules X1–X11
 // (docs/foga-system.md):
 //   Frame height  = system wall height incl. feet (2540), so it lines up with the walls
 //   Top and bottom rail run the whole frame, spliced in equal pieces when longer than maxRail (5000): with 609 threaded
-//   on, or with 604 in the channel where the frame is held at both ends and there is no room to thread (Bjørn 7.11.2026)
+//   on, or with 604 in the channel where the frame is held at both ends and there is no room to thread (X6)
 //   Upright 43TX at a free end (617 top and bottom); at a corner a 92LTX post shared with the other run instead, the
 //   rails joined to it with 617
 //   Feet at supportPoints, under the bottom rail; a corner post counts as a support. Upright braces (90, 600 each end)
 //   stand apart from the feet: one spliceBrace (150) from each side of a splice, and more so no two uprights are more
-//   than maxBrace (2000) apart (Bjørn 7.11.2026: a foot plate has no brace)
+//   than maxBrace (2000) apart (X8: a foot plate has no brace)
 //   Textile on both faces. At a corner the outer face runs half a frame depth further and the inner face half a
 //   frame depth shorter (they meet the corner post on its outside and inside)
 //   Print = face + 2 × bleed, mounted along its whole perimeter (silicone edge pressed into the channel)
@@ -129,7 +129,7 @@ export const textilePos = (v: Pick<Variant, 'textiles'>, id: TextileId) => `T${v
  * end is a support there already. The fewest feet that keep at least `min` supports in all from `minFrom` and up (else
  * one in the middle), no two supports more than `maxGap` apart. A free end gets a foot right at the end; it is pulled
  * in, at most `maxEnd`, only where the gaps would otherwise be more than `maxGap`. The rest are spread evenly between
- * (Bjørn 1.11.2026). `inset`: a foot at a free end stands at least this far in, so the plate does not stick out past
+ * (X8). `inset`: a foot at a free end stands at least this far in, so the plate does not stick out past
  * the frame (half the plate).
  */
 export function supportPoints(len: number, s: SupportRule, corners: Ends = { from: false, to: false }, inset = 0): number[] {
@@ -146,7 +146,7 @@ function supportParts(mount: RunMount, n: number): [string, number][] {
   return [...by];
 }
 
-/** What one run's frame is, mounted on a wall or on foot plates: the parts common to both (Bjørn 7.11.2026: one product). */
+/** What one run's frame is, mounted on a wall or on foot plates: the parts common to both (X1: one product). */
 export interface RunFrame {
   textileId: string;
   /** Run length, centre of the frame end or corner to the other, mm. */
@@ -252,7 +252,7 @@ export function runFrame(
   const perSplice = 2 * (slide ? r.splice.slide.perRail : 1);
   const braceLength = Math.max(0, H - 2 * s.prof);
   // Byggeregel X14: an upright taller than the longest piece is spliced like a rail, with 609 threaded inside
-  // (Bjørn 28.11.2026: nothing more; the brace at a rail splice is for the rails)
+  // (X8: nothing more; the brace at a rail splice is for the rails)
   const uprightCuts = splitRail(H, r.maxRail, r.standard, shortestSplice(r));
   const uprightSplices = freeEnds * (uprightCuts.length - 1);
   const loose: [string, number][] = [
@@ -315,7 +315,7 @@ function laidFrames(
     const length = mm(runLength(t) - (trim ? trim.from + trim.to : 0));
     const foot = length < minLength(f.support) - EPS ? f.smallFoot : f.foot;
     const faces = (['a', 'b'] as const).map((key) => ({ key, pos: `${pos}${key.toUpperCase()}` }));
-    // A foot at a free end stands flush with the frame end, not past it (Bjørn 1.11.2026)
+    // A foot at a free end stands flush with the frame end, not past it (X8)
     const mount: RunMount = { kind: 'fotplater', faces, support: f.support, supportCode: foot.code, inset: foot.along / 2, H };
     const corners = { from: e?.from.away, to: e?.to.away };
     const held = { from: !!e?.from.held, to: !!e?.to.held };
@@ -348,7 +348,7 @@ function laidFrames(
 /**
  * Byggeregel K24: the frames on counters of Disker og podier, built as every textile wall (X1, `runFrame`): textile on
  * the face that looks out from the counter, as high as the counter, no feet, no 92LTX, fastened to the counter by the
- * foot plate rule with a bridge at the bottom and one at the top at each point (Bjørn 6.12.2026). Its top is as built:
+ * foot plate rule with a bridge at the bottom and one at the top at each point (X23). Its top is as built:
  * the calc lifts it with a counter on inserts (K23).
  */
 export function counterFrames(v: Variant, r: TextileFrameRecipe, s: InFrameParams, customer: string): FreeFrame[] {
@@ -408,8 +408,8 @@ export function cornerPosts(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, 
   return [...out.values()];
 }
 
-/** Byggeregel X23: the 194 posts, one per point, as tall as the lowest frame ending at it (no foot, Bjørn 6.12.2026;
- *  it only links the frames where they meet, Bjørn 8.12.2026), mm. */
+/** Byggeregel X23: the 194 posts, one per point, as tall as the lowest frame ending at it (no foot;
+ *  it only links the frames where they meet), mm. */
 export function textilePostsBuilt(v: Pick<Variant, 'textiles' | 'walls' | 'objects'>, full: number): { p: Point; H: number }[] {
   return postRuns(v).map(({ p, ids }) => ({
     p,

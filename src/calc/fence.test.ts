@@ -1,4 +1,4 @@
-// Byggeregel V26, gjerde (Bjørn 8.12.2026): the lav vegg build with spans up to cc 2000, one plate across, on the 1040
+// Byggeregel V26, gjerde: the lav vegg build with spans up to cc 2000, one plate across, on the 1040
 // post; its own pen under Flex and its own line; foot plates by S3 with two whole 2000 spans allowed 4 m between.
 import { describe, expect, it } from 'vitest';
 import { paintWalls } from '../domain/edit';
@@ -110,7 +110,7 @@ describe('V26 gjerde', () => {
     expect(result(beam(2)).hooks.length).toBeGreaterThan(0);
   });
 
-  it('toward the aisle: the beam frame keeps its posts, the fence is laid round them (Bjørn 8.12.2026)', () => {
+  it('toward the aisle: the beam frame keeps its posts, the fence is laid round them (V26)', () => {
     const row = createVariant('A', { width: 8, depth: 6, type: 'row' });
     const drawn = fence([1, 6], [7, 6], row);
     const v = fitFencePosts(drawn, beamPostsOf(drawn, RULES.beam));

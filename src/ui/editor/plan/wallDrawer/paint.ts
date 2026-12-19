@@ -1,5 +1,5 @@
 // Colouring in the wall drawer, as in a paint program: the paint bucket (the whole face) or the brush (one plate at a
-// time, press and sweep) lays a plate colour or «Print» on the plates of the face shown (Bjørn 2.11.2026). The stroke
+// time, press and sweep) lays a plate colour or «Print» on the plates of the face shown (V15). The stroke
 // rule is the one of every drawer (paintTools.strokeAt); this file says what a wall's plate is.
 import { foilBlocked } from '../../../../domain/decor';
 import { doorRal } from '../../../../domain/doors';
@@ -48,7 +48,7 @@ export function wallPaint({ v, w, s, built, mods, motifs, tool, paintSel, motifS
   const deps = { v, tool, paint, motif: pm?.id, kept: printKept, onEdit, onCheckpoint, onToast };
   /**
    * Plate `i` of the wall (module key `key`) for the one stroke rule (paintTools.strokeAt). `leaf`: the door leaf of a
-   * door module, a surface of its own beside the header (Bjørn 18.11.2026).
+   * door module, a surface of its own beside the header (V15).
    */
   const plate = (i: number, key: string, leaf: boolean): StrokePlate => {
     const door = mods[i]?.opening;

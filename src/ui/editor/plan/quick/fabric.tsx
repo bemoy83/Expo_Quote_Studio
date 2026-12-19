@@ -1,4 +1,4 @@
-// Fabric (Bjørn 6.12.2026): the textile walls in 43TX as their own tool, apart from Flex (system walls, doors and
+// Fabric (docs/pille-og-skuff.md, Fabric): the textile walls in 43TX as their own tool, apart from Flex (system walls, doors and
 // curtains, beams) and Profilering (print and decals on wall felts). Pensel is Tekstilvegg and Tekstildør, each its own
 // pen, named from the product list; Farge is the graphics the textile wall is printed with (the newest motifs and
 // upload); Tilpasset its height (standard heights as quick picks, the pen keeps the last: X14, X18) and «Fin» and «Fri»

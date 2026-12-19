@@ -17,7 +17,7 @@ export function DoorMark({ pose }: { pose: DoorPose }) {
   const cw = ex * n[1] - ey * n[0] > 0;
   return (
     <g>
-      {/* The leaf as a thin filled strip, not a stroked line (Bjørn 6.12.2026: Safari may leave a straight line out
+      {/* The leaf as a thin filled strip, not a stroked line (Safari may leave a straight line out
           of the dimmed preview while the pen is held) */}
       <polygon points={strip(h, open, linePx(sc, 1.4))} fill={INK} />
       <path

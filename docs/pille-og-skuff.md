@@ -270,6 +270,24 @@ I dag hopper `paintWalls` over moduler som finnes, så et klikk med veggverktøy
 - Hintlinjen: «Klikk en vegg for å farge den · dra for flere plater · klikk en tom kant for ny vegg».
 - Platebytte på standvegg prises som i dag (`calc/lines/swaps.ts`).
 
+## Felles stil
+
+Det som gjelder alle flater, knapper og skuffer (`src/ui/styles/app.css`, `src/ui/styles/tokens/`):
+
+- **Ingen kantlinjer** på kort, svevere og knapper, bare skygge (Bjørn 7.11.2026). Skillelinjer er greit. I mørk modus
+  skilles nivåene med lyshet: det som svever er lysere enn det under, og et valgt valg er lysere enn sporet sitt.
+- **Én hover** for alt som kan klikkes og er tekst eller ikon på en flate: 7 % blekk over elementets egen fyll, og
+  teksten blir blekk (Bjørn 3.11.2026).
+- **Valgt** i et flatt valg er tydelig lysere enn hover (Bjørn 8.11.2026). Innstillinger bruker `--chosen`; bare
+  tegneverktøy (Pensel-knappene og docken) får blekk (Bjørn 8.11.2026 og 10.11.2026).
+- **Det som ikke gjelder** varen i hånden er grått der det alltid står, aldri skjult (Bjørn 14.11.2026).
+- **Segmenterte valg** fordeler valgene jevnt over bredden: full bredde på egen linje, like brede som det bredeste når
+  de deler linje med en etikett (Bjørn 2.11.2026).
+- **Flate skuffer** (Bjørn 8.11.2026): innholdet rett på flaten, uten spor eller nedsenkede felt. En seksjon er en
+  tittel i dempede versaler med verdien når innholdet ikke viser den («HELE VEGGEN · HVIT 9010»), ikonknappene til
+  høyre, så innholdet (`Section` i `ui/controls.tsx`). Lengder står som tall med enhet, og feltet vises ved hover og
+  fokus. Små fliser, så to rader får plass under duken på en iPad.
+
 ## Tester
 
 - **Enhetstester** for `rotateFreeTextile`, rotering av møbel (`rot`, og ingen rotering når det ikke er plass) og

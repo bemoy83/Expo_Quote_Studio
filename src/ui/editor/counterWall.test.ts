@@ -1,4 +1,4 @@
-// A counter of Disker og podier against a stand wall (Byggeregel K10, Bjørn 16.11.2026): it lies flush against the
+// A counter of Disker og podier against a stand wall (Byggeregel K10): it lies flush against the
 // wall, never into it.
 import { describe, expect, it } from 'vitest';
 import { blockers, conflicts, moveObject, objectBoxes } from '../../domain/objects';
@@ -28,7 +28,7 @@ describe('a counter moved against the back wall', () => {
   });
 });
 
-describe('a counter in the corner of a takdrager’s free post (Bjørn 16.11.2026)', () => {
+describe('a counter in the corner of a takdrager’s free post (K23)', () => {
   // Example 02: the standard takdrager along the open sides stand on a post of their own at (0, 4)
   it('is in the way of what stands there', () => {
     expect(

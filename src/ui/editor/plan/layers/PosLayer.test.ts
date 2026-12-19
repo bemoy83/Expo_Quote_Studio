@@ -1,4 +1,4 @@
-// Position chips never cover each other (Bjørn 27.11.2026: a plate swap and a decal on the same wall).
+// Position chips never cover each other (docs/arbeidstegning.md, Posisjonsnummer: a plate swap and a decal on the same wall).
 import { describe, expect, it } from 'vitest';
 import { planScale } from '../planScale';
 import { apart, lanes } from './PosLayer';
@@ -35,7 +35,7 @@ describe('apart', () => {
   });
 });
 
-// One row per wall face (Bjørn 1.12.2026: plate swap 3, decal 5 and shelves 6 on one felt stood as a slanted stair)
+// One row per wall face (docs/arbeidstegning.md, Posisjonsnummer: plate swap 3, decal 5 and shelves 6 on one felt stood as a slanted stair)
 describe('lanes', () => {
   // A wall across the plan at x = 0, its face looking right (+x), running downwards
   const face = (label: string, y: number, off: number) => ({

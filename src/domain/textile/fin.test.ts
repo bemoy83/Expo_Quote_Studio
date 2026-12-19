@@ -1,4 +1,4 @@
-// Checks Byggeregel X9 with Fin and Fri (Bjørn 29.11.2026): «Fin» draws and drags a textile wall in standard lengths
+// Checks Byggeregel X9 with Fin and Fri: «Fin» draws and drags a textile wall in standard lengths
 // (c/c − 30 and c/c + 40), so the stock is reused without a cut; «Fri» any length, a cut.
 import { describe, expect, it } from 'vitest';
 import { production } from '../../calc/textile/production';
@@ -43,7 +43,7 @@ describe('Byggeregel X9: the textile pen with Fin', () => {
   });
 
   it("on a wall that starts on 250: the ends on the stand's 500 grid the pen shows, a step in from the wall's end", () => {
-    // An inner wall (2.25, 2)–(5.25, 2): the frame lies where the dots are, not 250 off them (Bjørn 29.11.2026)
+    // An inner wall (2.25, 2)–(5.25, 2): the frame lies where the dots are, not 250 off them (X9)
     const v = paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2.25, 2], [5.25, 2]);
     const r = drawTextile(v, RULES, [3, 2], [4.5, 2], { x: 3.1, y: 2.1 }, 'standard');
     if (!('mounted' in r)) throw new Error('expected mounted');

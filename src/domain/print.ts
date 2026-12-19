@@ -3,7 +3,7 @@
 // The paint bucket stretches one motif over every plate of the face that can take it: one picture, cut per plate,
 // running on behind the posts and over a door, so it lines up across the joints. The brush puts the whole motif on
 // one plate. A print is foil over the whole plate on one face, over the plate's colour (which is both faces), and it
-// replaces the decals on its plate. The last stroke wins (Bjørn 3.11.2026): a colour painted on a face takes the print
+// replaces the decals on its plate. The last stroke wins (V15): a colour painted on a face takes the print
 // off there (decals stay), and a print that leaves a plate's colour showing nowhere takes that colour away (see
 // `hiddenPlates`), so the plate is neither priced nor picked in a colour no one sees.
 // Textile frames are skipped; doors take print on leaf and header; curtains and plates of another wall do not. The
@@ -57,7 +57,7 @@ function otherRoom(v: Variant, w: Wall, s: FaceSide, t: number): boolean {
 /** Plates (module indices) of a face that can take print (the brush). */
 export const printPlates = (v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] => freeFelts(v, rules, w.id, s, true);
 
-/** Plates the paint bucket fills: those that can take print, except where a bakrom stands against the face (Bjørn 2.11.2026). */
+/** Plates the paint bucket fills: those that can take print, except where a bakrom stands against the face (V15). */
 export const fillPlates = (v: Variant, rules: Rules, w: Wall, s: FaceSide): number[] =>
   printPlates(v, rules, w, s).filter((i) => !otherRoom(v, w, s, moduleStart(w, i) + moduleCc(w, i) / 2));
 
@@ -150,7 +150,7 @@ function strip(v: Variant, w: Wall, s: FaceSide, modules: ReadonlySet<number>, u
 /**
  * The paint bucket with «Print»: the motif stretched over every plate of the face that can take it (not inside a
  * bakrom standing against it), replacing the prints and decals there. Clicked again on a face that already carries
- * this print, it does nothing: the same motif again never takes a print off (Bjørn 18.11.2026); a colour or the trash does.
+ * this print, it does nothing: the same motif again never takes a print off (V16); a colour or the trash does.
  */
 export function printWall(v: Variant, rules: Rules, wallId: string, s: FaceSide, motif: string, ratio: number): Variant {
   const w = v.walls.find((x) => x.id === wallId);
@@ -181,7 +181,7 @@ export function printWall(v: Variant, rules: Rules, wallId: string, s: FaceSide,
 
 /**
  * The brush with «Print» on one plate: the whole motif on it, replacing its print and decals. A plate that already
- * carries the whole of this motif is left as it is (Bjørn 18.11.2026); a part of a stretched print gets the whole motif.
+ * carries the whole of this motif is left as it is (V16); a part of a stretched print gets the whole motif.
  */
 export function printPlate(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, motif: string, upper = false): Variant {
   const w = v.walls.find((x) => x.id === wallId);
@@ -204,7 +204,7 @@ const OTHER: Record<DoorSurface, DoorSurface> = { header: 'leaf', leaf: 'header'
 export const onDoorPart = (f: Pick<Foil, 'door'>, part: DoorSurface) => !f.door || f.door === part;
 
 /**
- * Print with the brush on one surface of a door (Bjørn 18.11.2026): the whole motif on the header or the leaf, its
+ * Print with the brush on one surface of a door (V15, V17): the whole motif on the header or the leaf, its
  * window of the plate. A picture over both keeps showing on the other surface; the same motif again does nothing.
  */
 export function printDoorPart(v: Variant, rules: Rules, wallId: string, module: number, s: FaceSide, motif: string, part: DoorSurface): Variant {

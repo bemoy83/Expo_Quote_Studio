@@ -1,4 +1,4 @@
-// The shelf brush in the wall drawer's drawing (Bjørn 9.11.2026): where its height lands, and what a stroke lays.
+// The shelf brush in the wall drawer's drawing (H4, H8): where its height lands, and what a stroke lays.
 import { withOpenings } from '../doorList';
 import { DOOR } from '../../catalog/defaultCatalog';
 import { describe, expect, it } from 'vitest';
@@ -87,7 +87,7 @@ describe('a brush stroke', () => {
   });
 });
 
-describe('Shift: stacking a felt and spreading it (Bjørn 9.11.2026)', () => {
+describe('Shift: stacking a felt and spreading it (H4)', () => {
   const ys = (v: Variant, m: number) => shelvesIn(v, 'side-back', m, 1).map((x) => x.y);
 
   it('a Shift click is «Hylle til i feltet»: an empty felt gets one at the start height', () => {
@@ -132,7 +132,7 @@ describe('Shift: stacking a felt and spreading it (Bjørn 9.11.2026)', () => {
   });
 });
 
-describe('a click on a shelf takes it off (Bjørn 9.11.2026)', () => {
+describe('a click on a shelf takes it off (H8)', () => {
   it('finds the shelf the pointer is on, the nearest within reach', () => {
     const v = paintShelves(at(row(), 2, 0.9), RULES, 'side-back', 1, 2, 2, 1.3).v;
     expect(shelfUnder(v, 'side-back', 2, 1, 1.32, 0.05)?.y).toBe(1.3);

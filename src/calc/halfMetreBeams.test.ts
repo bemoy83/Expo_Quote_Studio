@@ -1,4 +1,4 @@
-// Byggeregel V14 (Bjørn 15.11.2026): a stand in half metres keeps the takdrager rules. The standard takdrager along an
+// Byggeregel V14: a stand in half metres keeps the takdrager rules. The standard takdrager along an
 // open side is split in whole metres with the half metre last (T2, T18), a cross beam from a joint the same way, the
 // støttedrager stays 3 m from the corner (T7) and free-standing stand walls get their foot plates (S2).
 import { describe, expect, it } from 'vitest';

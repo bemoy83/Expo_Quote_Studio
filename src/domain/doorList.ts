@@ -1,4 +1,4 @@
-// Flex doors and curtains are stored where they stand (Variant.doors, Bjørn 6.12.2026: a door is a thing of its own,
+// Flex doors and curtains are stored where they stand (Variant.doors, D1: a door is a thing of its own,
 // not a module of a wall). Most of the app reads one as an Opening: the wall module it stands in. This file turns the
 // one into the other.
 import { moduleEnd, moduleEnds, moduleFrom, wallDirection, wallLength } from './grid';

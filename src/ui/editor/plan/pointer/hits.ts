@@ -58,7 +58,7 @@ export function planHits(v: Variant, mods: BuiltModule[], selection: PlanSelecti
   };
 
   /**
-   * On the wall's own band (Velg, Bjørn 6.11.2026): across a wall with textile walls on its faces the middle picks the
+   * On the wall's own band (Velg, docs/pille-og-skuff.md, Klikkregler): across a wall with textile walls on its faces the middle picks the
    * wall and the strip outside each face the textile there. The band is the wall as drawn, at least 2 × WALL_BAND_PX.
    */
   const onWallBand = (q: P, m: BuiltModule) => {

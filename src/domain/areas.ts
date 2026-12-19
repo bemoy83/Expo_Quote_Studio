@@ -1,4 +1,4 @@
-// Byggeregel R1 (Bjørn 11.12.2026, «messe-LEGO»): the areas walls close. One recognition for every profile: system
+// Byggeregel R1 («messe-LEGO»): the areas walls close. One recognition for every profile: system
 // walls (stand walls and drawn walls), textile walls, Flex doors and curtains, textile doors. The plan finds the areas
 // as the faces of their lines, split where one ends on or crosses another. An area with a door or a curtain on its rim
 // may be a room (rooms.ts); without one it is only walls.
@@ -61,7 +61,7 @@ function lines(v: Variant): Line[] {
     if (last && src?.kind === 'wall' && src.wallId === m.wallId && last.b[0] === m.a[0] && last.b[1] === m.a[1]) last.b = m.b;
     else walls.push({ a: m.a, b: m.b, src: { kind: 'wall', wallId: m.wallId, stand: !!stand.get(m.wallId) } });
   }
-  // An end standing against a system wall, a frame's or a 194's face to the wall (Bjørn 8.12.2026: a lager in the
+  // An end standing against a system wall, a frame's or a 194's face to the wall (X23: a lager in the
   // corner, its door on a 194 against the back wall), closes on the wall line
   const reach = 2 * cornerJamb() + EPS;
   const near: Line[] = [];
@@ -249,7 +249,7 @@ export function rooms(v: Variant): RoomAt[] {
 
 export const roomById = (v: Variant, id: string | undefined): RoomAt | undefined => (id ? rooms(v).find((x) => x.room.id === id) : undefined);
 
-/** The profile a room draws a missing side in: its door's (Bjørn 11.12.2026: a Flex door draws a system wall, a
+/** The profile a room draws a missing side in: its door's (R3: a Flex door draws a system wall, a
  *  textile door a textile wall). */
 export const roomProfile = (at: RoomAt): DoorProfile => at.area.doors.find((d) => d.id === at.room.door)?.profile ?? 'flex';
 

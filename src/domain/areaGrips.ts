@@ -1,4 +1,4 @@
-// Grips on a room, whatever it is built of (Byggeregel R8; Bjørn 11.12.2026: one grip engine for every profile): one in
+// Grips on a room, whatever it is built of (Byggeregel R8: one grip engine for every profile): one in
 // the middle of each side of its outline and one in each corner of the box round it. A side grip moves its side across,
 // a corner grip the two sides of the box that meet there, with every side of the outline on them. The grips act on the
 // outline only; what moving a side means for what stands on it is the room's own (`moveRoomSides`, roomSides.ts,

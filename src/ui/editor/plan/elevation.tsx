@@ -116,7 +116,7 @@ export function Raise({
       {posts.map((p) => (
         <rect key={p.x} x={p.x - post / 2} y={-p.len} width={post} height={p.len} fill={ALU_POST} />
       ))}
-      {/* A ceiling wire (Byggeregel S9, Bjørn 27.11.2026): a circle with a cross, the hanefot's gathering point over the
+      {/* A ceiling wire (Byggeregel S9): a circle with a cross, the hanefot's gathering point over the
           eyebolt in the top rail */}
       {wires.map((p) => (
         <g key={`w${p.x}`} stroke={INK} strokeWidth={0.015} fill="none">
@@ -253,7 +253,7 @@ export function TextileFace({
   const note = textileNote(fill, !!m);
   return (
     <>
-      {/* The textile in the plan's orange (Bjørn 8.11.2026), so the drawing and the plan read as the same thing */}
+      {/* The textile in the plan's orange (docs/arbeidstegning.md, Veggrisset), so the drawing and the plan read as the same thing */}
       {/* Without textile (X20) the frame stands empty: see-through, still there to click */}
       <rect x={x} y={y} width={w} height={h} fill={fill === 'none' ? 'transparent' : fill === 'white' ? '#fff' : LAYER_COLOR.textile} />
       {m && <Print m={m} x={x + fr} y={y + fr} width={Math.max(0, w - 2 * fr)} height={Math.max(0, h - 2 * fr)} />}
@@ -331,7 +331,7 @@ function NoteMark({ x, y, w, h, note, u }: { x: number; y: number; w: number; h:
  */
 /**
  * A shelf seen from the front. `grip` (heights from the floor, m) is an unseen band to grab it by, taller than the thin
- * board so a finger finds it (Bjørn 9.11.2026); the wall drawer gives it, the work order does not.
+ * board so a finger finds it (H8); the wall drawer gives it, the work order does not.
  */
 export function ShelfFront({
   x,

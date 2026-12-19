@@ -1,4 +1,4 @@
-// A Flex wall section (motor 2, Bjørn 7.12.2026): one module between two posts at a height, as built from the post's
+// A Flex wall section (motor 2 of the plan for the Foga library): one module between two posts at a height, as built from the post's
 // foot up. Every reader of how a wall stands (the plates, the picking list, the kalkyle, the elevation, 3D) takes its
 // posts, rails and felts from here instead of working them out on its own. A standard wall: one post, bottom and top
 // rail, one felt (V2–V5). A raised wall (V18, V20): the standard section with a 94 joined on, the old top rail becoming
@@ -35,7 +35,7 @@ export interface WallSection {
   felts: SectionFelt[];
 }
 
-/** Byggeregel V24 (Bjørn 7.12.2026): a plate we cut ourselves for the building system goes into its rails with a little
+/** Byggeregel V24: a plate we cut ourselves for the building system goes into its rails with a little
  *  play, as the counter's: the light opening + 16 (8 into each channel), where the uncut standard plate (2440) goes 20. */
 export const cutInto = (r: Recipes = RECIPES) => 2 * plateInto(r.counter.platePlay);
 
@@ -55,7 +55,7 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
   const top = railHeight(r.wall.topRail);
   const rails: SectionRail[] = [{ profile: r.wall.bottomRail, role: 'bottom', y0: 0, y1: bottom }];
   const felts: SectionFelt[] = [{ y0: bottom, y1: post - top, plate: r.wall.plate.h, upper: false }];
-  // Lav vegg (Bjørn 7.12.2026): a shorter post of the same stock lengths, 92 at the bottom and the top, and the plate
+  // Lav vegg (V23): a shorter post of the same stock lengths, 92 at the bottom and the top, and the plate
   // the counter has (Disker og podier): the light opening plus what it goes into each 92's channel
   if (height < post) {
     const low = railHeight(r.counter.bottomRail);
@@ -71,7 +71,7 @@ export function wallSection(height: number, post: number, r: Recipes = RECIPES):
   }
   const len = height - post;
   if (len <= 0) return { height: post, posts: [post], rails: [...rails, { profile: r.wall.topRail, role: 'top', y0: post - top, y1: post }], felts };
-  // Byggeregel V25 (Bjørn 7.12.2026): a 94 as long as the post stacks a whole standard wall on top: 91 over the joint,
+  // Byggeregel V25: a 94 as long as the post stacks a whole standard wall on top: 91 over the joint,
   // 92 at the top and the uncut standard plate, as a wall on the floor (the 292 would not leave room for it)
   if (len >= post)
     return {

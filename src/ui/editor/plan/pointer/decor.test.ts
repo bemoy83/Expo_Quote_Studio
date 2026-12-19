@@ -1,4 +1,4 @@
-// Print and Dekal are each their own pen of Profilering (Bjørn 14.11.2026): on a wall felt only, a textile wall is
+// Print and Dekal are each their own pen of Profilering (docs/pille-og-skuff.md, Profilering): on a wall felt only, a textile wall is
 // printed with Tekstil.
 import { wallTextiles } from '../../../../domain/textile/mounts';
 import { describe, expect, it } from 'vitest';

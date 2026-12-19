@@ -1,4 +1,4 @@
-// Byggeregel X23, hel duk over T (Bjørn 9.12.2026): a two-sided wall split by a T on a 194 has one fabric across both
+// Byggeregel X23, hel duk over T: a two-sided wall split by a T on a 194 has one fabric across both
 // frames on the side away from the branch.
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../../domain/variant';
@@ -41,7 +41,7 @@ describe('Byggeregel X23: hel duk over T', () => {
     ]);
     expect(rows[1].where).toContain('hel over stolpe 194 med T2B');
   });
-  it('on the quote under the frames it covers, as a side of its own, never a line alone (Bjørn 17.12.2026)', () => {
+  it('on the quote under the frames it covers, as a side of its own, never a line alone (X16)', () => {
     const q = quoteGroups(run(tee).groups).flatMap((g) => g.lines);
     expect(q.every((l) => !l.artnr.startsWith('804'))).toBe(true);
     const frames = q.find((l) => l.quote?.whole)!;

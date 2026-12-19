@@ -1,4 +1,4 @@
-// The products drawn as a system wall (Byggeregel V26, Bjørn 8.12.2026): the wall and the fence (gjerde) are the same build, posts, rails
+// The products drawn as a system wall (Byggeregel V26): the wall and the fence (gjerde) are the same build, posts, rails
 // and plates (foga/section.ts); a product only says how far its spans reach and what it stands on. Stored on the wall
 // (`Wall.product`), so a fence gets the wall's pen, grips, joints and shared posts as they are.
 import { RECIPES } from '../foga/recipes';
@@ -21,7 +21,7 @@ export const spanSteps = (s: Span): number[] =>
 /** Every module length any product builds, mm, longest first. */
 export const allSpans = (): number[] => [...new Set([MEASURES.fence.span, MEASURES.wall.span].flatMap(spanSteps))].sort((a, b) => b - a);
 
-/** The posts a fence can stand on, mm (Bjørn 8.12.2026: the engine builds every step): the lav vegg posts whose felt
+/** The posts a fence can stand on, mm (V26: the engine builds every step): the lav vegg posts whose felt
  *  plate, across a whole fence span, can still be cut from a whole plate (one side at most its 976). */
 export const fencePosts = (): number[] =>
   lowPosts().filter(

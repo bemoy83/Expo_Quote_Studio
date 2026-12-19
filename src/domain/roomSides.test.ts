@@ -97,7 +97,7 @@ describe('Byggeregel R8, X22: grep på rom av tekstilvegger', () => {
     expect(moveRoomSides(v, RULES, id(v), [{ side: LEFT, k: -2 }])).toBeNull();
     // The front piece right of the door would go under its least
     expect(moveRoomSides(v, RULES, id(v), [{ side: RIGHT, k: -0.9 }])).toBeNull();
-    // Moved up to the door it goes, and the door stands in the corner (Bjørn 12.12.2026)
+    // Moved up to the door it goes, and the door stands in the corner (R5)
     const up = moveRoomSides(v, RULES, id(v), [{ side: RIGHT, k: -1 }])!;
     expect(outline(up)).toEqual([
       [1, 1],
@@ -119,7 +119,7 @@ describe('Byggeregel R8, X22: grep på rom av tekstilvegger', () => {
       [4.5, 2],
     ]);
   });
-  it("a wall running on past the corner (a T): moved out, the room's own frame goes along, the wall past the corner stays (Bjørn 12.12.2026)", () => {
+  it("a wall running on past the corner (a T): moved out, the room's own frame goes along, the wall past the corner stays (R5)", () => {
     const t = teeAt(
       { ...v, textiles: [...v.textiles.map((x) => (x.id === 'rt' ? { ...x, from: [4, 0] as Point } : x)), { id: 'top', from: [3, 0], to: [4, 0] }] },
       [4, 1],
@@ -350,7 +350,7 @@ describe('Byggeregel R1, R4, R8: rom av systemvegger', () => {
     ]);
     expect(n.walls).toHaveLength(4);
   });
-  it('a bakrom in the corner moved out draws the walls it needs, moved back they go (Bjørn 11.12.2026)', () => {
+  it('a bakrom in the corner moved out draws the walls it needs, moved back they go (R4)', () => {
     const corner = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
     const b = addDefaultRoom(corner, DOOR)!;
     // Only the two walls the corner did not have
@@ -373,7 +373,7 @@ describe('Byggeregel R1, R4, R8: rom av systemvegger', () => {
       [0, 1],
     ]);
   });
-  it('a side another room has too stays for it, and the room moved draws its own (Bjørn 11.12.2026)', () => {
+  it('a side another room has too stays for it, and the room moved draws its own (R4)', () => {
     // Two rooms side by side sharing the wall at x = 4
     const two = addRoom(v, { x: 4, y: 1, w: 2, d: 2 }, { side: RECT_SIDE.front, product: DOOR })!;
     expect(rooms(two)).toHaveLength(2);
@@ -412,7 +412,7 @@ describe('Byggeregel R1, R4, R8: rom av systemvegger', () => {
   });
 });
 
-describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel (Bjørn 11.12.2026)', () => {
+describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel', () => {
   const corner4x3 = () => createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });
   const corner = createVariant('A', { width: 6, depth: 4, type: 'corner', cornerSide: 'right' });
   const inCorner = (v: Variant) =>
@@ -468,7 +468,7 @@ describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel (Bjørn 11.12.
       [3, 3],
     ]);
   });
-  it('its door moved onto a frame on the stand wall: the frame split there, a 194 for the door (Bjørn 11.12.2026)', async () => {
+  it('its door moved onto a frame on the stand wall: the frame split there, a 194 for the door (X23)', async () => {
     const { wallTextiles } = await import('./textile/mounts');
     // Bjørn's sketch: a 1 × 1 bakrom in the corner, its door the whole right side, frames on both stand walls past it
     const v: Variant = {

@@ -1,4 +1,4 @@
-// Byggeregel X17: how short a textile wall may be, one limit whatever it stands on (Bjørn 28.11.2026: it follows the
+// Byggeregel X17: how short a textile wall may be, one limit whatever it stands on (it follows the
 // build system, not the placement). Pure.
 import { wallHeight, type Rules } from '../../rules/rules';
 import { metreGap, STANDARD_CC, standardLengths } from '../../foga/recipes';
@@ -11,7 +11,7 @@ export const minSpan = (rules: Rules) => rules.textile.minLength + (rules.textil
 /** Byggeregel X17: the message when a textile wall is shorter than the shortest frame. */
 
 /**
- * How the textile pen and a textile wall's end grips step (Bjørn 29.11.2026): `metre` without Fin, whole metres (a
+ * How the textile pen and a textile wall's end grips step (X9, X12): `metre` without Fin, whole metres (a
  * frame filling a metre is 960, X9); `standard` with Fin or Shift, the standard lengths on the shelf (X9: c/c − 40, c/c + 40
  * and c/c − 80 in 500 c/c steps), never a cut; `free` with Fri or Alt, any length in 10 mm, cut.
  */
@@ -20,7 +20,7 @@ export type TextileStep = 'metre' | 'standard' | 'free';
 /** The step of a drag: Fri wins over Fin, as they never are on together. */
 export const textileStepOf = (fine: boolean, free: boolean): TextileStep => (free ? 'free' : fine ? 'standard' : 'metre');
 
-/** Byggeregel X9: with Fin the textile pen draws in 500 on the stand's 500 grid, on a wall too (Bjørn 29.11.2026: «500 steg»),
+/** Byggeregel X9: with Fin the textile pen draws in 500 on the stand's 500 grid, on a wall too («500 steg»),
  *  so inside a span it is a c/c − 40 standard and past a free end gross. m. */
 export const STANDARD_STEP = STANDARD_CC.step / 1000;
 
@@ -39,7 +39,7 @@ export function standardFrames(rules: Rules): number[] {
 }
 
 /**
- * Byggeregler X14, X9: the height a drag gives a textile wall, m, from the height `h` wanted (Bjørn 29.11.2026). As the
+ * Byggeregler X14, X9: the height a drag gives a textile wall, m, from the height `h` wanted. As the
  * length (`TextileStep`): without Fin whole metres from the standard frame height (2540, 3540, 4540 …), with Fin 500 steps
  * on the standard heights (3040, 4040 …), with Fri any height in 10 mm. Always within the lowest frame and the tallest
  * textile (X17, X14); the heights are read from the rules, never typed.

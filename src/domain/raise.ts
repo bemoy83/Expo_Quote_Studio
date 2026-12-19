@@ -1,6 +1,6 @@
-// Raised wall (Byggeregler V18, V19, Bjørn 27.11.2026): a wall is raised by joining a 94 in stock length onto each of its
+// Raised wall (Byggeregler V18, V19): a wall is raised by joining a 94 in stock length onto each of its
 // posts, the old top rail 92 becoming the middle rail and a 292 the new top rail. The height is chosen per wall; the walls
-// against a raised one keep their own. A room's side is a wall like any other (Bjørn 28.11.2026: «en vegg er en vegg»):
+// against a raised one keep their own. A room's side is a wall like any other (V18: «en vegg er en vegg»):
 // it keeps its own height, as every wall does (R1: the room is only read from its walls). The engine builds per module
 // (BuiltModule.raise), so a step inside a wall can come later.
 import { shelfTop } from './shelves/model';
@@ -35,9 +35,9 @@ export function setWallTop(v: Variant, wallId: string, top: number | undefined, 
 function topOnly(v: Variant, wallId: string, top: number | undefined, rules: Rules): Variant {
   const w = v.walls.find((x) => x.id === wallId);
   const to = top === standardTop() ? undefined : top;
-  // A fence (gjerde) stands at its own height; its height choice is hidden for now (Bjørn 8.12.2026)
+  // A fence (gjerde) stands at its own height; its height choice is hidden for now (V26)
   if (!w || w.top === to || isFence(w)) return v;
-  // Lav vegg is an addition, never a stand wall (Bjørn 7.12.2026); a wall with a door or curtain, or a shelf over the
+  // Lav vegg is an addition, never a stand wall (V23); a wall with a door or curtain, or a shelf over the
   // lower wall's highest (H4), is not lowered. Print and decals are fitted to the lower felt, frames follow (setWallTop).
   if (to !== undefined && to < standardTop() && (isStandWall(w) || carries(v, rules, { ...w, top: to }))) return v;
   return { ...v, walls: v.walls.map((x) => (x.id === wallId ? withTop(x, to) : x)) };
@@ -65,7 +65,7 @@ export function raiseFor(v: Variant, rules: Rules, textileId: string): number | 
   const top = Math.round(textileHeight(t) * 1000);
   const now = wallTop(m.wall);
   if (top <= now) return null;
-  // The tallest textile (5040, X14) stands 10 over the highest raise (5030): it gets the highest (Bjørn 5.12.2026)
+  // The tallest textile (5040, X14) stands 10 over the highest raise (5030): it gets the highest (X15)
   const highest = rules.wall.raise.lengths[rules.wall.raise.lengths.length - 1];
   const len = rules.wall.raise.lengths.find((l) => raiseTop(l) >= top) ?? highest;
   return len !== undefined && raiseTop(len) > now ? raiseTop(len) : null;
@@ -84,7 +84,7 @@ export function raiseUnder(v: Variant, rules: Rules, textileId: string): Variant
 }
 
 /**
- * A step in one wall (Byggeregel V21, V23, Bjørn 7.12.2026): felt `module` of the wall at its own height. The wall is
+ * A step in one wall (Byggeregel V21, V23): felt `module` of the wall at its own height. The wall is
  * parted into walls in line round the felt, sharing their posts (the higher wall's post wins, V21); the felt then joins a
  * wall in line beside it that already has that height (and colour), so a run of felts at one height is one wall.
  * Everything on the wall keeps its place (replaceWalls).

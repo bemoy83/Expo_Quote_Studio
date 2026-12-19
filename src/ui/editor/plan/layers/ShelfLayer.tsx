@@ -1,6 +1,6 @@
 // Shelves (hylle 6311) in the plan: the board as seen from above, 300 mm deep in front of its wall face, white with a
 // thin ink edge like furniture. Shelves stacked in one felt are drawn once, with their count on the board (×3). Heights
-// were tried there and left out: a full felt says more than fits (Bjørn 9.11.2026); they are in the wall drawing. In a
+// were tried there and left out: a full felt says more than fits (H8); they are in the wall drawing. In a
 // corner the board is cut to fit and the 01 rails it rests on show as small ink bars (Byggeregler H10–H12).
 import { cornerLayout, railBox } from '../../../../domain/shelves/corners';
 import { shelfBox, shelfStacks } from '../../../../domain/shelves/model';
@@ -20,7 +20,7 @@ export function shelfParts(
   { selection, dim }: { selection: PlanSelection; dim: (...layers: Layer[]) => number },
 ): PartGroup[] {
   const chosen = new Set(chosenShelves(v, selection));
-  // A wall chosen on its own shows its dimension chain over the boards: their counts give way (Bjørn 9.11.2026)
+  // A wall chosen on its own shows its dimension chain over the boards: their counts give way (H8)
   const wallChosen = selection.wallId && !selection.shelfId && !selection.textileId ? selection.wallId : null;
   const layout = cornerLayout(v, current().rules);
   const rails: Part[] = layout.rails.flatMap((r) => {

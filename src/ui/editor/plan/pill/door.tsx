@@ -97,7 +97,7 @@ export function doorPill(p: PillActions, c: Extract<Chosen, { kind: 'opening' }>
 }
 
 /**
- * The pill on a textile door (Byggeregel X21), built as the textile wall's (Bjørn 16.12.2026): name and where it stands,
+ * The pill on a textile door (Byggeregel X21), built as the textile wall's: name and where it stands,
  * the motif on the side clicked (leaf and header alike), swing and hinge as on a Flex door, from the same door block
  * (D7: «Snu slag» only when the other side has free floor), Roter as a textile wall, and Detaljer; remove fills the
  * opening with textile again.

@@ -1,4 +1,4 @@
-// Byggeregler R5, R8, X22: a chosen room has the same grips whatever its walls (Bjørn 11.12.2026), through one grip engine.
+// Byggeregler R5, R8, X22: a chosen room has the same grips whatever its walls, through one grip engine.
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../../../domain/variant';
 import { placeTextileDoor } from '../../../domain/textile/door';

@@ -80,7 +80,7 @@ export function objectPill(p: PillActions, c: ChosenOf<'object'>, remove: () => 
   const family = objectFamily(o.product);
   // Disker og podier: «Disk» or «Podie» by its shape, as on the quote (Byggeregel K13)
   const name = isPodium(o) ? counterName(o) : (family.find((x) => x.artnr === o.product)?.name ?? f?.product.name ?? 'Møbel');
-  // A piece of a furniture set moves and turns with its set until it is loosened (Bjørn 14.11.2026)
+  // A piece of a furniture set moves and turns with its set until it is loosened (docs/pille-og-skuff.md, Møbel)
   const set = o.set ? setMembers(v, o).length : 0;
   const turns = (fp && !fp.round) || set > 1;
   return {

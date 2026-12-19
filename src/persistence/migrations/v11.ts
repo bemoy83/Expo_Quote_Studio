@@ -1,4 +1,4 @@
-// Version 11 to 12 (17.12.2026): each placed object says what it is (`PlacedObject.kind`, Bjørn 17.12.2026). A built
+// Version 11 to 12 (17.12.2026): each placed object says what it is (`PlacedObject.kind`, docs/arkitektur.md §3). A built
 // counter or podium of Disker og podier was the object with sections; everything else is furniture.
 import type { CounterSection, PlacedObject, Variant } from '../../domain/types';
 

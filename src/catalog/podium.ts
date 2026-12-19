@@ -1,4 +1,4 @@
-// Disker og podier in the product list (Byggeregel K13, Bjørn 14.11.2026): one product built on site per function
+// Disker og podier in the product list (Byggeregel K13): one product built on site per function
 // (subgroup of `disk`), which gives its name everywhere.
 import type { Product } from './types';
 

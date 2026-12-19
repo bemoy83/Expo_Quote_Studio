@@ -35,7 +35,7 @@ export function EquipSection(p: RailProps & { menu: string }) {
         return (
           <div key={sg.id}>
             {many && <div className="panel-sec eyebrow">{sg.name}</div>}
-            {/* A function of a pen says what it is for (Bjørn 14.11.2026) */}
+            {/* A function of a pen says what it is for (docs/pille-og-skuff.md, Hurtigvalget etter funksjon) */}
             {many && sg.does && <p className="panel-note">{sg.does}.</p>}
             {list.map((x) => (x.id === catalog.system.shelf ? <ShelfRow key={x.id} {...p} product={x} /> : <CatalogRow key={x.id} {...p} product={x} />))}
           </div>
@@ -160,7 +160,7 @@ function CatalogRow({ v, product, brush, tool, pick, picks, onEdit, onToast, sho
       }
       action={
         <>
-          {/* A furniture set is placed with the pen; its pieces are counted on their own rows (Bjørn 14.11.2026) */}
+          {/* A furniture set is placed with the pen; its pieces are counted on their own rows (docs/pille-og-skuff.md, Møbel) */}
           {!product.podium && !product.set && (
             <Counter value={counts[i]} onChange={setCount} label={`Legg til ${product.name.toLowerCase()}`} max={isObject ? 20 : 99} />
           )}

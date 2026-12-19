@@ -98,7 +98,7 @@ describe('a frame on a counter (K24)', () => {
     expect(counterTextiles(settleCounterTextiles(carryCounterTextiles(v, { ...v, objects: [longer] }))).map(len)).toEqual([1520]);
   });
 
-  it('holds its counter: a frame standing free in the same place against the counter stays free (Bjørn 5.12.2026)', () => {
+  it('holds its counter: a frame standing free in the same place against the counter stays free (K24)', () => {
     const v = add(base(one), 'z', 1);
     const [t] = counterTextiles(v);
     expect(t.counter).toBe('c1');

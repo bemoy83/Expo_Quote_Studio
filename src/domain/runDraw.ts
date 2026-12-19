@@ -1,13 +1,13 @@
-// The drawing tool of every pen that draws a straight run (Bjørn 14.11.2026: one drawing tool, one thing to learn):
+// The drawing tool of every pen that draws a straight run (V1, K10: one drawing tool, one thing to learn):
 // system walls, textile walls and takdragere, later carpentry walls. Only what is stored differs. As Disker og podier
 // (K10): the pen shows one module of 1 m on the edge nearest the pointer; a press and drag grows it from there, the
 // module shown staying put, in whole metres; dragged across, the run turns at the module's end nearest the press.
-// Shift (or «Fin») changes the size the pen draws with to 250 (Bjørn 14.11.2026): it shows 250 under the pointer on
+// Shift (or «Fin») changes the size the pen draws with to 250 (V1): it shows 250 under the pointer on
 // the nearest line of the 250 grid (Byggeregel V9), and a drag grows that in 250 steps; the takdrager pen in 500, as
 // takdragere are built in whole and half metres (T8). Shift pressed or let go during a drag goes on from what is drawn
 // (drawAxis.ts). One grid for every pen: the metre grid, the fine step (`unit`) with Shift or Fin. «Fin» is the finest
-// step the product is built in (Bjørn 28.11.2026): a system wall in 250, a takdrager in 500. The pen draws what it
-// shows (Bjørn 29.11.2026): its grid and its step are the same. The textile pen with Fin shows and draws in 500 on the
+// step the product is built in (V9, T8): a system wall in 250, a takdrager in 500. The pen draws what it
+// shows (X9): its grid and its step are the same. The textile pen with Fin shows and draws in 500 on the
 // 500 grid, the standard lengths (X9); with «Fri» it follows the pointer in 10 mm from the 250 node nearest the press,
 // a cut (domain/textile/brush.ts). Pure, plan in m.
 import { axisSpan, rebaseAxis, type DrawAxis } from './drawAxis';
@@ -19,7 +19,7 @@ export const RUN_UNIT = 0.25;
 /** The fine step of the takdrager pen, m: inner takdragere are built in whole and half metres (Byggeregel T8). */
 export const BEAM_UNIT = 0.5;
 /** The fine step of the textile pen, m: with Fri a frame is cut to the length wanted, with Fin it snaps to a standard
- *  length (Byggeregel X9, Bjørn 29.11.2026). */
+ *  length (Byggeregel X9). */
 export const TEXTILE_UNIT = 0.01;
 
 /** The module a pen shows at q, and what a click there stores: the 1 m edge nearest, inside the stand; with Shift or
@@ -47,7 +47,7 @@ export interface RunDrag {
   min: number;
   /** The fine step in units, when coarser than `unit` (the textile pen with Fin: 500 in units of 10 mm). */
   step?: number;
-  /** «Fri» or Alt (Bjørn 29.11.2026): the textile pen draws any length in its fine step, a cut; without it Fin is
+  /** «Fri» or Alt (X9): the textile pen draws any length in its fine step, a cut; without it Fin is
    *  the standard lengths (Byggeregel X9). `fine` is on with it. */
   free?: boolean;
 }

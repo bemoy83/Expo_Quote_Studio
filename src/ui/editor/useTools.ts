@@ -37,7 +37,7 @@ export function useTools({ v, res, motifs, onPick, onErase }: ToolsInput) {
   /** Colour Disker og podier draws with (K6 as for counters): white until a colour is picked. */
   const [podiumRal, setPodiumRal] = useState<string>(COUNTER_STOCK_RAL);
   /** The item behind each function of each pen: the one last put in hand for it, from the quick picks or the catalog
-   *  (Bjørn 14.11.2026): Disker og podier per function, Vegg the opening behind Dør and its leaf colour (wallPen.ts). */
+   *  (docs/pille-og-skuff.md, Hurtigvalget etter funksjon): Disker og podier per function, Vegg the opening behind Dør and its leaf colour (wallPen.ts). */
   const [picks, setPicks] = useState<ToolPicks>({});
 
   const rollBrush = brush?.kind === 'floor' && !!idx.byArtnr.get(brush.product)?.product.roll;
@@ -48,7 +48,7 @@ export function useTools({ v, res, motifs, onPick, onErase }: ToolsInput) {
   /** Choosing a brush always goes to the plan; the brushes draw there. */
   const pick = (asked: Brush, t: Tool = 'brush') => {
     // A motif asked for without its pen (panel, upload) goes on the pen in hand, else the last of Profilering or Fabric
-    // (Bjørn 14.11.2026)
+    // (docs/pille-og-skuff.md, Hurtigvalget etter funksjon)
     const b: Brush = asked.kind === 'motif' && !asked.pen ? withMotif([brush, pens.profile, pens.fabric].find(isProfilePen) ?? null, asked.motif) : asked;
     setBrush(b);
     setPens((p) => ({ ...p, [penToolOf(b)]: b }));

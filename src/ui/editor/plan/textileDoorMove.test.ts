@@ -1,4 +1,4 @@
-// Byggeregel X21 (Bjørn 6.12.2026): a textile door is moved with its grip, put where it is dragged as the pen puts it.
+// Byggeregel X21: a textile door is moved with its grip, put where it is dragged as the pen puts it.
 import { openingsOf } from '../../../domain/doorList';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../../rules/rules';
@@ -63,7 +63,7 @@ describe('a textile door moved with its grip', () => {
     expect(textileDoors(n.v)[0].jambs.map((j) => j.run.id)).toEqual(['w', n.v.textiles[1].id]);
     expect(n.v.textileDoors?.[0].id).toBe(r.door);
   });
-  it('turns as a wall: alone round its middle, in a wall with the wall (Bjørn 6.12.2026)', () => {
+  it('turns as a wall: alone round its middle, in a wall with the wall (M6)', () => {
     const t = textileDoorFloor(base, RULES, { x: 2.5, y: 2 })!;
     const r = placed(base, t.id, [2.5, 2]);
     const grips = gripsOf(r.v, { textileDoorId: r.door });
@@ -85,7 +85,7 @@ describe('a textile door moved with its grip', () => {
   });
 });
 
-describe('a textile door moved keeps what is its own (Bjørn 16.12.2026)', () => {
+describe('a textile door moved keeps what is its own (X21)', () => {
   it('its height and its header’s own textile go with it', () => {
     const r = placed({ ...base, textiles: [{ id: 'f1', from: [0, 2], to: [6, 2] }] }, 'f1', [2.5, 2]);
     const own: Variant = { ...r.v, textileDoors: r.v.textileDoors!.map((d) => ({ ...d, height: 3.04, header: { a: { fill: 'white' as const } } })) };

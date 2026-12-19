@@ -26,7 +26,7 @@ import { feil, type Feil } from './result';
 
 /**
  * A wall's physical ends along it, m: the outside of its end posts, half a post past the post centres it is laid
- * between, so a 4 000 c/c wall is 4 040 (Bjørn 6.11.2026).
+ * between, so a 4 000 c/c wall is 4 040 (V1).
  */
 export function physicalEnds(rules: Rules, L: number): [number, number] {
   const half = rules.wall.post / 2;
@@ -47,9 +47,9 @@ export interface BuiltModule extends Module {
   /** Raised (Byggeregel V18): the 94 joined onto its posts, mm, and the colour of the upper felt (V20: its own, by
    *  `upperLocal`, else the wall's, also when the felt below has its own). */
   raise?: { len: number; ral: string };
-  /** Lav vegg (Bjørn 7.12.2026): the shorter post it stands on, mm (foga/section.ts builds it). */
+  /** Lav vegg (V23): the shorter post it stands on, mm (foga/section.ts builds it). */
   low?: number;
-  /** Its wall's product, a fence (Bjørn 8.12.2026); omitted: a wall. */
+  /** Its wall's product, a fence (V26); omitted: a wall. */
   product?: Wall['product'];
 }
 
@@ -253,7 +253,7 @@ export function wallPosts(mods: readonly BuiltModule[], beamPosts: Iterable<Poin
   for (const m of mods) for (const p of [m.a, m.b]) up(p, m.low ?? standard + (m.raise?.len ?? 0));
   const out = new Map<string, WallPost>();
   // Only where a takdrager stands on the post (its layout's `posts`): an end hanging on a hook on a beam running over a
-  // lower wall leaves the post as it is (Bjørn 8.12.2026)
+  // lower wall leaves the post as it is (V26)
   for (const p of beamPosts) if (height.has(pointKey(p))) up(p, standard);
   for (const [k, { at, h }] of height) out.set(k, { at, post: Math.min(h, standard), ...(h > standard && { raise: h - standard }) });
   return out;
@@ -273,7 +273,7 @@ export const raisedPostsIn = (posts: ReadonlyMap<string, WallPost>) =>
 export const isStandWall = (w: Wall) => w.id.startsWith('side-');
 
 /** Whether the standard takdrager are up. They follow the stand walls: an island has none, so by default none, and the
- *  exhibitor pays for them in full if they want them (Bjørn 3.11.2026). Elsewhere on unless turned off. */
+ *  exhibitor pays for them in full if they want them (T6). Elsewhere on unless turned off. */
 export const standardBeamsOn = (v: Pick<Variant, 'noBeams' | 'stand'>): boolean => (v.noBeams === undefined ? v.stand.type !== 'island' : !v.noBeams);
 
 /** The `noBeams` that turns the standard takdrager on or off: the stand type's default is left out. */

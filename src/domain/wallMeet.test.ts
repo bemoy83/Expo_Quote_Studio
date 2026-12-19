@@ -1,4 +1,4 @@
-// Byggeregel V10 (Bjørn 14.11.2026): a wall meeting another between its posts splits the module it meets, the two
+// Byggeregel V10: a wall meeting another between its posts splits the module it meets, the two
 // sharing a post; the rest keeps its whole modules.
 // Checks Byggeregel V11 (docs/byggeregler.md).
 import { colourPlates } from './plateDecor';

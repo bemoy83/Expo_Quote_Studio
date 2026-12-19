@@ -178,7 +178,7 @@ export function podiumLinks(v: Variant, o: Podium): PodiumLink[] {
   return [...joints, ...near];
 }
 
-/** What a pen with a standard counter in hand stores (K15, K22, Bjørn 16.11.2026): drawn or clicked within ONTO of
+/** What a pen with a standard counter in hand stores (K15, K22): drawn or clicked within ONTO of
  *  another counter of Disker og podier, it lies against it as a drag in Velg does and becomes part of it, the one that
  *  stood keeping its colour and place. Also where it would have overlapped the other a little (no room before). Else
  *  `r` as it is. `v`: the sketch before. */

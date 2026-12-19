@@ -36,15 +36,15 @@ export interface Wall {
   /** Where a door or curtain off the whole metres starts its 1000 module, metres from `from` (Byggeregel D8). Kept in
    *  step with the openings on the wall by replaceWalls; omitted when none is off them. */
   breaks?: number[];
-  /** A fence (V26): the takdrager posts standing in its line (Bjørn 8.12.2026: a beam's post is never moved for a
+  /** A fence (V26): the takdrager posts standing in its line (V26: a beam's post is never moved for a
    *  fence), where its spans meet a post: whole spans laid up to each, the rest last beside it, on again from it. Kept in
    *  step with the beams by fitFencePosts (domain/wallProducts.ts); omitted when none stands in it. */
   posts?: Point[];
-  /** The wall's top, mm from the floor (one height per wall, Bjørn 7.12.2026). Over the standard it is raised
+  /** The wall's top, mm from the floor (one height per wall, V19). Over the standard it is raised
    *  (Byggeregel V18): a 94 of top − 2540 joined onto every post, with an upper felt above the old top rail. Omitted:
    *  the standard 2540. */
   top?: number;
-  /** What product the wall is (Bjørn 8.12.2026): a fence (gjerde) spans up to 2000 c/c on short posts. Omitted: a wall. */
+  /** What product the wall is (V26): a fence (gjerde) spans up to 2000 c/c on short posts. Omitted: a wall. */
   product?: 'fence';
 }
 
@@ -56,7 +56,7 @@ export interface InnerBeam {
 }
 
 /**
- * Bakrom, lager, møterom (Byggeregel R1, Bjørn 11.12.2026): walls of any profile (system walls, textile walls, stand
+ * Bakrom, lager, møterom (Byggeregel R1): walls of any profile (system walls, textile walls, stand
  * walls) round an area with a door or a curtain in one of them. The room is read from where the walls and the door
  * stand, every time (domain/areas.ts); stored is only that the area is a room and its name, found again by its door
  * (`door`: a Flex door's or a textile door's id) and the side of the door the room is on (`side`: 1 left of the door's
@@ -72,7 +72,7 @@ export interface Room {
 
 /**
  * A door or curtain (Flex), stored where it stands: its module from `from` to `to`, whatever wall it stands in
- * (Bjørn 6.12.2026: a door is a thing of its own, not a module of a wall). Read it on its wall as an Opening with
+ * (D1: a door is a thing of its own, not a module of a wall). Read it on its wall as an Opening with
  * openingsOf (domain/doorList.ts). The header panel (overstykke) is implicit.
  */
 export interface Door {
@@ -139,7 +139,7 @@ export interface Floor {
 
 /** Furniture, counters: drawn from above, placed and colliding. */
 /**
- * Something placed on the floor, by what it is (file version 12, Bjørn 17.12.2026: the file says itself what an object
+ * Something placed on the floor, by what it is (file version 12, docs/beslutninger/filformat-norske-nokler.md: the file says itself what an object
  * is): furniture and the stock counters from the product list (`furniture`), or a counter or podium of Disker og podier
  * built on site from its sections (`podium`, Byggeregler K10–K13). Whether a built one is a counter or a podium is read
  * from its shape (K13, `funcByShape`), so it is not stored.
@@ -155,9 +155,9 @@ interface ObjectBase {
   /** A counter's plates (Byggeregel K6): a wall colour, RAL. Omitted = the counter as in stock, white 9010. */
   ral?: string;
   /** A counter on inserts 700 also where no foot plate is under it, so it stands as high as one over a plate
-   *  (Byggeregel K23, Bjørn 16.11.2026). */
+   *  (Byggeregel K23). */
   inserts?: true;
-  /** A furniture set it was placed with (Møte, Lounge, Mingle; Bjørn 14.11.2026): the objects sharing this id move,
+  /** A furniture set it was placed with (Møte, Lounge, Mingle; docs/pille-og-skuff.md, Møbel): the objects sharing this id move,
    *  turn and settle as one, and stay apart from each other's collisions (a chair may tuck under its table). Loosened
    *  from the set, it is a piece on its own. */
   set?: string;
@@ -202,10 +202,10 @@ export type CounterLight = 'open' | 'door';
  *  is outside the counter; a side that becomes inner loses it (domain/podiumFaces.ts). */
 export interface SectionSide {
   lights?: (CounterLight | null)[];
-  /** A colour of its own on each light opening, from the floor (Byggeregel K6, Bjørn 18.11.2026): the plate, or both
+  /** A colour of its own on each light opening, from the floor (Byggeregel K6): the plate, or both
    *  leaves of the sliding door there. null or none: the counter's colour. */
   ral?: (string | null)[];
-  /** Print on each light opening, from the floor (Byggeregel K20, Bjørn 18.11.2026: as on a wall): the motif, as a decal
+  /** Print on each light opening, from the floor (Byggeregel K20: as on a wall): the motif, as a decal
    *  over the plate or sliding door there. null or none: no print. */
   print?: (PodiumPrint | null)[];
   /** Decals on it (K20). */
@@ -234,7 +234,7 @@ export interface PodiumDecal {
  * A textile wall (Byggeregel X1, X13: one product however it is mounted): a 43TX frame with fabric on both faces, a
  * straight run in plan from `from` to `to`. Nothing says how it is mounted: a run standing up against a system wall's
  * face (its centre line half a post plus half a frame from the wall line) is mounted on that wall, any other run stands
- * on foot plates (Bjørn 21.11.2026: «veggmontert er bare enda en kobling»; domain/textile/mounts.ts reads it). Two runs
+ * on foot plates (X1: «veggmontert er bare enda en kobling»; domain/textile/mounts.ts reads it). Two runs
  * whose ends meet at a right angle share a 92LTX corner post (X7).
  */
 export interface Textile {
@@ -253,19 +253,19 @@ export interface Textile {
    *  where a mounted one does (the counter stands over its foot plates, K23): where it stands cannot tell them apart.
    *  It is mounted only while it also stands against a closed side of that counter. */
   counter?: ObjectId;
-  /** Byggeregel X23: the ends of this run that stand at a 194 because a T split the run there (Bjørn 9.12.2026: a T
+  /** Byggeregel X23: the ends of this run that stand at a 194 because a T split the run there (a T
    *  always splits the wall running through). Stored on the run so it moves with it; a post is there when any run
    *  ending at the point has it. In a corner the engine chooses 92LTX or 194 itself (posts.ts), never stored. */
   posts?: End[];
   /** Byggeregel X24 «Løs opp»: the ends of this run that are not coupled to what they meet (a corner, a T, a frame on a
-   *  wall), chosen (Bjørn 9.12.2026: one switch for every coupling; coupled is the default). There one frame stands
+   *  wall), chosen (X24: one switch for every coupling; coupled is the default). There one frame stands
    *  against the other's face: the shorter in a corner, the branch in a T, a free-standing one against a frame on a
    *  wall. Stored on the run so it moves with it. */
   loose?: End[];
 }
 
 /**
- * Byggeregel X21/X23: a textile door, a section of its own (Bjørn 8.12.2026: own decor on leaf and header). `from`–`to`
+ * Byggeregel X21/X23: a textile door, a section of its own (own decor on leaf and header). `from`–`to`
  * are its drawn points, one door module (1000 c/c) apart: the centres of its jambs. Each jamb is read from what stands
  * at its point (domain/textile/door.ts): a textile wall ending there in line or in a corner, a 194, a Flex post, or a
  * 194 of its own on a foot plate. Drawn in any order: a wall drawn later to one of its points is its jamb from then on.
@@ -282,10 +282,10 @@ export interface TextileDoor {
    *  `header` has its own. Omitted: print, no motif. */
   a?: TextileFace;
   b?: TextileFace;
-  /** The header's own textile on a side, where it differs from the leaf's (Bjørn 16.12.2026: each surface its own, as
+  /** The header's own textile on a side, where it differs from the leaf's (X21: each surface its own, as
    *  on a Flex door). Omitted: as the leaf. */
   header?: { a?: TextileFace; b?: TextileFace };
-  /** Its own height, m from the floor (Bjørn 16.12.2026: as any side, not the walls beside it). Omitted: the full
+  /** Its own height, m from the floor (X21: as any side, not the walls beside it). Omitted: the full
    *  textile height (2540). */
   height?: number;
 }
@@ -360,7 +360,7 @@ export interface Foil {
   /** Part of the motif on this plate, as fractions of the image seen from the face: [left, top, right, bottom]. */
   crop?: [number, number, number, number];
   /**
-   * On a door: the one surface the print shows on (Bjørn 18.11.2026: the header and the leaf are surfaces of their own,
+   * On a door: the one surface the print shows on (V15: the header and the leaf are surfaces of their own,
    * the brush prints each by itself). Its picture is still laid over the box `width` × `height` at `y`; only this
    * surface's window of it shows. None: one picture over both (the paint bucket).
    */
@@ -415,7 +415,7 @@ export interface Variant {
   defaultPlate: string;
   walls: Wall[];
   /**
-   * The decor of single plates, by the plate's owner address (felles plateregel, trinn B1, Bjørn 18.11.2026): a wall's
+   * The decor of single plates, by the plate's owner address (felles plateregel, trinn B1, V17): a wall's
    * plate as `wallId@a-b` (mm from the wall's start), a door leaf as `openingId/leaf`. Only plates with decor of their
    * own are here; the rest take their wall's colour. Carried to where the plates went after any edit (plateDecor.ts).
    */
@@ -434,7 +434,7 @@ export interface Variant {
   counted: CountedItem[];
   loose: LooseLine[];
   /** Standard takdrager turned off (true) or on (false); omitted = the stand type's default: they follow the stand
-   *  walls, so on, except on an island, which has none (Bjørn 3.11.2026, {@link standardBeamsOn}). */
+   *  walls, so on, except on an island, which has none (T6, {@link standardBeamsOn}). */
   noBeams?: boolean;
   /** Innvendige takdragere the customer draws, always the exhibitor's (calc/beams/innerBeams.ts). Omitted = none. */
   innerBeams?: InnerBeam[];

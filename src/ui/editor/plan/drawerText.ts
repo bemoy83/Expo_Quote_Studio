@@ -8,7 +8,7 @@ export const TXT = { font: '500 0.11px var(--font-ui)', fill: INK_MUTED, pointer
 
 /**
  * The hint line across the bottom of a drawer: its parts joined by « · », the empty ones left out. A reason or what a
- * choice means goes first, so the settings column never needs a line of its own and stands still (Bjørn 17.11.2026).
+ * choice means goes first, so the settings column never needs a line of its own and stands still (docs/pille-og-skuff.md, Skuffen).
  */
 export const hintLine = (...parts: (string | null | undefined | false)[]): string => parts.filter(Boolean).join(' · ');
 

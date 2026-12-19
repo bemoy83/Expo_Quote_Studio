@@ -1,7 +1,7 @@
 // «Hyller og heng» in the wall drawer: what is fitted in the posts' face channels (wall fittings, domain/fittings.ts).
 // For a felt (FeltFittings) and for the whole face (WallFittings) one section per kind of fitting, and the panel of a
 // chosen shelf (ShelfPanel). Shelves are the first kind; heng get a section of their own beside them here, with their
-// domain beside domain/shelves/ (Bjørn 9.11.2026: fastened exactly as shelves, other Foga profile and shape).
+// domain beside domain/shelves/ (H1, H3: fastened exactly as shelves, other Foga profile and shape).
 import { AlignVerticalSpaceAround, ArrowLeft, ArrowRight, Copy, Layers, Paintbrush, Plus } from 'lucide-react';
 import type { FaceSide } from '../../../../domain/faces';
 import { moduleCount } from '../../../../domain/grid';
@@ -21,7 +21,7 @@ import { feil } from '../../../../domain/result';
 
 type Edit = (fn: (v: Variant) => Variant, history?: boolean) => void;
 
-/** Adding fittings chooses nothing: they go on without a break and are tapped to change (Bjørn 9.11.2026). */
+/** Adding fittings chooses nothing: they go on without a break and are tapped to change (H8). */
 const added = (onEdit: Edit, onToast: (t: string) => void) => (r: { v: Variant } | { error: string }) => {
   if ('error' in r) return onToast(r.error);
   onEdit(() => r.v);
@@ -118,7 +118,7 @@ export function WallFittings({
 }
 
 /**
- * A chosen shelf, or its row (Bjørn 9.11.2026): height from the floor (top of the board) with the quick picks, the felt
+ * A chosen shelf, or its row (H8): height from the floor (top of the board) with the quick picks, the felt
  * it stands in, and the shelves stacked there with the clear height between them (Byggeregler H2, H4, H5). «Hylle til»
  * adds one more (a row gets a row), «Fordel jevnt» spreads a felt's shelves.
  */

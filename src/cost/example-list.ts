@@ -1,4 +1,4 @@
-// Example supplier list with MADE-UP prices, so the cost engine runs and can be tested. Bjørn 7.11.2026: the real
+// Example supplier list with MADE-UP prices, so the cost engine runs and can be tested. The real
 // Foga list holds our purchase prices and must not be published (this repo and the site are open). The real list
 // stays outside the repo and will come from the OMS. Only the parts the app builds with are here, by their real
 // Foga art.nr; every price is invented. Broken pack is 30 % over full pack, as in Foga's lists.

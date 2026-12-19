@@ -1,4 +1,4 @@
-// Delivery dates and how long a quote holds (Bjørn 31.10.2026: 30 days, and the time left to the project also limits
+// Delivery dates and how long a quote holds (docs/prismodell.md §5, Gyldighet: 30 days, and the time left to the project also limits
 // it). Dates are ISO strings (YYYY-MM-DD) and computed in UTC, so a day is never shifted by the time zone.
 import type { Rules } from '../rules/rules';
 import type { Delivery } from './types';

@@ -1,4 +1,4 @@
-// Byggeregel X23, «194 mot veggen» (Bjørn 8.12.2026, lager i hjørnet; plan «Tekstilmotoren fra grunnen», step 2): a
+// Byggeregel X23, «194 mot veggen» (lager i hjørnet; plan «Tekstilmotoren fra grunnen», step 2): a
 // textile door drawn to a system wall's line stands its own 194 with its face against the wall, half a post and half a
 // 194 (40 mm) out from the line, and the door module is still 1000 c/c from it. The drawing stays where it was drawn, on
 // the grid; the build layer moves what is built: the door module, and the textile wall that is its other jamb, 40 mm
@@ -49,13 +49,13 @@ function faceTaken(v: Partial<Pick<Variant, 'textiles'>>, p: Point, out: Point):
   return (v.textiles ?? []).some((t) => Math.abs(dot(dirOf(t), out)) < EPS && distToSegment(q, t.from, t.to) < 0.03);
 }
 
-/** Is there a Flex post at p a door coming along `out` hangs on (Bjørn 6.12.2026: any Flex post): one whose face toward
+/** Is there a Flex post at p a door coming along `out` hangs on (X21: any Flex post): one whose face toward
  *  the door is free. */
 export const flexJambAt = (v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles'>>, p: Point, out: Point) =>
   flexPostAt(v, p, out) && !faceTaken(v, p, out);
 
 /** Does p lie on a system wall's line, across a door coming along `out`: between its posts, or on a post whose face
- *  toward the door a frame on the wall takes (Bjørn 8.12.2026, lager in the corner)? */
+ *  toward the door a frame on the wall takes (X23, lager in the corner)? */
 export function wallAcross(v: Pick<Variant, 'walls'> & Partial<Pick<Variant, 'textiles'>>, p: Point, out: Point): boolean {
   if (flexJambAt(v, p, out)) return false;
   return v.walls.some((w) =>

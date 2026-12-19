@@ -1,5 +1,5 @@
 // Byggeregler M1–M5: what hangs together among inner walls and free-standing textile walls, and moving it as one.
-// Only what the building system fastens is joined (Bjørn 21.11.2026): two system walls where an end of one stands on
+// Only what the building system fastens is joined (M1): two system walls where an end of one stands on
 // the other (a corner, a T, end to end), and two free-standing textile walls in a 92LTX corner. A textile wall up against
 // a system wall, or a wall up against a textile wall, only stands there: no fitting holds them together. A textile wall
 // mounted on a wall is a coupling too, but it is part of that wall (X13), not a part of its own here. A coupling is

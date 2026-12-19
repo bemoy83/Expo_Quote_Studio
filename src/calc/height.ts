@@ -1,4 +1,4 @@
-// Work above the height limit (cost rule 6, Bjørn 7.11 and 27.11.2026): montering and demontering up there take `factor`
+// Work above the height limit (docs/kostmodell.md, rule 6): montering and demontering up there take `factor`
 // times as long. The extra minutes go on the line as price items of their own, so the cost, the engine's price and the
 // work order's time all follow, and the lift (`liftCost` in summary.ts) is rented for the same time. Any line whose work
 // reaches above the limit uses it: raised walls and their wires, tall textile (frame and fabric) and textile doors; snekkervegger later.

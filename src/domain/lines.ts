@@ -1,4 +1,4 @@
-// Linjer (Bjørn 12.12.2026, «messe-LEGO»: Flex og fabric oppfører seg likt, bare med ulike spenn mellom nodene): every
+// Linjer («messe-LEGO», R1: Flex og fabric oppfører seg likt, bare med ulike spenn mellom nodene): every
 // piece drawn as a stroke, a system wall, a free-standing textile wall or a door of either profile, is read as a span on
 // a straight line between two points. Nothing here is stored: the lines are read from what is drawn, as the rooms are
 // (areas.ts). What a piece is only says how long its spans may be and what stands at its points; how pieces on a line

@@ -1,7 +1,7 @@
 // Placed objects and counted items (Arbeidstimer too: hours counted in the panel), in catalog order, then the loose
 // lines typed in the panel. A standard counter (6560, K22) keeps its catalog price and is costed from what it is built
 // of (Byggeregler K1–K5): one price item per counter, picked whole. Each of its plates in another wall colour (K6) costs
-// the swap of that plate, the price stays the same in every colour (Bjørn 11.11.2026, 18.11.2026); the line says which
+// the swap of that plate, the price stays the same in every colour (K6, K13); the line says which
 // colours, for the montør.
 import { counterBuildOf } from '../../domain/counterShape';
 import { counterBuildIn } from '../../domain/textile/onCounter';
@@ -68,7 +68,7 @@ export function podiumUses(o: PlacedObject, b: CounterBuild = counterBuildOf(o))
   // K17: a sliding door is two leaves, fitted as one
   const doors = b.plates.filter((p) => p.level === 'door').length / 2;
   // K19: a shelf is fitted on its rails (H7's times, placeholder); the shelf at CC 750 in a section 500 deep is in the
-  // work per section, as in 6560 (K9, Bjørn 13.11.2026)
+  // work per section, as in 6560 (K9, K19)
   const shelves = sections.reduce(
     (n, x) => n + (x.shelves ?? []).filter((y) => !(y === RECIPES.counter.middle && Math.min(x.x[1] - x.x[0], x.z[1] - x.z[0]) === HALF_PART)).length,
     0,
@@ -114,7 +114,7 @@ function podiumLine(c: CalcContext, o: PlacedObject): CalcLine {
     ...podiumHas(o.sections ?? []),
     ...(rals.length ? [`RAL ${rals.join('/')}`] : []),
   ].join(' · ');
-  // Its name from the product list: the product it is built as, «Disk» or «Podie» (Bjørn 14.11.2026)
+  // Its name from the product list: the product it is built as, «Disk» or «Podie» (K13)
   const name = hit?.product.name ?? o.product;
   // Each its own article, so each gets its own position number (calc/positions.ts)
   return c.line(

@@ -30,7 +30,7 @@ export function standardChoices(f: FrameLike, min: number, r: TextileFrameRecipe
 }
 
 /** The 43TX pieces of a frame cut for the job, length and qty (Byggeregel X9): a length outside the standard ones. A
- *  splice piece at a standard length is picked like any other (Bjørn 16.12.2026: the splice is mitred). */
+ *  splice piece at a standard length is picked like any other (X9: the splice is mitred). */
 export function cutPieces(p: FrameParts, r: TextileFrameRecipe = RECIPES.textileFrame): [number, number][] {
   return p.cuts.filter(([l, q]) => q > 0 && !isStandardLength(l, r)).map(([l, q]): [number, number] => [l, q]);
 }

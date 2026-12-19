@@ -1,4 +1,4 @@
-// Byggeregler V18, V19, V20, V21, V22 (Bjørn 27.11.2026): a raised wall is a 94 in stock length joined onto every post with a
+// Byggeregler V18, V19, V20, V21, V22: a raised wall is a 94 in stock length joined onto every post with a
 // 609, the old top rail 92 as the middle rail, a 292 top rail and an upper felt in its own plate. Sold per metre on a
 // line of its own, priced by the cost engine, always the exhibitor's.
 import { describe, expect, it } from 'vitest';
@@ -148,7 +148,7 @@ describe('cost rule 6: the lift', () => {
     expect(at(540).uses!.some((u) => u.id === ITEM.heightMontering)).toBe(false);
   });
 
-  it('nothing above 3080 mm, no lift: a wall to 3080 counts as 3 m (Bjørn 27.11.2026)', () => {
+  it('nothing above 3080 mm, no lift: a wall to 3080 counts as 3 m (docs/kostmodell.md, rule 6)', () => {
     expect(calc(island, STANDARD, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
     expect(calc(raised, STANDARD, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
   });

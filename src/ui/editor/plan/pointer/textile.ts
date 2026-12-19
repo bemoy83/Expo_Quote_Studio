@@ -1,6 +1,6 @@
 // What the textile pen stores; it draws with the same tool as Vegg (run.ts). A run stands free on foot plates, or on a
 // system wall's line is mounted on it; a click next to a system wall fills that face's free part. The motif on the pen
-// (Farge, Bjørn 14.11.2026) goes on the textile drawn, and a click on a textile wall prints it; the pen's height (X14, X18:
+// (Farge, docs/pille-og-skuff.md, Fabric) goes on the textile drawn, and a click on a textile wall prints it; the pen's height (X14, X18:
 // a quick height on the pill, remembered) is the height it is drawn in.
 import { drawTextile, fillFace } from '../../../../domain/textile/brush';
 import { runLength } from '../../../../domain/textile/free';
@@ -32,7 +32,7 @@ export function withPen(r: TextileResult, pen: TextilePen): TextileResult {
   return { ...r, v: pen.motif ? ids.reduce((x, i) => printTextile(x, { id: i }, pen.motif!), tall) : tall };
 }
 
-/** What a click with the textile pen at q stores (one drawing tool, Bjørn 14.11.2026): a textile wall under it gets the
+/** What a click with the textile pen at q stores (one drawing tool, V1): a textile wall under it gets the
  *  pen's motif; next to a system wall the free part of that face fills; on free floor the module the pen shows (`m`,
  *  runDraw.shownModule) stands free on foot plates, as a click with Vegg lays one module. */
 export type TextileClick = { print: (v: Variant) => Variant } | TextileResult;

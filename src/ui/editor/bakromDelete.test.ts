@@ -1,4 +1,4 @@
-// Bjørn 16.12.2026: frames filling both stand walls («Fyll veggen»), then a bakrom drawn over them in the corner. The
+// R4: frames filling both stand walls («Fyll veggen»), then a bakrom drawn over them in the corner. The
 // pieces left inside the room are deleted, and the frames outside do not grow back into it.
 import { expect, it } from 'vitest';
 import { removeTextile } from '../../domain/textile/edit';

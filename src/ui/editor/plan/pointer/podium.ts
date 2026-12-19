@@ -1,8 +1,8 @@
 // The pen of Disker og podier (Byggeregel K10): a click on a counter chooses it, elsewhere stores the section the pen
 // shows; a press and drag draws from that section, which stays put from the press. With Shift (or «Fin» in the quick
-// picks) the section shown is 250 × 250 and a drag grows it in 250 steps (Bjørn 14.11.2026); Shift pressed or let go
+// picks) the section shown is 250 × 250 and a drag grows it in 250 steps (K10); Shift pressed or let go
 // during a drag goes on from what is drawn. The plan shows what a release stores while dragging (plan/next.ts).
-// With «Disk» in hand a drag draws a disk built as the one in stock, in its depth and in half metres (K22, Bjørn 16.11.2026).
+// With «Disk» in hand a drag draws a disk built as the one in stock, in its depth and in half metres (K22).
 import { dragLike, drawPodium, podiumAt, rebaseDrag, startDrag, type PodiumDrag } from '../../../../domain/podiums';
 import { fusedBeside } from '../../../../domain/podiumLinks';
 import type { Variant } from '../../../../domain/types';

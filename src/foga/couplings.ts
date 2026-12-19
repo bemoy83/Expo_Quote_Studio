@@ -1,4 +1,4 @@
-// The coupling library (Bjørn 8.12.2026, «Plan: Foga-bibliotek og robust motor», step 2): what joins one profile to
+// The coupling library («Plan: Foga-bibliotek og robust motor», step 2): what joins one profile to
 // another, the same in a wall, a counter, a beam or a textile frame. A coupling sits in a seat of one part and locks
 // into a seat of the other. The seats are the Flex channel (one shape for Flex and Fabric, foga/profiles.ts), the
 // centre tube (and the chambers of a 292) at a profile's end, a hole drilled through, and the floor. How many a profile

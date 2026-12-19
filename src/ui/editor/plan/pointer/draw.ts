@@ -1,6 +1,6 @@
-// What every drawing pen shares (Bjørn 14.11.2026: one drawing tool, one thing to learn): Vegg, Tekstil and Takdrager
+// What every drawing pen shares (V1, K10: one drawing tool, one thing to learn): Vegg, Tekstil and Takdrager
 // (run.ts) and Disker og podier (podium.ts). A press works on what the pen shows at `at`; it draws once it has moved
-// DRAW_DRAG, else it is a click. Shift or «Fin» on the pen shows and draws in 250 (Bjørn 14.11.2026).
+// DRAW_DRAG, else it is a click. Shift or «Fin» on the pen shows and draws in 250 (V1).
 import type { Brush } from '../../tools';
 import { goneFrom } from './moved';
 import type { P } from './types';

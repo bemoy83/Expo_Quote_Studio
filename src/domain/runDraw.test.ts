@@ -1,4 +1,4 @@
-// One drawing tool for straight runs (Bjørn 14.11.2026): the module shown stays put; with Shift it is 250 and grows in 250.
+// One drawing tool for straight runs (V1): the module shown stays put; with Shift it is 250 and grows in 250.
 import { describe, expect, it } from 'vitest';
 import { BEAM_UNIT, RUN_UNIT, TEXTILE_UNIT, fromNode, rebaseRun, runTo, shownModule, startRun } from './runDraw';
 import { STANDARD_STEP } from './textile/limits';
@@ -142,7 +142,7 @@ describe('Takdrager in half metres (Byggeregel T8)', () => {
   });
 });
 
-describe('Byggeregel X9: the textile pen draws what it shows (Bjørn 29.11.2026)', () => {
+describe('Byggeregel X9: the textile pen draws what it shows', () => {
   // As pointer/run.ts: Fri on the 250 grid in 10 mm from the node nearest the press, its shortest frame 250; Fin on the
   // 500 grid in 500 steps, in units of 10 mm
   const fri = (q: Point) => fromNode(startRun(stand, shownModule(stand, { x: q[0], y: q[1] }, true, RUN_UNIT), q, true, TEXTILE_UNIT, 25));

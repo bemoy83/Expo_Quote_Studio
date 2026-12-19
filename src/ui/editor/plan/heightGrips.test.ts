@@ -52,7 +52,7 @@ describe('the height grip', () => {
     if ('error' in b) throw new Error(b.error.kode);
     const next = dragHeight(b.v, { what: 'textile', id: a.id }, 3.6, false);
     expect(heightOf(next, { what: 'textile', id: b.id })).toBe(3.54);
-    // Always 500 on the standard heights (Bjørn 5.12.2026), up to the tallest
+    // Always 500 on the standard heights (X14), up to the tallest
     expect(heightOf(dragHeight(b.v, { what: 'textile', id: a.id }, 3.2, false), { what: 'textile', id: a.id })).toBe(3.04);
     expect(heightOf(dragHeight(b.v, { what: 'textile', id: a.id }, 9, false), { what: 'textile', id: a.id })).toBe(5.04);
   });
@@ -119,7 +119,7 @@ describe('V19: the height grip of a system wall', () => {
     expect(heightLabel(up, on)).toBe('3580');
     expect(dragHeight(up, on, 9, false).walls[0].top).toBe(5030);
     expect(dragHeight(up, on, 2.6, false).walls[0].top).toBeUndefined();
-    // A stand wall is never lav vegg (Bjørn 7.12.2026): down to the standard
+    // A stand wall is never lav vegg (V23): down to the standard
     expect(dragHeight(up, on, 1, false).walls[0].top).toBeUndefined();
     expect(dragHeight(v0, on, 2.6, false)).toBe(v0);
   });

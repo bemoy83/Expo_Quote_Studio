@@ -8,7 +8,7 @@ const P = DEFAULT_CATALOG.products;
 type B = Extract<Brush, { kind: 'podium' }>;
 const fri: B = { kind: 'podium', product: '6571', ral: '9010', h: 500 };
 
-describe('Disker og podier by function (Bjørn 14.11.2026)', () => {
+describe('Disker og podier by function (K22)', () => {
   it('offers Fri, then Disk and Podie in catalog order', () => {
     expect(penFuncs(P).map((f) => f.one)).toEqual(['Disk', 'Podie']);
   });
@@ -62,7 +62,7 @@ describe('what «Fri» stores is built as its function (K13)', () => {
     expect(builtByShape(at([sec(-500, 500, -500, 500)]), 'i1', true, withFunc(fri, 'disker', {}, P), P).objects[0].product).toBe('6571');
   });
 
-  it('Roter turns Bardisk 90° per press; Fri and the square podie have nothing to turn (Bjørn 16.11.2026)', () => {
+  it('Roter turns Bardisk 90° per press; Fri and the square podie have nothing to turn (K22)', () => {
     const b = withFunc(fri, 'disker', {}, P);
     expect(turnApplies(b)).toBe(true);
     expect([1, 2, 3, 4].map((n) => Array.from({ length: n }).reduce<B>((x) => turned(x), b).turn)).toEqual([90, 180, 270, 0]);

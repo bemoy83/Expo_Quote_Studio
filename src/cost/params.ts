@@ -10,7 +10,7 @@ export type IndexSeries = Readonly<Record<number, number>>;
 export interface CostParams {
   /** NOK per unit of the currency. Forslag: SEK 1,00 is a placeholder, not a real rate. */
   rates: Readonly<Record<Currency, number>>;
-  /** Freight and duty on top of the purchase price, as a share of it. Bjørn 7.11.2026: maybe 1 700 kr per order
+  /** Freight and duty on top of the purchase price, as a share of it (docs/kostmodell.md, Tallene): maybe 1 700 kr per order
    *  from Foga, not checked; 0 until it is. */
   freightShare: number;
   /** Purchase prices move with this from the list's date. Bjørn's own index (his calculator), as a start. */
@@ -21,7 +21,7 @@ export interface CostParams {
    *  out that year, as rental pricing does it (docs/kostmodell.md). Storage and upkeep left at 0 stay in `indirect`. */
   owned: {
     /** Lifetime, use, residual value, upkeep and storage per article group (Foga part kind). Plassholdere until økonomi
-     *  and drift set them (Bjørn 17.12.2026). Uses per year = metres (or pieces) out per year / metres in stock. */
+     *  and drift set them (docs/kostmodell.md, Tallene). Uses per year = metres (or pieces) out per year / metres in stock. */
     groups: Readonly<Record<PartKind, OwnedGroup>>;
     /** Interest a year on the money tied up: on the average of purchase and residual value, since the value falls to
      *  the residual over the lifetime (selvkostforskriften: the average book value). Plassholder. */
@@ -43,7 +43,7 @@ export interface CostParams {
   /** The montør's hourly cost: built from the wage when `wage` is set (wage × (1 + holiday pay) × (1 + employer tax) +
    *  wage × (pension + other)), else `baseRate` as it is. Divided by the billable share (docs/kostmodell.md). */
   labour: {
-    /** Kr per hour incl. social costs, used while `wage` is 0. Bjørn 7.11.2026: 391,40, 2022 level. Plassholder. */
+    /** Kr per hour incl. social costs, used while `wage` is 0: 391,40, 2022 level (docs/kostmodell.md, Tallene). Plassholder. */
     baseRate: number;
     /** The montør's wage per hour, without holiday pay or social costs, at `baseYear`. 0 = not set: `baseRate` is used. */
     wage: number;
@@ -58,13 +58,13 @@ export interface CostParams {
     baseYear: number;
     /** Share of paid hours that can be billed. 1 = the rate already covers it. Forslag. */
     billableShare: number;
-    /** Overtime surcharge on the hours that fall on overtime, on the wage. Bjørn 7.11.2026: 100 %. */
+    /** Overtime surcharge on the hours that fall on overtime, on the wage: 100 % (docs/kostmodell.md, Tallene). */
     overtimeSurcharge: number;
     /** Share of `baseRate` that is wage; the surcharge is not paid on the rest (social costs). Forslag. */
     wageShare: number;
   };
   /** Indirect cost (admin, premises, storage, vans, management) as one share of direct cost, shown as its own line in
-   *  the kalkyle, where DG is counted on direct cost (Bjørn 7.11.2026). What the engine prices carries it in the price
+   *  the kalkyle, where DG is counted on direct cost (docs/kostmodell.md, Direkte og indirekte kost). What the engine prices carries it in the price
    *  (cost × (1 + indirect) / (1 − DG target)); OMS prices are used as they are. Eksempeltall. */
   indirect: number;
   /** DG target per kind of price item: rented equipment, work, and what is sold. From Bjørn's calculator, as DG: markup
@@ -72,15 +72,15 @@ export interface CostParams {
   dg: Readonly<Record<DgGroup, number>>;
   /** Engangsteppe (roll carpet): internal cost, used only to rank the ways to lay a fill and to show the waste in kr.
    *  Never in the sum: the customer pays laid m². The work is at the montør's hourly cost, the same as for Foga, textile
-   *  and furniture (Bjørn 7.11.2026: the same montør lays it). Forslag. */
+   *  and furniture (the same montør lays it, docs/kostmodell.md). Forslag. */
   carpet: CarpetParams;
   height: {
-    /** Above this, mm, a 5-step ladder does not reach and a lift is needed (Bjørn 7.11.2026: over 3 m; 27.11.2026: a wall
+    /** Above this, mm, a 5-step ladder does not reach and a lift is needed (docs/kostmodell.md, rule 6: over 3 m; a wall
      *  to 3040 or 3080 counts as 3 m). */
     limit: number;
-    /** The lift's hours: montering and demontering minutes of what reaches above the limit × this (Bjørn 27.11.2026). Forslag. */
+    /** The lift's hours: montering and demontering minutes of what reaches above the limit × this (docs/kostmodell.md, rule 6). Forslag. */
     factor: number;
-    /** Lift rental per hour, kr: sakselift 4304 timeleie uten fører (Bjørn 27.11.2026). */
+    /** Lift rental per hour, kr: sakselift 4304 timeleie uten fører (docs/kostmodell.md, Tallene). */
     liftPerHour: number;
   };
 }
@@ -129,7 +129,7 @@ const LABOUR_INDEX: IndexSeries = { 2023: 0.1, 2024: 0.067, 2025: 0.06, 2026: 0.
 /** Calibrated 7.11.2026 against three stands Bjørn priced (what is sold today: 765 kr per m wall), with the real
  *  Foga list and the times in pricing/data.ts: profiles and plates 14 uses in their lifetime, couplings, feet and
  *  accessories 25. His calculator had 4 and 10, which made a wall about three times today's price. Textile frame
- *  profiles 4, calibrated against the catalog's textile walls. Replaced every second year (Bjørn 7.11.2026).
+ *  profiles 4, calibrated against the catalog's textile walls. Replaced every second year (docs/kostmodell.md, Tallene).
  *  docs/kostmodell.md. */
 /** Residual value, upkeep and storage not set: 0, so they stay in indirect cost and the cost is as before. */
 const NOT_SET = { residual: 0, upkeep: 0, storage: 0 };
@@ -138,7 +138,7 @@ const OWNED_GROUPS: Record<PartKind, OwnedGroup> = {
   profile: { lifetimeYears: 2, usesPerYear: 7, ...NOT_SET },
   // Textile frame profiles (43TX, 92LTX, 90): 4 uses, as in Bjørn's calculator (slitasjefaktor 4 for 43TX and 90). Cut
   // to size for the job, so fewer reuses than the wall's standard lengths. Example number, to be checked against the
-  // stock (Bjørn 7.11.2026)
+  // stock (docs/kostmodell.md, Tallene)
   frame: { lifetimeYears: 2, usesPerYear: 2, ...NOT_SET },
   plate: { lifetimeYears: 2, usesPerYear: 7, ...NOT_SET },
   coupling: { lifetimeYears: 2, usesPerYear: 12.5, ...NOT_SET },
@@ -172,9 +172,9 @@ export const DEFAULT_COST_PARAMS: CostParams = {
   height: { limit: 3080, factor: 1.25, liftPerHour: 967 },
 };
 
-/** Per-order costs, counted once per quote (Bjørn 7.11.2026): start-up for printed textile, admin/picking at 10 minutes
+/** Per-order costs, counted once per quote (docs/kostmodell.md, Ordrekost): start-up for printed textile, admin/picking at 10 minutes
  *  for two (Bjørn's calculator), and walking to and from the stand for one montør, 10 minutes each way, at montering
- *  (on the work order) and at demontering (in the cost only), Bjørn 10.11.2026. */
+ *  (on the work order) and at demontering (in the cost only). */
 export const ORDER_COSTS = [
   // Bjørn's calculator (7.11.2026): Megaprint start 400 kr (2022), 10 min × 2 men each for admin and delivery
   { id: 'startkost-trykk', name: 'Startkost trykk', cost: 400, baseYear: 2022, when: 'trykk' },

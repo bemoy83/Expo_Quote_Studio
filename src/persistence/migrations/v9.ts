@@ -15,7 +15,7 @@ interface V9Door {
 }
 export type V9 = Omit<V10, 'textiles' | 'textileDoors'> & { textiles: (Textile & { doors?: V9Door[] })[]; freeDoors?: TextileDoor[] };
 
-/** A version 9 variant with its textile doors as sections of their own (Byggeregel X21, Bjørn 8.12.2026): from the run's
+/** A version 9 variant with its textile doors as sections of their own (Byggeregel X21): from the run's
  *  end one door module out along the door's line, its side and hinge counted along that way, the run's faces on it. */
 export function textileDoorsOf(x: V9): V10 {
   const doors: TextileDoor[] = [];

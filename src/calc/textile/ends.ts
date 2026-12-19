@@ -1,4 +1,4 @@
-// How each end of a free-standing textile wall is built (plan «Tekstilmotoren fra grunnen», step 1, Bjørn 8.12.2026):
+// How each end of a free-standing textile wall is built (plan «Tekstilmotoren fra grunnen», step 1, X23):
 // one place that reads what the drawn end meets and says what stands there and where the frame ends. Before this the
 // same question was answered in four places (freeTrims, freeFrames, runFrame's corners, heldEnds), and the plan's pill
 // asked it without the walls, so it showed other lengths than the calc. The profile at the end comes from the profile

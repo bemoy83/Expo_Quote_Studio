@@ -25,7 +25,7 @@ export type PlanRect = Omit<Box, 'kind'>;
 const overlaps = (a: PlanRect, b: PlanRect) => a.x0 < b.x1 - EPS && b.x0 < a.x1 - EPS && a.y0 < b.y1 - EPS && b.y0 < a.y1 - EPS;
 
 /**
- * The uprights that stand on inserts 700, of the counters over a foot plate (Byggeregel K23, Bjørn 16.11.2026), by counter id: a
+ * The uprights that stand on inserts 700, of the counters over a foot plate (Byggeregel K23), by counter id: a
  * counter with a plate under it gets an insert 700 without its set screw in the centre tube of each of its uprights,
  * about 7 mm, so its bottom rails clear the 5 mm plate; an upright standing on the plate itself gets none. A counter
  * clear of every plate is not here, unless chosen on inserts (`inserts`) to stand as high. Standard counters too, at the

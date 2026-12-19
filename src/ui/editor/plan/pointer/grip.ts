@@ -28,7 +28,7 @@ export function startGrip(c: PointerCtx, q: P): Drag | null {
   return o ? { kind: 'object', id, dx: q.x - o.x, dy: q.y - o.y, start: { x: o.x, y: o.y }, moved: false, select: c.selection, grip: true } : null;
 }
 
-/** Motor 1 (Bjørn 7.12.2026): how each line is moved by its move grip, the drag Velg starts on the line itself. */
+/** Motor 1 (M6): how each line is moved by its move grip, the drag Velg starts on the line itself. */
 const LINE_MOVES: Record<'wall' | 'textile' | 'beam', (c: PointerCtx, id: string, q: P) => Drag | null> = {
   wall: (c, id, q) => {
     const w = c.v.walls.find((x) => x.id === id);

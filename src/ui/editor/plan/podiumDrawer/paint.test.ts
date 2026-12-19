@@ -1,4 +1,4 @@
-// The counter drawer's paint tools, as the wall drawer's (Bjørn 18.11.2026).
+// The counter drawer's paint tools, as the wall drawer's (K20).
 import { describe, expect, it } from 'vitest';
 import { printAt, printCounterSide, printOf, takesDecor } from '../../../../domain/podiumDecor';
 import { partKey, podiumParts } from '../../../../domain/podiumFaces';

@@ -1,5 +1,5 @@
 // What is built, placed where it stands: made once by the calc, read by everything that draws the stand (3D first).
-// Bjørn 28.11.2026: the stand is built once and 3D only shows what was built, never works a rule out again.
+// docs/beslutninger/kalkylen-bygger-en-gang.md: the stand is built once and 3D only shows what was built, never works a rule out again.
 import { rooms } from '../domain/areas';
 import { onSpan, pointKey } from '../domain/grid';
 import { placedBrackets, type PlacedBracket } from '../domain/shelves/brackets';
@@ -36,7 +36,7 @@ export interface Built {
   shelves: Shelf[];
   brackets: PlacedBracket[];
   /** Each module's section as it is built, by module key (`BuiltModule.key`): plan, wall drawer and 3D draw the rails
-   *  and plates from it and never work it out again (Bjørn 28.11.2026). */
+   *  and plates from it and never work it out again (docs/beslutninger/kalkylen-bygger-en-gang.md). */
   sections: ReadonlyMap<string, ModuleSection>;
   /** The standard module's section, on the standard post (V5). */
   standard: WallSection;
@@ -113,7 +113,7 @@ export function builtOf(
   const { segments } = laid;
   const H = wallHeight();
   const wallTop = new Map<string, number>();
-  // A lav vegg's module is as high as its post on its foot (Bjørn 7.12.2026)
+  // A lav vegg's module is as high as its post on its foot (V23)
   const topOf = (m: BuiltModule) => (m.low !== undefined ? rules.wall.feet + m.low / 1000 : H + (m.raise?.len ?? 0) / 1000);
   for (const m of mods) wallTop.set(m.wallId, Math.max(wallTop.get(m.wallId) ?? 0, topOf(m)));
   const textileTop = new Map<string, number>();

@@ -1,4 +1,4 @@
-// Byggeregel X23: the 194 post, a four-way coupling point for textile walls (Bjørn 6.12.2026). Where two textile walls
+// Byggeregel X23: the 194 post, a four-way coupling point for textile walls. Where two textile walls
 // meet at a right angle with the corner's outside seen, they share a 92LTX, the textile running seamless round it.
 // Where the corner is seen only from inside, in a T or a cross, or where a door's jamb is the corner (a 92LTX has only textile slots, so hinges and header have nothing to hold), a
 // 194 stands there instead: 40 × 40 with a Flex channel and a whole flat face on each side, as tall as the textile, no
@@ -18,7 +18,7 @@ const keyOf = (p: Point) => `${r3(p[0])},${r3(p[1])}`;
 export const openingWidth = () => doorOpening(RECIPES.textileDoor) / 1000;
 
 /** From a jamb's drawn point to the opening, m: the reach of the upright standing on it, from its node point to its
- *  face (foga/nodes.ts; 43TX, 94 or 194 alike: 20, Bjørn 6.12.2026: the door module is 1000 c/c between drawn points). */
+ *  face (foga/nodes.ts; 43TX, 94 or 194 alike: 20, X21: the door module is 1000 c/c between drawn points). */
 export const cornerJamb = () => nodeReach({ profile: RECIPES.textileFrame.profile, turns: 0 }, [1, 0]) / 1000;
 
 /** The door module between drawn points, m: the opening and half a profile at each jamb (1000 c/c). */
@@ -67,7 +67,7 @@ function seen(walls: readonly Wall[], t: Textile, f: 'a' | 'b'): boolean {
 }
 
 /**
- * Byggeregel X7, X23 (Bjørn 12.12.2026): two runs ending in a right angle share a seamless 92LTX where the outside of
+ * Byggeregel X7, X23: two runs ending in a right angle share a seamless 92LTX where the outside of
  * the corner is seen: each run has textile on its face turned away from the other, and that face is not against a
  * wall. A corner seen only from inside (frames in a system walls' inner corner, a frame running out from a frame on a
  * wall, faces without textile outside) gets a 194, and so do unequal heights (as tall as the lower one: it only links
@@ -85,7 +85,7 @@ export interface TextilePost {
    *  from the wall's line, so a 194 between it and another run stands there, not on the drawn point). */
   p: Point;
   ends: number;
-  /** Why it is a 194 and not a 92LTX: the engine's choice (Bjørn 9.12.2026, no switch); omitted for the two pieces of a
+  /** Why it is a 194 and not a 92LTX: the engine's choice (X23, no switch); omitted for the two pieces of a
    *  run split by a T whose branch has gone (`Textile.posts`). */
   forced?: PostReason;
 }
@@ -105,7 +105,7 @@ function crossing(a: Point, u: Point, b: Point, w: Point): Point | null {
 }
 
 /**
- * Byggeregel X23: where the 194 posts stand, by the point the runs were drawn to (nodeEnds, Bjørn 8.12.2026: coupled by
+ * Byggeregel X23: where the 194 posts stand, by the point the runs were drawn to (nodeEnds: coupled by
  * what is drawn, never by where a profile happens to stand): where two or more textile walls end (a corner), and a run
  * ending there was split by a T (`Textile.posts`), a door's jamb is there, or the corner may not be a 92LTX
  * (`cornerReason`). Frames on counters never meet one (K24).
@@ -140,20 +140,20 @@ function posts(v: V): Map<string, Post> {
       continue;
     }
     // A corner of two: the engine alone chooses (X7). A 194 mark from a T (`Textile.posts`) counts only in line, so one
-    // carried along by a frame that has left the T (a room moved out of a corner, Bjørn 13.12.2026) does not stay
+    // carried along by a frame that has left the T (a room moved out of a corner, R4) does not stay
     want.delete(k);
     const far = (x: { t: Textile; e: End }) => end(x.t, x.e === 'from' ? 'to' : 'from');
     const why = cornerReason(v.walls, end(a, here[0].e), a, far(here[0]), b, far(here[1]));
     if (why) want.set(k, why);
   }
   for (const p of jambPoints(v)) want.set(keyOf(p), 'door');
-  // A door is a coupling like a wall (Bjørn 9.12.2026: the app recognises a coupled corner, whatever meets there): where
+  // A door is a coupling like a wall (X23: the app recognises a coupled corner, whatever meets there): where
   // a frame that cannot be its jamb (one on a system wall) ends at a door's point, the 194 there is shared by both
   const doorNodes = doorPostNodes(v);
   for (const [k] of doorNodes) if ((at.get(k) ?? []).some((x) => onWall(v.walls, x.t))) want.set(k, 'door');
   // Byggeregel M7: a door's point where one free run ends at a right angle to it: the door couples to the side of the run's end
   // profile turned toward it, a channel like any other (X21), unless textile is on that side, its groove kept free
-  // for mounting (Bjørn 15.12.2026). Then the door stands its own 194 there, shared with the run, where it is built.
+  // for mounting (M7). Then the door stands its own 194 there, shared with the run, where it is built.
   // In line the door couples to the end channel, which never carries textile: the run's end is the jamb
   const corners = new Set<string>();
   for (const d of v.textileDoors ?? []) {

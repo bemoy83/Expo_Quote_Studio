@@ -1,4 +1,4 @@
-// Byggeregel X2, X8, X9, X19 (Bjørn 29.11.2026): the rules never say two things. A changed side deduction or air on
+// Byggeregel X2, X8, X9, X19: the rules never say two things. A changed side deduction or air on
 // Kostgrunnlag › Regler changes every frame size downstream: frames at a post, the standard lengths, the 1 m foot rule.
 import { describe, expect, it } from 'vitest';
 import { production } from '../../calc/textile/production';
@@ -14,7 +14,7 @@ import type { TextileStep } from './limits';
 import { freeTextiles } from './mounts';
 
 const withAir = (air: number): Rules => ({ ...RULES, textile: { ...RULES.textile, inFrame: { ...RULES.textile.inFrame, air } } });
-// The rules before Bjørn 16.12.2026 (air 10), which the sketch's stored inset still follows (MOUNT_INSET)
+// The rules before air 20 (X9: air 10), which the sketch's stored inset still follows (MOUNT_INSET)
 const AIR10 = withAir(10);
 const lone = (): Variant => paintWalls(createVariant('A', { width: 8, depth: 6, type: 'island' }), [2, 2], [3, 2]);
 const draw = (v: Variant, a: [number, number], b: [number, number], step: TextileStep = 'metre') => {

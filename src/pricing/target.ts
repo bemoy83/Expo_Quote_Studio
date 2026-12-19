@@ -1,4 +1,4 @@
-// The DG target of a kalkyle line, a group or a stand (Bjørn 30.11.2026: derived from the price items, not one number).
+// The DG target of a kalkyle line, a group or a stand (derived from the price items, not one number: docs/prismodell.md §5).
 // Each price item the engine costs has a DG target from its kind (utleie, arbeid, salg; parametere.dg) and so a target
 // price: cost × (1 + indirect) / (1 − DG target) (cost/items.ts). The target of a line is the sum of its items' target
 // prices; a set of lines meets its target when its sum is at least theirs. Lines the engine prices meet it by
@@ -58,7 +58,7 @@ export function dgTarget(lines: readonly Targeted[], list: PriceList, off = 0): 
 
 /**
  * The order cost (once per quote, cost only: administration, walking, print start, lift) when it alone puts the stand
- * under its target (Bjørn 17.12.2026): the stand's DG is under the target with the order cost, and at or over it
+ * under its target (docs/prismodell.md §5): the stand's DG is under the target with the order cost, and at or over it
  * without. Then the kalkyle says so under DG, so a low DG on a small quote reads right. `sum`: the stand's sum. Null
  * otherwise, also when lines without a target (floor, furniture) pull the stand down by themselves.
  */

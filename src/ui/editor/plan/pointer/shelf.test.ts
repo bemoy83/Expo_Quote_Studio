@@ -101,7 +101,7 @@ describe('a shelf in Velg, Tøm and Delete', () => {
     expect('select' in d && d.select).toEqual({ wallId: 'side-back', side: 1, shelfId: id });
   });
 
-  it('Velg drags a shelf with its row along the wall, and Alt leaves a copy (Bjørn 9.11.2026)', () => {
+  it('Velg drags a shelf with its row along the wall, and Alt leaves a copy (H8)', () => {
     const v = addShelfRow(row(), RULES, 'side-back', 1, 2, 1, 1.3).v;
     const c = ctx(v);
     const d = startSelect(c, { x: 1.5, y: 0.2 }) as Extract<ReturnType<typeof startSelect>, { kind: 'shelfMove' }>;

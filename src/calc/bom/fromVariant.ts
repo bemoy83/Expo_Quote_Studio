@@ -68,7 +68,7 @@ export function raisesOf(mods: readonly BuiltModule[], back: ReadonlyMap<BuiltMo
 }
 
 /** Takdrager lengths, post centre to post centre, mm. A length in whole and half metres is never cut to it (Byggeregel
- *  T18, Bjørn 15.11.2026): the whole length and a 500 (cut 460) joined onto its end with a standing 92, no post there. */
+ *  T18): the whole length and a 500 (cut 460) joined onto its end with a standing 92, no post there. */
 export const beamSpecs = (b: BeamLayout): BeamSpec[] =>
   b.segments.flatMap((s): BeamSpec[] => {
     const mm = Math.round(s.length * 1000);

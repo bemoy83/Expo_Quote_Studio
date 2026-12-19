@@ -25,7 +25,7 @@
     --danger: 249 119 112;
     --al-block: #e08a70;
     --over-fill: oklch(0.74 0.12 80);
-    /* Ingen kantlinjer (Bjørn 7.11.2026): nivåer med lyshet. Det som svever er lysere enn det under, med dyp skygge;
+    /* Ingen kantlinjer (docs/pille-og-skuff.md, Felles stil): nivåer med lyshet. Det som svever er lysere enn det under, med dyp skygge;
        et valgt valg er lysere enn sporet sitt */
     --raise: 0 1px 2px rgb(0 0 0 / 0.45);
     --pop: 0 16px 40px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.45);
@@ -51,7 +51,7 @@
     /* Tusj: samme farge, litt dypere så de ikke gløder */
     --tusj-tekstil: oklch(0.74 0.13 55);
     --tusj-trykk: oklch(0.78 0.1 158);
-    /* Valgt i et flatt valg (FlatChoice): tydelig lysere enn hover, ellers for lav kontrast (Bjørn 8.11.2026) */
+    /* Valgt i et flatt valg (FlatChoice): tydelig lysere enn hover, ellers for lav kontrast (docs/pille-og-skuff.md, Felles stil) */
     --chosen: color-mix(in oklab, rgb(var(--panel)) 76%, rgb(var(--ink)));
   }
   /* Det som svever (popovere, pillene, kartet) løftes med lyshet, og et valgt valg inni blir lysere enn det igjen */

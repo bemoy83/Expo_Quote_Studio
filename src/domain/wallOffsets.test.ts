@@ -1,4 +1,4 @@
-// Byggeregel V12 (Bjørn 14.11.2026): walls off the metre lines are measured out on the work order, only what is not a
+// Byggeregel V12: walls off the metre lines are measured out on the work order, only what is not a
 // whole metre, from the nearest wall or stand edge.
 import { describe, expect, it } from 'vitest';
 import { paintWalls } from './edit';

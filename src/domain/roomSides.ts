@@ -1,4 +1,4 @@
-// Byggeregler R4, R5, R7, R8, X22 (Bjørn 11.12.2026: one grip engine for rooms of every profile): sides of a room
+// Byggeregler R4, R5, R7, R8, X22 (one grip engine for rooms of every profile): sides of a room
 // moved, and the room moved. A room is only read from where its walls and its door stand (areas.ts), so a side is
 // moved by moving what stands on it: every point of a system wall, a textile wall or a door on the side goes across
 // with it. A wall along the side and the door in it move whole; a wall that ends on the side (a corner, or a T from
@@ -7,7 +7,7 @@
 // system wall for a Flex door, a free-standing textile wall for a textile door), and a side dragged back onto a wall's
 // line goes again. The room moved whole (R4) is the same, one axis at a time: its doors go along, a side on a wall
 // running on past its corners stays (the room slides along it, splitting it in a T where its walls meet it), and what
-// was split where the room stood is whole again. Bjørn 12.12.2026 (Flex og fabric likt): a side on such a long wall,
+// was split where the room stood is whole again. R5 (Flex og fabric likt): a side on such a long wall,
 // gripped in, comes off it and the wall stays whole; gripped out, the room's own walls on it go along and the wall past
 // the corner stays. A long wall never gets shorter, it only grows into open floor. A door that keeps its place on a side
 // that went gets a wall beside it (a textile wall from a textile door to the moved corner), and a side that lands on
@@ -84,7 +84,7 @@ export function moveRoomSides(v: Variant, rules: Rules, id: string, moves: reado
 /**
  * Byggeregel R4: the room moved dx, dy m, the furniture standing in it along. Every side goes: a wall along a side moves,
  * a wall ending on one grows or shrinks; a stand wall or a wall another room has stays, and the room draws its own where
- * it went (Bjørn 11.12.2026). Null when it cannot be so (moveRoomSides).
+ * it went (R4). Null when it cannot be so (moveRoomSides).
  */
 export function moveRoom(v: Variant, rules: Rules, id: string, dx: number, dy: number): Variant | null {
   const at = roomById(v, id);
@@ -117,7 +117,7 @@ export function moveRoom(v: Variant, rules: Rules, id: string, dx: number, dy: n
 }
 
 /** `whole`: the room moved whole (moveRoom), in one pass along one axis: its doors on the other sides go along, and a
- *  side on a wall running on past its corners stays, the room drawing its own (Bjørn 11.12.2026: the room slides along a
+ *  side on a wall running on past its corners stays, the room drawing its own (R4: the room slides along a
  *  long wall, splitting it where its walls meet it). */
 function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole = false): Variant | null {
   const id = at.room.id;
@@ -138,7 +138,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
     const own = covered(s, movable);
     // All its own: it moves with what stands on it. None, or another room's too: it stays, and is drawn anew. Both: null
     const line = wholeLine(s, movable);
-    // A side on a wall running on past the room's corner (Bjørn 12.12.2026): moved in, it comes off the wall, which stays
+    // A side on a wall running on past the room's corner (R5): moved in, it comes off the wall, which stays
     // whole, and the room draws its own; moved out, the room's own frames on it go along and the wall past the corner
     // stays, so nothing is left standing inside the room
     const past = lengthOf(line) > len + 1e-3;
@@ -159,7 +159,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   const reach = 2 * cornerJamb() + EPS;
   const rim = at.area.outline.map((_, i) => outlineSide(at.area.outline, i) as Seg);
   // What lies along a side that stays, or along a rim side whose wall runs on past the room's corner, is not the room's:
-  // it stays where it stands, and only the room's own walls meet it anew (Bjørn 12.12.2026: the long wall stays whole)
+  // it stays where it stands, and only the room's own walls meet it anew (R5: the long wall stays whole)
   // Such a wall only grows at an end the room's moved corner draws out along it, never shorter: what it leaves outside
   // the room stays standing. The room's own frames on a side moved out go along with it.
   const longRim = rim.filter((r) => lengthOf(wholeLine(r, movable)) > lengthOf(r) + 1e-3);
@@ -205,7 +205,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
       moved.push(t);
       continue;
     }
-    // Shortened to nothing by a side moved up to its far end (the wall beside a door, Bjørn 12.12.2026): it goes
+    // Shortened to nothing by a side moved up to its far end (the wall beside a door, R5): it goes
     if (samePoint(n.from, n.to)) continue;
     if (!kept([t.from, t.to], [n.from, n.to]) || runLength(n) < rules.textile.minLength - EPS || !onStand(v.stand, n.from, n.to)) return null;
     moved.push(n);
@@ -261,7 +261,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
   moved.push(...drawn.textiles);
   walls.push(...drawn.walls);
   // A textile door that stays where it is (R5) on a side that went: the side reaches past it, a free-standing textile
-  // wall filling from the door to the moved corner, in line with it (Bjørn 12.12.2026, as a Flex wall grows round its
+  // wall filling from the door to the moved corner, in line with it (R5, as a Flex wall grows round its
   // door)
   for (const d of nextTd) {
     if (tdoors.some((o) => o.id === d.id && (!samePoint(o.from, d.from) || !samePoint(o.to, d.to)))) continue;
@@ -277,7 +277,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
     }
   }
   // A side dragged onto the line of a wall that stays goes: that wall is the side again (R1), a system wall or a textile
-  // wall alike (Bjørn 12.12.2026)
+  // wall alike (R5)
   const stillRuns = moved.filter((t) => runs.includes(t));
   const still: Seg[] = [
     ...builtModules(v)
@@ -297,7 +297,7 @@ function shiftSides(v: Variant, rules: Rules, at: RoomAt, moves: Move[], whole =
     moved.filter((t) => !onWall.some((s) => onSeg(s, t.from) && onSeg(s, t.to))),
     new Set(stillRuns.map((t) => t.id)),
   );
-  // Where the room's corner or door left a wall it was split on in a T, the wall is one again (Bjørn 11.12.2026,
+  // Where the room's corner or door left a wall it was split on in a T, the wall is one again (R4,
   // 12.12.2026: also when only a side is moved, and where a door stood)
   const taken = (p: Point) => [...nextTd, ...nextDoors].some((d) => samePoint(d.from, p) || samePoint(d.to, p)) || walls.some((w) => onSeg([w.from, w.to], p));
   for (const p of [...at.area.outline, ...tdoors.flatMap((d) => [d.from, d.to])]) if (!taken(p)) stays = joinInLine(stays, p);

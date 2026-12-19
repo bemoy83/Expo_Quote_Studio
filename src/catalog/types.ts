@@ -46,7 +46,7 @@ export interface Footprint {
 export interface Product {
   id: string;
   name: string;
-  /** Kortnavn (Bjørn 14.11.2026): the name on buttons in the quick picks, e.g. «Dør» for «Dør med overstykke». Empty:
+  /** Kortnavn (docs/pille-og-skuff.md): the name on buttons in the quick picks, e.g. «Dør» for «Dør med overstykke». Empty:
    *  the full name. The full name is on the name pill (hover, or hold on iPad). */
   short?: string;
   kind: ProductKind;
@@ -67,7 +67,7 @@ export interface Product {
   /** Level 2: an article the montør picks, part of a level 1 product. Never a line on the quote. */
   article?: true;
   /** Priced by the cost engine only, from what is drawn (a textile frame by B × H): no list price, and none to fall back
-   *  on (Bjørn 27.11.2026: frames are never priced or shown per m²). */
+   *  on (frames are never priced or shown per m², docs/prismodell.md §4). */
   engine?: true;
   /** Sum: priced as the sum of the articles actually built (pricing/model.ts). Otherwise the variant's own price. */
   pricing?: Strategy;
@@ -75,10 +75,10 @@ export interface Product {
   time?: Time;
   /** Goes in a wall module. A door swings and blocks its swing area; a curtain does not. */
   opening?: 'door' | 'curtain';
-  /** The colours a fabric comes in (forheng: sort, grå, blå, Bjørn 14.11.2026), the first the default. Same art.nr and
+  /** The colours a fabric comes in (forheng: sort, grå, blå, D6), the first the default. Same art.nr and
    *  price; the colour is on the line. A door leaf takes the wall colours (RAL) instead. */
   fabrics?: Fabric[];
-  /** A furniture set (Møbel by use, Bjørn 14.11.2026): what the pen places together, each piece by art.nr where it
+  /** A furniture set (Møbel by use, docs/pille-og-skuff.md): what the pen places together, each piece by art.nr where it
    *  stands from the set's middle (m, unturned) and its turn. Never a line itself: each piece is its own line, so its
    *  price is their sum. */
   set?: SetPiece[];
@@ -106,9 +106,9 @@ export interface SystemParts {
   /** Raising a system wall per metre (Byggeregel V18), one variant per 94 length joined on (`<id>-<mm>`), priced by the
    *  cost engine. */
   wallRaise?: string;
-  /** Lav vegg (Bjørn 7.12.2026): per metre, one variant per post length (`<id>-<post>`). */
+  /** Lav vegg (V23): per metre, one variant per post length (`<id>-<post>`). */
   wallLow?: string;
-  /** Gjerde (Bjørn 8.12.2026): per metre, one variant per post length (`<id>-<post>`). */
+  /** Gjerde (V26): per metre, one variant per post length (`<id>-<post>`). */
   fence?: string;
   /** Ceiling wire for a raised wall, per V (Byggeregler S9, S10). */
   wallWire?: string;

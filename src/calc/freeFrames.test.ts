@@ -20,8 +20,8 @@ const island = () => createVariant('A', { width: 10, depth: 8, type: 'island' })
 const frames = (v: Variant) => freeFrames(v, RECIPES.textileFrame, RULES.textile.inFrame, 'Firma', runEnds(v, RULES, placeFrames(v, RULES)));
 
 describe('feet and braces', () => {
-  // Bjørn 1.11.2026: a foot right at each free end, pulled in (at most 1 m) only where the gaps would be over 3 m
-  // Bjørn 29.11.2026: 1 m is the standard 1 m frame, 970 (1000 − 30 in the building system)
+  // X8: a foot right at each free end, pulled in (at most 1 m) only where the gaps would be over 3 m
+  // X9: 1 m is the standard 1 m frame, 970 (1000 − 30 in the building system)
   it('at least two from 1 m (970), at the ends', () => {
     expect(supportPoints(970, S)).toEqual([0, 970]);
     expect(supportPoints(1000, S)).toEqual([0, 1000]);
@@ -45,7 +45,7 @@ describe('feet and braces', () => {
     expect(supportPoints(2000, S, { from: true, to: false }, 200)).toEqual([1800]);
   });
   it('a corner post is a support', () => {
-    // Up to 1 m out from a corner post it stands by itself (Bjørn 3.11.2026)
+    // Up to 1 m out from a corner post it stands by itself (X8)
     expect(supportPoints(1000, S, { from: true, to: false })).toEqual([]);
     expect(supportPoints(750, S, { from: false, to: true })).toEqual([]);
     // Corner at one end: one foot, at the free end
@@ -63,7 +63,7 @@ describe('feet and braces', () => {
 
 describe('braces', () => {
   const R = RECIPES.textileFrame;
-  // Not at the feet: a foot plate has no brace (Bjørn 7.11.2026)
+  // Not at the feet: a foot plate has no brace (X8)
   it('evenly, so no two uprights are more than 2 m apart', () => {
     expect(bracePoints(2000, [], 2000, R.spliceBrace)).toEqual([]);
     expect(bracePoints(3000, [], 2000, R.spliceBrace)).toEqual([1500]);
@@ -78,7 +78,7 @@ describe('braces', () => {
 describe('rails', () => {
   it('Byggeregel X9: past 5 m two standard lengths where they add up, else the longest and a cut splice piece', () => {
     expect(splitRail(5000, 5000)).toEqual([5000]);
-    // Bjørn 16.12.2026: the splice is mitred, so two standard lengths make the rail where they add up: picked, not cut
+    // X9: the splice is mitred, so two standard lengths make the rail where they add up: picked, not cut
     expect(splitRail(7000, 5000)).toEqual([4960, 2040]);
     // Else the longest standard and a splice piece cut for the job
     expect(splitRail(5940, 5000)).toEqual([4960, 980]);
@@ -99,7 +99,7 @@ describe('free-standing frame', () => {
     // 1040, both standard lengths (X9)
     expect(f).toMatchObject({ pos: 'T1', length: 5960, H: 2540, railCuts: [4920, 1040], uprights: 2, supports: [200, 2980, 5760], braceLength: 2460 });
     // The splice at 4920 gets a brace 150 each side; between, braces by the foot plate rule, none more than 3 m apart
-    // (Bjørn 28.11.2026). The feet get none (Bjørn 7.11.2026)
+    // (X8). The feet get none (X8)
     expect(f.braces).toEqual([2385, 4770, 5070]);
     // Both ends free: the splice is threaded with 609
     expect(f.spliceCode).toBe('609');
@@ -155,11 +155,11 @@ describe('free-standing frame', () => {
       [2943, 2],
       [2540, 1],
     ]);
-    // Both rails are cut straight at the corner post, mitred at the free end; a splice is butt too (Bjørn 8.11.2026)
+    // Both rails are cut straight at the corner post, mitred at the free end; a splice is butt too (X7)
     expect(f1.parts.butt).toEqual([[2943, 1, 2]]);
     // The post is the support at the corner: one foot, flush with the free end
     expect(f1.supports).toEqual([200]);
-    // Under 3 m from the free end to the corner post: no brace between (foot plate rule, Bjørn 28.11.2026)
+    // Under 3 m from the free end to the corner post: no brace between (foot plate rule, X8)
     expect(f1.braces).toEqual([]);
     // Face A of (1,2) → (4,2) is the left normal (0, 1): the inner face, toward the other run
     expect(f1.faces.map((x) => [x.pos, x.W])).toEqual([

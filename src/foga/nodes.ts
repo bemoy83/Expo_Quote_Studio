@@ -1,4 +1,4 @@
-// The node of an assembly (plan step 3c, Bjørn 8.12.2026): the profile standing where spans meet. Which profile it is
+// The node of an assembly (plan step 3c, M7): the profile standing where spans meet. Which profile it is
 // is physics first: it needs a Flex channel toward every span it joins, read off the profile's cross-section
 // (foga/profiles.ts). Among the profiles that can, the product picks for looks and use: a counter the fewest channels,
 // so its faces out are smooth (92L in a corner, 93 in a T, 94 where four meet); a wall always the 94, so shelves and

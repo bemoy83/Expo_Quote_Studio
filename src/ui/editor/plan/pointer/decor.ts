@@ -1,4 +1,4 @@
-// The pens of Profilering that put graphics on something (Bjørn 14.11.2026, each product its own pen): Print prints the
+// The pens of Profilering that put graphics on something (docs/pille-og-skuff.md, Profilering: each product its own pen): Print prints the
 // whole wall felt clicked, Dekal puts a foil decal on it, Tekstil with a motif prints the textile wall clicked. Also
 // drag and drop from Profilering, which does what a click with the textile or motif brush did (applyDrop).
 import { addFoil, foilBlocked } from '../../../../domain/decor';

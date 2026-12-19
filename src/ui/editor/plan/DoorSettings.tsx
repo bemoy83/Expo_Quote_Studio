@@ -1,5 +1,5 @@
 // Door settings in the wall drawer: a door or curtain chosen in the plan, 3D or the wall drawing. Door or curtain,
-// swing and hinge side, a curtain's fabric (sort, grå, blå: a curtain is no surface, Bjørn 18.11.2026). A door's colour
+// swing and hinge side, a curtain's fabric (sort, grå, blå: a curtain is no surface, D6). A door's colour
 // and print are on its surfaces, the header and the leaf, chosen in the drawing (DoorSurfacePanel). The wall drawer shows these in its settings column, the
 // mini plan (DoorMap) in the middle to move the door, and the door in its wall in the drawing.
 import type { ReactNode } from 'react';

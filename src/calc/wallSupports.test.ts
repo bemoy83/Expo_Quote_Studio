@@ -1,4 +1,4 @@
-// Støtteplater on system walls that stand free (Bjørn 1.11.2026). Rule as for a free-standing textile wall: at least 2
+// Støtteplater on system walls that stand free (S1–S8). Rule as for a free-standing textile wall: at least 2
 // supports from 1 m, the outer one at most 1 m from a free end, at most 3 m apart; corners, T's and takdrager count.
 // Checks Byggeregler S1, S2, S5, S7 og S8 (docs/byggeregler.md).
 import { openingsOf } from '../domain/doorList';
@@ -26,7 +26,7 @@ const inner = (id: string, from: [number, number], to: [number, number]): Wall =
 const withWalls = (v: Variant, ...walls: Wall[]): Variant => ({ ...v, walls: [...v.walls, ...walls] });
 
 describe('posts on one stretch', () => {
-  // Bjørn 1.11.2026: a plate at each free end, pulled a post in only where the gaps would be over 3 m
+  // S3: a plate at each free end, pulled a post in only where the gaps would be over 3 m
   it('free at both ends: at the ends, pulled in a metre where a gap would be over 3 m', () => {
     expect(stretchPosts(1, { from: false, to: false }, RULE)).toEqual([0, 1]);
     expect(stretchPosts(2, { from: false, to: false }, RULE)).toEqual([0, 2]);
@@ -37,7 +37,7 @@ describe('posts on one stretch', () => {
     expect(stretchPosts(8, { from: false, to: false }, RULE)).toEqual([1, 4, 7]);
   });
   it('a corner or T at one end counts as one support', () => {
-    // Bjørn 3.11.2026: up to 1 m out from a corner or T it stands by itself; over 1 m one plate, then the 3 m rule
+    // S4: up to 1 m out from a corner or T it stands by itself; over 1 m one plate, then the 3 m rule
     expect(stretchPosts(1, { from: true, to: false }, RULE)).toEqual([]);
     expect(stretchPosts(1, { from: false, to: true }, RULE)).toEqual([]);
     expect(stretchPosts(2, { from: true, to: false }, RULE)).toEqual([2]);
@@ -88,7 +88,7 @@ describe('inner walls and rooms', () => {
     expect(feet(withWalls(island, inner('w1', [2, 3], [6, 3])))).toEqual(['2,3', '6,3']);
     expect(feet({ ...withWalls(island, inner('w1', [2, 3], [6, 3])), noBeams: true })).toEqual(['2,3', '5,3']);
   });
-  it('a 1 × 1 corner stands by itself; a straight 1 m wall still needs two plates (Bjørn 3.11.2026)', () => {
+  it('a 1 × 1 corner stands by itself; a straight 1 m wall still needs two plates (S4)', () => {
     const free = { ...island, noBeams: true };
     expect(feet(withWalls(free, inner('a', [2, 2], [3, 2]), inner('b', [2, 2], [2, 3])))).toEqual([]);
     expect(feet(withWalls(free, inner('a', [2, 2], [4, 2]), inner('b', [2, 2], [2, 3])))).toEqual(['4,2']);
@@ -114,7 +114,7 @@ describe('inner walls and rooms', () => {
   });
 });
 
-// Bjørn 15.11.2026: a short module (V1, V10, D8) is as long as it is; the plates are counted in metres along the wall
+// A short module (V1, V10, D8) is as long as it is; the plates are counted in metres along the wall
 describe('short modules (Byggeregler S3, S4 with V1, V10, D8)', () => {
   const island = { ...createVariant('A', { width: 8, depth: 6, type: 'island' }), noBeams: true };
   const on = (v: Variant, y: number) => feet(v).filter((k) => k.endsWith(`,${y}`));
@@ -138,7 +138,7 @@ describe('short modules (Byggeregler S3, S4 with V1, V10, D8)', () => {
   });
 });
 
-describe('what a corner or T must weigh to hold (Byggeregel S5, Bjørn 17.12.2026)', () => {
+describe('what a corner or T must weigh to hold (Byggeregel S5)', () => {
   // As much as the foot plate it stands in for: the legs' height × length × distance from the post, against the held
   // wall's height × 1,5 m × 250 mm (half the plate 750 across the wall)
   const island = { ...createVariant('A', { width: 8, depth: 6, type: 'island' }), noBeams: true };

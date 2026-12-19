@@ -1,4 +1,4 @@
-// The quote shows some kalkyle lines as one (Bjørn 31.10.2026): a textile wall's frame (rental) and its textile (sale)
+// The quote shows some kalkyle lines as one (docs/prismodell.md §5): a textile wall's frame (rental) and its textile (sale)
 // are two lines in the kalkyle and one on the quote. Pure.
 import { DEFAULT_PRICING, type PricingData } from '../pricing/data';
 import type { CalcGroup, CalcLine } from './types';

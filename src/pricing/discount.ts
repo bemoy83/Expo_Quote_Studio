@@ -1,4 +1,4 @@
-// A discount on the stand (Bjørn 30.11.2026): the seller gives it in the kalkyle as a share or an amount, it is stored on
+// A discount on the stand (docs/prismodell.md §5): the seller gives it in the kalkyle as a share or an amount, it is stored on
 // the variant and the quote shows it as its own line under the lines. The lines keep their prices; only the sum moves.
 // The organiser's lines are not in the stand's sum, so never discounted. docs/prismodell.md.
 import type { Discount } from '../domain/types';

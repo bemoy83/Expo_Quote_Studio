@@ -1,4 +1,4 @@
-// The plan and the kalkyle point at each other (Bjørn 30.11.2026): what is chosen in the plan opens its group in the
+// The plan and the kalkyle point at each other (docs/prismodell.md §5): what is chosen in the plan opens its group in the
 // kalkyle and marks its lines, and a line hovered or opened in the kalkyle marks only the drawn things it prices.
 // Both go through the position numbers (calc/positions.ts): one article per drawn thing, the same as on the quote.
 // What has no number (walls, takdrager, floor) goes by its group. Pure, with tests (link.test.ts).

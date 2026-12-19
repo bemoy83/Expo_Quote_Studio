@@ -1,4 +1,4 @@
-// Byggeregel D7 (Bjørn 15.11.2026): a door needs 1 m² free floor on the side it swings to.
+// Byggeregel D7: a door needs 1 m² free floor on the side it swings to.
 import { openingsOf } from './doorList';
 import { describe, expect, it } from 'vitest';
 import { DOOR } from '../catalog/defaultCatalog';
@@ -66,7 +66,7 @@ describe('free floor on the swing side (D7)', () => {
     expect(shutsDoor(v, east, swings)).toBe(false);
     expect(shutsDoor(east, paintWalls(east, [0.5, 1.5], [1.5, 1.5]), swings)).toBe(true);
   });
-  it('furniture and counters in the square close that side too (Bjørn 15.11.2026)', () => {
+  it('furniture and counters in the square close that side too (D7)', () => {
     const chair = () => [{ x0: 2.4, y0: 1.2, x1: 2.9, y1: 1.7 }];
     expect(swingFree(wall(), a, b, EAST, chair)).toBe(false);
     expect(swingFree(wall(), a, b, WEST, chair)).toBe(true);
@@ -82,7 +82,7 @@ describe('free floor on the swing side (D7)', () => {
       ),
     ).toBe(WEST);
   });
-  it('two doors never share free floor: the second turns, or is not put (Bjørn 15.11.2026: safety)', () => {
+  it('two doors never share free floor: the second turns, or is not put (D7: safety)', () => {
     const floor = (v: Variant) => doorFloors(v, swings);
     // Door 1 in x = 2, y 1–2, swinging east over x 2–3, y 1–2
     const v = placeOpening(paintWalls(wall(), [2, 1], [3, 1]), a, b, DOOR, true, { x: 2.6, y: 1.5 }, { floor });
@@ -107,7 +107,7 @@ describe('free floor on the swing side (D7)', () => {
   });
 });
 
-describe('all doors as one list (Bjørn 7.12.2026)', () => {
+describe('all doors as one list (D7)', () => {
   it('a Flex door and a curtain are listed with their module and side; only the door swings', () => {
     let v: Variant = createVariant('A', { width: 6, depth: 4, type: 'row' });
     v = paintWalls(v, [1, 2], [4, 2]);

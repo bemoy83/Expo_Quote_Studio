@@ -5,7 +5,7 @@
 //   Print file   = frame + 2 × bleed;  file at `scale` %
 //   Upright braces at most `stag` apart; brace length = H − 2 × profile
 //   Profile lm   = 2W + 2H + braces
-// The same frame as on foot plates (Bjørn 7.11.2026: one product, only the mounting differs): past maxRail (5000) the
+// The same frame as on foot plates (X1: one product, only the mounting differs): past maxRail (5000) the
 // top and bottom rail are spliced with 609 (the frame is put together before it goes on the wall, so there is room to
 // thread), with a brace 150 from each side of the splice.
 // Byggeregler X2, X3, X6, X9 (docs/byggeregler.md): the frame widths are the 43TX standard lengths, cc − 30.

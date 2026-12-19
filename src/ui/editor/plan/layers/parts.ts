@@ -1,6 +1,6 @@
 // The plan's layers as parts (docs/forhandsvisning.md): each layer gives what it draws as keyed parts in groups, so the
 // preview can show the next variant thing by thing. A part drawn the same in the sketch and the next variant is drawn
-// once, as it is; only a part that changes is drawn dimmed, as it will be (Bjørn 15.12.2026: what the pen draws is
+// once, as it is; only a part that changes is drawn dimmed, as it will be (docs/forhandsvisning.md, Prinsippet: what the pen draws is
 // dimmed, never an area round it). A part that only follows from the edit (nextFollow.ts) is drawn as it will be at full
 // strength. The plan draws them with Twin.tsx.
 import { isValidElement, type ReactNode } from 'react';

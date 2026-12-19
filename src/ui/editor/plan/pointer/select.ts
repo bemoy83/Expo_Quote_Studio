@@ -34,11 +34,11 @@ export function startSelect(c: PointerCtx, q: P): Drag {
   // counter (K15), comes before the thing itself, which would move
   const grip = startPodiumLink(c, q) ?? startGrip(c, q);
   if (grip) return grip;
-  // A door is a thing of its own, not the wall (Bjørn 6.12.2026): a drag on it moves it, as furniture; a click chooses it
+  // A door is a thing of its own, not the wall (D1): a drag on it moves it, as furniture; a click chooses it
   if (door && doorSelect) return gripPress(c, { type: 'door', door: 'flex', id: door.id }, q, doorSelect);
   // Anywhere along a side of the selected room takes hold of that side's grip, so a side shared with a stand wall can
   // still be dragged; a click selects what a press there picks with no room chosen: the door, the wall, or a textile
-  // wall on it, also one inside the room (Bjørn 16.12.2026: frames left on the stand wall inside a bakrom are deleted)
+  // wall on it, also one inside the room (R4: frames left on the stand wall inside a bakrom are deleted)
   const selEdge = selection.roomId ? hits.roomEdgeAt(q) : null;
   if (selEdge) return roomSide(c, selEdge.id, selEdge.side, q, plainSelect(c, q));
   // A corner where textile walls end, on walls or foot plates: its 92LTX or 194 (X7, X23)
@@ -64,7 +64,7 @@ export function startSelect(c: PointerCtx, q: P): Drag {
       select: { objectId: o.id, ...(side && { podiumSide: side }) },
     };
   // A shelf on a wall face: the wall drawer on that face, with the shelf and its row chosen. A drag moves them (Alt: copies)
-  // Zones as for a textile wall (Bjørn 9.11.2026): the wall's own band picks the wall, the board in front of it the shelf
+  // Zones as for a textile wall (H8): the wall's own band picks the wall, the board in front of it the shelf
   const sh = m && hits.onWallBand(q, m) ? undefined : hits.shelfAt(q);
   if (sh) {
     const w = v.walls.find((x) => x.id === sh.wallId);

@@ -1,4 +1,4 @@
-// Byggeregel V1 (Bjørn 14.11.2026): a shorter module is the same parts, cut. The quote sells it as its own product per
+// Byggeregel V1: a shorter module is the same parts, cut. The quote sells it as its own product per
 // piece, priced as a whole metre; the cost is the cut rails and plate as their share of the whole ones, and the cutting.
 import { describe, expect, it } from 'vitest';
 import { paintWalls } from '../domain/edit';
@@ -50,7 +50,7 @@ describe('a wall of 1 750 (V1)', () => {
     const r460 = item(ITEM.rail('92', 460)).cost;
     const r210 = item(ITEM.rail('92', 210)).cost;
     expect(r960 - r460).toBeCloseTo((r460 - r210) * 2);
-    // A plate is its share of a whole one by area, nothing wasted, its handling too (Bjørn 8.12.2026)
+    // A plate is its share of a whole one by area, nothing wasted, its handling too (V5)
     expect(item(ITEM.plate(726, 2440)).cost).toBeCloseTo((item(ITEM.plate(976, 2440)).cost * 726) / 976, 0);
   });
 

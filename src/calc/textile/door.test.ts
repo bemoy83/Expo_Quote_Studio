@@ -99,7 +99,7 @@ describe('Byggeregel X21: tekstildør', () => {
     expect(rows).toEqual(expect.arrayContaining(['TD1dA', 'TD1oA']));
     expect(rows).not.toContain('TD1dB');
   });
-  it('is a section of its own: its decor changes on its own, not with the walls (Bjørn 8.12.2026)', () => {
+  it('is a section of its own: its decor changes on its own, not with the walls (X21)', () => {
     const v = placed(wall);
     const own: Variant = { ...v, textileDoors: [{ ...v.textileDoors![0], a: { fill: 'print', motif: 'm1' } }] };
     const [d] = run(own).production.doors;

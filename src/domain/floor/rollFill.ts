@@ -233,7 +233,7 @@ export function fillCarpet(v: Variant, product: string, roll: number, r: CarpetR
 }
 
 /**
- * A click with the carpet brush (Bjørn 11.11.2026): a lane of another colour takes this colour (out of its fill: it is cut
+ * A click with the carpet brush (G4): a lane of another colour takes this colour (out of its fill: it is cut
  * from another roll); on free floor the free floor is filled the cheapest way, and what is laid stays. A drag fills an
  * area (fillCarpet), the paint bucket the whole stand.
  */

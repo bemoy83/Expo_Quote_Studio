@@ -1,4 +1,4 @@
-// Everything drawn as a line has end grips the same way (Bjørn 7.12.2026: grips act on the shape, the product only says
+// Everything drawn as a line has end grips the same way (M6, «messe-LEGO»: grips act on the shape, the product only says
 // where it may stand and its steps). One entry per kind of line: where its run is, which ends have grips, its fine
 // step, whether Fri applies, how a drag of an end is checked and stored, and its hint. dragEndGrip (grips.ts) is the
 // one drag for them all. To give a new kind of line end grips: add it here.
@@ -34,7 +34,7 @@ export interface LineEnds {
   hint: string;
 }
 
-/** How a textile wall's end steps (Byggeregel X9, Bjørn 29.11.2026). */
+/** How a textile wall's end steps (Byggeregel X9). */
 const TEXTILE_STEPS = 'hele meter, Shift eller Fin standardlengder, Alt eller Fri fri lengde';
 
 const both = (): End[] => ['from', 'to'];

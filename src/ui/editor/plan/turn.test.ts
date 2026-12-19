@@ -14,7 +14,7 @@ function turn(v: Variant, id: string, loose = false) {
   return { v: out, toasts };
 }
 
-describe('Roter on an inner wall, as on a free textile wall (Bjørn 21.11.2026)', () => {
+describe('Roter on an inner wall, as on a free textile wall (M6)', () => {
   it('a wall standing free turns 90° round its middle', () => {
     const v = inner();
     const w = innerWall(v);

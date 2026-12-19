@@ -1,5 +1,5 @@
 // The stand itself, in the order the stand chip names it: its type, its size, who pays the stand walls and the beams
-// along its open sides. Sections as in the drawers (controls.tsx Section, Bjørn 8.11.2026): a title in muted capitals
+// along its open sides. Sections as in the drawers (controls.tsx Section, docs/kodekart.md): a title in muted capitals
 // over each choice, with what it is set to when the choice does not show it, flat choices without tracks. Shown in the
 // stand chip's popover on the drawing surface.
 import type { CalcResult } from '../../../calc/calc';

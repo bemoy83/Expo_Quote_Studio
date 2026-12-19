@@ -1,5 +1,5 @@
 // Shelves (hylle 6311) in an inner corner: the post there has its face channel taken by the other wall, so the shelf's
-// corner end rests on a 01 rail hung on the other wall's face (Bjørn 10.11.2026). A corner is the same wherever it is,
+// corner end rests on a 01 rail hung on the other wall's face (H9, H12). A corner is the same wherever it is,
 // at the end of a wall or in a T. Which board each shelf gets, which rails a corner takes and how long they are, all
 // worked out from the shelves as drawn (like 91FF in brackets.ts). Byggeregler H6, H9, H10, H11, H12, H13 (docs/byggeregler.md).
 // Values: rules.shelf (m), RECIPES.shelf.corner (parts, mm).
@@ -177,9 +177,9 @@ const feltKey = (f: Pick<CornerFelt, 'wallId' | 'module' | 's'>) => `${f.wallId}
  * same height on its two felts meet; the wall drawn first gets the corner board, the other the 2/3 board and the
  * rail with the twins (H11). Every other shelf there is alone: a corner board whose front rests on a short 91 in a
  * rail on the other wall (H10). Every corner board, alone or meeting, rests at its back on a short 91 in a rail on its
- * own wall, 200 mm from the corner like the front one on the other wall (H13, Bjørn 25.11.2026: a shelf is always held
+ * own wall, 200 mm from the corner like the front one on the other wall (H13: a shelf is always held
  * at the back), so one rail on a felt carries both: the backs of its own corner boards and the fronts of the other
- * wall's lone ones. The twins have their own rail (H12, Bjørn 10.11.2026: a lone shelf on a twin swings out). The back
+ * wall's lone ones. The twins have their own rail (H12: a lone shelf on a twin swings out). The back
  * rail stands behind the corner board, so it is 290 deep.
  */
 export function cornerLayout(v: Variant, rules: Rules): CornerLayout {

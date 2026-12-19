@@ -1,4 +1,4 @@
-// Flex doors stored where they stand (Variant.doors, Bjørn 6.12.2026): read on their walls as openings.
+// Flex doors stored where they stand (Variant.doors, D1): read on their walls as openings.
 import { describe, expect, it } from 'vitest';
 import { createVariant } from './variant';
 import { doorOf, openingsOf, withOpenings } from './doorList';

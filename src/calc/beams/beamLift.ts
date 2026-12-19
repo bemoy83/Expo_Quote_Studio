@@ -112,7 +112,7 @@ export function textileFootprints(v: Variant, rules: Rules): Footprint[] {
     const b: Point = [t.to[0] - dx * b0, t.to[1] - dy * b0];
     out.push({ box: boxOf(a, b, -depth / 2, depth / 2), id: t.id, top });
   }
-  // Byggeregel X21 (Bjørn 16.12.2026): a textile door reaches up as a textile wall of its height does, jamb to jamb
+  // Byggeregel X21: a textile door reaches up as a textile wall of its height does, jamb to jamb
   for (const d of v.textileDoors ?? []) {
     const top = textileDoorHeight(d);
     if (top <= underside + EPS) continue;

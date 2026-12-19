@@ -1,6 +1,6 @@
-// The profile library (Bjørn 8.12.2026, «Plan: Foga-bibliotek og robust motor», step 1): what a Foga profile IS, the
+// The profile library («Plan: Foga-bibliotek og robust motor», step 1): what a Foga profile IS, the
 // same whatever it is built into. A 92 is a 92 in a wall, a counter or a fence: its cross-section, and from it the sides
-// it has a channel on. Flex and Fabric share one channel shape, which is why they couple (Bjørn 8.12.2026); the centre
+// it has a channel on. Flex and Fabric share one channel shape, which is why they couple (M7); the centre
 // tube is not a channel but the seat of the couplings, the foot and the mitre (600, 700, 617, 795). The outline is the
 // outer edge in mm, measured from Bjørn's STL files (docs/foga-system.md, «Tverrsnitt»); the inner chambers never show.
 // The channels are read off it: an opening inside a side 9 mm wide is a Flex channel, 4 mm a textile groove; one at the
@@ -397,7 +397,7 @@ export interface ProfileChannel {
   at: number;
 }
 
-/** Textile grooves the reading cannot find (Bjørn 8.12.2026): 92LTX's four lie off its sides, two in the bevelled outer
+/** Textile grooves the reading cannot find (docs/foga-system.md): 92LTX's four lie off its sides, two in the bevelled outer
  *  corner and two in the inner corner. */
 const UNSEEN: Partial<Record<ProfileName, number>> = { '92LTX': 4 };
 

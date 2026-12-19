@@ -1,4 +1,4 @@
-// Byggeregel X23: the 194 post where textile walls meet without a 92LTX (Bjørn 6.12.2026).
+// Byggeregel X23: the 194 post where textile walls meet without a 92LTX.
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../../domain/variant';
 import { placeTextileDoor, textileDoorEnd, textileDoorGap, textileDoors } from '../../domain/textile/door';
@@ -77,8 +77,8 @@ describe('Byggeregel X23: stolpe 194', () => {
     if ('error' in g) throw new Error(g.error.kode);
     const [d] = textileDoors(g.v);
     expect([d.a, d.b].map((p) => p[0]).sort()).toEqual([1.02, 1.98]);
-    // The jamb's 194, the T of the back walls at (2, 1), always on a 194 (three ends, Bjørn 9.12.2026), and the door's
-    // other jamb in the corner with the left wall's end (Bjørn 15.12.2026)
+    // The jamb's 194, the T of the back walls at (2, 1), always on a 194 (three ends), and the door's
+    // other jamb in the corner with the left wall's end (M7)
     expect([...textilePosts(g.v).values()].map((x) => x.p)).toEqual([
       [2, 1],
       [2, 2],
@@ -159,14 +159,14 @@ describe('Byggeregel X23: T tatt bort', () => {
   });
 });
 
-describe('Byggeregel X7, X23: 92LTX der hjørnet sees utenfra (Bjørn 12.12.2026)', () => {
+describe('Byggeregel X7, X23: 92LTX der hjørnet sees utenfra', () => {
   it('two free-standing walls with textile on both faces, the same height: a seamless 92LTX, 194 to choose', () => {
     expect(textilePosts(ell).size).toBe(0);
     expect(cornerEnds(ell).get('f')?.to).toBeDefined();
     expect(freeCorners(ell)[0]).toMatchObject({ post: false });
     expect(freeCorners(ell)[0].forced).toBeUndefined();
   });
-  it('no textile on the inside of the corner (a lager’s inside): the outside is still seen, a 92LTX (Bjørn 12.12.2026)', () => {
+  it('no textile on the inside of the corner (a lager’s inside): the outside is still seen, a 92LTX', () => {
     // f runs along x, s leaves the corner toward +y: the inside is face A of both
     const v: Variant = {
       ...ell,

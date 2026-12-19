@@ -49,7 +49,7 @@ export function FoilPanel({ F, ratioOf, onEdit }: { F: Foil; ratioOf: (id?: stri
 }
 
 /**
- * The Profilering section under the colour (Bjørn 9.11.2026: the same word as in the rail and the tool dock): the motif
+ * The Profilering section under the colour (docs/pille-og-skuff.md, Profilering: the same word as in the rail and the tool dock): the motif
  * library, with what is laid on or beside the plates. With a felt chosen a motif prints the plate (and is the one its
  * «Print» and decal use), and it adds a decal; with the whole wall it is the print files to drag onto the wall, and a textile wall. A chosen decal picks
  * its motif here. A chosen textile frame has its motifs in its fabric section.
@@ -142,8 +142,8 @@ export function DoorPanel(props: {
       </DoorSettings>
       <hr className="set-rule" />
       <div className="wd-sec">{children}</div>
-      {/* A door's colour and print: its leaf and header, each a surface (Bjørn 18.11.2026); a curtain's: the wall's
-          palette, as a 1 × 1 room's side is only the door, so the drawing has nothing else to click (Bjørn 3.11.2026) */}
+      {/* A door's colour and print: its leaf and header, each a surface (V15); a curtain's: the wall's
+          palette, as a 1 × 1 room's side is only the door, so the drawing has nothing else to click (D6) */}
       <div className="wd-foot">
         <div className="wd-actions">
           <Button variant="ghost" icon={Palette} onClick={() => (door ? selectDoor(O.id, undefined, 'leaf') : select({}))}>
@@ -156,7 +156,7 @@ export function DoorPanel(props: {
 }
 
 /**
- * A door's header or leaf chosen in the drawing (Bjørn 18.11.2026): each a surface of its own, as a felt. Its colour
+ * A door's header or leaf chosen in the drawing (V15): each a surface of its own, as a felt. Its colour
  * and print (the palette on it at once, the last stroke wins; ‹ › to the other surface; bucket and brush let it go),
  * the motif library (a motif prints it at once), and the way back to the door's own settings.
  */
@@ -233,7 +233,7 @@ export function DoorSurfacePanel(props: {
 }
 
 /**
- * A felt chosen in the drawing (Bjørn 9.11.2026): choose first, then act. Two pages, switched at the foot of the drawer
+ * A felt chosen in the drawing (docs/vegger.md, Velg et felt): choose first, then act. Two pages, switched at the foot of the drawer
  * as a door is: «Farge og profilering», this panel (this plate's colour, both faces, or «Print» on this face; the
  * Profilering section under it adds a decal), and «Hyller og heng» (FeltFittings in fittings.tsx).
  * The paint bucket and brush are on the colour page too: picking one lets the felt go and colours the wall as before, so

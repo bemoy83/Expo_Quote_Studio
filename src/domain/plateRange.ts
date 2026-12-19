@@ -1,4 +1,4 @@
-// The plate range (sortiment, Bjørn 8.12.2026): every plate a product builds by its steps, read from the products, not
+// The plate range (sortiment, V5): every plate a product builds by its steps, read from the products, not
 // a list kept by hand. A plate side is the light opening + 16 (V24): across a wall every span step from the shortest to
 // the longest module (cc 250–1000: 226, 476, 726, 976), up it every felt the wall's sections build (whole, low, raised,
 // the header over a door and a curtain); a fence its spans up to cc 2000 across its felts; a counter (Disker og podier) adds what it builds at each height with each set

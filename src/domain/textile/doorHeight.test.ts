@@ -20,7 +20,7 @@ const door = (height?: number): Variant => {
 };
 const built = (v: Variant) => calc(v, STANDARD, EXHIBITOR).production;
 
-describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () => {
+describe('Byggeregel X21: tekstildørens egen høyde', () => {
   it('takes the height of the wall it is put in, then keeps its own', () => {
     expect(door().textileDoors![0].height).toBeUndefined();
     const v = door(3.04);
@@ -37,7 +37,7 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
     expect(setTextileDoorHeight(v, RULES, 'td1', 9).textileDoors![0].height).toBe(RULES.textile.maxHeight);
   });
   it('over the standard top is not the standard set, its header grows and hangs in wire by the foot plate rule (S9)', () => {
-    // In line in a wall its jambs hold nothing sideways. The header (960) is a standard 1 m frame (X8, Bjørn 16.12.2026:
+    // In line in a wall its jambs hold nothing sideways. The header (960) is a standard 1 m frame (X8:
     // c/c − 40), so the foot plate rule puts a wire at each end, as two foot plates under a 1 m frame
     const P = built(setTextileDoorHeight(door(), RULES, 'td1', 3.04));
     const d = P.doors[0];
@@ -48,7 +48,7 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
     expect(P.textileWires.filter((w) => w.textileId === 'td1')).toHaveLength(2);
     expect(built(door()).doors[0].wireAt).toBeUndefined();
   });
-  it('in a corner its jamb is a coupling and holds it: no wire (S9, Bjørn 16.12.2026)', () => {
+  it('in a corner its jamb is a coupling and holds it: no wire (S9)', () => {
     // A 1 × 1 lager, the door in its front between the two side walls: both jambs in a corner
     const lager: Variant = {
       ...base,
@@ -85,7 +85,7 @@ describe('Byggeregel X21: tekstildørens egen høyde (Bjørn 16.12.2026)', () =>
     const w = whiteToNeighbour(tall, RULES).v.textileDoors![0];
     expect(doorFaceOf(w, n!.face!, 'leaf')?.fill).toBe('white');
     expect(doorFaceOf(w, n!.face!, 'header')?.fill).toBe('white');
-    // A lager door's side without textile (X20) is left without (Bjørn 16.12.2026)
+    // A lager door's side without textile (X20) is left without (X20)
     const bare = updateDoorFace(tall, 'td1', n!.face!, undefined, { fill: 'none' });
     expect(whiteToNeighbour(bare, RULES).v).toBe(bare);
   });

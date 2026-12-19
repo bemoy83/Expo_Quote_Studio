@@ -30,7 +30,7 @@ export function summary(c: CalcContext, lines: CalcLine[], organiserLines: CalcL
   const time = lines.reduce<Time>((a, l) => addTime(a, l.time), {});
   const known = lines.filter((l) => l.cost !== null);
   const knownSum = known.reduce((a, l) => a + l.sum, 0);
-  // Once per quote, not per line or frame (Bjørn 7.11.2026: three motifs get one start, one picking, one delivery)
+  // Once per quote, not per line or frame (docs/kostmodell.md, Ordrekost: three motifs get one start, one picking, one delivery)
   const printed = c.prod.pieces.some((p) => p.fill === 'print') || c.prod.free.some((f) => f.faces.some((x) => x.fill === 'print'));
   const order = lines.length
     ? c.pricing.orderCosts
@@ -101,7 +101,7 @@ export function summary(c: CalcContext, lines: CalcLine[], organiserLines: CalcL
 }
 
 /**
- * The lift (cost rule 6, Bjørn 27.11.2026): when work on the order reaches above the limit, a sakselift 4304 is rented by
+ * The lift (docs/kostmodell.md, rule 6): when work on the order reaches above the limit, a sakselift 4304 is rented by
  * the hour, its hours the montering and demontering minutes of that work (already × the factor, `atHeight`), rounded up
  * once per order. Cost
  * only, never on the quote. Any line can mark its work as high with `top` (raised walls and their wires now; tall textile

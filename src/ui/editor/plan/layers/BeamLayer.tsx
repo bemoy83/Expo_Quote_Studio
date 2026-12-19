@@ -118,7 +118,7 @@ export function BeamStroke({ a, b, body }: { a: P; b: P; body: number }) {
 
 /** Byggeregel T15: from each end of a drawn beam off the grid, along the wall or beam it hangs on, to the nearest post or
  *  hook, while it is moved or selected, and for every one on the work order (calc/beams/beamOffsets.ts). Drawn as the plan's
- *  and the wall drawing's own dimension chains (DimChain.tsx, Bjørn 10.11.2026): a muted hairline with slashes and the
+ *  and the wall drawing's own dimension chains (DimChain.tsx, docs/arbeidstegning.md, Mål): a muted hairline with slashes and the
  *  number beside it, just off the wall or beam on the side towards the stand's middle, where it stays clear of the aisle
  *  and the stand's own measures and inside the work order's plan. */
 function offsetMeasures(v: Variant, res: CalcResult, sc: PlanScale, id?: string): Part[] {
@@ -134,7 +134,7 @@ function offsetMeasures(v: Variant, res: CalcResult, sc: PlanScale, id?: string)
   });
 }
 
-/** A ceiling wire's mark (Byggeregel S9, Bjørn 27.11.2026): a circle with a cross, the hanefot's gathering point. */
+/** A ceiling wire's mark (Byggeregel S9): a circle with a cross, the hanefot's gathering point. */
 export function WireMark({ at: [x, y], r }: { at: P; r: number }) {
   const sc = usePlanScale();
   const k = r * Math.SQRT1_2;

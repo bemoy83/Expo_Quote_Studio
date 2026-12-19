@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { motifOn, profileKind, profilePen, withMotif } from './profilePen';
 
-describe('Profilering: one pen per product, the graphics shared (Bjørn 14.11.2026)', () => {
+describe('Profilering: one pen per product, the graphics shared (docs/pille-og-skuff.md, Profilering)', () => {
   it('a Pensel button keeps the motif in hand', () => {
     expect(profilePen('decal', { kind: 'textile', motif: 'm1' }, 'm2')).toEqual({ kind: 'motif', motif: 'm1', pen: 'decal' });
     expect(profilePen('textile', { kind: 'motif', motif: 'm1', pen: 'print' }, undefined)).toEqual({ kind: 'textile', motif: 'm1' });

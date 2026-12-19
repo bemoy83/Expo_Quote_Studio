@@ -1,4 +1,4 @@
-// Byggeregel K24 (Bjørn 5.12.2026): a 43TX frame mounted on the outside of a counter of Disker og podier. It is the same
+// Byggeregel K24: a 43TX frame mounted on the outside of a counter of Disker og podier. It is the same
 // textile wall as everywhere (X1): a run in plan, mounted because it stands against one of the counter's Flex faces
 // (domain/flexFaces.ts) and holds that counter's id (`Textile.counter`): a frame standing free against a counter stands
 // in the same place, so unlike on a wall (F2) the place alone cannot say it is mounted. Only what the place cannot tell
@@ -134,7 +134,7 @@ function roundCorner(sides: readonly CounterSide[], side: CounterSide, n: number
   return sides.find((o) => o.axis !== side.axis && Math.abs(o.at - n) < EPS && (Math.abs(o.a - side.at) < EPS || Math.abs(o.b - side.at) < EPS));
 }
 
-/** At a corner where both sides have textile, which frame lies outside (K24, Bjørn 5.12.2026): the one on the longer
+/** At a corner where both sides have textile, which frame lies outside (K24): the one on the longer
  *  side, the front and back (across z) on equal ones. */
 const outside = (s: CounterSide, o: CounterSide) => s.b - s.a > o.b - o.a + EPS || (Math.abs(s.b - s.a - (o.b - o.a)) < EPS && s.axis === 'z');
 

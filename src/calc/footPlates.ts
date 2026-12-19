@@ -1,7 +1,7 @@
 // Byggeregel F2: what stands on the floor under the walls, and where it would meet: the support plates 750 under system
 // walls that stand free and under the posts of drawn takdrager (S2, T12), the adjustable feet under every post (40 × 40),
 // and the foot plates 740/730 under free-standing textile walls (X8). A textile wall's plates may not lie on any of
-// them, nor on another textile wall's plates (Bjørn 21.11.2026: the frame moves so its plates lie clear; closer to a
+// them, nor on another textile wall's plates (X5, X10: the frame moves so its plates lie clear; closer to a
 // wall it is mounted). Counters stand over plates on inserts (K23), so they are not in this. Derived, as the calc lays
 // them out (calc/context.ts `floor`).
 import type { BuiltModule } from '../domain/walls';

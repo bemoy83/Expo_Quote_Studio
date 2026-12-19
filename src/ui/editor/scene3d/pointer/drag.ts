@@ -1,7 +1,7 @@
 // Velg in the 3D view, as in the plan: a press picks what to drag (a grip of what is chosen, its height grip, decor or a
 // shelf on its face, furniture and counters, a room, an inner wall, a free-standing textile wall), a move drags it, a
 // release drops it or, without moving, selects what was pressed. Anything else orbits
-// the camera. A click is a click, a drag is never one (Bjørn 9.11.2026): letting go after a drag (or an orbit) leaves the
+// the camera. A click is a click, a drag is never one (docs/pille-og-skuff.md, Klikkregler): letting go after a drag (or an orbit) leaves the
 // selection as it was, so the drawer does not open when something is only moved.
 import type { EditFns } from '../../editFns';
 import { moduleMovedBy } from '../../../../domain/grid';
@@ -76,7 +76,7 @@ export type Drag =
   /** The height grip of what is chosen (plan/heightGrips.ts: a textile wall, a section of Disker og podier, a system
    *  wall) dragged up
    *  and down on an upright plane through it, from the sketch at the press, in its steps, shown live. Dragging the
-   *  thing itself always moves it (Bjørn 29.11.2026). */
+   *  thing itself always moves it. */
   | { kind: 'height'; on: HeightOn; h0: number; y0: number; at: THREE.Vector3; v0: Variant; moved: boolean };
 
 /** Pointer moves under this many px are a click. */
@@ -99,7 +99,7 @@ export function startDrag(P: PointerProps, hits: SceneHits, hit: Hit | null, e: 
   if (sh && sw) {
     const s = sideOf(P.v, sh);
     const q = hits.onFace(e, sw, s);
-    // The chosen shelves go with it when it is one of them, else its row (Bjørn 9.11.2026)
+    // The chosen shelves go with it when it is one of them, else its row (H8)
     const chosen = chosenShelves(P.v, P.selection);
     const follow = chosen.includes(sh.id);
     const ids = follow ? chosen : shelfRow(P.v, sh.id).map((x) => x.id);

@@ -160,7 +160,7 @@ export function buildTextile(c: BuildContext) {
   cornerPosts(c);
 
   // Byggeregel X23: a 194 where textile walls meet without a 92LTX, its own profile (STL 8.12.2026), as tall as the textile, flush with the
-  // frames: they stand on their foot plates' thickness, so it stands as high (Bjørn 6.12.2026); between frames on walls
+  // frames: they stand on their foot plates' thickness, so it stands as high (X23); between frames on walls
   // on the floor, as they do
   for (const x of res.production.textilePosts) {
     const mesh = new THREE.Mesh(unitProfile('194'), mat('textile', ALU, ALU_FINISH));
@@ -173,9 +173,9 @@ export function buildTextile(c: BuildContext) {
   function white(glow: THREE.MeshStandardMaterialParameters) {
     return mat('textile', '#ffffff', { roughness: 1, ...glow });
   }
-  /** A print not chosen yet, or the customer's own textile: the frame stands bare (Bjørn 6.11.2026; a tinted sheet
+  /** A print not chosen yet, or the customer's own textile: the frame stands bare (X3; a tinted sheet
    *  looks like clear plexi, which the system can hold too), with only the note on a see-through face `w` × `h` m
-   *  (Bjørn 8.11.2026: no solid fill, it must not look like a motif is chosen). The face is there to click. */
+   *  (X3: no solid fill, it must not look like a motif is chosen). The face is there to click. */
   function bare(fill: TextileFill, w: number, h: number, glow: THREE.MeshStandardMaterialParameters) {
     const note = textileNote(fill, false);
     return note ? noteMaterial(note, w, h, glow) : mat('textile', '#ffffff', { visible: false, ...glow });

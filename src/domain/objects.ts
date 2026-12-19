@@ -75,7 +75,7 @@ const shifted = (b: Omit<Box, 'kind'>, dx: number, dy: number) => ({ x0: b.x0 + 
 /** Axis-aligned footprint. A quarter turn swaps width and depth. */
 export function footprintBox(o: Pick<PlacedObject, 'x' | 'y' | 'rot'>, f: Footprint): Omit<Box, 'kind'> {
   // The box round the footprint turned: across and along swapped on a quarter turn, larger between (a piece of
-  // furniture turned 15°, Bjørn 15.11.2026), round ones the same whatever the turn
+  // furniture turned 15°, K14), round ones the same whatever the turn
   const t = (o.rot * Math.PI) / 180;
   const [c, s] = f.round ? [1, 0] : [Math.abs(Math.cos(t)), Math.abs(Math.sin(t))];
   const w = r6(f.w * c + f.d * s);
@@ -151,7 +151,7 @@ export function blockers(v: Variant, ctx: PlaceContext, skipId?: string): Box[] 
 }
 
 /** How much of `o` may overlap what it stands by, m: furniture GAP; a counter of Disker og podier none, its outer faces
- *  are its real size (Byggeregel K10, Bjørn 16.11.2026: never into a wall). */
+ *  are its real size (Byggeregel K10: never into a wall). */
 export const gapOf = (o: Pick<PlacedObject, 'sections'>) => (o.sections?.length ? EPS : GAP);
 
 /** The first of `others` any of `boxes` hits, overlapping more than `gap`. */
@@ -187,7 +187,7 @@ export function hits(box: Omit<Box, 'kind'>, others: Box[], gap = GAP): Box | nu
   return others.find((r) => a.x0 < r.x1 && a.x1 > r.x0 && a.y0 < r.y1 && a.y1 > r.y0) ?? null;
 }
 
-/** The grid a counter of Disker og podier stands on (Byggeregel K10, Bjørn 16.11.2026): its node lines on whole 5 cm. */
+/** The grid a counter of Disker og podier stands on (Byggeregel K10): its node lines on whole 5 cm. */
 export const NODE_GRID = 0.05;
 const r6n = (n: number) => Math.round(n * 1e6) / 1e6;
 
@@ -195,7 +195,7 @@ const r6n = (n: number) => Math.round(n * 1e6) / 1e6;
 export const COUNTER_SNAP = 0.1;
 
 /**
- * Where `o`, a counter of Disker og podier, stands near where it is (Byggeregel K10, Bjørn 16.11.2026): on each axis
+ * Where `o`, a counter of Disker og podier, stands near where it is (Byggeregel K10): on each axis
  * against the nearest wall, counter or stand edge within COUNTER_SNAP where it has room there, else with its node lines
  * on whole NODE_GRID (the outer face COUNTER_FACE out from the node line). Kept inside the stand. Other objects
  * as they are. Without `ctx`, the grid alone.
@@ -310,7 +310,7 @@ export function addObjectAnywhere(v: Variant, ctx: PlaceContext, product: string
 }
 
 /** Move an object; it may overlap while dragging, the plan shows the conflict. Kept inside the stand. A piece of a set
- *  moves its whole set (Bjørn 14.11.2026). */
+ *  moves its whole set (docs/pille-og-skuff.md, Møbel). */
 export function moveObject(v: Variant, ctx: PlaceContext, id: ObjectId, x: number, y: number): Variant {
   const self = v.objects.find((o) => o.id === id);
   if (self?.set) return moveSet(v, ctx, self, x - self.x, y - self.y);
@@ -375,7 +375,7 @@ function setSpot(v: Variant, ctx: PlaceContext, set: string, radius: number): [n
 }
 
 /** A set of pieces stored together where they fit nearest their given places, or null where the stand has no room
- *  for all of them (Møbel by use, Bjørn 14.11.2026). Each piece gets its own id and the set's id. */
+ *  for all of them (Møbel by use, docs/pille-og-skuff.md, Møbel). Each piece gets its own id and the set's id. */
 export function addSet(v: Variant, ctx: PlaceContext, pieces: Omit<Furniture, 'id' | 'set' | 'kind'>[]): Variant | null {
   if (!pieces.length) return null;
   const ids = v.objects.map((o) => o.id);

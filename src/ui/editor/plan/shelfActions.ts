@@ -1,4 +1,4 @@
-// What the pill and the wall drawer do with chosen shelves (hylle 6311, Bjørn 9.11.2026): the chosen shelf's row, or
+// What the pill and the wall drawer do with chosen shelves (hylle 6311, H8): the chosen shelf's row, or
 // only it with `shelfOnly` (chosenShelves). Each action edits the sketch in one step, or tells why it could not.
 import { sideOf, type FaceSide } from '../../../domain/faces';
 import { addShelvesAbove, copyShelvesNear, feltShelves, moveShelves, type ShelvesMove, spreadShelves } from '../../../domain/shelves/edit';

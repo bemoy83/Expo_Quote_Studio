@@ -1,7 +1,7 @@
 // Sketch file: JSON `{ format: 'standskisse', versjon, prosjekt, varianter, egneMotiver }`.
 // The current version opens, and every version from MIN_VERSION up is read through the migration chain
 // (persistence/migrations/: one step per version). Older ones are refused with an explanation (version 8: Flex doors
-// stored where they stand, Variant.doors, Bjørn 6.12.2026: no code for older sketches).
+// stored where they stand, Variant.doors, D8: no code for older sketches).
 import type { Discount, Motif, Project, Variant } from '../domain/types';
 import { createProject, createVariant } from '../domain/variant';
 import { migrate, MIN_VERSION } from './migrations';
@@ -26,7 +26,7 @@ export interface Sketch {
 }
 
 /** Stand a new sketch starts with: the classic 4 × 3 m corner stand, open to the right, with its standard walls and
- *  nothing else (Bjørn 2.11.2026). */
+ *  nothing else. */
 export const NEW_STAND = { width: 4, depth: 3, type: 'corner', cornerSide: 'right' } as const;
 
 /** A new, empty sketch ("Ny"): blank customer fields, one variant, no own motifs. */

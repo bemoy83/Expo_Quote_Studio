@@ -1,4 +1,4 @@
-// Disker og podier by function (Bjørn 14.11.2026): «Fri», then one button per function with the outline of the item
+// Disker og podier by function (K22): «Fri», then one button per function with the outline of the item
 // behind it; the plates in the wall colours and the bucket, as on Vegg (K6); Høyde (K12) and Fin.
 import { RotateCw } from 'lucide-react';
 import { heightName, outerHeight } from '../../../../domain/podiums';
@@ -73,7 +73,7 @@ export function PodiumPicks({ p, head, more, brush }: Omit<QuickCtx, 'is'> & { b
         </QBtn>
       ))}
       <Sep />
-      {/* «Roter» (Bjørn 16.11.2026): 90° per press, also key R; grey when what is in hand is square */}
+      {/* «Roter» (K22): 90° per press, also key R; grey when what is in hand is square */}
       <QBtn
         disabled={!turnOn}
         title={turnOn ? 'Roter 90° · også tast R' : 'Roter · bare for en vare som ikke er kvadratisk'}

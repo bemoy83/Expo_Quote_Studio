@@ -34,7 +34,7 @@ export interface Here {
   pricing: Grunnlag['pricing'];
   /** The catalog looked up by art.nr and wall colour. */
   idx: CatalogIndex;
-  /** Where furniture may stand: with the posts of takdrager standing free (Byggeregel K10, Bjørn 16.11.2026) and the foot
+  /** Where furniture may stand: with the posts of takdrager standing free (Byggeregel K10) and the foot
    *  plates furniture keeps off (F2), as the calc builds them with this grunnlag. */
   place: PlaceContext;
   /** What a variant's counters stand among with this grunnlag (calc/standsOn.ts). */
@@ -200,7 +200,7 @@ export const floorBoxes: FloorBoxes = (v) => {
 export const openingProducts = () => current().catalog.products.filter((p) => p.opening);
 
 /** What an art.nr is called: its name in the product list, the same as the calc and the quote (`displayName`): «Bardisk»,
- *  «Podie 50 × 50 75 cm» (Bjørn 14.11.2026: every name comes from the product list). */
+ *  «Podie 50 × 50 75 cm» (every name comes from the product list, docs/pille-og-skuff.md). */
 export const artnrName = (artnr: string) => {
   const r = current().idx.byArtnr.get(artnr);
   return r ? displayName(r) : artnr;

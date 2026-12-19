@@ -1,4 +1,4 @@
-// The grips of what is chosen in the plan, one system for all (Bjørn 15.11.2026, Disker og podier as the model,
+// The grips of what is chosen in the plan, one system for all (K14, R8, Disker og podier as the model,
 // domain/grips.ts): each kind of thing says here where its grips stand and what a drag of one stores. The pointer
 // (pointer/grip.ts), the hits (pointer/hits.ts), the preview (next.ts) and the drawing (layers/Grips.tsx) go through
 // this file only. To give a new kind of thing grips: add it to GripOn, gripsOf, dragGrip and gripHint.
@@ -58,7 +58,7 @@ export type GripOn =
   /** Out from the bottom right corner of a piece of furniture or a counter: turns it round its middle, 90° a step, 15° with
    *  Shift or Fin (furniture only; a counter turns by quarters). */
   | { type: 'rotate'; id: string }
-  /** The middle of a chosen door (motor 1, Bjørn 7.12.2026: one grip for every door, DOOR_MOVES): a Flex door or curtain
+  /** The middle of a chosen door (motor 1, D7: one grip for every door, DOOR_MOVES): a Flex door or curtain
    *  moves along its wall or to another, whole metres, 250 with Shift or Fin (D8); a textile door anywhere the
    *  Tekstildør pen can put one (X21). */
   | { type: 'door'; door: DoorKind; id: string }
@@ -75,7 +75,7 @@ export interface PlanGrip {
 /** The grips of what is chosen, if it has any: a room (R8), a counter of Disker og podier (K14), a piece of furniture;
  *  each with a move grip in its middle. */
 export function gripsOf(v: Variant, selection: PlanSelection): PlanGrip[] {
-  // A door: moved by dragging it (its grip for the pen and 3D), turned as a wall (Bjørn 6.12.2026: the door section as
+  // A door: moved by dragging it (its grip for the pen and 3D), turned as a wall (M6: the door section as
   // one): the group of the wall it is in, or itself when it stands alone
   const door = doorGrip(v, selection);
   const op = selection.openingId ? openingsOf(v).find((x) => x.id === selection.openingId) : undefined;
@@ -203,7 +203,7 @@ function counterMiddle(v: Variant, o: Podium, grips: PlanGrip[]): Point {
  *  a drag of it moves it, and a small piece would hide under it); with Disker og podier those of the chosen counter;
  *  with Vegg those of the chosen room (R8). */
 export function gripWith(on: GripOn, tool: Tool, brush: Brush | null): boolean {
-  // A door is moved by dragging it (Bjørn 6.12.2026), as furniture: no move grip there either
+  // A door is moved by dragging it (D1), as furniture: no move grip there either
   if (tool === 'select') return on.type !== 'move' && on.type !== 'door';
   // With a pen: the grips its product shows (motor 3, ui/editor/products/)
   return !!brush && productGrips(brush, on);
@@ -364,7 +364,7 @@ function dragEndGrip(v: Variant, on: Extract<GripOn, { type: 'end' }>, p0: Point
 /** Which door a door grip moves. */
 type DoorKind = 'flex' | 'textile';
 
-/** Motor 1 (Bjørn 7.12.2026): every door is moved by one grip in its middle, its leaf and header as one; what differs is
+/** Motor 1 (D7): every door is moved by one grip in its middle, its leaf and header as one; what differs is
  *  only where it may stand and its steps. Which pen shows it: its product (ui/editor/products/). */
 interface DoorMove {
   hint: string;

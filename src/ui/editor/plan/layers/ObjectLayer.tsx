@@ -41,7 +41,7 @@ export function objectParts(
   },
 ): PartGroup[] {
   const { selection, tool, dim, off, motifs } = props;
-  // A piece of a furniture set chosen: its whole set has the halo, as it moves and turns as one (Bjørn 14.11.2026)
+  // A piece of a furniture set chosen: its whole set has the halo, as it moves and turns as one (docs/pille-og-skuff.md, Møbel)
   const chosenSet = v.objects.find((o) => o.id === selection.objectId)?.set;
   const parts: Part[] = v.objects.flatMap((o) => {
     const f = objectFootprint(current().place, o);
@@ -52,8 +52,8 @@ export function objectParts(
     const isBad = bad.has(o.id);
     const sel = selection.objectId === o.id || (!!chosenSet && o.set === chosenSet);
     const stroke = isBad ? BLOCK : INK;
-    // A thin ink edge round the furniture's own colour (Bjørn 04.11.2026), red and heavier when colliding; chosen is
-    // the plan's halo round it, as for walls, takdrager, textile and shelves (Bjørn 12.11.2026)
+    // A thin ink edge round the furniture's own colour (docs/arbeidstegning.md, Linjer og felles stil), red and heavier when colliding; chosen is
+    // the plan's halo round it, as for walls, takdrager, textile and shelves (docs/arbeidstegning.md, Linjer og felles stil)
     const sw = isBad ? Math.max(0.06, linePx(sc, 2)) : linePx(sc, 0.75);
     const halo = { fill: 'none', stroke: HALO, strokeWidth: outlineHalo(sc) };
     const g = gone('object', o.id);
@@ -99,7 +99,7 @@ export function objectParts(
 /**
  * A counter seen from above (Byggeregler K8, K10): its plates' colour over all its sections, one halo round them when
  * chosen, and one outline round the whole counter (counterOutline): solid along the closed sides, a faint hairline along
- * the open ones (Bjørn 13.11.2026). Both strokes lie inside the outer edge, so the counter is drawn no
+ * the open ones (K16). Both strokes lie inside the outer edge, so the counter is drawn no
  * wider than it is: each is twice as wide and clipped to the counter.
  */
 function CounterShape({

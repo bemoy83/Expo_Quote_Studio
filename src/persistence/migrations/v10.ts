@@ -28,7 +28,7 @@ export type V10 = Omit<Variant, 'rooms' | 'walls'> & {
 };
 
 /**
- * A version 10 variant with its rooms read from their walls (Byggeregel R1, Bjørn 11.12.2026): a room's own modules
+ * A version 10 variant with its rooms read from their walls (Byggeregel R1): a room's own modules
  * (not one another wall built, not one erased) become ordinary walls with its colour and the heights of its sides, its
  * doors, decor, frames and foils staying where they stand, the faces that had no side of their own keeping the one they
  * had (out of the room). A room with a door is a room again, by its name; without one it is only walls. A room of

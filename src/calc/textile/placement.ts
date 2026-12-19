@@ -159,7 +159,7 @@ export interface FreeTrim {
 }
 
 /**
- * Where each end of a free-standing frame stands on its drawn run (Bjørn 29.11.2026: the pen stores the stroke, the calc
+ * Where each end of a free-standing frame stands on its drawn run (X1, X12: the pen stores the stroke, the calc
  * builds the frame), as `runEnds` (ends.ts) builds it: only the runs with an end that stands in from or past its point.
  */
 export function freeTrims(v: Variant, rules: Rules, frames: readonly PlacedFrame[]): Map<string, FreeTrim> {

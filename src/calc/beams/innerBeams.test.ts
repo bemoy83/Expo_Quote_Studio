@@ -1,4 +1,4 @@
-// Innvendige takdragere (Bjørn 1.11.2026): hooks on other beams, the longer span runs through a crossing, posts only
+// Innvendige takdragere (T8–T12): hooks on other beams, the longer span runs through a crossing, posts only
 // at free ends and 6 m joints, a foot plate under each free post unless a beam drawn the other way meets it.
 // Checks Byggeregler T10, T11, T12 og B2 (docs/byggeregler.md).
 import { openingsOf } from '../../domain/doorList';
@@ -127,7 +127,7 @@ describe('innvendig takdrager', () => {
     expect(res.foga.barePosts).toBe(2);
   });
 
-  describe('a wall along it wins (Bjørn 1.11.2026)', () => {
+  describe('a wall along it wins (T11)', () => {
     // Island 10 × 6, standard beams off: a drawn beam y = 3 across the whole stand, then a room 3 × 2 whose side lies on it
     const withRoom = () => addRoom(variant(ISLAND, [beam('b1', [0, 3], [10, 3])], true), { x: 2, y: 1, w: 3, d: 2 }, { side: RECT_SIDE.back, product: DOOR })!;
 

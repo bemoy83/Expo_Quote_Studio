@@ -24,7 +24,7 @@ export interface PricingData {
   /** `minutes`: person-minutes the work order shows as montering (orders costs with `workOrder`). */
   orderCosts: readonly { id: string; name: string; cost: number; when?: 'trykk'; minutes?: number }[];
   /** Fingerprint of everything the calc runs on: the kostgrunnlag as used (own numbers and example numbers alike) and
-   *  the price items it gives. Shown beside the basis' version and kept on the quote (Bjørn 7.11.2026). */
+   *  the price items it gives. Shown beside the basis' version and kept on the quote (docs/kostmodell.md, Kostgrunnlaget). */
   code: string;
   /** Price items the kostgrunnlag cannot cost (no recipe, or a part without price): left out of `items`. */
   missing: readonly MissingItem[];

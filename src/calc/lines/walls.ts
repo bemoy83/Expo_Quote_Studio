@@ -15,7 +15,7 @@ import { atHeight } from '../height';
 import { plateUses } from '../plates';
 
 /** Wall in one colour: whole modules per metre, a shorter module (Byggeregel V1) per piece of its own product, priced as
- *  a whole metre (Bjørn 14.11.2026), its cut parts and the cutting in the cost. A module with a door or curtain is never
+ *  a whole metre (V1), its cut parts and the cutting in the cost. A module with a door or curtain is never
  *  wall: it is in the opening product. */
 function wallLine(c: CalcContext, ral: string, mods: readonly Mod[], meta: string, stand: boolean, postShare = c.ourShare): CalcLine[] {
   const extra = { ...c.built, meta: `${meta} · RAL ${ral}` };
@@ -43,7 +43,7 @@ function wallLine(c: CalcContext, ral: string, mods: readonly Mod[], meta: strin
 type Mod = { cc: number; whole?: string };
 
 /** The product of a shorter module, when the catalog has one for its length and colour; else it is sold by the metre. A
- *  stand wall's own short module, the half metre of a stand in half metres, is sold by the metre (Bjørn 15.11.2026,
+ *  stand wall's own short module, the half metre of a stand in half metres, is sold by the metre (V14,
  *  Byggeregel V14); the parts of a stand wall another wall splits stay per piece (V11). */
 function shortProduct(c: CalcContext, m: Mod, ral: string, stand: boolean): string | undefined {
   if (m.cc >= c.rules.wall.span.max - EPS) return undefined;
@@ -82,14 +82,14 @@ export function organiserWallLines(c: CalcContext): CalcLine[] {
 }
 
 /**
- * Byggeregel V23, lav vegg (Bjørn 7.12.2026): one line per height, per metre, priced by the cost engine from what is built (foga/section.ts):
+ * Byggeregel V23, lav vegg: one line per height, per metre, priced by the cost engine from what is built (foga/section.ts):
  * its own shorter posts (a post it shares with a taller wall is that wall's), 92 at the bottom and the top, the plate of
  * its felt, and putting each module up. Always the exhibitor's: an addition, not a stand wall.
  */
 export function lowLines(c: CalcContext): CalcLine[] {
   const posts = lowPostsIn(wallPosts(c.mods, c.beams.all.posts.values()));
   const all = c.mods.filter((m) => m.low !== undefined && !m.opening);
-  // Gjerde (V26, Bjørn 8.12.2026) is its own product, built as lav vegg: a line per height of each. A post they share is the
+  // Gjerde (V26) is its own product, built as lav vegg: a line per height of each. A post they share is the
   // fence's
   const fence = all.filter((m) => m.product === 'fence');
   const onFence = (p: WallPost) => fence.some((m) => samePoint(m.a, p.at) || samePoint(m.b, p.at));
@@ -125,7 +125,7 @@ function lowLine(c: CalcContext, id: string | undefined, low: readonly BuiltModu
 }
 
 /**
- * Raised walls (Byggeregler V18, V22, Bjørn 27.11.2026): one line per height, per metre of raised wall, priced by the cost
+ * Raised walls (Byggeregler V18, V22): one line per height, per metre of raised wall, priced by the cost
  * engine from what is built: the 94 joined onto the posts (a post between two heights counts with the higher), the 292
  * top rail and the plate of each upper felt, and putting the felt up and down. Always the exhibitor's, also over the
  * organiser's stand walls (B2).

@@ -1,4 +1,4 @@
-// Byggeregel V14 (Bjørn 15.11.2026): the stand is in whole and half metres. The metre grid starts in the back left
+// Byggeregel V14: the stand is in whole and half metres. The metre grid starts in the back left
 // corner, so the half metre lies toward the right and the front; a stand wall's half metre is sold by the metre, the
 // organiser's too, while an inner wall's short module stays its own product per piece (V1).
 import { describe, expect, it } from 'vitest';

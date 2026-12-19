@@ -59,7 +59,7 @@ describe('shelves in 3D', () => {
       // 30 high, the board's underside on its flange 10,5 over its bottom: the bracket's top 1,5 over the board's top
       expect([Math.round(b.min.y * 10000), Math.round(b.max.y * 10000)]).toEqual([12715, 13015]);
     }
-    // The end brackets at x = 1 and 3 (−2 and 0 in the world) have the body on the post and the flange in under the board (Bjørn 8.11.2026)
+    // The end brackets at x = 1 and 3 (−2 and 0 in the world) have the body on the post and the flange in under the board (H3)
     const left = named('foga-91F')
       .map(box)
       .find((b) => b.min.x < -1.9)!;

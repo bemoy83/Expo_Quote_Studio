@@ -1,4 +1,4 @@
-// The shared door building block (Bjørn 6.12.2026: «felles dør-kloss»). A Flex door in a wall module (domain/doors.ts)
+// The shared door building block («felles dør-kloss», D1, X21). A Flex door in a wall module (domain/doors.ts)
 // and a textile door between two textile walls (Byggeregel X21, domain/textile/door.ts, calc/textile/door.ts) are
 // stored differently and built of different parts, but they lie in the plan the same way: an opening from one jamb to
 // the other, a leaf hung on one of them, swinging to one side. Each makes a DoorPose; aiming, the swing area, the plan
@@ -32,7 +32,7 @@ export function poseOf(a: Point, b: Point, hinge: 1 | -1, side: 1 | -1, leaf: nu
 }
 
 /** What must flip for a door now posed `now` to swing to the same side and hang on the same end in the plan as it did
- *  posed `was` (a door moved keeps them, Bjørn 6.12.2026). */
+ *  posed `was` (a door moved keeps them). */
 export function flipsToKeep(was: DoorPose, now: DoorPose): { side: boolean; hinge: boolean } {
   return { side: dot(now.normal, was.normal) < 0, hinge: dot(now.hinge.dir, was.hinge.dir) < 0 };
 }

@@ -162,7 +162,7 @@ export function FlatToggles<T extends string | number>({
 }
 
 /**
- * A section of settings (Bjørn 8.11.2026), in the drawers and the stand chip alike: one title in the app's muted capitals,
+ * A section of settings (docs/kodekart.md, Skuffer og panel), in the drawers and the stand chip alike: one title in the app's muted capitals,
  * with what it is set to when its content does not show it («HELE VEGGEN · HVIT 9010»), its icon buttons on the same
  * line, then the content straight on the surface. Sections are parted by air. Only four kinds of text: the surface's
  * title, section titles, muted body text and numbers.

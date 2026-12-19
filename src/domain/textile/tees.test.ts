@@ -1,4 +1,4 @@
-// Byggeregel X23, T mot ramme på vegg (Bjørn 9.12.2026): a T always splits the wall that runs through it, a frame on a
+// Byggeregel X23, T mot ramme på vegg: a T always splits the wall that runs through it, a frame on a
 // system wall too, on a 194; every textile groove stays reachable.
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../rules/rules';

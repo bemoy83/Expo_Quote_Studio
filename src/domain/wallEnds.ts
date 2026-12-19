@@ -1,4 +1,4 @@
-// Byggeregel V13: the end grips of an inner wall (Bjørn 15.11.2026, rules from 14.11.2026): a chosen inner wall shows a grip on each
+// Byggeregel V13: the end grips of an inner wall : a chosen inner wall shows a grip on each
 // FREE end, one no other wall or textile wall touches; a drag of it moves that end along the wall, in whole metres, 250
 // with Shift or «Fin», the other end still. Stand walls have none. A door (or a foil, shelf or InFrame
 // textile) the move would cut off or shift stops it. Free-standing textile walls: textile/free.ts. Pure.

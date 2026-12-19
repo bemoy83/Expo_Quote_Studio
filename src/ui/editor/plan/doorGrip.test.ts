@@ -14,7 +14,7 @@ function sketch() {
 }
 
 describe('the grip of a chosen door (Byggeregel D8)', () => {
-  it('stands in the middle of the door with the door pen; in Velg the door itself is dragged (Bjørn 6.12.2026)', () => {
+  it('stands in the middle of the door with the door pen; in Velg the door itself is dragged (D1)', () => {
     const { v, id } = sketch();
     const [g] = gripsOf(v, { openingId: id });
     expect(g.on).toEqual({ type: 'door', door: 'flex', id });
@@ -56,7 +56,7 @@ describe('the grip of a chosen door (Byggeregel D8)', () => {
     if (!('v' in r)) throw new Error(r.error);
     const o = openingsOf(r.v).find((x) => x.id === id)!;
     expect(r.v.walls.find((x) => x.id === o.wallId)).toMatchObject({ from: [5, 2], to: [6, 2] });
-    // Moved again: it stood between the wall and the stand's side wall, so that gap closes (Bjørn 6.12.2026, as Delete)
+    // Moved again: it stood between the wall and the stand's side wall, so that gap closes (D1, as Delete)
     const back = dragGrip(r.v, { type: 'door', door: 'flex', id }, [5.5, 2], [5.5, 3], false)!;
     if (!('v' in back)) throw new Error(back.error);
     expect(back.v.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to])).toEqual([

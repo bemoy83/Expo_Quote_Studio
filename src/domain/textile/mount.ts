@@ -1,6 +1,6 @@
-// Byggeregel X13: one textile wall, moved on and off a system wall (Bjørn 20.11.2026: «en frittstående vegg skal kunne
+// Byggeregel X13: one textile wall, moved on and off a system wall («en frittstående vegg skal kunne
 // flyttes til en vegg og bli veggmontert og motsatt»). The frame is the same product either way (X1): mounted is a
-// coupling, not another product (Bjørn 21.11.2026), and «Løsne» takes it off as it takes walls apart. Dragged parallel
+// coupling, not another product (X1), and «Løsne» takes it off as it takes walls apart. Dragged parallel
 // to a system wall within the magnet (M4, 300 mm), a free-standing textile wall is caught and mounted on the face it
 // stands by, as a stroke along the wall would be (brush.ts); dragged out past the magnet, or loosened, a mounted one
 // stands free on foot plates. The face that looks out keeps its print, white or the customer's own textile and its motif; the face
@@ -160,7 +160,7 @@ function cornerGroup(v: Variant, id: string): string[] {
 
 /**
  * Byggeregler X13, M4: a textile wall in a 92LTX corner dragged (ox, oy) takes the textile walls it is joined to through
- * the corners with it, mounted or not (Bjørn 21.11.2026: «hele hjørnet følger med draget så lenge det er sammenkoblet
+ * the corners with it, mounted or not (M2: «hele hjørnet følger med draget så lenge det er sammenkoblet
  * som et hjørne, også når en drar i en arm»), the corners kept. A frame on a wall holds the group on it until the drag
  * goes out past the magnet on its own face: within it the group only moves along that wall. A frame that comes off
  * spans what it did on the wall, its free ends to the posts its span ended at; free-standing ones are 2540 from the
@@ -310,7 +310,7 @@ export function groupMountDrag(v: Variant, rules: Rules, id: string, dx: number,
     moved = moved.map((t) => ({ ...t, from: shift(t.from, by), to: shift(t.to, by) }));
   }
   // Into a niche: a run that still has a wall face within the magnet goes onto it alone, and the runs it meets in its
-  // corners stretch or shorten with it. A textile wall is a whole span, not a grid (Bjørn 22.11.2026)
+  // corners stretch or shorten with it. A textile wall is a whole span, not a grid (X11)
   for (const tid of g.textiles) {
     const t = moved.find((x) => x.id === tid)!;
     const at = (p: Point) => same(p, t.from) || same(p, t.to);

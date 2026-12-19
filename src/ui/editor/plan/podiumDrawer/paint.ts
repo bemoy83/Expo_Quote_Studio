@@ -1,4 +1,4 @@
-// Colouring in the drawer for a counter of Disker og podier, as in the wall drawer (Bjørn 18.11.2026: the wall drawer is
+// Colouring in the drawer for a counter of Disker og podier, as in the wall drawer (K20: the wall drawer is
 // the template): the paint bucket lays a plate colour or «Print» on the whole side shown, the brush on one plate at a
 // time, pressed and swept. A plate is a light opening of a part, its sliding door one surface (K6), and takes print on
 // its own (K20): the brush the whole motif, the bucket one picture over the side. The rules are domain/paint.ts's: the

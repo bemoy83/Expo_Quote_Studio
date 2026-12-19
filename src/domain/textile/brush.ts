@@ -1,4 +1,4 @@
-// One textile wall, two ways to stand (Bjørn 31.10.2026): the textile brush decides by where it is drawn. A stroke on
+// One textile wall, two ways to stand (X1): the textile brush decides by where it is drawn. A stroke on
 // a system wall's line is mounted on that wall (InFrame: on the face the stroke was started from, fixed with 520). A
 // stroke anywhere else stands free on foot plates (free.ts). A click on a wall face fills its free part.
 // Byggeregel X1 (docs/byggeregler.md).
@@ -96,7 +96,7 @@ export function drawTextile(v: Variant, rules: Rules, a: Point, b: Point, at: { 
 /**
  * A stroke along a wall whose span cannot stand there (X19: too few posts, no room): the end drawn to comes back toward
  * the start in the pen's own steps (whole metres, Fin's 500 grid and standard lengths, Fri's 50 mm) until the frame can,
- * so the pen keeps showing what a release lays during a drag (Bjørn 29.11.2026). Null when no part of it can.
+ * so the pen keeps showing what a release lays during a drag (X9). Null when no part of it can.
  */
 function longestMounted(
   v: Variant,
@@ -149,7 +149,7 @@ function standardSpan(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kin
 const alongTo = (a: Point, b: Point, L: number): Point => pointOut(a, lengthOf({ from: a, to: b }) > EPS ? dirOf({ from: a, to: b }) : [1, 0], L);
 
 /**
- * The longest free-standing run from a toward b that can stand, in steps of the textile grid (Bjørn 6.11.2026: the
+ * The longest free-standing run from a toward b that can stand, in steps of the textile grid (X9: the
  * brush shows and lays only what is free); with Fin (`standard`) the longest standard length (X9). Null when no part
  * of it can.
  */

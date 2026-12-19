@@ -236,7 +236,7 @@ describe('doorWindows (Byggeregler D2, D5)', () => {
   });
 });
 
-describe('a door taken away (Bjørn 6.12.2026: as the textile door)', () => {
+describe('a door taken away (D1: as the textile door)', () => {
   const walls = (v: Variant) => v.walls.filter((w) => !w.id.startsWith('side')).map((w) => [w.from, w.to]);
   const put = (v: Variant, a: [number, number], b: [number, number]) => placeOpening(v, a, b, DOOR, true, null);
   const idOf = (v: Variant) => openingsOf(v)[0].id;
