@@ -2,7 +2,6 @@
 // In metres, y down: the top of the wall is y = 0 and the floor y = H.
 import { useId, type ReactNode, type SVGProps } from 'react';
 import { doorLevels, doorWindows } from '../../domain/doors';
-import { felt } from '../../domain/faces';
 import { RAIL_W, railsOn, railT, type CornerLayout } from '../../domain/shelves/corners';
 import type { Motif, TextileFill } from '../../domain/types';
 import { RECIPES } from '../../foga/recipes';
@@ -11,36 +10,71 @@ import { ALU, ALU_POST, BORDER_STRONG, FEET, INK, INK_MUTED, LAYER_COLOR, SURFAC
 import { NOTE_ICON, NOTE_PILL, noteAngle, textileNote, type TextileNote } from '../textileNote';
 import { standardPost, wallHeight } from '../../rules/rules';
 import { EM, textPx } from './planScale';
-import { current, useGrunnlag } from '../grunnlag';
+import { current, plateColor, useGrunnlag } from '../grunnlag';
+import type { WallPart } from '../../domain/walls';
 import { Print } from './drawerParts';
 import type { RaisedFelt } from './raiseDrawing';
 import { EPS } from '../../domain/geom';
+import { feltRect, type ModuleSection } from '../../calc/built';
 
-/** System wall posts with their feet, at each x. */
-/** One plate of the wall drawing from `at` along the wall, `cc` long: the plate between its posts and the top and bottom
- *  rails. `x(a, b)`: where the stretch a–b starts in the drawing. */
+/** One plate of the wall drawing from `at` along the wall, `cc` long, as the calc built its module (`sec`): the plate
+ *  between its posts and the rails under the raise's joint. `x(a, b)`: where the stretch a–b starts in the drawing. */
 export function Plate({
   at,
   cc,
+  sec,
   fill,
   x,
   H,
-  wall,
 }: {
   at: number;
   cc: number;
+  sec: ModuleSection;
   fill: string;
   x: (a: number, b: number) => number;
   H: number;
-  wall?: { top?: number };
 }) {
   const { rules } = useGrunnlag();
-  const f = felt(rules, at, cc, wall);
+  const { feet } = rules.wall;
+  const post = sec.wall.posts[0];
+  const f = feltRect(sec.light, { y0: 0, y1: post }, at, feet);
+  // A height from the post's foot, mm, in the drawing
+  const y = (mm: number) => H - feet - mm / 1000;
   return (
     <g>
-      <rect x={x(f.a, f.b)} y={0} width={f.w} height={H - rules.wall.feet} fill={fill} />
-      <rect x={x(at, at + cc)} y={0} width={cc} height={rules.wall.profile.top} fill={ALU} />
-      <rect x={x(at, at + cc)} y={H - f.y0} width={cc} height={f.y0 - rules.wall.feet} fill={ALU} />
+      <rect x={x(f.a, f.b)} y={y(post)} width={f.w} height={f.h} fill={fill} />
+      {sec.wall.rails
+        .filter((r) => r.y0 < post)
+        .map((r) => (
+          <rect key={r.y0} x={x(at, at + cc)} y={y(r.y1)} width={cc} height={(r.y1 - r.y0) / 1000} fill={ALU} />
+        ))}
+    </g>
+  );
+}
+
+/** The plates the calc built in module `i` of a wall (`parts`, V10): the whole module, or each part another wall split
+ *  it into, in its own colour; none where the wall builds no plate (another wall's plates stand there, R6). */
+export function ModulePlates({
+  parts,
+  i,
+  sections,
+  x,
+  H,
+}: {
+  parts: readonly WallPart[];
+  i: number;
+  sections: ReadonlyMap<string, ModuleSection>;
+  x: (a: number, b: number) => number;
+  H: number;
+}) {
+  return (
+    <g>
+      {parts
+        .filter((q) => q.index === i)
+        .map((q) => {
+          const sec = sections.get(q.mod.key);
+          return sec && <Plate key={q.mod.key} at={q.at} cc={q.cc} sec={sec} fill={plateColor(q.mod.plate)} x={x} H={H} />;
+        })}
     </g>
   );
 }
@@ -68,7 +102,7 @@ export function Raise({
   return (
     <g>
       {felts.map((f) => {
-        const fe = felt(rules, f.at, f.cc);
+        const fe = feltRect(f.light, f.upper, f.at, rules.wall.feet);
         const u = f.upper;
         return (
           <g key={f.at}>

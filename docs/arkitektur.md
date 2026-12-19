@@ -16,6 +16,9 @@ Det betyr i koden:
 - Modulene leses fra `res.built.mods`, snittet til hver modul fra `res.built.sections` (vegg, overstykke, forheng) og
   tekstilrammene fra `res.built.textiles`. Plan, skuff, veggriss, tilbud, arbeidsordre og 3D kaller ikke
   `builtModules`, `wallSection`, `openingSection` eller `asBuilt` selv.
+- Veggrisset (skuffen og arbeidsordren) tegner platene og feltene fra snittet: høydene fra seksjonen, og på tvers
+  lysåpningen og platebredden kalkylen la i snittet (`ModuleSection.light`, `plateWidth`). `feltRect` legger et felt ut
+  langs veggen. Print og dekaler legges med `felt` i `domain/faces.ts`, og en test holder de to like.
 - 92LTX-hjørnestolpene leses fra `res.production.cornerAt` (`CornerPost`: punktet, høyden, beina og rammen), både i
   planen og i 3D.
 - Tekstilene som skal produseres, leses fra `res.production`. Kalkylen kjenner ikke kunden, så tilbudet, trykklisten og

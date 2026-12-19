@@ -9,16 +9,15 @@ import { sideOf, type FaceSide } from '../../domain/faces';
 import { RECIPES } from '../../foga/recipes';
 import type { BoardKind } from '../../foga/structure';
 import { moduleCc, moduleStart, wallLength, wallModules } from '../../domain/grid';
-import { wallRal } from '../../domain/plateDecor';
 import { railsOn, type CornerLayout } from '../../domain/shelves/corners';
 import { shelfStacks, shelvesOf } from '../../domain/shelves/model';
 import type { Shelf, Variant } from '../../domain/types';
 import type { Built } from '../../calc/built';
-import { postOffsets, splitParts, wallLabel, wallParts } from '../../domain/walls';
+import { postOffsets, wallLabel, wallParts } from '../../domain/walls';
 import { doorInset, storeyTop } from '../../rules/rules';
 import { BORDER_STRONG } from '../colors';
 import { plateColor, productOf, useGrunnlag } from '../grunnlag';
-import { FaceRails, Opening as OpeningView, Plate, Posts, Raise, ShelfFront } from '../plan/elevation';
+import { FaceRails, Opening as OpeningView, ModulePlates, Posts, Raise, ShelfFront } from '../plan/elevation';
 import { footPlatesAt, raiseDrawing } from '../plan/raiseDrawing';
 import { shelfFront } from '../plan/shelfFront';
 import { planScale } from '../plan/planScale';
@@ -92,17 +91,7 @@ export function ShelfElevation({
             />
           );
         }
-        // A module another wall split (V10): each part its own plate, in its own colour
-        const split = !m ? splitParts(parts, i) : [];
-        if (split.length)
-          return (
-            <g key={i}>
-              {split.map((q) => (
-                <Plate key={q.mod.key} at={q.at} cc={q.cc} fill={plateColor(q.mod.plate)} x={spanX} H={H} wall={w} />
-              ))}
-            </g>
-          );
-        return <Plate key={i} at={at} cc={cc} fill={plateColor(m?.plate ?? wallRal(v, w))} x={spanX} H={H} wall={w} />;
+        return <ModulePlates key={i} parts={parts} i={i} sections={b.sections} x={spanX} H={H} />;
       })}
       <Posts xs={posts.map(u)} H={H} plated={footPlatesAt(w, parts, u, plated)} />
       {raise.felts.length > 0 && <Raise felts={raise.felts} posts={raise.posts} wires={raise.wires} x={spanX} />}
