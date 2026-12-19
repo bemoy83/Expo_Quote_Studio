@@ -80,8 +80,8 @@ export const hasMeasures = (r: Rules) => measuresIn(r) === MEASURED;
 
 /** A grunnlag from its parts. Rules whose system measures differ from rules/measures.ts are refused (an error): the
  *  sketch's walls, heights and frames are drawn in those, so the calc would build another stand than the one drawn.
- *  `pricing` may be given when it is already costed from this `costBasis`. */
-export function grunnlag(p: GrunnlagParts, pricing: PricingData = pricingFrom(p.costBasis)): Grunnlag {
+ *  `pricing` may be given when it is already costed from this `costBasis` with these `rules`. */
+export function grunnlag(p: GrunnlagParts, pricing: PricingData = pricingFrom(p.costBasis, p.rules)): Grunnlag {
   if (!hasMeasures(p.rules)) throw new Error('Reglene har andre systemmål enn skissen er tegnet i (rules/measures.ts)');
   return { rules: p.rules, catalog: p.catalog, costBasis: p.costBasis, pricing, code: codeOf(p, pricing) };
 }
@@ -90,8 +90,8 @@ export function grunnlag(p: GrunnlagParts, pricing: PricingData = pricingFrom(p.
  *  What a sketch without a grunnlag of its own is calculated with, and what the tests run on. */
 export const STANDARD: Grunnlag = grunnlag({ rules: RULES, catalog: DEFAULT_CATALOG, costBasis: EXAMPLE_BASIS }, DEFAULT_PRICING);
 
-/** `g` with other rules (a new grunnlag, new code). */
-export const withRules = (g: Grunnlag, rules: Rules): Grunnlag => (rules === g.rules ? g : grunnlag({ ...g, rules }, g.pricing));
+/** `g` with other rules (a new grunnlag, new code), its price items those of the new rules (`itemDefs`). */
+export const withRules = (g: Grunnlag, rules: Rules): Grunnlag => (rules === g.rules ? g : grunnlag({ ...g, rules }));
 
 /** `g` with another catalog (a new grunnlag, new code). */
 export const withCatalog = (g: Grunnlag, catalog: Catalog): Grunnlag => (catalog === g.catalog ? g : grunnlag({ ...g, catalog }, g.pricing));

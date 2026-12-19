@@ -1,8 +1,9 @@
 import { EXAMPLE_LIST } from './example-list';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
-import { EXAMPLE_RECIPES as ITEM_RECIPES, ITEM_DEFS } from './itemDefs';
-import { EXAMPLE_BASIS as B, supplierList } from './basis';
+import { EXAMPLE_RECIPES as ITEM_RECIPES, itemDefs } from './itemDefs';
+import { RULES } from '../rules/rules';
+import { EXAMPLE_BASIS as B, forItems, supplierList } from './basis';
 import { basisYear, costItem, costItems, type PriceItem } from './items';
 import { fogaPartPerUse, labourCost, purchaseCost } from './model';
 import { OWN_SUPPLIER } from './own-list';
@@ -44,7 +45,7 @@ describe('price items from the cost engine', () => {
   it('an item that cannot be costed is left out and named, never given a number to stand in', () => {
     const recipes = { ...B.recipes, [ITEM.post()]: { parts: [['92LL', 1]], dg: 'utleie' } } as typeof B.recipes;
     const { [ITEM.module]: _gone, ...rest } = recipes;
-    const r = costItems(ITEM_DEFS, { ...B, recipes: rest });
+    const r = costItems(itemDefs(RULES), forItems({ ...B, recipes: rest }, itemDefs(RULES)));
     expect(r.items.has(ITEM.post())).toBe(false);
     expect(r.items.has(ITEM.module)).toBe(false);
     expect(r.missing).toEqual([
@@ -77,7 +78,7 @@ describe('price items from the cost engine', () => {
   });
   it('the example basis costs every price item', () => {
     expect(DEFAULT_PRICING.missing).toEqual([]);
-    expect(DEFAULT_PRICING.items.size).toBe(ITEM_DEFS.length);
+    expect(DEFAULT_PRICING.items.size).toBe(itemDefs(RULES).length);
   });
   it('every wall and takdrager item is costed from the example basis', () => {
     for (const [id, r] of Object.entries(ITEM_RECIPES)) {

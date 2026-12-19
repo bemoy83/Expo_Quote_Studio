@@ -51,8 +51,8 @@ const INTRO: Record<Tab, string> = {
 /** `focus` is a path from «Slik er det regnet»: the page opens on its tab with its rows lit. App gives each new path a
  *  new key, so the page starts again on it. */
 export function CostBasisPage({ focus, onToast }: { focus: string | null; onToast: (t: ToastMsg | string) => void }) {
-  const { costBasis, costHistory } = useGrunnlag();
-  const fields = basisFields(costBasis);
+  const { costBasis, costHistory, rules } = useGrunnlag();
+  const fields = basisFields(costBasis, rules);
   const [start] = useState(() => (focus ? fieldsAt(fields, focus) : []));
   const [tab, setTab] = useState<Tab>(start[0]?.tab ?? 'innkjop');
   const [onlyPlaceholder, setOnlyPlaceholder] = useState(false);

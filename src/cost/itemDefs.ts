@@ -12,10 +12,14 @@ import { outerHeight } from '../domain/podiums';
 import { STOCK_COUNTERS, stockSize } from '../domain/podiumStock';
 import { endSeats } from '../foga/couplings';
 import { RECIPES } from '../foga/recipes';
-import { lowPosts, RULES, standardPost } from '../rules/rules';
+import { MEASURES } from '../rules/measures';
+import { lowPosts, standardPost, type Rules } from '../rules/rules';
 import type { Time } from './time';
 
 /** Ids the calc builds from the Foga structure. Rails and beams per standard length, the rest per piece, m or m². */
+/** A shelf rail's id before its length, mm. */
+const RAIL = 'hylleskinne-01-';
+
 export const ITEM = {
   /** A wall post 94 with its foot, by length (plan step 6: the id is the part and its length): the standard 2490, and
    *  lav vegg's shorter ones (V23). */
@@ -95,7 +99,7 @@ export const ITEM = {
   /** In an inner corner (Byggeregler H10–H12): the short 91 under a lone corner shelf, the 01 rail per standard length
    *  with its 01-kanal-krok, and the boards cut for the corner. */
   shelfShort: 'hylleknekt-91-80',
-  shelfRail: (lengthMm: number) => `hylleskinne-01-${lengthMm}`,
+  shelfRail: (lengthMm: number) => `${RAIL}${lengthMm}`,
   shelfBoardNarrow: 'hylleplate-hjorne-smal',
   shelfBoardTwoThirds: 'hylleplate-2-3',
   /** Putting up and taking down one shelf, direct time (Bjørn 10.11.2026: 1,5 min up, 1 min down). */
@@ -157,14 +161,15 @@ const COUNTER_BOARDS = [
 const W = RECIPES.wall;
 
 /** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm; and every module length any product
- *  builds (a fence's up to 2000, Bjørn 8.12.2026), whose rails are in the list too. */
-const WALL_CC = spanSteps(RULES.wall.span);
+ *  builds (a fence's up to 2000, Bjørn 8.12.2026), whose rails are in the list too. System measures, the same for every
+ *  grunnlag (calc/grunnlag.ts refuses rules with others). */
+const WALL_CC = spanSteps(MEASURES.wall.span);
 const RAIL_CC = allSpans();
 
 /** A rail between two posts `cc` apart: the span between their faces (foga/nodes.ts), mm. */
 const railMm = (cc: number) => wallSpan(cc);
-/** Raised wall (Byggeregel V18): the 94 lengths offered. */
-const RAISE = RULES.wall.raise.lengths;
+/** Raised wall (Byggeregel V18): the 94 lengths offered, system measures as the spans. */
+const RAISE = MEASURES.wall.raise;
 const RAISE_RAIL = RECIPES.wall.raise.topRail;
 /** Lav vegg (Bjørn 7.12.2026): its posts. */
 const LOW = lowPosts();
@@ -180,7 +185,8 @@ const POSTS = [standardPost(), ...LOW];
 const BEAM_M = [0.5, 1, 2, 3, 4, 5, 6] as const;
 const beamLen = (m: number) => m * 1000 - 40;
 
-export const ITEM_DEFS: readonly ItemDef[] = [
+/** Every price item, with a shelf rail for each length in `rails` (H12). */
+const defsWith = (rails: readonly number[]): ItemDef[] => [
   // Level 2: articles the montør picks
   ...POSTS.map((len) => def(ITEM.post(len), `Stolpe 94, ${len} mm, med justeringsfot`, 'stk')),
   ...RAIL_CC.flatMap((cc) => [
@@ -242,7 +248,7 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   def(ITEM.shelfTwin, 'Hylleknekt 91FF, 290 mm, med 600', 'stk'),
   def(ITEM.shelfBoard, 'Hylleplate melamin hvit 18 × 300 × 976 mm', 'stk'),
   def(ITEM.shelfShort, 'Hylleknekt 91, 80 mm, med 600', 'stk'),
-  ...railLengths(RULES).map((l) => def(ITEM.shelfRail(l), `Hylleskinne 01, ${l} mm, med 01-kanal-krok`, 'stk')),
+  ...rails.map((l) => def(ITEM.shelfRail(l), `Hylleskinne 01, ${l} mm, med 01-kanal-krok`, 'stk')),
   def(ITEM.shelfBoardNarrow, 'Hjørne hylleplate, smal, 18 × 290 × 960 mm', 'stk'),
   def(ITEM.shelfBoardTwoThirds, '2/3 hylleplate 18 × 300 × 655 mm', 'stk'),
   def(ITEM.shelfMount, 'Montering per hylle', 'stk'),
@@ -261,6 +267,16 @@ export const ITEM_DEFS: readonly ItemDef[] = [
   def(ITEM.counterDoor, 'Montering skyvedør i disk', 'stk'),
   def(ITEM.counterShelf, 'Montering hylle i disk', 'stk'),
 ];
+
+/** The price items of a grunnlag with rules `rules`: the system's, and a shelf rail for each standard length its shelf
+ *  heights give (H12, `railLengths`). Rules of a customer or a date with other shelf heights get their own rails. */
+export const itemDefs = (rules: Rules): readonly ItemDef[] => defsWith(railLengths(rules));
+
+const RAIL_ID = new RegExp(`^${RAIL}(\\d+)$`);
+const FIXED_IDS = new Set(defsWith([]).map((d) => d.id));
+/** Whether `id` is a price item under some rules: one of the system's, or a shelf rail of any length. A kostgrunnlag is
+ *  read without knowing the rules it will be used with, so it may hold a rail only other rules give. */
+export const isItemId = (id: string) => FIXED_IDS.has(id) || RAIL_ID.test(id);
 
 /** Minutes per handling step. Picking, washing and transport of one article; on site up (montering) and down (demontering). */
 const pvt = (plukk: number, vask: number, transport: number): Time => ({ plukk, vask, transport });
@@ -485,7 +501,6 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.shelfTwin]: { parts: [['91FF', 0.29], oneEnd('91FF')], dg: 'utleie' },
   [ITEM.shelfBoard]: { own: [['HYLLEPLATE-976x300', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfShort]: { parts: [[RECIPES.shelf.corner.bracket, RECIPES.shelf.corner.short / 1000], oneEnd(RECIPES.shelf.corner.bracket)], dg: 'utleie' },
-  ...Object.fromEntries(railLengths(RULES).map((l): [string, ItemRecipe] => [ITEM.shelfRail(l), { parts: [['01', l / 1000]], dg: 'utleie' }])),
   [ITEM.shelfBoardNarrow]: { own: [['HYLLEPLATE-960x290', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfBoardTwoThirds]: { own: [['HYLLEPLATE-655x300', 1, 'plate']], dg: 'utleie' },
   [ITEM.shelfMount]: work,
@@ -511,6 +526,13 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   [ITEM.counterDoor]: work,
   [ITEM.counterShelf]: work,
 };
+
+/** The example recipe of a price item made in any length, from the length its id names: a shelf rail is the 01 rail of
+ *  that length with its hook (H12). None for any other item, whose example is in `EXAMPLE_RECIPES`. */
+export function lengthRecipe(id: string): ItemRecipe | undefined {
+  const rail = RAIL_ID.exec(id);
+  return rail ? { parts: [['01', Number(rail[1]) / 1000]], dg: 'utleie' } : undefined;
+}
 
 /** A counter's plates as their share of a whole wall plate, cut from one (K4). */
 function plateShare(b: CounterBuild): number {

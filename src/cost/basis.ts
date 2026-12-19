@@ -10,7 +10,7 @@
 // Kostmodell: docs/kostmodell.md.
 import type { CostBasisRef } from '../domain/types';
 import { FOGA_PARTS, type PartKind } from '../foga/parts';
-import { EXAMPLE_CATALOG, EXAMPLE_RECIPES, EXAMPLE_TIMES, ITEM_DEFS } from './itemDefs';
+import { EXAMPLE_CATALOG, EXAMPLE_RECIPES, EXAMPLE_TIMES, isItemId, lengthRecipe, type ItemDef } from './itemDefs';
 import { HANDLING_STEPS, type Time } from './time';
 import { EXAMPLE_LIST } from './example-list';
 import type { ItemRecipe } from './items';
@@ -92,6 +92,22 @@ const SUPPLIERS = ['Foga', OWN_SUPPLIER] as const;
 const supplierIs = (l: SupplierList, supplier: string) => l.supplier.startsWith(supplier);
 
 export const usesExample = (b: CostBasis) => b.fromExample.length > 0;
+
+/** `b` as used for the price items `defs` (cost/itemDefs.ts `itemDefs`): for an item made in any length that it has no
+ *  recipe of (a shelf rail of a length only the grunnlag's rules give), the example of that length, marked as the
+ *  example. `b` itself when it lacks none. */
+export function forItems(b: CostBasis, defs: readonly ItemDef[]): CostBasis {
+  const added = defs.flatMap((d) => {
+    const r = b.recipes[d.id] ? undefined : lengthRecipe(d.id);
+    return r ? [[d.id, r] as const] : [];
+  });
+  if (!added.length) return b;
+  return {
+    ...b,
+    recipes: { ...b.recipes, ...Object.fromEntries(added) },
+    fromExample: [...b.fromExample, ...(b.fromExample.includes('oppskrifter') ? [] : added.map(([id]) => `oppskrifter.${id}`))],
+  };
+}
 
 /** The path of one row in a price list, as fromExample and the Kostgrunnlag page name it. */
 export const listRowPath = (supplier: string, artnr: string) => `prisliste ${supplier} ${artnr}`;
@@ -298,7 +314,6 @@ function supplierLists(x: unknown): SupplierList[] {
 }
 
 const STEPS: readonly string[] = HANDLING_STEPS;
-const ITEM_IDS = new Set(ITEM_DEFS.map((d) => d.id));
 const PART_CODES = new Set(FOGA_PARTS.map((p) => p.code));
 const KINDS: readonly PartKind[] = ['profile', 'frame', 'coupling', 'foot', 'accessory', 'plate'];
 const DG_GROUPS: readonly DgGroup[] = ['utleie', 'arbeid', 'salg'];
@@ -374,7 +389,7 @@ function byItem<T>(
   if (!isObj(x)) return fail(`${key} må være et objekt med prisartikler.`);
   const out: Record<string, T> = {};
   for (const [id, v] of Object.entries(x)) {
-    if (!ITEM_IDS.has(id)) return fail(`${key}: ${id} er ikke en prisartikkel.`);
+    if (!isItemId(id)) return fail(`${key}: ${id} er ikke en prisartikkel.`);
     out[id] = read(v, `${key}.${id}`);
   }
   for (const [id, v] of Object.entries(example)) {

@@ -83,7 +83,7 @@ function load(): Here {
   // The kostgrunnlag: a file loaded in this browser, else the example. One that cannot be read is kept and shown in the
   // banner (persistence/storage.ts, ui/shell/StorageNotice.tsx).
   const costBasis = loadCostBasis() ?? EXAMPLE_BASIS;
-  const g = makeGrunnlag({ rules, catalog: applyEdits(DEFAULT_CATALOG, edits), costBasis }, pricingFrom(costBasis));
+  const g = makeGrunnlag({ rules, catalog: applyEdits(DEFAULT_CATALOG, edits), costBasis }, pricingFrom(costBasis, rules));
   return here(g, edits, loadHistory(readHistory));
 }
 
@@ -108,7 +108,14 @@ function set(next: Here) {
 const withParts = (p: Partial<{ rules: Rules; catalog: Grunnlag['catalog']; costBasis: CostBasis }>, edits = state.edits, history = state.costHistory) => {
   const g = state.grunnlag;
   const parts = { rules: p.rules ?? g.rules, catalog: p.catalog ?? g.catalog, costBasis: p.costBasis ?? g.costBasis };
-  set(here(makeGrunnlag(parts, parts.costBasis === g.costBasis ? g.pricing : pricingFrom(parts.costBasis)), edits, history, state));
+  set(
+    here(
+      makeGrunnlag(parts, parts.costBasis === g.costBasis && parts.rules === g.rules ? g.pricing : pricingFrom(parts.costBasis, parts.rules)),
+      edits,
+      history,
+      state,
+    ),
+  );
 };
 
 /** Use and keep the product changes `e`. */

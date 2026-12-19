@@ -1,3 +1,4 @@
+import { RULES } from '../rules/rules';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_BASIS as B, parseBasis, serializeBasis } from './basis';
 import { basisFields, fieldsAt, placeholders, withValues } from './fields';
@@ -8,7 +9,7 @@ const leaves = (o: unknown, at: string): string[] =>
   typeof o === 'object' && o !== null ? Object.entries(o).flatMap(([k, v]) => leaves(v, `${at}.${k}`)) : [at];
 
 describe('kostgrunnlag fields', () => {
-  const fields = basisFields(B);
+  const fields = basisFields(B, RULES);
   const paths = new Set(fields.map((f) => f.path));
 
   it('every parameter the engine has is a field: no number off the page', () => {
@@ -44,7 +45,7 @@ describe('kostgrunnlag fields', () => {
     const own = { supplier: 'Egne innkjøp', name: 'Egne', date: '2026-11', currency: 'NOK', items: [{ artnr: 'FORHENG', unit: 'stk', price: 1000 }] };
     const r = parseBasis(JSON.stringify({ format: 'kostgrunnlag', versjon: 2, kostversjon: '2026-11 A', dato: '2026-11-07', prislister: [own] }));
     if (!r.ok) throw new Error(r.error);
-    const at = (b: typeof B, path: string) => basisFields(b).find((f) => f.path === path)!;
+    const at = (b: typeof B, path: string) => basisFields(b, RULES).find((f) => f.path === path)!;
     expect(at(r.basis, 'prisliste Egne innkjøp FORHENG').own).toBe(true);
     expect(at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290')).toMatchObject({ own: false, value: 120 });
     const next = withValues(r.basis, [{ field: at(r.basis, 'prisliste Egne innkjøp HYLLEPLATE-960x290'), value: 150 }], {
@@ -79,13 +80,13 @@ describe('kostgrunnlag fields', () => {
     expect(b.recipes['stolpe-94-2490'].parts![0]).toEqual(['94', 2.5]);
     expect(b.catalog.cost['mob.']).toBe(0.5);
     expect(b.orderCosts.find((o) => o.id === 'administrasjon')!.personMinutes).toBe(30);
-    const after = basisFields(b);
+    const after = basisFields(b, RULES);
     const f = (path: string) => after.find((x) => x.path === path)!;
     expect(f('parametere.indirect')).toMatchObject({ own: true, status: 'fastsatt', source: 'Regnskap 2026' });
     expect(f('parametere.owned.interest').own).toBe(false);
     expect(f('tider.stolpe-94-2490.vask').own).toBe(true);
     expect(f('tider.veggplate-976x2440.vask').own).toBe(false);
-    expect(pricingFrom(b).code).not.toBe(DEFAULT_PRICING.code);
+    expect(pricingFrom(b, RULES).code).not.toBe(DEFAULT_PRICING.code);
     // Stored and read again, the same
     const again = parseBasis(serializeBasis(b));
     expect(again.ok && again.basis).toEqual(b);

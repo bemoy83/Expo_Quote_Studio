@@ -2,14 +2,15 @@
 // recipe and minutes (src/cost/items.ts, docs/kostmodell.md), the order costs, and the cost and time of catalog products
 // without a recipe. The item price is only used by sum-priced products (textile walls); catalog products keep their
 // OMS price and use the cost. Change numbers in the kostgrunnlag, never in calc code.
-import { EXAMPLE_BASIS, supplierList, type CatalogRates, type CostBasis } from '../cost/basis';
+import { EXAMPLE_BASIS, forItems, supplierList, type CatalogRates, type CostBasis } from '../cost/basis';
 import { fingerprint } from '../cost/fingerprint';
 import { basisYear, costItems, type MissingItem, type PriceList } from '../cost/items';
 import { hourlyCost, orderCost } from '../cost/model';
 import type { CarpetRates, CostParams } from '../cost/params';
 import { OWN_SUPPLIER } from '../cost/own-list';
 import type { Product, ProductVariant } from '../catalog/types';
-import { ITEM_DEFS } from '../cost/itemDefs';
+import { itemDefs } from '../cost/itemDefs';
+import { RULES, type Rules } from '../rules/rules';
 import type { Time } from '../cost/time';
 
 export { ITEM } from '../cost/itemDefs';
@@ -34,9 +35,11 @@ export interface PricingData {
   height: CostParams['height'];
 }
 
-/** The price items with the costed ones from this kostgrunnlag. */
-export function pricingFrom(b: CostBasis): PricingData {
-  const { items, missing } = costItems(ITEM_DEFS, b);
+/** The price items of the rules `rules` (`itemDefs`), costed from this kostgrunnlag. */
+export function pricingFrom(basis: CostBasis, rules: Rules): PricingData {
+  const defs = itemDefs(rules);
+  const b = forItems(basis, defs);
+  const { items, missing } = costItems(defs, b);
   const orderCosts = b.orderCosts.map((o) => ({
     id: o.id,
     name: o.name,
@@ -64,7 +67,7 @@ const DEFAULT_TERMS: Pick<PricingData, 'terms'> = {
 };
 
 /** Costed from the example kostgrunnlag. The calc's default, and what the fasit tests run on. */
-export const DEFAULT_PRICING: PricingData = pricingFrom(EXAMPLE_BASIS);
+export const DEFAULT_PRICING: PricingData = pricingFrom(EXAMPLE_BASIS, RULES);
 
 const byPrefix = <T>(rates: Readonly<Record<string, T>>, group: string): T | undefined => Object.entries(rates).find(([g]) => group.startsWith(g))?.[1];
 

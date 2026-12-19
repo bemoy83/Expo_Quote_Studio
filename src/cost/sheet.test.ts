@@ -1,10 +1,11 @@
+import { RULES } from '../rules/rules';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_BASIS as B, parseBasis, readStatus } from './basis';
 import { basisFields, withValues } from './fields';
 import { readSheet, toSheet } from './sheet';
 
 describe('skjema for økonomi', () => {
-  const fields = basisFields(B);
+  const fields = basisFields(B, RULES);
 
   it('writes one row per number, shares as percent with a decimal comma', () => {
     const text = toSheet(fields);
@@ -43,7 +44,7 @@ describe('skjema for økonomi', () => {
     ]);
     const saved = withValues(B, r.changes, { version: '2026-12 A', date: '2026-12-17' });
     if (!saved.ok) throw new Error(saved.error);
-    const f = basisFields(saved.basis).find((x) => x.path === 'parametere.labour.billableShare')!;
+    const f = basisFields(saved.basis, RULES).find((x) => x.path === 'parametere.labour.billableShare')!;
     expect(f).toMatchObject({ value: 0.78, status: 'fastsatt', source: 'Timer på ordre 2026', by: 'Kari, økonomi', own: true });
   });
 
@@ -70,7 +71,7 @@ describe('statuses from before 17.12.2026', () => {
       }),
     );
     if (!r.ok) throw new Error(r.error);
-    expect(basisFields(r.basis).find((f) => f.path === 'parametere.indirect')).toMatchObject({ status: 'fastsatt', value: 0.12 });
+    expect(basisFields(r.basis, RULES).find((f) => f.path === 'parametere.indirect')).toMatchObject({ status: 'fastsatt', value: 0.12 });
   });
 
   it('a version 2 file from before the new numbers reads with them as placeholders, costing the same', () => {

@@ -9,15 +9,20 @@ import { example } from '../test/examples';
 import { calc } from './calc';
 import { grunnlag, hasMeasures, STANDARD, SYSTEM_CODE, withCatalog, withCostBasis, withRules } from './grunnlag';
 
-const SRC = import.meta.glob<string>(['./**/*.ts', '../domain/**/*.ts', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true });
+const SRC = import.meta.glob<string>(['./**/*.ts', '../domain/**/*.ts', '../cost/**/*.ts', '!../**/*.test.ts'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 describe('grunnlag', () => {
-  it('no file in calc/ or domain/ reads the global rules: they come in as a parameter (only grunnlag.ts makes the standard)', () => {
+  it('no file in calc/, domain/ or cost/ reads the global rules: they come in as a parameter (only grunnlag.ts makes the standard)', () => {
     const reads = Object.entries(SRC)
       .filter(([, text]) => /import\s*\{[^}]*\bRULES\b[^}]*\}\s*from/.test(text))
       .map(([path]) => path)
       .filter((path) => path !== './grunnlag.ts');
     expect(Object.keys(SRC).filter((p) => p.startsWith('../domain/')).length).toBeGreaterThan(50);
+    expect(Object.keys(SRC)).toContain('../cost/itemDefs.ts');
     expect(reads).toEqual([]);
   });
 
@@ -41,7 +46,7 @@ describe('grunnlag', () => {
     const r = STANDARD.rules;
     const rules = withRules(STANDARD, { ...r, beam: { ...r.beam, max: 5 } });
     const catalog = withCatalog(STANDARD, { ...DEFAULT_CATALOG, products: DEFAULT_CATALOG.products.slice(1) });
-    const f = basisFields(EXAMPLE_BASIS).find((x) => x.path === 'parametere.labour.baseRate')!;
+    const f = basisFields(EXAMPLE_BASIS, RULES).find((x) => x.path === 'parametere.labour.baseRate')!;
     const b = withValues(EXAMPLE_BASIS, [{ field: f, value: f.value * 1.2 }], { version: 'test', date: EXAMPLE_BASIS.date });
     if (!b.ok) throw new Error(b.error);
     const basis = withCostBasis(STANDARD, b.basis);

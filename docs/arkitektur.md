@@ -126,9 +126,11 @@ med `withRules`, `withCatalog` eller `withCostBasis`, og det nye får en ny kode
 cache) aldri gir et gammelt svar. `STANDARD` er reglene, katalogen og eksempelkostgrunnlaget slik appen leveres, og det
 testene regner med.
 
-Ingen fil i `calc/` eller `domain/` importerer `RULES`; `calc/grunnlag.test.ts` feiler om en gjør det Prisartiklene i `cost/itemDefs.ts` lages
-fremdeles av standardreglene; se [ikke-bygget.md](ikke-bygget.md#kode-og-struktur). Funksjonene som
-trenger en regel, får den som argument (tegneverktøyene i `domain/` får reglene fra ui-en).
+Ingen fil i `calc/`, `domain/` eller `cost/` importerer `RULES`; `calc/grunnlag.test.ts` feiler om en gjør det. Funksjonene
+som trenger en regel, får den som argument (tegneverktøyene i `domain/` får reglene fra ui-en). Prisartiklene er
+grunnlagets: `itemDefs(regler)` gir dem, og `pricingFrom(kostgrunnlag, regler)` priser dem, så andre hyllehøyder gir egne
+hylleskinner. `withRules` priser artiklene på nytt. Bare standarden leser `RULES`: `STANDARD` i `calc/grunnlag.ts` og
+`DEFAULT_PRICING` i `pricing/data.ts`.
 
 **Systemmål er ikke regler.** Målene skissen er tegnet og lagret i, står i `rules/measures.ts` (`MEASURES`): modulspennet
 for vegg og gjerde, stolpens bredde og høyde, føttene, 94-lengdene for hevet og lav vegg, gjerdets stolpe, rammens dybde,

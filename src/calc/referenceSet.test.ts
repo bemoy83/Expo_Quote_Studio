@@ -1,3 +1,4 @@
+import { RULES } from '../rules/rules';
 import { describe, expect, it } from 'vitest';
 import { basisFields, withValues } from '../cost/fields';
 import { EXAMPLE_BASIS } from '../cost/basis';
@@ -24,7 +25,7 @@ describe('reference stands and textile walls', () => {
   });
 
   it('a higher montør wage raises cost everywhere, and the textile price (engine-priced), not the OMS stand price', () => {
-    const f = basisFields(EXAMPLE_BASIS).find((x) => x.path === 'parametere.labour.baseRate')!;
+    const f = basisFields(EXAMPLE_BASIS, RULES).find((x) => x.path === 'parametere.labour.baseRate')!;
     const r = withValues(EXAMPLE_BASIS, [{ field: f, value: f.value * 1.2 }], { version: 'test', date: EXAMPLE_BASIS.date });
     if (!r.ok) throw new Error(r.error);
     const before = at();
