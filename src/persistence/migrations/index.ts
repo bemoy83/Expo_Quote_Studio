@@ -6,7 +6,7 @@ import { textileDoorsOf, type V9 } from './v9';
 import { roomsOf, type V10 } from './v10';
 import { kindsOf, type V11 } from './v11';
 
-/** The oldest version that still opens. Version 8 and older are refused (Bjørn 6.12.2026: no code for older sketches). */
+/** The oldest version that still opens. Version 8 and older are refused (D8: no code for older sketches). */
 export const MIN_VERSION = 9;
 
 /** Step `n` reads a variant of version n and gives it as version n + 1. */

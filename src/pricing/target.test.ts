@@ -106,7 +106,7 @@ describe('DG target from the price items', () => {
   });
 });
 
-describe('order cost under DG (Bjørn 17.12.2026)', () => {
+describe('order cost under DG (docs/prismodell.md §5)', () => {
   const met = { target: 0.6, dg: 0.7, below: false };
   it('named when the stand meets its target without the order cost, but not with it', () => {
     expect(orderDrag(-0.82, 516, 283, met)).toBe(516);

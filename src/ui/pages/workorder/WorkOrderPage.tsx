@@ -31,7 +31,7 @@ import { PlanPreview } from '../../editor/plan/PlanPreview';
 import { PageBand } from '../../shell/PageBand';
 import { VariantTabs } from '../../shell/VariantTabs';
 
-/** From the order is started until it is delivered (Bjørn 31.10.2026). Vask and demontering come after the fair:
+/** From the order is started until it is delivered (docs/prismodell.md §5, Arbeidsordren). Vask and demontering come after the fair:
  *  they stay in the data for planning, but not on the work order. */
 const A_TO_B: HandlingStep[] = ['plukk', 'forhåndsmontering', 'transport', 'montering'];
 const STEP_NAME: Partial<Record<HandlingStep, string>> = { plukk: 'Plukk', forhåndsmontering: 'Forh.mont.', transport: 'Transport', montering: 'Montering' };
@@ -69,7 +69,7 @@ export function WorkOrderPage() {
   const toggle = (id: string) => setHidden((s) => (s.has(id) ? new Set([...s].filter((x) => x !== id)) : new Set([...s, id])));
   const filtered = shown.size < groupIds.length;
 
-  // Once per order, not per product group: walking to and from the stand at montering (Bjørn 10.11.2026); demontering
+  // Once per order, not per product group: walking to and from the stand at montering (docs/kostmodell.md, Ordrekost); demontering
   // is only in the cost
   const orderTime = res.margin.order.filter((o) => o.minutes).map((o) => ({ id: o.id, name: o.name, time: { montering: o.minutes } as Time }));
   const timeRows = [...allTime.filter((r) => shown.has(r.id) && aToB(r.time) > 0), ...orderTime];
@@ -297,7 +297,7 @@ export function WorkOrderPage() {
 
 /** The picker needs the piece, not what it is made of: a pre-assembled unit shows only where it goes, never its
  *  components and their art.nr. Cut lengths, plate sizes and carpet pieces stay. Foga parts are not picked by their
- *  Nobb number either, so it is left out (Bjørn 2.11.2026). */
+ *  Nobb number either, so it is left out (P4: no art.nr for Foga parts). */
 const brief = (l: PickRow) => (l.preassembled ? l.note : l.detail);
 
 function Row({ name, time, steps, total }: { name: string; time: Time; steps: HandlingStep[]; total?: boolean }) {

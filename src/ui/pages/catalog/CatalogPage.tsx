@@ -206,7 +206,7 @@ export function CatalogPage({ onToast, onBasis }: { onToast: Toast; onBasis: () 
                           </span>
                         )}
                       </div>
-                      {/* Kortnavn: on buttons in the quick picks, empty for the full name (Bjørn 14.11.2026) */}
+                      {/* Kortnavn: on buttons in the quick picks, empty for the full name, docs/pille-og-skuff.md */}
                       <CommitInput
                         className="cin"
                         value={r.short}

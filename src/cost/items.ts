@@ -245,7 +245,7 @@ export function costItem(base: PriceItem, r: ItemRecipe, b: CostBasis): CostedIt
     });
   if (missing.length) return { item: base, material, labour, missing };
   const cost = material + labour;
-  // The price carries the indirect cost on top (admin, premises, vans; Bjørn 7.11.2026: catalog = calculator + 10 %
+  // The price carries the indirect cost on top (admin, premises, vans; docs/kostmodell.md, Tallene: catalog = calculator + 10 %
   // administration), so the DG target is met after it. Only for what the engine prices: an OMS price is used as is.
   const dg = p.dg[r.dg];
   const price = priceAtDg(cost * (1 + p.indirect), dg);

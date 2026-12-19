@@ -1,6 +1,6 @@
 // Price model: how a quote line gets its price, cost and time from the price items it is built of. The OMS hands the
 // app fixed per-piece prices for catalog products; cost (and price for what the catalog does not cover) comes from the
-// app's own cost engine (src/cost, Bjørn 7.11.2026). A product priced as a sum adds up what is actually drawn; the
+// app's own cost engine (src/cost). A product priced as a sum adds up what is actually drawn; the
 // margin is shown internally only. docs/prismodell.md, docs/kostmodell.md.
 import type { PriceList, Transfer } from '../cost/items';
 import { addTime, type Time } from '../cost/time';

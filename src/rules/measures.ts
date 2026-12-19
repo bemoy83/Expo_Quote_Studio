@@ -40,12 +40,12 @@ export const standardTop = () => Math.round(wallHeight() * 1000);
 export const raiseTop = (len: number) => standardTop() + len;
 /** A wall's feet, mm: 50. */
 export const wallFeet = () => Math.round(MEASURES.wall.feet * 1000);
-/** A wall's top, mm from the floor: its own, else its product's (a fence on its post and foot, Bjørn 8.12.2026), else
- *  the standard. The one rule every reader goes through (one height per wall, Bjørn 7.12.2026). */
+/** A wall's top, mm from the floor: its own, else its product's (a fence on its post and foot, V26), else
+ *  the standard. The one rule every reader goes through (one height per wall, V19). */
 export const wallTop = (w: { top?: number; product?: 'fence' }) => w.top ?? (w.product === 'fence' ? MEASURES.fence.post + wallFeet() : standardTop());
 /** How much of a 94 is joined onto a wall's posts (Byggeregel V18), mm: its top over the standard, 0 when not raised. */
 export const raiseLen = (w: { top?: number; product?: 'fence' }) => Math.max(0, wallTop(w) - standardTop());
-/** Lav vegg (Bjørn 7.12.2026): the posts a lower wall stands on, mm, the same stock lengths of 94 as a raise, shorter than
+/** Lav vegg (V23): the posts a lower wall stands on, mm, the same stock lengths of 94 as a raise, shorter than
  *  the standard post; its top is the post on its foot. */
 export const lowPosts = () => MEASURES.wall.raise.filter((l) => l < standardPost());
 /** Whether a wall is lower than the standard (lav vegg). */

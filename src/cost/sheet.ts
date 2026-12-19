@@ -1,4 +1,4 @@
-// The kostgrunnlag as a spreadsheet for whoever owns the numbers (Bjørn 17.12.2026: økonomi sets them, not him): one
+// The kostgrunnlag as a spreadsheet for whoever owns the numbers (økonomi sets them: docs/kostmodell.md, Tallene): one
 // row per number with its owner, value, status, source and what a public source recommends. Filled in and read back,
 // the rows become changes on the Kostgrunnlag page and are saved as a new version the same way as an edit there.
 // Semicolons and decimal commas, so Excel in Norwegian opens it as columns. docs/kostmodell.md.

@@ -37,7 +37,7 @@ export const moduleSpecOf = (m: BuiltModule, curtain: boolean): ModuleSpec => ({
 export function modulePlate(m: ModuleSpec, r: Recipes, z: BomSizes): PlateSpec {
   const plate = r.wall.plate;
   const cc = m.cc ?? z.cc;
-  // Lav vegg: the felt's plate as the section builds it, as the counter's (Bjørn 7.12.2026)
+  // Lav vegg: the felt's plate as the section builds it, as the counter's (V23, V24)
   if (!m.opening && m.low !== undefined)
     return {
       group: 'wall',

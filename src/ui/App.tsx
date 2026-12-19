@@ -481,5 +481,5 @@ export default function App() {
 const LAYOUT: Layout = { panel: true, calc: true };
 
 /** «…» on the quick picks opens the panel on the tool's tab, where all its options are. Fabric opens Profilering, where
- *  the textile walls still are (Bjørn 6.12.2026: the rail stays as it is for now). */
+ *  the textile walls still are (the panel stays as it is for now). */
 const PANEL_TAB: Record<PenTool, string> = { wall: 'vegg', floor: 'gulv', fabric: 'prof', profile: 'prof', fitting: 'hyll', podium: 'disk', object: 'mob' };

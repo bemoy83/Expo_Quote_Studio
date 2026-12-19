@@ -1,4 +1,4 @@
-// How each element is built from parts, as confirmed by Bjørn 31.10.2026. Background and sources: docs/foga-system.md.
+// How each element is built from parts, as Bjørn confirmed them (docs/byggeregler.md). Background and sources: docs/foga-system.md.
 // Byggeregler D1, D5, X9 (docs/byggeregler.md).
 import { RULES, type InFrameParams } from '../rules/rules';
 import type { ProfileName } from './profiles';
@@ -11,7 +11,7 @@ export interface WallRecipe {
   post: ProfileName;
   /** Feet per post: threaded insert + set screw, 50 mm from the floor, adjustable. Stored mounted: the post with feet is picked as one piece. */
   feet: { code: string; qty: number }[];
-  /** What the adjustable foot takes on the floor, mm, under the post (Byggeregel F2, Bjørn 21.11.2026: 40 × 40). */
+  /** What the adjustable foot takes on the floor, mm, under the post (Byggeregel F2: 40 × 40). */
   footprint: { along: number; across: number };
   /** Rails sit between two posts: length = cc − post width. */
   topRail: ProfileName;
@@ -23,7 +23,7 @@ export interface WallRecipe {
   /** The standard wall plate (V5), mm: the whole one every plate is cut from (the range: domain/plateRange.ts). */
   plate: { code: string; w: number; h: number };
   /** Støtteplate under a post of a wall that stands free (no takdrager frame), across the wall, by the same rule as
-   *  the free-standing textile wall (Bjørn 1.11.2026). calc/wallSupports.ts. `pin` is mounted on the plate (M8) and
+   *  the free-standing textile wall (S2, X8). calc/wallSupports.ts. `pin` is mounted on the plate (M8) and
    *  threads into the post's centre channel: stored mounted, plate + pin is one piece. */
   support: { foot: FootPlate; pin: string; rule: SupportRule };
   /** A raised wall (Byggeregel V18): a piece of `post` in stock length joined onto each post with
@@ -41,7 +41,7 @@ export interface FootPlate {
 }
 
 /**
- * Textile frame (43TX), one product whatever it is mounted on (Bjørn 7.11.2026): the frame is the same, only the
+ * Textile frame (43TX), one product whatever it is mounted on (X1): the frame is the same, only the
  * mounting differs, on a system wall with 520 or free-standing on foot plates. A later mounting (a cube) or a deeper
  * frame for LED is a new mounting or a new recipe of the same shape. Byggeregler X1–X8 (docs/byggeregler.md).
  */
@@ -50,10 +50,10 @@ export interface TextileFrameRecipe {
   profile: ProfileName;
   /** In-channel connector in every frame corner, and where a rail meets a corner post (4 per frame on a wall). */
   corner: string;
-  /** Joins a top or bottom rail in its length (Bjørn 7.11.2026). `thread`: one per rail and splice (609), the profile
+  /** Joins a top or bottom rail in its length (X6). `thread`: one per rail and splice (609), the profile
    *  threaded onto it, so it needs room at a free end. `slide`: `perRail` in the channel (604), slid along from the
    *  splice, so it fits a frame held at both ends (a span between walls, corner posts), or a splice piece shorter than
-   *  `threadMin` mm, too short for 609 (Bjørn 27.11.2026: then 604, one each side in the exposed channels). */
+   *  `threadMin` mm, too short for 609 (X6: then 604, one each side in the exposed channels). */
   splice: { thread: string; slide: { code: string; perRail: number }; threadMin: number };
   /** Longest top or bottom rail before it is spliced in its length (the frame stays one rectangle), mm. */
   maxRail: number;
@@ -65,7 +65,7 @@ export interface TextileFrameRecipe {
   minSplice: number;
   /** Upright brace, length H − 2 × frame profile, and its couplings: at most `rules.textile.inFrame.stag` mm apart (the
    *  textile pulls most in the middle), and one `spliceBrace` mm from each side of a splice, as a frame side while long
-   *  motifs go up in sections (Bjørn 7.11.2026: 100–200 mm). Not at the feet. Stored mounted, brace + couplings. */
+   *  motifs go up in sections (X8: 100–200 mm). Not at the feet. Stored mounted, brace + couplings. */
   brace: string;
   spliceBrace: number;
   /** A frame reaching over the wall it hangs on is held from the ceiling (Byggeregel X14): a wire per support, fixed
@@ -73,7 +73,7 @@ export interface TextileFrameRecipe {
   wire: { eyebolt: string };
   braceCoupling: string;
   /** On a system wall: brackets fixing the frame to the wall post (one side in 43TX, the other in 94). Supplied with
-   *  screw and 503. As many as foot plates by the same rule (Bjørn 21.11.2026), except that a frame on a wall always
+   *  screw and 503. As many as foot plates by the same rule (X2), except that a frame on a wall always
    *  has two of its own: one bracket cannot hold it upright the way one wide foot plate holds a short frame; a 92LTX
    *  corner counts as one (X2). */
   /** On a wall: 520 to the posts, by the foot plate rule; `placeholder` where a standing 43TX covers the post (X19). */
@@ -88,15 +88,15 @@ export interface TextileFrameRecipe {
     fixing: { code: string; support: SupportRule; perPoint: number };
     bridge: { profile: string; length: number; holes: readonly [number, number]; screw: string; nut: string };
   };
-  /** Free-standing on foot plates, textile on both faces (Bjørn 31.10.2026). */
+  /** Free-standing on foot plates, textile on both faces (X5). */
   feet: {
     /** Shared upright where two runs meet at a right angle. It replaces both runs' uprights there, and is a support
      *  in both runs like a foot. */
     cornerPost: ProfileName;
-    /** Byggeregel X23: the four-way post where textile walls meet without a 92LTX (Bjørn 6.12.2026). */
+    /** Byggeregel X23: the four-way post where textile walls meet without a 92LTX. */
     post: string;
     /** End cap under and over the corner post (876 900 92), mm thick: the post is cut this much shorter at each end.
-     *  The caps are not picked (Bjørn 6.11.2026). */
+     *  The caps are not picked (X7). */
     cornerPostCap: number;
     /** Foot plate under the frame, one per support. `smallFoot` on a frame shorter than `minLength(support)` (960). */
     foot: FootPlate;
@@ -131,12 +131,12 @@ export interface BeamRecipe {
   /** Couplings at each end into the post channel, one in each outer chamber of the 292 (foga/couplings.ts endSeats).
    *  Stored mounted: each beam length + its couplings is one piece. */
   coupling: string;
-  /** Hook a beam end hangs on another beam or a wall's top rail 92 with (Bjørn 10.11.2026, calc/beams/beamHooks.ts): `profile`
+  /** Hook a beam end hangs on another beam or a wall's top rail 92 with (T9, calc/beams/beamHooks.ts): `profile`
    *  set as a T over the beam or rail, a `top` mm piece lying on it fixed with `screw` into a `nut` in its top channel,
    *  and a `leg` mm piece down its side per side a beam hangs from, its channel taking that beam's couplings. Picked
    *  whole, screw and nut mounted; no art.nr. and no cost of its own. */
   hook: { profile: ProfileName; top: number; leg: number; screw: string; nut: string };
-  /** Lifting a beam over a textile wall (Bjørn 6.11.2026, calc/beams/beamLift.ts): a piece of `profile` `length` mm on top of
+  /** Lifting a beam over a textile wall (T13, calc/beams/beamLift.ts): a piece of `profile` `length` mm on top of
    *  every post the lifted beam rests on, with `post` down into the post, and at a hook point between a lifted beam and
    *  one that is not, the same piece with `hook` into the other beam. */
   lift: { profile: string; length: number; post: string; hook: string };
@@ -202,7 +202,7 @@ export interface ShelfRecipe {
  * Counter (bardisk 6560), Byggeregler K1–K5 (docs/byggeregler.md): a box of Foga profiles with plates in its channels,
  * closed on the front and both ends, open at the back where the staff stand. `post` in every corner, full height, its
  * closed faces outward. `rail` all round at `middle` and `top` (bottom of the rail, mm from the floor), `bottomRail` on
- * the floor all round, also at the open back (Bjørn 26.11.2026). Rails sit between the posts: side − 2 × post. `coupling` in each rail end. `plate`
+ * the floor all round, also at the open back (K3). Rails sit between the posts: side − 2 × post. `coupling` in each rail end. `plate`
  * is the wall plate (V5) in the channels, split at the middle rail; `board` lies in the rail's notch, the top and
  * a shelf on the middle rail. The counter is one box of one size now; a brush
  * that draws counters of any length and with corners is a later step (K1), with the joints it needs. mm.
@@ -243,7 +243,7 @@ export interface CounterRecipe {
 }
 
 /**
- * Byggeregel X21: a door in a textile wall (Bjørn 6.12.2026), all 43TX. The wall is split at the door into a frame on
+ * Byggeregel X21: a door in a textile wall, all 43TX. The wall is split at the door into a frame on
  * each side (the jambs) and a header over the opening; the leaf hangs on one jamb. Measured on Bjørn's 1 × 1 lager.
  */
 export interface TextileDoorRecipe {
@@ -275,24 +275,24 @@ export interface Recipes {
   counter: CounterRecipe;
 }
 
-/** Same rule for a free-standing textile wall and a system wall that stands free (Bjørn 1.11.2026). */
+/** Same rule for a free-standing textile wall and a system wall that stands free (S2, X8). */
 const SUPPORT: SupportRule = { min: 2, minFrom: 1000, maxEnd: 1000, maxGap: 3000 };
 
 /** Byggeregel X2, X9: a 43TX frame for whole metres c/c stands the side deduction and the air shorter (960 is 1 m, 1960
- *  is 2 m … with today's 20 + 20). Read from the rules, so a changed air changes every standard size (Bjørn 29.11.2026:
+ *  is 2 m … with today's 20 + 20). Read from the rules, so a changed air changes every standard size (X9:
  *  the rules never say two things). */
 export const metreGap = (s: Pick<InFrameParams, 'side' | 'air'>) => s.side + s.air;
 
 /** How far a frame end at a post, or a free end, stands in from its point, mm: half the side deduction and the air (X2, X8). */
 export const frameInset = (s: Pick<InFrameParams, 'side' | 'air'>) => (s.side + s.air) / 2;
 
-/** Byggeregel X9: Flex c/c steps the 43TX standard lengths follow, mm (Bjørn 29.11.2026). */
+/** Byggeregel X9: Flex c/c steps the 43TX standard lengths follow, mm. */
 export const STANDARD_CC = { step: 500, max: 5000 };
 const MAX_RAIL = 5000;
 const FRAME_PROFILE = SYSTEM.frame;
 
 /**
- * Byggeregel X9 (Bjørn 29.11.2026, 16.12.2026): standard textile walls on Flex follow Flex's standards. Every c/c step
+ * Byggeregel X9: standard textile walls on Flex follow Flex's standards. Every c/c step
  * gives the lengths: inside a span, c/c − `gap` (460, 960 … with today's rules: between two posts, two 194s or free
  * ends alike); the gross size, c/c + one profile (`profile`, 40 like 94 and 92: 540, 1040 … and the heights 2540, 3040
  * …); and, given `corner`, a frame on a wall into an inner corner, c/c − `corner` (920, 1920 …), at most `maxRail`.
@@ -382,15 +382,15 @@ export const RECIPES: Recipes = {
     hinge: { code: '403', fromEnd: 150 },
     lock: { code: '410', height: 1000 },
   },
-  // Bjørn 8.11.2026: 91F at the ends, 91FF between, 290 mm, one 600 into the post; board 18 × 300 × 976 into the post's inner corner
+  // H2, H3: 91F at the ends, 91FF between, 290 mm, one 600 into the post; board 18 × 300 × 976 into the post's inner corner
   shelf: {
     end: '91F',
     twin: '91FF',
     bracket: 290,
     coupling: '600',
     board: { code: 'HYLLEPLATE', w: 976, d: 300, t: 18 },
-    // Bjørn 10.11.2026 (STL «enkel hylle» and «hjørnehyller» in a system corner): 01 with 01-kanal-krok, 91 × 80 or
-    // 91FF; boards 960 × 290 («hjørne hylleplate», Bjørn 25.11.2026: its back rail stands behind it), 655 × 300 («2/3»)
+    // H9–H12 (STL «enkel hylle» and «hjørnehyller» in a system corner): 01 with 01-kanal-krok, 91 × 80 or
+    // 91FF; boards 960 × 290 («hjørne hylleplate», H13: its back rail stands behind it), 655 × 300 («2/3»)
     corner: {
       rail: '01',
       hook: '01-kanal-krok',
@@ -410,7 +410,7 @@ export const RECIPES: Recipes = {
       },
     },
   },
-  // Bjørn 11.11.2026 (STL «6560 barinformasjonsdisk»): 92L corners, 93 top and middle, 92 at the bottom all round (also at the open back, Bjørn 26.11.2026), 600 in the
+  // K1 (STL «6560 barinformasjonsdisk»): 92L corners, 93 top and middle, 92 at the bottom all round (also at the open back, K3), 600 in the
   // rail ends, wall plate 3 mm, Fibraplast 6 mm top and shelf, straight on the floor (no feet)
   counter: {
     nodes: ['92L', '93', '94'],
@@ -438,7 +438,7 @@ const ofRules = new WeakMap<InFrameParams, TextileFrameRecipe>();
 /**
  * Byggeregel X2, X8, X9: the textile frame recipe for these frame rules (Kostgrunnlag › Regler). The standard lengths,
  * the whole-metre gap and the 1 m slack of the foot plate rule are derived from the side deduction, the air and the
- * frame profile, so changing one changes all of them (Bjørn 29.11.2026). `RECIPES.textileFrame` is the one for the
+ * frame profile, so changing one changes all of them (X9). `RECIPES.textileFrame` is the one for the
  * app's default rules.
  */
 export function textileFrameOf(s: InFrameParams): TextileFrameRecipe {

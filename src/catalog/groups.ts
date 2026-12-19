@@ -7,7 +7,7 @@ export interface Subgroup {
   name: string;
   /** Not on the picking list (services, loose quote lines). */
   notPicked?: true;
-  /** What a function of a pen is for (Bjørn 14.11.2026), shown with it and in the catalog. Its name is the name of the
+  /** What a function of a pen is for (docs/pille-og-skuff.md, Hurtigvalget etter funksjon), shown with it and in the catalog. Its name is the name of the
    *  product built on site in it (`podium`), so names come from the product list only. */
   does?: string;
 }

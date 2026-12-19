@@ -94,7 +94,7 @@ export const FOGA_PARTS: readonly FogaPart[] = [
   part('400', '876 400 22', 'Hengsel for 40 mm profil, med skruer og bevel nuts', 'accessory', 'fabric'),
   part('505', '876 505 22', 'Mutter M8 for standard kanal, med fjærkule', 'accessory'),
   part('bolt-m8-tbd', '', 'Gjennomgående bolt M8 (art.nr avklares)', 'accessory', 'fabric'),
-  // Byggeregel X19: where a standing 43TX lies over a 94 (gross frame) 520 cannot go on; no part chosen yet (Bjørn 29.11.2026)
+  // Byggeregel X19: where a standing 43TX lies over a 94 (gross frame) 520 cannot go on; no part chosen yet
   part('kobling-tbd', '', 'Kobling ramme mot stolpe (ikke bestemt)', 'accessory', 'fabric'),
   // Byggeregel K24: 01 cut to 60 mm, holes Ø6 over the 43TX's channel and the counter rail's, a
   // screw M5 × 10 (no art.nr.) and a 503 in each, the 01 and the 503s in its cost; picked whole (RECIPES.textileFrame.counter.bridge)
@@ -108,7 +108,7 @@ export const FOGA_PARTS: readonly FogaPart[] = [
   part('795', '876 745 92', 'Firkantet stolpefeste for fotplate, M8', 'foot'),
   // Wall plates: not Foga. Lacquered HDF, ordered per RAL
   { artnr: '', code: 'HDF', name: 'Lakkert HDF-plate 3 mm', kind: 'plate', system: 'other' },
-  // Shelf board: not Foga, bought elsewhere (Bjørn 8.11.2026)
+  // Shelf board: not Foga, bought elsewhere (H1)
   // Counter top and shelf: not Foga (Byggeregel K5)
   { artnr: '', code: 'FIBRAPLAST6', name: 'MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 mm', kind: 'plate', system: 'other' },
   { artnr: '', code: 'HYLLEPLATE', name: 'Hobbyplate melamin hvit 18 mm', kind: 'plate', system: 'other' },

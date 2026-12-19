@@ -1,7 +1,7 @@
 // Kostgrunnlag: everything the cost engine runs on, as one dated and versioned file. The price lists, the parameters,
 // the per-order costs, the minutes and recipe of every price item, and what catalog products without a recipe cost and
 // take. Rules (how a drawing becomes quantities) stay in code; every number they price with is here. The app ships with an example basis (made-up prices, example numbers); the real one is a
-// file loaded in the browser and kept there, later fetched from the OMS (Bjørn 7.11.2026). It is never published.
+// file loaded in the browser and kept there, later fetched from the OMS (docs/kostmodell.md, Kostgrunnlaget). It is never published.
 // What the file leaves out is taken from the example, and the basis says so, so the app can show it. The browser and a
 // downloaded file keep only the owner's own numbers: the rest is filled from the app's current example every time it is
 // read, so a new example number reaches a stored basis instead of being frozen at the app version that loaded it.
@@ -22,7 +22,7 @@ import type { Currency, SupplierItem, SupplierList } from './prices';
 export const BASIS_FORMAT = 'kostgrunnlag';
 export const BASIS_FILE_VERSION = 2;
 
-/** How far a number is settled (Bjørn 17.12.2026): plassholder (a number to go on with, not set by its owner),
+/** How far a number is settled (docs/kostmodell.md, Tallene): plassholder (a number to go on with, not set by its owner),
  *  anbefalt (from a public source that can be checked), fastsatt (set by its owner, with name and date), kalibrert
  *  (fitted to real jobs). */
 export type FieldStatus = 'plassholder' | 'anbefalt' | 'fastsatt' | 'kalibrert';
@@ -114,7 +114,7 @@ export const listRowPath = (supplier: string, artnr: string) => `prisliste ${sup
 
 /**
  * An own-purchases list (Egne innkjøp) saved before the app had some of its articles, with the example's rows for
- * those filled in, each noted as example numbers (Bjørn 10.11.2026: corner boards were «uten kost» in 2026-11 A). Only
+ * those filled in, each noted as example numbers (corner boards were «uten kost» in 2026-11 A). Only
  * this list: a Foga list is a real price list and keeps what it has.
  */
 function withExampleRows(lists: readonly SupplierList[], fromExample: string[]): SupplierList[] {

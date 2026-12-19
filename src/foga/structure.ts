@@ -13,7 +13,7 @@ export interface ModuleSpec {
   /** Length c/c, mm, of a module other than the whole 1000: a shorter one (250, 500 or 750, Byggeregel V1) or a fence's
    *  longer (V26, up to 2000); omitted for a whole one. */
   cc?: number;
-  /** Lav vegg (Bjørn 7.12.2026): the shorter post it stands on, mm; 92 at the bottom and the top (foga/section.ts). */
+  /** Lav vegg (V23): the shorter post it stands on, mm; 92 at the bottom and the top (foga/section.ts). */
   low?: number;
   /** Gjerde (V26): a fence's module, named so on the picking list. */
   fence?: true;
@@ -47,7 +47,7 @@ export interface BeamSpec {
 export interface FrameParts {
   /** Frame profile pieces by cut length: top and bottom rails, the sides or the uprights at free ends, mm. */
   cuts: readonly (readonly [length: number, qty: number])[];
-  /** The pieces among `cuts` with a butt end, at a rail splice or a 92LTX corner post; the rest are mitred (Bjørn 8.11.2026):
+  /** The pieces among `cuts` with a butt end, at a rail splice or a 92LTX corner post; the rest are mitred (X6):
    *  length, butt ends per piece (1 or 2), qty. */
   butt?: readonly (readonly [length: number, ends: number, qty: number])[];
   /** Upright braces, each stored with its couplings. */
@@ -58,7 +58,7 @@ export interface FrameParts {
   couplings: number;
 }
 
-/** One textile frame, on a system wall or on foot plates (one product, Bjørn 7.11.2026). Sizes as built, mm. */
+/** One textile frame, on a system wall or on foot plates (one product, X1). Sizes as built, mm. */
 export interface FrameSpec {
   /** Production position: T1, T2 … on a wall, F1, F2 … on foot plates. */
   pos: string;
@@ -88,7 +88,7 @@ export interface FogaStructure {
   textilePosts?: { qty: number; H: number }[];
   /** Støtteplater under the posts of system walls that stand free (calc/wallSupports.ts), and of drawn takdrager. */
   wallFeet?: number;
-  /** Of `posts`, those standing on a støtteplate: picked without the adjustable foot (Bjørn 1.11.2026). */
+  /** Of `posts`, those standing on a støtteplate: picked without the adjustable foot (S8). */
   barePosts?: number;
   /** Plates (RAL) picked to swap into a stand wall the organiser builds: plate only, the wall is not in `modules`. */
   swaps?: string[];

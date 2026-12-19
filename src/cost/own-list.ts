@@ -9,12 +9,12 @@ const ROWS: Row[] = [
   ['HDF-976x2440', 'Lakkert HDF-plate 3 mm, 976 × 2440 mm', 'Plater', 'stk', 450],
   ['DOR-292-410', 'Dør med 292-ramme, hengsler 403 og lås 410, ferdig montert', 'Dører', 'stk', 2500],
   ['FORHENG', 'Forheng med glidere', 'Dører', 'stk', 900],
-  // Shelf board, not from Foga (Bjørn 8.11.2026): placeholder until the supplier is chosen
+  // Shelf board, not from Foga (H1): placeholder until the supplier is chosen
   ['HYLLEPLATE-976x300', 'Hobbyplate melamin hvit 18 × 300 × 976 mm', 'Plater', 'stk', 120],
-  // Corner boards (Bjørn 10.11.2026), cut from the same board: placeholders too
+  // Corner boards (H9), cut from the same board: placeholders too
   ['HYLLEPLATE-960x290', 'Hjørne hylleplate smal, hobbyplate melamin hvit 18 × 290 × 960 mm', 'Plater', 'stk', 120],
   ['HYLLEPLATE-655x300', '2/3 hylleplate, hobbyplate melamin hvit 18 × 300 × 655 mm', 'Plater', 'stk', 90],
-  // Counter top and shelf (Bjørn 11.11.2026): placeholder until the real price is in the kostgrunnlag
+  // Counter top and shelf (K5): placeholder until the real price is in the kostgrunnlag
   ['FIBRAPLAST6-976x476', 'MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 × 476 × 976 mm', 'Plater', 'stk', 60],
   // Half a counter part (K7), cut from the same board: placeholder too
   ['FIBRAPLAST6-476x476', 'MDF malingsmelamin Fibraplast H Barnizable hvit/hvit 6 × 476 × 476 mm', 'Plater', 'stk', 30],
@@ -39,7 +39,7 @@ const ROWS: Row[] = [
   ['OYEBOLT-GJENNOM', 'Gjennomgående øyebolt for 43TX', 'Beslag', 'stk', 15],
   // The bolt through the textile door's header into its jamb (Byggeregel X21): placeholder
   ['BOLT-M8-GJENNOM', 'Gjennomgående bolt M8', 'Beslag', 'stk', 5],
-  // Textile with silicone edge, per m² incl. bleed. Blackback is the default for print (Bjørn 7.11.2026); Samba goes in
+  // Textile with silicone edge, per m² incl. bleed. Blackback is the default for print (X3); Samba goes in
   // front of LED, which the app does not draw yet
   ['TRYKK-BLACKBACK', 'Trykt tekstil Blackback med silikonkant', 'Tekstil', 'm²', 180],
   ['TRYKK-SAMBA', 'Trykt tekstil Samba med silikonkant', 'Tekstil', 'm²', 160],

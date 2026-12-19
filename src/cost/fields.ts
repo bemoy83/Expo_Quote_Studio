@@ -68,7 +68,7 @@ export interface Field {
   put: (file: Obj, v: number) => void;
 }
 
-/** Who decides a number (Bjørn 17.12.2026): økonomi what is in the accounts (prices, wages, interest, lifetime, indirect
+/** Who decides a number (docs/kostmodell.md, Tallene): økonomi what is in the accounts (prices, wages, interest, lifetime, indirect
  *  cost), drift what is measured in the stock and on jobs (uses, times, loss, order costs), ledelse the DG targets. */
 export type FieldOwner = 'Økonomi' | 'Drift' | 'Ledelse';
 export const FIELD_OWNERS: readonly FieldOwner[] = ['Økonomi', 'Drift', 'Ledelse'];
@@ -103,7 +103,7 @@ function byPrefix<T>(map: Readonly<Record<string, T>>, path: string): T | undefi
 }
 
 /** A recommendation beside a number: what a public source says, with a link to check it, and the value where the source
- *  gives one. Shown beside a placeholder; the calc uses it only when the owner takes it (Bjørn 17.12.2026). */
+ *  gives one. Shown beside a placeholder; the calc uses it only when the owner takes it (docs/kostmodell.md, Tallene). */
 export interface Recommendation {
   text: string;
   url?: string;
@@ -116,7 +116,7 @@ const URL_AGA = 'https://www.skatteetaten.no/satser/arbeidsgiveravgift/?year=202
 const URL_FERIE = 'https://www.virke.no/arbeidsgiverstotte/ferie/feriepenger/';
 const URL_OTP = 'https://www.skatteetaten.no/en/business-and-organisation/employer/otp---mandatory-occupational-pension-scheme/?pageid=276656';
 
-/** Recommendations per path prefix (Bjørn 17.12.2026, «Kalkylen etter bransjekonvensjon»). Owned-equipment numbers by
+/** Recommendations per path prefix (docs/kostmodell.md, Tallene; «Kalkylen etter bransjekonvensjon»). Owned-equipment numbers by
  *  their last key. */
 const RECOMMENDATIONS: Readonly<Record<string, Recommendation>> = {
   'parametere.owned.interest': { text: 'Bedriftens lånerente. Uten den: 3 mnd NIBOR + 0,7 prosentpoeng, som selvkostforskriften fra 2026', url: SELVKOST },
@@ -560,7 +560,7 @@ export function withValues(
 const decision = (f: Field) => f.path.startsWith('parametere.') || f.path.startsWith('ordrekost.');
 const subject = (path: string) => path.replace(/^(parametere\.(?:materialIndex|labourIndex))\.\d{4}$/, '$1');
 
-/** Placeholders left per owner, for the Kostgrunnlag page and the kalkyle (Bjørn 17.12.2026). */
+/** Placeholders left per owner, for the Kostgrunnlag page and the kalkyle (docs/kostmodell.md, Tallene). */
 export function placeholders(fields: readonly Field[]): { total: number; byOwner: Record<FieldOwner, number> } {
   const seen = new Map<string, Field>();
   for (const f of fields) if (decision(f) && f.status === 'plassholder' && !f.unused) seen.set(subject(f.path), f);

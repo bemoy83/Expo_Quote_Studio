@@ -34,7 +34,7 @@ const counter = (id: string, name: string, price: number): Product => {
 
 /** Disker og podier (Byggeregler K10–K13): a product per function (subgroup) for every counter or podie drawn of
  *  sections and not exactly a standard item, built on site and priced by the cost engine (K13). Its name is what it is
- *  called everywhere: pen, pill, drawer, calc, quote (Bjørn 14.11.2026). Art.nr is temporary until Bjørn gives one; the
+ *  called everywhere: pen, pill, drawer, calc, quote (docs/pille-og-skuff.md). Art.nr is temporary until Bjørn gives one; the
  *  price is a placeholder per m² of top, used only when the cost basis lacks a price. Footprint and `counter`: one
  *  section of 500 × 500, as the pen starts. */
 const podium = (id: string, name: string, group: string, pricePerM2: number): Product => {
@@ -65,7 +65,7 @@ const podie = (id: string, name: string, heights: [suffix: number, cm: number, p
   };
 };
 
-/** A furniture set (Møbel by use, Bjørn 14.11.2026): its pieces and the kortnavn of its function on the pill. The key
+/** A furniture set (Møbel by use, docs/pille-og-skuff.md): its pieces and the kortnavn of its function on the pill. The key
  *  is internal, not an art.nr: a set is never a line, each piece is. Its price is the pieces' sum, filled in below. */
 const furnitureSet = (id: string, name: string, short: string, set: Product['set']): Product => ({
   ...one(id, name, 'object', 'stk', 'mob.grupper', 0, { short, set, pricing: 'sum', dim: 'sett' }),
@@ -93,10 +93,10 @@ const PLATES: [ral: string, name: string, color: string][] = [
   ['3002', 'Rød', '#9B2423'],
 ];
 
-// Price (Bjørn 7.11.2026): everything in the catalog (standard deliveries: Foga walls, doors, curtains, takdrager) is
+// Price (docs/prismodell.md §4): everything in the catalog (standard deliveries: Foga walls, doors, curtains, takdrager) is
 // sold at its fixed stk price from the OMS ('fast'); the cost engine gives only cost, DG and time in the kalkyle, from
 // what is drawn. Only what the catalog does not cover, custom sizes from the drawing, is priced as a sum ('sum').
-// Two levels (Bjørn 31.10.2026). Level 1 is what the customer buys: one line on the quote, with the sales price.
+// Two levels (docs/prismodell.md §1). Level 1 is what the customer buys: one line on the quote, with the sales price.
 // Level 2 (article: true) is what the montør picks; the picking list counts it from the drawing. A level 1 product is
 // a nominal bundle of articles (wall: plate, 2 posts, top and bottom rail per metre), never shown on the quote.
 /** Shorter wall modules c/c (mm) and their product (Byggeregel V1). */
@@ -116,10 +116,10 @@ const products: Product[] = [
     group: 'vegg.vegger',
     dim: '1 × 2,5 m per meter',
     pricing: 'fast',
-    // 765 kr per m is what a wall sells for today (Bjørn 7.11.2026)
+    // 765 kr per m is what a wall sells for today
     variants: PLATES.map(([ral, name, color]) => ({ artnr: `6120-${ral}`, name, ral, color, price: 765 })),
   },
-  // Shorter wall modules (Byggeregel V1): one product per length, each priced as a whole metre (Bjørn 14.11.2026: the job
+  // Shorter wall modules (Byggeregel V1): one product per length, each priced as a whole metre (the job
   // is the same, and a short plate is less often used again; 1 m is the standard). Art.nr 6121–6123 are placeholders.
   ...SHORT_WALLS.map(([cc, id]): Product => ({
     id,
@@ -156,7 +156,7 @@ const products: Product[] = [
     pricing: 'sum',
     variants: RULES.wall.raise.lengths.map((len) => ({ artnr: `6124-${len}`, name: `til ${raiseTop(len)} mm`, price: 600, placeholder: true })),
   },
-  // Lav vegg (Bjørn 7.12.2026): a lower system wall on the same stock posts, per metre, one product per height, priced by
+  // Lav vegg (V23): a lower system wall on the same stock posts, per metre, one product per height, priced by
   // the cost engine; always the exhibitor's (an addition, not a stand wall). Art.nr 6126 is a placeholder.
   {
     id: '6126',
@@ -168,7 +168,7 @@ const products: Product[] = [
     pricing: 'sum',
     variants: lowPosts().map((post) => ({ artnr: `6126-${post}`, name: `${post + Math.round(RULES.wall.feet * 1000)} mm`, price: 900, placeholder: true })),
   },
-  // Gjerde (Bjørn 8.12.2026): lav vegg with spans up to 2000 c/c, per metre, one product per height it can be built in,
+  // Gjerde (V26): lav vegg with spans up to 2000 c/c, per metre, one product per height it can be built in,
   // priced by the cost engine; always the exhibitor's. Its own pen under Flex. Art.nr 6127 is a placeholder.
   {
     id: '6127',
@@ -183,12 +183,12 @@ const products: Product[] = [
   // Ceiling wire on a raised wall (Byggeregler S9, S10): a V from the top rail to two points in the
   // ceiling, per piece, always the exhibitor's
   one('4300', 'Vaieroppheng', 'system', 'stk', 'vegg.vegger', 1570, { dim: 'støttevaier for vegg', pricing: 'fast' }),
-  // Foot plate under a post of a system wall that stands free (no takdrager): always the exhibitor's (Bjørn 1.11.2026).
+  // Foot plate under a post of a system wall that stands free (no takdrager): always the exhibitor's (B2).
   // Art.nr 6115 is a placeholder.
   one('6115', 'Støtteplate systemvegg', 'system', 'stk', 'vegg.vegger', 120, { dim: '500 × 80 mm under stolpe, montert', pricing: 'fast' }),
   // 121 kr per m: what Bjørn's three priced stands give for takdrager (7.11.2026), still a placeholder
   one('6110', 'Takdrager 80 × 20 mm', 'system', 'lm', 'vegg.takdrager', 121, { pricing: 'fast' }),
-  // A takdrager lifted over a textile wall: the post (or hook point) extended with 94 (Bjørn 6.11.2026). Own line: a beam
+  // A takdrager lifted over a textile wall: the post (or hook point) extended with 94 (T13). Own line: a beam
   // can be lifted higher later and cost more. Art.nr 6111 is a placeholder.
   one('6111', 'Skjøt takdrager over tekstilvegg', 'system', 'stk', 'vegg.takdrager', 90, {
     dim: '94 × 80 mm på stolpe eller oppå tverrgående takdrager, montert',
@@ -207,7 +207,7 @@ const products: Product[] = [
     ],
   }),
   // Vegger: level 2 articles. No price: an article is never sold on its own, and the kalkyle takes its cost from the
-  // cost engine (pricing/data.ts), and the names are the same as there and on the picking list. The product list shows them as «Artikkel · plukkes, selges ikke» (Bjørn 7.11.2026).
+  // cost engine (pricing/data.ts), and the names are the same as there and on the picking list. The product list shows them as «Artikkel · plukkes, selges ikke» (docs/prismodell.md §3).
   {
     id: '6290',
     name: 'Veggplate',
@@ -222,9 +222,9 @@ const products: Product[] = [
   one('6102', 'Toppskinne 92, 960 mm, med 600', 'system', 'stk', 'vegg.skinner', 0, { article: true }),
   one('6103', 'Bunnskinne 91, 960 mm, med 600', 'system', 'stk', 'vegg.skinner', 0, { article: true }),
   // Profilering. Textile walls: the frame (rental) and the textile (sale, the customer can bring it back) are two lines
-  // in the kalkyle and one on the quote (Bjørn 31.10.2026). One frame whatever it is mounted on, on a wall with 520
-  // or on foot plates (Bjørn 7.11.2026), per piece by size (price per m² of B × H); textile per m² of visible face.
-  // Per frame by size B × H, priced by the cost engine from what it is built of, never per m² (Bjørn 27.11.2026)
+  // in the kalkyle and one on the quote (X16). One frame whatever it is mounted on, on a wall with 520
+  // or on foot plates (X1), per piece by size (price per m² of B × H); textile per m² of visible face.
+  // Per frame by size B × H, priced by the cost engine from what it is built of, never per m² (docs/prismodell.md §4)
   one('8000', 'Tekstilramme, leie', 'system', 'stk', 'prof.tekstil', 0, {
     dim: 'per ramme, B × H, på vegg eller fotplater',
     pricing: 'sum',
@@ -247,7 +247,7 @@ const products: Product[] = [
     engine: true,
     short: 'Tekstildør',
   }),
-  // Shelf in a wall module, drawn with its own tool (Bjørn 8.11.2026): same price alone or in a row, like a wall.
+  // Shelf in a wall module, drawn with its own tool (H1, H7): same price alone or in a row, like a wall.
   // Brackets and board are on the picking list (Byggeregler H1–H3)
   {
     ...one('6311', 'Rett hylle, d:30cm', 'system', 'stk', 'hyll.hyller', 247, { dim: '976 × 300 mm i veggfelt', pricing: 'fast', short: 'Hylle' }),
@@ -327,12 +327,12 @@ const products: Product[] = [
     dim: 'justerbar 58–78',
     footprint: { w: 0.42, d: 0.42, h: 0.78, round: true },
   }),
-  // Bjørn 14.11.2026: the table of Møtesett, price from him
+  // The table of Møtesett, price from Bjørn
   {
     ...one('5221', 'Bord, sort plate/krom, 120 × 60', 'object', 'stk', 'mob.bord', 606, { dim: '120 × 60 · h 73', footprint: { w: 1.2, d: 0.6, h: 0.73 } }),
     variants: [{ artnr: '5221', name: 'Bord, sort plate/krom, 120 × 60', price: 606 }],
   },
-  // Drawn since the furniture sets (Bjørn 14.11.2026); sizes are estimates until measured
+  // Drawn since the furniture sets (docs/pille-og-skuff.md, Møbel); sizes are estimates until measured
   {
     ...counted('5190', 'Konferansestol', 'mob.sitte', 220, ['Sort', 'Hvit', 'Grå']),
     kind: 'object',
@@ -344,7 +344,7 @@ const products: Product[] = [
   counted('5280', 'Møtebord 120 × 80', 'mob.bord', 690),
   { ...counted('5285', 'Kafébord ø70', 'mob.bord', 450), kind: 'object', dim: 'ø 70 · h 74 · anslag', footprint: { w: 0.7, d: 0.7, h: 0.74, round: true } },
   counted('5300', 'Loungegruppe', 'mob.grupper', 3900),
-  // Furniture sets by use (Bjørn 14.11.2026): placed and moved together, each piece its own line
+  // Furniture sets by use (docs/pille-og-skuff.md, Møbel): placed and moved together, each piece its own line
   furnitureSet('sett-mote', 'Møtesett', 'Møte', [
     { artnr: '5221', x: 0, y: 0, rot: 0 },
     { artnr: '5190-1', x: -0.3, y: -0.5, rot: 180 },

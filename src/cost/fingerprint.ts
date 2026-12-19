@@ -1,6 +1,6 @@
 // A short code for content: the same numbers give the same code, any change gives another. Shown beside the
 // kostgrunnlag's version name and kept on the quote, so "2026-11 A" with other numbers in it can be told apart
-// (Bjørn 7.11.2026). Not a security hash: FNV-1a over JSON with sorted keys.
+// (docs/kostmodell.md, Kostgrunnlaget). Not a security hash: FNV-1a over JSON with sorted keys.
 
 /** JSON with object keys sorted and Maps as their values sorted by key, so the order things were built in does not
  *  change the code. */

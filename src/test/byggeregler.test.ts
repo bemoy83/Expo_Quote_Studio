@@ -69,7 +69,7 @@ describe('docs/byggeregler.md', () => {
     ).toBe(true);
   });
 
-  // A test that names the rule, so a rule cannot lose its test without the register noticing (Bjørn 15.11.2026)
+  // A test that names the rule, so a rule cannot lose its test without the register noticing (docs/byggeregler.md, Slik brukes registeret)
   it.each(RULES.map((r) => [r.id, r] as const))('%s is named by a test it lists', (id, r) => {
     expect(
       r.tests.some((f) => new RegExp(`\\b${id}\\b`).test(files.get(f) ?? '')),

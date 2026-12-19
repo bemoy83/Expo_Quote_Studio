@@ -25,13 +25,13 @@ export const ITEM = {
    *  lav vegg's shorter ones (V23). */
   post: (lengthMm: number = standardPost()) => `stolpe-94-${lengthMm}`,
   rail: (code: string, lengthMm: number) => `skinne-${code}-${lengthMm}`,
-  /** A plate of the range by its two measures, either way round (Bjørn 8.12.2026: a plate has no way up, and is priced
+  /** A plate of the range by its two measures, either way round (V5: a plate has no way up, and is priced
    *  by its size): wall, counter and fence take the same plates (domain/plateRange.ts), each cut from a whole
    *  976 × 2440 with nothing wasted (calc/plates.ts). */
   plate: (w: number, h: number) => `veggplate-${Math.min(w, h)}x${Math.max(w, h)}`,
-  /** Cutting a rail for a shorter module, per piece (Bjørn 14.11.2026, placeholder). */
+  /** Cutting a rail for a shorter module, per piece (V1, placeholder). */
   railCut: 'kapp-skinne',
-  /** A plate outside the range: ordered to size, by its m², and a surcharge per plate (Bjørn 8.12.2026: allowed by the
+  /** A plate outside the range: ordered to size, by its m², and a surcharge per plate (V5: allowed by the
    *  building system, priced outside the range). */
   plateSpecialM2: 'veggplate-utenfor-sortiment-m2',
   plateSpecial: 'tillegg-veggplate-utenfor-sortiment',
@@ -57,7 +57,7 @@ export const ITEM = {
   frameCutM: '43TX-kapp',
   frameCut: 'kapp-43TX',
   /** A frame with any 43TX cut for it (Byggeregel X9): ordering, cutting, mitring and marking it as a special, once
-   *  per frame (Bjørn 27.11.2026: the incentive to use standard lengths). */
+   *  per frame (X9: the incentive to use standard lengths). */
   frameCutSetup: 'kapptillegg-ramme',
   cornerPostM: '92LTX',
   /** Byggeregel X23: the 194 where textile walls meet without a 92LTX, per metre. */
@@ -66,7 +66,7 @@ export const ITEM = {
   splice: '609',
   spliceSlide: '604',
   wallFixing: '520',
-  /** Byggeregel X19: where 520 is blocked (gross frame); no part chosen yet, costs nothing until it is (Bjørn 29.11.2026). */
+  /** Byggeregel X19: where 520 is blocked (gross frame); no part chosen yet, costs nothing until it is. */
   wallFixingTbd: 'kobling-tbd',
   /** Byggeregel K24: a frame on a counter, fastened with a coupling not chosen yet; costs nothing until it is. */
   counterBridge: 'bru-disk',
@@ -74,7 +74,7 @@ export const ITEM = {
   doorHinge: 'hengsel-400',
   doorBolt: 'bolt-overstykke',
   foot: (code: string) => `fotplate-${code}`,
-  /** Støtteplate under a system wall post, on and off (Bjørn 1.11.2026). */
+  /** Støtteplate under a system wall post, on and off (S2). */
   wallFootMount: 'montering-stotteplate',
   print: 'trykk',
   white: 'tekstil-hvit',
@@ -83,12 +83,12 @@ export const ITEM = {
   plateSwap: 'platebytte',
   beamLm: 'montering-takdrager',
   beamPost: 'montering-takdragerstolpe',
-  /** A post or hook point extended with 94 × 80 so a takdrager passes over a textile wall (Bjørn 6.11.2026). */
+  /** A post or hook point extended with 94 × 80 so a takdrager passes over a textile wall (T13). */
   beamLift: 'skjot-takdrager',
   /** A half metre joined onto a whole takdrager length with a standing 92 × 80 (Byggeregel T18). */
   beamHalf: 'skjot-halvmeter-takdrager',
   frame: 'handtering-ramme',
-  /** Free-standing frame, up and down, per coupling (Bjørn 31.10.2026). */
+  /** Free-standing frame, up and down, per coupling (X5). */
   frameCoupling: 'montering-ramme-kobling',
   /** Textile pressed into the frame along its whole perimeter, up and down. */
   textileEdge: 'montering-tekstil-omkrets',
@@ -102,15 +102,15 @@ export const ITEM = {
   shelfRail: (lengthMm: number) => `${RAIL}${lengthMm}`,
   shelfBoardNarrow: 'hylleplate-hjorne-smal',
   shelfBoardTwoThirds: 'hylleplate-2-3',
-  /** Putting up and taking down one shelf, direct time (Bjørn 10.11.2026: 1,5 min up, 1 min down). */
+  /** Putting up and taking down one shelf, direct time (H7: 1,5 min up, 1 min down). */
   shelfMount: 'montering-hylle',
-  /** Picking shelves for an order, once whatever the number (Bjørn 8.11.2026: 10 min per product type). */
+  /** Picking shelves for an order, once whatever the number (H7: 10 min per product type). */
   shelfPick: 'vareplukk-hyller',
   /** A standard counter or podie, ready built and picked whole (Byggeregler K1, K22): its profiles, plates and boards,
    *  by outer size and, unless CC 1000, height CC. */
   counter: (length: number, depth: number, h: number = RECIPES.counter.top) => `disk-${length}x${depth}${h === RECIPES.counter.top ? '' : `-h${h}`}`,
   /** One of its plates swapped for a plate in another wall colour (Byggeregel K6), and back after the fair: per plate,
-   *  as each plate may have its own colour (Bjørn 18.11.2026). */
+   *  as each plate may have its own colour (K6). */
   counterPlates: (length: number, depth: number, h: number = RECIPES.counter.top) =>
     `disk-platebytte-plate-${length}x${depth}${h === RECIPES.counter.top ? '' : `-h${h}`}`,
   /** A counter drawn and built on site (Byggeregler K7–K9): its profiles by the metre, the 600, the plates as the wall's
@@ -161,7 +161,7 @@ const COUNTER_BOARDS = [
 const W = RECIPES.wall;
 
 /** A wall module's lengths c/c (Byggeregel V1): whole, and the shorter ones, mm; and every module length any product
- *  builds (a fence's up to 2000, Bjørn 8.12.2026), whose rails are in the list too. System measures, the same for every
+ *  builds (a fence's up to 2000, V26), whose rails are in the list too. System measures, the same for every
  *  grunnlag (calc/grunnlag.ts refuses rules with others). */
 const WALL_CC = spanSteps(MEASURES.wall.span);
 const RAIL_CC = allSpans();
@@ -171,9 +171,9 @@ const railMm = (cc: number) => wallSpan(cc);
 /** Raised wall (Byggeregel V18): the 94 lengths offered, system measures as the spans. */
 const RAISE = MEASURES.wall.raise;
 const RAISE_RAIL = RECIPES.wall.raise.topRail;
-/** Lav vegg (Bjørn 7.12.2026): its posts. */
+/** Lav vegg (V23): its posts. */
 const LOW = lowPosts();
-/** The plates in stock, priced by size (Bjørn 8.12.2026), the long side last. */
+/** The plates in stock, priced by size (V5), the long side last. */
 const WALL_PLATE_AREA = RECIPES.wall.plate.w * RECIPES.wall.plate.h;
 /** A plate's share of a whole one by area. */
 const shareOf = (w: number, h: number) => Math.round(((w * h) / WALL_PLATE_AREA) * 1000) / 1000;
@@ -298,9 +298,9 @@ const perPlate = (b: CounterBuild, t: Time): Time =>
 export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   ...Object.fromEntries(POSTS.map((len) => [ITEM.post(len), pvt(0.34, 0.34, 0.34)])),
   ...Object.fromEntries(RAIL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code) => [ITEM.rail(code, railMm(cc)), pvt(0.17, 0.17, 0.17)]))),
-  // Picking, washing and carrying a plate: a whole one's by its share of the area (placeholder, Bjørn 8.12.2026)
+  // Picking, washing and carrying a plate: a whole one's by its share of the area (placeholder, V5)
   ...Object.fromEntries(PLATE_RANGE.map(([w, h]) => [ITEM.plate(w, h), plateTime(shareOf(w, h))])),
-  // Cutting for a shorter module (V1), placeholder agreed with Bjørn 14.11.2026: 2 min a rail
+  // Cutting for a shorter module (V1), placeholder: 2 min a rail
   [ITEM.railCut]: { forhåndsmontering: 2 },
   // Outside the range per m² as a whole one by area, and ordering it 15 min a plate (placeholder)
   [ITEM.plateSpecialM2]: plateTime(1e6 / WALL_PLATE_AREA),
@@ -335,7 +335,7 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
   [ITEM.frameCutSetup]: { forhåndsmontering: 30 },
   [ITEM.frameCoupling]: onSite(2, 1),
   [ITEM.textileEdge]: onSite(4, 2),
-  // Bjørn 10.11.2026: direct time per shelf 1,5 min up and 1 min down (also in corners); picking 10 min for the product
+  // H7: direct time per shelf 1,5 min up and 1 min down (also in corners); picking 10 min for the product
   // type and walking per work order are indirect, per order
   [ITEM.shelfMount]: onSite(1.5, 1),
   [ITEM.shelfPick]: { plukk: 10 },
@@ -349,15 +349,15 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
       [ITEM.counterPlates(z.length, z.depth, z.h), perPlate(b, { ...pvt(0.5, 1, 0), ...onSite(6, 4) })],
     ]),
   ),
-  // A counter built on site (K9, Bjørn 12.11.2026: 20–30 min on 1 m): placeholders, 24 min in all per whole metre (its
+  // A counter built on site (K9: 20–30 min on 1 m): placeholders, 24 min in all per whole metre (its
   // parts picked, washed and carried, built up and taken down), about half that for a half, 6 more per corner. With 24 a
   // drawn 1,0 m prices at about the 1320 of the counter in stock (26 before the bottom rail at the back, 26.11.2026).
-  // Its plates' handling is the plates' own since they are priced as the wall's (Bjørn 8.12.2026: about 2,2 m² on 1 m,
+  // Its plates' handling is the plates' own since they are priced as the wall's (K9: about 2,2 m² on 1 m,
   // 0,3 + 0,9 + 0,3 min), so it is taken off here, and washing set so 1,0 m still prices at the 1320
   [ITEM.counterWhole]: { ...pvt(1.7, 0.8, 1.7), ...onSite(12, 6) },
   [ITEM.counterHalf]: { ...pvt(0.85, 0.4, 0.85), ...onSite(6, 4) },
   [ITEM.counterCorner]: onSite(4, 2),
-  // Disker og podier (Bjørn 13.11.2026, placeholders): a sliding door 2 min up and 1 down, a shelf as H7 (1,5 and 1)
+  // Disker og podier (K13, K17, K19, placeholders): a sliding door 2 min up and 1 down, a shelf as H7 (1,5 and 1)
   [ITEM.counterDoor]: onSite(2, 1),
   [ITEM.counterShelf]: onSite(1.5, 1),
   // K23: an insert 700 put in and taken out with the counter (placeholder)
@@ -365,7 +365,7 @@ export const EXAMPLE_TIMES: Readonly<Record<string, Time>> = {
 };
 
 /** A rail of one module: profile cut to cc − post width, with a 600 in each end; priced by its metres of profile, so a
- *  shorter one costs its share of the whole (Bjørn 14.11.2026). */
+ *  shorter one costs its share of the whole (V1). */
 /** A profile cut to `mm` with its end couplings mounted, as many as its ends take (foga/couplings.ts). */
 const ends = (code: string): [string, number] => [RECIPES.wall.railCoupling, 2 * endSeats(code)];
 /** A shelf bracket: its coupling in the one end that goes into the post. */
@@ -392,7 +392,7 @@ export const EXAMPLE_RECIPES: Readonly<Record<string, ItemRecipe>> = {
   ...Object.fromEntries(
     RAIL_CC.flatMap((cc) => [W.topRail, W.bottomRail].map((code): [string, ItemRecipe] => [ITEM.rail(code, railMm(cc)), rail(code, railMm(cc))])),
   ),
-  // Every plate is its share of a whole one by area, nothing wasted (Bjørn 8.12.2026): each size of the range, and one
+  // Every plate is its share of a whole one by area, nothing wasted (V5): each size of the range, and one
   // outside it per m² with the surcharge as work
   ...Object.fromEntries(
     PLATE_RANGE.map(([w, h]): [string, ItemRecipe] => [ITEM.plate(w, h), { own: [['HDF-976x2440', shareOf(w, h), 'plate']], dg: 'utleie' }]),
