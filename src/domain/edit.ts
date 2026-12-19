@@ -128,7 +128,7 @@ function touches(a: Wall, b: Wall): boolean {
 }
 
 /**
- * Door sections standing in line with wall w, end to end from either of its ends (Bjørn 6.12.2026: what hangs together
+ * Door sections standing in line with wall w, end to end from either of its ends (D1: what hangs together
  * moves together): walls whose every module holds a door or curtain, as the Dør pen draws one on an empty line.
  */
 function doorSections(v: Variant, w: Wall): Wall[] {
@@ -163,7 +163,7 @@ export const canMoveWall = (w: Wall) => !isStandWall(w);
  * snapping onto a part near it (M4); `loose` («Løsne», M5) moves it alone.
  * Joined to a wall that stands still (M3), perpendicular inner walls ending on it (a corner or a T)
  * stretch or shrink with it sideways, so walls drawn around an area resize like a room. It moves along its length only
- * while no other inner wall touches it, so a joint is never pulled apart (Bjørn 1.11.2026: a free-standing wall moves both ways).
+ * while no other inner wall touches it, so a joint is never pulled apart (V7: a free-standing wall moves both ways).
  * Its openings, textiles and foils move with it. It may go all the way out to the stand's edge and stays an inner
  * wall there. Refused (returns v) for stand walls, moves outside the stand and moves onto a
  * stand wall.
@@ -188,7 +188,7 @@ export function slideWall(v: Variant, wallId: string, delta: number, along = 0, 
   const w = v.walls.find((x) => x.id === wallId);
   if (!w || (!delta && !along) || !canMoveWall(w)) return v;
   const horizontal = w.from[1] === w.to[1];
-  // Door sections in line with it go with it: they hang together (Bjørn 6.12.2026)
+  // Door sections in line with it go with it: they hang together (D1)
   const unit = [w, ...doorSections(v, w)];
   const ids = new Set(unit.map((x) => x.id));
   if (along && v.walls.some((o) => !ids.has(o.id) && canMoveWall(o) && unit.some((x) => touches(x, o)))) return v;

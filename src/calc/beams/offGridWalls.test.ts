@@ -1,4 +1,4 @@
-// Takdrager and walls anywhere in the 250 grid (Bjørn 14.11.2026): a wall meeting a beam at one of its posts splits the
+// Takdrager and walls anywhere in the 250 grid (T4, T17): a wall meeting a beam at one of its posts splits the
 // beam there (T4); one crossing it between its posts lifts the run over it (T17); a wall along it stops it (T11).
 import { describe, expect, it } from 'vitest';
 import { paintWalls } from '../../domain/edit';

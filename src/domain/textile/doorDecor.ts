@@ -1,4 +1,4 @@
-// Byggeregel X21: the textile on a textile door (Bjørn 8.12.2026: a section of its own with its own decor; 16.12.2026:
+// Byggeregel X21: the textile on a textile door (a section of its own with its own decor;
 // leaf and header each their own, as on a Flex door). One face per side for the whole door (TextileDoor.a/b); the header
 // keeps its own only where it differs (TextileDoor.header). The pill and the drawer change the whole door, the drawer
 // also one surface chosen in its drawing.

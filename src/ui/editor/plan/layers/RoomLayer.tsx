@@ -51,7 +51,7 @@ function RoomMark({ r, selected }: { r: NamedArea; selected: boolean }) {
   );
 }
 
-/** The chosen room's dashed outline, screen px (Bjørn 15.11.2026: the old one in metres was too heavy): a hairline,
+/** The chosen room's dashed outline, screen px (docs/arbeidstegning.md, Rom: the old one in metres was too heavy): a hairline,
  *  short dashes, half ink, the same however far one zooms. */
 const ROOM_MARK = { width: 1, dash: 4, gap: 3, opacity: 0.55 };
 

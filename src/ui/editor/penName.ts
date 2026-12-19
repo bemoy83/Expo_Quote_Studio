@@ -1,4 +1,4 @@
-// The head of every quick pill, «I hånden» (Bjørn 14.11.2026): the product the pen in hand draws, named from the product
+// The head of every quick pill, «I hånden» (docs/pille-og-skuff.md, I hånden): the product the pen in hand draws, named from the product
 // list as the calc and the quote name it, and one line under it: its price per unit, or what decides the item (the
 // colour, the motif, the size). Each product says it in its own file (motor 3, ui/editor/products/).
 import type { Motif } from '../../domain/types';

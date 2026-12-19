@@ -1,4 +1,4 @@
-// Velg on a shelf (Bjørn 9.11.2026: tools to move and copy): a drag takes it and the shelves chosen with it (its row)
+// Velg on a shelf (H8: tools to move and copy): a drag takes it and the shelves chosen with it (its row)
 // felt by felt along the wall face under the pointer, also onto another wall or face; with Alt held a copy goes there
 // and the shelves stay. Heights are kept. Where they cannot stand (Byggeregler H4–H6) they stay where they last could.
 // A plain click selects as any click does.

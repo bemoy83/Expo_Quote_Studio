@@ -1,4 +1,4 @@
-// Textile walls on the quote: one product whatever it is mounted on (Bjørn 7.11.2026: the frame is the same, on a
+// Textile walls on the quote: one product whatever it is mounted on (X1: the frame is the same, on a
 // system wall with 520 or on foot plates). The frame (rental) and the textile (sale) are two kinds of line here and one
 // line per frame size on the quote (`quote`), each with its own price: frames by size and mounting, then the textile
 // by size and fill. What is built comes from calc/textile/production.ts.
@@ -17,7 +17,7 @@ import { cutPieces } from './standard';
 import { fabricsOf } from './across';
 import type { PerEnd } from '../../domain/ends';
 
-/** One quote line per frame size: frame and textile of that size, with its own price (Bjørn 7.11.2026). A frame whose
+/** One quote line per frame size: frame and textile of that size, with its own price (X16). A frame whose
  *  two visible faces differ (in a 92LTX corner on foot plates) names both sides under the one line (X16). */
 const quoteOf = (size: Size, lead: boolean) => ({
   key: `tekstil:${size.name}`,
@@ -120,7 +120,7 @@ export function frameUses(p: FrameParts, r: TextileFrameRecipe = RECIPES.textile
 /**
  * Textile frames per piece by size B × H and mounting. The frame is the same either way (its parts,
  * calc/textile/common.ts); on foot plates two frames that meet share a 92LTX (half to each). Priced by the cost engine
- * only: a frame has no m² price (Bjørn 27.11.2026).
+ * only: a frame has no m² price (X9).
  */
 /** A frame's half of each 92LTX it shares with the run on the other side of a corner, m. */
 const postShare = (corners: number, H: number) => ({ id: ITEM.cornerPostM, qty: (corners * postHeight(H)) / 2 / 1000 });
@@ -182,7 +182,7 @@ export function textileWallLines(c: CalcContext): CalcLine[] {
   const add = (size: Size, faces: Face[]) => bySize.set(size.name, { size, faces: [...(bySize.get(size.name)?.faces ?? []), ...faces] });
   for (const p of c.prod.pieces) add(sizeOf([p]), [p]);
   // A fabric carried whole across a T (X23) is its own line, on the quote under the frame that carries it, as a side of
-  // its own (Bjørn 17.12.2026: the frames are split, the fabric is not)
+  // its own (X16: the frames are split, the fabric is not)
   const whole: CalcLine[] = [];
   for (const f of c.prod.free) {
     const own = f.faces.filter((x) => !x.joined && !x.whole);
@@ -211,7 +211,7 @@ const doorQuote = (c: CalcContext, top: number, lead: boolean) => ({
 
 /**
  * Byggeregel X21: textile doors, one line per height. The standard set (up to 2540) has its catalog price; with a
- * taller header it is not standard, and the cost engine prices it from what it is built of (Bjørn 6.12.2026). Both carry
+ * taller header it is not standard, and the cost engine prices it from what it is built of (X21). Both carry
  * the cost of the leaf and header frames, the hinges and the bolts; the jambs are the walls on
  * each side.
  */

@@ -1,4 +1,4 @@
-// The drawing tool of the pens that draw a straight run (Bjørn 14.11.2026: one drawing tool, one thing to learn): Vegg,
+// The drawing tool of the pens that draw a straight run (V1, K10: one drawing tool, one thing to learn): Vegg,
 // Tekstil and Takdrager, as Disker og podier (domain/runDraw.ts, draw.ts); only what is stored differs. The pen shows
 // what a click stores; a press and drag grows the module shown from there. With Shift (or «Fin») the pen shows and draws
 // in its fine step (`runStep`): the grid it shows is the step it draws in; Shift pressed or let go during a drag goes on
@@ -26,8 +26,8 @@ const textileFine = (free: boolean) => {
   return { unit: TEXTILE_UNIT, grid: free ? RUN_UNIT : STANDARD_STEP, step, min: free ? Math.round(current().rules.textile.minLength / TEXTILE_UNIT) : step };
 };
 
-/** How a pen draws with Shift or Fin, the finest step its product is built in (Bjørn 28.11.2026), and the grid it shows
- *  is the step it draws in (Bjørn 29.11.2026): `unit` the unit, m, `grid` where the module it shows lies, m, `step` the
+/** How a pen draws with Shift or Fin, the finest step its product is built in (V9, T8), and the grid it shows
+ *  is the step it draws in (X9): `unit` the unit, m, `grid` where the module it shows lies, m, `step` the
  *  fine step in units, `min` the shortest run, units. 500 for Takdrager (whole and half metres, Byggeregel T8); for
  *  Tekstil textileFine; else 250. */
 export const runStep = (pens: { beamTool: boolean; textileTool?: boolean }, free = false): { unit: number; grid: number; step: number; min: number } =>
@@ -61,7 +61,7 @@ export function runShift(d: RunPress, fine: boolean, free = false, textile = fal
   if (!!d.run.free !== free) d.run = { ...d.run, free };
 }
 
-/** How the textile pen stores the run drawn (Bjørn 29.11.2026, domain/textile/limits.ts). */
+/** How the textile pen stores the run drawn (X9, domain/textile/limits.ts). */
 export const runTextileStep = (d: RunPress) => textileStepOf(d.run.fine, !!d.run.free);
 
 /** What a release at q stores: the run drawn, or for a click the module shown. */

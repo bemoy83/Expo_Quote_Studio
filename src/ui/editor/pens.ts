@@ -1,4 +1,4 @@
-// What each drawing tool remembers behind its Pensel buttons (Bjørn 14.11.2026): the item last in hand per function
+// What each drawing tool remembers behind its Pensel buttons (docs/pille-og-skuff.md, Hurtigvalget etter funksjon): the item last in hand per function
 // (Disker og podier), the opening and its colours (Flex), the colour per floor type (Gulv), the single piece (Møbel),
 // the graphics and the textile height (Fabric) and the graphics (Profilering). One function, so a new pen (heng on
 // Hyller) adds one line here. Pure.

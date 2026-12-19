@@ -60,7 +60,7 @@ describe('position numbers', () => {
       '7 object',
       '8 object',
     ]);
-    // Textile on a wall and on foot plates is one product, but each frame size its own quote line and number (Bjørn 7.11.2026)
+    // Textile on a wall and on foot plates is one product, but each frame size its own quote line and number (X1, X16)
     // Swaps before doors; two plates with the same colour are one article
     const arr = positions(
       find('01-hjorne').v,
@@ -82,7 +82,7 @@ describe('position numbers', () => {
 
   it('a merged textile line on the quote goes by its quote key, one per frame size', () => {
     const sys = DEFAULT_CATALOG.system;
-    // One product, on a wall or on foot plates (Bjørn 7.11.2026); the merged quote line keeps its key
+    // One product, on a wall or on foot plates (X1); the merged quote line keeps its key
     const key = 'tekstil:3970 × 2540 mm';
     expect(lineKey(DEFAULT_CATALOG, { artnr: sys.textile, quote: { key, name: '', lead: true } })).toBe(`quote:${key}`);
     expect(lineKey(DEFAULT_CATALOG, { artnr: `${sys.textile}+${Object.values(sys.textileFill)[0]}`, quote: { key, name: '', lead: true } })).toBe(

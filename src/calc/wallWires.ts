@@ -28,7 +28,7 @@ function wiredModules(mods: readonly BuiltModule[], plated: ReadonlySet<string>,
 }
 
 /** One wire per post where the foot plate rule without takdrager puts a plate (S3, S4, S7), on the wired modules'
- *  posts: every corner and T with another wall counts as a support, raised or not (Bjørn 16.12.2026). */
+ *  posts: every corner and T with another wall counts as a support, raised or not (S9). */
 function wallWires(mods: readonly BuiltModule[], wired: readonly BuiltModule[]): WallSupport[] {
   if (!wired.length) return [];
   const posts = wallPoints(wired);

@@ -1,4 +1,4 @@
-// Shelves (hylle 6311): filling a whole face from the wall drawer's «Hyller og heng» (Bjørn 9.11.2026), «+ Hylle» felt
+// Shelves (hylle 6311): filling a whole face from the wall drawer's «Hyller og heng» (H4, H6), «+ Hylle» felt
 // by felt and row by row, «+ Hyllerad» a row at a time. Nothing gets chosen. Byggeregler H2, H5, H6.
 import type { Rules } from '../../rules/rules';
 import type { FaceSide } from '../faces';
@@ -16,7 +16,7 @@ const rowHeights = (rules: Rules) => {
 };
 
 /**
- * «+ Hylle» for a whole face in the wall drawer (Bjørn 9.11.2026): felt by felt, row by row. The next shelf of the row
+ * «+ Hylle» for a whole face in the wall drawer (H4): felt by felt, row by row. The next shelf of the row
  * being filled (the start height first, then the order of H4, rowHeights), in the felt nearest the middle
  * that has room there (H5). So pressing on fills the wall as «+ Hyllerad» does, one shelf at a time. The id, or why not.
  */
@@ -32,7 +32,7 @@ export function addShelfToFace(v: Variant, rules: Rules, wallId: string, s: Face
 }
 
 /**
- * «+ Hyllerad» for a whole face (Bjørn 9.11.2026): one shelf in every felt that can take one, all at one height. The
+ * «+ Hyllerad» for a whole face (H4): one shelf in every felt that can take one, all at one height. The
  * start height first, then the order of H4 (rowHeights); the first height every such felt has room at
  * (H5), else the one most felts have room at. So pressing on fills the wall row by row. The new shelves, or why not.
  */

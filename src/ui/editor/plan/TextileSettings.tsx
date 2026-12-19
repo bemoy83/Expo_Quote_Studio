@@ -1,6 +1,6 @@
 // The settings of a textile wall in its drawer, one for every textile wall whatever it stands on (Byggeregel X18,
-// Bjørn 28.11.2026): the frame's length and height, and the textile on the face shown. Every textile wall stands on the
-// floor (X14). «Lengde» is the frame as the calc built it (Bjørn 16.12.2026: the frame's size governs all decor); a
+// X18): the frame's length and height, and the textile on the face shown. Every textile wall stands on the
+// floor (X14). «Lengde» is the frame as the calc built it (X16: the frame's size governs all decor); a
 // length typed there is the frame's, the drawn run following by what the build takes off it.
 import { frameLength, resizeTextile, setTextileSize, updateFace } from '../../../domain/textile/edit';
 import { textileHeight } from '../../../domain/textile/inFrame';

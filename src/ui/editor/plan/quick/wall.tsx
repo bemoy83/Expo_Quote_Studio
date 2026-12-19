@@ -1,4 +1,4 @@
-// Vegg by function (Bjørn 14.11.2026): Pensel is Vegg, the opening behind the Dør button and Takdrager; Farge is the
+// Vegg by function (docs/pille-og-skuff.md, Flex): Pensel is Vegg, the opening behind the Dør button and Takdrager; Farge is the
 // colour of the item in hand and its bucket: wall colours for a wall or door leaf, the fabrics for a curtain, none for
 // Takdrager; Tilpasset chooses Dør or Forheng
 // with an opening in hand; then a bakrom to add.

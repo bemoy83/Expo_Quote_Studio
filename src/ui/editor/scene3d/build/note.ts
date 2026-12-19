@@ -1,4 +1,4 @@
-// The note on a textile in 3D (ui/editor/textileNote.ts, Bjørn 8.11.2026): the faint cross and the pill drawn on a see-through
+// The note on a textile in 3D (ui/editor/textileNote.ts): the faint cross and the pill drawn on a see-through
 // sheet over the face, so the frame still reads as bare and no motif seems chosen. One canvas per size and note, shared.
 import * as THREE from 'three';
 import { NOTE_ICON, NOTE_PILL, noteAngle, type TextileNote } from '../../textileNote';

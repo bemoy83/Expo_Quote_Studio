@@ -1,4 +1,4 @@
-// The grips in a drawer's drawing: of a chosen textile wall (Bjørn 29.11.2026: one grip for all, Disker og podier as the
+// The grips in a drawer's drawing: of a chosen textile wall (K14, R8: one grip for all, Disker og podier as the
 // model), the same in the wall drawer (a frame on a wall) and the textile drawer (on foot plates): a height grip on the
 // top, labelled with the height (heightGrips.ts), and a round grip on each end that moves, dragged along. An end grip
 // is the plan's end grip (plan/grips.ts `dragGrip`), so the drawing stops where the plan does (X12, X19). Both follow

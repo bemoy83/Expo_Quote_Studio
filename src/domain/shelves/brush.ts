@@ -1,11 +1,11 @@
-// Shelves (hylle 6311): the shelf brush in the wall drawer's drawing (Bjørn 9.11.2026). The drawing knows the height, so
+// Shelves (hylle 6311): the shelf brush in the wall drawer's drawing (H4, H8). The drawing knows the height, so
 // the brush lays a shelf in the felt and at the height the pointer is at; dragged sideways it lays a row at one height.
 // The height the pointer gives is caught by a shelf beside it (so a row stays one row, H2), else by a quick pick, else it
 // goes to the nearest step (H4). The catch is kept small so a shelf never lands far from where it was clicked. With
-// Shift the brush stacks instead (Bjørn 9.11.2026): more shelves in the felt by the «Hylle til i feltet» rule
+// Shift the brush stacks instead (H4): more shelves in the felt by the «Hylle til i feltet» rule
 // (stackFelt), and the felt's shelves copied to the felts it is dragged over (spreadFelt). The preview and the release
 // both use these functions, so what is shown dimmed is what is stored. A click on a shelf already there takes it off
-// again, as the paint brush takes a colour off a plate (Bjørn 9.11.2026): shelfUnder finds it.
+// again, as the paint brush takes a colour off a plate (H8): shelfUnder finds it.
 // Byggeregler H1, H2, H4, H5, H6 (docs/byggeregler.md).
 import type { Rules } from '../../rules/rules';
 import type { FaceSide } from '../faces';

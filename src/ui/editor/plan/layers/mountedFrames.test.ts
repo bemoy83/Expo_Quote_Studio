@@ -21,7 +21,7 @@ const O = 0.1;
 const drawn = (v: ReturnType<typeof createVariant>) => drawnFrames(asBuilt(v, RULES), calc(asBuilt(v, RULES), STANDARD), O);
 
 describe('frames on walls in the plan', () => {
-  it('an inner corner of frames on the back and left wall: a 194, drawn where the strokes meet (Bjørn 13.12.2026)', () => {
+  it('an inner corner of frames on the back and left wall: a 194, drawn where the strokes meet (X23)', () => {
     const v = asBuilt(withOnWall(createVariant('A', CORNER), [frame('t1', 'side-back', 0, 4), frame('t2', 'side-left', 0, 3)]), RULES);
     const fs = drawnFrames(v, calc(v, STANDARD), O);
     const back = fs.find((f) => f.t.id === 't1')!;
@@ -73,7 +73,7 @@ describe('frames on walls in the plan', () => {
     expect(f.joined.length).toBeGreaterThan(0);
   });
 
-  it('a bakrom against frames on both walls: the side wall’s T and the door split the frames, each on ONE post (Bjørn 15.12.2026)', () => {
+  it('a bakrom against frames on both walls: the side wall’s T and the door split the frames, each on ONE post (M7)', () => {
     let v = withOnWall(createVariant('A', CORNER), [frame('b', 'side-back', 0, 4), frame('l', 'side-left', 0, 3)]);
     const r = addFreeTextile(v, RULES, [0, 1], [1, 1]);
     if ('error' in r) throw new Error(r.error.kode);
@@ -82,7 +82,7 @@ describe('frames on walls in the plan', () => {
     if ('error' in d) throw new Error(d.error.kode);
     const out = settle(d.v, () => 0);
     const fs = drawn(out);
-    // The door's lower jamb in the corner with the side wall's end: a 194 they share (Bjørn 15.12.2026)
+    // The door's lower jamb in the corner with the side wall's end: a 194 they share (M7)
     expect(postRuns(out).map((x) => x.p)).toContainEqual([1, 1.04]);
     const at = (x: number, y: number) =>
       fs.flatMap((f) => [...(f.c.lo ? [f.a] : []), ...(f.c.hi ? [f.b] : [])]).filter((p) => Math.abs(p[0] - x) < 0.02 && Math.abs(p[1] - y) < 0.02);

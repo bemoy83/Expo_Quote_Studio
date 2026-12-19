@@ -2,7 +2,7 @@
 // post, or at a point of the stand's 500 grid where Fin ends it (X9), stands half the side deduction and the air in
 // from there (X2); an end that does not (gross past a free wall end, a cut end, Fri) stands where it is drawn. The sketch stores the frame with the app's default inset
 // (`MOUNT_INSET`, the span it fills is the stored frame and that much), so a changed side or air on Kostgrunnlag ›
-// Regler moves every end at a post and nothing else (Bjørn 29.11.2026: the rules never say two things). The calc
+// Regler moves every end at a post and nothing else (X9: the rules never say two things). The calc
 // reads the stand through this, so the plan, 3D, the picking list and the quote see the same frame. Pure.
 import { frameInset } from '../../foga/recipes';
 import type { Rules } from '../../rules/rules';

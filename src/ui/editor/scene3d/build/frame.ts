@@ -45,7 +45,7 @@ export function buildFrame(c: BuildContext) {
     const pts = [at(out[0], top + 1.5), at(f.at, top), at(out[1], top + 1.5)];
     add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: WIRE })), { layer: 'walls' });
   }
-  // Lav vegg (Bjørn 7.12.2026): a post only lower walls stand on is as short as theirs
+  // Lav vegg (V23): a post only lower walls stand on is as short as theirs
   for (const p of res.posts) {
     const onWall = wallPts.has(pointKey(p));
     const layer = onWall ? 'walls' : 'beams';
@@ -152,12 +152,12 @@ export function buildFrame(c: BuildContext) {
   }
 }
 
-/** Adjustable foot under a wall or beam post (Bjørn 6.11.2026, photo): M10 × 65 screw, a black rubber pad Ø 40
+/** Adjustable foot under a wall or beam post (V3, from a photo): M10 × 65 screw, a black rubber pad Ø 40
  *  tapering to Ø 28 and 6 mm high, and a hex 17 mm across flats on top of it, m. */
 const FOOT = { pad: 0.006, padBottom: 0.02, padTop: 0.014, hex: 0.006, hexRadius: 0.0098, screwRadius: 0.005 };
 const FOOT_PAD = '#1f2023';
 const SCREW = '#d4d7db';
-/** Post mount 795 (Bjørn 6.11.2026, photo): a square bar that fits the 17 × 17 centre tube of post 94, m. */
+/** Post mount 795 (S2, from a photo): a square bar that fits the 17 × 17 centre tube of post 94, m. */
 const PIN = 0.016;
 
 /** Pad and hex as one piece (one rubber), standing on y = 0. */

@@ -158,7 +158,7 @@ describe('01 rails in a corner (Byggeregel H12)', () => {
     ]);
   });
 
-  it('at most three rails in a corner, however the shelves are mixed (Bjørn 25.11.2026: fewest to pick)', () => {
+  it('at most three rails in a corner, however the shelves are mixed (H12: fewest to pick)', () => {
     for (const [a, b] of [
       [[1.3], [1.3]],
       [[1.3, 0.5], [1.3]],

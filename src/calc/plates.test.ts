@@ -4,7 +4,7 @@ import { plateUses } from './plates';
 
 const cost = (id: string) => DEFAULT_PRICING.items.get(id)!.cost;
 
-describe('a plate is priced by its size (Bjørn 8.12.2026)', () => {
+describe('a plate is priced by its size (V5)', () => {
   it('a size of the range is its own item, either way round, for wall, counter and fence alike', () => {
     expect(plateUses(976, 476)).toEqual([{ id: ITEM.plate(476, 976), qty: 1 }]);
     expect(plateUses(726, 976, 2)).toEqual([{ id: ITEM.plate(726, 976), qty: 2 }]);

@@ -15,7 +15,7 @@ describe('the brush, the same in the wall and the counter drawer', () => {
   });
 });
 
-// The one stroke rule of the paint bucket and the brush (felles plateregel, Bjørn 18.11.2026): the wall and the counter
+// The one stroke rule of the paint bucket and the brush (felles plateregel, V15): the wall and the counter
 // drawer only say what their plate is (StrokePlate).
 const v = createVariant('A', { width: 4, depth: 3, type: 'row' });
 const mark = (what: string) => (x: Variant) => ({ ...x, name: what }) as unknown as Variant;

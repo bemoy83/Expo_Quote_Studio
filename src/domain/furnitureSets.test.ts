@@ -11,7 +11,7 @@ const mingle = DEFAULT_CATALOG.products.find((p) => p.id === 'sett-mingle')!;
 const stand = () => createVariant('A', { width: 6, depth: 4, type: 'island' });
 const placed = (v = stand()) => placeSet(v, ctx, mingle.set!, 3, 2)!;
 
-describe('furniture sets (Bjørn 14.11.2026)', () => {
+describe('furniture sets (docs/pille-og-skuff.md, Møbel)', () => {
   it('a set is placed as its pieces sharing one set id, priced as their sum', () => {
     const v = placed();
     expect(v.objects.map((o) => o.product)).toEqual(['5276', '5186', '5186']);
@@ -73,7 +73,7 @@ describe('furniture sets (Bjørn 14.11.2026)', () => {
   });
 });
 
-describe('Møtesett (Bjørn 14.11.2026)', () => {
+describe('Møtesett', () => {
   it('is table 5221 with 4 conference chairs, chairs tucked without conflict, priced as their sum', () => {
     const mote = DEFAULT_CATALOG.products.find((p) => p.id === 'sett-mote')!;
     const v = placeSet(stand(), ctx, mote.set!, 3, 2)!;

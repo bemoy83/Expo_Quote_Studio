@@ -38,7 +38,7 @@ const state = (v: Variant, r = current().rules): PlanState => ({
   mods: builtModules(v),
   bad: conflicts(v, current().place),
 });
-/** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
+/** Air 10, the rules before air 20 (X9): a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
 const AIR10 = { ...current().rules, textile: { ...current().rules.textile, inFrame: { ...current().rules.textile.inFrame, air: 10 } } };
 const ctx: LayerCtx = { gone: () => false, hatch: 'none', sc: { u: 0.01, lw: 1, detail: 'full' }, uid: 't' };
 const opts = { selection: {}, dim: () => 1, tool: 'select' as const, off: () => false };
@@ -132,7 +132,7 @@ describe('what the preview dims', () => {
   });
 
   it('a new run 1 m from another dims neither that run nor the textile on the stand wall behind it', () => {
-    // Bjørn 15.12.2026: a room's side from the stand wall, and a new run drawn 1 m past its end
+    // A room's side from the stand wall, and a new run drawn 1 m past its end
     const v = stroke(dressed(), [0, 1], [1, 1]);
     const next = stroke(v, [2, 1], [2, 2]);
     const c = changed(v, next);
@@ -142,7 +142,7 @@ describe('what the preview dims', () => {
   });
 
   it('a run drawn on from the end of another dims the run it shortens, not the stand wall textile beside it', () => {
-    // Bjørn 15.12.2026, his back room without its door: with the door, the door drops out of the calc here (a fault of
+    // A back room without its door: with the door, the door drops out of the calc here (a fault of
     // its own), and the frames at its jambs and the room's corner then truly end elsewhere, so they are dimmed as they
     // will be
     const v = stroke(dressed(), [0, 1], [1, 1]);

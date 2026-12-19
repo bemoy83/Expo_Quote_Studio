@@ -1,4 +1,4 @@
-// Motor 3 (Bjørn 7.12.2026, «Færrest mulig filer per produkt»): what the drawing surface needs to know about a product
+// Motor 3 («Færrest mulig filer per produkt», docs/kodekart.md): what the drawing surface needs to know about a product
 // drawn with a pen, in one file per pen (this folder). The lists that told products apart with a branch each (the dock
 // tool, the pen's name, the hint, which grips the pen shows) read this instead. A new pen: one file here and one line in
 // index.ts.

@@ -72,7 +72,7 @@ describe('plan dimensions', () => {
   });
 });
 
-describe('dimensions with shelves (Bjørn 9.11.2026)', () => {
+describe('dimensions with shelves (H8)', () => {
   it('a chosen shelf row gets its own chain beyond the boards; the wall its chain only when chosen itself', () => {
     const v0 = paintWalls(createVariant('A', { width: 6, depth: 3, type: 'row' }), [1, 2], [5, 2]);
     const inner = v0.walls.find((w) => w.from[1] === 2 && w.to[1] === 2)!;
@@ -96,7 +96,7 @@ describe('a chosen counter is measured (K7)', () => {
   });
 });
 
-describe('a textile frame measured as the calc built it (Bjørn 16.12.2026)', () => {
+describe('a textile frame measured as the calc built it (X16)', () => {
   // A Bakrom in the back left corner: frames on the back and left stand walls, a free run from the left one at 1 m (a T)
   function bakrom(): Variant {
     let v = createVariant('A', { width: 6, depth: 3, type: 'row' });
@@ -130,7 +130,7 @@ describe('a textile frame measured as the calc built it (Bjørn 16.12.2026)', ()
     const p = res.production.pieces.find((x) => x.textileId === t.id)!;
     expect(p.W).toBe(920);
     const ts = planDims(v, res, { wallId: left.id, textileId: t.id }, false).inner!.ts;
-    // Only the frame, 920, as the decor follows it (Bjørn 16.12.2026): not 945 drawn, nothing to the wall's ends
+    // Only the frame, 920, as the decor follows it (X16): not 945 drawn, nothing to the wall's ends
     expect(ts).toEqual([0.06, 0.98]);
     expect(frameSize(res.production, t.id)).toBe(920);
   });

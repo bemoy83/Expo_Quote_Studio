@@ -15,7 +15,7 @@ describe('InFrame frame piece', () => {
     expect(p.area).toBeCloseTo(1.0 * 2.58);
   });
   it('braces when the width passes the max brace distance', () => {
-    // Spread by the foot plate rule, at most 3 m between uprights, the frame sides count (Bjørn 28.11.2026: «hver 2 m» is
+    // Spread by the foot plate rule, at most 3 m between uprights, the frame sides count (X8: «hver 2 m» is
     // an old rule)
     expect(framePiece(2000, S).braces).toBeNull();
     expect(framePiece(3000, S).braces).toBeNull();
@@ -51,7 +51,7 @@ describe('InFrame frame piece', () => {
   });
 });
 
-describe('butt ends (Bjørn 8.11.2026, splices mitred 27.11.2026)', () => {
+describe('butt ends, splices mitred (X7, X9)', () => {
   it('mitred frame corners and splices, butt only at a 92LTX', () => {
     expect(buttEnds([3970])).toEqual([]);
     // Byggeregel X9: a splice is mitred, so a standard length can be used in a spliced rail

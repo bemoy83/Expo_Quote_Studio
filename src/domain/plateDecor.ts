@@ -1,4 +1,4 @@
-// The decor register (felles plateregel, trinn B1, Bjørn 18.11.2026): the colour a single plate has of its own, kept by
+// The decor register (felles plateregel, trinn B1, V17): the colour a single plate has of its own, kept by
 // the plate's owner address. A wall's plate is `wallId@a-b`, mm from the wall's start (a part of a module another wall
 // split, V10, by its own stretch); a door leaf is `openingId/leaf`. A door's header is its module's plate. A wall has
 // one colour (Wall.plate, Room.plate, else the variant's defaultPlate); a plate here is over it. A raised plate's upper

@@ -58,7 +58,7 @@ const mmList = (cuts: Map<number, number>) =>
     .join(' · ') + ' mm';
 
 /** 43TX cut lengths. Every end is mitred except at a rail splice and where a rail meets a 92LTX corner post: there it
- *  is cut straight, so those pieces are named apart (Bjørn 8.11.2026): «… mm · 2 × 2463 og 2 × 1463 har én butt ende,
+ *  is cut straight, so those pieces are named apart (X7): «… mm · 2 × 2463 og 2 × 1463 har én butt ende,
  *  resten gjæret». */
 function cutDetail(cuts: Map<number, number>, butt: Map<string, number>): string {
   if (!butt.size) return mmList(cuts);
@@ -111,7 +111,7 @@ function kit(r: Recipes, z: BomSizes) {
   const rail = between(z.cc);
   /** Every plate goes through here, a wall's, a header's and a counter's (plates.ts): by colour and cut size, in its group. */
   const putPlate = (p: PlateSpec) => {
-    // A plate outside the range is ordered to size (domain/plateRange.ts, Bjørn 8.12.2026), a counter's as a wall's
+    // A plate outside the range is ordered to size (domain/plateRange.ts, V5), a counter's as a wall's
     const stock = inRange(p.w, p.h) ? '' : ' · utenfor sortimentet';
     if (p.group === 'counter') {
       const k = `${p.ral}|${p.w}×${p.h}`;
@@ -167,7 +167,7 @@ function postLines(s: FogaStructure, k: Kit): void {
     },
     s.posts - bare,
   );
-  // Lav vegg: a shorter post of the same stock lengths, with its foot (Bjørn 7.12.2026)
+  // Lav vegg: a shorter post of the same stock lengths, with its foot (V23)
   for (const { len, qty, bare: onPlate = 0 } of s.lowPosts ?? []) {
     put(
       BOM_GROUP.posts,
@@ -399,7 +399,7 @@ function beamLines(s: FogaStructure, k: Kit): void {
 /** Textile frames: 43TX cuts, 92LTX corner posts, 194 posts, braces and loose parts. */
 function textileLines(s: FogaStructure, k: Kit): void {
   const { put, part, unit, r } = k;
-  // Tekstilvegger, one frame on a wall or on foot plates (Bjørn 7.11.2026), each counted once in its parts
+  // Tekstilvegger, one frame on a wall or on foot plates (X1), each counted once in its parts
   // (calc/textile/common.ts): 43TX per cut length in one line, a 92LTX post per corner, the upright braces in 90 with
   // a 600 in each end, stored pre-assembled (the brace line names the frames it belongs to), and the loose parts:
   // 617, the splice connectors (609, 604), 520 on a wall and the foot plates
@@ -434,7 +434,7 @@ function textileLines(s: FogaStructure, k: Kit): void {
     put(BOM_GROUP.textile, p.code, { artnr: p.artnr, name: `${p.code} · ${p.name}`, detail, preassembled: false, lm }, qty);
   }
   if (s.textilePosts?.length) {
-    // Byggeregel X23: picked whole, as tall as the textile, no foot (Bjørn 6.12.2026)
+    // Byggeregel X23: picked whole, as tall as the textile, no foot
     const p = fogaPart(tf.feet.post);
     const qty = s.textilePosts.reduce((a, x) => a + x.qty, 0);
     const detail = s.textilePosts.map((x) => `${x.qty} × ${x.H} mm`).join(', ');

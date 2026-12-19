@@ -4,7 +4,7 @@ import { openingLabel, openingPen, penColour, wallPicksOf, withColour, withOpeni
 
 const products = DEFAULT_CATALOG.products;
 
-describe('the wall pen by function (Bjørn 14.11.2026)', () => {
+describe('the wall pen by function (docs/pille-og-skuff.md, Flex)', () => {
   it("Dør puts the opening last in hand in hand, at the start the catalog's first, with its leaf colour", () => {
     expect(openingPen({}, products)).toEqual({ kind: 'opening', product: DOOR });
     const curtain = withOpening({ kind: 'opening', product: DOOR, ral: '3020', fabric: 'bla' }, CURTAIN);

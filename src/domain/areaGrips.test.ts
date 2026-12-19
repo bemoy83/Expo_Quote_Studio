@@ -1,4 +1,4 @@
-// The shared room grips on an outline (Byggeregel R8; Bjørn 11.12.2026: one grip engine for every profile).
+// The shared room grips on an outline (Byggeregel R8: one grip engine for every profile).
 import { describe, expect, it } from 'vitest';
 import { areaGone, areaGrips, gripArea, insideOf } from './areaGrips';
 import type { Point } from './types';

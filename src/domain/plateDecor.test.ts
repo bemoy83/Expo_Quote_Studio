@@ -79,7 +79,7 @@ describe('colour per plate', () => {
   });
 });
 
-describe('V17: decor carried to where the plates went (trinn B1, Bjørn 18.11.2026)', () => {
+describe('V17: decor carried to where the plates went (trinn B1)', () => {
   const island = () => createVariant('A', { width: 6, depth: 4, type: 'island' });
   const row = () => paintWalls(island(), [1, 2], [5, 2]);
   const wallAt = (v: Variant) => v.walls.find((w) => w.from[1] === 2)!;

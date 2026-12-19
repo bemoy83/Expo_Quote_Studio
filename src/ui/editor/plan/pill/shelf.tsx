@@ -13,7 +13,7 @@ import type { Content, PillActions, SecondFace } from './parts';
 export function shelfPill(p: PillActions, c: Extract<Chosen, { kind: 'shelf' }>, heights: SecondFace, remove: () => void): Content {
   const { v, selection: sel, onSelect } = p;
   const { shelf: H, wall: w, side: s } = c;
-  // The row moves as one; «Bare denne» takes the one shelf out of it (Bjørn 9.11.2026)
+  // The row moves as one; «Bare denne» takes the one shelf out of it (H8)
   const a = shelfActions(v, sel, H, p.onEdit, p.onToast, (shelfId, shelfOnly) => onSelect({ wallId: w.id, side: s, shelfId, shelfOnly }));
   const { n, row, what } = a;
   const go = a.move;

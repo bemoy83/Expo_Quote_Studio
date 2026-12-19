@@ -1,4 +1,4 @@
-// The paint bucket and the brush, shared by every drawer that colours plates (Bjørn 18.11.2026: the wall drawer is the
+// The paint bucket and the brush, shared by every drawer that colours plates (V15, docs/pille-og-skuff.md, Skuffen: the wall drawer is the
 // template, the counter drawer works the same): the tool out and what it lays on, the rule of the brush, the bucket's
 // toast, the one stroke rule (`strokeAt`, Byggeregel V15) and press-and-sweep in the drawing. The colour and print
 // rules on each kind of plate are domain/paint.ts's, print.ts's and podiumDecor.ts's.
@@ -34,7 +34,7 @@ function applyFill(v: Variant, r: Painted, onEdit: (fn: (v: Variant) => Variant)
 type Edit = (v: Variant) => Variant;
 
 /**
- * The plate a stroke lands on, as each drawer knows it (felles plateregel, Bjørn 18.11.2026): what the one stroke rule
+ * The plate a stroke lands on, as each drawer knows it (felles plateregel, V15): what the one stroke rule
  * in `strokeAt` needs, so the wall and the counter drawer colour and print the same way.
  */
 export interface StrokePlate {
@@ -163,7 +163,7 @@ export function useSweep() {
   });
 }
 
-/** The one name of «Fjern farge og print» (Bjørn 19.11.2026): back to the colour of what it is part of; decals stay. */
+/** The one name of «Fjern farge og print» (V15): back to the colour of what it is part of; decals stay. */
 export const CLEAR_LABEL = 'Fjern farge og print (dekaler blir)';
 /** ColourSection's `clear` for the surface `at`. */
 export const clearOf = (v: Variant, at: ClearAt, onEdit: (fn: (v: Variant) => Variant) => void) => ({

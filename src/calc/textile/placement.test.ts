@@ -28,7 +28,7 @@ describe('rammer i et innvendig hjørne (X10)', () => {
   it('the frame on the shorter wall moves away from the corner until it stands against the other frame (40 mm today); the longer wall keeps its frame', () => {
     const v = variant(CORNER, { textiles: [frame('t1', 'side-back', 0, 2), frame('t2', 'side-left', 0, 1)] });
     expect(shifts(v)).toEqual({ t1: 0, t2: 40 });
-    // The back frame stands 20–60 mm out from its wall; the moved one starts at 60, touching, not overlapping (Bjørn 21.11.2026)
+    // The back frame stands 20–60 mm out from its wall; the moved one starts at 60, touching, not overlapping (X10)
     const [a, b] = placeFrames(v, RULES).map((f) => f.box);
     expect([a.y1, b.y0].map((x) => Math.round(x * 1000))).toEqual([60, 60]);
     expect(overlaps(a, b)).toBe(false);

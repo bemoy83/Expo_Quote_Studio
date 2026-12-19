@@ -1,4 +1,4 @@
-// Byggeregel X24 «Løs opp» (Bjørn 10.12.2026: as a counter's coupling let go, two things that move on their own): the
+// Byggeregel X24 «Løs opp» (as a counter's coupling let go, two things that move on their own): the
 // frame that yields at a corner or a T is moved off, its drawn length kept, as far as it would otherwise stand in from
 // its end (calc/textile/ends.ts reads the loose end: against the other's face, or clear of its foot plate). It then
 // meets nothing, so it moves on its own. Where something around stops it moving (a wall, another run, the stand's
@@ -64,7 +64,7 @@ export function loosenCorner(v: Variant, rules: Rules, c: Pick<FreeCorner, 'at' 
 export const frameCouplings = (v: Variant, id: string): FreeCorner[] => freeCorners(v).filter((c) => !c.loose && c.canLoose && c.ends.some((x) => x.id === id));
 
 /**
- * Byggeregel M5, X24 «Løsne» on a free-standing frame (Bjørn 10.12.2026: one function, two ways in): every coupling of
+ * Byggeregel M5, X24 «Løsne» on a free-standing frame (one function, two ways in): every coupling of
  * the frame let go at once, as «Løs opp» lets one go, the frame itself yielding at each (in a T it meets in the middle
  * of a wall; where it runs through a T, the branch yields). It then stands on its own, free to be moved.
  */

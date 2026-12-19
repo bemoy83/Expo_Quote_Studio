@@ -8,7 +8,7 @@ import { elevationItems, frame, leaders, MIN_VIEW, lysmal, row, shelfChains, tex
 import { elevationHeading } from './face';
 
 describe('wall drawing dimensions', () => {
-  it("the drawers' one zoom rule: the height fills the drawing, the floor stays put, zoomed in and out alike (Bjørn 5.12.2026)", () => {
+  it("the drawers' one zoom rule: the height fills the drawing, the floor stays put, zoomed in and out alike (docs/pille-og-skuff.md, Slik er det i dag)", () => {
     const size = { w: 900, h: 400 };
     const floorPx = (f: ReturnType<typeof frame>, H: number) => (H - f.y0) / f.u;
     const at = frame(size, 2, 2.54, []);

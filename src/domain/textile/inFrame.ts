@@ -119,7 +119,7 @@ function spansOn(v: Variant, rules: Rules, wallId: string, s: FaceSide, others: 
   for (const t of junctions(v, w, s)) spans = cut(spans, t);
   for (const t of others) spans = subtract(spans, [t.from, t.from + t.width]);
   // A door's own 194 standing with its face against this face (X23): a frame ends at its side, its length read from the
-  // free span (Bjørn 8.12.2026: never into another frame or post)
+  // free span (X10: never into another frame or post)
   for (const t of postsAgainst(v, rules, w, s)) {
     const h = cornerJamb();
     spans = subtract(spans, [t - h + MOUNT_INSET, t + h - MOUNT_INSET]);

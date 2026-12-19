@@ -1,6 +1,6 @@
-// Profilering by product (Bjørn 14.11.2026): Pensel is Print and Dekal, each its own pen, named from the product list;
+// Profilering by product (docs/pille-og-skuff.md, Profilering): Pensel is Print and Dekal, each its own pen, named from the product list;
 // Farge is the graphics they share: the newest motifs and upload, on the pen in hand. Tekstil has its own tool, Fabric
-// (quick/fabric.tsx, Bjørn 6.12.2026).
+// (quick/fabric.tsx, docs/pille-og-skuff.md, Fabric).
 import { Image, Sticker } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { shortName } from '../../../../catalog/lookup';

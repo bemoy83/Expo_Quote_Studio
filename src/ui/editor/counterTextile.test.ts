@@ -66,7 +66,7 @@ describe('frames on a counter stay when something else is edited (K24)', () => {
     }
   });
 
-  it('moving a free-standing textile wall that stands against the counter (Bjørn 5.12.2026)', () => {
+  it('moving a free-standing textile wall that stands against the counter (K24)', () => {
     const v0 = withFrames();
     const r = addFreeTextile(v0, RULES, [1, 3.5], [3, 3.5]);
     if ('error' in r) throw new Error(r.error.kode);

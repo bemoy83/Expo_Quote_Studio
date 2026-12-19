@@ -20,7 +20,7 @@ describe('what each tool remembers behind its Pensel buttons', () => {
   it('the graphics on Profilering', () => {
     expect(rememberPick({}, { kind: 'motif', motif: 'm1', pen: 'print' }, products)).toEqual({ profile: { motif: 'm1' } });
   });
-  it('the graphics and the height on Fabric (X14, X18), apart from Profilering (Bjørn 6.12.2026)', () => {
+  it('the graphics and the height on Fabric (X14, X18), apart from Profilering (docs/pille-og-skuff.md, Fabric)', () => {
     expect(rememberPick({ profile: { motif: 'm1' } }, { kind: 'textile' }, products)).toEqual({ profile: { motif: 'm1' }, fabric: {} });
     const tall = rememberPick({}, { kind: 'textile', motif: 'm1', height: 3.54 }, products);
     expect(tall).toEqual({ fabric: { motif: 'm1', height: '3.54' } });

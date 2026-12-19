@@ -1,8 +1,8 @@
-// The grips of what is chosen, in the 3D view (Bjørn 15.11.2026: grips in 3D too): the same grips as in the plan
+// The grips of what is chosen, in the 3D view (docs/pille-og-skuff.md, Pillen: grips in 3D too): the same grips as in the plan
 // (plan/grips.ts), drawn on top of the scene at the height of what they move, the same size on screen whatever the
 // distance. A press near one drags it on a level plane at its height; what a drag stores is what the plan's grip stores
 // (dragGrip), shown live and kept or undone on release. Over them the height grip of what is chosen (plan/heightGrips.ts,
-// Bjørn 29.11.2026), on the middle of its top, dragged up and down on an upright plane; while it is dragged the height
+// V19, K18), on the middle of its top, dragged up and down on an upright plane; while it is dragged the height
 // stands beside it.
 import { openingsOf } from '../../../domain/doorList';
 import { headerBottom, RECIPES } from '../../../foga/recipes';
@@ -48,7 +48,7 @@ function gripHeight(v: Variant, built: Built, on: GripOn): number {
       return built.roomTop.get(on.id) ?? H;
     case 'door': {
       // A textile door's at the top of its opening, under the header: its height grip stands on the door's top, and
-      // at the standard height (2540) the two would be one spot and the press would move the door (Bjørn 16.12.2026)
+      // at the standard height (2540) the two would be one spot and the press would move the door (X21)
       if (on.door === 'textile') return headerBottom(RECIPES.textileDoor) / 1000;
       const o = openingsOf(v).find((x) => x.id === on.id);
       return (o && built.wallTop.get(o.wallId)) ?? H;

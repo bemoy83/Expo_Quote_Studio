@@ -34,7 +34,7 @@ export function buildShelves(c: BuildContext) {
   const { thickness: t, depth } = current().rules.shelf.board;
   const out = r.bracket / 1000;
   const face = current().rules.wall.post / 2;
-  // The board's inner edge on the rails' face, into the posts' inner corner (Bjørn 8.11.2026)
+  // The board's inner edge on the rails' face, into the posts' inner corner (H3)
   const inner = current().rules.wall.profile.thickness / 2;
   // The chosen shelf glows with its row, or alone with shelfOnly
   const chosen = new Set(chosenShelves(v, sel));
@@ -52,7 +52,7 @@ export function buildShelves(c: BuildContext) {
     // A narrow corner board keeps its front edge where every board has it (H12)
     const mid = inner + depth - span.depth / 2;
     along(a, b, len, t, span.depth, f.y - t, mat('objects', BOARD, { roughness: 0.55, ...chosenLook(on) }), tag, s * mid);
-    // An unseen grip around the thin board, so a finger or the mouse finds it (Bjørn 9.11.2026): GRIP tall, still clear
+    // An unseen grip around the thin board, so a finger or the mouse finds it (H8): GRIP tall, still clear
     // of the shelf above or below (H5 keeps 100 mm between them)
     const grip = along(a, b, len, GRIP, span.depth, f.y - t / 2 - GRIP / 2, mat('objects', BOARD), tag, s * mid);
     grip.geometry.name = 'shelf-grip';
@@ -70,7 +70,7 @@ export function buildShelves(c: BuildContext) {
     mesh.rotation.y = Math.atan2(-b.n[1], b.n[0]);
     // Local −z lies along (n.y, −n.x): turn the 91F over when its flange would face away from the board
     const flangeWay: Point = [b.n[1], -b.n[0]];
-    // The flange in under the board (Bjørn 8.11.2026). The outline's flange lies on local +z, so the test is turned
+    // The flange in under the board (H3). The outline's flange lies on local +z, so the test is turned
     const board: Point = [b.dir[0] * b.dirs[0], b.dir[1] * b.dirs[0]];
     const want: Point = [-board[0], -board[1]];
     const toward = flangeWay[0] * want[0] + flangeWay[1] * want[1] > 0 ? 1 : -1;

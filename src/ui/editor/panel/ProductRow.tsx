@@ -128,7 +128,7 @@ export function ObjectThumb({ product, color }: { product: Product; color?: stri
   );
 }
 
-/** A furniture set from above: each piece's footprint where it stands in the set (Bjørn 14.11.2026). */
+/** A furniture set from above: each piece's footprint where it stands in the set (docs/pille-og-skuff.md, Møbel). */
 function SetThumb({ product }: { product: Product }) {
   const { idx } = useGrunnlag();
   const pieces = (product.set ?? []).flatMap((x) => {

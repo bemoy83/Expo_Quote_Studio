@@ -1,6 +1,6 @@
 // Byggeregler X7, X23, X24: the points where textile walls are coupled, for the plan's corner pill: corners, T's and
 // crosses, free-standing or on system walls. The engine chooses what stands there (a 92LTX or a 194, posts.ts); the
-// pill only says what it is and why, and offers one switch for every coupling: «Løs opp» (Bjørn 9.12.2026), where one
+// pill only says what it is and why, and offers one switch for every coupling: «Løs opp» (X24), where one
 // frame then stands against the other's face, and «Koble» to couple it again. Nothing is stored about a corner but the
 // loose ends (`Textile.loose`). Pure.
 import { dirOf, dot, r3 } from '../geom';
@@ -23,7 +23,7 @@ export interface FreeCorner {
   forced?: PostReason;
   /** Chosen loose (X24): nothing couples there. */
   loose?: boolean;
-  /** The switch may loosen or couple it: not where a door's jamb is (Bjørn 9.12.2026: built, not offered yet). */
+  /** The switch may loosen or couple it: not where a door's jamb is (X24: built, not offered yet). */
   canLoose: boolean;
 }
 
@@ -85,7 +85,7 @@ export function freeCorners(v: Variant): FreeCorner[] {
 }
 
 /**
- * Byggeregel X24 «Løs opp» / «Koble» (Bjørn 9.12.2026): the coupling at corner c let go, or made again. Let go, the ends
+ * Byggeregel X24 «Løs opp» / «Koble»: the coupling at corner c let go, or made again. Let go, the ends
  * there are loose: in a corner the shorter frame stands against the other's face (on walls placeFrames moves it, X10);
  * in a T the wall running through is one again (two free-standing runs in line, or the two pieces of a frame on a wall)
  * and the branch stands against it. Coupled again, the loose ends are cleared and a T split on its 194 again (a frame on

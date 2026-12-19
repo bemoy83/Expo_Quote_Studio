@@ -1,4 +1,4 @@
-// The profile library (Bjørn 8.12.2026): the channels read off each measured outline, checked against what Bjørn
+// The profile library (docs/foga-system.md): the channels read off each measured outline, checked against what Bjørn
 // confirmed in «Plan: Foga-bibliotek og robust motor» (Kanaler per profil).
 import { describe, expect, it } from 'vitest';
 import { channelCount, channelsOf, flangeTop, OUTLINES, plateInto, profileSize, type ProfileName } from './profiles';

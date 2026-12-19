@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inRange, PLATE_RANGE } from './plateRange';
 
-describe('the plate range is read from the products (Bjørn 8.12.2026)', () => {
+describe('the plate range is read from the products (V5)', () => {
   it('every width a module takes, cc 250–1000 (light opening + 16), with every height a wall felt has', () => {
     for (const w of [226, 476, 726, 976]) for (const h of [2440, 476, 976, 1476, 1976, 406]) expect([w, h, inRange(w, h)]).toEqual([w, h, true]);
   });

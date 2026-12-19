@@ -61,7 +61,7 @@ export function wallMeta(
     return [`Felt ${S.module + 1}`, `${mm(width / 1000)} × ${mm(depth / 1000)} mm`, n > 1 ? `${n} hyller i feltet` : ''].filter(Boolean).join(' · ');
   }
   if (T && piece) {
-    // The frame as built (Bjørn 8.11.2026): its size, the print file, the braces and the rail splice
+    // The frame as built (X16): its size, the print file, the braces and the rail splice
     const k = (n: number) => mm(n / 1000);
     return [
       `ramme ${k(piece.W)} × ${k(piece.H)} mm`,
@@ -93,7 +93,7 @@ export function wallMeta(
 const TAIL = 'dra tekstilvegg eller motiv til veggen, klikk det for å endre';
 
 /** The help line: what a click or drag in the drawing does now. */
-/** The hint line while the shelf brush is out (Bjørn 9.11.2026). */
+/** The hint line while the shelf brush is out (H8). */
 export const BRUSH_HINT =
   'Klikk der hyllen skal stå · dra sideveis for rad, opp og ned for høyde · Shift: klikk gir en hylle til i feltet, dra opp for flere, sideveis for samme fordeling i flere felt · Esc legger bort pensla';
 
@@ -146,7 +146,7 @@ export function wallHint(x: {
 
 /**
  * Why the panel cannot do what it shows, or what a choice there means, for the front of the hint line: never a line in
- * the settings column, so the column stands still (Bjørn 17.11.2026, as in the counter drawer). `felt`: the chosen felt
+ * the settings column, so the column stands still (docs/pille-og-skuff.md, Skuffen, as in the counter drawer). `felt`: the chosen felt
  * and its page; `shelves`: how many shelves are chosen with S.
  */
 export function wallWhy(

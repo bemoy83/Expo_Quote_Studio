@@ -1,4 +1,4 @@
-// Gulv by function (Bjørn 14.11.2026): Pensel is one button per floor type with its kortnavn and the colour last in hand
+// Gulv by function (docs/pille-og-skuff.md, Gulv): Pensel is one button per floor type with its kortnavn and the colour last in hand
 // behind it; Farge its colours and the bucket; Tilpasset the tile size, none for engangsteppe (one brush, the engine
 // lays the lanes).
 import { mainGroupOf } from '../../../../catalog/groups';

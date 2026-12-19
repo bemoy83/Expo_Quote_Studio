@@ -1,8 +1,8 @@
 // Frittstående tekstilvegg: where a free-standing 43TX frame may stand in the plan, and the edits that place it.
-// A run is straight and axis-aligned on the 0,25 m grid (the elevation grid, Bjørn 31.10.2026). Drawing along or onto
+// A run is straight and axis-aligned on the 0,25 m grid (the elevation grid, X5). Drawing along or onto
 // a run in line with it extends that run: a long wall stays one frame with spliced top and bottom rails. Two runs may
 // only meet end to end at a right angle, where they share a 92LTX corner post. It is not part of the Foga wall system:
-// it does not close a room yet; a door in it is a textile door (door.ts, X21). Where it may stand is physical (Bjørn 21.11.2026: «regler basert på
+// it does not close a room yet; a door in it is a textile door (door.ts, X21). Where it may stand is physical (X10, F1: «regler basert på
 // byggesystem og fysiske lover, ikke kunstige begrensninger»): it may not stand in or through a system wall, and its
 // foot plates may not meet the wall's adjustable feet, so parallel to a wall it stands at least that far out; up
 // against a wall (a T, or end to end) is fine, it only stands there, not coupled. A stroke along a wall becomes a
@@ -60,7 +60,7 @@ export function frameRect(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules): { 
 /**
  * Byggeregel F2: how far the centre line of a run must stand from a system wall's line it runs parallel to, m, so its
  * foot plates (740, or 730 on a short frame, centred under the frame) lie clear of the wall's adjustable feet
- * (Bjørn 21.11.2026: the frame moves out so the plates lie outside the feet, not between them; closer, it is mounted).
+ * (X5, X10: the frame moves out so the plates lie outside the feet, not between them; closer, it is mounted).
  */
 export function wallClearance(t: Pick<FreeTextile, 'from' | 'to'>, rules: Rules): number {
   const f = textileFrameOf(rules.textile.inFrame).feet;
@@ -198,7 +198,7 @@ function onPost(t: Pick<FreeTextile, 'from' | 'to' | 'posts'>, o: Pick<FreeTexti
 }
 
 /**
- * Byggeregel X23 (Bjørn 6.12.2026: the 194 is a four-way coupling point): where one of the new `runs` ends on the middle
+ * Byggeregel X23 (the 194 is a four-way coupling point): where one of the new `runs` ends on the middle
  * of a standing run, or the other way, or they cross, the one passing through is split there, and a 194 stands at the
  * point with every end there coupled to it. A 92LTX makes corners, never a T. Returns the new runs (pieces), the
  * standing runs not split (with their posts), and the split ones by id.
@@ -359,7 +359,7 @@ export function rotateFreeTextile(v: Variant, rules: Rules, id: TextileId): { v:
 }
 
 /** Byggeregel X12: the ends of a free-standing textile wall that have a grip: those not in a 92LTX corner with another
- *  textile wall (Bjørn 14.11.2026: free ends first). An end up against a system wall only stands there (M1), so it has
+ *  textile wall (X12: free ends first). An end up against a system wall only stands there (M1), so it has
  *  one too. */
 export function freeGripEnds(v: Variant, t: FreeTextile): End[] {
   const free = (p: Point) => !freeTextiles(v).some((o) => o.id !== t.id && onSpan(o.from, o.to, p));
@@ -369,7 +369,7 @@ export function freeGripEnds(v: Variant, t: FreeTextile): End[] {
 }
 
 /** The run `id` with its end `end` moved `d` m along it (out when d > 0), checked as when drawn; or why not. With Fin
- *  (`step` standard, Bjørn 29.11.2026) the run is on the 500 steps, as the pen draws it (Byggeregel X9). */
+ *  (`step` standard) the run is on the 500 steps, as the pen draws it (Byggeregel X9). */
 export function stretchFreeTextile(v: Variant, rules: Rules, id: TextileId, end: End, d: number, step: TextileStep = 'free'): { v: Variant } | { error: Feil } {
   const t = freeTextiles(v).find((x) => x.id === id);
   if (!t) return { error: feil('tekstil-finnes-ikke') };

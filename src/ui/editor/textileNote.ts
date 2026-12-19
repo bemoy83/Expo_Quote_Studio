@@ -1,4 +1,4 @@
-// The note on a textile whose picture is not settled (Bjørn 8.11.2026): «Husk valg av motiv» on a print without a motif,
+// The note on a textile whose picture is not settled (docs/arbeidstegning.md, Veggrisset): «Husk valg av motiv» on a print without a motif,
 // «Kundens egen duk» on the customer's own. Drawn as a faint cross from corner to corner with a pill on the diagonal, in
 // the wall drawers (plan/elevation.tsx) and in 3D (scene3d/build/note.ts), never as a fill that looks like a motif.
 // White textile has none: that choice is made.

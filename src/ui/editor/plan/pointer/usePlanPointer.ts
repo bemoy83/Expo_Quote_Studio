@@ -84,11 +84,11 @@ export function usePlanPointer(input: PlanPointerInput) {
   const [dropHover, setDropHover] = useState<{ h: FaceHit; d: DecorDrag } | null>(null);
   /** What a Tøm press takes on release. */
   const [erasing, setErasing] = useState<Erasing | null>(null);
-  /** The drawing pens, which show and draw in 250 with Shift held or «Fin» on (one drawing tool, Bjørn 14.11.2026,
+  /** The drawing pens, which show and draw in 250 with Shift held or «Fin» on (one drawing tool, V1,
    *  draw.ts), Takdrager in 500 (Byggeregel T8); the snap dots show that grid while Shift is held. */
   const drawsFine = pens.wallTool || pens.textileTool || pens.textileDoorTool || pens.podiumTool || pens.openingTool || pens.beamTool;
   const fineOf = (shift: boolean) => drawsFine && (shift || penFine(brush, input.fine));
-  /** «Fri» on or Alt (Option) held, with the textile pen or on a grip (Bjørn 29.11.2026): any length in 10 mm, a cut.
+  /** «Fri» on or Alt (Option) held, with the textile pen or on a grip (X9): any length in 10 mm, a cut.
    *  A key held wins over the switches: Shift is Fin even with Fri on. */
   const freeOf = (shift: boolean, alt: boolean) => alt || (!shift && input.free);
   const [shiftHeld, setShiftHeld] = useState(false);
@@ -293,7 +293,7 @@ export function usePlanPointer(input: PlanPointerInput) {
     erasing,
     /** 250 steps now: Shift held or «Fin» on, with a drawing pen; the textile pen also with Fri. */
     fine: fineOf(shiftHeld) || ((pens.textileTool || pens.textileDoorTool) && freeOf(shiftHeld, altHeld)),
-    /** The textile pen in 10 mm now: «Fri» on or Alt held (Bjørn 29.11.2026). */
+    /** The textile pen in 10 mm now: «Fri» on or Alt held (X9). */
     free: (pens.textileTool || pens.textileDoorTool) && freeOf(shiftHeld, altHeld),
     handlers: {
       onPointerDown,

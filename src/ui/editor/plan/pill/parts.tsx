@@ -59,7 +59,7 @@ export function Motifs({ motifs, value, onPick }: { motifs: Motif[]; value: stri
 }
 
 /**
- * Flytt, Roter and Løsne on an inner wall and a free-standing textile wall (Bjørn 21.11.2026): «Fin» makes a wall's drag
+ * Flytt, Roter and Løsne on an inner wall and a free-standing textile wall (M2, M6): «Fin» makes a wall's drag
  * move it in 250 off the metre lines (Byggeregel V7; a textile wall moves in 250 anyway, M2), Roter turns it 90° with
  * what it is joined to (M6), Løsne lets it go (M5: a wall alone while chosen, a textile wall's couplings at once, X24).
  */
@@ -82,7 +82,7 @@ export function MoveTools({ p, part }: { p: PillActions; part: Part }) {
   );
 }
 
-/** Byggeregel M5, X24 «Løsne» on a free-standing textile wall (Bjørn 10.12.2026: one function with «Løs opp» on a
+/** Byggeregel M5, X24 «Løsne» on a free-standing textile wall (one function with «Løs opp» on a
  *  corner): every coupling of it let go at once, it yielding at each; then it moves on its own. Only where it is coupled. */
 function LoosenFrame({ p, id }: { p: PillActions; id: string }) {
   const { rules } = useGrunnlag();

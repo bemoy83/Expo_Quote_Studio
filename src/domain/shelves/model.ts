@@ -128,7 +128,7 @@ export function shelfRow(v: Variant, id: string): Shelf[] {
 const NEAR_ROW = 0.2;
 
 /** Whether a shelf beside it on its face stands near its height but not at it (within 200 mm): most likely meant to be
- *  one row, which is the normal (Bjørn 9.11.2026). A lower shelf under a row is not a break. */
+ *  one row, which is the normal (H2). A lower shelf under a row is not a break. */
 export function offRow(v: Variant, id: string): boolean {
   const f = shelvesOf(v).find((x) => x.id === id);
   if (!f) return false;

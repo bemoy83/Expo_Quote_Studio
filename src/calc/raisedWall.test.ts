@@ -148,7 +148,7 @@ describe('cost rule 6: the lift', () => {
     expect(at(540).uses!.some((u) => u.id === ITEM.heightMontering)).toBe(false);
   });
 
-  it('nothing above 3080 mm, no lift: a wall to 3080 counts as 3 m (Bjørn 27.11.2026)', () => {
+  it('nothing above 3080 mm, no lift: a wall to 3080 counts as 3 m (docs/kostmodell.md, rule 6)', () => {
     expect(calc(island, STANDARD, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
     expect(calc(raised, STANDARD, EXHIBITOR).margin.order.some((o) => o.id === 'lift')).toBe(false);
   });

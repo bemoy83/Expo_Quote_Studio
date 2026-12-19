@@ -1,4 +1,4 @@
-// What the textile frame is whatever it is mounted on (on a wall with 520, or on foot plates; Bjørn 7.11.2026: one
+// What the textile frame is whatever it is mounted on (on a wall with 520, or on foot plates; X1: one
 // product): the full frame height, the rails spliced past maxRail, the upright braces, the parts it is built of
 // (counted once, here), and the print file name (also on the quote and the work order).
 import { profileSize } from '../../foga/profiles';
@@ -40,7 +40,7 @@ export function frameParts(
 }
 
 /** Rail pieces with butt ends, two rails (top and bottom) each: every end at a 92LTX corner post is cut straight; the
- *  frame's own corners are mitred (Bjørn 8.11.2026), and so is every splice, so a standard length can be used in a
+ *  frame's own corners are mitred (X7), and so is every splice, so a standard length can be used in a
  *  spliced rail (Byggeregel X9). */
 export function buttEnds(railCuts: readonly number[], corner: PerEnd<boolean> = { from: false, to: false }): NonNullable<FrameParts['butt']> {
   const last = railCuts.length - 1;
@@ -65,7 +65,7 @@ export function cornerLeg(r: TextileFrameRecipe = RECIPES.textileFrame): number 
 export const postHeight = (frameH: number, r: TextileFrameRecipe = RECIPES.textileFrame) => frameH - 2 * r.feet.cornerPostCap;
 
 /** Byggeregel X7, X14: a 92LTX taller than the longest piece, in pieces joined butt to butt; its lengths are the 43TX
- *  standard lengths less the end caps (Bjørn 28.11.2026). */
+ *  standard lengths less the end caps (X7, X9). */
 export function postPieces(frameH: number, r: TextileFrameRecipe = RECIPES.textileFrame): number[] {
   const caps = 2 * r.feet.cornerPostCap;
   return splitRail(
@@ -104,8 +104,8 @@ export const forCustomer = (fileName: string, customer: string): string =>
 
 /**
  * Byggeregel X9: a rail of `len` mm in pieces of at most `max`. Longer than `max`: a standard length and a splice
- * piece (Bjørn 27.11.2026: nearest standard whole length and a splice piece). The splice is mitred, so where two
- * standard lengths make the pair the splice piece is one too and is picked, not cut (Bjørn 16.12.2026); else the
+ * piece (X9: nearest standard whole length and a splice piece). The splice is mitred, so where two
+ * standard lengths make the pair the splice piece is one too and is picked, not cut (X9); else the
  * standard is the longest one that leaves the splice piece at least `minSplice`, cut for the job. Longer than one such
  * pair: equal pairs, standard and splice piece in turn.
  */
@@ -130,7 +130,7 @@ export function splitRail(
 }
 
 /** Byggeregel X9: the shortest splice piece, measured like every rail piece, over its two mitred ends: `minSplice`
- *  without the mitres, plus one frame depth for each (Bjørn 27.11.2026: about 50 mm, not counting the mitre). */
+ *  without the mitres, plus one frame depth for each (X9: about 50 mm, not counting the mitre). */
 export function shortestSplice(r: TextileFrameRecipe = RECIPES.textileFrame): number {
   return r.minSplice + 2 * profileSize(r.profile).w;
 }

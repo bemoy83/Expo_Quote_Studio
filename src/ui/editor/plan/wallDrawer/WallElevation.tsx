@@ -45,7 +45,7 @@ import { EPS } from '../../../../domain/geom';
 
 interface Props {
   v: Variant;
-  /** The calc of `v`: the drawing shows the wires and foot plates it built (Bjørn 28.11.2026), never works them out again. */
+  /** The calc of `v`: the drawing shows the wires and foot plates it built (docs/beslutninger/kalkylen-bygger-en-gang.md), never works them out again. */
   res: CalcResult;
   w: Wall;
   s: FaceSide;
@@ -168,7 +168,7 @@ export function WallElevation(p: Props) {
   // svg fills, never on the svg, whose size would follow the view box it gets from the measure (a loop in Safari).
   const box = useRef<HTMLDivElement>(null);
   const size = useElementSize(box, true);
-  // Measured is what the drawer is open for (Bjørn 6.11.2026): a selected textile frame, or a selected decal or print
+  // Measured is what the drawer is open for (docs/arbeidstegning.md, Veggrisset): a selected textile frame, or a selected decal or print
   // (a print over several plates as one), with its own dimensions; with the wall itself chosen, the wall's
   const items = T
     ? elevationItems(rules, [T], [], doorModules, u, pieceOf, v.walls)
@@ -183,7 +183,7 @@ export function WallElevation(p: Props) {
   // Named with a leader: not what the drawer is open for (its title says it), but the textile frames, decals and prints
   // on the wall when the wall is chosen (a print over several plates as one)
   const labels = !T && !F && !O && !painting ? elevationItems(rules, tex, foils, doorModules, u, pieceOf, v.walls) : [];
-  // One scale for the wall (Bjørn 17.11.2026): room for every frame, decal and print on both faces, whatever is chosen
+  // One scale for the wall (docs/pille-og-skuff.md, Skuffen): room for every frame, decal and print on both faces, whatever is chosen
   const steady = p.fs.map((f) =>
     elevationItems(rules, textilesOn(v, w.id, f), foilsOn(v, w.id, f), doorModules, (t) => (f === 1 ? t : L - t), pieceOf, v.walls),
   );
@@ -306,7 +306,7 @@ export function WallElevation(p: Props) {
           viewBox={fr.viewBox}
           preserveAspectRatio="xMidYMid meet"
           onPointerDown={(e) => {
-            // A press on a plate (not on what lies on it) chooses its felt, a second press the wall again (Bjørn 9.11.2026)
+            // A press on a plate (not on what lies on it) chooses its felt, a second press the wall again (docs/vegger.md, Velg et felt)
             const m = svg.current?.getScreenCTM();
             const q = m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null;
             const i = q ? Math.floor(s === 1 ? q.x : L - q.x) : -1;
@@ -346,7 +346,7 @@ export function WallElevation(p: Props) {
                     // The door is chosen here, in the wall drawer; chosen, a click takes colour and graphics back (while a tool
                     // is out, the plate targets on top take the press)
                     e.stopPropagation();
-                    // A door: the header or the leaf under the pointer, each a surface of its own (Bjørn 18.11.2026);
+                    // A door: the header or the leaf under the pointer, each a surface of its own (V15);
                     // clicked again, the wall's colour and graphics come back
                     const at = svg.current?.getScreenCTM();
                     const y = at ? H - new DOMPoint(e.clientX, e.clientY).matrixTransform(at.inverse()).y : 0;

@@ -61,7 +61,7 @@ export interface TextileFrameRecipe {
    *  length is cut for the job (cost rule 2). A rail longer than `maxRail` is one of these and a splice piece, always
    *  cut (`minSplice` at least). */
   standard: readonly number[];
-  /** Shortest splice piece, mm, not counting its mitres (Bjørn 27.11.2026: about 50). */
+  /** Shortest splice piece, mm, not counting its mitres (X9: about 50). */
   minSplice: number;
   /** Upright brace, length H − 2 × frame profile, and its couplings: at most `rules.textile.inFrame.stag` mm apart (the
    *  textile pulls most in the middle), and one `spliceBrace` mm from each side of a splice, as a frame side while long

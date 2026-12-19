@@ -194,7 +194,7 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
       : x.parts;
     const postShare = (atPost.from ? 1 / pe.from : 0) + (atPost.to ? 1 / pe.to : 0);
     // Byggeregel X14: over the wall's top the posts do not hold it, a wire from the ceiling does, spread by the foot
-    // plate rule along the frame (as S3, S9). Every coupling counts as a support, as a corner does (Bjørn 16.12.2026:
+    // plate rule along the frame (as S3, S9). Every coupling counts as a support, as a corner does (S9, X8:
     // two frames coupled into a corner hold each other along their legs): a 92LTX, a 194
     const top = H;
     const over = top > wallTop(m.wall);
@@ -419,7 +419,7 @@ export interface BuiltFrame {
 }
 
 /** Byggeregel X18: textile wall `id`'s frame as built, end to end (to a 92LTX's centre in a corner), mm: what the plan's
- *  chain and the drawer's «Lengde» show (Bjørn 16.12.2026: the frame's size governs all decor). */
+ *  chain and the drawer's «Lengde» show (X16: the frame's size governs all decor). */
 export function frameSize(P: Production, id: string): number | undefined {
   const p = P.pieces.find((x) => x.textileId === id);
   if (p) return p.along[1] - p.along[0];

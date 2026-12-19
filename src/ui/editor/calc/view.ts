@@ -1,4 +1,4 @@
-// What the kalkyle panel shows, and in what order (Bjørn 30.11.2026). Two things the panel reads from here, so a new
+// What the kalkyle panel shows, and in what order (docs/prismodell.md §5). Two things the panel reads from here, so a new
 // user or a new order is a row in a table, not a branch in the component:
 // - who looks at it (`Audience`): the seller today; the customer later, who never sees cost, DG or the organiser's lines.
 //   There are no users yet: the app shows `AUDIENCE`.
@@ -35,7 +35,7 @@ export const VIEWS: Record<Audience, CalcView> = {
   kunde: { cost: false, internal: false, articles: false, organiser: false, warnings: false, sort: true, discount: 'show', compare: true },
 };
 
-/** Who the app shows the panel to now. Users are not built yet (Bjørn 30.11.2026). */
+/** Who the app shows the panel to now. Users are not built yet (docs/prismodell.md §5). */
 export const AUDIENCE: Audience = 'selger';
 
 export type CalcSort = 'gruppe' | 'navn' | 'pris';
@@ -63,7 +63,7 @@ export interface ShownLine {
   parts?: CalcLine[];
 }
 
-/** A group's lines as the quote shows them, each with the kalkyle lines it is made of (Bjørn 30.11.2026: a textile's
+/** A group's lines as the quote shows them, each with the kalkyle lines it is made of (docs/prismodell.md §5: a textile's
  *  frame and its textile belong together). */
 export function quoteRows(lines: readonly CalcLine[]): { line: CalcLine; parts?: CalcLine[] }[] {
   const byKey = new Map<string, CalcLine[]>();

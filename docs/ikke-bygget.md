@@ -159,5 +159,3 @@ Appen eier alle kostnader, priser og tider i dag. OMS blir en kilde appen leser 
 Det som gjensto etter planen for kodekvalitet (PR #453–#475, 17.12.2026), og som ikke endrer hva appen gjør. Prinsippet er
 i [arkitektur.md](arkitektur.md): kalkylen bygger standen én gang, og plan, 3D og dokumentene leser det.
 
-- Daterte kommentarer («Bjørn 28.11.2026: …») er ikke flyttet til byggereglene eller beslutningene. Testen
-  `src/test/datedComments.test.ts` holder tallet nede; flytt dem i filene du likevel endrer.

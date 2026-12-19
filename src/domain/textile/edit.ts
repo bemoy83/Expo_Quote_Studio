@@ -14,7 +14,7 @@ import type { TextileId } from '../ids';
 /** Take textile wall `id` away. At a 194 it ended on (Byggeregel X23), two runs left in line are one run again, and a run
  *  left alone there has no post. */
 export function removeTextile(v: Variant, id: TextileId): Variant {
-  // Its doors stay where they stand, sections of their own (Bjørn 6.12.2026: draw in any order)
+  // Its doors stay where they stand, sections of their own (X21: draw in any order)
   const gone = v.textiles.find((t) => t.id === id);
   let textiles = v.textiles.filter((t) => t.id !== id);
   for (const p of gone ? [gone.from, gone.to] : []) {
@@ -42,7 +42,7 @@ export function removeTextile(v: Variant, id: TextileId): Variant {
     }
   }
   // A frame that fills its wall ("Fyll veggen") would grow back into the span just emptied: frames left on its line keep
-  // the size they have (Bjørn 16.12.2026: frames left inside a bakrom are deleted)
+  // the size they have (R4: frames left inside a bakrom are deleted)
   if (gone) textiles = textiles.map((t) => (t.fit && onLine(t, gone) ? unfit(t) : t));
   return { ...v, textiles };
 }
@@ -82,7 +82,7 @@ export function seenFaces(v: Variant, id: TextileId): FaceKey[] {
 }
 
 /** Change one face: print, white or the customer's own textile, and the motif shown. The motif is kept when the face
- *  turns white or the customer's, so it comes back with print (Byggeregel V15, Bjørn 18.11.2026, as on a textile in a wall). */
+ *  turns white or the customer's, so it comes back with print (Byggeregel V15, as on a textile in a wall). */
 export function updateFace(v: Variant, id: string, face: FaceKey, patch: FacePatch): Variant {
   return {
     ...v,

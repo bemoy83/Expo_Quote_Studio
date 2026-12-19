@@ -53,7 +53,7 @@ describe('one textile brush', () => {
   });
 });
 
-describe('Byggeregel X9: drawn in whole metres a free-standing frame is the standard length (Bjørn 28.11.2026)', () => {
+describe('Byggeregel X9: drawn in whole metres a free-standing frame is the standard length', () => {
   it('X9 a stroke of 2 m on the floor is stored as drawn and built 1960, 20 mm in at each end; Fri the same', () => {
     for (const step of ['metre', 'free'] as const) {
       const r = drawTextile(base(), RULES, [1, 2], [3, 2], { x: 1, y: 2 }, step);

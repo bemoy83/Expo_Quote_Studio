@@ -82,7 +82,7 @@ const sameWalls = (a: Variant, b: Variant) => JSON.stringify([a.walls, a.decor, 
  *  this face comes off. Decals stay. `ral` back to the wall's own colour drops the plate's own. */
 export function paintPlate(v: Variant, wallId: string, s: FaceSide, module: number, key: string, ral: string): Variant {
   const x = colourPlates(v, [key], ral, plateBase(v));
-  // A door's header is a surface of its own: only its print comes off, the leaf keeps its share (Bjørn 18.11.2026)
+  // A door's header is a surface of its own: only its print comes off, the leaf keeps its share (V15)
   if (builtModules(v).some((m) => m.key === key && m.opening)) return withoutDoorPart(x, wallId, s, module, 'header');
   return clearPrint(x, wallId, s, [module], false);
 }
@@ -133,7 +133,7 @@ const printedModules = (v: Variant): BuiltModule[] => {
 export const printedCount = (v: Variant): number => printedModules(v).length;
 
 /**
- * Fyll on the Vegg pill and the stand's wall colour in the panel (Bjørn 11.11.2026, 18.11.2026): every wall on the stand
+ * Fyll on the Vegg pill and the stand's wall colour in the panel (V17): every wall on the stand
  * in one colour. It becomes the stand's colour, and the colours of their own on walls, single plates and door
  * leaves come off. Printed plates and doors stay as they are (`keep`, the default), or take the colour too and lose
  * their print (`off`). Decals and textile frames stay.
@@ -241,7 +241,7 @@ export function paintAllCounters(v: Variant, ral: string): Painted {
   return { v: { ...v, objects }, skipped };
 }
 
-// ---- «Fjern farge og print» (Bjørn 19.11.2026): one way, in every drawer and on every build system, to take a surface
+// ---- «Fjern farge og print» (V15): one way, in every drawer and on every build system, to take a surface
 // back to plain. What is chosen loses its colour of its own and its print on the face shown, and so shows the colour of
 // what it is part of: a plate its wall's, a wall the stand's, a door leaf the stand's, a counter's plate or side the
 // counter's. Decals, shelves and textile frames stay: each is removed on its own.

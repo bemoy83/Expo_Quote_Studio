@@ -37,7 +37,7 @@ const put = (v: Variant, id: string, q: [number, number], aim?: [number, number]
 };
 const runs = (v: Variant) => v.textiles.map((t) => [t.id, (t as FreeTextile).from, (t as FreeTextile).to]);
 
-describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
+describe('Byggeregel X21: tekstildør i hjørne', () => {
   it('pressed less than half a door from a corner, it goes into the corner: the wall there is its jamb, 1000 c/c', () => {
     const r = put(ell, 'f1', [3.6, 2]);
     // The module 3–4, the opening half a profile in at each end: 3,02–3,98, and the run's piece between is gone
@@ -52,11 +52,11 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
     const [d] = textileDoors(r.v);
     expect(d.jambs[1]).toMatchObject({ run: { id: 'f2' }, end: 'from', corner: true, at: 'to' });
     // In the corner the door and the wall share a 194 on the corner point: textile on the wall's side toward the door,
-    // its groove kept free (Bjørn 15.12.2026); the wall's end is no jamb of its own
+    // its groove kept free (M7); the wall's end is no jamb of its own
     expect([...textilePosts(r.v).values()]).toEqual([{ p: [4, 2], ends: 1, forced: 'door' }]);
     expect(doorEnds(r.v).get('f2')).toBeUndefined();
   });
-  it('Byggeregel M7: the side of the wall’s end turned to the door without textile is a channel the door couples to: no 194 (Bjørn 15.12.2026)', () => {
+  it('Byggeregel M7: the side of the wall’s end turned to the door without textile is a channel the door couples to: no 194', () => {
     // f2 leaves the corner (4, 2) toward +y; the door lies toward −x of it: its face toward the door is the one whose
     // normal points to −x
     const face = (['a', 'b'] as const).find((k) => runNormal(ell.textiles[1] as FreeTextile, k)[0] < 0)!;
@@ -178,7 +178,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
       ),
     ).toBeUndefined();
   });
-  it('a run in line ending one module short of a wall at a right angle takes a door (Bjørn 6.12.2026)', () => {
+  it('a run in line ending one module short of a wall at a right angle takes a door (X21)', () => {
     // The front from the left to 2, the side wall coming forward to 3: one module between the drawn points
     const v: Variant = {
       ...base,
@@ -197,7 +197,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
       ['s', true],
     ]);
     // In line the frame is the jamb, reaching half a profile past its drawn point; in the corner a 194 shared with the
-    // side wall (Bjørn 15.12.2026)
+    // side wall (M7)
     expect(doorEnds(r.v).get('h')).toMatchObject({ to: true, trim: { to: -0.02 }, corner: { to: false } });
     expect(doorEnds(r.v).get('s')).toBeUndefined();
     expect([...textilePosts(r.v).values()].map((x) => x.p)).toEqual([[3, 2]]);
@@ -241,7 +241,7 @@ describe('Byggeregel X21: tekstildør i hjørne (Bjørn 6.12.2026)', () => {
   });
 });
 
-describe('Byggeregel X21: tekstildør mot en Flex-stolpe (Bjørn 6.12.2026)', () => {
+describe('Byggeregel X21: tekstildør mot en Flex-stolpe', () => {
   // A 4 × 3 corner stand: stand walls left (x = 0) and back (y = 0); a textile wall from the back to the front at x = 1
   const stand: Variant = {
     ...createVariant('A', { width: 4, depth: 3, type: 'island' }),
@@ -257,7 +257,7 @@ describe('Byggeregel X21: tekstildør mot en Flex-stolpe (Bjørn 6.12.2026)', ()
     const r = placeTextileDoor(stand, RULES, g.id, [0.5, 3], 'metre', [0.5, 3.6]);
     if ('error' in r) throw new Error(r.error.kode);
     const [d] = textileDoors(r.v);
-    // The Flex post at one end; at the textile wall's end, in a corner, a 194 they share (Bjørn 15.12.2026)
+    // The Flex post at one end; at the textile wall's end, in a corner, a 194 they share (M7, X23)
     expect(d).toMatchObject({
       posts: [
         [1, 3],

@@ -118,7 +118,7 @@ describe('counter in 3D', () => {
     expect(xsAt(230).length).toBeGreaterThan(2);
   });
 
-  it('draws a drawn L the same way (Bjørn 12.11.2026)', () => {
+  it('draws a drawn L the same way (K7)', () => {
     const d = drawn(ellCounter());
     expect(d.ms).toHaveLength(d.b.profiles.length);
     const { drawn: got, built } = boxes(d);

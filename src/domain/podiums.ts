@@ -346,7 +346,7 @@ export function drawPodium(v: Variant, ctx: PlaceContext, d: PodiumDrag, q: Poin
  *  and the rules; every measure shows `outerHeight`. */
 export const heightName = (cc: number) => `${cc / 10} cm`;
 /** A section's (or a shelf's, K19) height over the floor as measured, mm (K12): the top of the rail, CC + the rail. CC
- *  is hard to measure on site, so neither the drawer nor the work order shows it (Bjørn 15.11.2026). */
+ *  is hard to measure on site, so neither the drawer nor the work order shows it (K7). */
 export const outerHeight = (cc: number) => cc + railHeight(R.rail);
 
 export const podiumHeights = (o: Pick<PlacedObject, 'sections'>): number[] =>

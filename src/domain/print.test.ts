@@ -175,7 +175,7 @@ describe('bucket and reset', () => {
   });
 });
 
-describe('«Fjern farge og print» on one felt (Bjørn 9.11.2026, 19.11.2026)', () => {
+describe('«Fjern farge og print» on one felt (V15)', () => {
   it("takes the plate's own colour and this face's print off, decals and the neighbours stay", () => {
     const keys = wallModules(back(row())).map((m) => m.key);
     let v = colourPlates(row(), keys.slice(1, 3), '3020', () => row().defaultPlate);

@@ -1,5 +1,5 @@
 // Byggeregler X1, X13, M1: every textile wall is one run in plan (Variant.textiles); how it is mounted is read from where
-// it stands, and only what that cannot tell is stored (Bjørn 21.11.2026: «veggmontert er bare enda en kobling», no
+// it stands, and only what that cannot tell is stored (X1: «veggmontert er bare enda en kobling», no
 // address; 5.12.2026: a frame on a counter holds the counter, K24, as a free one may stand in the same place). A run standing up
 // against a system wall's face, parallel to it with its centre line half a post plus half a frame from the wall line,
 // is mounted on that face (InFrame); any other run stands on foot plates. A free-standing run cannot stand that close
@@ -21,7 +21,7 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 export const MOUNT_OFFSET = mountOffset({ out: MEASURES.wall.post / 2 });
 /** From each end of a mounted frame's span to where the sketch stores the frame's end, m. A storage convention, not a
  *  rule: half the side deduction and air the rules had when it was set (20 + 10, X2), kept so saved sketches open as
- *  they were. The rules' own side and air are put on by `asBuilt` (Bjørn 16.12.2026: air 20, so 20 mm in). */
+ *  they were. The rules' own side and air are put on by `asBuilt` (X9: air 20, so 20 mm in). */
 export const MOUNT_INSET = 0.015;
 /** How far past its wall's end a frame reaches when it only goes round a corner, m: to the outer face of a frame on the
  *  other wall (a 92LTX round the outside, or a corner let go, X7, X10). Farther out it is drawn past a free end (X19). */
@@ -171,7 +171,7 @@ const nodeCache = new WeakMap<Split, { doors: Variant['textileDoors']; nodes: En
 type Scene = Pick<Variant, 'textiles' | 'walls' | 'objects'> & Partial<Pick<Variant, 'textileDoors'>>;
 
 /**
- * Byggeregler X7, X11, X23: the node each textile wall's ends couple at, read from what was drawn (Bjørn 8.12.2026: the
+ * Byggeregler X7, X11, X23: the node each textile wall's ends couple at, read from what was drawn (the
  * grid is only a drawing aid; a run drawn to where a frame on a wall ends couples to it, nothing is moved). A node is
  * where the runs' centre lines meet:
  * - a frame on a wall: at a corner with a frame on another wall, the point both runs to (X7); at any other end, its
@@ -244,7 +244,7 @@ function nodesOf(v: Scene): { nodes: Ends; built: Ends } {
       if (!at(m.from) && !at(m.to)) continue;
       out.set(id, { from: at(m.from) ? add(m.from) : m.from, to: at(m.to) ? add(m.to) : m.to });
       // A free-standing run meeting the moved one there (a corner at the arm's far end) is built on to the moved node
-      // too, so the corner stays one (Bjørn 15.12.2026: a bakrom moved out along the back wall lost its corner)
+      // too, so the corner stays one (R4: a bakrom moved out along the back wall lost its corner)
       const o = id !== x.run.id ? built.get(id) : undefined;
       if (o) built.set(id, { from: at(m.from) ? add(o.from) : o.from, to: at(m.to) ? add(o.to) : o.to });
     }
@@ -300,7 +300,7 @@ interface SpanEnd {
 /**
  * Byggeregel X7, X23: the runs of the frames in `list`, two frames that meet at a right angle in a corner of system
  * walls (inside or outside, both sides of a T) joined there on a 194: each runs to where the two centre lines cross,
- * and the post stands there (posts.ts; a frame on a wall is seen from one side only, Bjørn 8.12.2026). They meet when
+ * and the post stands there (posts.ts; a frame on a wall is seen from one side only, X23). They meet when
  * each one's span ends at the other's wall line, on faces that make one corner, whatever their heights.
  * Every other end stops `MOUNT_INSET` short of its span, the default rules' half side deduction and air; the project's
  * own are put on by `asBuilt` (X2).

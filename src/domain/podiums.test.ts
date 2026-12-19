@@ -190,7 +190,7 @@ describe('the pen (PR 1)', () => {
   });
 });
 
-describe('Shift: the pen shows and draws in 250 (Bjørn 14.11.2026)', () => {
+describe('Shift: the pen shows and draws in 250 (K10)', () => {
   // With Shift the section shown is 250 × 250 round (2, 2): what a press there and a move (mm) gives, c/c
   const fineStart = (() => {
     const r = podiumAt(base, ctx, pen, [2, 2], true);

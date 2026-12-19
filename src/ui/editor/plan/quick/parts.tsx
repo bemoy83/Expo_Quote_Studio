@@ -1,4 +1,4 @@
-// The building blocks of every quick pill and selection pill (Bjørn 14.11.2026: one pattern for every tool): name
+// The building blocks of every quick pill and selection pill (docs/pille-og-skuff.md, Hurtigvalget etter funksjon: one pattern for every tool): name
 // first, then what the pen draws, its look, its sizes and «…». A setting that does not apply is grey where it always is.
 import { Ellipsis, PaintBucket, Ruler, Scissors } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -21,7 +21,7 @@ export function QName({ name, meta }: { name: string; meta?: string }) {
 }
 
 /**
- * The colours of a pen and its paint bucket right after them (Bjørn 11.11.2026): the same row on the wall, floor and
+ * The colours of a pen and its paint bucket right after them (docs/pille-og-skuff.md, Hurtigvalget etter funksjon): the same row on the wall, floor and
  * counter pill, the bucket filling the whole stand with the chosen colour.
  */
 export function Palette({ swatches, fill, onFill }: { swatches: Swatch[]; fill: string; onFill: () => void }) {
@@ -40,7 +40,7 @@ export function Palette({ swatches, fill, onFill }: { swatches: Swatch[]; fill: 
 /**
  * The motifs on a pill, the same row on the dock's Profilering pens and on every selection pill (wall, frame, decal,
  * textile): the newest of the library (the customer's own come last), and the one chosen. Tapping the one chosen does
- * nothing (the same motif again does nothing, Bjørn 18.11.2026).
+ * nothing (the same motif again does nothing, V16).
  */
 export function MotifRow({ motifs, on, onPick }: { motifs: Motif[]; on: (id: string) => boolean; onPick: (id: string) => void }) {
   return (
@@ -62,7 +62,7 @@ export function Sw({ color, title, on, onClick }: { color?: string; title: strin
 }
 
 /** A pill button. `on` marks the tool in hand (ink, like the dock); with `setting` it marks a chosen setting instead
- *  (`--chosen`, like every other choice on a surface). Bjørn 8.11.2026 and 10.11.2026: only drawing tools get ink. */
+ *  (`--chosen`, like every other choice on a surface). docs/pille-og-skuff.md, Pennene ser like ut: only drawing tools get ink. */
 export function QBtn({
   on,
   setting,
@@ -74,7 +74,7 @@ export function QBtn({
 }: {
   on?: boolean;
   setting?: boolean;
-  /** Does not apply to what is in hand: grey, where it always is (Bjørn 14.11.2026). */
+  /** Does not apply to what is in hand: grey, where it always is (docs/pille-og-skuff.md, Hurtigvalget etter funksjon). */
   disabled?: boolean;
   title: string;
   label?: string;
@@ -96,8 +96,8 @@ export function QBtn({
   );
 }
 
-/** «Fin», the one switch for the whole app (ui/editor/fine.tsx), Shift held for touch (Bjørn 14.11.2026). `title`: what it
- *  does on and off here; `off`: what is in hand has no finer step, so it is not shown (Bjørn 29.11.2026: what does
+/** «Fin», the one switch for the whole app (ui/editor/fine.tsx), Shift held for touch (docs/pille-og-skuff.md, Pennene ser like ut). `title`: what it
+ *  does on and off here; `off`: what is in hand has no finer step, so it is not shown (what does
  *  not apply is hidden, as a rule). */
 export function FinBtn({ off, title, children }: { off?: boolean; title: { on: string; off: string }; children?: ReactNode }) {
   const { fine, setFine } = useFine();
@@ -111,7 +111,7 @@ export function FinBtn({ off, title, children }: { off?: boolean; title: { on: s
 }
 
 /** «Fri» (ui/editor/fine.tsx), Alt (Option) held for touch: any length in 10 mm, a cut; Fin goes off with it. Only beside
- *  what is cut to the length wanted (Bjørn 29.11.2026: a textile wall). */
+ *  what is cut to the length wanted (X9: a textile wall). */
 export function FriBtn({ title }: { title: { on: string; off: string } }) {
   const { free, setFree } = useFine();
   return (
@@ -216,7 +216,7 @@ export function BeamIcon({ size = 15 }: { size?: number }) {
   );
 }
 
-/** «…»: opens the catalog in the left rail on the tool's tab, never a menu by the pill (Bjørn 14.11.2026). */
+/** «…»: opens the catalog in the left rail on the tool's tab, never a menu by the pill (docs/pille-og-skuff.md, Hurtigvalget etter funksjon). */
 export function More({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="q-btn q-more" title="Alle valg i panelet" aria-label="Alle valg i panelet" onClick={onClick}>

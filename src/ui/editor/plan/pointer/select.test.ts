@@ -62,7 +62,7 @@ describe('Velg tells what a press selects (the plan marks it before the click)',
 });
 
 describe('Velg on the side of a chosen room (R8)', () => {
-  // Bjørn 16.12.2026: frames on both stand walls, then a bakrom drawn over them in the corner; the pieces left inside
+  // R4: frames on both stand walls, then a bakrom drawn over them in the corner; the pieces left inside
   // the room are picked by a click and deleted, while a drag on the side still takes the room's side grip
   const bakrom = () => {
     const corner = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });

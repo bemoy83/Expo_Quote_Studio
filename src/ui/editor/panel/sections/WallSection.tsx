@@ -57,7 +57,7 @@ export function WallSection({ v, res, brush, tool, pick, onEdit, onToast, onAddR
             chips={plates.map((p) => ({ name: `${p.name} · RAL ${p.ral}`, color: p.color }))}
             selected={di}
             onSelect={(i) => {
-              // The stand's colour is Fyll on every wall (Bjørn 18.11.2026): own colours off, printed plates as they are
+              // The stand's colour is Fyll on every wall (V17): own colours off, printed plates as they are
               fillKeeping(v, (x, prints) => paintAllWalls(x, plates[i].ral!, prints), onEdit, onToast);
               if (wallPen) pick({ kind: 'wall', ral: plates[i].ral! });
             }}

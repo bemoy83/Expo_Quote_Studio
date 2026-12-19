@@ -1,5 +1,5 @@
 // Print og dekal på disk (Byggeregel K20, trinn 2 PR 5): on plates and doors, never on an open part or one held to a
-// plate; the bucket one picture over the side, the brush the whole motif on one plate (as on a wall, Bjørn 18.11.2026);
+// plate; the bucket one picture over the side, the brush the whole motif on one plate (as on a wall, K20);
 // a decal kept on its part; priced by the m² as on a wall.
 import { describe, expect, it } from 'vitest';
 import {

@@ -1,4 +1,4 @@
-// Motor 3, step 2 (Bjørn 7.12.2026, «Færrest mulig filer per produkt»): what the plan does with each kind of chosen
+// Motor 3, step 2 («Færrest mulig filer per produkt», docs/kodekart.md): what the plan does with each kind of chosen
 // thing, in one table: where its pill stands, what the pill holds, and what Delete removes. The pill, its place and
 // Delete read this instead of a switch each. A new kind of selection: one entry here (the type asks for it).
 import { removeFoil } from '../../../domain/decor';
@@ -82,7 +82,7 @@ export const SELECTED: SelectedKinds = {
       });
     },
     pill: (p, c, _s, del) => objectPill(p, c, del),
-    // A piece of a furniture set takes its set with it, as it moves and turns with it (Bjørn 14.11.2026); Tøm erases one
+    // A piece of a furniture set takes its set with it, as it moves and turns with it (docs/pille-og-skuff.md, Møbel); Tøm erases one
     remove: (_v, c) => ({ edit: (x) => removeSet(x, c.object.id), select: {} }),
   },
   opening: {

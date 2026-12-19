@@ -70,7 +70,7 @@ interface Column {
 }
 
 /**
- * The legend in the outer corner of the front aisle, as a drawing's title block (Bjørn 11.11.2026): the drawing head
+ * The legend in the outer corner of the front aisle, as a drawing's title block (docs/arbeidstegning.md, Tegnforklaring og tegningshode): the drawing head
  * in the corner and the keys beside it, both standing on the aisle's bottom edge, so they keep clear of the dimension
  * chains along the front. Stacked in one column when the aisle is too narrow for two.
  */

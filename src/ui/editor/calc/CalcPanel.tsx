@@ -32,12 +32,12 @@ import { against, pct, signed } from './figures';
 import { Internal, Margin } from './Margin';
 import type { Highlight } from '../tools';
 
-// The kalkyle beside the sketch, condensed for the seller (Bjørn 30.11.2026, forslag A): one row per group with its share
+// The kalkyle beside the sketch, condensed for the seller (docs/prismodell.md §5, forslag A): one row per group with its share
 // of the sum, groups closed until tapped, one row per line (a tap shows the rest and «Slik er det regnet»), warnings as
 // filters at the top, the organiser's lines as one row outside the sum, and the internal numbers folded under the sum.
 // What each user sees, and the order of the lines, come from view.ts. The seller can give a discount under the sum and
 // compare with another variant of the sketch. What is chosen in the plan opens its group and marks its lines; a line
-// hovered or open marks what it prices in the plan, never choosing it (link.ts; Bjørn 30.11.2026).
+// hovered or open marks what it prices in the plan, never choosing it (link.ts; docs/prismodell.md §5).
 
 /** Plan layer of a subgroup or main group id (catalog/groups.ts). */
 const LAYER: Record<string, Highlight> = {

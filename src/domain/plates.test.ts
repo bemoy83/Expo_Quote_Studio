@@ -1,4 +1,4 @@
-// Felles plateregel, trinn A1 and A2 (Bjørn 18.11.2026). A1: every plate the stand has, from what is built, counted the
+// Felles plateregel, trinn A1 and A2 (V15–V17). A1: every plate the stand has, from what is built, counted the
 // same as the picking list counts it. A2: how well each way of addressing a plate (`id` by where it stands in the plan,
 // `local` by its owner) survives the edits the app makes, measured on the example sketches; the numbers are kept as a
 // snapshot (plates.test.ts.snap) and summed up in the PR. B1: how many colours the decor register carries through them.

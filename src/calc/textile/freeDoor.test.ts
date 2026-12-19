@@ -1,4 +1,4 @@
-// Byggeregel X21/X23: a textile door standing on its own, its walls drawn to it later (Bjørn 6.12.2026: any order).
+// Byggeregel X21/X23: a textile door standing on its own, its walls drawn to it later (any order).
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../../domain/variant';
 import { flipTextileHinge, placeTextileDoor, removeTextileDoor, textileDoorFloor, textileDoors } from '../../domain/textile/door';

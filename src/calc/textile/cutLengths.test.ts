@@ -15,7 +15,7 @@ const R = RECIPES.textileFrame;
 const qty = (uses: { id: string; qty: number }[], id: string) => uses.find((u) => u.id === id)?.qty ?? 0;
 
 describe('Byggeregel X9: standard lengths and cuts', () => {
-  // Bjørn 29.11.2026, 16.12.2026: standard textile walls on Flex follow Flex's c/c: c/c − 40 inside a span (between
+  // X9: standard textile walls on Flex follow Flex's c/c: c/c − 40 inside a span (between
   // posts, 194s or free ends alike), c/c + 40 gross, c/c − 80 into an inner corner of walls
   it('the standard lengths follow Flex c/c: inside a span, gross and into an inner corner, every 500', () => {
     expect(R.standard).toEqual([
@@ -53,11 +53,11 @@ describe('Byggeregel X9: standard lengths and cuts', () => {
     expect(qty(u, ITEM.frameProfileM)).toBeCloseTo((2 * 4960 + 2 * 2540) / 1000);
     expect(qty(u, ITEM.frameCutM)).toBeCloseTo((2 * 1000) / 1000);
     expect(qty(u, ITEM.frameCut)).toBe(2);
-    // One kapptillegg per cut frame, however many cuts: the incentive to use standard lengths (Bjørn 27.11.2026)
+    // One kapptillegg per cut frame, however many cuts: the incentive to use standard lengths (X9)
     expect(qty(u, ITEM.frameCutSetup)).toBe(1);
   });
 
-  // Bjørn 16.12.2026: the splice is mitred, so a splice piece at a standard length is picked like any other
+  // X9: the splice is mitred, so a splice piece at a standard length is picked like any other
   it('a splice piece at a standard length is picked, not cut', () => {
     const p = frameParts(R, [4920, 1040], { qty: 2, cuts: [2540] }, { qty: 4, length: 2460 }, []);
     const u = frameUses(p);
@@ -80,7 +80,7 @@ describe('Byggeregel X9: standard lengths and cuts', () => {
     expect(row.how).toMatchObject({ kind: 'cut', waste: p.cut.waste, reuse: p.cut.reuse });
     expect(metre.cost).toBeCloseTo(cutMaterial(row.how.kind === 'cut' ? row.how.buy : 0, p), 2);
     expect(cut.cost).toBeCloseTo(labourCost(p.cut.minutes, Number(EXAMPLE_BASIS.date.slice(0, 4)), p), 2);
-    // A cut piece costs more than the same metres rented, by its cut (Bjørn 27.11.2026: more, not disproportionately)
+    // A cut piece costs more than the same metres rented, by its cut (X9: more, not disproportionately)
     const rented = DEFAULT_PRICING.items.get(ITEM.frameProfileM)!.price;
     expect(metre.price + cut.price).toBeGreaterThan(rented);
     expect(metre.price + cut.price).toBeLessThan(2 * rented);

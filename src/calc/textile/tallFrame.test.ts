@@ -107,7 +107,7 @@ describe('X14 a tall textile on a wall', () => {
     // Inside a wall raised past it, the wall holds it
     const raised = { ...tall, walls: tall.walls.map((w) => (w.id === 'side-back' ? { ...w, top: 3080 } : w)) };
     expect(calc(raised, STANDARD, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBeUndefined();
-    // Lowered again, the wires are back (Bjørn 28.11.2026)
+    // Lowered again, the wires are back (X14)
     expect(calc(setWallTop(raised, 'side-back', undefined, RULES), STANDARD, { payer: 'utstiller', ral: '9010' }).production.pieces[0].wires).toBe(3);
   });
 
@@ -174,7 +174,7 @@ describe('X18 a tall textile wall on foot plates', () => {
     const v0 = createVariant('A', { width: 4, depth: 3, type: 'corner' });
     const back = v0.walls.find((w) => w.from[1] === 0 && w.to[1] === 0)!;
     const left = v0.walls.find((w) => w.from[0] === 0 && w.to[0] === 0)!;
-    // Both drawn into the inside corner, onto the other wall's line: they meet at a 194 (Bjørn 8.12.2026)
+    // Both drawn into the inside corner, onto the other wall's line: they meet at a 194 (X23)
     const v = settleCorners(
       withOnWall(v0, [
         { id: 'a', wallId: back.id, side: 1, from: 0, width: 2, height: 3.04 },

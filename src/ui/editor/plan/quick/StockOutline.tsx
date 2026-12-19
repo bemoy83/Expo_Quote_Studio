@@ -1,4 +1,4 @@
-// A standard counter on the quick picks (Bjørn 14.11.2026): its sections seen from above with the lines between them, at
+// A standard counter on the quick picks (K22): its sections seen from above with the lines between them, at
 // one scale for all, so a podie is drawn smaller than a disk. Never its art.nr.
 import { COUNTER_FACE } from '../../../../foga/counter';
 import { bounds } from '../../../../domain/podiumSections';

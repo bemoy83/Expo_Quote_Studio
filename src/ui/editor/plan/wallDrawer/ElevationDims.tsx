@@ -1,10 +1,10 @@
 // Dimensions on the wall drawing (docs/arbeidstegning.md, «Veggrisset»): the heading with where each end points, the
-// wall's physical total under it, and what the drawer is open for (Bjørn 6.11.2026):
+// wall's physical total under it, and what the drawer is open for (docs/arbeidstegning.md, Veggrisset):
 // - the wall: its module chain (c/c) under it and its heights to the left;
 // - the wall with print being laid on it: its lysmål instead, what shows of each plate;
 // - a textile frame, decal or print (`items`): its placement row over the wall from each end, its height row to the
 //   right and a hairline leader up to its product type; a frame also its brace chain under the wall (the distance
-//   between its uprights) and its size in the leader (Bjørn 8.11.2026);
+//   between its uprights) and its size in the leader (docs/arbeidstegning.md, Veggrisset);
 // - shelves, always: a height chain in each felt from the floor and the lysmål between boards, and each board's height.
 // Chains are drawn as in the plan (plan/DimChain.tsx); sizes are screen px through the drawing's scale. What is
 // measured: elevationMeasure.ts.

@@ -1,5 +1,5 @@
 // Plane geometry every part of the plan uses: points in metres, rounded to the millimetre where they are stored. One
-// place, so a door, a textile wall and a system wall measure the same way («LEGO», Bjørn 6.12.2026). Pure.
+// place, so a door, a textile wall and a system wall measure the same way («LEGO», docs/arkitektur.md). Pure.
 import type { Point } from './types';
 import type { Segment } from './ends';
 

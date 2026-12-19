@@ -1,4 +1,4 @@
-// Møbel by use (Bjørn 14.11.2026): Pensel is one button per furniture set (Møte, Lounge, Mingle) with the set seen from
+// Møbel by use (docs/pille-og-skuff.md, Møbel): Pensel is one button per furniture set (Møte, Lounge, Mingle) with the set seen from
 // above, and «Enkelt» with the piece behind it; Tilpasset with a single piece in hand picks which piece.
 import { productWith, shortName } from '../../../../catalog/lookup';
 import { useGrunnlag } from '../../../grunnlag';

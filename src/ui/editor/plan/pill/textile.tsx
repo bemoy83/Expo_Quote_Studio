@@ -99,7 +99,7 @@ function OnWall({ p, id }: { p: PillActions; id: string }) {
 }
 
 /** Byggeregler X13, X15: a frame over its wall's top offers to raise the wall, and «Løsne» takes it off the wall as it
- *  takes walls apart (Bjørn 21.11.2026). */
+ *  takes walls apart (M5). */
 function OffWall({ p, id }: { p: PillActions; id: string }) {
   const { rules } = useGrunnlag();
   const loosen = () => {
@@ -142,9 +142,9 @@ function OffCounter({ p, id }: { p: PillActions; id: string }) {
 
 /**
  * Byggeregel X9: a cut frame that could be a standard length gets the nearest standard length on each side, with what
- * it does to the quote, on a wall as on foot plates (Bjørn 28.11.2026: for now; 92LTX may give new standard lengths).
+ * it does to the quote, on a wall as on foot plates (X9: for now; 92LTX may give new standard lengths).
  * Only the lengths it can take: on a wall those that fit in its span (X4). On foot plates one tap moves the free end
- * (the one not stopped against a frame on a wall, X11); the other stays. Bjørn 27.11.2026: so a drawn frame is not cut
+ * (the one not stopped against a frame on a wall, X11); the other stays (X9): so a drawn frame is not cut
  * without the seller knowing our lengths.
  */
 function StandardLengths({ p, frame }: { p: PillActions; frame: BuiltFrame }) {

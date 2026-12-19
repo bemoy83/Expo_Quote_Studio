@@ -1,4 +1,4 @@
-// Byggeregel X23, hel duk over T (Bjørn 9.12.2026): where a T splits a two-sided textile wall on a 194, the face on the
+// Byggeregel X23, hel duk over T: where a T splits a two-sided textile wall on a 194, the face on the
 // side away from the branch is one fabric across both frames and the post, so the wall does not look split. It is
 // mounted as usual; only the rubber gasket sewn on the fabric is cut 40 mm top and bottom where it crosses the post and
 // meets no groove. One fabric, one print file and one quote size: the face that carries it (the first frame's, in

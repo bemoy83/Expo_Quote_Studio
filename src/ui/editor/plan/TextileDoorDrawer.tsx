@@ -125,7 +125,7 @@ export function TextileDoorDrawer(p: Props) {
   const px = (n: number) => sizePx(sc, n);
   pxNow = px;
   // Each jamb as tall as what it is: a textile wall's end its wall, a 194 or Flex post the door (the header spans free
-  // over a lower jamb, Bjørn 16.12.2026)
+  // over a lower jamb, X21)
   const jambTop = (at: End) => {
     const j = d.jambs.find((q) => q.at === at);
     return j ? (j.run.height ?? fullTextileHeight()) : H;

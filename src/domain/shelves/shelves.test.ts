@@ -123,7 +123,7 @@ describe('placing shelves', () => {
     expect(moveShelves(v, RULES, ['h9'], { y: 1.1 })).toBe(v);
   });
 
-  it('one more goes to the next quick pick above, then below (Bjørn 9.11.2026)', () => {
+  it('one more goes to the next quick pick above, then below (H4)', () => {
     let v = ok(addShelf(row(), RULES, 'side-back', 2, 1)).v;
     const ys = () =>
       shelvesOf(v)
@@ -292,7 +292,7 @@ describe('rows (Byggeregel H2)', () => {
   });
 });
 
-describe('spreading a felt evenly (Bjørn 9.11.2026)', () => {
+describe('spreading a felt evenly (H4)', () => {
   it('keeps the lowest and highest and gives the ones between the same clear height', () => {
     let v = ok(addShelf(row(), RULES, 'side-back', 2, 1, 0.5)).v;
     v = {
@@ -313,7 +313,7 @@ describe('spreading a felt evenly (Bjørn 9.11.2026)', () => {
   });
 });
 
-describe('moving and copying (Bjørn 9.11.2026)', () => {
+describe('moving and copying (H8)', () => {
   const twoWalls = () => {
     // An inner wall from (1,2) to (5,2) beside the back wall; a row of two on the back wall, felts 1–2
     const v = paintWalls(row(), [1, 2], [5, 2]);
@@ -359,7 +359,7 @@ describe('moving and copying (Bjørn 9.11.2026)', () => {
   });
 });
 
-describe('one more shelf in a felt chosen in the wall drawer (Bjørn 9.11.2026)', () => {
+describe('one more shelf in a felt chosen in the wall drawer (H4)', () => {
   const add = (v: Variant, m: number) => ok(addShelfToFelt(v, RULES, 'side-back', m, 1));
   const ys = (v: Variant, m: number) =>
     shelvesOf(v)
@@ -384,7 +384,7 @@ describe('one more shelf in a felt chosen in the wall drawer (Bjørn 9.11.2026)'
   });
 });
 
-describe('filling a whole face from the wall drawer (Bjørn 9.11.2026)', () => {
+describe('filling a whole face from the wall drawer (H4)', () => {
   const free = (v: Variant) => [0, 1, 2, 3, 4, 5].filter((m) => !shelfBlocked(v, 'side-back', m, 1));
 
   it('«+ Hylle» goes felt by felt, row by row, until there is no room', () => {
@@ -403,7 +403,7 @@ describe('filling a whole face from the wall drawer (Bjørn 9.11.2026)', () => {
     expect(new Set(second.map((x) => x.module)).size).toBe(2);
     let r: ReturnType<typeof addShelfToFace> = { v, id: '' };
     for (let i = 0; i < 100 && !('error' in r); i++) r = addShelfToFace((v = r.v), RULES, 'side-back', 1);
-    // The one order of H4, as in a felt: the quick picks, then 100, then the 400 mm gaps split (Bjørn 9.11.2026)
+    // The one order of H4, as in a felt: the quick picks, then 100, then the 400 mm gaps split
     expect(shelvesOf(v)).toHaveLength(n * 11);
     const one = shelvesOf(v)
       .filter((x) => x.module === shelvesOf(v)[0].module)

@@ -1,4 +1,4 @@
-// Hyller by product (Bjørn 14.11.2026): Pensel is Hylle, named from the product list; heng (hanging fittings) joins it
+// Hyller by product (docs/pille-og-skuff.md, Hyller): Pensel is Hylle, named from the product list; heng (hanging fittings) joins it
 // here later as another pen, on the same pill.
 import { shortName } from '../../../../catalog/lookup';
 import { productOf, useGrunnlag } from '../../../grunnlag';

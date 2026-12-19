@@ -1,4 +1,4 @@
-// Fabric (Bjørn 6.12.2026): the textile walls and the textile door as their own dock tool, apart from Flex (system walls,
+// Fabric (docs/pille-og-skuff.md, Fabric): the textile walls and the textile door as their own dock tool, apart from Flex (system walls,
 // doors and curtains, beams) and Profilering (print and decals).
 import { describe, expect, it } from 'vitest';
 import { penToolOf } from './tools';

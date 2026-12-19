@@ -37,7 +37,7 @@ export interface PlanSelection {
    *  at its height), unless `shelfOnly`: then only this one (chosenShelves). */
   shelfId?: string;
   shelfOnly?: boolean;
-  /** A felt (module) of the wall, chosen in the wall drawer to put shelves in it (Bjørn 9.11.2026). Only with `wallId`. */
+  /** A felt (module) of the wall, chosen in the wall drawer to put shelves in it (H8). Only with `wallId`. */
   felt?: number;
   /** With `felt`: its upper felt over the middle rail, on a raised wall (Byggeregel V20). */
   upper?: boolean;
@@ -46,7 +46,7 @@ export interface PlanSelection {
   /** A textile door (Byggeregel X21), by its id, with the side shown (`face`) and the surface chosen in its drawer
    *  (`doorSurface`). */
   textileDoorId?: string;
-  /** With a door: the surface chosen in the wall drawing, its header or its leaf, to colour and print (Bjørn 18.11.2026);
+  /** With a door: the surface chosen in the wall drawing, its header or its leaf, to colour and print (V15);
    *  none: the door itself (type, swing, where it stands). */
   doorSurface?: DoorSurface;
   /** A lane of engangsteppe placed on its own: its top left cell. */
@@ -216,7 +216,7 @@ export function doorWall(v: Variant, sel: PlanSelection): PlanSelection {
   return o && w ? { wallId: w.id, side: sel.side ?? doorFace(v, w, o) } : {};
 }
 
-/** The shelves a selection acts on: the chosen shelf's row, or only that shelf with `shelfOnly` (Bjørn 9.11.2026). */
+/** The shelves a selection acts on: the chosen shelf's row, or only that shelf with `shelfOnly` (H8). */
 export function chosenShelves(v: Variant, sel: PlanSelection): string[] {
   if (!sel.shelfId) return [];
   return sel.shelfOnly ? [sel.shelfId] : shelfRow(v, sel.shelfId).map((x) => x.id);

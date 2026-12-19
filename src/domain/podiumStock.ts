@@ -22,7 +22,7 @@ export interface StockCounter {
   sections: readonly CounterSection[];
 }
 
-/** Podie 50 × 50 per height (Bjørn 14.11.2026): one tight section 500 × 500 c/c, no shelf (K10–K12), each height its
+/** Podie 50 × 50 per height (K22): one tight section 500 × 500 c/c, no shelf (K10–K12), each height its
  *  own variant with its own price. 25 cm came last, so it has the last number: an art.nr never changes meaning. */
 const PODIE_HEIGHTS: readonly [artnr: string, h: number][] = [
   ['5450-4', 250],

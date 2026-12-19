@@ -43,7 +43,7 @@ export function sideLine(v: Variant, s: Side): { axis: 'x' | 'y'; at: number; ou
 
 /**
  * Sides that carry a total: every closed side (one with stand wall), and always the width and the depth: an open stand
- * gets its width on the back and its depth on the left (Bjørn 4.11.2026).
+ * gets its width on the back and its depth on the left (docs/arbeidstegning.md, Mål).
  */
 export function totalSides(v: Variant): Side[] {
   const open = new Set(openSides(v.stand));
@@ -118,12 +118,12 @@ export interface Dims {
  * module chain replaces the placement row on its side; a selected inner wall gets its module chain on the side
  * toward the stand's centre (docs/arbeidstegning.md A5); a selected free-standing textile wall its length. In compact
  * detail there are no module chains. A textile frame is measured as the calc built it (`res`), never worked out here
- * (Bjørn 28.11.2026: the stand is built once).
+ * (docs/beslutninger/kalkylen-bygger-en-gang.md: the stand is built once).
  */
 export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, selection: PlanSelection, compact: boolean): Dims {
-  // A selected textile wall on a wall face is measured on its own, not as the wall it hangs on (Bjørn 6.11.2026)
+  // A selected textile wall on a wall face is measured on its own, not as the wall it hangs on (docs/arbeidstegning.md, Mål)
   const mounted = selection.textileId ? wallTextiles(v).find((t) => t.id === selection.textileId) : undefined;
-  // So are selected shelves: the wall's own chain shows only when the wall itself is chosen (Bjørn 9.11.2026)
+  // So are selected shelves: the wall's own chain shows only when the wall itself is chosen (H8)
   const shelf = selection.shelfId ? shelvesOf(v).find((f) => f.id === selection.shelfId) : undefined;
   const wall = !mounted && !shelf && selection.wallId ? v.walls.find((w) => w.id === selection.wallId) : undefined;
   const stand = wall && isStandWall(wall) && !compact ? wall : undefined;
@@ -152,7 +152,7 @@ export function planDims(v: Variant, res: Pick<CalcResult, 'production'>, select
   const piece = mounted && res.production.pieces.find((p) => p.textileId === mounted.id);
   if (mounted && on && piece) {
     // The frame as the calc built it (960 in a 1 000 span, in at a 194, moved in an inner corner), not the span it fills,
-    // and only the frame: the size its decor follows, read as the frame's own (Bjørn 16.12.2026)
+    // and only the frame: the size its decor follows, read as the frame's own (X16)
     inner = beside(
       on,
       toward(on, faceNormal(on, sideOf(v, mounted))),
@@ -190,7 +190,7 @@ const alongWall = (w: Wall, ts: number[]) => ts.map((t) => pointAlong(w, t)[hori
 const toward = (line: Segment, n: Point): 1 | -1 => ((horizontal(line) ? n[1] : n[0]) < 0 ? -1 : 1);
 
 /** A chosen counter's dimensions, m (Byggeregel K8): its whole outer size across x and along y.
- *  An L gives its two outer lengths; the depth (always 520) needs no line of its own (Bjørn 12.11.2026). */
+ *  An L gives its two outer lengths; the depth (always 520) needs no line of its own (K7). */
 export function counterChains(boxes: { x0: number; y0: number; x1: number; y1: number }[]): { x: [number, number]; y: [number, number] } | null {
   if (!boxes.length) return null;
   return {

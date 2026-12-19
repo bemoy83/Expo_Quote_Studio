@@ -1,4 +1,4 @@
-// The shared door block (Bjørn 6.12.2026): a Flex door and a textile door lie in the plan as one pose.
+// The shared door block (D1, X21): a Flex door and a textile door lie in the plan as one pose.
 import { describe, expect, it } from 'vitest';
 import { calc } from '../calc/calc';
 import { RULES } from '../rules/rules';

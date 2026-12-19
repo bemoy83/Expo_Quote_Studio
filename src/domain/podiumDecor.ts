@@ -1,5 +1,5 @@
 // Print og dekal på disk (Byggeregel K20): print is a decal over a plate or a sliding door, never on an open light
-// opening or a step plate. As on a wall (Bjørn 18.11.2026): the brush lays the whole motif on one plate, the paint
+// opening or a step plate. As on a wall (K20): the brush lays the whole motif on one plate, the paint
 // bucket one picture over every plate of the side, each showing its share (`run`, as `Foil.run`). A decal has a size and
 // a place on its part and is moved and scaled as on a wall. Stored on the section's side per light opening
 // (`SectionSide.print`, `decals`), so it follows the part as the lights do. A part a textile frame covers (K24) takes

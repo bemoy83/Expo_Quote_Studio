@@ -89,7 +89,7 @@ describe('N1 neighbour approval', () => {
     expect(whiteToNeighbour(setTextileSize(f.v, RULES, f.id, { height: 3.04 }), RULES).faces).toEqual([]);
   });
 
-  it('Byggeregel N1: a face with no textile (X20) is left without, and stays not neutral (Bjørn 16.12.2026)', () => {
+  it('Byggeregel N1: a face with no textile (X20) is left without, and stays not neutral', () => {
     const r = addFreeTextile(row(), RULES, [1, 0.5], [4, 0.5]);
     if ('error' in r) throw new Error(r.error.kode);
     // A lager's inside toward the back neighbour: white there would add textile, and a 194 at its door (M7)

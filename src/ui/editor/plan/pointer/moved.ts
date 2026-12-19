@@ -1,4 +1,4 @@
-// When a press becomes a drag (Bjørn 9.11.2026: «klikk er klikk, men klikk og dra teller ikke som klikk ved slipp»): once
+// When a press becomes a drag (docs/pille-og-skuff.md, Klikkregler: «klikk er klikk, men klikk og dra teller ikke som klikk ved slipp»): once
 // the pointer has gone a little way from where it was pressed, so a small shake of the hand stays a click. Each drag kind
 // says how far (`min`, plan m): further for what a click does something else with (a plate, a stroke), less for what is
 // placed finely. Shared by the drag kinds in this folder.

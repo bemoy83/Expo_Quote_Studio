@@ -26,16 +26,16 @@ export type Brush =
   | { kind: 'podium'; product: string; ral: string; h?: number; stock?: string; turn?: number }
   /** Tekstilvegg: drawn on a system wall it is mounted there (InFrame), anywhere else it stands free on foot plates.
    * Drawn as the wall: 1 m from the metre grid, 250 steps with Shift or «Fin»; a click next to a wall fills its free part. */
-  /** `motif`: the graphics the textile drawn gets, or a textile clicked; omitted = drawn without (Bjørn 14.11.2026). */
+  /** `motif`: the graphics the textile drawn gets, or a textile clicked; omitted = drawn without (docs/pille-og-skuff.md, Profilering). */
   /** `height`: the height it is drawn in, m from the floor, one of the standard heights (X14, X18: quick heights on the
-   *  pill, the pen remembers the last, Bjørn 29.11.2026); omitted = the full frame 2540. */
+   *  pill, the pen remembers the last, X14, X18); omitted = the full frame 2540. */
   | { kind: 'textile'; motif?: string; height?: number }
   /** Tekstildør med overstykke (Byggeregel X21): put in a free-standing textile wall where it is clicked, in the
-   *  textile's steps. Its own pen on Fabric (Bjørn 6.12.2026); the Dør of Flex places system doors only. */
+   *  textile's steps. Its own pen on Fabric (docs/pille-og-skuff.md, Fabric); the Dør of Flex places system doors only. */
   /** Byggeregel X21: the textile door; alone on the floor it stands as high as `height` m (the Fabric pen's, X14). */
   | { kind: 'textileDoor'; height?: number }
   /** Print (`print`, the whole felt 960 × 2420 in foil) or Dekal (`decal`, a foil decal) on a wall felt, each its own pen
-   *  of Profilering (Bjørn 14.11.2026). Omitted `pen` only as asked for (panel, upload): the tool's pen takes the motif
+   *  of Profilering (docs/pille-og-skuff.md, Profilering). Omitted `pen` only as asked for (panel, upload): the tool's pen takes the motif
    *  (profilePen.ts withMotif). */
   | { kind: 'motif'; motif: string; pen?: 'print' | 'decal' }
   /** Hylle 6311: one board in a wall module, on the face clicked; a drag along the wall lays a row (domain/shelves.ts). */
@@ -43,7 +43,7 @@ export type Brush =
 
 /** The drawing tools in the dock. Each one remembers its own brush (pen); the product chosen decides which tool draws it.
  * Openings and inner beams belong to Flex (`wall`), textile walls and textile doors to Fabric, print and decals to
- * Profilering (Bjørn 6.12.2026: Fabric its own tool, without print and decal). Shelves have their own tool, Hyller (Bjørn 9.11.2026:
+ * Profilering (docs/pille-og-skuff.md, Fabric: its own tool, without print and decal). Shelves have their own tool, Hyller (docs/pille-og-skuff.md, Hyller:
  * not under Møbel), where later wall fittings (heng) join them. Counters and podiums have theirs, Disker og podier,
  * after Hyller (it took over Disker, the standard counters are its presets, K22). */
 export type PenTool = 'wall' | 'floor' | 'fabric' | 'profile' | 'fitting' | 'podium' | 'object';

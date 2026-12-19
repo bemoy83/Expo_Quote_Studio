@@ -46,7 +46,7 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 31.10.2026 · `rules.wall.height`, `RECIPES.wall.post` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **V3 Fot.** Innsats 700 og settskrue M10 × 65 i stolpens midtrør, 50 mm fra gulvet og justerbar. Systemhøyde fra
   gulv 2490 + 50 = 2540.
-  *Bjørn 31.10.2026 · `rules.wall.feet`, `RECIPES.wall.feet` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
+  *Bjørn 31.10.2026; også 6.11.2026 · `rules.wall.feet`, `RECIPES.wall.feet` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **V4 Skinner.** Toppskinne 92 og bunnskinne 91 mellom stolpene, 1000 − 40 = 960 mm, med én 600 i hver ende.
   *Bjørn 31.10.2026 · `RECIPES.wall.topRail`, `bottomRail`, `railCoupling` · kode `src/calc/bom/engine.ts` · test `src/calc/bom/engine.test.ts`*
 - **V5 Veggplate.** Ikke Foga: lakkert HDF 3 mm, bestilt 976 × 2440 per RAL, én per modul. Lysåpningen er 960 × 2420
@@ -64,7 +64,7 @@ og flyttes inn i regelen når den bygges.
   Pris: hver størrelse i sortimentet har sin pris i kostgrunnlaget. Alle plater deles av en innkjøpt 976 × 2440, og
   hele platen utnyttes, så en plate koster sin andel av den etter areal, uten svinn, og håndteringen (plukk, vask,
   transport) følger arealet (plassholder). En plate utenfor sortimentet prises per m² med et tillegg per plate.
-  *Bjørn 31.10.2026, 8.12.2026 · `RECIPES.wall.plate`, `rules.wall.plate`, `ITEM.plate`, `plateSpecialM2`, `plateSpecial` · kode `src/domain/plateRange.ts`, `src/calc/bom/engine.ts`, `src/calc/plates.ts`, `src/cost/itemDefs.ts` · test `src/domain/plateRange.test.ts`, `src/calc/bom/engine.test.ts`, `src/calc/plates.test.ts`*
+  *Bjørn 31.10.2026, 8.12.2026; også 6.11.2026 · `RECIPES.wall.plate`, `rules.wall.plate`, `ITEM.plate`, `plateSpecialM2`, `plateSpecial` · kode `src/domain/plateRange.ts`, `src/calc/bom/engine.ts`, `src/calc/plates.ts`, `src/cost/itemDefs.ts` · test `src/domain/plateRange.test.ts`, `src/calc/bom/engine.test.ts`, `src/calc/plates.test.ts`*
 - **V6 Standvegg er låst.** Veggene standtypen gir er standvegger: de kan ikke viskes, flyttes eller få dør. En vegg er
   standvegg fordi den kommer fra standtypen, aldri fordi den står i kanten.
   *Bjørn 31.10.2026 · kode `src/domain/walls.ts` · test `src/domain/standWalls.test.ts`*
@@ -76,7 +76,7 @@ og flyttes inn i regelen når den bygges.
   250-linjen som er nærmest pekeren, og draget svinger på 250-noder. Tekstilpennen med Fin viser og tegner i 500 og med
   Fri i 10 mm fra 250-noden nærmest trykket (X9). Modulene legges i hele meter fra start og resten
   sist (V1). Rom står også i 250-rasteret (R5, R7).
-  *Bjørn 14.11.2026 · kode `src/domain/grid.ts`, `src/domain/runDraw.ts` · test `src/domain/runDraw.test.ts`*
+  *Bjørn 14.11.2026; også 28.11.2026 · kode `src/domain/grid.ts`, `src/domain/runDraw.ts` · test `src/domain/runDraw.test.ts`*
 - **V10 Møte mellom stolper.** Treffer en vegg en annen vegg der den andre ikke har stolpe (en ende mot den, eller to
   vegger som krysser), deles modulen den treffer i to korte moduler med felles stolpe; resten av veggen beholder sine
   hele moduler (0–1, 1–2, 2–2,5, 2,5–3). Veggen som treffer, er da holdt der og står ikke fritt. Delingen avledes av
@@ -136,7 +136,7 @@ og flyttes inn i regelen når den bygges.
     når det ikke er noe å ta av. Søppelbøtta øverst i skuffen fjerner bare tingen selv (vegg, dør, disk, dekal, hylle).
   Tekstilveggene husker motivet når duken blir Hvit eller Kundens, så det kommer tilbake med Trykk. Det som er eget for
   disken står i K6 og K20.
-  *Bjørn 3.11.2026, 18.11.2026 og 19.11.2026 · kode `src/domain/paint.ts`, `src/domain/print.ts`, `src/domain/podiumDecor.ts`, `src/ui/editor/plan/paintTools.ts`, `src/domain/plates.ts`, `src/domain/textile/free.ts` · test `src/domain/paint.test.ts`, `src/domain/print.test.ts`, `src/domain/podiumDecor.test.ts`, `src/ui/editor/plan/paintTools.test.ts`, `src/domain/plates.test.ts`, `src/domain/textile/free.test.ts`*
+  *Bjørn 3.11.2026, 18.11.2026 og 19.11.2026; også 2.11.2026 og 13.11.2026 · kode `src/domain/paint.ts`, `src/domain/print.ts`, `src/domain/podiumDecor.ts`, `src/ui/editor/plan/paintTools.ts`, `src/domain/plates.ts`, `src/domain/textile/free.ts` · test `src/domain/paint.test.ts`, `src/domain/print.test.ts`, `src/domain/podiumDecor.test.ts`, `src/ui/editor/plan/paintTools.test.ts`, `src/domain/plates.test.ts`, `src/domain/textile/free.test.ts`*
 - **V16 Print er et valg.** Et strøk over mange plater lar print stå: malerspannet i skuffen farger resten av siden og
   hopper alltid over plater og dørflater med print, på vegg og disk, så de øvrige kan få ny farge uten å legge printen på
   igjen. Fyll på hele standen (Vegg-pillens spann og standfargen i panelet, som er det samme) gjør likedan, og toasten
@@ -148,7 +148,7 @@ og flyttes inn i regelen når den bygges.
   veggen delt i to eller til en romside, beholder platen fargen der den står. Dørbladets farge følger døren. Fjernes
   platen eller døren, går fargen også, så en vegg tegnet der senere får sin egen farge. På disken følger farge og print
   lysåpningen når en hylle settes inn eller tas ut (K19).
-  *Bjørn 18.11.2026 (felles plateregel, trinn B1) · kode `src/domain/plateDecor.ts` · test `src/domain/plateDecor.test.ts`, `src/domain/plates.test.ts`*
+  *Bjørn 18.11.2026 (felles plateregel, trinn B1); også 11.11.2026 og 11.12.2026 · kode `src/domain/plateDecor.ts` · test `src/domain/plateDecor.test.ts`, `src/domain/plates.test.ts`*
 - **V18 Hevet vegg.** En systemvegg heves ved å bygge opp fra veggen som står: en 94 i lagerlengde skjøtes oppå hver
   stolpe med 609 inni som avstiving, den gamle toppskinnen 92 blir mellomskinne, og en ny toppskinne 292 (80 høy, CC − 40
   lang med 2 × 600 i hver ende, som en takdrager) lukker det øvre feltet; en heving på 2490 bygges som en hel vegg
@@ -158,14 +158,14 @@ og flyttes inn i regelen når den bygges.
   når rommet flyttes (R4). Motoren regner høyden per modul (`BuiltModule.raise`). Stolpeskjøten
   plukkes som ferdig enhet (94 med 609). Veggrisset og 3D viser det øvre feltet, 292 og stolpeskjøtene, med
   høydekjeden 2540 + stykket. Arbeidsordren sier hvor mange meter som er hevet og tegner veggriss av hver hevet vegg.
-  *Bjørn 27.11.2026 · `rules.wall.raise`, `RECIPES.wall.raise` · kode `src/domain/raise.ts`, `src/domain/walls.ts`, `src/calc/bom/fromVariant.ts`, `src/calc/bom/engine.ts`, `src/ui/editor/plan/elevation.tsx`, `src/ui/editor/scene3d/build/walls.ts`, `src/ui/editor/scene3d/build/frame.ts`, `src/ui/names.ts` · test `src/domain/raise.test.ts`, `src/calc/raisedWall.test.ts`, `src/ui/names.test.ts`*
+  *Bjørn 27.11.2026; også 28.11.2026 · `rules.wall.raise`, `RECIPES.wall.raise` · kode `src/domain/raise.ts`, `src/domain/walls.ts`, `src/calc/bom/fromVariant.ts`, `src/calc/bom/engine.ts`, `src/ui/editor/plan/elevation.tsx`, `src/ui/editor/scene3d/build/walls.ts`, `src/ui/editor/scene3d/build/frame.ts`, `src/ui/names.ts` · test `src/domain/raise.test.ts`, `src/calc/raisedWall.test.ts`, `src/ui/names.test.ts`*
 - **V19 Høyder.** Toppen er 2540 pluss lagerlengden på stykket som skjøtes på: 540 → 3080, 1040 → 3580, 1540 → 4080,
   2040 → 4580 og 2490 → 5030 (salgstrinnene 3–5 m). Lengdene ligger som data. Lagerlengdene
   går i CC 250 (290, 540, 790 …), så flere kan legges til uten kode. Høyden velges i veggskuffen, eller med
   høydegrepet på toppen av veggen når hele veggen er valgt, i veggrisset og i 3D (det samme grepet som tekstilvegg og
   disker, X14): det går til nærmeste av 2540 og disse høydene, og høyden står ved grepet mens det dras. Fin og Fri
   endrer ingenting her.
-  *Bjørn 27.11.2026, grepet 29.11.2026 · `rules.wall.raise.lengths`, `raiseTop` · kode `src/rules/rules.ts`, `src/domain/raise.ts`, `src/ui/editor/plan/heightGrips.ts` · test `src/calc/raisedWall.test.ts`, `src/ui/editor/plan/heightGrips.test.ts`*
+  *Bjørn 27.11.2026, grepet 29.11.2026; også 7.12.2026 · `rules.wall.raise.lengths`, `raiseTop` · kode `src/rules/rules.ts`, `src/domain/raise.ts`, `src/ui/editor/plan/heightGrips.ts` · test `src/calc/raisedWall.test.ts`, `src/ui/editor/plan/heightGrips.test.ts`*
 - **V20 Øvre felt.** Lysåpningen mellom mellomskinnen og 292 er stykket − 80 (CC − 40, som i bredden), og platen er
   8 mm inn i hver skinne, som en plate vi kapper selv (V24): 976 × (stykket − 64), smalere i en kort modul (V1). Med
   dagens mål: 540 gir 976 × 476 og 2040 gir 976 × 1976. En heving på 2490 er en hel vegg oppå (V25). Platene i CC 250-størrelser er lagervarer og kostes som sin andel av en hel
@@ -246,7 +246,7 @@ og flyttes inn i regelen når den bygges.
 - **S2 Fotplate.** En systemvegg som står fritt (takdragerne valgt bort, eller en innervegg rammen ikke
   holder) får fotplate 750 (500 × 80 × 5) med stolpefeste 795 under stolper, midt under veggen og på tvers av den.
   Platen stikker inn til naboen og ut i gangen; det er godtatt.
-  *Bjørn 1.11.2026 · `RECIPES.wall.support` · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
+  *Bjørn 1.11.2026; også 6.11.2026 · `RECIPES.wall.support` · kode `src/calc/wallSupports.ts` · test `src/calc/wallSupports.test.ts`*
 - **S3 Avstand.** Per rett strekning: en plate i hver fri ende, maks 3 m mellom to støtter, og en endeplate trekkes inn
   hele stolper (maks 1 m) bare så langt avstanden krever. Minst 2 gjelder bare en rett vegg fri i begge ender, fra 1 m.
   3 m: endene. 4 m: den ene 1 m inn. 5 m: begge 1 m inn. 6 m: tre. Avstandene regnes i meter langs veggen, så en kort
@@ -334,11 +334,11 @@ og flyttes inn i regelen når den bygges.
   halv meter, aldri langs en vegg eller oppå en annen takdrager, også når endene står på en halv meter. Dra i Velg flytter
   den i hele meter, med Shift eller «Fin» i 500 langs drageren (og 50 mm på tvers, T15). Samme profil, høyde og deling
   (T1, T2) som standard.
-  *Bjørn 1.11.2026 og 15.11.2026 · kode `src/domain/innerBeams.ts`, `src/calc/beams/innerBeams.ts` · test `src/domain/innerBeams.test.ts`*
+  *Bjørn 1.11.2026 og 15.11.2026; også 28.11.2026 · kode `src/domain/innerBeams.ts`, `src/calc/beams/innerBeams.ts` · test `src/domain/innerBeams.test.ts`*
 - **T9 Krok.** En ende som treffer en annen takdrager henger på den med krok: ingen stolpe der, og drageren den henger
   på deles ikke. Én krok per krokpunkt, i 01 som en T over drageren: enveis (ett ben) når dragere henger fra én side,
   toveis (to ben) fra begge. Festes med M5 maskinskrue i 503. Plukkes hel, uten eget art.nr. og uten kost eller pris.
-  *Bjørn 1.11.2026, 10.11.2026 · `RECIPES.beam.hook` · kode `src/calc/beams/innerBeams.ts`, `src/calc/beams/beamHooks.ts` · test `src/calc/beams/innerBeams.test.ts`, `src/calc/beams/beamHooks.test.ts`*
+  *Bjørn 1.11.2026, 10.11.2026; også 15.11.2026 · `RECIPES.beam.hook` · kode `src/calc/beams/innerBeams.ts`, `src/calc/beams/beamHooks.ts` · test `src/calc/beams/innerBeams.test.ts`, `src/calc/beams/beamHooks.test.ts`*
 - **T10 Kryss.** Der to tegnede takdragere krysser, går det lengste spennet gjennom og det korteste deles og henger på
   krok på hver side. Like lange: den først tegnede går gjennom. En tegnet drager som krysser en standard deles likt.
   Ligger de i hver sin høyde, deles ingen av dem (T16).
@@ -358,7 +358,7 @@ og flyttes inn i regelen når den bygges.
 - **T14 Skjøt.** Hver stolpe et hevet løp hviler på, også en veggstolpe, får 94 × 80 med 609 ned i stolpen. Der en hevet
   drager henger på en som ikke er hevet, eller omvendt, står samme stykke med 600 mot den andre drageren, i høyden til
   drageren som henger der.
-  *Bjørn 6.11.2026 · `RECIPES.beam.lift` · kode `src/calc/beams/beamLift.ts` · test `src/calc/beams/beamLift.test.ts`*
+  *Bjørn 6.11.2026; også 8.11.2026 · `RECIPES.beam.lift` · kode `src/calc/beams/beamLift.ts` · test `src/calc/beams/beamLift.test.ts`*
 - **T15 Fritt plassert innvendig takdrager.** En tegnet takdrager kan flyttes ut av meterrasteret på tvers av sin
   retning (50 mm-steg), som oftest for å henge lys der det trengs. Treffer den en systemvegg mellom stolpene (også over
   et dørstykke), henger den på krok 01 satt som T over toppskinne 92; krysser den veggen, deles den der og henger på
@@ -391,7 +391,7 @@ og flyttes inn i regelen når den bygges.
   hel lengde og en 500 (kappet 460, med 2 × 600 i hver ende som alle lengder, T1) skjøtet ende mot ende med en stående 92
   på 80 mm: de 2 × 600 i enden av hver drager går inn i 92-stykket, som i en stolpe. Det står ingen stolpe i den
   skjøten. Tilbudet har samme meterpris (lm).
-  *Bjørn 15.11.2026 · `RECIPES.beam.half` · kode `src/calc/bom/fromVariant.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/beams.ts`, 3D `src/calc/built.ts` (`beamJoints`) · test `src/calc/beams/halfBeams.test.ts`, `src/calc/built.test.ts`*
+  *Bjørn 15.11.2026; også 10.11.2026 · `RECIPES.beam.half` · kode `src/calc/bom/fromVariant.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/beams.ts`, 3D `src/calc/built.ts` (`beamJoints`) · test `src/calc/beams/halfBeams.test.ts`, `src/calc/built.test.ts`*
 - **T19 Ingen hevet drager over 3 m.** En hevet takdrager (T13) går ikke høyere enn en hel 3040-stolpe på 40 mm
   justeringsfot, topp 3080 (`rules.beam.maxTop`). Høyden løftet tar er det korteste 94-stykket som går klar av den
   høyeste rammen under en hevet drager (en tekstildør regnes som en ramme i sin høyde, X21): 80 for en ramme i veggens høyde, ellers en av hevelengdene (V19), så toppen blir
@@ -407,7 +407,7 @@ og flyttes inn i regelen når den bygges.
 
 - **D1 Dør.** Fogas ferdige dør: karm i 292 med lås 410 ferdig montert, plukkes som ett dørblad. Bladet er 2000 høyt og
   950 bredt, sentrert i lysåpningen og hengslet på innsiden av stolpen. Lås og nøkler følger alltid med.
-  *Bjørn 31.10.2026 og 1.11.2026 · `RECIPES.door`, `rules.door` · kode `src/foga/recipes.ts` · test `src/domain/doors.test.ts`*
+  *Bjørn 31.10.2026 og 1.11.2026; også 6.12.2026 · `RECIPES.door`, `rules.door` · kode `src/foga/recipes.ts` · test `src/domain/doors.test.ts`*
 - **D2 Overstykke.** 20 mm luft under bladet og 10 mm over, regnet fra stolpen på 2490 uten fot: overstykket er
   2490 − 20 − 2000 − 10 = 460, med toppskinne 92 og bunnskinne 91 (960 med 600) og HDF 976 × 406 (lysåpningen 390 + 16, V24), bygd som en
   veggmodul (91 med kanalen opp). Forheng får samme overstykke, men med **92 i bunn**: forhenget henger i en glider i
@@ -433,7 +433,7 @@ og flyttes inn i regelen når den bygges.
   *Bjørn 6.11.2026 · `RECIPES.door` · kode `src/ui/editor/scene3d/build/doors.ts`, `src/ui/editor/plan/elevation.tsx`, `src/domain/doors.ts` · test `src/ui/editor/scene3d/build.test.ts`, `src/domain/doors.test.ts`*
 - **D6 Forhengets farge.** Forheng finnes i sort, grå og blå; sort er standard. Samme art.nr og pris, fargen står på
   linjen («Forheng med overstykke · sort»), og to forheng i ulik farge er to artikler. Dørbladet tar veggfargene (RAL).
-  *Bjørn 14.11.2026 · `fabrics` på 6131 · kode `src/catalog/defaultCatalog.ts`, `src/calc/lines/doors.ts`, `src/domain/doors.ts` · test `src/domain/doors.test.ts`, `src/ui/editor/wallPen.test.ts`*
+  *Bjørn 14.11.2026; også 3.11.2026 og 18.11.2026 · `fabrics` på 6131 · kode `src/catalog/defaultCatalog.ts`, `src/calc/lines/doors.ts`, `src/domain/doors.ts` · test `src/domain/doors.test.ts`, `src/ui/editor/wallPen.test.ts`*
 
 - **D7 Fri slagside.** En dør trenger 1 m² fri gulvflate på siden bladet slår til: modulens 1 m bredde og 1 m ut fra
   veggen, innenfor standen, uten vegg eller frittstående tekstil inn i flaten (vegger langs kantene, som dørens egen
@@ -486,7 +486,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   ledig hjørne og tegner bare veggene som mangler (Bjørn 11.12.2026). Skisser fra filversjon 10, der et rom var en egen
   ting med egne vegger, åpnes og gjøres om: veggene blir vanlige vegger med fargen og høyden de hadde, og rommet med dør
   blir rom igjen med navnet sitt.
-  *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/areas.ts`, `src/domain/rooms.ts`, `src/persistence/migrations/v10.ts` · test `src/domain/rooms.test.ts`, `src/persistence/file.test.ts`*
+  *Bjørn 31.10.2026 og 11.12.2026; også 12.12.2026 · kode `src/domain/areas.ts`, `src/domain/rooms.ts`, `src/persistence/migrations/v10.ts` · test `src/domain/rooms.test.ts`, `src/persistence/file.test.ts`*
 - **R2 Form.** Et rom har ikke tak. Omrisset er rettvinklet (rektangel, L, U, T, Z) uten hull. En L kan dras til et
   rektangel; et rektangel blir L bare ved å tegne vegger. Et område som er selve standen (bare standvegger og åpne
   sider rundt), er ikke et rom.
@@ -498,7 +498,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   samme), for rom av alle profiler. En Flex-dør uten egen slagretning slår ut av rommet; duken på innsiden av
   tekstilveggene og tekstildøren settes til «ingen duk» én gang (X20). En frittstående tekstilvegg inne i rommet blir
   stående som den er (Bjørn 21.11.2026).
-  *Bjørn 31.10.2026 og 15.11.2026 · kode `src/domain/rooms.ts`, `src/ui/editor/useCloseRooms.ts` · test `src/domain/rooms.test.ts`, `src/ui/editor/plan/nextArea.test.ts`*
+  *Bjørn 31.10.2026 og 15.11.2026; også 11.12.2026 · kode `src/domain/rooms.ts`, `src/ui/editor/useCloseRooms.ts` · test `src/domain/rooms.test.ts`, `src/ui/editor/plan/nextArea.test.ts`*
 - **R4 Flytte og fjerne.** Et klikk på gulvet i rommet velger det, og et drag i gulvet (eller flyttegrepet, R8) flytter
   rommet med møblene i det. Alle sidene flyttes: en vegg langs en side går med hel, med rammer, dekor, folie og hyller,
   og vegger som ender på siden blir lengre eller kortere. En side som er en standvegg eller en vegg et annet rom også
@@ -514,13 +514,13 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   settes et løst rom inn mot en vegg eller i et hjørne, og et bakrom flyttes tilbake dit det kom fra. Delete på et valgt rom tar bort veggene bare
   rommet bruker og dørene i dem; en vegg det deler med et annet rom, en standvegg og en vegg som går videre forbi
   rommet, blir stående (Bjørn 11.12.2026).
-  *Bjørn 31.10.2026 og 11.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/joints.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`*
+  *Bjørn 31.10.2026 og 11.12.2026; også 13.12.2026, 15.12.2026 og 16.12.2026 · kode `src/domain/roomSides.ts`, `src/domain/rooms.ts`, `src/domain/joints.ts` · test `src/domain/roomSides.test.ts`, `src/domain/rooms.test.ts`*
 - **R5 Steg.** Uten Shift flyttes og strekkes rommet i hele meter fra der det står; med Shift, eller «Fin» i rommets
   pille, i 250, i planen og i 3D. Et drag i planen flytter rommet til hele meter på rutenettet: står det utenfor etter
   Fin, er første steg til nærmeste linje, så det kan settes inntil en vegg igjen uten Fin (Bjørn 13.12.2026). Et rom med tekstildør har også «Fri» (10 mm), siden tekstilvegger er frie lengder
   (X22). En dør på en side som ikke flyttes, beholder plassen sin (D8); døren går bare med når siden den står langs, eller
   veggen den står i, flyttes hel. En dør blir aldri bredere eller smalere av et grep.
-  *Bjørn 14.11.2026, 11.12.2026 og 13.12.2026 · kode `src/domain/roomGrips.ts`, `src/domain/roomSides.ts`, `src/domain/outline.ts`, `src/domain/grips.ts` (`gridMoves`), `src/ui/editor/drag.ts` · test `src/ui/editor/plan/roomGrip.test.ts`, `src/domain/roomSides.test.ts`, `src/ui/editor/drag.test.ts`*
+  *Bjørn 14.11.2026, 11.12.2026 og 13.12.2026; også 12.12.2026 · kode `src/domain/roomGrips.ts`, `src/domain/roomSides.ts`, `src/domain/outline.ts`, `src/domain/grips.ts` (`gridMoves`), `src/ui/editor/drag.ts` · test `src/ui/editor/plan/roomGrip.test.ts`, `src/domain/roomSides.test.ts`, `src/ui/editor/drag.test.ts`*
 - **R6 Vegg langs en vegg.** Ligger en vegg på samme linje som en annen vegg med andre modulgrenser, bygges bare
   strekningen som mangler, regnet etter hvor veggene står og ikke etter modulene. Det som bygges av en modul som bare
   delvis mangler, er en del av den modulen med egen stolpe (V10).
@@ -544,7 +544,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   Det vises med en penn i hånden, ikke i Velg, der hele rommet flyttes ved å dra i gulvet. Grepene virker også med
   Vegg- og Tekstil-pennen: et valgt rom forblir valgt når pennen velges. Et drag i en vegg rundt rommet flytter veggen,
   som andre vegger. Grepene er like for rom av alle profiler (Bjørn 11.12.2026), i planen og i 3D.
-  *Bjørn 15.11.2026, 11.12.2026 og 16.12.2026 · kode `src/domain/areaGrips.ts`, `src/domain/roomGrips.ts`, `src/ui/editor/plan/grips.ts`, `src/ui/editor/plan/pointer/select.ts` · test `src/domain/areaGrips.test.ts`, `src/ui/editor/plan/roomGrip.test.ts`, `src/ui/editor/plan/pointer/select.test.ts`*
+  *Bjørn 15.11.2026, 11.12.2026 og 16.12.2026; også 29.11.2026 og 15.12.2026 · kode `src/domain/areaGrips.ts`, `src/domain/roomGrips.ts`, `src/ui/editor/plan/grips.ts`, `src/ui/editor/plan/pointer/select.ts` · test `src/domain/areaGrips.test.ts`, `src/ui/editor/plan/roomGrip.test.ts`, `src/ui/editor/plan/pointer/select.test.ts`*
 
 ## X · Tekstilvegg (43TX)
 
@@ -560,7 +560,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   monteringslinje (veggens fotplater holder den minst 220 mm unna, F2), så på vegg lagres ingenting. En disk står på
   innsats over en fri rammes fotplater (K23), så en fri ramme inntil disken står der en montert gjør: der lagres disken
   rammen er montert på (K24).
-  *Bjørn 31.10.2026, 6.11.2026, 7.11.2026 («frittstående er InFrame på fotplater»), 21.11.2026 og 5.12.2026 · kode `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts` · test `src/domain/textile/brush.test.ts`, `src/domain/textile/mounts.test.ts`*
+  *Bjørn 31.10.2026, 6.11.2026, 7.11.2026 («frittstående er InFrame på fotplater»), 21.11.2026 og 5.12.2026; også 29.11.2026 · kode `src/domain/textile/brush.ts`, `src/domain/textile/mounts.ts` · test `src/domain/textile/brush.test.ts`, `src/domain/textile/mounts.test.ts`*
 - **X2 Ramme på systemvegg.** Hvor rammen står, avgjør X19. Fyller den et spenn, er bredden spenn − 20 − 20 (c/c − 40, sentrert i spennet, X9); brutto over en fri ende er den c/c + 40. Høyde 2540 eller tekstilens egen. 43TX gjæret,
   2B + 2H, 617 i alle fire hjørner, festet med 520 (med 503) til stolpe 94, inntil stolpens flate uten luft (rammen
   står 20–60 mm ut fra veggens linje). Antall 520 følger fotplateregelen (S3, S4, X8): ingen mer enn 3 m fra hverandre,
@@ -573,7 +573,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
 - **X3 Trykkfil.** Ramme + 2 × bleed (20), levert i 10 %. Tilbudet lister trykkfilene kunden leverer, med filmål og
   filnavn, og trykklisten kan lastes ned som CSV der. Bleed, filskala og de andre målene for rammen endres under Regler på
   Kostgrunnlag og gjelder også kalkylen.
-  *Bjørn 31.10.2026 · `rules.textile.inFrame` · kode `src/calc/textile/inFrame.ts` · test `src/calc/fabric.test.ts`*
+  *Bjørn 31.10.2026; også 6.11.2026, 7.11.2026 og 8.11.2026 · `rules.textile.inFrame` · kode `src/calc/textile/inFrame.ts` · test `src/calc/fabric.test.ts`*
 - **X4 Plass på veggen.** InFrame står aldri over en åpning og overlapper ikke en annen på samme side; det er
   kollisjonsdelen av X19, ingen egne forbud. Standvegg har bare innsiden, innervegg begge. To rammer på samme
   flate kobles ikke sammen; to rammer på vegger i rett vinkel kobles i hjørnet (X7).
@@ -590,7 +590,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   eller en 92LTX, så profilen ikke kan tres. Stående 43TX i hver fri ende, 617 i hvert hjørne. En ramme på
   systemvegg settes sammen før den henges opp, så den skjøtes med 609, unntatt når den står mot en 92LTX eller 194 i
   begge ender.
-  *Bjørn 31.10.2026, skjøt 7.11.2026 · `RECIPES.textileFrame` · kode `src/calc/textile/free.ts`, `src/calc/textile/inFrame.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/fabric.test.ts`*
+  *Bjørn 31.10.2026, skjøt 7.11.2026; også 8.11.2026 og 27.11.2026 · `RECIPES.textileFrame` · kode `src/calc/textile/free.ts`, `src/calc/textile/inFrame.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/fabric.test.ts`*
 - **X7 Hjørne.** To tekstilvegger som møtes ende mot ende i rett vinkel, kobles i hjørnet. Perfect-corner (92LTX,
   kappet 2526 for full høyde og like mye kortere når prosjektets tekstilhøyde `rules.textile.inFrame.wallH` er lavere, endelokk 7 mm under og over, ikke plukket) står der hjørnet er synlig utvendig (Bjørn
   12.12.2026): hver ramme har duk på siden som vender bort fra den andre (hjørnets utside), og den siden står ikke mot
@@ -614,7 +614,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
     like mye kortere per hjørne. Målene regnes av profilene, aldri som faste tall.
   - En strek i forlengelsen blir samme vegg. 43TX er gjæret i rammens hjørner; mot en 92LTX er
     enden butt; en skinneskjøt er gjæret (X9, Bjørn 27.11.2026). Plukklisten på arbeidsordren sier hvilke lengder som har butte ender.
-  *Bjørn 31.10.2026, 6.11.2026, 8.11.2026, 21.11.2026, 8.12.2026 og 12.12.2026 · `RECIPES.textileFrame` · kode `src/domain/textile/corners.ts`, `src/domain/textile/posts.ts` (`cornerReason`), `src/domain/textile/mounts.ts` (`coupleCorners`), `src/calc/textile/free.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/corners.test.ts`, `src/calc/textile/posts.test.ts`*
+  *Bjørn 31.10.2026, 6.11.2026, 8.11.2026, 21.11.2026, 8.12.2026 og 12.12.2026; også 28.11.2026 og 13.12.2026 · `RECIPES.textileFrame` · kode `src/domain/textile/corners.ts`, `src/domain/textile/posts.ts` (`cornerReason`), `src/domain/textile/mounts.ts` (`coupleCorners`), `src/calc/textile/free.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/corners.test.ts`, `src/calc/textile/posts.test.ts`*
 - **X8 Føtter og stag.** Fotplate 740 under bunnskinnen etter S3 og S4; en 92LTX teller som støtte. Stagene er rammens
   egne (som X2) og står uavhengig av føttene: en fotplate har ikke stag.
   En fot i en fri ende står i flukt med rammeenden (200 mm inn for 740), resten jevnt fordelt. Under 1 m: én 730 midt på.
@@ -624,7 +624,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   seksjoner. Ellers jevnt fordelt, så ingen stående (rammeende, 92LTX, stag) står mer enn 3000 fra hverandre (Bjørn 28.11.2026: «hver 2 m» er en gammel regel).
   En fotplate hindrer at veggen velter (lengdene til hver side gir støtte sideveis); et stag hindrer at rammens frie
   spenn kollapser innover. De to er urelatert, så en fot midt under rammen får ikke stag (Bjørn 29.11.2026).
-  *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/foga/supports.ts` · test `src/calc/freeFrames.test.ts`*
+  *Bjørn 1.11.2026, 3.11.2026, 7.11.2026 og 29.11.2026; også 28.11.2026, 6.12.2026 og 16.12.2026 · `rules.textile.inFrame.stag`, `RECIPES.textileFrame.spliceBrace` · `RECIPES.textileFrame.feet.support` (`slack`) · kode `src/calc/textile/free.ts`, `src/foga/supports.ts` · test `src/calc/freeFrames.test.ts`*
 
 - **X9 Standardlengder.** Standard tekstilvegger på Flex følger Flex-systemets standarder (Bjørn 29.11.2026): 43TX er
   40 mm som 94 og 92, så hvert c/c-trinn på 500 gir tre lengder. **Inne i et spenn**: c/c − side − luft (sentrert i spennet, X2; 40 med dagens 20 + 20,
@@ -687,7 +687,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   rammen kan bli standard: én skinne, uten 92LTX-hjørne.
   Mot en 92LTX kappes skinnen fortsatt (X7), også på systemvegg, til den kanskje får egen standard (Bjørn 21.11.2026);
   hjørnet sparer samtidig to stendere. Standard høyde er 2540; rammer kan skjøtes til om lag 5 m høyde.
-  *Bjørn 6.11.2026, 27.11.2026 og 29.11.2026 · `RECIPES.textileFrame.standard` (`standardLengths`), `ITEM.frameCutM`, `ITEM.frameCut`, `ITEM.frameCutSetup` · kode `src/foga/recipes.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/standard.ts`, `src/cost/items.ts`, `src/ui/editor/plan/pill/objects.tsx`, `src/domain/runDraw.ts`, `src/domain/textile/brush.ts`, `src/ui/editor/plan/pointer/run.ts`, `src/ui/editor/plan/grips.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/cutLengths.test.ts`, `src/domain/runDraw.test.ts`, `src/domain/textile/brush.test.ts`*
+  *Bjørn 6.11.2026, 27.11.2026 og 29.11.2026; også 28.11.2026 og 16.12.2026 · `RECIPES.textileFrame.standard` (`standardLengths`), `ITEM.frameCutM`, `ITEM.frameCut`, `ITEM.frameCutSetup` · kode `src/foga/recipes.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/standard.ts`, `src/cost/items.ts`, `src/ui/editor/plan/pill/objects.tsx`, `src/domain/runDraw.ts`, `src/domain/textile/brush.ts`, `src/ui/editor/plan/pointer/run.ts`, `src/ui/editor/plan/grips.ts` · test `src/calc/freeFrames.test.ts`, `src/calc/textile/cutLengths.test.ts`, `src/domain/runDraw.test.ts`, `src/domain/textile/brush.test.ts`*
 
 - **X10 Rammer overlapper aldri.** Det regelen hindrer, er at to rammer tar samme plass (F1). Hver ramme har et
   volum i plan: langs veggen rammens egen bredde (X2), ut fra veggen rammedybden fra stolpens flate (inntil stolpen,
@@ -701,7 +701,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   så langt de ellers ville overlappet. Går det forbi veggens ende eller en åpning, er det innenfor toleransen. En
   flyttet ramme går forbi stolpen, så en takdrager som hviler der heves (T13). Vil ikke kunden ha det, kan rammemålet
   settes kortere i veggskuffen; da blir det en kapplengde (X9).
-  *Bjørn 6.11.2026 og 21.11.2026 («det som skal unngås er overlapp av rammer») · `rules.textile.depth`, `rules.textile.inFrame` · kode `src/calc/textile/placement.ts` · test `src/calc/textile/placement.test.ts`*
+  *Bjørn 6.11.2026 og 21.11.2026 («det som skal unngås er overlapp av rammer»); også 8.12.2026 · `rules.textile.depth`, `rules.textile.inFrame` · kode `src/calc/textile/placement.ts` · test `src/calc/textile/placement.test.ts`*
 - **X11 Frittstående mot ramme.** En frittstående tekstilvegg eller en tekstildør som er tegnet til midten av en ramme på
   systemvegg (en T), deler rammen i punktet (Bjørn 9.12.2026: en T deler alltid veggen som går gjennom). De to delene
   og det som møter dem kobles på en 194 der senterlinjene møtes (X23), og hver ramme ender mot stolpens side. Ingen
@@ -714,7 +714,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   og byggelaget regner ut at rammen i løpet går forbi veggens linje til 194-ens flate, og at rammen på veggen går til
   den andre flaten. Det gjelder uansett hvilken som ble tegnet først. Skisser fra før 8.12.2026, der løpet ble flyttet
   inn på rammens ende, kobles også. Planen tegner hjørnet der rammens strek ender.
-  *Bjørn 6.11.2026, 21.11.2026, 8.12.2026 og 9.12.2026 · kode `src/domain/textile/tees.ts` (`splitFramesAtTees`), `src/domain/textile/mounts.ts` (`nodeEnds`), `src/domain/textile/posts.ts`, `src/calc/textile/ends.ts` (`endCuts`), `src/calc/textile/placement.ts`, `src/calc/textile/free.ts`, `src/domain/joints.ts` (`magnet`), `src/ui/editor/plan/layers/TextileLayer.tsx` · test `src/calc/textile/placement.test.ts`, `src/calc/textile/corners.test.ts`*
+  *Bjørn 6.11.2026, 21.11.2026, 8.12.2026 og 9.12.2026; også 22.11.2026 · kode `src/domain/textile/tees.ts` (`splitFramesAtTees`), `src/domain/textile/mounts.ts` (`nodeEnds`), `src/domain/textile/posts.ts`, `src/calc/textile/ends.ts` (`endCuts`), `src/calc/textile/placement.ts`, `src/calc/textile/free.ts`, `src/domain/joints.ts` (`magnet`), `src/ui/editor/plan/layers/TextileLayer.tsx` · test `src/calc/textile/placement.test.ts`, `src/calc/textile/corners.test.ts`*
 - **X12 Endegrep på tekstilvegg.** En valgt frittstående tekstilvegg har grep på hver ende som ikke er koblet til en
   annen tekstilvegg (hjørne eller T, 92LTX eller 194) eller er en dørkarm, også en ende inntil en systemvegg (den står bare der, M1), i Velg og med Tekstil-pennen, som innervegger (V13): hele meter, standardlengder med Shift eller Fin, fri lengde med Alt eller Fri (X9), kontrollert som når den tegnes, og
   grunnen vises når det ikke går. En ramme på systemvegg har grep på begge ender, også en ende i et koblet hjørne, i Velg
@@ -724,7 +724,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   måte helt inn i et slikt hjørne. En ramme fra «Fyll ledig vegg» vokser og krymper med det ledige spennet; slettes en
   ramme på samme linje, beholder de andre rammene der størrelsen de har og slutter å fylle, så de ikke vokser inn der
   igjen (Bjørn 16.12.2026: rammene som blir igjen inne i et bakrom tegnet over rammer på standveggen, slettes).
-  *Bjørn 14.11.2026, 15.11.2026, 21.11.2026 og 16.12.2026 · kode `src/domain/textile/free.ts`, `src/domain/textile/inFrame.ts` (`stretchFrame`), `src/domain/textile/edit.ts` (`removeTextile`), `src/ui/editor/plan/grips.ts` · test `src/domain/wallEnds.test.ts`, `src/calc/textile/corners.test.ts`, `src/ui/editor/bakromDelete.test.ts`*
+  *Bjørn 14.11.2026, 15.11.2026, 21.11.2026 og 16.12.2026; også 29.11.2026 · kode `src/domain/textile/free.ts`, `src/domain/textile/inFrame.ts` (`stretchFrame`), `src/domain/textile/edit.ts` (`removeTextile`), `src/ui/editor/plan/grips.ts` · test `src/domain/wallEnds.test.ts`, `src/calc/textile/corners.test.ts`, `src/ui/editor/bakromDelete.test.ts`*
 - **X13 Av og på systemveggen.** Tekstilveggen er ett produkt uansett montering (X1). Montert på en systemvegg er den
   koblet til veggen, ikke et annet produkt (Bjørn 21.11.2026), så den tas av og settes på som andre koblinger:
   - *På:* dras en frittstående tekstilvegg parallelt med en systemvegg og kommer innenfor magneten (M4, 300 mm) av en
@@ -802,14 +802,14 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   rammes side uten duk (M7, som karm i et bakrom). En ramme som er holdt slik i begge ender, får verken fotplate eller
   vaier, uansett høyden på den den er koblet til. En ramme som bare står mot en annen (løst opp, X24) er ikke koblet og
   teller ikke. 92LTX-hjørnet har ingen egen vaier lenger (erstatter Bjørn 28.11.2026).
-  *Bjørn 28.11.2026, 29.11.2026 og 16.12.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/editor/plan/heightGrips.ts`, `src/ui/editor/plan/elevationGrips.tsx`, `src/ui/editor/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/calc/bom/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/editor/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/editor/bakromRaise.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/ui/editor/plan/heightGrips.test.ts`, `src/test/examples.test.ts`*
+  *Bjørn 28.11.2026, 29.11.2026 og 16.12.2026; også 5.12.2026 · `rules.textile.maxHeight`, `RECIPES.textileFrame.standard`, `RECIPES.textileFrame.wire`, `ITEM.textileWire` · kode `src/domain/textile/limits.ts` (`textileHeightStep`), `src/ui/editor/plan/heightGrips.ts`, `src/ui/editor/plan/elevationGrips.tsx`, `src/ui/editor/scene3d/grips.ts`, `src/calc/textile/free.ts`, `src/calc/textile/production.ts`, `src/calc/lines/feet.ts`, `src/calc/bom/engine.ts`, `src/calc/textile/common.ts`, `src/calc/textile/lines.ts`, `src/domain/textile/inFrame.ts`, `src/domain/decor.ts`, `src/calc/textile/production.ts`, `src/ui/editor/plan/wallDrawer/WallElevation.tsx` · test `src/domain/decor.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/ui/editor/bakromRaise.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/ui/editor/plan/heightGrips.test.ts`, `src/test/examples.test.ts`*
 - **X15 Forslag om å heve veggen.** Når en ramme på vegg over veggens topp, tilbyr pillen og skuffen (ved Høyde) å heve veggen til laveste
   høyde i V19 som tar rammen inn («Hev veggen til 3080»), med hva det gjør med tilbudet. Høyeste tekstil (5040) får
   høyeste hevede vegg (5030) og står 10 over toppen (Bjørn 5.12.2026). Ett trykk hever hele veggen
   (også en romside, V18) og lar rammen stå som den er; angre tar det tilbake. Mot en nabo (N1) skjuler den hevede
   veggen rammens bakside, så siden mot naboen blir nøytral; godkjenningen trengs fortsatt. Viser rammen duken sin
   mot naboen, blir den hvit av seg selv (N1), så det tilbys ikke. Rammen hever aldri veggen av seg selv (X14).
-  *Bjørn 27.11.2026 og 28.11.2026 · kode `src/domain/raise.ts`, `src/ui/editor/plan/raiseOffer.ts`, `src/ui/editor/plan/pill/RaiseOffer.tsx`, `src/ui/editor/plan/TextileSettings.tsx` · test `src/domain/raise.test.ts`*
+  *Bjørn 27.11.2026 og 28.11.2026; også 5.12.2026 · kode `src/domain/raise.ts`, `src/ui/editor/plan/raiseOffer.ts`, `src/ui/editor/plan/pill/RaiseOffer.tsx`, `src/ui/editor/plan/TextileSettings.tsx` · test `src/domain/raise.test.ts`*
 - **X16 Navn og mål på tilbudet.** En tekstilvegg er ett produkt uansett montering (X1), og den heter likt overalt.
   Alle tekstilvegger har én nummerserie, T1, T2 … i tegnerekkefølge, på vegg og på fotplater; sidene til en på
   fotplater heter T3A og T3B. F er dekor på hel plate. Målet på tilbudet er den synlige flaten, slik selger og kunde
@@ -818,7 +818,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   linje på tilbudet, «Tekstilvegg 1940/1980 × 2540 mm», med «Per ramme: side A … · side B …» under, så den ikke leses
   som to rammer. Tilbudets forutsetninger har ett punkt om tekstilvegger, med monteringen per størrelse, og
   nøkkeltallene teller rammer i stk for begge monteringer.
-  *Bjørn 28.11.2026 · kode `src/calc/textile/free.ts` (`textilePos`), `src/calc/textile/lines.ts` (`sizeOf`, `frameSizes`), `src/ui/pages/quote/QuotePage.tsx` · test `src/calc/textile/quoteSize.test.ts`, `src/calc/freeFrames.test.ts`*
+  *Bjørn 28.11.2026; også 7.11.2026, 16.12.2026 og 17.12.2026 · kode `src/calc/textile/free.ts` (`textilePos`), `src/calc/textile/lines.ts` (`sizeOf`, `frameSizes`), `src/ui/pages/quote/QuotePage.tsx` · test `src/calc/textile/quoteSize.test.ts`, `src/calc/freeFrames.test.ts`*
 - **X17 Korteste tekstilvegg.** Hvor kort en tekstilvegg kan være, følger byggesystemet og ikke hvor den står: én grense
   for alle, på vegg og på fotplater, 0,25 m ramme (`rules.textile.minLength`). På vegg tegnes rammen i et spenn med
   sidefradrag og luft (X2), så spennet er 30 mm lengre med dagens mål; det regnes av reglene. Laveste ramme er 0,29 m
@@ -841,7 +841,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   for plassens skyld; skuffen har Lengde. En ramme på vegg vises i veggens skuff, sammen med veggen den henger på.
   Høyden følger rammen av og på veggen (X13), og en høy ramme på fotplater bygges som på vegg: skjøtte stendere,
   lift og vaier (X14). Nabogodkjenningen (N1) gjelder den også, med siden mot naboen (hvit duk er nøytral).
-  *Bjørn 28.11.2026 · kode `src/domain/textile/edit.ts`, `src/ui/editor/plan/selection.ts`, `src/ui/editor/plan/pointer/decor.ts`, `src/ui/editor/plan/pill/textile.tsx`, `src/ui/editor/plan/TextileSettings.tsx`, `src/ui/editor/plan/TextileActions.tsx`, `src/ui/editor/plan/FreeTextileDrawer.tsx`, `src/domain/textile/mount.ts`, `src/domain/neighbour.ts` · test `src/domain/textile/edit.test.ts`, `src/ui/editor/plan/selection.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/domain/neighbour.test.ts`*
+  *Bjørn 28.11.2026; også 29.11.2026 · kode `src/domain/textile/edit.ts`, `src/ui/editor/plan/selection.ts`, `src/ui/editor/plan/pointer/decor.ts`, `src/ui/editor/plan/pill/textile.tsx`, `src/ui/editor/plan/TextileSettings.tsx`, `src/ui/editor/plan/TextileActions.tsx`, `src/ui/editor/plan/FreeTextileDrawer.tsx`, `src/domain/textile/mount.ts`, `src/domain/neighbour.ts` · test `src/domain/textile/edit.test.ts`, `src/ui/editor/plan/selection.test.ts`, `src/calc/textile/tallFrame.test.ts`, `src/domain/neighbour.test.ts`*
 - **X19 Ramme på vegg er en kobling.** En tekstilramme står på en systemvegg når tre ting holder, og bare da (Bjørn
   29.11.2026). Ingen posisjon er en egen type: inne i spennet og brutto er to utfall av samme regel.
   1. *Ligger inntil.* Parallell med flaten, senterlinjen en halv stolpe og en halv ramme fra veggens linje (X2, X13).
@@ -879,7 +879,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   teller ikke i dukarealet. I veggrisset og 3D står rammen åpen der. Mot en nabo får en side uten duk ikke duk av seg selv (Bjørn 16.12.2026):
   den er ikke nøytral, og hintet ber om nøytral side, så brukeren velger hvit duk eller å heve veggen (N1). Hvit duk
   der ville ellers gitt duk mot en dør og dermed egen 194 (M7).
-  *Bjørn 6.12.2026 · kode `src/domain/textile/fill.ts` (`hasFabric`, `madeFabric`), `src/calc/textile/production.ts`, `src/ui/editor/plan/drawerParts.tsx` · test `src/calc/calc.test.ts`*
+  *Bjørn 6.12.2026; også 16.12.2026 · kode `src/domain/textile/fill.ts` (`hasFabric`, `madeFabric`), `src/calc/textile/production.ts`, `src/ui/editor/plan/drawerParts.tsx` · test `src/calc/calc.test.ts`*
 - **X21 Tekstildør.** En dør kan stå i en frittstående tekstilvegg, alt i 43TX (Bjørn 6.12.2026, målt på hans lager på
   1 × 1). Veggen deles ved døren i to tekstilvegger, én på hver side, og endene deres mot døren er karmene. Mellom
   dem står en åpning på 960, en dørmodul på 1000 c/c mellom de tegnede punktene som Flex-døra mellom stolpesentre
@@ -961,7 +961,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   eller en egen 194 (X23). Skisser fra filversjon 9, der døren sto på enden av en vegg, åpnes og gjøres om. I kalkylen er standardsettet til 2540 «Tekstildør med overstykke» (8050) med fast pris; med høyere
   overstykke er den ikke standard, og kostmotoren priser den (8051). Begge bærer kost for blad, overstykke, hengsler og
   bolter, og duken på dem står under dørens linje på tilbudet.
-  *Bjørn 6.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/editor/scene3d/build/textile.ts`, `src/ui/editor/plan/layers/TextileLayer.tsx`, `src/ui/editor/plan/pointer/opening.ts`, `src/ui/editor/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/editor/plan/pill/door.tsx`, `src/domain/textile/doorDecor.ts`, `src/ui/editor/plan/TextileDoorDrawer.tsx`, `src/ui/editor/plan/heightGrips.ts`, `src/calc/textile/production.ts`, `src/domain/neighbour.ts` · test `src/domain/textile/doorDecor.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/editor/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/editor/plan/textileDoorPick.test.ts`*
+  *Bjørn 6.12.2026; også 8.12.2026, 9.12.2026, 12.12.2026, 13.12.2026 og 16.12.2026 · `RECIPES.textileDoor`, `system.textileDoor` · kode `src/domain/textile/door.ts`, `src/calc/textile/door.ts`, `src/calc/textile/lines.ts`, `src/calc/textile/placement.ts`, `src/ui/editor/scene3d/build/textile.ts`, `src/ui/editor/plan/layers/TextileLayer.tsx`, `src/ui/editor/plan/pointer/opening.ts`, `src/ui/editor/plan/quick/fabric.tsx`, `src/domain/doorPose.ts`, `src/domain/doors.ts`, `src/ui/editor/plan/pill/door.tsx`, `src/domain/textile/doorDecor.ts`, `src/ui/editor/plan/TextileDoorDrawer.tsx`, `src/ui/editor/plan/heightGrips.ts`, `src/calc/textile/production.ts`, `src/domain/neighbour.ts` · test `src/domain/textile/doorDecor.test.ts`, `src/domain/textile/doorHeight.test.ts`, `src/calc/textile/door.test.ts`, `src/calc/textile/cornerDoor.test.ts`, `src/ui/editor/fabricTool.test.ts`, `src/domain/textileDoorSwing.test.ts`, `src/ui/editor/plan/textileDoorPick.test.ts`*
 - **X22 Rom av tekstilvegger.** Tekstilvegger og en tekstildør lukker et rom som systemvegger gjør (R1–R8, Bjørn
   6.12.2026 og 11.12.2026), også med systemvegger og standvegger som sider. Det som er eget for tekstil: når rommet blir
   til, settes duken på innsiden av veggene og døren til «ingen duk» (X20); grepene har også «Fri» (10 mm) i pillen;
@@ -1043,7 +1043,7 @@ og oppførsel; farge og dekor følger platene og feltene (V15–V17).
   med Fin og 10 mm med Fri. Den beholder slagsiden og hengselenden og følger D7; kan den ikke stå der, stopper den på
   siste plass bakover langs draget. Den er den samme seksjonen etterpå, med sin egen dekor. Planen viser resultatet før slipp, og døren er fortsatt valgt etterpå. Roter gjør
   det samme som på en vegg: i en tekstilvegg snu-grepet til veggens gruppe (M6), alene snus døren 90° om midten, på 250.
-  *Bjørn 6.12.2026, 8.12.2026, 12.12.2026 og 16.12.2026 (ramme på vegg inn i et innvendig hjørne står kort med 194-ens rekkevidde) · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/editor/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/editor/edits.ts`, `src/ui/editor/plan/pointer/opening.ts`, `src/ui/editor/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/editor/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`, `src/test/examples.test.ts`*
+  *Bjørn 6.12.2026, 8.12.2026, 12.12.2026 og 16.12.2026 (ramme på vegg inn i et innvendig hjørne står kort med 194-ens rekkevidde); også 9.12.2026, 11.12.2026, 13.12.2026 og 15.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/doorShift.ts`, `src/calc/textile/free.ts`, `src/calc/textile/placement.ts`, `src/ui/editor/plan/pill/wall.tsx`, `src/domain/textile/door.ts`, `src/domain/textile/edit.ts`, `src/ui/editor/edits.ts`, `src/ui/editor/plan/pointer/opening.ts`, `src/ui/editor/plan/grips.ts` · test `src/calc/textile/posts.test.ts`, `src/calc/textile/freeDoor.test.ts`, `src/ui/editor/plan/textileDoorMove.test.ts`, `src/domain/textile/doorFrameCorner.test.ts`, `src/test/examples.test.ts`*
 
 - **X24 Løs opp.** Hvert koblingspunkt mellom tekstilvegger har én bryter, «Løs opp», i hjørnepillen (Bjørn 9.12.2026):
   et hjørne eller en T, frittstående, på systemvegg eller mellom dem. Koblet er standard, og motoren velger 92LTX eller
@@ -1100,7 +1100,7 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   tekstilvegg parallelt med en veggflate monteres (X13). Den trekker aldri en vegg inn mot en tekstilvegg eller
   omvendt, og aldri slik at en vegg legger seg langs en annen. Står en ende allerede mot noe, hopper ingenting. Slippes
   den der, er de koblet (M1); mens den står der, sier planen «Slipp for å koble». Med Alt slipper den forbi, en innervegg også med Løsne (M5).
-  *Bjørn 20.11.2026 og 21.11.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/mount.ts` · test `src/domain/joints.test.ts`*
+  *Bjørn 20.11.2026 og 21.11.2026; også 22.11.2026 · kode `src/domain/joints.ts`, `src/domain/edit.ts`, `src/domain/textile/mount.ts` · test `src/domain/joints.test.ts`*
 - **M5 Løsne.** «Løsne» i pillen på en innervegg som er koblet til noe er en innstilling
   så lenge den er valgt: dra flytter da bare den, som om ingenting var koblet til, og hjørnet blir fri ende igjen. På PC
   gjør Alt + dra det samme for alle vegger, og slipper forbi magneten (M4). På en frittstående tekstilvegg løser «Løsne»
@@ -1122,7 +1122,7 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   med pennen, i Velg er hele delen grepet. En forankret gruppe (M3) har ikke flytte- eller rotergrep. «Roter» i pillen
   på en frittstående tekstilvegg snur gruppen den er i. Et hjørne mellom to rammer på systemvegger står der veggene står,
   så det har ikke hjørnegrep; det velges med et trykk og har pillen i M5.
-  *Bjørn 20.11.2026, 12.12.2026 · kode `src/domain/groupGrips.ts`, `src/domain/joints.ts`, `src/ui/editor/plan/grips.ts`, `src/domain/plateDecor.ts` · test `src/domain/groupGrips.test.ts`, `src/domain/lego.test.ts`*
+  *Bjørn 20.11.2026, 12.12.2026; også 21.11.2026, 6.12.2026 og 7.12.2026 · kode `src/domain/groupGrips.ts`, `src/domain/joints.ts`, `src/ui/editor/plan/grips.ts`, `src/domain/plateDecor.ts` · test `src/domain/groupGrips.test.ts`, `src/domain/lego.test.ts`*
 - **M7 Koblingspunkt.** Hver kanal i en profil er et mulig koblingspunkt (Bjørn 15.12.2026): en 43TX har tre (enden
   og de to sidene), en 94 og en 194 fire, en 92LTX bare tekstilspor og ingen kanal. Det kobles aldri mot en side med
   duk, for tekstilsporet der må være tilgjengelig for montering og demontering; en side uten duk (X20, som innsiden av
@@ -1133,7 +1133,7 @@ ellers står delene bare ved hverandre (Bjørn 21.11.2026, [Fysiske regler](http
   - en dørkarm i et hjørne er aldri 92LTX (X23);
   - en ramme som står mot en annen ramme (en løst opp T eller et hjørne, X24, og en ramme utenpå en ramme, X11), sperrer
     sporet: en dårligere løsning enn koblet, og koblet er standard.
-  *Bjørn 15.12.2026 (presiserer «koblingspunkt» i regelen 13.12.2026) · kode `src/domain/textile/posts.ts`, `src/domain/textile/door.ts`, `src/domain/textile/free.ts` · test `src/calc/textile/cornerDoor.test.ts`*
+  *Bjørn 15.12.2026 (presiserer «koblingspunkt» i regelen 13.12.2026); også 6.12.2026 og 8.12.2026 · kode `src/domain/textile/posts.ts`, `src/domain/textile/door.ts`, `src/domain/textile/free.ts` · test `src/calc/textile/cornerDoor.test.ts`*
 
 ## F · Fysisk volum
 
@@ -1186,14 +1186,14 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
 - **H1 Hylle i veggfelt.** Rett hylle 6311, d 30 cm: én hylleplate melamin hvit 18 × 300 × 976 i ett veggfelt mellom to
   stolper 94 (1000 c/c), på en side av veggen som kan ta dekor. Platen ligger inn i det innvendige hjørnet på stolpen og
   kjøpes ikke hos Foga. Hyller tegnes med eget verktøy og flere kan stå over hverandre i samme felt.
-  *Bjørn 8.11.2026 · `RECIPES.shelf.board`, `rules.shelf.board` · kode `src/domain/fittings.ts`, `src/domain/shelves/model.ts`, `src/foga/recipes.ts` · test `src/domain/shelves/shelves.test.ts`*
+  *Bjørn 8.11.2026; også 9.11.2026 · `RECIPES.shelf.board`, `rules.shelf.board` · kode `src/domain/fittings.ts`, `src/domain/shelves/model.ts`, `src/foga/recipes.ts` · test `src/domain/shelves/shelves.test.ts`*
 - **H2 Knekter i rad.** Hver hylle står på én knekt i hver av sine to stolper. Står to hyller i nabofelt på samme side og
   i samme høyde, deler de én 91FF (dobbel flens) i stolpen mellom seg; alle andre knekter er 91F (én flens). En rad på
   n hyller er n plater, 2 × 91F og (n − 1) × 91FF.
   *Bjørn 8.11.2026 og 9.11.2026 · `RECIPES.shelf.end`, `twin` · kode `src/domain/shelves/brackets.ts`, `src/calc/bom/engine.ts`, `src/calc/lines/shelves.ts` · test `src/calc/shelves.test.ts`*
 - **H3 Knekt.** 91F (873 043 22) og 91FF (873 044 22) kappes 290 mm og festes med én 600 inn i stolpens kanal. Plukkes
   som ferdig enhet, knekt med 600.
-  *Bjørn 8.11.2026 · `RECIPES.shelf.bracket`, `coupling` · kode `src/calc/bom/engine.ts`, `src/foga/recipes.ts` · test `src/calc/shelves.test.ts`*
+  *Bjørn 8.11.2026; også 9.11.2026 · `RECIPES.shelf.bracket`, `coupling` · kode `src/calc/bom/engine.ts`, `src/foga/recipes.ts` · test `src/calc/shelves.test.ts`*
 - **H4 Høyde.** Hyllens høyde er overkant plate fra gulv, i trinn på 50 mm, fra 100 til 2400 mm. Over 2100 mm er lov, men
   med advarsel: varer kan ikke settes synlig over toppen av standveggen. En ny hylle får 1300 mm, eller høyden til en
   hylle ved siden av, så raden fortsetter (H2). Hurtigvalg 500, 900, 1300, 1700 og 2100 mm (100 er laveste mulige, ikke
@@ -1204,12 +1204,12 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
 - **H5 Lysmål.** Minst 100 mm lysmål mellom hyller over hverandre i samme felt, fra overkant nedre plate til underkant
   øvre. Veggrisset viser lysmålet, så kunden ser om utstyret får plass. Hvor en hylle kan stå og om den holder
   lysmålet (H1, H5, H6, H9) sjekkes ett sted, `shelfFits`, som alle verktøy og oppryddingen etter en endring går gjennom.
-  *Bjørn 8.11.2026, endret 25.11.2026 · `rules.shelf.gap` · kode `src/domain/shelves/model.ts`, `src/domain/shelves/edit.ts` · test `src/domain/shelves/shelves.test.ts`, `src/domain/shelves/corners.test.ts`*
+  *Bjørn 8.11.2026, endret 25.11.2026; også 6.11.2026 · `rules.shelf.gap` · kode `src/domain/shelves/model.ts`, `src/domain/shelves/edit.ts` · test `src/domain/shelves/shelves.test.ts`, `src/domain/shelves/corners.test.ts`*
 - **H6 Hvor hyller kan stå.** Ikke i dørfelt eller åpning, ikke der en tekstilvegg dekker feltet eller holder stolpen,
   ikke på frittstående tekstil (43TX er ikke 94). Hver stolpe må ha ledig kanal mot hyllens side, eller være et
   innvendig hjørne (H9): går en annen vegg ut fra stolpen mot den siden, står hyllen i hjørnet på 01-skinne. Foran print
   og dekal er lov.
-  *Bjørn 8.11.2026, endret 10.11.2026 · kode `src/domain/fittings.ts`, `src/domain/shelves/corners.ts` · test `src/domain/shelves/shelves.test.ts`, `src/domain/shelves/corners.test.ts`*
+  *Bjørn 8.11.2026, endret 10.11.2026; også 9.11.2026 · kode `src/domain/fittings.ts`, `src/domain/shelves/corners.ts` · test `src/domain/shelves/shelves.test.ts`, `src/domain/shelves/corners.test.ts`*
 - **H7 Pris per hylle.** Samme pris per hylle alene og i rad, som systemvegg (fast katalogpris; kostmotoren gir kost og
   tid). Direkte tid 1,5 min opp og 1 min ned per hylle, også i hjørner. Indirekte tid per ordre kommer i tillegg:
   vareplukk 10 min én gang per ordre med hyller, og gange 20 min til og fra montering (på arbeidsordren) og 20
@@ -1222,7 +1222,7 @@ sammen der byggesystemet kan feste dem (M1), og ellers bare står plassert ved h
   veggen, og under det står hvert hjørne for seg: skinnens lengde, senter fra hjørnestolpen og hva den bærer, og hvilke
   hyller som får tilpasset plate (H10–H12). En veggside som bare har en skinne for en hjørnehylle på den andre veggen,
   får også veggriss.
-  *Bjørn 8.11.2026, endret 10.11.2026 · kode `src/ui/pages/workorder/ShelfElevation.tsx`, `src/ui/editor/plan/wallDrawer/elevationMeasure.ts`, `src/domain/shelves/model.ts` · test `src/ui/editor/plan/wallDrawer/elevationMeasure.test.ts`, `src/domain/shelves/shelves.test.ts`, `src/domain/shelves/corners.test.ts`*
+  *Bjørn 8.11.2026, endret 10.11.2026; også 9.11.2026 · kode `src/ui/pages/workorder/ShelfElevation.tsx`, `src/ui/editor/plan/wallDrawer/elevationMeasure.ts`, `src/domain/shelves/model.ts` · test `src/ui/editor/plan/wallDrawer/elevationMeasure.test.ts`, `src/domain/shelves/shelves.test.ts`, `src/domain/shelves/corners.test.ts`*
 
 - **H9 Hylle i hjørne.** Et innvendig systemhjørne er likt uansett hvor det står: i enden av en vegg eller i et T-kryss
   (der er det to hjørner, ett på hver side av veggen som går ut). Hjørnefeltet er feltet ved hjørnestolpen; stolpens
@@ -1298,7 +1298,7 @@ K22 standardvarene og K23 disker over en fotplate.
   lengde deles i hele meter først og resten sist, regnet fra seksjonen man startet i (1520 = 1000 + 500, 1750 =
   1000 + 750). Knutepunktet står 10 mm inn fra ytterflaten, så utvendig er c/c + 20 (270, 520, 770, 1020), skinnene
   c/c − 40 (210, 460, 710, 960), og platene og toppene c/c − 24 (226, 476, 726, 976).
-  *Bjørn 12.11.2026, 13.11.2026 · `RECIPES.counter.module`, `face`, `joint` · kode `src/foga/counter.ts`, `src/domain/counterShape.ts` · test `src/foga/counter.test.ts`, `src/domain/podiumStock.test.ts`*
+  *Bjørn 12.11.2026, 13.11.2026; også 15.11.2026 · `RECIPES.counter.module`, `face`, `joint` · kode `src/foga/counter.ts`, `src/domain/counterShape.ts` · test `src/foga/counter.test.ts`, `src/domain/podiumStock.test.ts`*
 - **K8 Knutepunkt.** Profilen som står i et knutepunkt, velges etter retningene den kobler: to i L gir 92L, tre i T gir
   93, fire i kors gir 94. Regelen er fysikk først og så utseende (Bjørn 8.12.2026): profilen må ha en Flex-kanal mot hver
   skinne den tar, lest av tverrsnittet, og blant dem som kan, velger disken den med færrest kanaler, så flatene ut blir
@@ -1318,7 +1318,7 @@ K22 standardvarene og K23 disker over en fotplate.
   halvparten per halv meter (1 + 1 + 1, 6, 4) og 6 til per hjørne (4, 2). Platene prises som veggens (V5, Bjørn
   8.12.2026) med sin egen håndtering, så den er trukket fra meteren (1,7 + 0,8 + 1,7 per hel, halvparten per halv), og en disk på 1,0 m bygget på stedet koster
   omtrent 1320 som 6560 (20–30 min på 1 m, Bjørn). Tiden er lik i alle farger. Hvordan den telles per seksjon, står i K13.
-  *Bjørn 12.11.2026 (tid forslag) · `ITEM.counterProfile`, `counterWhole`, `counterHalf`, `counterCorner` · kode `src/calc/lines/objects.ts`, `src/cost/itemDefs.ts`, `src/foga/counter.ts`, `src/calc/bom/engine.ts`, `src/domain/counters.ts` · test `src/calc/podium.test.ts`*
+  *Bjørn 12.11.2026 (tid forslag); også 8.12.2026 · `ITEM.counterProfile`, `counterWhole`, `counterHalf`, `counterCorner` · kode `src/calc/lines/objects.ts`, `src/cost/itemDefs.ts`, `src/foga/counter.ts`, `src/calc/bom/engine.ts`, `src/domain/counters.ts` · test `src/calc/podium.test.ts`*
 - **K10 Seksjoner og pennen.** En disk eller et podie er satt sammen av seksjoner (K7), med et knutepunkt i hvert hjørne
   av hver seksjon.
   **Fasong:** fri så lenge seksjonene henger sammen langs en kant på minst 250; alle fasonger går, også L, T og kors.
@@ -1342,7 +1342,7 @@ K22 standardvarene og K23 disker over en fotplate.
   til seksjonen det ligger mot. Nektes med «Disken kan ikke gå over seg selv», «En del ville stått løst» (mindre enn 250
   felles med siden) eller «Ikke plass til disken her». Pillen viser påbygget c/c og disken utvendig etterpå:
   «+ 500 × 500 · 2 020 × 1 020».
-  *Bjørn 13.11.2026 · kode `src/domain/podiums.ts`, `src/domain/counterShape.ts`, `src/domain/types.ts`, `src/domain/objects.ts`, `src/ui/grunnlag.ts` · test `src/domain/podiums.test.ts`*
+  *Bjørn 13.11.2026; også 14.11.2026 · kode `src/domain/podiums.ts`, `src/domain/counterShape.ts`, `src/domain/types.ts`, `src/domain/objects.ts`, `src/ui/grunnlag.ts` · test `src/domain/podiums.test.ts`*
 - **K11 Tett bygg.** Alle utvendige sider er tette: bunnskinne 92 og toppskinne 93 på hver utvendig kant, og én
   veggplate i hele høyden i kanalene, mellom bunnskinne og toppskinne. Det er ingen midtskinne og ingen hylle i
   grunnbygget; hyller står på egne skinner (K19). Inne i disken står ingen plater og ingen bunnskinne; mellom to
@@ -1369,7 +1369,7 @@ K22 standardvarene og K23 disker over en fotplate.
   beholder sitt. Toppene har prisartikler
   for alle målene i K7. Tid (K9): `counterWhole` per seksjon med lengste side over 500, `counterHalf` per seksjon
   ellers, `counterCorner` per innvendig hjørne i omrisset.
-  *Bjørn 13.11.2026 · `ITEM.counterBoard`, `counterWhole`, `counterHalf`, `counterCorner` · kode `src/calc/lines/objects.ts`, `src/cost/itemDefs.ts`, `src/catalog/defaultCatalog.ts`, `src/catalog/podium.ts`, `src/domain/podiums.ts`, `src/ui/editor/podiumPen.ts` · test `src/calc/podium.test.ts`, `src/domain/podiums.test.ts`, `src/ui/editor/podiumPen.test.ts`*
+  *Bjørn 13.11.2026; også 11.11.2026, 14.11.2026 og 18.11.2026 · `ITEM.counterBoard`, `counterWhole`, `counterHalf`, `counterCorner` · kode `src/calc/lines/objects.ts`, `src/cost/itemDefs.ts`, `src/catalog/defaultCatalog.ts`, `src/catalog/podium.ts`, `src/domain/podiums.ts`, `src/ui/editor/podiumPen.ts` · test `src/calc/podium.test.ts`, `src/domain/podiums.test.ts`, `src/ui/editor/podiumPen.test.ts`*
 - **K14 Grep på valgt disk.** En valgt disk viser grep som i et CAD-verktøy, i Velg og med pennen: ett midt på hver
   rette side av omrisset (hele siden, også over flere seksjoner) og ett i hvert hjørne av boksen rundt (flytter de to
   sidene av boksen som møtes der). **Flytt:** et flyttegrep (rundt, fire piler) står på disken så langt fra lenker og
@@ -1382,7 +1382,7 @@ K22 standardvarene og K23 disker over en fotplate.
   ny ved siden av. Inn: seksjoner krympes og fjernes, vist med skravur før slipp; to seksjoner som da får plass i én
   (samme spenn, høyde, hyller og valg på sidene, til sammen høyst 1000), blir én. Minste disk er 250 × 250. Nektes med
   «En del ville stått løst», «Disken kan ikke gå over seg selv» eller «Ikke plass til disken her».
-  *Bjørn 13.11.2026 · kode `src/domain/podiumGrips.ts` · test `src/domain/podiumGrips.test.ts`*
+  *Bjørn 13.11.2026; også 15.11.2026 og 29.11.2026 · kode `src/domain/podiumGrips.ts` · test `src/domain/podiumGrips.test.ts`*
 - **K15 Fusjon og lenker.** En disk som dras med Velg innen 300 mm fra en annen, legger seg inntil den, flate mot flate,
   med knutepunktene i dens raster og minst 250 felles langs siden. Ved slipp blir de én disk: den som sto stille,
   beholder fargen og plassen, og den som ble dratt, legges på dens knutepunktlinje (20 mm inn, de to flatene blir én
@@ -1394,7 +1394,7 @@ K22 standardvarene og K23 disker over en fotplate.
   flate mot flate. Deler ikke skjøten disken alene: «Skjøten deler ikke disken alene: bryt også skjøten ved siden av».
   Mot en disk som står inntil, vises en brutt lenke, og et klikk lenker dem. To disker inntil hverandre uten lenke er
   to linjer i tilbudet og har plater mot hverandre.
-  *Bjørn 13.11.2026 · kode `src/domain/podiumLinks.ts`, `src/ui/editor/plan/pointer/podium.ts` · test `src/domain/podiumLinks.test.ts`*
+  *Bjørn 13.11.2026; også 16.11.2026 · kode `src/domain/podiumLinks.ts`, `src/ui/editor/plan/pointer/podium.ts` · test `src/domain/podiumLinks.test.ts`*
 - **K16 Sider og lysåpninger.** Hver del av omrisset, mellom to knutepunkter, hører til seksjonen bak og er delt i
   lysåpninger av hylleskinnene i seksjonen (K19): en under den nederste skinnen og en over hver; uten hyller er delen én
   lysåpning. Hver lysåpning er plate, åpen eller skyvedør (K17). Plate er standard (K11) og lagres ikke; platen går fra
@@ -1468,7 +1468,7 @@ K22 standardvarene og K23 disker over en fotplate.
   endrer ikke steget); blir den 1 m, er den 6560. «Roter» i pillen (tast R på desktop) dreier varen i hånden 90° per
   trykk; knappen er grå for «Fri» og Podie 50 × 50, som er kvadratiske. I Utstyr setter + en vare fra Disker og podier,
   og penselen der legger varen bak sin funksjon og i hånden.
-  *Bjørn 13.11.2026 · kode `src/domain/podiumStock.ts`, `src/domain/podiums.ts`, `src/calc/lines/objects.ts`, `src/ui/editor/panel/sections/EquipSection.tsx`, `src/ui/editor/podiumPen.ts`, `src/ui/editor/plan/pointer/podium.ts`, `src/ui/editor/plan/quick/podium.tsx`, `src/ui/editor/useShortcuts.ts` · test `src/domain/podiumStock.test.ts`, `src/domain/podiums.test.ts`, `src/ui/editor/podiumPen.test.ts`*
+  *Bjørn 13.11.2026; også 14.11.2026 og 16.11.2026 · kode `src/domain/podiumStock.ts`, `src/domain/podiums.ts`, `src/calc/lines/objects.ts`, `src/ui/editor/panel/sections/EquipSection.tsx`, `src/ui/editor/podiumPen.ts`, `src/ui/editor/plan/pointer/podium.ts`, `src/ui/editor/plan/quick/podium.tsx`, `src/ui/editor/useShortcuts.ts` · test `src/domain/podiumStock.test.ts`, `src/domain/podiums.test.ts`, `src/ui/editor/podiumPen.test.ts`*
 - **K23 Disk over fotplate.** En disk som står over en fotplate (750 under vegg og takdragerstolpe, S2 og T12, eller
   740/730 under frittstående tekstilvegg, X8), også en standardvare (K22), får en innsats 700 uten settskrue i midtrøret
   på hver stolpe (alle profilene i 90-serien har midtrør). Innsatsen bygger om lag 7 mm, så bunnskinnene går fri av
@@ -1573,4 +1573,4 @@ K22 standardvarene og K23 disker over en fotplate.
   motivet huskes og kommer tilbake med print når den står lenger inn. En toast sier hva som ble gjort (`editNote`).
   Farge på øvre felt løses fortsatt med arrangørens plate rygg i rygg (V20). Baksiden av en ramme over veggen sin
   løses ved å heve veggen (X15).
-  *Bjørn 28.11.2026 · `rules.neighbour` · kode `src/domain/neighbour.ts`, `src/domain/decor.ts`, `src/ui/editor/edits.ts`, `src/ui/editor/plan/pill/wall.tsx`, `src/ui/editor/plan/WallDrawer.tsx`, `src/ui/editor/plan/FreeTextileDrawer.tsx`, `src/ui/pages/quote/QuotePage.tsx` · test `src/domain/neighbour.test.ts`, `src/ui/editor/edits.test.ts`*
+  *Bjørn 28.11.2026; også 16.12.2026 · `rules.neighbour` · kode `src/domain/neighbour.ts`, `src/domain/decor.ts`, `src/ui/editor/edits.ts`, `src/ui/editor/plan/pill/wall.tsx`, `src/ui/editor/plan/WallDrawer.tsx`, `src/ui/editor/plan/FreeTextileDrawer.tsx`, `src/ui/pages/quote/QuotePage.tsx` · test `src/domain/neighbour.test.ts`, `src/ui/editor/edits.test.ts`*

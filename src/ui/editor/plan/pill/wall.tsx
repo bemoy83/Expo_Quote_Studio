@@ -40,7 +40,7 @@ const WHY: Record<PostReason, string> = {
 
 /** Byggeregler X7, X23, X24: the pill on a point where textile walls are coupled. The engine chooses what stands there
  *  (a seamless 92LTX or a 194 the frames end against) and the pill says why; its one switch lets the coupling go
- *  («Løs opp»: one frame stands against the other's face) or makes it again (Bjørn 9.12.2026). */
+ *  («Løs opp»: one frame stands against the other's face) or makes it again (X24). */
 export function freeCornerPill(p: PillActions, c: ChosenOf<'freeCorner'>): Content {
   const { post, forced, loose, canLoose } = c.corner;
   const n = c.corner.ids.length;
@@ -160,7 +160,7 @@ export function wallPill(p: PillActions, c: ChosenOf<'wall'>, graphics: SecondFa
 
 /**
  * On a wall with textile walls on it: one button, its icon and where it goes («Tekstil», «Vegg»), that steps wall → the
- * textile on each face → wall (Bjørn 8.11.2026), so a click that took the wall for the textile, or the other way round,
+ * textile on each face → wall (docs/pille-og-skuff.md, Innhold per valg), so a click that took the wall for the textile, or the other way round,
  * is put right in one tap. The pill's name says which is chosen. Per face the textile over the selected one's middle,
  * else the face's first. Nothing on a wall without textile walls.
  */
@@ -178,7 +178,7 @@ export function layerSwitch(v: Variant, w: Wall, sel: PlanSelection, T: TextileW
   const at = T ? steps.findIndex((x) => x.textileId === T.id) : 0;
   const next = steps[(Math.max(0, at) + 1) % steps.length];
   const title = next.textileId ? `Velg tekstilveggen ${faceName(w, next.side!).toLowerCase()}` : 'Velg veggen';
-  // Names where a tap goes, with an icon and text like «Fyll ledig vegg» (Bjørn 8.11.2026)
+  // Names where a tap goes, with an icon and text like «Fyll ledig vegg» (docs/pille-og-skuff.md, Innhold per valg)
   const text = next.textileId ? (onFace.length > 1 ? `Tekstil ${faceName(w, next.side!).toLowerCase()}` : 'Tekstil') : 'Vegg';
   return (
     <>

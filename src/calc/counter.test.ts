@@ -51,7 +51,7 @@ describe('counter colour (Byggeregel K6)', () => {
     expect(line.meta).toBeUndefined();
   });
 
-  it('costs the plate swap for each plate in another colour (Bjørn 18.11.2026)', () => {
+  it('costs the plate swap for each plate in another colour (K6)', () => {
     const swap = DEFAULT_PRICING.items.get(ITEM.counterPlates(1020, 520))!;
     expect(swap.cost).toBeGreaterThan(0);
     expect(l.cost).toBeCloseTo(line.cost! + 6 * swap.cost, 6);

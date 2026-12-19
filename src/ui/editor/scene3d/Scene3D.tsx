@@ -110,7 +110,7 @@ export function Scene3D(p: Props) {
       gripGroup = null;
       const P = props.current;
       const list = drag?.kind === 'grip' && drag.moved ? [] : sceneGrips(P.v, P.res.built, P.selection);
-      // While a height grip is dragged, its height beside it (Bjørn 29.11.2026)
+      // While a height grip is dragged, its height beside it (V19)
       const label = drag?.kind === 'height' && drag.moved ? { on: drag.on, text: heightLabel(P.v, drag.on) } : undefined;
       if (list.length) {
         gripGroup = gripSprites(P.v, list, camera, renderer.domElement.clientHeight, hot, label);

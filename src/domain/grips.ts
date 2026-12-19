@@ -1,4 +1,4 @@
-// What every grip shares (Bjørn 15.11.2026: one grip system, Disker og podier as the model): a grip in the plan moves
+// What every grip shares (K14, R8: one grip system, Disker og podier as the model): a grip in the plan moves
 // a straight side, a corner or an end of what is chosen in whole steps with the pointer, coarse without Shift and 250
 // with Shift or «Fin». Each thing that has grips says where they stand and what it becomes when one is dragged
 // (podiumGrips.ts, roomGrips.ts); the steps and the search for the furthest step that works are here. Pure.
@@ -27,7 +27,7 @@ export const toward0 = (n: number): number[] => Array.from({ length: Math.abs(n)
 export const stepsOf = (d: number, step: number): number => Math.round(d / step);
 
 /** The moves of a thing standing at `at` (a corner of it, along one axis) that land it on the grid of `step`: the one
- *  nearest `at + d`, then one step at a time back toward where it stands, ending on 0 (Bjørn 13.12.2026: a room moved
+ *  nearest `at + d`, then one step at a time back toward where it stands, ending on 0 (R5: a room moved
  *  off the metres with Fin goes back onto them without Fin). On the grid already, the same as `toward0(stepsOf)`. */
 export function gridMoves(at: number, d: number, step: number): number[] {
   const first = r3(Math.round((at + d) / step) * step - at);

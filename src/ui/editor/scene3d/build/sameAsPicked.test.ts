@@ -1,4 +1,4 @@
-// 3D shows what is built, the same pieces the picking list counts (Bjørn 28.11.2026: the stand is built once, 3D only
+// 3D shows what is built, the same pieces the picking list counts (docs/beslutninger/kalkylen-bygger-en-gang.md: the stand is built once, 3D only
 // reads it). For every example sketch, the Foga pieces drawn in 3D are counted against the structure of everything drawn
 // (calc/bom/fromVariant.ts, as if the exhibitor builds it all, so the organiser's beams count too): a rule worked out again
 // in 3D shows up here as a difference.

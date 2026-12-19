@@ -35,7 +35,7 @@ const R1_WALL: [string, number][] = [
   [ITEM.post(), 10],
   [ITEM.module, 9],
 ];
-/** Catalog products sell at their fixed OMS price; the cost engine gives cost and time (Bjørn 7.11.2026). */
+/** Catalog products sell at their fixed OMS price; the cost engine gives cost and time (docs/prismodell.md §4). */
 const WALL_PRICE = 765;
 
 describe('R1 · row stand 3 × 3, nothing added', () => {
@@ -101,11 +101,11 @@ describe('R2 · corner stand 6 × 4, backroom 2 × 2, textile wall 4 m', () => {
     expect(p).toMatchObject({ W: 3960, H: 2540, pw: 4000, ph: 2580, braces: { qty: 1, length: 2460 } });
   });
   // Textile is priced by the cost engine (sum of its items), not from OMS: the frame parts rented out, the textile
-  // bought for the job, the work (Bjørn 7.11.2026). Catalog fixed prices are what it will be calibrated against.
+  // bought for the job, the work (docs/prismodell.md §4). Catalog fixed prices are what it will be calibrated against.
   const FRAME: [string, number][] = [
     [ITEM.frameProfileM, (2 * 3960 + 2 * 2540) / 1000],
     [ITEM.corner, 4],
-    // A standard length stands against the end post's face: the placeholder there (Bjørn 16.12.2026), 520 on a post it crosses
+    // A standard length stands against the end post's face: the placeholder there (X9), 520 on a post it crosses
     [ITEM.wallFixing, 1],
     [ITEM.wallFixingTbd, 1],
     [ITEM.braceM, 2.46],
@@ -511,7 +511,7 @@ describe('stand walls the organiser pays (docs/vegger.md)', () => {
     expect(qty(res, DOOR)).toBe(1);
   });
 
-  it('island: no takdrager by default, they follow the stand walls (Bjørn 3.11.2026)', () => {
+  it('island: no takdrager by default, they follow the stand walls (T6)', () => {
     const v = createVariant('A', { width: 8, depth: 3, type: 'island' });
     expect(run(v).keyFigures.beamLm).toBe(0);
     expect(org(v).organiser.lines).toEqual([]);
@@ -609,7 +609,7 @@ describe('frittstående tekstilvegg', () => {
   });
 });
 
-describe('gange til og fra standen (Bjørn 10.11.2026)', () => {
+describe('gange til og fra standen (docs/kostmodell.md, Ordrekost)', () => {
   it('one montør, 10 min each way: at montering on the work order, at demontering in the cost only', () => {
     const order = run(r1()).margin.order;
     expect(order.find((o) => o.id === 'gange-montering')).toMatchObject({ minutes: 20 });

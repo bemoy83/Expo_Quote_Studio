@@ -1,5 +1,5 @@
 // Byggeregel X19: a frame on a system wall stands there because it lies against the face, has room and can be fastened,
-// never because it fits a slot between two posts (Bjørn 29.11.2026). This file holds the two parts of that rule read
+// never because it fits a slot between two posts (X19). This file holds the two parts of that rule read
 // from the wall's own geometry: how far along a face a frame may reach (room), and where it can be fastened. Inside a
 // span and gross over a free wall end are two outcomes of the same rule, never two types. Pure.
 import { frameInset, minLength, RECIPES, textileFrameOf, type FootPlate } from '../../foga/recipes';
@@ -69,7 +69,7 @@ export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: End): boolean {
 
 /**
  * Byggeregel X19, room: how far past the end `end` of wall w a frame on face s may reach, m (0 when the end blocks).
- * The frame may pass a free end (Bjørn 29.11.2026). What stops it is the aisle: no farther out than the stand's edge
+ * The frame may pass a free end (X19). What stops it is the aisle: no farther out than the stand's edge
  * plus the tolerance Flex already builds with (half a post, 20 mm: the end post's outer face), a wall or a frame
  * standing across its way. How far it reaches past the post decides its support, not whether it may stand (Bjørn
  * 29.11.2026: past 1 m it gets a foot plate, as a free end does).
@@ -134,9 +134,9 @@ export interface Fixing {
 
 /**
  * Byggeregel X19, fastening: the posts of a wall a frame from `f0` to `f1` (m along the wall) can be fastened to. 520 is
- * an angle bracket from the underside of a lying 43TX to a standing 94 in the span (Bjørn 29.11.2026), so it goes on a
+ * an angle bracket from the underside of a lying 43TX to a standing 94 in the span (X19), so it goes on a
  * post the frame's rail runs over with its whole channel free of the frame's standing 43TX. Where it is not (gross, the
- * upright on the end post, or a standard length standing against the post's face, 960 in 1000 c/c; Bjørn 16.12.2026:
+ * upright on the end post, or a standard length standing against the post's face, 960 in 1000 c/c; X9:
  * no solution designed yet), the coupling is a placeholder until one is chosen. A 92LTX corner end (`held`)
  * has no 43TX upright; it counts as a support itself (X2), so its posts are not counted.
  */
@@ -208,7 +208,7 @@ export function frameHold(v: Variant, rules: Rules, w: Wall, f0: number, f1: num
   };
   past('from');
   past('to');
-  // At least two supports, one under a metre (Bjørn 29.11.2026: under 1 m one guard against toppling is enough, 520 as a
+  // At least two supports, one under a metre (X19: under 1 m one guard against toppling is enough, 520 as a
   // foot plate). One post alone holds a longer one only with a foot past the end, flush with the frame's end
   const need = supportsNeeded(rules, f1 - f0);
   const count = () => fixings.length + feet.length + (held.from ? 1 : 0) + (held.to ? 1 : 0);
@@ -252,7 +252,7 @@ export function fixingProblem(
 }
 
 /**
- * Byggeregel X9 with Fin (Bjørn 29.11.2026: «fin» steps in standard lengths, so the stock is reused without a cut): where
+ * Byggeregel X9 with Fin ( «fin» steps in standard lengths, so the stock is reused without a cut): where
  * the end of a frame span on face s of wall w lands, drawn to `moving` with the other end at `fixed`; `out` 1 when it is
  * the high end. On the wall on the stand's 500 grid (onGrid; inside a span a c/c − 40 standard), at least one step
  * from the other end. Past a free end of the wall (X19) where the frame is the standard length nearest (c/c − 40 or

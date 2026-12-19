@@ -1,4 +1,4 @@
-// Kroker (Bjørn 10.11.2026): where a takdrager ends on the length of another beam it hangs on a hook made of Flex 01,
+// Kroker (T9): where a takdrager ends on the length of another beam it hangs on a hook made of Flex 01,
 // set as a T over the beam it hangs on: a 20 mm piece on top, screwed with M5 into a 503 in that beam's top channel, and
 // an 80 mm leg down its side whose channel takes the hanging beam's 600. One leg (enveis) when beams hang from one side,
 // two (toveis) when from both. The same hook over the top rail 92 of a wall between its posts (T15). Byggeregler T9,

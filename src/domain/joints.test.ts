@@ -28,7 +28,7 @@ describe('what is joined (M1)', () => {
     expect(g.anchored).toBe(false);
     v = paintWalls(v, [2, 0], [2, 2]);
     expect(groupOf(v, { kind: 'wall', id: inner(v)[0].id }).anchored).toBe(true);
-    // Up against a wall that is anchored, the textile wall is still on its own (Bjørn 21.11.2026: no fitting for that T)
+    // Up against a wall that is anchored, the textile wall is still on its own (M1: no fitting for that T)
     expect(groupOf(v, { kind: 'textile', id: freeTextiles(v)[0].id })).toEqual({ walls: [], textiles: [freeTextiles(v)[0].id], anchored: false });
   });
 

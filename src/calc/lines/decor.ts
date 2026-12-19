@@ -1,6 +1,6 @@
 // Foil (decal within one plate, and full plate) and print setup: one motif stretched over several plates (paint
 // bucket with «Print»), where the file is fitted and cut per plate. A counter of Disker og podier (Byggeregel K20): its
-// print on its own article by the m² of the plates and doors it covers, with the sizes cut (Bjørn 13.11.2026), its
+// print on its own article by the m² of the plates and doors it covers, with the sizes cut (V15), its
 // decals on the decal line by their m², a setup per print stretched over more than one part.
 import { podiumDecorAreas } from '../../domain/podiumDecor';
 import { stretchedRuns } from '../../domain/print';

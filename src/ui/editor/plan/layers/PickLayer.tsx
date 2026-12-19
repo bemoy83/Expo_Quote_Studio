@@ -1,5 +1,5 @@
 // Velg: what a click would select, marked faintly under the pointer (on touch while the press is held), so a wall can
-// be told from the textile walls on its faces before the click (Bjørn 6.11.2026). A shade of ink over the thing
+// be told from the textile walls on its faces before the click (docs/forhandsvisning.md, Prinsippet). A shade of ink over the thing
 // itself (shade.tsx); nothing for what is already selected.
 import type { Variant } from '../../../../domain/types';
 import type { BuiltModule } from '../../../../domain/walls';

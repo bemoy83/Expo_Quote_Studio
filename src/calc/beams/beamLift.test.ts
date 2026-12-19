@@ -1,4 +1,4 @@
-// Takdrager over tekstilvegger (Bjørn 6.11.2026): a beam that runs into a 43TX frame, InFrame or free-standing, is lifted
+// Takdrager over tekstilvegger (T13): a beam that runs into a 43TX frame, InFrame or free-standing, is lifted
 // with its whole run; every post under it gets a 94 × 80 with 609, a hook point between levels a 94 × 80 with 600.
 // Checks Byggeregler T13 og T14 (docs/byggeregler.md).
 import { describe, expect, it } from 'vitest';
@@ -114,7 +114,7 @@ describe('takdrager over tekstilvegg', () => {
     expect(line?.meta).toBe('1 stolpe + 1 krok skjøtet opp');
     expect(res.beams.segments.filter((s) => s.lifted)).toHaveLength(1);
     expect(res.foga.beamLift).toEqual({ posts: 1, hooks: 1 });
-    // The 94 piece takes the hook's place there (Bjørn 8.11.2026): no hook in 01
+    // The 94 piece takes the hook's place there (T14): no hook in 01
     expect(res.hooks).toEqual([]);
     expect(res.foga.beamHooks).toBeUndefined();
     const parts = bom(res.foga, RECIPES, bomSizes(RULES)).lines.filter((l) => l.name.startsWith('Skjøt'));

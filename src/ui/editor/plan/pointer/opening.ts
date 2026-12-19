@@ -79,7 +79,7 @@ function edgeOf(v: Variant, q: P, fine: boolean): Module | null {
 }
 
 /**
- * Byggeregel D8 (Bjørn 6.12.2026: as the textile door): Flex door or curtain `id` moved so its middle is at q. It is taken
+ * Byggeregel D8 (as the textile door): Flex door or curtain `id` moved so its middle is at q. It is taken
  * out (its module is wall again, as Delete leaves it) and put where q is as the Dør pen would put it there: in the wall
  * module there, 250 along a wall with Fin, or on an empty stand edge with its own wall module. It keeps its id (and so its
  * leaf colour), the side it swings to and the end it hangs on, then D7 as when it is put. Its opening, or why not.
@@ -135,7 +135,7 @@ export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P, step: T
   if (c.brush?.kind !== 'textileDoor') return undefined;
   // Right over a free-standing textile wall, else an open gap between two of them (textileDoorGap), else open floor
   // out from a free end, the door on its own 194 (X23), else a wall near, else open floor: the door on its own, its
-  // walls drawn to it later (Bjørn 6.12.2026: in any order), as a Flex door on an empty edge
+  // walls drawn to it later (X21: in any order), as a Flex door on an empty edge
   return (
     freeTextileAt(c.v, q, 0.15) ??
     textileDoorGap(c.v, current().rules, q, DOOR_PICK) ??
@@ -146,7 +146,7 @@ export function textileDoorRun(c: Pick<PointerCtx, 'v' | 'brush'>, q: P, step: T
 }
 
 /**
- * Byggeregel X21 (Bjørn 6.12.2026: the door must be movable): textile door `id` moved so its middle is at q. It is
+ * Byggeregel X21 (the door must be movable): textile door `id` moved so its middle is at q. It is
  * taken out (its opening filled again, as Delete does) and put where q is as the pen would put it there: in a textile
  * wall, a gap, out from a free end or on open floor (textileDoorRun), its start on `step`. It keeps the side it swings to
  * and the end it hangs on, then D7 as when it is put. Its id after, its opening, or why it cannot go there.
@@ -166,10 +166,10 @@ export function moveTextileDoor(v: Variant, id: string, q: P, step: TextileStep)
   let out = r.v;
   if (flip.side) out = flipTextileDoor(out, r.door);
   if (flip.hinge) out = flipTextileHinge(out, r.door);
-  // A section of its own (Bjørn 8.12.2026): it keeps its id and its decor, side A where it was in the plan
+  // A section of its own (X21): it keeps its id and its decor, side A where it was in the plan
   const back = dot(d.dir, n.dir) < 0;
   const { a: _a, b: _b, height: _ht, header: _hd, ...rec } = out.textileDoors!.find((x) => x.id === r.door)!;
-  // and its own height (Bjørn 16.12.2026); turned round, its sides swap
+  // and its own height (X21); turned round, its sides swap
   const { from: _f, to: _t, swing: _s, hinge: _h, id: _i, ...own } = keptLook(d.door, back);
   const kept = { ...rec, ...own, id };
   out = { ...out, textileDoors: out.textileDoors!.map((x) => (x.id === r.door ? kept : x)) };
@@ -210,7 +210,7 @@ export function placeTextileDoorClear(
 ): { v: Variant; door: string; a: Point; b: Point } | { error: string } {
   const r = placeTextileDoor(v, current().rules, id, [q.x, q.y], step, aim && [aim.x, aim.y]);
   if ('error' in r) return { error: feilTekst(r.error) };
-  // Alone on the floor it takes the pen's height (Bjørn 16.12.2026); in or out from a wall it took the wall's
+  // Alone on the floor it takes the pen's height (X21); in or out from a wall it took the wall's
   const alone = height !== undefined && !textileDoors(r.v).find((x) => x.id === r.door)?.jambs.length;
   const clear = clearTextileSwing(alone ? setTextileDoorHeight(r.v, current().rules, r.door, height) : r.v, r.door, floorBoxes);
   return clear ? { ...r, v: clear } : { error: feilTekst(feil('dør-slagrom')) };

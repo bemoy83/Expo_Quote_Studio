@@ -1,4 +1,4 @@
-// Byggeregel V23, lav vegg (Bjørn 7.12.2026): a lower system wall on a shorter post of the raise's stock lengths, on its foot, 92 at the
+// Byggeregel V23, lav vegg: a lower system wall on a shorter post of the raise's stock lengths, on its foot, 92 at the
 // bottom and the top, the counter's plate. Sold per metre on a line of its own per height, priced by the cost engine,
 // always the exhibitor's; never a stand wall.
 import { describe, expect, it } from 'vitest';

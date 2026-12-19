@@ -1,4 +1,4 @@
-// Foga engine. Recipes as confirmed by Bjørn 31.10.2026: posts 94 at 2490 with insert 700 + M10 × 65 as foot
+// Foga engine. Recipes as of P1, V2–V4: posts 94 at 2490 with insert 700 + M10 × 65 as foot
 // (pre-assembled), rails 92/91 at cc − 40 = 960 with a 600 in each end (pre-assembled), HDF 976 × 2440 per walled
 // module, takdrager 292 between posts with two 600 per end (pre-assembled), frames 43TX + 4 × 617 + 2 × 520, braces
 // 90 with a 600 in each end (pre-assembled, listed with their frames), header over door or curtain:

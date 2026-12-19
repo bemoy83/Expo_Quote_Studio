@@ -18,7 +18,7 @@ const state = (v: Variant, r = current().rules): PlanState => ({
   mods: builtModules(v),
   bad: conflicts(v, current().place),
 });
-/** Air 10, the rules before Bjørn 16.12.2026: a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
+/** Air 10, the rules before air 20 (X9): a free end stands 15 mm in, a frame stopped by a wall 20 (F1). */
 const AIR10 = { ...current().rules, textile: { ...current().rules.textile, inFrame: { ...current().rules.textile.inFrame, air: 10 } } };
 const corner = (): Variant => {
   const s = createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' });

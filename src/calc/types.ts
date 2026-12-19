@@ -53,7 +53,7 @@ export interface CalcLine {
     name: string;
     lead: boolean;
     sides?: string[];
-    /** Byggeregel X23: a fabric carried whole across a T, its own «side» under the frames it covers (Bjørn 17.12.2026:
+    /** Byggeregel X23: a fabric carried whole across a T, its own «side» under the frames it covers (X16:
      *  the frames are split, the fabric is not). */
     whole?: string[];
   };

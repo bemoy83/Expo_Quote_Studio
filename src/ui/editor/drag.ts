@@ -50,7 +50,7 @@ export function dragWall(d: WallDrag, q: { x: number; y: number }, onEdit: Edit,
   dragStep(d, q, (v, s, a) => moveWall(v, d.id, s, a, current().rules, d.loose), onEdit, onCheckpoint, d.fine ? CELL : 1);
 }
 
-/** A drag of a free-standing textile wall, plan and 3D alike (Bjørn 21.11.2026: the same as an inner wall). */
+/** A drag of a free-standing textile wall, plan and 3D alike (M2, M6: the same as an inner wall). */
 export interface FreeDrag {
   id: string;
   p0: { x: number; y: number };
@@ -188,7 +188,7 @@ export const roomDrag = (id: string, p0: { x: number; y: number }, v0: Variant, 
  *  furthest step each way that it can go. */
 export function dragRoom(d: RoomDrag, q: { x: number; y: number }, onEdit: Edit, onCheckpoint: () => void) {
   const step = d.fine ? CELL : 1;
-  // Onto the grid of the step: a room moved off the metres with Fin lands on them again without (Bjørn 13.12.2026)
+  // Onto the grid of the step: a room moved off the metres with Fin lands on them again without (R5)
   const [ox, oy] = rooms(d.v0).find((r) => r.room.id === d.id)?.area.outline[0] ?? [0, 0];
   const r = furthestOf(gridMoves(ox, q.x - d.p0.x, step), gridMoves(oy, q.y - d.p0.y, step), (a, b) =>
     a || b ? moveRoom(d.v0, current().rules, d.id, a, b) : null,

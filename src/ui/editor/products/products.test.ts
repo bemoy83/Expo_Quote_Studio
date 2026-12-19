@@ -1,4 +1,4 @@
-// Motor 3 (Bjørn 7.12.2026): every pen's product says its dock tool, name, hint and grips in one place.
+// Motor 3 (docs/kodekart.md): every pen's product says its dock tool, name, hint and grips in one place.
 import { describe, expect, it } from 'vitest';
 import { PRODUCTS, productGrips, productName, productTool } from '.';
 import { gripWith } from '../plan/grips';

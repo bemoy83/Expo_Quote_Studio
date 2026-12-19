@@ -1,5 +1,5 @@
 // Byggeregel X19: a frame on a system wall stands there because it lies against the face, has room and can be fastened
-// (Bjørn 29.11.2026): inside a span and gross over a free wall end are two outcomes of one rule.
+// (X19): inside a span and gross over a free wall end are two outcomes of one rule.
 import { describe, expect, it } from 'vitest';
 import { production } from '../../calc/textile/production';
 import { RULES } from '../../rules/rules';
@@ -30,7 +30,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
   it('drawn between the posts it is c/c − 40, against their faces: the placeholder, as 520 needs its rail to cross a post', () => {
     const { piece } = draw(lone(), [2, 2], [3, 2]);
     expect(piece.W).toBe(960);
-    // Bjørn 16.12.2026: 520 only where the rail's underside crosses a 94; no solution against its face yet
+    // X9: 520 only where the rail's underside crosses a 94; no solution against its face yet
     expect(loose(piece, '520')).toBe(0);
     expect(loose(piece, 'kobling-tbd')).toBe(2);
   });
@@ -38,7 +38,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
   it('drawn on past both free ends it stands gross, c/c + 40, flush with the end posts, on placeholder couplings', () => {
     const { piece } = draw(lone(), [1, 2], [4, 2]);
     expect(piece.W).toBe(1040);
-    // The standing 43TX lies over the 94: 520 cannot go on (Bjørn 29.11.2026)
+    // The standing 43TX lies over the 94: 520 cannot go on (X19)
     expect(loose(piece, '520')).toBe(0);
     expect(loose(piece, 'kobling-tbd')).toBe(2);
   });
@@ -52,7 +52,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     expect([loose(piece, '520'), loose(piece, 'kobling-tbd')]).toEqual([1, 1]);
   });
 
-  it('more than 1 m past its post it gets a foot plate flush with its end, as a free end (Bjørn 29.11.2026)', () => {
+  it('more than 1 m past its post it gets a foot plate flush with its end, as a free end (X19)', () => {
     const { piece } = draw(lone(), [2, 2], [4.5, 2], 'free');
     expect(piece.W).toBe(2480);
     expect(piece.feetAt).toEqual([2280]);
@@ -61,7 +61,7 @@ describe('X19: inside a span and gross are two positions of one frame', () => {
     expect([loose(piece, '520'), loose(piece, 'kobling-tbd')]).toEqual([1, 1]);
   });
 
-  it('under a metre one post holds it, 520 as one foot plate (Bjørn 29.11.2026: one guard against toppling)', () => {
+  it('under a metre one post holds it, 520 as one foot plate (X19: one guard against toppling)', () => {
     // A 750 frame from the wall's end post and 0.6 m out: one post, no foot
     const r = frameHold(lone(), RULES, wallOf(lone()), 0.85, 1.6);
     expect(r.problem).toBeNull();
@@ -111,7 +111,7 @@ describe('X19: room is read from the walls around', () => {
 
 describe('X19: fastened where the frame reaches over a post', () => {
   const posts = [0, 1, 2];
-  it("520 where the post's whole channel is free of the standing 43TX, the placeholder where it is not (Bjørn 16.12.2026)", () => {
+  it("520 where the post's whole channel is free of the standing 43TX, the placeholder where it is not (X9)", () => {
     // Against the end posts' faces (960) or 5 mm over them (970): the uprights are on the channel
     expect(fixingPosts(posts, 0.02, 0.98, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);
     expect(fixingPosts(posts, 0.015, 0.985, RULES).map((f) => f.code)).toEqual(['kobling-tbd', 'kobling-tbd']);

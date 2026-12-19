@@ -123,7 +123,7 @@ export function doorFace(v: Variant, w: Wall, o: Opening): 1 | -1 {
 export const doorRal = (v: Variant, o: Opening): string => leafRal(v, o.id) ?? v.defaultPlate;
 
 /**
- * Take the door or curtain away (Bjørn 6.12.2026, as the textile door): standing between two things (wall on both
+ * Take the door or curtain away (D1, as the textile door): standing between two things (wall on both
  * sides, in line, a corner or a T, or a textile wall's end), its module turns into wall, so the wall closes. At a free
  * end of its wall, or standing on its own, it leaves nothing: its module goes with it. A room's door always closes it.
  */
@@ -359,7 +359,7 @@ function swingRect(a: Point, b: Point, s: 1 | -1): FloorBox {
 }
 
 /**
- * Every door and curtain, Flex and textile, as one list (Bjørn 7.12.2026: read as one list, each stored where it moves
+ * Every door and curtain, Flex and textile, as one list (D7: read as one list, each stored where it moves
  * for free: a Flex door where it stands, a textile door on its textile wall). What D7 needs of each, the same for all.
  */
 export interface AnyDoor {
@@ -398,7 +398,7 @@ export function canFlipAny(v: Variant, d: AnyDoor, floor?: FloorBoxes): boolean 
 export const flipAny = (v: Variant, d: AnyDoor, floor?: FloorBoxes): Variant =>
   !canFlipAny(v, d, floor) ? v : d.kind === 'textile' ? flipTextileDoor(v, d.id) : flipSwing(v, d.id, floor);
 
-/** The free floor of every door, tagged with its module, so two doors' free floors never overlap (D7, Bjørn 15.11.2026:
+/** The free floor of every door, tagged with its module, so two doors' free floors never overlap (D7:
  *  safety). `swings`: the product is a door. */
 export function doorFloors(v: Variant, swings: (product: string) => boolean): FloorBox[] {
   return allDoors(v, swings).flatMap((d) => (d.swings ? [{ ...swingRect(d.a, d.b, d.side), door: moduleKey(d.a, d.b) }] : []));
@@ -507,7 +507,7 @@ export function doorAim(stand: Stand, w: Wall, module: number, q: { x: number; y
  * Put a door or curtain on module a–b (setOpening on a wall, drawOpening on an empty edge) and, for a door, turn it
  * the way the pointer at q says (doorAim). Defaults are not stored: hinge only when −1, swing only when it is −1 or
  * differs from the side an omitted swing reads as. On the stand's edge the swing is left as setOpening stored it.
- * `ral`: the door pen's leaf colour (the wall tool's Farge, Bjørn 14.11.2026), also over a door already there;
+ * `ral`: the door pen's leaf colour (the wall tool's Farge, D6), also over a door already there;
  * omitted, a new door follows the stand's colour. `fabric`: the curtain pen's colour, the same way. `floor`: what
  * else may close a side (D7).
  */

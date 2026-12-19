@@ -1,4 +1,4 @@
-// Rooms (bakrom, lager, møterom): Byggeregler R1–R4 (Bjørn 11.12.2026, «messe-LEGO»). A room is read from where its
+// Rooms (bakrom, lager, møterom): Byggeregler R1–R4 («messe-LEGO»). A room is read from where its
 // walls and its door stand (areas.ts `rooms`): system walls, textile walls and stand walls round an area with a door or a
 // curtain. Stored is only that the area is a room and its name, found again by its door and the side of it the room is
 // on. The walls round it are walls like any other: colour, decor and height follow their plates and felts; the room
@@ -14,7 +14,7 @@ import type { Door, FreeTextile, Point, Room, Variant, Wall } from './types';
 import { builtModules, doorAllowed } from './walls';
 import { fitBreaks } from './replaceWalls';
 
-/** Names offered for a room; the first is the one it has when none is chosen (Bjørn 11.12.2026: Bakrom for every
+/** Names offered for a room; the first is the one it has when none is chosen (R1: Bakrom for every
  *  profile, a bakrom and a lager are the same in practice). */
 export const ROOM_LABELS = ['Bakrom', 'Lager', 'Møterom'] as const;
 export const ROOM_LABEL = ROOM_LABELS[0];
@@ -33,7 +33,7 @@ export function roomSize(r: Pick<Area, 'outline'>): string {
 
 /**
  * Byggeregel R3: the areas `after` closes round a door that `before` did not, made rooms: stored with their door, the
- * textile turned in set to none (X20; Bjørn 6.12.2026: a lager has no textile inside, it can be put back). Null when
+ * textile turned in set to none (X20, X22: a lager has no textile inside, it can be put back). Null when
  * there are none.
  */
 export function closeRooms(before: Variant, after: Variant): { v: Variant; made: Room[]; areas: Area[] } | null {
@@ -79,7 +79,7 @@ export function nameRoom(v: Variant, id: string, label: string): Variant {
 }
 
 /**
- * Byggeregel R4: the room taken away with the walls only it uses and its doors (Bjørn 11.12.2026). A wall it shares
+ * Byggeregel R4: the room taken away with the walls only it uses and its doors. A wall it shares
  * with another room, a stand wall, and the part of a wall running on past its rim stay.
  */
 export function removeRoom(v: Variant, id: string): Variant {
@@ -124,7 +124,7 @@ function missingSides(v: Variant, outline: Point[]): Wall[] {
 }
 
 /**
- * A room of system walls on the rectangle: only the walls missing round it drawn (Bjørn 11.12.2026: stand walls and
+ * A room of system walls on the rectangle: only the walls missing round it drawn (R3: stand walls and
  * walls already there are used), a door or curtain in the first module of side `door.side` swinging out of the room,
  * and the area made a room. Without a door only the walls (R1). Null when it does not close round the door.
  */

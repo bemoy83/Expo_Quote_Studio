@@ -1,4 +1,4 @@
-// Every plate of a stand, from what is built (felles plateregel, trinn A1, Bjørn 18.11.2026): the walls' modules and
+// Every plate of a stand, from what is built (felles plateregel, trinn A1, V15): the walls' modules and
 // their parts (V1, V10), the header and the leaf of a door (D5), the light openings and sliding leaves of a counter (K4,
 // K16, K17). Each has an address made of measures, so decor can later be looked up by it whatever product the plate is
 // in. Two ways of addressing a plate are given:
@@ -7,7 +7,7 @@
 // - `local`: by its owner and its place along it (a wall's id and mm from its start, a door leaf by its door), which
 //   survives the owner moving. Trinn A2 (plates.test.ts) measured both; the colour of a wall's plates and door leaves
 //   is kept by `local` (Variant.decor, trinn B1), and carried by `id` where the owner is gone (plateDecor.ts).
-// The sales product (6120, 6560, 6570) is a combination of plates and profiles; the price stays with it (Bjørn 18.11.2026).
+// The sales product (6120, 6560, 6570) is a combination of plates and profiles; the price stays with it (V17).
 import { counterBuildOf } from './counterShape';
 import { counterBuildIn } from './textile/onCounter';
 import type { CounterBuild } from '../foga/counter';

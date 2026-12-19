@@ -16,7 +16,7 @@ export const podium: PenProduct<{ kind: 'podium'; product: string; ral: string; 
     return { name: artnrName(s.artnr), meta: `${kr(z.length)} × ${kr(z.depth)}` };
   },
   hint: (b) => {
-    // K22: a click places the item behind the function in hand, named, never by art.nr (Bjørn 14.11.2026)
+    // K22: a click places the item behind the function in hand, named, never by art.nr (K13)
     if (b.stock) {
       const s = stockByArtnr(b.stock);
       const name = artnrName(s?.artnr ?? b.stock);

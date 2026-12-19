@@ -124,7 +124,7 @@ export function facesNeighbour(v: Variant, rules: Rules, wallId: string, s: 1 | 
  * Byggeregel N1: print never faces a neighbour closer than the neighbour distance. Every textile face
  * the neighbour sees there turns white, its motif kept for when it moves away; the upper felts' print and decals are
  * kept off by `foilBlocked` (decor.ts). With the faces turned white, or v itself when none was. A face with no textile
- * («ingen duk», X20) is left as it is (Bjørn 16.12.2026): white there would add textile, and with it a 194 at a door
+ * («ingen duk», X20) is left as it is (N1): white there would add textile, and with it a 194 at a door
  * (M7); it stays not neutral, so the hint asks for a neutral side and the user chooses.
  */
 export function whiteToNeighbour(v: Variant, rules: Rules): { v: Variant; faces: { id: string; face: FaceKey }[] } {
@@ -154,7 +154,7 @@ export const neighbourDistance = (rules: Rules) => `${String(rules.neighbour.dis
  * Byggeregler V20, N1: the raised modules whose upper plate, in another colour than the organiser's (`neutralRal`), would
  * face a neighbour. A plate is coloured on both sides, so a second plate in the organiser's colour stands back to back
  * with it toward the neighbour: in practice a plate swap, the organiser's plate left facing the neighbour and only the
- * customer's side changed (Bjørn 28.11.2026). Each → the colour of that second plate.
+ * customer's side changed (N1). Each → the colour of that second plate.
  */
 export function backToBack(v: Variant, rules: Rules, mods: readonly BuiltModule[], neutralRal: string): Map<BuiltModule, string> {
   const walls = new Set(

@@ -70,7 +70,7 @@ export const over = (v: Variant, b: { x0: number; y0: number; x1: number; y1: nu
 });
 
 /** A chosen counter: past its width chain (K8), which stands toward the stand's middle where there is room, so the
- *  pill never covers a measure nor the aisle a counter often stands by (Bjørn 12.11.2026); else on the other side. */
+ *  pill never covers a measure nor the aisle a counter often stands by (docs/pille-og-skuff.md, Pillen); else on the other side. */
 export function counterAnchor(v: Variant, b: { x0: number; y0: number; x1: number; y1: number }): PillAnchor {
   const { dy } = counterDimSides(v, { x: [b.x0, b.x1], y: [b.y0, b.y1] });
   const tries = over(v, b).tries;

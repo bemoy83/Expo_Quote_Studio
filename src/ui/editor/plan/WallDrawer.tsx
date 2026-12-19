@@ -1,9 +1,9 @@
 // Wall drawer (veggskuff): the selected wall seen straight on, one face at a time, under the plan or 3D view.
-// Two sections (Bjørn 7.11.2026): settings on the left, with the motif library (Profilering) (or, with a door chosen, its mini plan) under
+// Two sections (docs/pille-og-skuff.md, Skuffen): settings on the left, with the motif library (Profilering) (or, with a door chosen, its mini plan) under
 // them in the detail height, and the wall on the right. Textile frames and foil decals are placed,
 // moved and resized in the drawing, shelves moved up, down and sideways; motifs are clicked onto what is selected or dragged from the shelf onto the wall.
 // Without a selection it edits the wall itself: plate colour, remove wall. A door or curtain is chosen here too (from the
-// drawing, the plan or 3D): its settings on the left and the mini plan to move it in the middle (Bjørn 3.11.2026).
+// drawing, the plan or 3D): its settings on the left and the mini plan to move it in the middle (docs/pille-og-skuff.md, Skuffen).
 // The parts are in wallDrawer/: the settings panels (panels.tsx), «Hyller og heng» and a chosen shelf (fittings.tsx), the drawing (WallElevation.tsx), dragging in it
 // (drag.ts), the paint bucket and brush (paint.ts), the face's name and rooms (face.ts) and the drawer's words (text.ts).
 // What to show for what is chosen is decided in focus.ts, and the tools kept between renders live in useWallTools.ts;
@@ -79,7 +79,7 @@ export function WallDrawer(p: Props) {
   const O = c.kind === 'opening' ? c.opening : undefined;
   const fs = faces(v, w);
   const L = wallLength(w);
-  // Lav vegg is drawn as high as it is (Bjørn 7.12.2026); a raise is drawn over the standard top
+  // Lav vegg is drawn as high as it is (V23); a raise is drawn over the standard top
   const H = storeyTop(w);
   /** The heights the wall or a felt of it can have (V18, V23): never lower than the standard for a stand wall. */
   const heights = wallTops()
@@ -390,7 +390,7 @@ export function WallDrawer(p: Props) {
             )}
           </>
         )}
-        {/* Groups in the order the wall is built, parted by a line (Bjørn 17.11.2026, as in the counter drawer): what is
+        {/* Groups in the order the wall is built, parted by a line (docs/pille-og-skuff.md, Skuffen, as in the counter drawer): what is
             chosen (the plate, the whole wall, the decal) · the motif library on it */}
         {ui.library && <hr className="set-rule" />}
         {ui.library && (

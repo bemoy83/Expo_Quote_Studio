@@ -1,4 +1,4 @@
-// Byggeregel X24 «Løs opp» (Bjørn 9.12.2026): one switch for every coupling of textile walls. Let go, one frame stands
+// Byggeregel X24 «Løs opp»: one switch for every coupling of textile walls. Let go, one frame stands
 // against the other's face: the shorter in a corner, the branch in a T.
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../rules/rules';
@@ -39,7 +39,7 @@ describe('Byggeregel X24: loose ends, where a frame cannot move off', () => {
     expect(cornerEnds(l).get('f')).toEqual({});
     expect(res(l).production.cornerPosts).toEqual([]);
     // 3 m: a free end at the corner too; 2 m: stops where its plates are clear of the 3 m's plate at its end (740,
-    // 400 across: 200 from its centre line), with a plate of its own there (Bjørn 9.12.2026: a plate holds only its frame)
+    // 400 across: 200 from its centre line), with a plate of its own there (X24: a plate holds only its frame)
     expect(frame(l, 'f').length).toBe(3000 - 2 * 20);
     expect(frame(l, 's')).toMatchObject({ length: 2000 - 20 - 200, stopped: { from: true, to: false } });
     expect(frame(l, 's').supports[0]).toBe(200);
@@ -117,7 +117,7 @@ describe('Byggeregel X24: loose ends, where a frame cannot move off', () => {
   });
 });
 
-describe('Byggeregel X24: løs opp moves the frame that yields off, its length kept (Bjørn 10.12.2026)', () => {
+describe('Byggeregel X24: løs opp moves the frame that yields off, its length kept', () => {
   const off = (v: Variant, p: Point) => settle(loosenCorner(v, RULES, at(v, p)), () => 0);
   it("a 92LTX corner: the shorter frame moves off clear of the other's foot plate, and both move on their own", () => {
     const v: Variant = {
@@ -191,7 +191,7 @@ describe('Byggeregel X24: løs opp moves the frame that yields off, its length k
   });
 });
 
-describe('Byggeregel M5, X24: «Løsne» on a frame lets all its couplings go, it yielding (Bjørn 10.12.2026)', () => {
+describe('Byggeregel M5, X24: «Løsne» on a frame lets all its couplings go, it yielding', () => {
   it('the frame chosen yields, even the longer one, and its length is kept', () => {
     const v: Variant = {
       ...island,

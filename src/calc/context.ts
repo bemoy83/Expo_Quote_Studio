@@ -186,7 +186,7 @@ export function calcContext(sketch: Variant, g: Grunnlag, standWalls: StandWallT
   // A stand wall never carries a door (D1), so every module of one is the organiser's when they pay
   const standOf = (m: BuiltModule) => organiserPays && kindOf(m) === 'stand';
   // A stand wall module split by a wall meeting it between its posts (Byggeregel V10, V11): the organiser keeps and bills the
-  // whole module it was, the exhibitor pays the split, its parts and the post between them (Bjørn 14.11.2026)
+  // whole module it was, the exhibitor pays the split, its parts and the post between them (V11)
   const theirs = [
     ...mods.filter((m) => standOf(m) && !m.whole),
     ...splitWholes(

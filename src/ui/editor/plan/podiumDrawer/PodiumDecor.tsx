@@ -1,5 +1,5 @@
 // «Farge og profilering» in the drawer for a counter of Disker og podier (Byggeregler K6, K20), laid out and used as the
-// wall drawer's (Bjørn 18.11.2026): with nothing chosen the paint bucket (the side shown) and the brush (plate by plate)
+// wall drawer's (K20): with nothing chosen the paint bucket (the side shown) and the brush (plate by plate)
 // with the palette, a colour or «Print» last, then a click in the drawing; with a part or a light opening chosen, the
 // palette on it at once, and the bucket and brush let it go. Then the decal chosen, and in the detail height the motif
 // library with + Dekal. The rules are domain/paint.ts's: a colour on a part or an opening takes its print off, the

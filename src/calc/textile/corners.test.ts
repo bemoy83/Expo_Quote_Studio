@@ -1,4 +1,4 @@
-// Byggeregler X2, X7, X11, X23: frames on system walls meet in a corner on a 194 (Bjørn 8.12.2026: a frame on a wall is
+// Byggeregler X2, X7, X11, X23: frames on system walls meet in a corner on a 194 (X23: a frame on a wall is
 // seen from one side only, so no 92LTX): inside and outside corners and both sides of a T, at any height; each frame
 // stops at the post's face, 520 by the foot plate rule.
 import { describe, expect, it } from 'vitest';
@@ -38,7 +38,7 @@ describe('194 between frames on system walls (X7, X23)', () => {
   // Corner stand 6 × 4: back wall (0,0)–(6,0), left wall (0,0)–(0,4); frames on their faces into the stand
   const inner = () => on(CORNER, [frame('t1', 'side-back', 0, 2), frame('t2', 'side-left', 0, 1)]);
 
-  it('frames drawn into an inner corner meet where their centre lines cross, on a 194 (Bjørn 8.12.2026)', () => {
+  it('frames drawn into an inner corner meet where their centre lines cross, on a 194 (X23)', () => {
     const v = inner();
     const [a, b] = v.textiles;
     expect(a.from).toEqual([MOUNT_OFFSET, MOUNT_OFFSET]);
@@ -78,14 +78,14 @@ describe('194 between frames on system walls (X7, X23)', () => {
     const p = production(inner(), RULES, '').pieces;
     const n = (id: string, code: string) => p.find((x) => x.textileId === id)!.parts.loose.find(([c]) => c === code)?.[1] ?? 0;
     // Standard lengths stand against the post's face: the placeholder there, 520 only where the rail lies over a post
-    // (Bjørn 16.12.2026)
+    // (X23)
     const fix = (id: string) => n(id, '520') + n(id, 'kobling-tbd');
     expect([fix('t1'), fix('t2')]).toEqual([1, 1]);
     const alone = production(on(CORNER, [frame('t1', 'side-back', 2, 1)]), RULES, '').pieces[0];
     expect(alone.parts.loose.find(([c]) => c === 'kobling-tbd')?.[1]).toBe(2);
   });
 
-  it('an outside corner of system walls joins the frames on the outer faces in a seamless 92LTX, past the wall ends (Bjørn 12.12.2026)', () => {
+  it('an outside corner of system walls joins the frames on the outer faces in a seamless 92LTX, past the wall ends (X7)', () => {
     let v = createVariant('A', { width: 8, depth: 6, type: 'island' });
     v = paintWalls(paintWalls(v, [2, 2], [4, 2]), [2, 2], [2, 4]);
     const [h, w] = [v.walls.find((x) => x.from[1] === 2 && x.to[1] === 2)!, v.walls.find((x) => x.from[0] === 2 && x.to[0] === 2)!];
@@ -194,7 +194,7 @@ describe('A free-standing run drawn to a frame’s end (X11, X23, M4)', () => {
     const r = drawTextile(v, RULES, [3, 0], [3, 2], { x: 3.1, y: 1 });
     if (!('free' in r)) throw new Error('error' in r ? r.error.kode : 'mounted');
     const f = r.v.textiles.find((t) => t.id === r.free.id)!;
-    // Nothing moved: the grid is only a drawing aid (Bjørn 8.12.2026)
+    // Nothing moved: the grid is only a drawing aid (X11)
     expect(f.from).toEqual([3, 0]);
     expect(joinedEnds(r.v).get(r.free.id)?.from).toBeDefined();
     // The 194 on the frame's centre line, the run reaching past the wall's line to its face
@@ -266,7 +266,7 @@ describe('A joined free-standing corner dragged onto system walls (X13, M4)', ()
     expect(posts194(x)).toHaveLength(1);
   });
 
-  it('a U into a niche: the magnet takes both arms onto their walls and the back gets the niche’s width (Bjørn 22.11.2026)', () => {
+  it('a U into a niche: the magnet takes both arms onto their walls and the back gets the niche’s width (M4)', () => {
     const niche = paintWalls(createVariant('A', CORNER), [2, 0], [2, 2]);
     // 1.75 wide, the niche 2: the right arm is caught by the inner wall on its own, the back stretches
     const v = { ...niche, textiles: [free('a', [0.5, 0.5], [2.25, 0.5]), free('b', [0.5, 0.5], [0.5, 1.5]), free('c', [2.25, 0.5], [2.25, 1.5])] };
@@ -362,7 +362,7 @@ describe('The whole corner follows a drag of any arm (X13, M4)', () => {
 });
 
 describe('A room moved takes its frames along, and leaves nothing behind (X13, R5)', () => {
-  // Bjørn 22.11.2026: a 1 × 1 bakrom in the stand's corner, a frame on its front side and one on the left stand wall
+  // A 1 × 1 bakrom in the stand's corner, a frame on its front side and one on the left stand wall
   // meeting it on a 194; the room moved, a third textile wall turned up that was never drawn
   const start = () => {
     const v = addDefaultRoom(createVariant('A', { width: 4, depth: 3, type: 'corner', cornerSide: 'right' }), DOOR)!;

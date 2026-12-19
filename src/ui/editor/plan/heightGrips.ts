@@ -1,4 +1,4 @@
-// The height grip of what is chosen, one system for all drawn things (Bjørn 29.11.2026, Disker og podier as the model):
+// The height grip of what is chosen, one system for all drawn things (V19, K18, Disker og podier as the model):
 // each kind of thing says here what its grip changes, where it stands, the heights it may take and what a drag stores.
 // The drawers' drawings and the 3D view go through this file; a grip shows only on what is chosen, so a press and drag on
 // a thing is always a move. To give a new kind of thing a height grip: add it to HeightOn, heightGripsOf, heightOf,
@@ -46,10 +46,10 @@ export interface HeightGrip {
 export function heightGripsOf(v: Variant, s: PlanSelection): HeightGrip[] {
   if (kindOf(s)?.kind === 'wall' && s.felt === undefined) {
     const w = v.walls.find((x) => x.id === s.wallId);
-    // A fence's height is hidden for now (Bjørn 8.12.2026)
+    // A fence's height is hidden for now (V26)
     return w && !isFence(w) ? [{ on: { what: 'wall', id: w.id }, at: midOf(w.from, w.to), top: wallTopOf(w) }] : [];
   }
-  // A textile door (X21): its own height, as a side (Bjørn 16.12.2026)
+  // A textile door (X21): its own height, as a side (X21)
   const d = s.textileDoorId ? v.textileDoors?.find((x) => x.id === s.textileDoorId) : undefined;
   if (d) return [{ on: { what: 'textileDoor', id: d.id }, at: midOf(d.from, d.to), top: textileDoorHeight(d) }];
   const t = s.textileId ? v.textiles.find((x) => x.id === s.textileId) : undefined;
@@ -102,7 +102,7 @@ export const heightHint = (on: HeightOn) =>
 
 /**
  * The grip dragged to height `h` m (wanted, from the floor), from the sketch `v0` at the press: the sketch at the height
- * it takes in its steps. A textile wall (X14): always 500 on the standard heights (Bjørn 5.12.2026), 10 mm with Fri
+ * it takes in its steps. A textile wall (X14): always 500 on the standard heights, 10 mm with Fri
  * or Alt; in 92LTX corners
  * it takes the frames joined to it along (X7: only frames of the same height are joined). A section of a counter (K18):
  * the nearest of its heights, Fri changes nothing; the shelves a lower height takes away come back when it goes up
@@ -111,7 +111,7 @@ export const heightHint = (on: HeightOn) =>
  */
 export function dragHeight(v0: Variant, on: HeightOn, h: number, free: boolean): Variant {
   if (on.what === 'wall') {
-    // Lav vegg is never a stand wall (Bjørn 7.12.2026)
+    // Lav vegg is never a stand wall (V23)
     const stand = v0.walls.some((w) => w.id === on.id && isStandWall(w));
     const to = wallSteps()
       .filter((x) => !stand || x.top >= standardTop())

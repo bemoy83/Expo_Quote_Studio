@@ -29,7 +29,7 @@ export const shelf: DragHandlers<'shelf'> = {
     if (m !== null) d.m1 = m;
   },
   up(c, d) {
-    // The row goes on at the height of a shelf beside it, else the start height (Bjørn 9.11.2026)
+    // The row goes on at the height of a shelf beside it, else the start height (H2)
     const y = penHeight(c.v, current().rules, d.wallId, d.s, d.m0, d.m1);
     if (d.m0 === d.m1) {
       const r = addShelf(c.v, current().rules, d.wallId, d.m0, d.s, y);

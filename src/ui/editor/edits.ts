@@ -72,7 +72,7 @@ export function guarded(v: Variant, fn: (v: Variant) => Variant, ratio: (id: str
  *  not: its frame in a counter or furniture, or its foot plates on a plate or foot. Null when nothing new is in the way. */
 function physical(before: Variant, raw: Variant, after: Variant): string | null {
   if (before === raw) return null;
-  // A textile wall the edit would put a wall in or through (F1) is not taken away: the edit stops (Bjørn 21.11.2026)
+  // A textile wall the edit would put a wall in or through (F1) is not taken away: the edit stops (F1)
   const stood = new Set(
     freeTextiles(before)
       .filter(

@@ -1,4 +1,4 @@
-// What a kalkyle line prices, marked in the plan while the line is hovered or open (ui/editor/calc/link.ts, Bjørn 30.11.2026):
+// What a kalkyle line prices, marked in the plan while the line is hovered or open (ui/editor/calc/link.ts, docs/prismodell.md §5):
 // the rest of the plan is dimmed and each of its drawn things gets a shade of ink over it, as the pick shade but
 // stronger. Only marks: the plan's choice stays as it is.
 import type { Positioned } from '../../../../calc/positions';

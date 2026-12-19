@@ -73,7 +73,7 @@ const underBeam = (beams: BeamLayout) => (p: Point) => beams.posts.has(pointKey(
  * stands in for. The plate reaches `arm` (m, half its length across the wall) out on each side of the wall's centre,
  * and the wall it carries tips about that edge: its weight × `arm`. `share`: the metres of wall one support carries, at
  * an end of the stretch half the longest gap between plates (S3). Wall weight is taken as height × length, the same
- * for a system wall, a lav vegg and a gjerde (Bjørn 17.12.2026: a gjerde is a system wall in practice).
+ * for a system wall, a lav vegg and a gjerde (S5: a gjerde is a system wall in practice).
  */
 export interface Counterweight {
   arm: number;
@@ -155,7 +155,7 @@ export function holdsRun(mods: readonly BuiltModule[], beams: BeamLayout, weigh:
 
 /**
  * Where a takdrager hangs on the run between two of its posts, on a hook on the top rail 92 (Byggeregel T15): metres
- * from the run's first post, not on a post. Such a hook holds the wall there like a beam on a post (Bjørn 10.11.2026).
+ * from the run's first post, not on a post. Such a hook holds the wall there like a beam on a post (T9, T15).
  */
 export function hookHolds(run: Run, beams: BeamLayout): number[] {
   const h = run.orientation === 'h';

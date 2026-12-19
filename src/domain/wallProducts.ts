@@ -21,7 +21,7 @@ export const spanSteps = (s: Span): number[] =>
 /** Every module length any product builds, mm, longest first. */
 export const allSpans = (): number[] => [...new Set([MEASURES.fence.span, MEASURES.wall.span].flatMap(spanSteps))].sort((a, b) => b - a);
 
-/** The posts a fence can stand on, mm (Bjørn 8.12.2026: the engine builds every step): the lav vegg posts whose felt
+/** The posts a fence can stand on, mm (V26: the engine builds every step): the lav vegg posts whose felt
  *  plate, across a whole fence span, can still be cut from a whole plate (one side at most its 976). */
 export const fencePosts = (): number[] =>
   lowPosts().filter(

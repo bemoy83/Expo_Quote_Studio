@@ -126,7 +126,7 @@ export interface ShelfPlace {
 
 /**
  * Move shelves, or copies of them with `copy`, so the shelf `anchorId` lands in `to`: the others keep their place beside
- * it (felts along the wall, heights), also onto another wall or face (Bjørn 9.11.2026: tools to move and copy). All or
+ * it (felts along the wall, heights), also onto another wall or face (H8: tools to move and copy). All or
  * none: null where one cannot stand (H4–H6) or nothing would change. The ids in the order of `ids` (the copies' own).
  */
 export function placeShelves(v: Variant, rules: Rules, ids: string[], anchorId: string, to: ShelfPlace, copy = false): { v: Variant; ids: string[] } | null {
@@ -194,7 +194,7 @@ export function feltShelves(v: Variant, ids: string[]): string[] {
 }
 
 /**
- * Spread the shelves in the felts of `ids` evenly (Bjørn 9.11.2026): in each felt with three or more, the lowest and the
+ * Spread the shelves in the felts of `ids` evenly (H4): in each felt with three or more, the lowest and the
  * highest stay and those between get the same clear height, on the 50 mm steps. Felts treated alike stay rows. Null
  * when no felt has three.
  */
@@ -222,7 +222,7 @@ export function spreadShelves(v: Variant, rules: Rules, ids: string[]): Variant 
 
 /**
  * The height a new shelf from the pen gets in modules `from` to `to` on a face: that of a shelf beside them (or already
- * in them), so the row goes on at its height (Bjørn 9.11.2026); with several there, the one nearest the start height.
+ * in them), so the row goes on at its height (H2); with several there, the one nearest the start height.
  * Else the start height (H4).
  */
 export function penHeight(v: Variant, rules: Rules, wallId: string, s: FaceSide, from: number, to: number): number {
@@ -235,7 +235,7 @@ export function penHeight(v: Variant, rules: Rules, wallId: string, s: FaceSide,
 }
 
 /**
- * One more shelf in a felt chosen in the wall drawer (Bjørn 9.11.2026): an empty felt gets one at the pen's height
+ * One more shelf in a felt chosen in the wall drawer (H4): an empty felt gets one at the pen's height
  * (penHeight: a neighbour's, else the start height), a felt with shelves one more over the top one, then under
  * (addShelvesAbove). The new shelf's id, or why not (H2–H6).
  */

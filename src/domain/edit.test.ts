@@ -131,7 +131,7 @@ describe('objects', () => {
   });
 });
 
-describe('a door section in line goes with its wall (Bjørn 6.12.2026: what hangs together moves together)', () => {
+describe('a door section in line goes with its wall (D1: what hangs together moves together)', () => {
   it('slid sideways, the wall takes the door standing on its own module at its end along', () => {
     let v = createVariant('A', { width: 6, depth: 4, type: 'row' });
     v = paintWalls(v, [1, 2], [3, 2]);

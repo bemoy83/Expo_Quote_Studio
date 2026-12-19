@@ -1,4 +1,4 @@
-// The pens of Profilering by product (Bjørn 14.11.2026): Tekstil, Print and Dekal are very different products, each its
+// The pens of Profilering by product (docs/pille-og-skuff.md, Profilering): Tekstil, Print and Dekal are very different products, each its
 // own pen; the only thing they share is the graphics (the motif), which is Farge on the pill. A motif picked goes on
 // the pen in hand, never another pen. Pure, so the pill, the tool state and the tests read the same rules.
 import type { Brush } from './tools';

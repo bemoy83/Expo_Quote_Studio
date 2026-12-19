@@ -4,12 +4,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-/** Lines in src/ with a dated «Bjørn» comment, 17.12.2026. */
-const MAX = 944;
+/** Lines in src/ with a dated «Bjørn» comment. 944 on 17.12.2026; the rest were moved 19.12.2026. The five left are
+ *  the `kilde` texts in cost/fields.ts, which the Kostgrunnlag page shows as each number's source. */
+const MAX = 5;
 const DATED = /Bjørn \d{1,2}\.\d{1,2}(\.\d{4})?/;
 
 const lines = (readdirSync('src', { recursive: true }) as string[])
-  .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('datedComments.test.ts'))
+  .filter((f) => /\.(tsx?|css)$/.test(f) && !f.endsWith('datedComments.test.ts'))
   .flatMap((f) => readFileSync(`src/${f}`, 'utf8').split('\n'))
   .filter((l) => DATED.test(l));
 
