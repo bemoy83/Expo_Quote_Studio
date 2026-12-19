@@ -1233,7 +1233,7 @@ kbd {
   background: var(--over-fill);
   vertical-align: 2px;
 }
-/* The line of what is chosen in the plan (ui/calc/link.ts): the chosen fill, a little past the text */
+/* The line of what is chosen in the plan (ui/editor/calc/link.ts): the chosen fill, a little past the text */
 .cl.chosen {
   border-radius: 4px;
   background: var(--chosen);
@@ -3349,7 +3349,7 @@ select.cin {
   }
 }
 
-/* «Slik er det regnet» under a kalkyle line (ui/calc/Trace.tsx) */
+/* «Slik er det regnet» under a kalkyle line (ui/editor/calc/Trace.tsx) */
 .cl.tap {
   cursor: pointer;
   border-radius: 6px;

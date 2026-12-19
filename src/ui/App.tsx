@@ -1,11 +1,11 @@
-import { FineContext } from './fine';
+import { FineContext } from './editor/fine';
 import { Maximize2 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { r2 } from '../calc/referenceStands';
 import { addObject } from '../domain/objects';
 import { addDefaultRoom } from '../domain/rooms';
 import { paintAllCounters, paintAllDoors, paintAllWalls } from '../domain/paint';
-import { fillKeeping } from './fillKeeping';
+import { fillKeeping } from './editor/fillKeeping';
 import { paintAllCurtains } from '../domain/doors';
 import type { StandWallTerms, Variant } from '../domain/types';
 import { customerName, fillFloor, standWallTerms } from '../domain/variant';
@@ -14,50 +14,50 @@ import { newSketch, parse, serialize, type Sketch } from '../persistence/file';
 import { KEYS, loadJson, loadSketch, saveJson, saveSketch } from '../persistence/storage';
 import { createSketchStore } from '../state/sketchStore';
 import { SketchContext } from './sketch';
-import { CalcPanel } from './calc/CalcPanel';
-import { chosenLines } from './calc/link';
+import { CalcPanel } from './editor/calc/CalcPanel';
+import { chosenLines } from './editor/calc/link';
 import { positionsOf, type Positioned } from '../calc/positions';
 import { calcOf } from './calcCache';
-import { editNote, editResult, guarded, ratioFor, refused } from './edits';
-import { CatalogPage } from './catalog/CatalogPage';
-import { CostBasisPage } from './costbasis/CostBasisPage';
+import { editNote, editResult, guarded, ratioFor, refused } from './editor/edits';
+import { CatalogPage } from './pages/catalog/CatalogPage';
+import { CostBasisPage } from './pages/costbasis/CostBasisPage';
 import { setPage, useNav } from './nav';
 import { IconButton, Toast } from './controls';
 import { download } from './download';
 import { current, plateColor, productOf, useGrunnlag } from './grunnlag';
-import { hint, HINT_3D } from './hints';
+import { hint, HINT_3D } from './editor/hints';
 import { motifLibrary, readMotif } from './motifs';
 import { NameTip } from './NameTip';
-import { Rail } from './panel/Rail';
-import { DrawerHandle } from './plan/DrawerHandle';
-import { Drawers } from './plan/Drawers';
-import { PlanPreview } from './plan/PlanPreview';
+import { Rail } from './editor/panel/Rail';
+import { DrawerHandle } from './editor/plan/DrawerHandle';
+import { Drawers } from './editor/plan/Drawers';
+import { PlanPreview } from './editor/plan/PlanPreview';
 import { useAfterFirstPaint } from './afterFirstPaint';
-import { PlanView } from './plan/PlanView';
-import { PriceChangePill } from './plan/PriceChangePill';
-import { QuickPicks } from './plan/quick/QuickPicks';
-import { keptFor } from './plan/grips';
-import { hasDrawer, type DrawerState, type PlanSelection } from './plan/selection';
-import { StandChip } from './plan/StandChip';
-import { ToolDock } from './plan/ToolDock';
-import { usePriceChange } from './plan/usePriceChange';
-import { QuotePage } from './quote/QuotePage';
+import { PlanView } from './editor/plan/PlanView';
+import { PriceChangePill } from './editor/plan/PriceChangePill';
+import { QuickPicks } from './editor/plan/quick/QuickPicks';
+import { keptFor } from './editor/plan/grips';
+import { hasDrawer, type DrawerState, type PlanSelection } from './editor/plan/selection';
+import { StandChip } from './editor/plan/StandChip';
+import { ToolDock } from './editor/plan/ToolDock';
+import { usePriceChange } from './editor/plan/usePriceChange';
+import { QuotePage } from './pages/quote/QuotePage';
 import { SketchBand, type Layout } from './shell/SketchBand';
 import { StorageNotice } from './shell/StorageNotice';
 import { ErrorBoundary, ViewError } from './ErrorBoundary';
 import { TopNav } from './shell/TopNav';
-import type { Highlight, PenTool } from './tools';
-import { useCloseRooms } from './useCloseRooms';
-import { useShortcuts } from './useShortcuts';
+import type { Highlight, PenTool } from './editor/tools';
+import { useCloseRooms } from './editor/useCloseRooms';
+import { useShortcuts } from './editor/useShortcuts';
 import { useToast } from './useToast';
-import { useTools } from './useTools';
-import { WorkOrderPage } from './workorder/WorkOrderPage';
+import { useTools } from './editor/useTools';
+import { WorkOrderPage } from './pages/workorder/WorkOrderPage';
 import { feilTekst } from './feilTekster';
 
 // three.js is only loaded when the 3D view is opened
-const Scene3D = lazy(() => import('./scene3d/Scene3D').then((m) => ({ default: m.Scene3D })));
+const Scene3D = lazy(() => import('./editor/scene3d/Scene3D').then((m) => ({ default: m.Scene3D })));
 // The plan's 3D mini map shares three.js and the scene builder with it, so they load with the plan (and 3D opens quicker)
-const Scene3DPreview = lazy(() => import('./scene3d/Scene3DPreview').then((m) => ({ default: m.Scene3DPreview })));
+const Scene3DPreview = lazy(() => import('./editor/scene3d/Scene3DPreview').then((m) => ({ default: m.Scene3DPreview })));
 
 function exampleSketch(): Sketch {
   let v: Variant = fillFloor(r2(), '5903');
@@ -99,10 +99,10 @@ export default function App() {
     saveJson(KEYS.layout, layout);
   }, [layout]);
   const [highlight, setHighlight] = useState<Highlight>(null);
-  /** What the kalkyle line hovered or open prices, marked in the plan (ui/calc/link.ts). */
+  /** What the kalkyle line hovered or open prices, marked in the plan (ui/editor/calc/link.ts). */
   const [marks, setMarks] = useState<readonly Positioned[]>([]);
   const [selection, setSelectionRaw] = useState<PlanSelection>({});
-  /** «Fin», one switch for all pens and drags, and «Fri», never on with it (ui/fine.tsx). */
+  /** «Fin», one switch for all pens and drags, and «Fri», never on with it (ui/editor/fine.tsx). */
   const [steps, setSteps] = useState({ fine: false, free: false });
   const fineCtx = useMemo(
     () => ({ ...steps, setFine: (fine: boolean) => setSteps({ fine, free: false }), setFree: (free: boolean) => setSteps({ fine: false, free }) }),
@@ -194,7 +194,7 @@ export default function App() {
   /** Sketches opened or started; a new one starts the price change over. */
   const [loads, setLoads] = useState(0);
   const change = usePriceChange(res.sum, `${loads}:${current}`);
-  // The plan and the kalkyle point at each other through the position numbers (ui/calc/link.ts)
+  // The plan and the kalkyle point at each other through the position numbers (ui/editor/calc/link.ts)
   const pos = useMemo(() => positionsOf(v, res, catalog), [v, res, catalog]);
   const chosen = useMemo(() => chosenLines(selection, pos, res.built.mods, res.groups, catalog), [selection, pos, res, catalog]);
   const others = sketch.variants

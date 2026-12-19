@@ -8,7 +8,7 @@ const MAP = 'docs/kodekart.md';
 const FILES = (readdirSync('.', { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => !/^(node_modules|dist|\.git)\//.test(f));
 
 /** Where a path in the map can be written from: the repo root, `src/`, `src/ui/` or `docs/`, or the end of a longer path
- *  (the map often names `layers/WallLayer.tsx` inside a row that says it is under `ui/plan/`). */
+ *  (the map often names `layers/WallLayer.tsx` inside a row that says it is under `ui/editor/plan/`). */
 function found(path: string): boolean {
   if (['', 'src/', 'src/ui/', 'docs/'].some((dir) => existsSync(dir + path))) return true;
   return FILES.some((f) => f.endsWith(`/${path}`));

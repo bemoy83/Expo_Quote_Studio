@@ -120,7 +120,7 @@ Bygget med en plassholder; regelen står, men tallet eller art.nr. er ikke kjent
 - Kuber (frittstående eller hengende fra taket). Ikke et veggprodukt.
 - Kalkylepanelet: korte navn laget av seg selv, husket sortering, «Vis som kunde» og markering per modul for vegg,
   takdrager og gulv (i dag går de på gruppen). Brukere finnes ikke ennå, så panelet viser alltid selgerens visning
-  (`AUDIENCE` i `ui/calc/view.ts`).
+  (`AUDIENCE` i `ui/editor/calc/view.ts`).
 - Kost og tid for produkter som ikke tegnes (strøm, lys, AV, planter, skap og løse linjer): de har pris på tilbudet,
   men ingen kost, ingen montørtid og ingen DG. Gjennomgang av produktene senere (Bjørn 17.12.2026).
 - `Pos.` som kolonne i kalkylepanelet. Panelet markerer i planen gjennom posisjonsnumrene, men viser dem ikke.
@@ -163,4 +163,3 @@ i [arkitektur.md](arkitektur.md): kalkylen bygger standen én gang, og plan, 3D 
   med egne regler får ikke artikler for andre lengder. Trengs først når en kunde eller dato kan få egne regler (OMS).
 - Daterte kommentarer («Bjørn 28.11.2026: …») er ikke flyttet til byggereglene eller beslutningene. Testen
   `src/test/datedComments.test.ts` holder tallet nede; flytt dem i filene du likevel endrer.
-- Mappene `ui/editor/` og `ui/pages/` (planen fase F) er ikke laget. Ikke verdt støyen i historikken nå.

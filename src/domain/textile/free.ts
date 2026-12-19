@@ -294,7 +294,7 @@ export function moveFreeTextile(v: Variant, rules: Rules, id: TextileId, dx: num
 }
 
 /** Runs that no longer can stand where they are after a wall edit are taken away. A safety net only: an edit in the app
- *  that would put a wall in or through one is refused before it is stored (Byggeregel F1, ui/edits.ts). */
+ *  that would put a wall in or through one is refused before it is stored (Byggeregel F1, ui/editor/edits.ts). */
 export function fitFreeTextiles(v: Variant, rules: Rules): Variant {
   const keep: FreeTextile[] = [];
   for (const t of freeTextiles(v)) if (!blocked(v, rules, t, keep)) keep.push(t);

@@ -25,7 +25,7 @@ const wall = island.walls[island.walls.length - 1]!;
 const raised = setWallTop(island, wall.id, 3080, RULES);
 const keys = wallModules(wall).map((m) => m.key);
 const upper = (v: Variant, i: number) => builtModules(v).find((m) => m.key === keys[i])!.raise?.ral;
-/** An edit as the app makes it: decor carried after it (ui/edits.ts). */
+/** An edit as the app makes it: decor carried after it (ui/editor/edits.ts). */
 const edit = (v: Variant, fn: (x: Variant) => Variant) => carryDecor(v, fn(v));
 
 describe('V20 the upper felt as a plate of its own', () => {

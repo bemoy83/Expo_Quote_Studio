@@ -21,10 +21,10 @@ Brukeren skal gjøre det meste rett på tegneflaten. **Pillen** gir rask tilgang
 
 ## Slik er det i dag
 
-- Et valg i Velg åpner skuffen med en gang (`plan/Drawers.tsx`). Vegg, dør, tekstil og dekal går til `WallDrawer`,
+- Et valg i Velg åpner skuffen med en gang (`editor/plan/Drawers.tsx`). Vegg, dør, tekstil og dekal går til `WallDrawer`,
   frittstående tekstil til `FreeTextileDrawer`, og engangsteppe til `CarpetDrawer`.
 - Møbel, rom og innvendig takdrager har ingen pille og ingen skuff. Bare markering i planen og Delete
-  (`deleteSelection` i `plan/selection.ts`).
+  (`deleteSelection` i `editor/plan/selection.ts`).
 - Kolonnen i skuffene står stille (Bjørn 17.11.2026, som i diskskuffen): ingen hjelpeavsnitt som kommer og går. Grunner
   og forklaringer («Feltet kan ikke ta hylle», «Dekker hele platen», «Fargen gjelder platen på begge sider», kundens duk,
   hyllevarsler) står først i hintlinja, eller kort i tittelraden. Seksjonene står i grupper i byggeorden med tynn strek
@@ -41,7 +41,7 @@ Brukeren skal gjøre det meste rett på tegneflaten. **Pillen** gir rask tilgang
 - Én målestokk per vegg: veggrisset gir plass til alt som står på veggen, på begge sider (`steady` i `frame`), så
   risset ikke endrer størrelse når noe velges, en malerpensel tas fram eller siden snus.
 - Skuffen er fast 270 px høy (`.wall-drawer.drawer3` i `styles/app.css`).
-- Hva et trykk velger, står i `plan/pointer/select.ts`. Valget skjer når man slipper.
+- Hva et trykk velger, står i `editor/plan/pointer/select.ts`. Valget skjer når man slipper.
 
 ## Klikkregler
 
@@ -59,7 +59,7 @@ Brukeren skal gjøre det meste rett på tegneflaten. **Pillen** gir rask tilgang
 
 ## Pillen
 
-Én komponent (`plan/pill/SelectionPill.tsx`, innholdet per type i `plan/pill/`), med samme oppbygning for alt:
+Én komponent (`editor/plan/pill/SelectionPill.tsx`, innholdet per type i `editor/plan/pill/`), med samme oppbygning for alt:
 
 `navn og mål` · farge eller motiv · roter (der det gir mening) · **Detaljer** (åpner skuffen) · fjern. Knapper med et
 ikon som ikke sier seg selv har tekst ved siden av (lag, Detaljer, Fyll ledig vegg); papirkurven står alene
@@ -70,7 +70,7 @@ ikon som ikke sier seg selv har tekst ved siden av (lag, Detaljer, Fyll ledig ve
   `getScreenCTM` som planen bruker.
 - **Skjules** mens man drar, mens skuffen er åpen, og når et annet verktøy enn Velg er i hånden.
 - **Også i 3D** (Bjørn 15.11.2026): samme pille og samme klikkregler. Et klikk i 3D åpner ikke lenger skuffen, så dra og grep
-  avbrytes ikke. Pillen står over det valgte slik det ligger på skjermen (boksen rundt de valgte flatene, `scene3d/pill.ts`),
+  avbrytes ikke. Pillen står over det valgte slik det ligger på skjermen (boksen rundt de valgte flatene, `editor/scene3d/pill.ts`),
   ellers under, og skjules mens man drar, bruker et grep eller snur kameraet.
 - **Stil:** som `QuickPicks` og de flytende linjene ellers. Panelfarge, `--pop`-skygge, radius 10, knapper 30 px,
   skillestreker. Lucide-ikoner.
@@ -86,21 +86,21 @@ Kolonnen «Finnes» sier hvor funksjonen ligger i dag. **Ny** betyr at den må l
 | Standvegg | «Bak · standvegg · 6 m» | Som over (platebytte) | – | Veggskuff | – (låst) | som over |
 | Tekstil på vegg | «Tekstilvegg · 4,00 × 2,50 m» | Lagknappen som over, motiv, «Fyll ledig vegg» når den ikke fyller, og «Løsne», som tar den av veggen så den står fritt rett foran (X13: montert er en kobling) | – | Veggskuff på tekstilen: Mål (med «Hev veggen» over veggens topp, X15) og duk, i foten «Fyll ledig vegg», hjørnene og «Løsne» (`TextileActions`) | ✓ | `updateTextile` (`domain/textile/inFrame.ts`), `TextileSettings`, `TextileActions` |
 | Dekal | «Dekal · 1,40 m» | Motiv | – | Veggskuff på dekalen | ✓ | `updateFoil`, `FoilPanel` |
-| Frittstående tekstil | «T1 · 2 000 × 2 500» | Motiv på siden som ble klikket (`face` i valget), så Roter og Løsne som innerveggen (`MoveTools` i `plan/pill/parts.tsx`, Bjørn 21.11.2026). Tekstilveggen flyttes alltid i 250 (M2). En kappet ramme får «kapp» i navnet og nærmeste standardlengde på hver side med kroner på tilbudet (`StandardLengths`, X9). Til slutt «Fin» og «Fri» for hvordan endene dras (`TextileSteps`, X9), også på en ramme på vegg | 90° om midten | `FreeTextileDrawer`, med Roter og Løsne i foten (`TextileActions`); standardlengdene bare i pillen | ✓ | `updateFace` (`domain/textile/free.ts`) |
-| Dør, forheng | «Dør med lås · 960» | Dør eller forheng, snu slag, snu hengsel (bare dør), farge på dørbladet | – | Veggskuff med døren: type, slag og miniplan, forhengets stoff; klikk på overstykket eller dørbladet i risset gir den flatens farge og profilering (`DoorSurfacePanel`) | ✓ | `DoorPanel`, `DoorSurfacePanel` (`plan/wallDrawer/panels.tsx`) med `flipSwing` og snu hengsel i `domain/doors.ts`, farge og print i `domain/paint.ts` og `printDoorPart` |
-| Tekstildør | «Tekstildør · TD1 · i tekstilvegg · side A» (rommets navn eller «frittstående» i stedet) | Motivet på siden som ble klikket, for hele døren (`face` i valget, også i 3D), snu slag (bare når den andre siden er fri, D7), snu hengsel | 90°: med veggens gruppe, alene om midten | `TextileDoorDrawer`: Høyde (og høydegrepet i risset og i 3D), mål og standardsett, Slag, Duk på siden som vises (hele døren, eller bladet eller overstykket valgt i tegningen, `doorSurface`), Side A/B, «Hele døren» og Roter i foten; døren sett forfra med karmer, hengsler og egne 194 | ✓ (gjør om til tekstilvegg) | `textileDoorPill` (`plan/pill/door.tsx`), `updateDoorFace` (`domain/textile/doorDecor.ts`), `flipTextileDoor`/`flipTextileHinge`, `removeTextileDoor` (`domain/textile/door.ts`), `turnTextileDoor` (`plan/turn.ts`) |
-| Disk fra Disker og podier | «Disk · 1 520 × 1 020 · H 1 040», en standarddisk «Bardisk 6560» (K22) | Platefarge for hele disken (K6), plater med print står | 90° | `PodiumDrawer` (trinn 2): én side om gangen sett utenfra, «Sider og hyller» i byggeorden, i tre grupper med strek mellom (siden: hva delen eller lysåpningen er · seksjonene bak: høyde, så hyller · hele disken: Innsats 700, K16–K19, K23) og «Farge og profilering» som veggskuffen (Bjørn 18.11.2026): uten noe valgt «Hele siden» med malerspann (siden som vises) og malerkost (én plate om gangen, dra over flere), fargen eller Print i paletten er pennen og tar opp spannet; med en del eller lysåpning valgt virker paletten på den med en gang, og spann eller kost slipper valget. Hver lysåpning er en plate med egen farge, skyvedøren én flate (K6); «Dekal» som alltid står, motivhylla med + Dekal i detalj, K20; ingen hjelpeavsnitt i kolonnen, så den står stille: grunnene står i hintlinja. Kartet som velger side står fast (148 × 116 px) øverst til venstre i risset, bare i detalj, og risset viker til høyre eller ned, det som gir størst tegning. Alle sidene av en disk tegnes i én målestokk (lengste side, høyeste seksjon: `counterFrame`, minst 1040 høyt), så en kort side blir smal, ikke større; et klikk i risset velger lysåpningen, toppen av en seksjon og en hylle dras i risset; et klikk på disken i planen velger siden nærmest | ✓ | `setPodiumLight` (`domain/podiumFaces.ts`), `plan/podiumDrawer/` |
+| Frittstående tekstil | «T1 · 2 000 × 2 500» | Motiv på siden som ble klikket (`face` i valget), så Roter og Løsne som innerveggen (`MoveTools` i `editor/plan/pill/parts.tsx`, Bjørn 21.11.2026). Tekstilveggen flyttes alltid i 250 (M2). En kappet ramme får «kapp» i navnet og nærmeste standardlengde på hver side med kroner på tilbudet (`StandardLengths`, X9). Til slutt «Fin» og «Fri» for hvordan endene dras (`TextileSteps`, X9), også på en ramme på vegg | 90° om midten | `FreeTextileDrawer`, med Roter og Løsne i foten (`TextileActions`); standardlengdene bare i pillen | ✓ | `updateFace` (`domain/textile/free.ts`) |
+| Dør, forheng | «Dør med lås · 960» | Dør eller forheng, snu slag, snu hengsel (bare dør), farge på dørbladet | – | Veggskuff med døren: type, slag og miniplan, forhengets stoff; klikk på overstykket eller dørbladet i risset gir den flatens farge og profilering (`DoorSurfacePanel`) | ✓ | `DoorPanel`, `DoorSurfacePanel` (`editor/plan/wallDrawer/panels.tsx`) med `flipSwing` og snu hengsel i `domain/doors.ts`, farge og print i `domain/paint.ts` og `printDoorPart` |
+| Tekstildør | «Tekstildør · TD1 · i tekstilvegg · side A» (rommets navn eller «frittstående» i stedet) | Motivet på siden som ble klikket, for hele døren (`face` i valget, også i 3D), snu slag (bare når den andre siden er fri, D7), snu hengsel | 90°: med veggens gruppe, alene om midten | `TextileDoorDrawer`: Høyde (og høydegrepet i risset og i 3D), mål og standardsett, Slag, Duk på siden som vises (hele døren, eller bladet eller overstykket valgt i tegningen, `doorSurface`), Side A/B, «Hele døren» og Roter i foten; døren sett forfra med karmer, hengsler og egne 194 | ✓ (gjør om til tekstilvegg) | `textileDoorPill` (`editor/plan/pill/door.tsx`), `updateDoorFace` (`domain/textile/doorDecor.ts`), `flipTextileDoor`/`flipTextileHinge`, `removeTextileDoor` (`domain/textile/door.ts`), `turnTextileDoor` (`editor/plan/turn.ts`) |
+| Disk fra Disker og podier | «Disk · 1 520 × 1 020 · H 1 040», en standarddisk «Bardisk 6560» (K22) | Platefarge for hele disken (K6), plater med print står | 90° | `PodiumDrawer` (trinn 2): én side om gangen sett utenfra, «Sider og hyller» i byggeorden, i tre grupper med strek mellom (siden: hva delen eller lysåpningen er · seksjonene bak: høyde, så hyller · hele disken: Innsats 700, K16–K19, K23) og «Farge og profilering» som veggskuffen (Bjørn 18.11.2026): uten noe valgt «Hele siden» med malerspann (siden som vises) og malerkost (én plate om gangen, dra over flere), fargen eller Print i paletten er pennen og tar opp spannet; med en del eller lysåpning valgt virker paletten på den med en gang, og spann eller kost slipper valget. Hver lysåpning er en plate med egen farge, skyvedøren én flate (K6); «Dekal» som alltid står, motivhylla med + Dekal i detalj, K20; ingen hjelpeavsnitt i kolonnen, så den står stille: grunnene står i hintlinja. Kartet som velger side står fast (148 × 116 px) øverst til venstre i risset, bare i detalj, og risset viker til høyre eller ned, det som gir størst tegning. Alle sidene av en disk tegnes i én målestokk (lengste side, høyeste seksjon: `counterFrame`, minst 1040 høyt), så en kort side blir smal, ikke større; et klikk i risset velger lysåpningen, toppen av en seksjon og en hylle dras i risset; et klikk på disken i planen velger siden nærmest | ✓ | `setPodiumLight` (`domain/podiumFaces.ts`), `editor/plan/podiumDrawer/` |
 | Møbel | Produktnavn og mål | Fargevariant (de andre variantene av samme produkt i katalogen) | **Ny:** 90° | – | ✓ | **Ny:** bytt variant. `PlacedObject.rot` finnes |
-| Rom (alle profiler, R1) | «Bakrom · 2 × 2 m» | Navnet: Bakrom, Lager, Møterom; Fin (Flex-dør) eller Fin og Fri (tekstildør) | – | – | ✓ (veggene bare rommet har, R4) | `roomPill` (`plan/pill/objects.tsx`), `nameRoom`, `removeRoom` (`domain/rooms.ts`) |
+| Rom (alle profiler, R1) | «Bakrom · 2 × 2 m» | Navnet: Bakrom, Lager, Møterom; Fin (Flex-dør) eller Fin og Fri (tekstildør) | – | – | ✓ (veggene bare rommet har, R4) | `roomPill` (`editor/plan/pill/objects.tsx`), `nameRoom`, `removeRoom` (`domain/rooms.ts`) |
 | Innvendig takdrager | «Takdrager · 3 500» | «Fin»: dra på tvers i 50 mm-steg (Shift + dra på desktop, T15); samme Fin-bryter som pennene og de andre pillene | – | – | ✓ | `removeInnerBeam` |
 | Engangsteppe | «Bane 2 · 6 000» | Snu (som R) | – | `CarpetDrawer` | ✓ | `rotateLane`, `removeLane`/`removeFill` |
 
-Delete og Backspace fjerner valget som i dag (`deleteSelection`). R roterer valgt møbel, innervegg eller frittstående tekstil (`turnPart` i `plan/turn.ts`, samme for vegg og tekstil). I 3D dras en frittstående tekstilvegg som i planen (`dragFreeTextile` i `ui/drag.ts`, delt av plan og 3D): med gruppen sin i 250, Alt eller Løsne flytter den alene og forbi magneten, og parallelt innenfor 300 mm av en systemvegg monteres den (X13). Innerveggen i 3D tar også Løsne og Alt.
+Delete og Backspace fjerner valget som i dag (`deleteSelection`). R roterer valgt møbel, innervegg eller frittstående tekstil (`turnPart` i `editor/plan/turn.ts`, samme for vegg og tekstil). I 3D dras en frittstående tekstilvegg som i planen (`dragFreeTextile` i `ui/editor/drag.ts`, delt av plan og 3D): med gruppen sin i 250, Alt eller Løsne flytter den alene og forbi magneten, og parallelt innenfor 300 mm av en systemvegg monteres den (X13). Innerveggen i 3D tar også Løsne og Alt.
 R på en bane snur den, som i dag.
 
 ### Rotering (ny)
 
-- **Møbel:** `rot` øker med 90 (0, 90, 180, 270). `footprintBox` og 3D (`scene3d/build/objects.ts`) bruker allerede
+- **Møbel:** `rot` øker med 90 (0, 90, 180, 270). `footprintBox` og 3D (`editor/scene3d/build/objects.ts`) bruker allerede
   `rot`. Etter rotering kjøres samme plassering som etter et drag (`settleObject`). Går det ikke, roteres det ikke, og
   hintet sier hvorfor. Markeringen rundt møbelet skal følge rotasjonen. Rotergrepet (Bjørn 15.11.2026) dreier i
   90°-steg, 15° med Shift eller Fin (`rotateObject(v, ctx, id, by)`); planen tegner møbelet dreid, og `footprintBox`
@@ -132,7 +132,7 @@ funksjoner, ikke artikler.
 
 - Bak hver funksjon står én vare: den som sist ble hentet fra katalogen for den, i starten katalogens første.
   Penselen på en rad i katalogen legger varen bak sin funksjon og i hånden, og lyser på raden bak funksjonen i hånden.
-- Varen vises som omriss sett ovenfra (`plan/quick/StockOutline.tsx`), aldri som varenummer.
+- Varen vises som omriss sett ovenfra (`editor/plan/quick/StockOutline.tsx`), aldri som varenummer.
 - Rekkefølgen er lik for alle verktøy (Bjørn 14.11.2026): **I hånden · Pensel · Farge · Tilpasset · Alle («…»)**.
   Tilpasset viser variantene og innstillingene til varen i hånden: høyden på podiet, dør eller forheng.
 - Grå eller skjult: grå (`QBtn disabled`) betyr at verktøyet har innstillingen, men den gjelder ikke
@@ -140,7 +140,7 @@ funksjoner, ikke artikler.
 - Knappene bruker kortnavnet fra produktlisten (kolonnen Kortnavn, `shortName` i `catalog/lookup.ts`); tomt gir fullt
   navn. Navnelappen (hold på iPad) har fullt navn og hva funksjonen er til.
 - Funksjonene er undergruppene i katalogen; navnet er navnet på produktet bygget på stedet i undergruppen («Disk»,
-  «Podie»), så alle navn kommer fra produktlisten, og `does` i `catalog/groups.ts`; logikken i `ui/podiumPen.ts`.
+  «Podie»), så alle navn kommer fra produktlisten, og `does` i `catalog/groups.ts`; logikken i `ui/editor/podiumPen.ts`.
   Samme mønster kan senere gi «Ståbord», «Barkrakker» osv. for møbler.
 
 ### Flex
@@ -149,7 +149,7 @@ Verktøyet heter Flex (Bjørn 6.12.2026), tast S: systemvegger, dør og forheng,
 
 - Pensel: **Vegg**, **Dør** og **Takdrager**. Dør setter bare dører og forheng i systemvegger; tekstildøren har sin
   penn i Fabric. Dør-knappen står for åpningen sist i hånden og heter som den: velges
-  Forheng under Tilpasset, viser og heter knappen Forheng (`ui/wallPen.ts`, husket i `picks.wall`).
+  Forheng under Tilpasset, viser og heter knappen Forheng (`ui/editor/wallPen.ts`, husket i `picks.wall`).
 - Farge gjelder varen i hånden: platen på veggen og dørbladet i veggfargene (RAL), forhenget i sine stoffarger sort,
   grå og blå (Bjørn 14.11.2026; `fabrics` på produktet, første er standard). En farge velger aldri vegg. Fyll fyller
   alle vegger, alle dørblad eller alle forheng, etter det som er i hånden. Takdrager har ingen farge, så fargene skjules.
@@ -165,7 +165,7 @@ Verktøyet heter Flex (Bjørn 6.12.2026), tast S: systemvegger, dør og forheng,
 ### Møbel
 
 - Pensel: én knapp per møbelsett i katalogen (Møte, Lounge, Mingle; kortnavnet). Møte = bord 5221 120 × 60 og 4 konferansestoler med settet sett ovenfra, og
-  **Enkelt** med møbelet bak seg. Tilpasset med Enkelt i hånden velger hvilket møbel (`ui/furniturePen.ts`).
+  **Enkelt** med møbelet bak seg. Tilpasset med Enkelt i hånden velger hvilket møbel (`ui/editor/furniturePen.ts`).
 - Et sett (`set` på produktet, undergruppe Møbelgrupper) settes ut som sine møbler med felles `set` på hvert møbel.
   Hvert møbel er sin egen linje i kalkyle og tilbud; settets pris i produktlisten er summen.
 - Satt ut flyttes, roteres og slettes settet samlet (Bjørn 14.11.2026): Velg på ett møbel gir glorie på hele settet,
@@ -204,7 +204,7 @@ Eget verktøy for tekstilveggene i 43TX (Bjørn 6.12.2026), tast T, ved siden av
 - Print og Dekal virker bare på veggfelt. På en tekstilvegg sier pillen at du skal bruke Tekstilvegg i Fabric. Print med
   samme motiv som feltet har fra før, gjør ingenting.
 - Et motiv valgt i panelet eller lastet opp går på pennen i hånden, ellers den siste i Profilering eller Fabric
-  (`withMotif` i `ui/profilePen.ts`).
+  (`withMotif` i `ui/editor/profilePen.ts`).
 
 ### Hyller
 

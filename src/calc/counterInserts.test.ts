@@ -5,7 +5,7 @@ import type { PlacedObject } from '../domain/types';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
 import { calc } from './calc';
 import { calcContext } from './context';
-import { pickRows } from '../ui/workorder/pickRows';
+import { pickRows } from '../ui/pages/workorder/pickRows';
 import { textileFootRects } from './textile/free';
 import { setCounterInserts } from '../domain/counters';
 import { STANDARD } from './grunnlag';

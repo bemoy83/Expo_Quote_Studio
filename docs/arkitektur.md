@@ -23,7 +23,7 @@ Det betyr i koden:
   planen og i 3D.
 - Tekstilene som skal produseres, leses fra `res.production`. Kalkylen kjenner ikke kunden, så tilbudet, trykklisten og
   arbeidsordren gir trykkfilene kundens navn når de viser dem (`textileRows(res.production, kunde)`), likt alle tre.
-- Unntak: `ui/plan/pointer/opening.ts` regner moduler for mellomtilstander mens en dør flyttes. De lagres aldri og har
+- Unntak: `ui/editor/plan/pointer/opening.ts` regner moduler for mellomtilstander mens en dør flyttes. De lagres aldri og har
   ingen kalkyle.
 - Det appen trenger av kalkylen uten møbler (stolper, fotplater og gulv møblene skal holde seg unna) kommer fra
   `calc/standsOn.ts`, med hurtiglager mens bare møblene flyttes.
@@ -171,7 +171,7 @@ ingen props, og en ny side trenger ikke at `App.tsx` fører data ned til den.
 Hvilken side som vises, ligger i `ui/nav.ts` (`useNav()`, `setPage`, og `showInBasis(sti)` som åpner Kostgrunnlag på
 radene en sti peker på). Den erstatter vindushendelsen som «Slik er det regnet» brukte før.
 
-Plan, 3D og skuffene redigerer gjennom ett objekt, `EditFns` i `ui/editFns.ts` (`onEdit`, `onCheckpoint`, `onDragEnd`),
+Plan, 3D og skuffene redigerer gjennom ett objekt, `EditFns` i `ui/editor/editFns.ts` (`onEdit`, `onCheckpoint`, `onDragEnd`),
 i stedet for tre løse props. En visning uten objektet (forhåndsvisningen) er skrivebeskyttet.
 
 `react/exhaustive-deps` er en feil i `.oxlintrc.json`, så en `useMemo` eller `useCallback` som glemmer en avhengighet
