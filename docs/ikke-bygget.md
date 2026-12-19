@@ -159,8 +159,6 @@ Appen eier alle kostnader, priser og tider i dag. OMS blir en kilde appen leser 
 Det som gjensto etter planen for kodekvalitet (PR #453–#475, 17.12.2026), og som ikke endrer hva appen gjør. Prinsippet er
 i [arkitektur.md](arkitektur.md): kalkylen bygger standen én gang, og plan, 3D og dokumentene leser det.
 
-- Veggrisset regner feltene selv med `felt` (`domain/faces.ts`) i stedet for å lese snittene kalkylen bygger
-  (`Built.sections`).
 - Prisartiklene (`cost/itemDefs.ts`) lages av standardreglene (`RULES`): veggspenn, hevelengder og hylleskinner. Et grunnlag
   med egne regler får ikke artikler for andre lengder. Trengs først når en kunde eller dato kan få egne regler (OMS).
 - Daterte kommentarer («Bjørn 28.11.2026: …») er ikke flyttet til byggereglene eller beslutningene. Testen

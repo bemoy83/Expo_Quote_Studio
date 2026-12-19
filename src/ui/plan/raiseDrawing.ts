@@ -12,7 +12,7 @@ import { plateColor } from '../grunnlag';
 
 /** One raised felt over its module: where it starts along the wall and its c/c, m; how far it goes over the wall's top,
  *  m; its colour; and from the module's section as the calc built it, the upper felt and the rails over the joint, mm
- *  from the post's foot. */
+ *  from the post's foot, and the light opening across (`ModuleSection.light`). */
 export interface RaisedFelt {
   at: number;
   cc: number;
@@ -20,6 +20,7 @@ export interface RaisedFelt {
   fill: string;
   upper: SectionFelt;
   rails: SectionRail[];
+  light: ModuleSection['light'];
 }
 
 export interface RaiseDrawing {
@@ -73,11 +74,14 @@ export function raiseDrawing(
         : [];
   });
   const felts = raised.flatMap((f): RaisedFelt[] => {
-    const s = sections.get(f.m.key)?.wall;
+    const sec = sections.get(f.m.key);
+    const s = sec?.wall;
     const upper = s?.felts.find((x) => x.upper);
-    if (!s || !upper) return [];
+    if (!sec || !s || !upper) return [];
     const post = s.posts[0];
-    return [{ at: f.at, cc: f.cc, len: f.m.raise!.len / 1000, fill: plateColor(f.m.raise!.ral), upper, rails: s.rails.filter((x) => x.y0 >= post) }];
+    return [
+      { at: f.at, cc: f.cc, len: f.m.raise!.len / 1000, fill: plateColor(f.m.raise!.ral), upper, rails: s.rails.filter((x) => x.y0 >= post), light: sec.light },
+    ];
   });
   const key = (x: number) => Math.round(x * 1000) / 1000;
   const tops = new Map<number, number>();

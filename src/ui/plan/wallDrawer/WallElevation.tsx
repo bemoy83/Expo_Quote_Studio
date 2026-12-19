@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent as RDragEvent } from 'react';
 import { foilCenter, foilsOn } from '../../../domain/decor';
 import { doorLevels, doorRal, doorWindows } from '../../../domain/doors';
-import { felt, upperFelt, type FaceSide } from '../../../domain/faces';
+import type { FaceSide } from '../../../domain/faces';
+import { feltRect } from '../../../calc/built';
 import { moduleCc, moduleStart, wallDirection } from '../../../domain/grid';
 import { footPlatesAt, platedPosts, raiseDrawing, wiredPosts, WIRE_ROOM } from '../raiseDrawing';
 import type { CalcResult } from '../../../calc/calc';
@@ -15,8 +16,7 @@ import { textileHeight, textilesOn } from '../../../domain/textile/inFrame';
 import { cornerLayout } from '../../../domain/shelves/corners';
 import { shelfRow, shelfStacks } from '../../../domain/shelves/model';
 import type { DoorSurface, Foil, Motif, Opening, Point, Shelf, TextileWall, Variant, Wall } from '../../../domain/types';
-import { wallRal } from '../../../domain/plateDecor';
-import { postOffsets, splitParts, type BuiltModule, type WallPart } from '../../../domain/walls';
+import { postOffsets, type BuiltModule, type WallPart } from '../../../domain/walls';
 import { doorInset } from '../../../rules/rules';
 import { BORDER_STRONG, INK, INK_FAINT, SUNKEN } from '../../colors';
 import { applyDrop, decorDrag, dropSpot, endDecorDrag, type DropSpot, type FaceTarget } from '../../dnd';
@@ -25,7 +25,7 @@ import { fmt } from '../../format';
 import { findMotif } from '../../motifs';
 import { Handles, Print } from '../drawerParts';
 import { TXT } from '../drawerText';
-import { FaceRails, Opening as OpeningView, Plate, Posts, Raise, ShelfFront, TextileFace } from '../elevation';
+import { FaceRails, Opening as OpeningView, ModulePlates, Posts, Raise, ShelfFront, TextileFace } from '../elevation';
 import { shelfFront } from '../shelfFront';
 import { type PlanSelection } from '../selection';
 import { RoomLabel } from '../RoomLabel';
@@ -144,6 +144,14 @@ export function WallElevation(p: Props) {
   /** The parts of module i when another wall split it (V10), else none. */
   /** Post centres along the wall: every module's and part's start, and the end. */
   const postsAt = postOffsets(w, p.parts);
+  const { sections } = p.res.built;
+  /** The plate of the module or part `key` starting `at` along the wall, as the calc built it: across its light opening,
+   *  from the floor to the top of its post (`whole`), or its upper felt (V20). Null where the calc built none. */
+  const plateAt = (key: string, at: number, upper = false) => {
+    const sec = sections.get(key);
+    const f = upper ? sec?.wall.felts.find((x) => x.upper) : sec && { y0: 0, y1: sec.wall.posts[0] };
+    return sec && f ? feltRect(sec.light, f, at, rules.wall.feet) : null;
+  };
   const z = (h: number) => H - h;
   // Corner shelves: their boards, brackets and the 01 rails on this face (Byggeregler H10–H12)
   const layout = useMemo(() => cornerLayout(v, rules), [v, rules]);
@@ -369,26 +377,16 @@ export function WallElevation(p: Props) {
                 </g>
               );
             }
-            // A module another wall split (V10): each part its own plate, in its own colour
-            const split = !m ? splitParts(p.parts, i) : [];
-            if (split.length)
-              return (
-                <g key={i}>
-                  {split.map((q) => (
-                    <Plate key={q.mod.key} at={q.at} cc={q.cc} fill={plateColor(q.mod.plate)} x={spanX} H={H} wall={w} />
-                  ))}
-                </g>
-              );
-            return <Plate key={i} at={st(i)} cc={ccOf(i)} fill={plateColor(m?.plate ?? wallRal(v, w))} x={spanX} H={H} wall={w} />;
+            return <ModulePlates key={i} parts={p.parts} i={i} sections={p.res.built.sections} x={spanX} H={H} />;
           })}
           <Posts xs={postsAt.map(u)} H={H} plated={footPlatesAt(w, p.parts, u, plated)} />
           {(raise.felts.length > 0 || wires.length > 0) && <Raise felts={raise.felts} posts={raise.posts} wires={wires} x={spanX} />}
           {/* The upper felts take the tools as the plates do (V20): a surface of their own for the brush */}
           {painting &&
             mods.map((m, i) => {
-              if (!m?.raise) return null;
-              const f = upperFelt(rules, st(i), ccOf(i), m.raise.len);
-              return <rect key={`up${i}`} x={spanX(f.a, f.b)} y={-f.h} width={f.w} height={f.h} fill="transparent" {...paintOn(i, m.key, false, true)} />;
+              const f = m?.raise && plateAt(m.key, st(i), true);
+              if (!m || !f) return null;
+              return <rect key={`up${i}`} x={spanX(f.a, f.b)} y={H - f.y1} width={f.w} height={f.h} fill="transparent" {...paintOn(i, m.key, false, true)} />;
             })}
           {/* The chosen door: marked, with its swing (the point of the triangle is the hinge side) */}
           {O &&
@@ -459,13 +457,8 @@ export function WallElevation(p: Props) {
           {p.felt !== undefined &&
             mods[p.felt] &&
             (() => {
-              const f = felt(rules, st(p.felt), ccOf(p.felt), w);
-              const r = mods[p.felt]!.raise;
-              if (p.upper && r) {
-                const u = upperFelt(rules, st(p.felt), ccOf(p.felt), r.len);
-                return <rect x={spanX(u.a, u.b)} y={-u.h} width={u.w} height={u.h} fill={INK} fillOpacity={0.1} pointerEvents="none" />;
-              }
-              return <rect x={spanX(f.a, f.b)} y={z(H)} width={f.w} height={H - rules.wall.feet} fill={INK} fillOpacity={0.1} pointerEvents="none" />;
+              const f = plateAt(mods[p.felt]!.key, st(p.felt), p.upper && !!mods[p.felt]!.raise);
+              return f && <rect x={spanX(f.a, f.b)} y={H - f.y1} width={f.w} height={f.h} fill={INK} fillOpacity={0.1} pointerEvents="none" />;
             })()}
 
           {/* Shelves, over plates and print: dragged up and down, and sideways felt by felt */}
@@ -536,21 +529,16 @@ export function WallElevation(p: Props) {
           {painting &&
             mods.map((m, i) => {
               if (!m)
-                return splitParts(p.parts, i).map((q) => {
-                  const f = felt(rules, q.at, q.cc, w);
-                  return (
-                    <rect
-                      key={`hit${q.mod.key}`}
-                      x={spanX(f.a, f.b)}
-                      y={z(H)}
-                      width={f.w}
-                      height={H - rules.wall.feet}
-                      fill="transparent"
-                      {...paintOn(i, q.mod.key)}
-                    />
-                  );
-                });
-              const f = felt(rules, st(i), ccOf(i), w);
+                return p.parts
+                  .filter((q) => q.index === i)
+                  .map((q) => {
+                    const f = plateAt(q.mod.key, q.at);
+                    return (
+                      f && (
+                        <rect key={`hit${q.mod.key}`} x={spanX(f.a, f.b)} y={H - f.y1} width={f.w} height={f.h} fill="transparent" {...paintOn(i, q.mod.key)} />
+                      )
+                    );
+                  });
               if (m.opening) {
                 // A door is part of the wall: the header is a plate, the leaf below it one more for the brush
                 const lv = doorLevels(rules);
@@ -568,7 +556,8 @@ export function WallElevation(p: Props) {
                   </g>
                 );
               }
-              return <rect key={`hit${i}`} x={spanX(f.a, f.b)} y={z(H)} width={f.w} height={H - rules.wall.feet} fill="transparent" {...paintOn(i, m.key)} />;
+              const f = plateAt(m.key, st(i));
+              return f && <rect key={`hit${i}`} x={spanX(f.a, f.b)} y={H - f.y1} width={f.w} height={f.h} fill="transparent" {...paintOn(i, m.key)} />;
             })}
 
           {/* The shelf brush: what a click or drag lays, dimmed, and over the whole wall the target that takes the press */}

@@ -4,12 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { CURTAIN, DOOR } from '../catalog/defaultCatalog';
 import { withOpenings } from '../domain/doorList';
 import { paintWalls } from '../domain/edit';
+import { felt, upperFelt } from '../domain/faces';
+import { moduleCc, moduleStart, wallModules } from '../domain/grid';
+
 import { setWallTop } from '../domain/raise';
 import { asBuilt } from '../domain/textile/asBuilt';
 import type { Variant } from '../domain/types';
 import { createVariant } from '../domain/variant';
-import { RULES } from '../rules/rules';
+import { raiseLen, RULES } from '../rules/rules';
 import { EXAMPLES } from '../test/examples';
+import { feltRect } from './built';
 import { calc } from './calc';
 import { r2 } from './referenceStands';
 import { STANDARD } from './grunnlag';
@@ -32,7 +36,7 @@ describe('the sections the calc builds', () => {
     expect(standard.height).toBe(2490);
     expect(profiles(standard.rails)).toEqual(['91', '92']);
     expect(standard.felts.map((f) => f.plate)).toEqual([2440]);
-    for (const s of sectionsOf(island)) expect(s).toEqual({ wall: standard });
+    for (const s of sectionsOf(island)) expect(s).toEqual({ wall: standard, light: [20, 980], plateWidth: 976 });
   });
 
   it('a lav vegg on its shorter post with 92 at the bottom and the top (V23)', () => {
@@ -65,6 +69,50 @@ describe('the sections the calc builds', () => {
     expect(curtain.curtain).toBe(true);
     expect(profiles(curtain.header!.rails)).toEqual(['92', '92']);
     expect(sectionOf('0000')).toEqual(door);
+  });
+
+  it("across every module: the light opening between the posts' faces, 20 in from each post centre, and the plate 16 wider (V2, V24)", () => {
+    for (const x of EXAMPLES) {
+      const b = calc(x.v(), STANDARD, x.terms).built;
+      for (const m of b.mods) {
+        const cc = Math.round(m.cc * 1000);
+        const s = b.sections.get(m.key)!;
+        expect(s.light).toEqual([20, cc - 20]);
+        expect(s.plateWidth).toBe(cc - 40 + 16);
+      }
+    }
+  });
+
+  it('places a felt seen straight on: across its light opening from where the module starts, its heights over the foot', () => {
+    const { standard } = run(island).built;
+    const f = feltRect([20, 980], standard.felts[0]!, 2, 0.05);
+    expect(f.a).toBeCloseTo(2.02);
+    expect(f.b).toBeCloseTo(2.98);
+    expect(f.w).toBeCloseTo(0.96);
+    expect(f.y0).toBeCloseTo(0.08);
+    expect(f.y1).toBeCloseTo(2.5);
+    expect(f.h).toBeCloseTo(2.42);
+  });
+
+  it('the plates and upper felts as built lie where decals and prints are laid on them (domain/faces.ts felt, V20, V23)', () => {
+    const feet = RULES.wall.feet;
+    const near = (a: Record<string, number>, b: Record<string, number>) => {
+      for (const k of ['a', 'b', 'w', 'y0', 'y1', 'h']) expect(a[k]).toBeCloseTo(b[k]!, 9);
+    };
+    for (const top of [1090, 2540, 3080, 4040, 5030]) {
+      const v = setWallTop(island, id, top, RULES);
+      const w = v.walls.find((x) => x.id === id)!;
+      const b = run(v).built;
+      wallModules(w).forEach((m, i) => {
+        const s = b.sections.get(m.key)!;
+        const at = moduleStart(w, i);
+        const cc = moduleCc(w, i);
+        const lower = s.wall.felts.find((f) => !f.upper)!;
+        near(feltRect(s.light, lower, at, feet), felt(RULES, at, cc, w));
+        const up = s.wall.felts.find((f) => f.upper);
+        if (up) near(feltRect(s.light, up, at, feet), upperFelt(RULES, at, cc, raiseLen(w)));
+      });
+    }
   });
 
   it('has one section for every module, by its key, and the keys are unique', () => {

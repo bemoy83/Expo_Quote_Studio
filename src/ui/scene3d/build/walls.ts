@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { Point } from '../../../domain/types';
 import { RECIPES } from '../../../foga/recipes';
-import { plateWidth, type SectionFelt, type SectionRail } from '../../../foga/section';
+import type { SectionFelt, SectionRail } from '../../../foga/section';
 import { plateColor } from '../../grunnlag';
 import { buildOpening } from './doors';
 import { profile, unitProfile } from './profiles';
@@ -23,7 +23,6 @@ export function buildWalls(c: BuildContext) {
     const plate = mat('walls', plateColor(m.plate), chosenLook(selected));
     const frame = mat('walls', ALU, ALU_FINISH);
     const len = m.cc - post;
-    const cc = Math.round(m.cc * 1000);
     const y = (mm: number) => feet + mm / 1000;
     // Every rail and plate as the calc built its section (calc/built.ts), rails with their open channel toward the plate: the plate centred on its felt, as tall and wide
     // as it is cut (V5, V24)
@@ -31,12 +30,12 @@ export function buildWalls(c: BuildContext) {
       for (const r of rs)
         rail(m.a, m.b, len, r.profile, y((r.y0 + r.y1) / 2), frame, t, r.profile === RECIPES.wall.bottomRail || (r.role === 'bottom' && r.y0 === 0));
     };
-    const felt = (f: SectionFelt, material: THREE.Material, t: Tag) =>
-      along(m.a, m.b, plateWidth(cc) / 1000, f.plate / 1000, PLATE_T, y((f.y0 + f.y1) / 2 - f.plate / 2), material, t);
     // Lav vegg (V23) on its shorter post, the rest on the standard one, raised (V18, V20, V25) with the upper felt in its
     // own colour over the joint; the 94 joined onto the posts are with the posts (frame.ts)
     const built = res.built.sections.get(m.key);
     if (!built) continue;
+    const felt = (f: SectionFelt, material: THREE.Material, t: Tag) =>
+      along(m.a, m.b, built.plateWidth / 1000, f.plate / 1000, PLATE_T, y((f.y0 + f.y1) / 2 - f.plate / 2), material, t);
     const s = built.wall;
     const lower = s.felts.filter((f) => !f.upper);
     rails(m.opening ? s.rails.filter((r) => r.role !== 'bottom' || r.y0 > 0) : s.rails, wallTag);

@@ -5,7 +5,7 @@ import { onSpan, pointKey } from '../domain/grid';
 import { placedBrackets, type PlacedBracket } from '../domain/shelves/brackets';
 import { wallPoints, wallPosts, type BuiltModule, type WallPost } from '../domain/walls';
 import type { Point, Shelf, Textile, Variant } from '../domain/types';
-import { openingSection, wallSection, type WallSection } from '../foga/section';
+import { openingSection, plateWidth, wallSection, wallSpan, type SectionFelt, type WallSection } from '../foga/section';
 import { standardPost, wallHeight, type Rules } from '../rules/rules';
 import type { BeamLift } from './beams/beamLift';
 import type { BeamLayout, BeamSegment } from './beams/beamSegments';
@@ -53,15 +53,33 @@ export interface ModuleSection {
   /** The opening is a curtain: its header has the 92 for the glider. A product the catalog does not know is a door, as
    *  the quote and the picking list count it. */
   curtain?: boolean;
+  /** The light opening across the module between its two posts' faces (V2), mm from the first post's centre: where every
+   *  felt of the wall and the header lies across. */
+  light: readonly [number, number];
+  /** How wide its plates are cut, mm: the light opening and what they go into the posts' channels (V24). */
+  plateWidth: number;
 }
 
 /** The section of module `m` as it is built (foga/section.ts). `curtain`: whether an opening's product is a curtain. */
 export function moduleSection(m: BuiltModule, curtain: (product: string) => boolean): ModuleSection {
   const post = standardPost();
   const wall = wallSection(m.low ?? post + (m.raise?.len ?? 0), post);
-  if (!m.opening) return { wall };
+  const cc = Math.round(m.cc * 1000);
+  const side = (cc - wallSpan(cc)) / 2;
+  const across = { light: [side, cc - side] as const, plateWidth: plateWidth(cc) };
+  if (!m.opening) return { wall, ...across };
   const c = curtain(m.opening.product);
-  return { wall, header: openingSection(post, c), ...(c && { curtain: true }) };
+  return { wall, header: openingSection(post, c), ...(c && { curtain: true }), ...across };
+}
+
+/** A felt as it lies seen straight on: its light opening across the module (`light`), the module starting `at` m along
+ *  the wall, and its height from the floor, the post's foot `feet` m over it. Lengths in m. */
+export function feltRect(light: ModuleSection['light'], f: Pick<SectionFelt, 'y0' | 'y1'>, at: number, feet: number) {
+  const a = at + light[0] / 1000;
+  const b = at + light[1] / 1000;
+  const y0 = feet + f.y0 / 1000;
+  const y1 = feet + f.y1 / 1000;
+  return { a, b, w: b - a, y0, y1, h: y1 - y0 };
 }
 
 /** One 292 of a takdrager: centre to centre `from` → `to`, plan m; `cut` the piece's length, m; `top` its top, m. */
