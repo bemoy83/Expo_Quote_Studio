@@ -8,7 +8,7 @@ import { placeTextileDoor, textileDoors } from './door';
 import { textilePosts } from './posts';
 import { freeCorners, setLoose } from './cornerJoin';
 import { calc } from '../../calc/calc';
-import { settle } from '../../ui/edits';
+import { settle } from '../../ui/editor/edits';
 import type { Point, Variant } from '../types';
 import { STANDARD } from '../../calc/grunnlag';
 

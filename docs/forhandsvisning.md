@@ -5,14 +5,14 @@
 > tegner. Ringer, stiplede omriss og egne fantomsymboler er borte. Tabellene under beskriver det som var bygget før
 > endringen, og gjelder bare der de ikke strider mot dette avsnittet.
 >
-> - **Samme funksjon som lagrer.** `plan/next.ts` finner målet under pekeren (kant, modul, rute, flis eller plass) og
->   kjører den samme redigeringen som klikket eller slippet i `plan/pointer/` (`paintWalls`, `drawInnerBeam`,
+> - **Samme funksjon som lagrer.** `editor/plan/next.ts` finner målet under pekeren (kant, modul, rute, flis eller plass) og
+>   kjører den samme redigeringen som klikket eller slippet i `editor/plan/pointer/` (`paintWalls`, `drawInnerBeam`,
 >   `fillFace`/`drawTextile`, `addFoil`/`updateTextile`/`updateFace`, `placeOpening`, `addObject`, `applyFloor`,
->   `fillCarpet`, `applyDrop`), gjennom det samme som App lagrer med (`ui/edits.ts`: tilpasset dekor og tekstil, rom
+>   `fillCarpet`, `applyDrop`), gjennom det samme som App lagrer med (`ui/editor/edits.ts`: tilpasset dekor og tekstil, rom
 >   av lukkede områder). Ingenting lagres og ingen historikk skrives før slipp. Neste variant og kalkylen regnes ut bare
 >   når målet endrer seg.
 > - **Det pennen tegner, dempes, ingenting rundt det** (Bjørn 15.12.2026). Hvert lag gir det det tegner som deler med
->   en nøkkel (`plan/layers/parts.ts`): en veggmodul, en dør, en ramme med fotplatene sine, en stolpe, en fotplate, en
+>   en nøkkel (`editor/plan/layers/parts.ts`): en veggmodul, en dør, en ramme med fotplatene sine, en stolpe, en fotplate, en
 >   wire, et dekalbånd, en hylle, et takdragerstykke, et møbel, et rom. `layers/Twin.tsx` tegner hvert lag fra skissen
 >   og fra neste variant og sammenligner del for del etter det som tegnes (samme komponent, samme egenskaper). En del
 >   som er lik, tegnes én gang som den er. En del som er ny eller tegnes annerledes, tegnes slik den blir, med 40 % (vegg,
@@ -20,12 +20,12 @@
 >   utelates. Ingenting annet skjules eller tegnes på nytt, så en nabo blir aldri dempet fordi den står nær.
 >   Konsekvenser kommer med av seg selv når de tegnes annerledes: stolper, fotplater, delte takdragere, en dør som
 >   slår til en annen side, og møbler som kommer i konflikt med en ny vegg. Gulvet sammenlignes rute for rute
->   (`plan/nextArea.ts`, klipp og maske i `layers/NextDefs.tsx`), for rutene er det gulvet tegner.
+>   (`editor/plan/nextArea.ts`, klipp og maske i `layers/NextDefs.tsx`), for rutene er det gulvet tegner.
 >   Før ble neste variant klippet til rektangler rundt det som endret seg, og alt i laget inne i rektanglene ble dempet:
 >   tekstilen på standveggen ved et bakrom, halve hjørner og stolper ved siden av.
 > - **Følger tegnes som de blir, ikke dempet** (Bjørn 22.11.2026). En frittstående tekstilvegg som er lagret som før,
 >   men bygges annerledes på grunn av det pennen legger til (en ramme som stopper ved en ny innervegg, X11, og får
->   annen fotplate), er en følge (`plan/nextFollow.ts`). Delene den eier tegnes slik de blir med full styrke, en ring
+>   annen fotplate), er en følge (`editor/plan/nextFollow.ts`). Delene den eier tegnes slik de blir med full styrke, en ring
 >   står der den endres (rammeenden, fotplater som kommer, går eller byttes), og hintlinjen sier hva som skjer:
 >   «Tekstilvegg F1 kortes 20 mm · fotplater 2 → 1 · fotplate 740 → 730». Bare det pennen selv lagrer, dempes.
 > - **Motiv:** selve motivet vises aldri i planen. Det som forhåndsvises er det som lander i planen: dekalen på et
@@ -61,7 +61,7 @@ Forhåndsvisningene deler én grammatikk med tre tilstander. Innholdet er produk
 | --- | --- | --- |
 | **Sikte** | Pekeren over tegningen, ingenting trykket | Bare hva som treffes: en ring i festepunktet eller et stiplet omriss i blekk. Likt for alle verktøy, aldri produktfarge |
 | **Fantom** | Trykket inne eller mens man drar | Produktets symbol slik det blir tegnet, med redusert styrke, og målet i en mørk pille |
-| **Ugyldig** | Både sikte og fantom | Grått og skravert. Grunnen står i hintlinjen (`ui/hints.ts`), ikke på tegningen |
+| **Ugyldig** | Både sikte og fantom | Grått og skravert. Grunnen står i hintlinjen (`ui/editor/hints.ts`), ikke på tegningen |
 
 Hvorfor (Bjørn 5.11.2026):
 
@@ -77,8 +77,8 @@ Vurdert og forkastet:
 
 ## Felles byggesteiner
 
-Legges i `plan/planStyle.ts` og `plan/layers/Previews.tsx`. Alle mål i skjermpiksler via `linePx`/`sizePx`
-(`plan/planScale.ts`), ikke i meter.
+Legges i `editor/plan/planStyle.ts` og `editor/plan/layers/Previews.tsx`. Alle mål i skjermpiksler via `linePx`/`sizePx`
+(`editor/plan/planScale.ts`), ikke i meter.
 
 | Del | Verdi |
 | --- | --- |
@@ -101,9 +101,9 @@ målene i tegningen:
 | Engangsteppe | `3 000 · bane 2 m`, og `· kapp 500` når banen kappes |
 | Teppeflis, område | `2 500` og `2 000` på to sider, og `6 fliser · 5 m²` midt i |
 
-Pillen skiller seg bevisst fra målkjedene (`plan/DimChain.tsx`): et mål man drar ut er noe annet enn et ferdig mål.
+Pillen skiller seg bevisst fra målkjedene (`editor/plan/DimChain.tsx`): et mål man drar ut er noe annet enn et ferdig mål.
 
-**Takdragerens fyll** (Bjørn 5.11.2026): ett grått på **20 %** blekk i `BeamStroke` (`plan/layers/BeamLayer.tsx`), i
+**Takdragerens fyll** (Bjørn 5.11.2026): ett grått på **20 %** blekk i `BeamStroke` (`editor/plan/layers/BeamLayer.tsx`), i
 dag 9 %. Gjelder hele planen, ikke bare fantomet. Bredden er uendret (`beamBody`).
 
 ## Per verktøy

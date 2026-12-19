@@ -5,7 +5,7 @@ import { calc } from '../calc/calc';
 import { profileMetres } from '../foga/counter';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
 import { RULES } from '../rules/rules';
-import { pickRows } from '../ui/workorder/pickRows';
+import { pickRows } from '../ui/pages/workorder/pickRows';
 import { counterBuildOf } from './counterShape';
 import { printCounterSide } from './podiumDecor';
 import { setPodiumLight, partKey, podiumParts } from './podiumFaces';

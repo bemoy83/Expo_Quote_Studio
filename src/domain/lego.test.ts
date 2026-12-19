@@ -18,7 +18,7 @@ import type { Point, Variant } from './types';
 import { RULES } from '../rules/rules';
 import { fullHeight } from '../calc/textile/common';
 import { withOnWall } from './textile/mounts';
-import { settle } from '../ui/edits';
+import { settle } from '../ui/editor/edits';
 import { addFreeTextile } from './textile/free';
 
 const island = createVariant('A', { width: 4, depth: 3, type: 'island' });

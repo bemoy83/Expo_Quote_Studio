@@ -15,7 +15,7 @@ import { customerName, standWallTerms } from '../domain/variant';
 import { parse, serialize } from '../persistence/file';
 import { RULES } from '../rules/rules';
 import { cutRows } from '../ui/cutList';
-import { pickRows } from '../ui/workorder/pickRows';
+import { pickRows } from '../ui/pages/workorder/pickRows';
 import { project } from './project';
 import { STANDARD } from '../calc/grunnlag';
 

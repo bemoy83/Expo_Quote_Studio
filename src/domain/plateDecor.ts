@@ -134,7 +134,7 @@ const rigid = (a: Wall, b: Wall) => a.to[0] - a.from[0] === b.to[0] - b.from[0] 
 
 /**
  * The decor of `after` carried to where its plates went from `before` (see the top of the file). Called once on the
- * result of every edit (ui/edits.ts), so no edit has to move decor itself.
+ * result of every edit (ui/editor/edits.ts), so no edit has to move decor itself.
  */
 export function carryDecor(before: Variant, after: Variant): Variant {
   const d = after.decor;

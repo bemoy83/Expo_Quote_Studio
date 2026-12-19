@@ -451,7 +451,7 @@ describe('Byggeregel R4, X22: et rom av tekstilvegger flyttet hel (Bjørn 11.12.
   });
   it('a frame on the stand wall is split where the room meets it, and whole again where it left', async () => {
     const { withOnWall, wallTextiles } = await import('./textile/mounts');
-    const { editResult } = await import('../ui/edits');
+    const { editResult } = await import('../ui/editor/edits');
     const framed = editResult(withOnWall(corner, [{ id: 'm', wallId: 'side-back', from: 0, width: 6 }]), (x) => inCorner(x), undefined);
     const spans = (x: Variant) =>
       wallTextiles(x)

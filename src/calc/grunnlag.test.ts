@@ -9,7 +9,7 @@ import { example } from '../test/examples';
 import { calc } from './calc';
 import { grunnlag, hasMeasures, STANDARD, SYSTEM_CODE, withCatalog, withCostBasis, withRules } from './grunnlag';
 
-const SRC = import.meta.glob<string>(['../calc/**/*.ts', '../domain/**/*.ts', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true });
+const SRC = import.meta.glob<string>(['./**/*.ts', '../domain/**/*.ts', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true });
 
 describe('grunnlag', () => {
   it('no file in calc/ or domain/ reads the global rules: they come in as a parameter (only grunnlag.ts makes the standard)', () => {

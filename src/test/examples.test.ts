@@ -7,7 +7,7 @@ import { quoteGroups } from '../calc/quoteLines';
 import type { CalcResult } from '../calc/types';
 import { DEFAULT_PRICING } from '../pricing/data';
 import { dgTarget, orderDrag } from '../pricing/target';
-import { pickRows } from '../ui/workorder/pickRows';
+import { pickRows } from '../ui/pages/workorder/pickRows';
 import { EXAMPLES, example, type Example } from './examples';
 import { STANDARD } from '../calc/grunnlag';
 
@@ -21,7 +21,7 @@ const of = (id: string) => {
   return res.get(id)!;
 };
 const r2 = (n: number | null | undefined) => (n == null ? '—' : Math.round(n * 100) / 100);
-/** The order cost that pulls the stand's DG under its target, or null (ui/calc/Margin.tsx shows it). */
+/** The order cost that pulls the stand's DG under its target, or null (ui/editor/calc/Margin.tsx shows it). */
 const dragOf = (r: CalcResult) => {
   const t = dgTarget(
     r.groups.flatMap((g) => g.lines),

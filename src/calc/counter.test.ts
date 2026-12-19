@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createVariant } from '../domain/variant';
 import { DEFAULT_PRICING, ITEM } from '../pricing/data';
-import { pickRows } from '../ui/workorder/pickRows';
+import { pickRows } from '../ui/pages/workorder/pickRows';
 import { calc } from './calc';
 import { podiumUses } from './lines/objects';
 import { sumItems } from '../pricing/model';

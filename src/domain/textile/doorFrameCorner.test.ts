@@ -11,7 +11,7 @@ import { roomAreas } from '../areas';
 import { builtEnds, nodeEnds } from './mounts';
 import { calc } from '../../calc/calc';
 import { alongRun } from '../../calc/textile/free';
-import { settle } from '../../ui/edits';
+import { settle } from '../../ui/editor/edits';
 import type { FreeTextile, Variant } from '../types';
 import { STANDARD } from '../../calc/grunnlag';
 

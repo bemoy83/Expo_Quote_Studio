@@ -72,7 +72,7 @@ Svar fra Bjørn står i **fet**. Der det står «forslag», gjelder det til Bjø
   `detail: 'full' | 'compact'` (compact under 55 px/m) gjennom en kontekst. Miniplanen i 3D (`mini`) er alltid compact.
   Tilbudets plan blir compact av seg selv ved vanlig A4-bredde.
 - **A5 · Modulkjede på innervegg.** Kjeden står på siden mot standens midtpunkt, og veggpillen på den andre siden, så
-  de aldri kolliderer (`ui/plan/pill/pillAnchor.ts`; Bjørn 4.11.2026: brukeren skal gjøre det meste rett på kanvas,
+  de aldri kolliderer (`ui/editor/plan/pill/pillAnchor.ts`; Bjørn 4.11.2026: brukeren skal gjøre det meste rett på kanvas,
   uten å åpne skuffen). Kjeden skal ikke følge skuffens valgte side.
 
 ## Planen
@@ -154,9 +154,9 @@ Romnavn og mål står uten boks, rett på gulvet. Håndtakene som i dag, men ikk
 ### Mål (nytt lag) · `layers/DimLayer.tsx`
 
 **Regel for alle mål (Bjørn 10.11.2026):** et mål som står på tegningen (plan, veggriss, tilbud, arbeidsordre) tegnes
-alltid med målkjeden `Chain` i `plan/DimChain.tsx`: dempet hårstrek, skråstreker og tallet ved siden. Målpillen
+alltid med målkjeden `Chain` i `editor/plan/DimChain.tsx`: dempet hårstrek, skråstreker og tallet ved siden. Målpillen
 (`MeasurePill`/`PillAt` i `layers/Previews.tsx`) er bare for live-tall mens man tegner eller drar. Ingen egne streker
-eller piller for et nytt mål; hvor kjeden står regnes ut i `plan/dims.ts` eller `wallDrawer/elevationMeasure.ts`.
+eller piller for et nytt mål; hvor kjeden står regnes ut i `editor/plan/dims.ts` eller `wallDrawer/elevationMeasure.ts`.
 
 Planen har i dag bare `6 m` ved siden. Nytt lag med målkjeder i millimeter, tall i `--font-numeric`. Endemerker som
 skråstreker på 2,5 px. Rader utenfor standen: nærmeste rad 9 px fra yttergrensen, totalmål 27 px.
@@ -188,7 +188,7 @@ standgrensen). Er gangfeltet for smalt til to spalter, står de over hverandre i
 
 Overskrifter i små versaler 7,5 px. En rad som ikke får plass, faller bort, aldri tekst utenfor feltet.
 
-## Veggrisset · `plan/wallDrawer/WallElevation.tsx`, `plan/elevation.tsx`
+## Veggrisset · `editor/plan/wallDrawer/WallElevation.tsx`, `editor/plan/elevation.tsx`
 
 Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
 
@@ -223,7 +223,7 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
   vaiermerkene. Det som står under, får en egen rad rett under mellomskinnen, og raden forskyves nedover. Når toppen
   av tingen når helt opp til skinnen (helplateprint), står teksten rett ved prikken.
 - Rommet bak veggen («Bakrom») står i en `--sunken` flate som i dag.
-- **Tekstilrammen slik den bygges** (Bjørn 8.11.2026, i planens oransje tekstilfarge, `TextileFace` i `plan/elevation.tsx`, mål i
+- **Tekstilrammen slik den bygges** (Bjørn 8.11.2026, i planens oransje tekstilfarge, `TextileFace` i `editor/plan/elevation.tsx`, mål i
   `wallDrawer/elevationMeasure.ts`): samme tegning på vegg og på fotplater. Rammen tegnes i fysisk mål (960 i et
   1 000-spenn) og der den står, også når den er flyttet bort fra et innvendig hjørne så rammene ikke overlapper (X10). 43TX er en 40 mm kant,
   stagene (X8) stiplede stående bak duken, og en skinneskjøt (X6) et merke tvers over topp- og bunnskinnen. Valgt
@@ -233,10 +233,10 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
 - **Henvisninger** (Bjørn 8.11.2026, `labels` i `frame`): det skuffen er åpen for får ingen henvisning, tittelen sier
   hva det er. Med veggen valgt får hver tekstilramme («Tekstil 5 960 × 2 540»), dekal og print på siden sin
   henvisning; et print over flere plater er ett.
-- **Notat på duken før motivet er valgt** (Bjørn 8.11.2026, `ui/textileNote.ts`): «Husk valg av motiv» på trykk uten
+- **Notat på duken før motivet er valgt** (Bjørn 8.11.2026, `ui/editor/textileNote.ts`): «Husk valg av motiv» på trykk uten
   motiv, «Kundens egen duk» på kundens duk, ingenting på hvit. Et svakt kryss fra hjørne til hjørne og en pille
   (fast skjermstørrelse, uten kant) langs diagonalen fra nede til venstre, så det passer alle rammestørrelser. I 3D
-  står det samme på et gjennomsiktig ark over duken (`scene3d/build/note.ts`), aldri som fyll som ser ut som et
+  står det samme på et gjennomsiktig ark over duken (`editor/scene3d/build/note.ts`), aldri som fyll som ser ut som et
   motiv. Ikke på tilbudet eller arbeidsordren.
 
 ## Posisjonsnummer
@@ -253,7 +253,7 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
   Peker man på et nummer, vises en mørk brikk med «4 Dør med lås · 960» og «2 stk i tegningen».
 - **Ingen brikke over en annen** (Bjørn 27.11.2026, f.eks. platebytte og dekal på samme vegg): en brikke som ville
   dekke en annen, flyttes langs veggen den hører til, én brikkebredde om gangen, til nærmeste ledige plass, og beholder
-  avstanden til veggen (`apart` i `plan/layers/PosLayer.tsx`). Gjelder tilbud og arbeidsordre.
+  avstanden til veggen (`apart` i `editor/plan/layers/PosLayer.tsx`). Gjelder tilbud og arbeidsordre.
 - **Én rekke per veggflate** (Bjørn 1.12.2026: platebytte, dekal og hyller på samme felt sto som en skrå trapp): alle
   brikker ved samme veggflate står like langt fra veggen, så langt som den som vil lengst ut (forbi hylla, f.eks.).
   Brikker som ville røre hverandre i rekken, står side om side i nummerrekkefølge, fra venstre mot høyre eller ovenfra
@@ -263,7 +263,7 @@ Veggskuffens tegning blir arbeidstegning for én vegg. Se bilde 3.
 - **3D på tilbudet:** nummer på tekstilveggene.
 - `Pos.` som kolonne i kalkylepanelet er ikke bygget ([ikke-bygget.md](ikke-bygget.md)).
 
-## Tilbudet · `ui/quote/QuotePage.tsx`
+## Tilbudet · `ui/pages/quote/QuotePage.tsx`
 
 Se bilde 4.
 
