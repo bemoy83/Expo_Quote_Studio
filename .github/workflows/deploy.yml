@@ -85,7 +85,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
       - run: npx playwright install --with-deps chromium
+      # Built for the Pages path, so it is served under it (as the smoke test)
       - run: node scripts/pointer-replay.mjs run dist pointer-replay.json
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
 
   deploy:
     if: github.ref == 'refs/heads/main'
