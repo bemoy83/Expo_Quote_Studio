@@ -1,5 +1,6 @@
-// Pointer proof for refactoring the plan (docs/kodekart.md). Not run in CI: run it by hand on a PR that touches the
-// plan's pointer handling (plan/pointer/).
+// Pointer proof for refactoring the plan (docs/kodekart.md). Run by hand against main on a PR that touches the plan's
+// pointer handling (plan/pointer/). CI plays it on every push (job replay), so a step that no longer does what it says
+// (CHANGES, SAME: a tool renamed or moved under the script) turns CI red at once.
 //
 //   node scripts/pointer-replay.mjs run <dist> <out.json>   play the presses and drags on a built app
 //   node scripts/pointer-replay.mjs compare <a.json> <b.json>
@@ -13,11 +14,11 @@
 // height, and the toast. Compare checks all but the toast (and the selection, pill and height only when both runs have
 // them: older builds do not show them);
 // the toast only depends on timing (it times out), so a toast difference is listed but does not fail.
-import { createServer } from 'node:http';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
+import { serve } from './lib/serve.mjs';
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === 'compare') {
   const [a, b] = args.map((f) => JSON.parse(readFileSync(f, 'utf8')));
@@ -43,16 +44,10 @@ if (cmd !== 'run' || args.length < 2) {
 }
 const dist = resolve(args[0]);
 const repo = resolve(new URL('..', import.meta.url).pathname);
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
-const server = createServer((req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  let file = join(dist, path);
-  if (!existsSync(file) || path.endsWith('/')) file = join(dist, 'index.html');
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-  res.end(readFileSync(file));
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/`;
+// The path the app is built for: / by hand, /<repo>/ in CI (BASE_PATH, as smoke.mjs)
+const base = process.env.BASE_PATH ?? '/';
+const server = await serve(dist, base);
+const url = `http://127.0.0.1:${server.address().port}${base}`;
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const hash = (s) =>
   createHash('sha1')
@@ -60,6 +55,116 @@ const hash = (s) =>
     .digest('hex')
     .slice(0, 10);
 const out = [];
+/** Steps that must change the stored sketch, and steps that must leave it as it is; steps in neither are not checked. */
+const CHANGES = new Set([
+  'tegn vegg',
+  'tegn vegg 2',
+  'dra vegg',
+  'visk vegg',
+  'dør på åpen side',
+  'dra dør',
+  'dra takdrager øy',
+  'tegn takdrager',
+  'dra takdrager',
+  'visk takdrager',
+  'flytt rom',
+  'dra romside',
+  'dra romside 2',
+  'grep romhjørne',
+  'grep romside Shift 250',
+  'vegg-penn romhjørne',
+  'vegg-penn flyttegrep rom',
+  'dørgrep Shift 250',
+  'dørpenn Shift 250',
+  'dra romvegg',
+  'dra møbel',
+  'sett møbel',
+  'fliser',
+  'visk fliser',
+  'fyll område',
+  'fyll stand',
+  'kost ny farge på bane',
+  'tekstil på vegg',
+  'tekstil fritt',
+  'tekstil klikk setter 1 m',
+  'flytt frittstående',
+  'visk frittstående',
+  'motiv på vegg',
+  'dra motiv inn',
+  'visk motiv',
+  'dør klikk etter Esc',
+  'dør trykk dra til motsatt side slipp',
+  'dør trykk i andre halvdel dra ut slipp',
+  'møbel trykk flytt slipp',
+  'tast slett møbel',
+  'tast angre',
+  'tast gjør om',
+  'tast M og sett møbel',
+  'tast E og visk',
+  'tast slett dør',
+  'tast slett fyll',
+  'tast slett frittstående',
+  'tast slett tekstil på vegg',
+  'tast slett rom',
+  'tast slett takdrager',
+  'tast R roterer møbel',
+  'pille bytt variant møbel',
+  'tast R roterer frittstående',
+  'pille roter frittstående',
+  'vegg farger plate',
+  'vegg dra farger plater',
+  'endegrep vegg ut',
+  'endegrep vegg Shift 250',
+  'endegrep tekstil inn',
+  'rotergrep 90',
+  'rotergrep Shift 45',
+  'rotergrep disk 90',
+  'grep side ut',
+  'grep side inn',
+  'grep hjørne',
+  'grep Shift 250',
+  'flyttegrep med pensel',
+]);
+const SAME = new Set([
+  'klikk vegg',
+  'klikk tomt gulv',
+  'visk standvegg',
+  'dør i standvegg',
+  'klikk dør',
+  'klikk takdrager',
+  'klikk rom',
+  'klikk L-rom',
+  'grep velg rom',
+  'vegg-penn beholder valgt rom',
+  'velg dør i rom',
+  'klikk romvegg',
+  'klikk møbel',
+  'velg fyll i stand',
+  'velg fyll',
+  'tekstil klikk på vegg med tekstil',
+  'klikk frittstående',
+  'tast slett standvegg',
+  'motiv tomt',
+  'dra motiv tomt',
+  'dør trykk dra bort slipp',
+  'dør trykk Esc slipp',
+  'dør trykk dra 1,2 m ut slipp',
+  'dekal trykk dra bort slipp',
+  'dekal trykk Esc slipp',
+  'møbel trykk Esc slipp',
+  'tast Escape og klikk møbel',
+  'tast Escape fra dør',
+  'tast Escape fra fyll',
+  'vegg dra farger plater Esc avbryter',
+  'endegrep velg vegg',
+  'endegrep velg tekstil',
+  'rotergrep velg ståbord',
+  'grep velg disk',
+  'grep velg L-disk',
+  'pensel velger disk',
+  'klikk flyttegrep',
+]);
+const wrong = [];
 let page, name, prev;
 async function open(fixture) {
   page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -148,17 +253,21 @@ async function record(step) {
   // The last piece of furniture, to see where a release put it
   const o = JSON.parse(s ?? '{}').varianter?.[0]?.objects?.at(-1);
   const last = o ? `${o.product}@${o.x.toFixed(2)},${o.y.toFixed(2)}` : '';
-  // The last door or curtain: module, swing and hinge as stored (empty = the default)
-  const d = JSON.parse(s ?? '{}').varianter?.[0]?.openings?.at(-1);
-  const door = d ? `${d.wallId}#${d.module} swing ${d.swing ?? ''} hinge ${d.hinge ?? ''}` : '';
+  // The last door or curtain: where it stands, swing and hinge as stored (empty = the default)
+  const d = JSON.parse(s ?? '{}').varianter?.[0]?.doors?.at(-1);
+  const door = d ? `${d.from}–${d.to} swing ${d.swing ?? ''} hinge ${d.hinge ?? ''}` : '';
   out.push({ step: `${name} ${step}`, sketch: hash(s), changed: s !== prev, drawer, frame, sel, pill, toast, cursor, pen, last, door });
+  // A step that should change the sketch and does not (or the other way) no longer tries what it says: the app has
+  // moved on under the script. Said at the end, and the run fails
+  const want = CHANGES.has(step) ? true : SAME.has(step) ? false : null;
+  if (want !== null && want !== (s !== prev)) wrong.push(`${name} ${step}: ${want ? 'endret ikke skissen' : 'endret skissen'}`);
   prev = s;
 }
 const close = () => page.close();
 
 // Walls: draw, drag, click, erase (also the locked stand wall), door
 await open('01-hjorne-arrangor');
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-sw').first().click();
 await drag(2, 1, 2, 3);
 await record('tegn vegg');
@@ -176,7 +285,7 @@ await drag(4, 1, 4, 3);
 await record('visk vegg');
 await drag(0, 1, 0, 3);
 await record('visk standvegg');
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-btn[aria-label="Dør"]').click();
 await press(3, 4);
 await record('dør på åpen side');
@@ -194,7 +303,7 @@ await open('04-oy-takdrager');
 await tool('Velg');
 await drag(4, 3, 4, 4.1);
 await record('dra takdrager øy');
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-btn[aria-label="Takdrager"]').click();
 await drag(1, 1, 7, 1);
 await record('tegn takdrager');
@@ -231,11 +340,11 @@ await drag(5.5, 3, 5.5, 3.6);
 await page.keyboard.up('Shift');
 await record('grep romside Shift 250');
 await close();
-// The chosen room keeps its grips with the Vegg pen (R8, Bjørn 15.11.2026: as on a counter), its move grip under its name
+// The chosen room keeps its grips with the Flex pen (R8, Bjørn 15.11.2026: as on a counter), its move grip under its name
 await open('03-rom');
 await tool('Velg');
 await press(7, 1);
-await tool('Vegg');
+await tool('Flex');
 await record('vegg-penn beholder valgt rom');
 await drag(6, 2, 5, 3.1);
 await record('vegg-penn romhjørne');
@@ -254,7 +363,7 @@ await record('dørgrep Shift 250');
 await drag(2, 1.75, 2, 2.6);
 await record('dørgrep forbi enden');
 // The door pen with Shift puts a new door in 250 along a wall (D8)
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-btn[aria-label="Dør"]').click();
 await page.keyboard.down('Shift');
 await press(6.05, 1.2);
@@ -295,12 +404,15 @@ await record('fliser');
 await tool('Tøm');
 await drag(1, 1, 2, 1);
 await record('visk fliser');
+await close();
+// The engangsteppe brush on a stand without floor (01 is covered in tiles, so it has no free floor to fill)
+await open('09-dekor');
 await tool('Gulv');
 await page.locator('.q-btn:has(.q-floor)').nth(1).click();
 await page.locator('.q-sw').nth(0).click();
-await drag(0.5, 0.5, 4.5, 2.5);
+await drag(0.5, 0.5, 3.5, 2);
 await record('fyll område');
-await press(5, 3.5);
+await press(4.5, 2.5);
 await record('fyll stand');
 await page.locator('.q-sw').nth(1).click();
 await press(1, 1);
@@ -315,23 +427,25 @@ await press(1, 1);
 await record('velg fyll');
 await close();
 
-// Textile: fill a wall face, free stroke, move a free one, erase; motif click and drag from Profilering
+// Textile (the Fabric pen): a stroke along a free stretch of wall, a free stroke, a click (1 m from the point), a click
+// on a face that has textile; move a free one, click it, erase it. Then motif click and drag from Profilering
 await open('08-tekstil');
-await tool('Profilering');
-await page.locator('.q-btn', { hasText: 'Tekstil' }).first().click();
-await press(1.5, 0.15);
+await tool('Fabric');
+await drag(0.15, 3.2, 0.15, 4.8);
 await record('tekstil på vegg');
 await drag(1, 2, 1, 4);
 await record('tekstil fritt');
 await press(4, 4);
-await record('tekstil klikk tomt');
+await record('tekstil klikk setter 1 m');
+await press(1.5, 0.15);
+await record('tekstil klikk på vegg med tekstil');
 await tool('Velg');
-await drag(4, 3, 4.5, 3.5);
+await drag(1, 3, 1.5, 3);
 await record('flytt frittstående');
-await press(1, 3);
+await press(1.5, 3);
 await record('klikk frittstående');
 await tool('Tøm');
-await press(1, 3);
+await press(1.5, 3);
 await record('visk frittstående');
 await close();
 await open('09-dekor');
@@ -366,7 +480,7 @@ await close();
 // Press shows, release stores (pointer/place.ts, docs/forhandsvisning.md): dragged off the target or Escape stores
 // nothing and keeps the pen; furniture follows the pointer and lands where it is released
 await open('01-hjorne-arrangor');
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-btn[aria-label="Dør"]').click();
 await hold(3, 1.5, 5, 3.5);
 await record('dør trykk dra bort slipp');
@@ -377,7 +491,7 @@ await record('dør klikk etter Esc');
 await close();
 // A door turns toward the pointer before release: swing side and hinge end; dragged past the leaf's reach, nothing
 await open('01-hjorne-arrangor');
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-btn[aria-label="Dør"]').click();
 await hold(3, 1.3, 3.5, 1.3);
 await record('dør trykk dra til motsatt side slipp');
@@ -433,7 +547,7 @@ await press(1, 1);
 await record('tast E og visk');
 await close();
 await open('01-hjorne-arrangor');
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-btn[aria-label="Dør"]').click();
 await press(3, 4);
 await tool('Velg');
@@ -468,9 +582,10 @@ await record('tast slett tekstil på vegg');
 await close();
 await open('09-dekor');
 await tool('Velg');
+// A decal is chosen in the drawer, not in the plan: Delete on the chosen stand wall removes nothing (it is locked)
 await press(0, 2.5);
 await key('Delete');
-await record('tast slett dekal');
+await record('tast slett standvegg');
 await close();
 await open('03-rom');
 await tool('Velg');
@@ -622,7 +737,7 @@ await close();
 
 // The wall pen on walls that stand: a click colours one plate, a drag along the wall several, Esc cancels the drag
 await open('01-hjorne-arrangor');
-await tool('Vegg');
+await tool('Flex');
 await page.locator('.q-sw').nth(2).click();
 await press(1.5, 0);
 await record('vegg farger plate');
@@ -683,7 +798,7 @@ await record('grep velg L-disk');
 await drag(4.76, 0.74, 5.3, 0.3);
 await record('grep hjørne');
 await page.keyboard.down('Shift');
-await drag(3.24, 1.5, 2.9, 1.5);
+await drag(3.24, 1.25, 2.9, 1.25);
 await page.keyboard.up('Shift');
 await record('grep Shift 250');
 // The move grip in the middle of the first section, also with the pen of Disker og podier (Bjørn 15.11.2026)
@@ -700,3 +815,7 @@ writeFileSync(args[1], JSON.stringify(out, null, 1) + '\n');
 console.log(`${out.length} steg skrevet til ${args[1]}`);
 await browser.close();
 server.close();
+if (wrong.length) {
+  console.log(`${wrong.length} steg prøver ikke lenger det de sier:\n${wrong.map((w) => '  ' + w).join('\n')}`);
+  process.exit(1);
+}

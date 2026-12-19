@@ -56,6 +56,39 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+
+  # The plan's pointer proof (scripts/pointer-replay.mjs) played on the built app: it fails when a step no longer does
+  # what it says (a tool renamed or moved). Its own job, so a stale script turns CI red without holding the deploy
+  replay:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - id: pw
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - run: npx playwright install --with-deps chromium
+      # Built for the Pages path, so it is served under it (as the smoke test)
+      - run: node scripts/pointer-replay.mjs run dist pointer-replay.json
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
 
   deploy:
     if: github.ref == 'refs/heads/main'

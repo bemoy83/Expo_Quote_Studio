@@ -165,8 +165,6 @@ i [arkitektur.md](arkitektur.md): kalkylen bygger standen én gang, og plan, 3D 
   (`Built.sections`).
 - Prisartiklene (`cost/itemDefs.ts`) lages av standardreglene (`RULES`): veggspenn, hevelengder og hylleskinner. Et grunnlag
   med egne regler får ikke artikler for andre lengder. Trengs først når en kunde eller dato kan få egne regler (OMS).
-- Plan-pekertesten (`scripts/pointer-replay.mjs`) venter på en «Vegg»-knapp i docken som ikke finnes lenger, og kan ikke
-  kjøres. 3D-pekertesten og skjermbildene virker.
 - Daterte kommentarer («Bjørn 28.11.2026: …») er ikke flyttet til byggereglene eller beslutningene. Testen
   `src/test/datedComments.test.ts` holder tallet nede; flytt dem i filene du likevel endrer.
 - Mappene `ui/editor/` og `ui/pages/` (planen fase F) er ikke laget. Ikke verdt støyen i historikken nå.
