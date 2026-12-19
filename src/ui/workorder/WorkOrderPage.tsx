@@ -8,7 +8,7 @@ import { useCalc, useSketch, useSketchDispatch } from '../sketch';
 import { motifLibrary } from '../motifs';
 import { Printer } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { FILL_NAME, foilRows, production, textileRows } from '../../calc/textile/production';
+import { FILL_NAME, foilRows, textileRows } from '../../calc/textile/production';
 import { groupItems, PRODUCT_GROUPS } from '../../catalog/groups';
 import { dateText, DELIVERY_FIELDS, today } from '../../domain/delivery';
 import { customerName, projectField } from '../../domain/variant';
@@ -96,7 +96,7 @@ export function WorkOrderPage() {
   const wired = wiredPosts(res);
   const plated = platedPosts(res);
   const shelfLayout = cornerLayout(v, rules);
-  const prints = shown.has('prof') ? [...textileRows(production(v, rules, customer)), ...foilRows(v, rules.wall.plate, customer)] : [];
+  const prints = shown.has('prof') ? [...textileRows(res.production, customer), ...foilRows(v, rules.wall.plate, customer)] : [];
   const groupName = (id: string) => PRODUCT_GROUPS.find((g) => g.id === id)?.name ?? id;
   const missingDates = !DELIVERY_FIELDS.some((d) => project.delivery?.[d.key]);
 

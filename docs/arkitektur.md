@@ -16,6 +16,8 @@ Det betyr i koden:
 - Modulene leses fra `res.built.mods`, snittet til hver modul fra `res.built.sections` (vegg, overstykke, forheng) og
   tekstilrammene fra `res.built.textiles`. Plan, skuff, veggriss, tilbud, arbeidsordre og 3D kaller ikke
   `builtModules`, `wallSection`, `openingSection` eller `asBuilt` selv.
+- Tekstilene som skal produseres, leses fra `res.production`. Kalkylen kjenner ikke kunden, så tilbudet, trykklisten og
+  arbeidsordren gir trykkfilene kundens navn når de viser dem (`textileRows(res.production, kunde)`), likt alle tre.
 - Unntak: `ui/plan/pointer/opening.ts` regner moduler for mellomtilstander mens en dør flyttes. De lagres aldri og har
   ingen kalkyle.
 - Det appen trenger av kalkylen uten møbler (stolper, fotplater og gulv møblene skal holde seg unna) kommer fra
@@ -119,7 +121,8 @@ med `withRules`, `withCatalog` eller `withCostBasis`, og det nye får en ny kode
 cache) aldri gir et gammelt svar. `STANDARD` er reglene, katalogen og eksempelkostgrunnlaget slik appen leveres, og det
 testene regner med.
 
-Ingen fil i `calc/` eller `domain/` importerer `RULES`; `calc/grunnlag.test.ts` feiler om en gjør det. Funksjonene som
+Ingen fil i `calc/` eller `domain/` importerer `RULES`; `calc/grunnlag.test.ts` feiler om en gjør det Prisartiklene i `cost/itemDefs.ts` lages
+fremdeles av standardreglene; se [ikke-bygget.md](ikke-bygget.md#kode-og-struktur). Funksjonene som
 trenger en regel, får den som argument (tegneverktøyene i `domain/` får reglene fra ui-en).
 
 **Systemmål er ikke regler.** Målene skissen er tegnet og lagret i, står i `rules/measures.ts` (`MEASURES`): modulspennet

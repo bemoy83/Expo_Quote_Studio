@@ -107,7 +107,7 @@ export function QuotePage() {
     ]);
   }
   const P = res.production;
-  const files = printFiles(P);
+  const files = printFiles(P, customer);
   if (P.pieces.length || P.free.length) {
     facts.push([
       `${fmt(k.textileM2)} m² tekstil`,
@@ -131,7 +131,7 @@ export function QuotePage() {
       <PageBand title="Tilbud" meta={`Variant ${v.name} · ${kr(res.sum)} kr eks. mva.`}>
         {variants.length > 1 && <VariantTabs variants={variants} current={current} onSelect={onSelect} />}
         {(P.pieces.length > 0 || P.free.length > 0) && (
-          <Button onBand icon={Download} onClick={() => download(printCsv(P, inFrame), 'text/csv;charset=utf-8', `trykkliste-variant-${v.name}.csv`)}>
+          <Button onBand icon={Download} onClick={() => download(printCsv(P, inFrame, customer), 'text/csv;charset=utf-8', `trykkliste-variant-${v.name}.csv`)}>
             Trykkliste
           </Button>
         )}

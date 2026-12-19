@@ -1,7 +1,9 @@
-// What is shown when drawing the app throws, instead of a white page: the error, the stored sketch to download, and a
-// reload. A boundary of its own around the 3D view, which is loaded late: after a new deploy the old chunk can be gone.
-import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { KEYS, storedText } from '../persistence/storage';
+// What is shown when drawing the app throws, instead of a white page: the error, the stored sketch to download, a
+// reload, and a new sketch with the stored one put aside (when the stored sketch is what throws, a reload only throws
+// again). A boundary of its own around the 3D view, which is loaded late: after a new deploy the old chunk can be gone.
+import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
+import { newSketch } from '../persistence/file';
+import { KEYS, startOver, storedText } from '../persistence/storage';
 import { download } from './download';
 
 interface Props {
@@ -31,6 +33,10 @@ const reload = () => window.location.reload();
 /** The whole app could not be drawn. The sketch kept in this browser is offered as a file before anything else. */
 export function AppError({ error }: { error: Error }) {
   const text = storedText(KEYS.sketch);
+  const [stuck, setStuck] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  // The stored sketch goes to the reserve, where the banner offers it, before a new one takes its place
+  const fresh = () => (startOver(newSketch(), downloaded) ? reload() : setStuck(true));
   return (
     <div className="app-error" role="alert">
       <h1>Noe gikk galt</h1>
@@ -38,14 +44,27 @@ export function AppError({ error }: { error: Error }) {
       <p className="app-error-detail">{error.message}</p>
       <div className="app-error-actions">
         {text && (
-          <button type="button" className="btn primary" onClick={() => download(text, 'application/json', 'skisse.standskisse.json')}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              download(text, 'application/json', 'skisse.standskisse.json');
+              setDownloaded(true);
+            }}
+          >
             Last ned skissen
           </button>
         )}
         <button type="button" className="btn" onClick={reload}>
           Last inn på nytt
         </button>
+        {text && (
+          <button type="button" className="btn" onClick={fresh}>
+            Start med tom skisse
+          </button>
+        )}
       </div>
+      {stuck && <p>En eldre skisse som ikke kunne leses, ligger allerede til side. Last ned skissen først, så kan du starte med en tom.</p>}
     </div>
   );
 }

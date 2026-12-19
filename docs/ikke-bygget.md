@@ -153,4 +153,20 @@ Appen eier alle kostnader, priser og tider i dag. OMS blir en kilde appen leser 
 ## Lagring
 
 - Skisser fra versjon 1–8 åpnes ikke, men råteksten tas vare på og kan lastes ned fra banneret (Bjørn 17.12.2026: ikke nødvendig nå). Et steg 8 → 9 kan legges til i `persistence/migrations/` hvis en slik fil trengs.
-- Kostgrunnlaget og historikken tas vare på av prisgjennomgangen sin egen PR, ikke av `readKept` ennå.
+
+## Kode og struktur
+
+Det som gjensto etter planen for kodekvalitet (PR #453–#475, 17.12.2026), og som ikke endrer hva appen gjør. Prinsippet er
+i [arkitektur.md](arkitektur.md): kalkylen bygger standen én gang, og plan, 3D og dokumentene leser det.
+
+- 3D tegner 92LTX-hjørnestolpene fra egne `cornerEnds` og `builtEnds` (`scene3d/build/textile.ts`), mens planen leser
+  `Production.cornerAt` fra kalkylen. Samme slags avvik ga to hjørner i 3D 16.12.2026.
+- Veggrisset regner feltene selv med `felt` (`domain/faces.ts`) i stedet for å lese snittene kalkylen bygger
+  (`Built.sections`).
+- Prisartiklene (`cost/itemDefs.ts`) lages av standardreglene (`RULES`): veggspenn, hevelengder og hylleskinner. Et grunnlag
+  med egne regler får ikke artikler for andre lengder. Trengs først når en kunde eller dato kan få egne regler (OMS).
+- Plan-pekertesten (`scripts/pointer-replay.mjs`) venter på en «Vegg»-knapp i docken som ikke finnes lenger, og kan ikke
+  kjøres. 3D-pekertesten og skjermbildene virker.
+- Daterte kommentarer («Bjørn 28.11.2026: …») er ikke flyttet til byggereglene eller beslutningene. Testen
+  `src/test/datedComments.test.ts` holder tallet nede; flytt dem i filene du likevel endrer.
+- Mappene `ui/editor/` og `ui/pages/` (planen fase F) er ikke laget. Ikke verdt støyen i historikken nå.

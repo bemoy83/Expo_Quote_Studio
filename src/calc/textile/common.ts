@@ -88,11 +88,19 @@ export interface PrintSize {
   fh: number;
 }
 
+/** The name a print file starts with when there is no customer name: what the calculation writes (it does not know the
+ *  customer), renamed for the customer where files are shown (`forCustomer`). */
+const NO_CUSTOMER = 'Firma';
+const fileCustomer = (customer: string) => (customer || NO_CUSTOMER).replace(/[^A-Za-z0-9æøåÆØÅ]+/g, '');
+
 /** `Kunde_T1_970x2540mm.pdf`. Strips everything but letters and digits from the customer name. */
 export function printFileName(customer: string, pos: string, p: Pick<PrintSize, 'W' | 'H'>): string {
-  const name = (customer || 'Firma').replace(/[^A-Za-z0-9æøåÆØÅ]+/g, '');
-  return `${name}_${pos}_${p.W}x${p.H}mm.pdf`;
+  return `${fileCustomer(customer)}_${pos}_${p.W}x${p.H}mm.pdf`;
 }
+
+/** A print file name the calculation made without a customer (`Firma_T1_…`), with the customer's name. */
+export const forCustomer = (fileName: string, customer: string): string =>
+  fileName.startsWith(`${NO_CUSTOMER}_`) ? fileCustomer(customer) + fileName.slice(NO_CUSTOMER.length) : fileName;
 
 /**
  * Byggeregel X9: a rail of `len` mm in pieces of at most `max`. Longer than `max`: a standard length and a splice
