@@ -132,7 +132,7 @@ Overstykket er modulens plate og har modulens farge:
 
 Bjørn 9.11.2026: i veggskuffen velger du først, så handler du. Klikk en plate i veggrisset (uten verktøy) for å velge
 feltet, klikk den igjen for hele veggen. Feltet har to sider, byttet med knappen nederst i skuffen slik døren har sin
-vei tilbake til paletten (`FeltPanel` i ui/plan/wallDrawer/panels.tsx):
+vei tilbake til paletten (`FeltPanel` i src/ui/editor/plan/wallDrawer/panels.tsx):
 
 - **Farge og profilering** (først), med samme ord som skinnen og verktøybrikken (Bjørn 9.11.2026). «FELT n · farge»:
   paletten er det som dekker platen. En farge gjelder bare denne platen (begge sider, det er én plate); «Print» sist

@@ -382,8 +382,8 @@ function fillerRun(v: Variant, at: RoomAt, ids: string[], p: Point, q: Point): F
 }
 
 /** The room's moved and new free-standing textile walls (not in `still`) that lie in line with a wall that stays,
- *  touching or over it, taken into it: the wall that stays keeps its id, way and faces and reaches over both (Bjørn
- *  12.12.2026: a room's side set against a wall takes the wall, which keeps its textile and colour at its new size); one
+ *  touching or over it, taken into it: the wall that stays keeps its id, way and faces and reaches over both
+ *  (R5: a room's side set against a wall takes the wall, which keeps its textile and colour at its new size); one
  *  it covers whole only goes. */
 function mergeInLine(list: FreeTextile[], still: ReadonlySet<string>): FreeTextile[] {
   let out = list;

@@ -172,8 +172,8 @@ export function recommendationFor(path: string): Recommendation | undefined {
 }
 
 /** What the app's example numbers are, per path prefix: status and source. The longest matching prefix wins. Everything
- *  økonomi, drift or ledelse has not set is a plassholder; anbefalt where a public source gives the number (Bjørn
- *  17.12.2026). */
+ *  økonomi, drift or ledelse has not set is a plassholder; anbefalt where a public source gives the number
+ *  (docs/kostmodell.md, Tallene). */
 const EXAMPLE_NOTES: Readonly<Record<string, Required<Pick<FieldNote, 'status' | 'kilde'>>>> = {
   parametere: { status: 'plassholder', kilde: 'Eksempeltall i appen' },
   'parametere.rates': { status: 'plassholder', kilde: 'Ikke en ekte kurs' },

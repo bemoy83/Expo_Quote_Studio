@@ -314,8 +314,8 @@ export interface TextileWall {
   loose?: End[];
 }
 
-/** trykt · hvit uten grafikk · kundens egen duk i samme størrelse (bare montering) · ingen duk på den siden (Bjørn
- *  6.12.2026: et lager har duk bare utvendig; ingen på begge sider er rammen alene) */
+/** trykt · hvit uten grafikk · kundens egen duk i samme størrelse (bare montering) · ingen duk på den siden
+ *  (X20: et lager har duk bare utvendig; ingen på begge sider er rammen alene) */
 export type TextileFill = 'print' | 'white' | 'reuse' | 'none';
 /** A fill with a textile in the frame: everything but none. */
 export type FabricFill = Exclude<TextileFill, 'none'>;

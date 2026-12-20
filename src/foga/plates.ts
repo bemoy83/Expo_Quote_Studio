@@ -1,5 +1,5 @@
-// The plates of everything built of Foga profiles and wall plates, in one place (felles plateregel, trinn A1, Bjørn
-// 18.11.2026): a wall module, the header over a door or curtain, a counter's light openings. What a plate is cut to,
+// The plates of everything built of Foga profiles and wall plates, in one place (felles plateregel, trinn A1,
+// V15–V17): a wall module, the header over a door or curtain, a counter's light openings. What a plate is cut to,
 // and how the picking list counts it. A product (6120, 6560, 6570) is a combination of plates and profiles; the plate
 // is the same HDF 3 mm, cut to size (Byggeregler V1, V5, K4, K11, K16, K17).
 import { openingSection, plateWidth, upperFeltOf, wallSection } from './section';

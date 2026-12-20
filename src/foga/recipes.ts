@@ -1,7 +1,7 @@
 // How each element is built from parts, as Bjørn confirmed them (docs/byggeregler.md). Background and sources: docs/foga-system.md.
 // Byggeregler D1, D5, X9 (docs/byggeregler.md).
-import { RULES, type InFrameParams } from '../rules/rules';
-import type { ProfileName } from './profiles';
+import type { InFrameParams } from '../rules/rules';
+import { profileSize, type ProfileName } from './profiles';
 import { SYSTEM } from './system';
 import { nodeReach } from './nodes';
 
@@ -286,6 +286,20 @@ export const metreGap = (s: Pick<InFrameParams, 'side' | 'air'>) => s.side + s.a
 /** How far a frame end at a post, or a free end, stands in from its point, mm: half the side deduction and the air (X2, X8). */
 export const frameInset = (s: Pick<InFrameParams, 'side' | 'air'>) => (s.side + s.air) / 2;
 
+/** A wall post's width, mm (94: 40), from the profile library. */
+const POST_W = profileSize(SYSTEM.post).w;
+
+/**
+ * Byggeregel X2, X9: the 43TX frame as the building system has it, mm: the side deduction (a post's centre to its face,
+ * where a frame's side ends: 20), the air (20) and the frame profile's width (40). The standard recipe is built from
+ * these, and the rules' frame values default to them (rules/rules.ts), so the two never say different things.
+ */
+export const FRAME_SYSTEM: Pick<InFrameParams, 'side' | 'air' | 'prof'> = {
+  side: Math.round(nodeReach({ profile: SYSTEM.post, turns: 0 }, [1, 0]) * 10) / 10,
+  air: 20,
+  prof: profileSize(SYSTEM.frame).w,
+};
+
 /** Byggeregel X9: Flex c/c steps the 43TX standard lengths follow, mm. */
 export const STANDARD_CC = { step: 500, max: 5000 };
 const MAX_RAIL = 5000;
@@ -311,7 +325,7 @@ export function standardLengths(cc: { step: number; max: number }, gap: number, 
  * a post and half a frame out from the wall, X2) and the 194's reach from it (X23). With today's rules 20 + 40 + 20 = 80.
  */
 export function innerCornerGap(s: Pick<InFrameParams, 'side' | 'air' | 'prof'>): number {
-  return metreGap(s) / 2 + Math.round((RULES.wall.post * 1000) / 2 + s.prof / 2) + Math.round(nodeReach({ profile: '194', turns: 0 }, [1, 0]));
+  return metreGap(s) / 2 + Math.round(POST_W / 2 + s.prof / 2) + Math.round(nodeReach({ profile: '194', turns: 0 }, [1, 0]));
 }
 
 export const RECIPES: Recipes = {
@@ -342,15 +356,15 @@ export const RECIPES: Recipes = {
     // threadMin: placeholder until Bjørn gives the shortest piece 609 fits
     splice: { thread: '609', slide: { code: '604', perRail: 2 }, threadMin: 300 },
     maxRail: MAX_RAIL,
-    standard: standardLengths(STANDARD_CC, metreGap(RULES.textile.inFrame), RULES.textile.inFrame.prof, MAX_RAIL, innerCornerGap(RULES.textile.inFrame)),
+    standard: standardLengths(STANDARD_CC, metreGap(FRAME_SYSTEM), FRAME_SYSTEM.prof, MAX_RAIL, innerCornerGap(FRAME_SYSTEM)),
     minSplice: 50,
     brace: '90',
     spliceBrace: 150,
     wire: { eyebolt: 'Gjennomgående øyebolt' },
     braceCoupling: '600',
     // Byggeregel X19: 520 is blocked where a standing 43TX lies over the post; a placeholder until solved
-    // 520 needs the post's channel free: the frame's standing 43TX moved at least 25 past c/c with the post (Bjørn
-    // 16.12.2026: his estimate, to be confirmed by a sketch)
+    // 520 needs the post's channel free: the frame's standing 43TX moved at least 25 past c/c with the post (X19:
+    // an estimate, to be confirmed by a sketch)
     wall: { fixing: { code: '520', support: { ...SUPPORT, minFrom: 0 }, shift: 25 }, placeholder: 'kobling-tbd' },
     counter: {
       fixing: { code: 'bru-disk', support: { ...SUPPORT, minFrom: 0 }, perPoint: 2 },
@@ -363,7 +377,7 @@ export const RECIPES: Recipes = {
       foot: { code: '740', along: 400, across: 400 },
       smallFoot: { code: '730', along: 250, across: 300 },
       // Byggeregel X8: «1 m» is the standard 1 m frame, 960 (1000 − 40 in the building system)
-      support: { ...SUPPORT, slack: metreGap(RULES.textile.inFrame) },
+      support: { ...SUPPORT, slack: metreGap(FRAME_SYSTEM) },
     },
   },
   beam: {
@@ -439,11 +453,11 @@ const ofRules = new WeakMap<InFrameParams, TextileFrameRecipe>();
  * Byggeregel X2, X8, X9: the textile frame recipe for these frame rules (Kostgrunnlag › Regler). The standard lengths,
  * the whole-metre gap and the 1 m slack of the foot plate rule are derived from the side deduction, the air and the
  * frame profile, so changing one changes all of them (X9). `RECIPES.textileFrame` is the one for the
- * app's default rules.
+ * building system's own values (`FRAME_SYSTEM`), which the app's default rules have.
  */
 export function textileFrameOf(s: InFrameParams): TextileFrameRecipe {
-  const d = RULES.textile.inFrame;
-  if (s === d || (s.side === d.side && s.air === d.air && s.prof === d.prof)) return RECIPES.textileFrame;
+  const d = FRAME_SYSTEM;
+  if (s.side === d.side && s.air === d.air && s.prof === d.prof) return RECIPES.textileFrame;
   const hit = ofRules.get(s);
   if (hit) return hit;
   const r = RECIPES.textileFrame;

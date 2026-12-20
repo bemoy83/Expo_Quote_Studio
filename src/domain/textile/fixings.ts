@@ -71,8 +71,8 @@ export function endBlocks(v: Variant, w: Wall, s: FaceSide, end: End): boolean {
  * Byggeregel X19, room: how far past the end `end` of wall w a frame on face s may reach, m (0 when the end blocks).
  * The frame may pass a free end (X19). What stops it is the aisle: no farther out than the stand's edge
  * plus the tolerance Flex already builds with (half a post, 20 mm: the end post's outer face), a wall or a frame
- * standing across its way. How far it reaches past the post decides its support, not whether it may stand (Bjørn
- * 29.11.2026: past 1 m it gets a foot plate, as a free end does).
+ * standing across its way. How far it reaches past the post decides its support, not whether it may stand
+ * (X19: past 1 m it gets a foot plate, as a free end does).
  */
 export function endReach(v: Variant, rules: Rules, w: Wall, s: FaceSide, end: End): number {
   if (endBlocks(v, w, s, end)) return 0;
@@ -149,8 +149,8 @@ export function fixingPosts(posts: readonly number[], f0: number, f1: number, ru
     // A frame on standard lengths stands from face to face (960 in 1000 c/c): it reaches the post but does not cross it
     if (p < f0 - half - EPS || p > f1 + half + EPS) continue;
     if ((held.from && p <= f0 + prof + EPS) || (held.to && p >= f1 - prof - EPS)) continue;
-    // 520 only where the frame runs far enough past the post that its channel is free of the standing 43TX (Bjørn
-    // 16.12.2026: the upright at least `shift` past c/c with the post, his estimate until sketched); else the
+    // 520 only where the frame runs far enough past the post that its channel is free of the standing 43TX
+    // (X19: the upright at least `shift` past c/c with the post, an estimate until sketched); else the
     // placeholder, as at an end post a standard length stands against (960 in 1000 c/c) or lies over (gross). A 92LTX
     // end has no upright.
     const clear = (w.fixing.shift - prof * 500) / 1000;
@@ -277,8 +277,8 @@ export function standardEnd(v: Variant, rules: Rules, w: Wall, s: FaceSide, fixe
   return r3(fixed + out * (best + gap));
 }
 
-/** Byggeregel X9 with Fin: the point of the stand's 500 grid nearest `u` on wall w, the grid the pen shows (Bjørn
- *  29.11.2026: the pen draws what it shows), inside the wall: on a wall that starts on 250 a step in from its end. */
+/** Byggeregel X9 with Fin: the point of the stand's 500 grid nearest `u` on wall w, the grid the pen shows
+ *  (X9: the pen draws what it shows), inside the wall: on a wall that starts on 250 a step in from its end. */
 export function onGrid(w: Wall, u: number): number {
   const [dx, dy] = wallDirection(w);
   const h = Math.abs(dx) > Math.abs(dy);

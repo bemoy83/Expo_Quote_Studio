@@ -36,7 +36,7 @@ overstykke bygges av står i `calc/textile/door.ts` (`doorBuilds`, `Production.d
 `kind`; LED og trafo får egen gruppe når levetiden er kjent). Byggereglene i oppskriften (`foga/recipes.ts`): en
 dypere LED-ramme er en egen `TextileFrameRecipe` med samme form, en kube er en ny montering ved siden av `wall` og
 `feet`. Rammens deler telles i `calc/textile/common.ts` (`frameParts`), så plukklisten og kalkylen følger med. I
-kalkylen trenger hver løs del en prisartikkel i `cost/itemDefs.ts` (`ITEM`, listen i `itemDefs`, og oppskrift og tid i
+kalkylen trenger hver løs del en prisartikkel i `cost/itemDefs.ts` (`ITEM`, listen i `itemDefs(regler)`, og oppskrift og tid i
 `EXAMPLE_RECIPES` og `EXAMPLE_TIMES`) og en plass i `LOOSE_ITEM` i `calc/textile/lines.ts`; det motoren ikke finner en
 pris for, får ingen kost og merkes i kalkylen. Kjøpt til jobben (Samba-duk) legges i egne innkjøp (`cost/own-list.ts`, ekte priser bare i
 kostgrunnlaget). Regel og kilde føres i `docs/byggeregler.md`.

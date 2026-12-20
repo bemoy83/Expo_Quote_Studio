@@ -31,10 +31,10 @@ export function layerOf(file: string): number | null {
 }
 
 /**
- * Imports that go up the layers today, each to be moved away (docs/arkitektur.md, «Kjente brudd»). The list may only
+ * Imports that go up the layers, each to be moved away (docs/arkitektur.md, «Kjente brudd»); none today. The list may only
  * shrink: a new import up fails, and so does a line here that no longer happens, so it is taken out when it is fixed.
  */
-export const ALLOWED_UP = ['foga/recipes.ts → rules/rules.ts'];
+export const ALLOWED_UP: string[] = [];
 
 /** Every import from a lower layer to a higher one, as `from → to`, sorted. */
 export function upward(graph: Map<string, string[]>): string[] {

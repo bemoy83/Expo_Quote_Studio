@@ -1,4 +1,4 @@
-// Standard counters and podier in Disker og podier (Byggeregel K22, Bjørn 13. and 14.11.2026): a counter in stock, as
+// Standard counters and podier in Disker og podier (Byggeregel K22): a counter in stock, as
 // Bardisk 6560 or Podie 50 × 50 in one of its heights, is a preset of sections built exactly as the one in stock. Drawn
 // freely and built exactly so, it is that product too. While a counter of Disker og podier is exactly a preset, in
 // any turn and place, it is that stock product: the catalog price, picked whole as one piece. Colour (K6), print and
