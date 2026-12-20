@@ -3,8 +3,8 @@
 // sideways up to a height: a foot plate the wall's own height, a corner or T the lower of the two walls, a takdrager
 // across it the top of the wall. A raise up to `rules.wall.raise.wireAbove` (3080: 3040 and 3080 count as 3 m) stands
 // where its wall is held at the top without foot plates (S1, S4, S5, S6); a wall standing on foot plates gets wires.
-// Over 3080 the takdrager does not reach, so the raise is held as if there were none. Every coupling holds (Bjørn
-// 16.12.2026, as for textile, X14): a corner or T with any wall, raised or not, is a support. The wires stand where the
+// Over 3080 the takdrager does not reach, so the raise is held as if there were none. Every coupling holds
+// (S9, as for textile, X14): a corner or T with any wall, raised or not, is a support. The wires stand where the
 // foot plate rule without takdrager (S3, S4, S7) puts a plate, on the raised walls' posts.
 import { pointKey } from '../domain/grid';
 import type { Variant } from '../domain/types';

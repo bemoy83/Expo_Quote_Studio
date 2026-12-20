@@ -72,8 +72,8 @@ export function eraseWalls(v: Variant, keys: Iterable<string>): Variant {
   return changed ? replaceWalls(v, out) : v;
 }
 
-/** Set the plate colour of one wall (a wall round a room too: colour follows the plates, not the room, Bjørn
- *  11.12.2026). The default plate clears the override. */
+/** Set the plate colour of one wall (a wall round a room too: colour follows the plates, not the room,
+ *  R1, V17). The default plate clears the override. */
 export function setWallPlate(v: Variant, wallId: string, ral: string): Variant {
   // The whole wall gets one colour: its plates coloured one by one take it too (not a plate another wall owns)
   const keys = builtModules(v)

@@ -67,8 +67,9 @@ Bare importer som virker når appen kjører, telles. `import type` forsvinner i 
 - `DOOR` og `CURTAIN` står i `domain/doorList.ts` (katalogen viser videre til dem), produktlisten som CSV i
   `persistence/csv.ts`, og `fillFloor` får prisene på rulleteppe som argument i stedet for å hente eksempelprisene.
 
-Ett brudd står igjen: `foga/recipes.ts` leser reglene (`RULES`). Det rettes når reglene blir et grunnlag som sendes inn
-(delplan D).
+Det siste, at `foga/recipes.ts` leste reglene (`RULES`) for tekstilrammens standardlengder, ble rettet 20.12.2026:
+rammens systemverdier (sidetrekk, luft og profil) står i `foga/recipes.ts` som `FRAME_SYSTEM`, oppskriften bygges av
+dem, og reglene henter standardverdiene derfra. Listen er tom.
 
 ## Slik rettes et brudd
 

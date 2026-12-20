@@ -231,8 +231,8 @@ export function production(sketch: Variant, rules: Rules, customer: string): Pro
   // Free-standing runs stop at a frame on the wall they end at (byggeregel X11)
   const free = freeFrames(v, r, s, customer, runEnds(v, rules, placed))
     .map((f) => {
-      // Byggeregel X14, X18, S9: on foot plates over the standard wall top a wire takes each foot plate's place (Bjørn
-      // 16.12.2026: the foot plate rule, as a Flex wall): every coupling (92LTX, 194, a door's jamb in a corner) counts as
+      // Byggeregel X14, X18, S9: on foot plates over the standard wall top a wire takes each foot plate's place
+      // (S9: the foot plate rule, as a Flex wall): every coupling (92LTX, 194, a door's jamb in a corner) counts as
       // a support, so a frame held at both ends has none
       if (f.top <= mm(wallHeight())) return f;
       const run = runs.get(f.textileId)!;

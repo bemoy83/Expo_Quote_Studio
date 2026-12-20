@@ -3303,7 +3303,7 @@ select.cin {
 
 /* Name pill over icon buttons (NameTip.tsx): dark like the measure pills, the shortcut as a key cap by the name, the
    explanation under it in fainter text. Placed by script; it never takes the pointer. The key cap's thin edge is
-   Bjørn's own choice (6.11.2026), an exception to «no edge lines». */
+   Bjørn's own choice, an exception to «no edge lines». */
 .name-tip {
   position: fixed;
   left: 0;

@@ -42,8 +42,8 @@ export type GripOn =
   | { type: 'podium'; id: string; grip: PodiumGrip }
   /** A side or a box corner of a room (R8), whatever walls it has. */
   | { type: 'room'; id: string; grip: AreaGrip }
-  /** The middle of a room or a piece of furniture (a counter too): moves it, as dragging it in Velg does (Bjørn
-   *  15.11.2026: also without Velg). */
+  /** The middle of a room or a piece of furniture (a counter too): moves it, as dragging it in Velg does
+   *  (K14: also without Velg). */
   | { type: 'move'; what: 'room' | 'object' | 'wall' | 'textile' | 'beam'; id: string }
   /** Where two arms of a group of inner walls or textile walls meet (Byggeregel M6): moves the corner, both arms
    *  stretch. */

@@ -1,8 +1,9 @@
 // Build rules as data. Approved by the owner 30.10.2026 (F2). Change values here, never in calc code. The rules
 // themselves, numbered, are in docs/byggeregler.md.
 // Lengths in metres unless the field says mm.
-import { nodeReach, spanBetween } from '../foga/nodes';
-import { profileSize, railDepth, railHeight } from '../foga/profiles';
+import { spanBetween } from '../foga/nodes';
+import { railDepth, railHeight } from '../foga/profiles';
+import { FRAME_SYSTEM } from '../foga/recipes';
 import { SYSTEM } from '../foga/system';
 import { MEASURES, POST_LEN } from './measures';
 
@@ -91,12 +92,9 @@ export interface Rules {
 const mm = (n: number) => Math.round(n * 10) / 10;
 const POST = { profile: SYSTEM.post, turns: 0 } as const;
 const SPAN = MEASURES.wall.span.max * 1000;
-/** From a post's centre to its face, where a rail or a frame's side ends (94: 20). */
-const POST_REACH = mm(nodeReach(POST, [1, 0]));
 const TOP = railHeight(SYSTEM.topRail);
 const BOTTOM = railHeight(SYSTEM.bottomRail);
 const LIGHT = { w: mm(spanBetween(SPAN, POST)), h: POST_LEN - TOP - BOTTOM };
-const FRAME = profileSize(SYSTEM.frame).w;
 
 export const RULES: Rules = {
   approved: '30.10.2026',
@@ -123,7 +121,7 @@ export const RULES: Rules = {
     maxHeight: 5.04,
     // X9: air 20, so side + air is 40 and a frame end at a post or free stands in 20, as at a 194: one
     // family of standard lengths, c/c − 40 like Flex (X9), less cut and waste
-    inFrame: { side: POST_REACH, air: 20, wallH: POST_LEN, feet: 50, bleed: 20, scale: 10, prof: FRAME, stag: 3000 },
+    inFrame: { ...FRAME_SYSTEM, wallH: POST_LEN, feet: 50, bleed: 20, scale: 10, stag: 3000 },
   },
   // N1: the hall's rule, 1000 mm from a parallel stand boundary
   neighbour: { distance: 1 },

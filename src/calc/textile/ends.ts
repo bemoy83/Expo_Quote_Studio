@@ -106,8 +106,8 @@ export function runEnds(v: Variant, rules: Rules, frames: readonly PlacedFrame[]
       const L = runLength(o);
       if (a < -EPS || a > L + EPS) continue;
       // In a corner (end to end) the shorter stands against the longer (on equal ones the one along x stands); in a T
-      // the branch stands against the wall running through. A foot plate holds only the frame it is fastened to (Bjørn
-      // 9.12.2026), so the one standing against stops where its plates are clear of the other's (F2)
+      // the branch stands against the wall running through. A foot plate holds only the frame it is fastened to
+      // (X24), so the one standing against stops where its plates are clear of the other's (F2)
       const corner = a < EPS || a > L - EPS;
       const mine = runLength(t);
       // Only this end let go (the frame chosen to yield, «Løsne» on it): it yields

@@ -64,8 +64,8 @@ function pastEnds(v: Variant, rules: Rules, plan: Extract<TextilePlan, { kind: '
 }
 
 /** Place the stroke a → b, started at the pointer `at`: on the wall it lies along, on the side of a counter it started
- *  at (K24), or free-standing. `step` (Bjørn
- *  29.11.2026, limits.ts): `metre`, drawn in whole metres; `standard` (Fin), on a wall its ends on the stand's 500 grid,
+ *  at (K24), or free-standing. `step`
+ *  (X9, limits.ts): `metre`, drawn in whole metres; `standard` (Fin), on a wall its ends on the stand's 500 grid,
  *  free-standing in 500 steps; `free` (Fri), as drawn (Byggeregel X9). A free-standing run is stored as
  *  the stroke: the calc builds the frame on it, half the side deduction and air in at each free end (a 2 m stroke is a
  *  1960 frame) and out to the corner point at a 92LTX, so strokes drawn on from one another meet in a corner (X7, X8). */

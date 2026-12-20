@@ -232,8 +232,8 @@ export function WallDrawer(p: Props) {
   const hint = brushOn ? (t.brushHint ?? BRUSH_HINT) : hint0;
 
   /**
-   * With a felt chosen a motif in Profilering prints the plate at once, as a colour in the palette colours it (Bjørn
-   * 11.11.2026), and becomes the one «Print» and «Dekal» use. A felt that cannot take print says why and is left as it is.
+   * With a felt chosen a motif in Profilering prints the plate at once, as a colour in the palette colours it
+   * (V15), and becomes the one «Print» and «Dekal» use. A felt that cannot take print says why and is left as it is.
    */
   const feltShelf =
     Fe === undefined
@@ -448,8 +448,8 @@ export function WallDrawer(p: Props) {
                 </Button>
               )}
               {T && <TextileActions v={v} id={T.id} selection={sel} onEdit={p.onEdit} onSelect={p.onSelect} onToast={p.onToast} />}
-              {/* A felt and the whole wall have two pages, switched here as a door's way back to the palette is (Bjørn
-                  9.11.2026); a chosen shelf goes back to its felt's colour and profilering */}
+              {/* A felt and the whole wall have two pages, switched here as a door's way back to the palette is
+                  (docs/vegger.md, Velg et felt); a chosen shelf goes back to its felt's colour and profilering */}
               {/* A fence takes no fittings (V26): no page for them */}
               {ui.pageSwitch && (!isFence(w) || page === 'extras') && (
                 <Button variant="ghost" icon={page === 'extras' ? Palette : AlignVerticalSpaceAround} onClick={t.switchPage}>

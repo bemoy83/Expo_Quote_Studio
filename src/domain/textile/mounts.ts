@@ -1,6 +1,6 @@
 // Byggeregler X1, X13, M1: every textile wall is one run in plan (Variant.textiles); how it is mounted is read from where
 // it stands, and only what that cannot tell is stored (X1: «veggmontert er bare enda en kobling», no
-// address; 5.12.2026: a frame on a counter holds the counter, K24, as a free one may stand in the same place). A run standing up
+// address; K24: a frame on a counter holds the counter, as a free one may stand in the same place). A run standing up
 // against a system wall's face, parallel to it with its centre line half a post plus half a frame from the wall line,
 // is mounted on that face (InFrame); any other run stands on foot plates. A free-standing run cannot stand that close
 // to a wall (its foot plates, F2), so the two never mix. A run holding a counter and standing against a closed side
